@@ -783,7 +783,7 @@ def fit_polarized(
             f"(VV {result['reduced_chi_square_vv']:.2f}, VH {result['reduced_chi_square_vh']:.2f})"
         )
     if output_file:
-        pathlib.Path(output_file).write_text(json.dumps(result, indent=2))
+        pathlib.Path(output_file).write_text(json.dumps(result, indent=2), encoding="utf-8")
     if plot_file:
         pd.plot(plot_file)
     return result

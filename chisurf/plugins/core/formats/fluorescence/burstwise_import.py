@@ -165,7 +165,7 @@ def read_legacy_table(path: str | Path) -> dict[str, np.ndarray]:
     ``len(first column)`` equals the number of bursts.
     """
     path = Path(path)
-    lines = path.read_text(errors="replace").split("\n")
+    lines = path.read_text(errors="replace", encoding="utf-8").split("\n")
     header = [c.strip() for c in lines[0].split("\t")]
     header = [c for c in header if c]
     header = _deduplicate_legacy_header(header)
@@ -212,7 +212,7 @@ def parse_info(path: str | Path) -> dict:
                 return {str(k): str(v) for k, v in data.items() if not isinstance(v, (dict, list))}
         except Exception:
             return {}
-    text = p.read_text(errors="replace")
+    text = p.read_text(encoding="utf-8", errors="replace")
     params: dict[str, str] = {}
     for line in text.split("\n"):
         parts = [p.strip(" \t\u0000") for p in line.split("\t")]
@@ -226,7 +226,7 @@ def parse_info(path: str | Path) -> dict:
 def parse_mti(path: str | Path) -> dict[str, float]:
     """Parse an ``.mti`` file: original TTTR path -> duration (s)."""
     out: dict[str, float] = {}
-    for line in Path(path).read_text(errors="replace").split("\n"):
+    for line in Path(path).read_text(encoding="utf-8", errors="replace").split("\n"):
         parts = line.split("\t")
         if len(parts) == 2 and parts[0].strip():
             try:
@@ -263,7 +263,7 @@ def dictionary_columns() -> dict[str, dict]:
     # frames directly (the schema API shape varies across versions).
     import re as _re
 
-    text = path.read_text(errors="replace")
+    text = path.read_text(errors="replace", encoding="utf-8")
     frame_pat = _re.compile(r"save__mmfdb_burst_column\.([a-z0-9_]+)(.*?)save_", _re.DOTALL)
     terms: dict[str, dict] = {}
     for m in frame_pat.finditer(text):

@@ -172,6 +172,7 @@ def write_vv_vh(
         footer=footer if footer else "",  # Ensure empty string instead of None
         comments="# ",
         newline=newline,
+        encoding="utf-8",
     )
 
     return path
@@ -345,11 +346,11 @@ def _read_vv_vh_legacy(
 
     # Read raw lines
     try:
-        with path.open("r", encoding="utf-8") as fh:
+        with path.open("r", encoding="utf-8", errors="replace") as fh:
             lines = fh.readlines()
     except UnicodeDecodeError:
         # Fallback without explicit encoding
-        with path.open("r") as fh:
+        with path.open("r", encoding="utf-8", errors="replace") as fh:
             lines = fh.readlines()
 
     # Detect the first non-comment row that contains a negative number

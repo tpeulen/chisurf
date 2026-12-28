@@ -156,7 +156,7 @@ class LLTFModel:
         return "\n".join(lines)
 
     def load_config(self, path):
-        text = Path(path).read_text()
+        text = Path(path).read_text(encoding="utf-8")
         if not isinstance(yaml.safe_load(text), dict):
             raise ValueError("LLTF configuration must be a YAML mapping.")
         self.config_text = text
@@ -167,7 +167,7 @@ class LLTFModel:
     def save_config(self, path):
         if not isinstance(yaml.safe_load(self.config_text), dict):
             raise ValueError("LLTF configuration must be a YAML mapping.")
-        Path(path).write_text(self.config_text)
+        Path(path).write_text(self.config_text, encoding="utf-8")
         self.config_file = str(path)
         self.loaded_config_file = str(path)
         self.config_dirty = False
@@ -232,7 +232,7 @@ class LLTFModel:
         self.output_file = str(Path(self.output_dir) / self._output_name())
         self._workspace = tempfile.TemporaryDirectory(prefix="chisurf-lltf-")
         config = Path(self._workspace.name) / "configuration.yml"
-        config.write_text(self.config_text)
+        config.write_text(self.config_text, encoding="utf-8")
         self.output = []
         self._queue = queue.Queue()
         self.returncode = None
@@ -242,9 +242,15 @@ class LLTFModel:
             self.build_command(str(config)),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             bufsize=1,
-            env={**os.environ, "PYTHONUNBUFFERED": "1", "MPLBACKEND": "Agg"},
+            env={
+                **os.environ,
+                "PYTHONUNBUFFERED": "1",
+                "PYTHONIOENCODING": "utf-8",
+                "MPLBACKEND": "Agg",
+            },
         )
         process = self.process
 
@@ -302,7 +308,7 @@ class LLTFModel:
         self.output.clear()
 
     def load_result(self, path):
-        result = json.loads(Path(path).read_text())
+        result = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(result, dict):
             raise ValueError("LLTF result must be a JSON object.")
         self.result = result

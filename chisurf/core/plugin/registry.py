@@ -135,7 +135,7 @@ class PluginRegistry:
                         try:
                             import json
 
-                            data = json.loads(manifest_path.read_text())
+                            data = json.loads(manifest_path.read_text(encoding="utf-8"))
                             errors = validate_manifest(data)
                             if errors:
                                 _log.warning(

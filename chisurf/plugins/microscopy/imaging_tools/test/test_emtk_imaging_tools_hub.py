@@ -22,40 +22,14 @@ from chisurf.plugins.core.project_browser.test.driving import (
     draw_clip,
     layout_problems,
 )
+from chisurf.plugins.emtk_hermetic import (  # noqa: F401  (autouse fixtures)
+    hermetic,
+    real_chisurf_untouched,
+)
 from chisurf.plugins.microscopy.imaging_tools.gui.app import PANELS, ImagingToolsApp, make_app
 
 HERE = Path(__file__).parent
 BIG, SMALL = (1200, 800), (800, 600)
-REAL_CHISURF = Path(os.path.expanduser("~")) / ".chisurf"
-
-
-def _snapshot(root: Path) -> dict:
-    out = {}
-    if root.exists():
-        for path in sorted(root.rglob("*")):
-            rel = path.relative_to(root)
-            if (rel.parts and rel.parts[0] in ("logs", "cache")) or "__pycache__" in rel.parts:
-                continue
-            stat = path.stat()
-            out[str(rel)] = (stat.st_size, stat.st_mtime_ns)
-    return out
-
-
-@pytest.fixture(scope="module", autouse=True)
-def real_chisurf_untouched():
-    before = _snapshot(REAL_CHISURF)
-    yield
-    assert _snapshot(REAL_CHISURF) == before
-
-
-@pytest.fixture(autouse=True)
-def hermetic(tmp_path, monkeypatch):
-    for name in ("settings", "mmfdb", "home"):
-        (tmp_path / name).mkdir()
-    monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path / "settings"))
-    monkeypatch.setenv("MMFDB_SETTINGS_DIR", str(tmp_path / "mmfdb"))
-    monkeypatch.setenv("MMFDB_DATABASE_PATH", str(tmp_path / "mmfdb.sqlite"))
-    monkeypatch.setenv("HOME", str(tmp_path / "home"))
 
 
 class Client:

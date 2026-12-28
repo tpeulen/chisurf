@@ -44,7 +44,7 @@ def prepare(root, monkeypatch=None):
     if monkeypatch is not None:
         monkeypatch.setenv("HOME", str(home))
     else:
-        os.environ["HOME"] = str(home)
+        os.environ["HOME"] = os.environ["USERPROFILE"] = str(home)  # USERPROFILE: Windows
     # A provider key exported in the developer's shell would be read by the AI Settings panel: never show or use it.
     for name in list(os.environ):
         if name.endswith(("_API_KEY", "_KEY", "_TOKEN", "_API_TOKEN")):

@@ -306,7 +306,7 @@ class LightPathController:
             self.load_document(generated.to_dict(), update=True)
 
     def load_graph(self, path):
-        graph = json.loads(Path(path).read_text())
+        graph = json.loads(Path(path).read_text(encoding="utf-8"))
         if "_graph" in graph:
             graph = graph["_graph"]
         elif "nodes" not in graph:
@@ -315,11 +315,11 @@ class LightPathController:
         self.status = f"Optical graph loaded: {path}"
 
     def save_graph(self, path):
-        Path(path).write_text(json.dumps(self.graph(), indent=2))
+        Path(path).write_text(json.dumps(self.graph(), indent=2), encoding="utf-8")
         self.status = f"Optical graph saved: {path}"
 
     def save_preset(self, path):
-        Path(path).write_text(json.dumps(self.graph(), indent=2))
+        Path(path).write_text(json.dumps(self.graph(), indent=2), encoding="utf-8")
         self.status = f"Optical preset saved: {path}"
 
     def export_instrument(self, path):
@@ -328,7 +328,9 @@ class LightPathController:
             raise ValueError(
                 "Simulate a configured optical path before exporting its instrument setting."
             )
-        Path(path).write_text(json.dumps(workflow.serialize_numpy(setting), indent=2))
+        Path(path).write_text(
+            json.dumps(workflow.serialize_numpy(setting), indent=2), encoding="utf-8"
+        )
         self.status = f"Instrument setting exported: {path}"
 
     def _backend(self, action, graph=None, operation_id=None):

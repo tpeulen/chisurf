@@ -44,7 +44,7 @@ ICON_SIZE = 256
 def open_path(path: str) -> None:
     """Show *path* in the system file browser (``Open folder``)."""
     if sys.platform.startswith("win"):  # pragma: no cover - platform specific
-        os.startfile(path)  # type: ignore[attr-defined]  # noqa: S606
+        os.startfile(path)  # noqa: S606
     else:
         command = "open" if sys.platform == "darwin" else "xdg-open"
         subprocess.Popen([command, path])  # noqa: S603

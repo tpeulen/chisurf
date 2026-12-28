@@ -70,6 +70,19 @@ if sys.platform != "darwin":
 # backend is resolved at first import and cannot be changed afterwards.
 os.environ.setdefault("MPLBACKEND", "Agg")
 
+# Windows finds the home folder (``Path.home()``, ``~``) through USERPROFILE and does not look at
+# HOME. A test that points HOME at a temporary folder means the home folder, so there it moves
+# both; otherwise it would read and write the real one.
+if sys.platform == "win32":
+    _setenv = pytest.MonkeyPatch.setenv
+
+    def _setenv_home(self, name, value, prepend=None):
+        _setenv(self, name, value, prepend)
+        if name == "HOME":
+            _setenv(self, "USERPROFILE", value, prepend)
+
+    pytest.MonkeyPatch.setenv = _setenv_home
+
 
 @pytest.fixture(scope="session", autouse=True)
 def _hermetic_settings_dir():

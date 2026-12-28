@@ -2252,10 +2252,10 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
     def save_settings(self, path) -> None:
         # The schema makes the file a setup row the workspace hands back to this tool.
         data = {"schema": SETTINGS_SCHEMA, **self.export_settings()}
-        Path(path).write_text(json.dumps(data, indent=2, default=str))
+        Path(path).write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
 
     def load_settings(self, path) -> None:
-        self.import_settings(json.loads(Path(path).read_text()))
+        self.import_settings(json.loads(Path(path).read_text(encoding="utf-8")))
 
     @staticmethod
     def remembered_path() -> Path:

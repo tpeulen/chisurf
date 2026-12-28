@@ -56,7 +56,7 @@ package_directory = os.path.dirname(__file__)
 dye_file = os.path.join(chisurf.core.settings.package_directory, "dye_definition.json")
 
 try:
-    dye_definition = json.load(open(dye_file))
+    dye_definition = json.load(open(dye_file, encoding="utf-8"))
 except OSError:
     dye_definition = dict()
     dye_definition["a"] = 0

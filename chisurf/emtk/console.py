@@ -1300,7 +1300,8 @@ class ShellConsole:
         finally:
             with self._lock:
                 self._current = None
-                self._interrupt_pending = False
+                if not cell.cancelled:  # one only skipped leaves it to the cell it was meant for
+                    self._interrupt_pending = False
                 if self._interruptible:  # an interrupt landed inside the window's own exit
                     self._interruptible = 0
                     _async_raise(self._worker_id, None)
@@ -1697,13 +1698,14 @@ class ShellConsole:
         if self.busy:
             with self._lock:
                 dropped = [cell for cell in self._pending if not cell.cancelled]
+                # Entered a moment ago, not yet taken by the worker: that cell is the running one.
+                first = dropped.pop(0) if self._current is None and dropped else None
                 for cell in dropped:
                     cell.cancelled = True
-                if self._current is not None:
-                    if self._interruptible and self._worker_id is not None:
-                        _async_raise(self._worker_id, KeyboardInterrupt)
-                    else:
-                        self._interrupt_pending = True  # between two steps: at its user code
+                if self._current is not None and self._interruptible and self._worker_id:
+                    _async_raise(self._worker_id, KeyboardInterrupt)
+                elif self._current is not None or first is not None:
+                    self._interrupt_pending = True  # between two steps: at its user code
             if dropped:
                 self.transcript.close_line()
                 self.transcript.append(

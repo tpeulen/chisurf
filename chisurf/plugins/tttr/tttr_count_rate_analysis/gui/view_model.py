@@ -246,7 +246,7 @@ class CountRateViewModel:
             "#Photons",
             "Measurement Time (s)",
         ]
-        with open(path, "w") as fh:
+        with open(path, "w", encoding="utf-8") as fh:
             fh.write("\t".join(headers) + "\n")
             for r in rows:
                 fh.write(

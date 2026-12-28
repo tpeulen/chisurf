@@ -109,6 +109,10 @@ def install(locale: str | None = None, directory: str | Path | None = None) -> s
     )
     toolkit_i18n.set_locale(selected)
     _installed = True
+    # Every native window passes through here before its first frame: its file dialogs too.
+    from chisurf.emtk.file_places import install as install_file_places
+
+    install_file_places()
     # No backend: the core seam delegates to emtk.i18n under the "chisurf" domain.
     core_i18n.set_translation_backend(None)
     return toolkit_i18n.get_locale()

@@ -259,14 +259,14 @@ def _write_info_files(
         "use_gap_fill": False,
         "max_gap": 0,
     }
-    with open(info_dir / "photon_selection_parameters.json", "w") as f:
+    with open(info_dir / "photon_selection_parameters.json", "w", encoding="utf-8") as f:
         json.dump(params, f, indent=4)
-    with open(info_dir / "datetime.txt", "w") as f:
+    with open(info_dir / "datetime.txt", "w", encoding="utf-8") as f:
         now = time.strftime("%Y-%m-%d"), time.strftime("%H:%M:%S")
         f.write(f"Date: {now[0]}\nTime: {now[1]}\n")
 
     if bid_files:
-        with open(info_dir / "burst_files.txt", "w") as f:
+        with open(info_dir / "burst_files.txt", "w", encoding="utf-8") as f:
             for p in bid_files:
                 f.write(f"{p.name}\n")
 

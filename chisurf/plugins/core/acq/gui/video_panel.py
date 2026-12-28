@@ -84,13 +84,19 @@ class VideoPanel:
                         "@('Camera','Image','FrameGrabber') } | Select-Object -ExpandProperty FriendlyName",
                     ]
                     result = subprocess.run(
-                        command, capture_output=True, text=True, timeout=10, check=True
+                        command,
+                        capture_output=True,
+                        text=True,
+                        errors="replace",
+                        timeout=10,
+                        check=True,
                     ).stdout.strip()
                 elif sys.platform == "darwin":
                     result = subprocess.run(
                         ["system_profiler", "SPCameraDataType"],
                         capture_output=True,
                         text=True,
+                        errors="replace",
                         timeout=10,
                         check=True,
                     ).stdout.strip()

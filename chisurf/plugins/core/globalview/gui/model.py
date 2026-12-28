@@ -463,7 +463,9 @@ class GlobalViewModel:
             import json
             import pathlib
 
-            spec = json.loads(pathlib.Path(__file__).with_name("globalview.view.json").read_text())
+            spec = json.loads(
+                pathlib.Path(__file__).with_name("globalview.view.json").read_text(encoding="utf-8")
+            )
             cache = {}
 
             def walk(node):

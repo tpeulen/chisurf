@@ -296,6 +296,7 @@ def write_shifts_csv(shifts: np.ndarray, path: str) -> str:
         header="frame,dx_px,dy_px,magnitude_px",
         comments="",
         fmt="%.4f",
+        encoding="utf-8",
     )
     return str(out)
 

@@ -13,7 +13,8 @@ spawner in the shipped plugin (:func:`_default_session_factory`), a fake in
 tests. A pane whose process exits stays (its screen keeps the output; the
 control says *process exited*); a ``New`` brings the next one.
 
-Windows (no ``pty`` module) gets a message instead of a session.
+Windows has no pseudo-terminal: there a shell pane is a sentence that says so, and
+the Python panes work.
 """
 
 from __future__ import annotations
@@ -45,6 +46,11 @@ def _default_session_factory():
     shell = os.environ.get("SHELL") or "/bin/sh"
     argv = shlex.split(os.environ.get("CHISURF_TERMINAL_SHELL") or "") or [shell, "-i"]
     return spawn(argv)
+
+
+def _no_shell() -> str:
+    """What stands in place of a shell pane on Windows."""
+    return tr("Shell panes work on macOS and Linux only. Press Python for a Python console.")
 
 
 def _pty_available() -> bool:
@@ -125,7 +131,7 @@ class TerminalApp(ImApp):
             self.request_frame()
             return pane
         if not self.available:
-            self.status = tr("Terminal sessions need a POSIX pseudo-terminal.")
+            self.status = _no_shell()
             self.request_frame()
             return None
         pane = self.workspace.new_pane("shell")
@@ -289,9 +295,7 @@ class TerminalApp(ImApp):
 
     def _draw_unavailable(self, box) -> None:
         im.begin("##terminal unavailable", box, im.WindowFlags.NO_TITLE_BAR)
-        im.text_wrapped(
-            tr("Terminal sessions need a POSIX pseudo-terminal; this platform has none.")
-        )
+        im.text_wrapped(_no_shell())
         im.end()
 
     def _draw_empty(self, box) -> None:

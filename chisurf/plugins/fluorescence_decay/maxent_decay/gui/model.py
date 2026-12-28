@@ -145,7 +145,9 @@ def execute_job(job, progress=None):
                 },
             },
         }
-        (folder / "sampling_project.json").write_text(json.dumps(metadata, indent=2))
+        (folder / "sampling_project.json").write_text(
+            json.dumps(metadata, indent=2), encoding="utf-8"
+        )
         return stats
     raise ValueError(f"Unknown MEM job: {kind}")
 
@@ -425,6 +427,7 @@ class MEMModel:
             folder / "distribution.txt",
             np.column_stack((arrays["axis"], arrays["p"])),
             header="axis p",
+            encoding="utf-8",
         )
         full = np.zeros(len(snapshot["decay"]))
         first, last = r["fitrange"]
@@ -433,16 +436,19 @@ class MEMModel:
             folder / "decay_fit.txt",
             np.column_stack((snapshot["time"], snapshot["decay"], full)),
             header="time decay mem_fit",
+            encoding="utf-8",
         )
         np.savetxt(
             folder / "irf.txt",
             np.column_stack((snapshot["time"], snapshot["lamp"])),
             header="time irf",
+            encoding="utf-8",
         )
         np.savetxt(
             folder / "wres.txt",
             np.column_stack((arrays["time"], arrays["wres"])),
             header="time wres",
+            encoding="utf-8",
         )
         metadata = {
             **snapshot["parameters"],
@@ -454,7 +460,7 @@ class MEMModel:
             "dt": snapshot["dt"],
             "nu": float(r["nu"]),
         }
-        (folder / "meta.json").write_text(json.dumps(metadata, indent=2))
+        (folder / "meta.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
         return folder
 
     def restore_preferences(self, settings):
@@ -464,7 +470,7 @@ class MEMModel:
             path = Path(get_path("settings")) / "maxent_decay" / "settings.json"
             if path.is_file():
                 try:
-                    settings = json.loads(path.read_text())
+                    settings = json.loads(path.read_text(encoding="utf-8"))
                 except (OSError, ValueError):
                     return
         if not isinstance(settings, dict):

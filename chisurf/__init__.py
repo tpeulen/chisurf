@@ -14,9 +14,11 @@ from chisurf import _import_gate
 _import_gate.install()
 
 # Before a thread asks for the version of Windows: Python's way of asking can crash the process.
-from chisurf import _platform_queries
+from chisurf import _child_consoles, _platform_queries
 
 _platform_queries.install()
+# Before the first program is started: a windowed ChiSurf must not open console windows for them.
+_child_consoles.install()
 
 import importlib
 import logging

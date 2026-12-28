@@ -123,7 +123,13 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
         return files["data_vv"]
     folder.mkdir(parents=True, exist_ok=True)
     for key, (x, y) in simulate().items():
-        np.savetxt(files[key], np.column_stack((x, y)), header="time_ns counts", fmt="%.6g")
+        np.savetxt(
+            files[key],
+            np.column_stack((x, y)),
+            header="time_ns counts",
+            fmt="%.6g",
+            encoding="utf-8",
+        )
     (folder / f"{STEM}.json").write_text(
         json.dumps(
             {

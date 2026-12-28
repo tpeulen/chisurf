@@ -392,6 +392,7 @@ def write_csv(analysis: FrcAnalysis, path: str) -> str:
         header=f"frequency_{unit},correlation,threshold,ring_pixels",
         comments="",
         fmt="%.8g",
+        encoding="utf-8",
     )
     return str(path)
 

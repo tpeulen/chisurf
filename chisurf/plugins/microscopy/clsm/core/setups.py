@@ -30,7 +30,7 @@ def builtin_setups() -> dict[str, dict[str, Any]]:
     (``list[int]``), ``line_start_marker``, ``line_stop_marker``,
     ``event_type_marker`` and an optional ``pixel_per_line``.
     """
-    with open(_SETTINGS_FILE) as fp:
+    with open(_SETTINGS_FILE, encoding="utf-8") as fp:
         raw = yaml.safe_load(fp) or {}
     setups: dict[str, dict[str, Any]] = {}
     for name, preset in raw.items():

@@ -156,3 +156,50 @@ def test_a_dataset_picker_call_finishes_inside_the_test_that_started_it(isolated
             assert dataset_picker._SESSION_CLIENT is None
         """,
     )
+
+
+def test_a_redirected_home_is_the_home_folder(tmp_path, monkeypatch):
+    """``HOME`` alone moves nothing on Windows; the root conftest sets what counts there as well."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert pathlib.Path.home() == tmp_path == pathlib.Path("~").expanduser()
+
+
+def test_the_real_home_is_not_the_redirected_one(tmp_path, monkeypatch):
+    from chisurf.plugins import emtk_hermetic
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert emtk_hermetic.REAL_HOME.is_dir() and emtk_hermetic.REAL_HOME != tmp_path
+    assert emtk_hermetic.REAL_CHISURF == emtk_hermetic.REAL_HOME / ".chisurf"
+
+
+def test_the_listing_of_a_settings_folder_shows_changes_and_leaves_out_generated_files(tmp_path):
+    """Edits, additions and deletions show; logs, bytecode and a SQLite journal do not."""
+    from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
+
+    root = tmp_path / "user-settings"
+    (root / "cache").mkdir(parents=True)
+    (root / "logs").mkdir()
+    settings = root / "settings.json"
+    settings.write_text('{"language":"en"}', encoding="utf-8")
+    before = snapshot(root)
+    assert list(before) == ["settings.json"]
+    (root / "cache" / "module.pyc").write_bytes(b"generated")
+    (root / "logs" / "session.log").write_text("generated log", encoding="utf-8")
+    (root / "crash_1.log").write_text("", encoding="utf-8")
+    (root / "sample.db-wal").write_bytes(b"journal")
+    assert_untouched(before, root)
+
+    settings.write_text('{"language":"de-CH"}', encoding="utf-8")
+    with pytest.raises(AssertionError, match="settings.json"):
+        assert_untouched(before, root)
+    settings.unlink()
+    with pytest.raises(AssertionError, match="settings.json"):
+        assert_untouched(before, root)
+    before = snapshot(root)
+    # a folder named cache further down can hold presets
+    (root / "presets" / "cache").mkdir(parents=True)
+    (root / "presets" / "cache" / "definition.json").write_text("{}", encoding="utf-8")
+    assert sorted(snapshot(root)) == ["presets", "presets/cache", "presets/cache/definition.json"]
+    with pytest.raises(AssertionError, match="presets/cache/definition.json"):
+        assert_untouched(before, root)
+    assert_untouched(before, root, words=("language",))

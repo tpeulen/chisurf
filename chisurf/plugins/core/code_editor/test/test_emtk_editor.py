@@ -432,6 +432,18 @@ def test_script_stop_finishes_process(tmp_path):
     assert any("exit code" in line for line in model.output_logs)
 
 
+def test_a_long_script_with_greek_letters_runs(tmp_path):
+    """Longer than the command line Windows allows (32,767 characters), and it prints letters no code page has."""
+    model = EditorModel(tmp_path)
+    model.active_doc.text = (
+        "# " + "x" * 40_000 + "\nimport sys\nprint('τ = 4 ns, χ²', len(sys.argv))"
+    )
+    model.run_active_script()
+    model._script_thread.join(timeout=60)
+    assert "τ = 4 ns, χ² 1" in model.output_logs, model.output_logs
+    assert any("exit code 0" in line for line in model.output_logs)
+
+
 def test_save_chooser_requires_confirmation_before_overwrite(tmp_path, monkeypatch):
     path = tmp_path / "existing.py"
     path.write_text("original")

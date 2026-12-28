@@ -891,7 +891,9 @@ def _write_info(analysis: FusionAnalysis, target, per_measurement: dict[str, Any
         },
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
-    (info_dir / FUSION_INFO).write_text(json.dumps(payload, indent=2, default=str))
+    (info_dir / FUSION_INFO).write_text(
+        json.dumps(payload, indent=2, default=str), encoding="utf-8"
+    )
 
 
 def fuse_folder(

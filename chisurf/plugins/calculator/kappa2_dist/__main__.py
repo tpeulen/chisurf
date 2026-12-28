@@ -34,7 +34,7 @@ def _run(argv: list[str]) -> None:
     if "--params" in argv:
         idx = argv.index("--params")
         param_path = pathlib.Path(argv[idx + 1])
-        with open(param_path) as f:
+        with open(param_path, encoding="utf-8") as f:
             params = json.load(f)
         result = compute_kappa2_dist(**params)
         print(json.dumps(result, indent=2))
@@ -43,7 +43,7 @@ def _run(argv: list[str]) -> None:
     if "--batch" in argv:
         idx = argv.index("--batch")
         batch_path = pathlib.Path(argv[idx + 1])
-        with open(batch_path) as f:
+        with open(batch_path, encoding="utf-8") as f:
             batch = json.load(f)
         out_dir = None
         if "--output" in argv:
@@ -54,7 +54,7 @@ def _run(argv: list[str]) -> None:
             result = compute_kappa2_dist(**params)
             if out_dir is not None:
                 out_path = out_dir / f"result_{i:04d}.json"
-                with open(out_path, "w") as f:
+                with open(out_path, "w", encoding="utf-8") as f:
                     json.dump(result, f, indent=2)
             else:
                 print(json.dumps(result, indent=2))

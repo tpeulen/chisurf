@@ -23,6 +23,10 @@ pytest.importorskip("emtk")
 from chisurf.plugins.core.terminal.app import TerminalApp
 from chisurf.plugins.core.terminal.workspace import TerminalWorkspace
 
+needs_pty = pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows has no pseudo-terminal, so there is no shell pane"
+)
+
 
 def _python_argv(code: str) -> list[str]:
     return [sys.executable, "-u", "-c", code]
@@ -47,6 +51,7 @@ def _pane_text(app) -> str:
 # ── the app with real sessions ───────────────────────────────────────────
 
 
+@needs_pty
 def test_a_real_pty_prints_into_the_pane():
     app, driver = make_app()
     try:
@@ -58,6 +63,7 @@ def test_a_real_pty_prints_into_the_pane():
         app.close()
 
 
+@needs_pty
 def test_typing_reaches_the_real_child():
     app, driver = make_app(
         _python_argv("line = input(); print('echo:', line)\nimport sys; sys.stdin.read()")
@@ -83,6 +89,7 @@ def test_typing_reaches_the_real_child():
         app.close()
 
 
+@needs_pty
 def test_close_kills_the_real_sessions():
     from chisurf.plugins.core.terminal.session import spawn
 
@@ -95,9 +102,33 @@ def test_close_kills_the_real_sessions():
     assert not any(s.alive for s in sessions)
 
 
+# ── Windows ──────────────────────────────────────────────────────────────
+
+
+def test_without_a_pseudo_terminal_the_tool_says_so_and_python_panes_work(monkeypatch):
+    """What a Windows user sees: a sentence instead of a shell, also after New, and a Python pane that opens."""
+    from chisurf.plugins.core.terminal import app as module
+
+    monkeypatch.setattr(module, "_pty_available", lambda: False)
+    app = TerminalApp()
+    driver = Driver(app, (680, 420))
+    try:
+        driver.frame(3)
+        assert not app.workspace.panes
+        shown = " ".join(driver.painter.strings)
+        assert "Shell panes work on macOS and Linux only." in shown
+        assert app.new_pane() is None and app.status.startswith("Shell panes work on macOS")
+        assert app.new_pane("python").kind == "python"
+        driver.frame(3)
+        assert len(app.workspace.panes) == 1
+    finally:
+        app.close()
+
+
 # ── the workspace's layout against the dock manager ──────────────────────
 
 
+@needs_pty
 def test_split_then_close_restores_a_single_region():
     from chisurf.plugins.core.terminal.session import spawn
 

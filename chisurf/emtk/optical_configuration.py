@@ -80,7 +80,7 @@ class OpticalConfigurationWidget:
         if Path(path).parent != self.template_directory:
             return f"Preset: {Path(path).stem}"
         try:
-            name = json.loads(Path(path).read_text()).get("name") or Path(path).stem
+            name = json.loads(Path(path).read_text(encoding="utf-8")).get("name") or Path(path).stem
         except (OSError, ValueError, AttributeError):
             name = Path(path).stem
         return f"Template: {name}"
@@ -128,7 +128,7 @@ class OpticalConfigurationWidget:
         return self.results
 
     def load(self, path):
-        config = json.loads(Path(path).read_text())
+        config = json.loads(Path(path).read_text(encoding="utf-8"))
         if "nodes" in config:
             graph = copy.deepcopy(config)
             config = _graph_to_config(config)
@@ -150,7 +150,7 @@ class OpticalConfigurationWidget:
             self._quiet = False
 
     def save(self, path):
-        Path(path).write_text(json.dumps(self.config, indent=2))
+        Path(path).write_text(json.dumps(self.config, indent=2), encoding="utf-8")
         self.status = "Optical configuration saved."
 
     def open_advanced(self):

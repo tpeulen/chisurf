@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import json
 import os
-import pwd
 import re
 import time
 from pathlib import Path
@@ -18,33 +17,17 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.emtk_layout import action_caption, help_close_caption
 from chisurf.plugins.emtk_test_input import CTRL, SIZE, SMALL, Driver
 from chisurf.plugins.microscopy.psf_determination.gui.app import PsfDeterminationApp, make_app
 from chisurf.plugins.microscopy.psf_determination.gui.view_model import PsfViewModel
 
 PLUGIN = Path(__file__).parent.parent
-REAL_CHISURF = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".chisurf"
 BEADS = [(10, 20, 20), (10, 22, 60), (10, 50, 30), (11, 55, 80), (9, 90, 50)]  # z, y, x
 
 
-#: A running ChiSurf keeps the real MMFDB open and rewrites its SQLite journal on its own schedule: not a test's write.
-SQLITE_SIDECARS = ("-wal", "-shm")
-
-
-def snapshot_real():
-    if not REAL_CHISURF.is_dir():
-        return {}
-    return {
-        str(p): p.stat().st_mtime_ns
-        for p in REAL_CHISURF.rglob("*")
-        if p.is_file()
-        and not {"cache", "logs"} & set(p.parts)
-        and not p.name.endswith(SQLITE_SIDECARS)
-    }
-
-
-REAL_BEFORE = snapshot_real()
+REAL_BEFORE = snapshot()
 
 
 def make_stack(shape=(21, 110, 100), seed=4):
@@ -594,7 +577,7 @@ def test_the_port_is_qt_free():
 
 
 def test_zzz_the_real_chisurf_folder_was_not_touched():
-    assert snapshot_real() == REAL_BEFORE
+    assert_untouched(REAL_BEFORE)
 
 
 def test_detect_on_the_demo_finds_every_bead_it_promises(detected):

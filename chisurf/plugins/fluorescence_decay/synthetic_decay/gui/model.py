@@ -323,10 +323,15 @@ class SyntheticDecayModel:
         if low.endswith(".npy"):
             np.save(path, np.asarray(self._y, dtype=float))
         elif low.endswith(".json"):
-            with open(path, "w") as fh:
+            with open(path, "w", encoding="utf-8") as fh:
                 json.dump({"x": self._x, "y": self._y}, fh, indent=2)
         else:
-            np.savetxt(path, np.column_stack([self._x, self._y]), header="time_ns\tcounts")
+            np.savetxt(
+                path,
+                np.column_stack([self._x, self._y]),
+                header="time_ns\tcounts",
+                encoding="utf-8",
+            )
         self.status = f"Saved {len(self._y)} bins to {pathlib.Path(path).name}."
         self._refresh_fields()
 

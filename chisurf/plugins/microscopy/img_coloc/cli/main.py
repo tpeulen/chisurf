@@ -120,7 +120,7 @@ def cli(
         if metrics.get("warning"):
             click.echo(f"  warning: {metrics['warning']}")
     if output:
-        with open(output, "w") as fp:
+        with open(output, "w", encoding="utf-8") as fp:
             json.dump(metrics, fp, indent=2, default=float)
         click.echo(f"wrote {output}")
 
