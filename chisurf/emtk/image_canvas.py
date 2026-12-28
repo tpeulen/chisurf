@@ -10,6 +10,7 @@ from emtk.i18n import tr
 
 from chisurf.core.frame_stack import FrameStack
 from chisurf.plugins.calculator.inputs import bounded_float, bounded_int
+from chisurf.plugins.emtk_layout import captioned
 
 
 class ImageCanvas:
@@ -19,6 +20,10 @@ class ImageCanvas:
         self.key = key
         self.image_label = str(image_label)
         self.image_unit = str(image_unit)
+        #: What a column and a row of the image are; pixels unless the caller says otherwise.
+        self.axis_labels = ("x (px)", "y (px)")
+        #: ``(positions, captions)`` of the ticks of the x and y axis; ``None``: the pixel numbers.
+        self.axis_ticks = (None, None)
         self.z = 0
         self.colormap = "magma"
         self.gamma = 1.0
@@ -167,11 +172,15 @@ class ImageCanvas:
             tr("Map the minimum and maximum finite image values to the color range.")
         )
         if not self.auto_levels:
-            _, self.low = im.input_float("Display minimum", self.low, step=1.0)
+            _, self.low = captioned(
+                im.input_float, "Display minimum", self.low, step=1.0, group="levels"
+            )
             im.set_item_tooltip(
                 tr("Set the lower display level without changing stored pixel values.")
             )
-            _, self.high = im.input_float("Display maximum", self.high, step=1.0)
+            _, self.high = captioned(
+                im.input_float, "Display maximum", self.high, step=1.0, group="levels"
+            )
             im.set_item_tooltip(
                 tr("Set the upper display level without changing stored pixel values.")
             )
@@ -193,7 +202,11 @@ class ImageCanvas:
         plot_flags = implot.FLAGS_EQUAL | (implot.FLAGS_NO_LEGEND if labels else 0)
         try:
             if implot.begin_plot("##" + self.key, (-1, height), plot_flags):
-                implot.setup_axes(tr("x [px]"), tr("y [px]"), y_flags=implot.AXIS_FLAGS_INVERT)
+                x_label, y_label = self.axis_labels
+                implot.setup_axes(tr(x_label), tr(y_label), y_flags=implot.AXIS_FLAGS_INVERT)
+                for axis, ticks in zip((implot.AXIS_X1, implot.AXIS_Y1), self.axis_ticks):
+                    if ticks is not None:
+                        implot.setup_axis_ticks(axis, ticks[0], len(ticks[0]), ticks[1])
                 limits = (
                     center_x - span_x / 2.0,
                     center_x + span_x / 2.0,

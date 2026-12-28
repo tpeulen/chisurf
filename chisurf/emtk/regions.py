@@ -17,6 +17,7 @@ from chisurf.core.roi import (
     regionprops,
 )
 from chisurf.plugins.calculator.inputs import bounded_float
+from chisurf.plugins.emtk_layout import captioned
 
 
 class RegionControls:
@@ -144,7 +145,7 @@ class RegionControls:
             im.pop_id()
         entry = collection.get(self.selected)
         if entry:
-            changed, value = im.input_text("Region name", entry.name)
+            changed, value = captioned(im.input_text, "Region name", entry.name, group="region")
             im.set_item_tooltip(
                 tr("Name the selected region; names are kept unique when saved and restored.")
             )
@@ -164,12 +165,14 @@ class RegionControls:
                     ("angle", "Angle [rad]"),
                 ]
             for attr, label in parameters:
-                changed, value = bounded_float(
+                changed, value = captioned(
+                    bounded_float,
                     label,
                     float(getattr(roi, attr)),
                     minimum=0.01 if attr in ("rx", "ry") else -1e6,
                     maximum=1e6,
                     step=0.5,
+                    group="region",
                 )
                 im.set_item_tooltip(
                     tr("Geometric coordinate in image pixels; ellipse rotation is in radians.")
@@ -180,9 +183,13 @@ class RegionControls:
             if isinstance(roi, PolygonROI):
                 for i, (x, y) in enumerate(roi.vertices):
                     im.push_id(i)
-                    changed, newx = im.input_float("Vertex x", float(x), step=0.5)
+                    changed, newx = captioned(
+                        im.input_float, "Vertex x", float(x), step=0.5, group="region"
+                    )
                     im.set_item_tooltip(tr("Horizontal image coordinate of this polygon vertex."))
-                    changed_y, newy = im.input_float("Vertex y", float(y), step=0.5)
+                    changed_y, newy = captioned(
+                        im.input_float, "Vertex y", float(y), step=0.5, group="region"
+                    )
                     im.set_item_tooltip(tr("Vertical image coordinate of this polygon vertex."))
                     if changed or changed_y:
                         roi.vertices[i] = [newx, newy]

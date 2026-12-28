@@ -149,7 +149,7 @@
               "target": "brush",
               "attr": "size",
               "kind": "int",
-              "label": "Brush size",
+              "label": "Brush size (px)",
               "minimum": 1,
               "maximum": 99,
               "description": "Edge length of the brush in pixels (1 to 99)."
@@ -159,7 +159,7 @@
               "target": "brush",
               "attr": "width",
               "kind": "float",
-              "label": "Brush width",
+              "label": "Brush width (px)",
               "minimum": 0.1,
               "maximum": 50.0,
               "decimals": 1,

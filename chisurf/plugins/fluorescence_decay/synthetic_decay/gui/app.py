@@ -15,9 +15,10 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import mark, tr
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.datasets import register_synthetic_fit
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import ACTIONS, action_button, window_size
+from chisurf.plugins.emtk_layout import ACTIONS, action_button, tool_header, window_size
 
 from .model import SyntheticDecayModel
 
@@ -181,6 +182,7 @@ class SyntheticDecayApp(ImApp):
                 self.item_rects[f"{name}.{key}"] = rect
 
     def controls(self, box):
+        tool_header(self)
         actions = [
             (
                 "Generate",
@@ -206,8 +208,6 @@ class SyntheticDecayApp(ImApp):
                 "Convolve with no instrument response (the IRF input picks one).",
                 self.clear_irf,
             ),
-            (None, "help", None, self.help_window.show),
-            (None, "guide", None, self.tour.start),
         ]
         # A None label is a shared action (name is its vocabulary key); its English label stays the
         # alias the tour targets.
@@ -216,15 +216,19 @@ class SyntheticDecayApp(ImApp):
                 label = ACTIONS[name].label
                 pressed = action_button(name, tooltip=tip)
             else:
-                pressed = im.button(label)
-                im.set_item_tooltip(tip)
+                usable = name != "clear_irf" or bool(self.model.irf_path)
+                im.begin_disabled(not usable)
+                # the main action is Generate; Fit group hands its result on
+                pressed = im.button(label, role="default" if name == "send_to_fit" else None)
+                im.end_disabled()
+                im.set_item_tooltip(tip if usable else tr("No instrument response is picked."))
             if pressed:
                 try:
                     action()
                     self.tour.notify_used(name)
                     self.tour.notify_used(label)
                 except Exception as exc:
-                    self.model.status = f"Error: {exc}"
+                    self.model.status = error_line(exc)
             self.item_rects[name] = im.get_item_rect()
             self.item_rects[label] = self.item_rects[name]
             if (index + 1) % 3 and index + 1 < len(actions):

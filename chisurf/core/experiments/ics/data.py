@@ -347,8 +347,8 @@ class IcsSettings:
         Frame lags :math:`\\Delta` to correlate. ``(0,)`` reproduces a classic
         RICS map; ``range(0, n)`` builds the full carpet.
     subtract_average : str
-        Background handling passed to the correlator: ``'frame'``, ``'stack'``
-        or ``''``.
+        What the fluctuations are measured from: ``'frame'`` the mean of every frame, ``'stack'`` the
+        mean image, ``''`` the mean of the whole stack.
     timing : IcsTiming
         Scanner timing and pixel size.
     extra : dict

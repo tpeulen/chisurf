@@ -150,8 +150,8 @@ or remove them in the complete draft.
 :name: fig-channel-definition-json
 :width: 100%
 
-The native complete-definition editor after reading the BH SPC-132 fixture.
-Apply and Cancel act on the draft; saving the named setup remains separate.
+The editor of the complete definition after reading the BH SPC-132 test file.
+Apply and Cancel act on the draft; saving the named setup is a separate step.
 ```
 
 
@@ -164,7 +164,7 @@ on a private copy of the setup: the working definition's loaded measurement,
 preview and timing stay in place. The setup's routing-channel order alternates
 VV and VH channels; the reference combines entries 1, 3, …
 into VV and entries 2, 4, … into VH, with the configured LUTs, shifts and
-micro-time binning. The native [VV/VH calculator](91_vv_vh_g_factor.md) then
+micro-time binning. The [VV/VH calculator](91_vv_vh_g_factor.md) then
 provides tail, background, fractional VH shift, channel flip, manual G,
 slow-reference mixing and uncertainty controls.
 
@@ -190,10 +190,10 @@ file/export/archive controls remain available for its standalone decay workflow.
 :name: fig-channel-definition-reference
 :width: 100%
 
-The native calculator embedded in the detector editor, driven with the measured
-BH SPC-132 photon fixture, binning 2 and the fixture's channel-0 shift of 2. The
-shown tail 425:925 maps to raw channels 850:1850; its G 1.32776 and SD 0.456709
-are workflow results for these inputs, not measured calibration ground truth.
+The calculator inside the detector editor, with the measured BH SPC-132 test
+file, binning 2 and the shift of 2 of its channel 0. The tail 425:925 shown
+corresponds to the raw channels 850:1850. G = 1.32776 and SD = 0.456709 are the
+results for these inputs, not the calibration of an instrument.
 The active setup's timing remains separate from the independent reference clock.
 ```
 

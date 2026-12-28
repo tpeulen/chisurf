@@ -55,7 +55,7 @@
                   "description": "Track a simulated movie instead of the loaded file."
                 },
                 {
-                  "type": "value", "attr": "sim_diffusion", "label": "True D [px²/frame]",
+                  "type": "value", "attr": "sim_diffusion", "label": "True D (px²/frame)",
                   "kind": "float", "decimals": 4, "minimum": 1e-06, "maximum": 10000.0,
                   "description": "Diffusion coefficient of the simulated particles, in pixels squared per frame."
                 },
@@ -70,7 +70,7 @@
                   "description": "Number of simulated frames."
                 },
                 {
-                  "type": "value", "attr": "sim_size", "label": "Field [px]",
+                  "type": "value", "attr": "sim_size", "label": "Field (px)",
                   "kind": "int", "minimum": 32, "maximum": 2048,
                   "description": "Width and height of the simulated frame. Memory grows as frames × size²; a very large request is refused rather than allowed to exhaust the machine."
                 },
@@ -103,17 +103,17 @@
                   "description": "Wavelet is the multiscale-product detector: it suppresses the background and rejects single hot pixels without any intensity threshold, and holds up at low signal. Quantile thresholds the raw frame and is cheaper, but needs bright, well-separated spots on a flat background."
                 },
                 {
-                  "type": "value", "attr": "threshold", "label": "Threshold [σ]",
+                  "type": "value", "attr": "threshold", "label": "Threshold (σ)",
                   "kind": "float", "decimals": 2, "minimum": 0.5, "maximum": 50.0,
                   "description": "Detection threshold in robust standard deviations of the wavelet response. Check the detections per frame in the report against what you expect before lowering it — noise admitted here becomes short spurious tracks that bias everything downstream."
                 },
                 {
-                  "type": "value", "attr": "min_area", "label": "Min area [px]",
+                  "type": "value", "attr": "min_area", "label": "Min area (px)",
                   "kind": "int", "minimum": 1, "maximum": 1000,
                   "description": "Smallest connected bright region that can be a particle. A diffraction-limited spot is always wider than one pixel; a dead or hot camera pixel is exactly one."
                 },
                 {
-                  "type": "value", "attr": "min_separation", "label": "Min separation [px]",
+                  "type": "value", "attr": "min_separation", "label": "Min separation (px)",
                   "kind": "float", "decimals": 2, "minimum": 0.0, "maximum": 200.0,
                   "description": "Two particles closer than this in the same frame are collapsed to the brighter one. Spots nearer than the point-spread function cannot be told apart anyway, and admitting both invents a particle for the linker to mis-assign."
                 }
@@ -126,12 +126,12 @@
               "collapsed": false,
               "sections": [
                 {
-                  "type": "value", "attr": "max_distance", "label": "Max step [px]",
+                  "type": "value", "attr": "max_distance", "label": "Max step (px)",
                   "kind": "float", "decimals": 2, "minimum": 0.1, "maximum": 1000.0,
                   "description": "Largest displacement that may be called the same particle between consecutive frames. This is the whole safety margin — set it from the physics, never from what makes the tracks look longest. The rms step of a Brownian particle is sqrt(4·D·dt) per frame and 37 % of the steps are longer: use two to three times the rms step."
                 },
                 {
-                  "type": "value", "attr": "max_frame_gap", "label": "Max gap [frames]",
+                  "type": "value", "attr": "max_frame_gap", "label": "Max gap (frames)",
                   "kind": "int", "minimum": 0, "maximum": 100,
                   "description": "How many missing frames a track may bridge; 0 disables gap closing. Every closed gap asserts that nothing else could have been there, so keep it small and check what changing it does to the answer."
                 }
@@ -144,12 +144,12 @@
               "collapsed": false,
               "sections": [
                 {
-                  "type": "value", "attr": "pixel_size", "label": "Pixel size [µm]",
+                  "type": "value", "attr": "pixel_size", "label": "Pixel size (µm)",
                   "kind": "float", "decimals": 5, "minimum": 1e-05, "maximum": 1000.0,
                   "description": "Physical pixel size. Leave at 1 to report D in pixels squared per frame."
                 },
                 {
-                  "type": "value", "attr": "frame_interval", "label": "Frame interval [s]",
+                  "type": "value", "attr": "frame_interval", "label": "Frame interval (s)",
                   "kind": "float", "decimals": 6, "minimum": 1e-06, "maximum": 10000.0,
                   "description": "Time between frames. Leave at 1 to report D per frame."
                 },
@@ -262,7 +262,7 @@
                      "description": "Number of detections linked into this track."},
                     {"key": "frames", "label": "Frames", "width": 120,
                      "description": "First and last frame the track spans."},
-                    {"key": "net", "label": "Net [px]", "width": 100,
+                    {"key": "net", "label": "Net (px)", "width": 100,
                      "description": "Straight-line distance from the first position to the last. Far larger than sqrt(4·D·T) suggests directed motion — or an identity swap."}
                   ]
                 }

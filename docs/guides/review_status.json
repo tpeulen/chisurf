@@ -815,7 +815,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "6f05142205cf1e4e92180e93896e516aaeef74bd1ff5335f0c8a202ef35403f0",
+    "sha256": "c0780d0744123d99328f8e71c0917ceccddee871a2dc2d18ae4e9b013799c216",
     "status": "ai-reviewed"
   },
   "98_clsm_generator.md": {

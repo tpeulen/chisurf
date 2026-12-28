@@ -187,8 +187,8 @@ for is a 20 % error in $D$ — set it explicitly when it matters.
 **Fit near lags only.** A new fit uses the whole map, and most of it holds no
 correlation, only noise that is common to many neighbouring lags. In simulated
 scans with $D$ = 2 µm²/s, $w_r$ = 250 nm and pixels of 50 nm the whole map gave
-1.65 ± 0.44 µm²/s, lags up to ±10 pixels (twice $w_r$) 2.04 ± 0.17 and up to ±4
-pixels 1.98 ± 0.09. Set the first and last column and row of the range in the
+1.96 ± 0.46 µm²/s, lags up to ±10 pixels (twice $w_r$) 1.98 ± 0.14 and up to ±4
+pixels 1.98 ± 0.10. Set the first and last column and row of the range in the
 **Analysis** panel. The zero lag is in the middle of the map: column 32 and row
 32 of a map of 64 × 64.
 

@@ -44,7 +44,7 @@ protocol for.
   µm²/s, a labelled protein a few tens, a membrane protein below one.
 * **Molecules in view** — too few and the correlation is noisy; too many and its
   amplitude (which goes as $1/N$) sinks into the background.
-* **Brightness [kHz/molecule]** — photons per second (in kHz) from a single molecule at the focus
+* **Brightness (kHz/molecule)** — photons per second (in kHz) from a single molecule at the focus
   centre. After frame count this is the dominant lever, and a dim label cannot
   be rescued by scanning cleverly.
 

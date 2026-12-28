@@ -64,6 +64,8 @@ class BurstSetupSelectionApp(SetupStepApp):
     ) -> None:
         self._on_changed = on_changed
         self.on_photons_dropped = None
+        #: Loads the workflow's example (the hub sets it); without one the button is not drawn.
+        self.on_load_example: Callable[[], None] | None = None
         self.on_proceed = on_proceed
         self.open_last_used = settings is None and (
             model is None or not model.data.get("detectors")
@@ -72,6 +74,10 @@ class BurstSetupSelectionApp(SetupStepApp):
             model=model or ChannelDefinition(settings), on_changed=self._changed, autoload=autoload
         )
         self.strip = load_view_spec(str(HERE / "setup_selection_strip.view.json"))["sections"]
+        self.start_sections = load_view_spec(str(HERE / "setup_selection_start.view.json"))[
+            "sections"
+        ]
+        self.start_form = FormState()
         self.help_window = EmTkHelpWindow(
             title="Setup Selection - Help",
             resource=HERE / "setup_selection_help.md",
@@ -176,11 +182,22 @@ class BurstSetupSelectionApp(SetupStepApp):
                 self.page.visibility[key] = False
 
     def _draw_window(self, box: Any = None) -> None:
+        if not self.has_detectors():
+            draw_sections(self.start_sections, self, self.start_form)
+            self.item_rects.update({f"start.{k}": v for k, v in self.start_form.rects.items()})
+            im.separator()
         if not self.advanced:
-            # Simple: no Guide / Help / Proceed (the hub's), no setup from the workspace
-            SetupStepApp._draw_window(self, box)
+            # Simple: no Guide / Help / Proceed (the hub's), no setup from the workspace; and the
+            # page (a choice and a table) only once it has a setup to choose or to show
+            if self.has_detectors() or self.model.setups or self.page.toolbar.loading:
+                SetupStepApp._draw_window(self, box)
             return
-        draw_sections(self.strip, self, self.strip_form)
+        # in a workflow Help, Guide and the way on (Next) are the hub's: the setup's name remains
+        strip = self.strip
+        if getattr(self, "workflow_step", False):
+            strip = [section for section in strip if section.get("type") != "button_row"]
+        self.strip_form.rects.clear()
+        draw_sections(strip, self, self.strip_form)
         self.item_rects.update(self.strip_form.rects)
         self.setup_input_form.rects.clear()
         draw_form(self.setup_input_spec, self.setup_input, self.setup_input_form)
@@ -220,6 +237,19 @@ class BurstSetupSelectionApp(SetupStepApp):
         if callable(self.on_proceed):
             self.on_proceed()
 
+    def has_detectors(self) -> bool:
+        """Whether a setup is open: the first steps are shown until then."""
+        return bool(self.model.data.get("detectors"))
+
+    def choose_files(self):
+        """First step without a setup: on to the files, whose first one proposes it."""
+        self.proceed()
+
+    def start_example(self):
+        """First step without data: the workflow's example."""
+        if callable(self.on_load_example):
+            self.on_load_example()
+
     def proceed_label(self):
         """Keep the caller's existing next-step label."""
         return tr(self.PROCEED_LABEL)
@@ -230,11 +260,13 @@ class BurstSetupSelectionApp(SetupStepApp):
 
     def enabled(self, name):
         """Proceed requires a detector and a real next-step callback."""
-        return (
-            bool(self.model.data.get("detectors") and callable(self.on_proceed))
-            if name == "proceed"
-            else True
-        )
+        if name == "proceed":
+            return self.has_detectors() and callable(self.on_proceed)
+        if name == "choose_files":
+            return callable(self.on_proceed)
+        if name == "start_example":
+            return callable(self.on_load_example)
+        return True
 
     # -- host input / persistence -------------------------------------------------------------------------- #
     def export_settings(self) -> dict[str, Any]:

@@ -89,81 +89,78 @@ def frame_pairs(n_frames: int, frame_lag: int) -> list[tuple[int, int]]:
     return [(i, i + d) for i in range(n_frames - d)]
 
 
-def normalise_ics(
-    ics_stack: np.ndarray,
-    images: np.ndarray,
-    x_range: Sequence[int],
-    y_range: Sequence[int],
-    mask: np.ndarray | None = None,
-) -> np.ndarray:
-    """Normalise a raw correlation stack to ``G`` when the correlator did not.
+def _bounds(span: Sequence[int] | None, size: int) -> tuple[int, int]:
+    """Return ``(start, stop)`` of a range on an axis of *size*; a negative stop means the end."""
+    if span is None:
+        return 0, size
+    start, stop = max(0, int(span[0])), int(span[1])
+    return start, size if stop < 0 or stop > size else stop
 
-    Some builds of the correlator return the unnormalised correlation. The
-    reference normalisation is ``G = corr / (<I>^2 * N)`` with ``N`` the number
-    of pixels in the region of interest. A raw correlation is recognised by a
-    median magnitude far above unity, which a normalised ``G`` cannot have.
+
+def _fluctuations(stack: np.ndarray, mode: str, mask: np.ndarray | None) -> np.ndarray:
+    """Return the stack without the chosen average; pixels outside *mask* are zero.
 
     Parameters
     ----------
-    ics_stack : numpy.ndarray
-        Correlation stack of shape ``(n, ny, nx)``.
-    images : numpy.ndarray
-        The image stack the correlation was computed from. When a *mask* was
-        applied, this is the already-masked stack.
-    x_range, y_range : sequence of int
-        Region of interest used for the correlation, as ``(start, stop)``.
+    stack : numpy.ndarray
+        Images of shape ``(n_frames, ny, nx)``.
+    mode : str
+        What the fluctuation is measured from: ``"frame"`` the mean of every frame, ``"stack"`` the
+        mean image, anything else the mean of the whole stack.
     mask : numpy.ndarray, optional
-        The boolean region the correlation was restricted to, shape
-        ``(ny, nx)``. Both ``<I>`` and ``N`` are taken over the pixels it keeps.
+        The pixels that belong to the region; every average is taken over them alone.
+    """
+    kept = stack if mask is None else stack[:, mask]
+    if mode == "frame":
+        average = kept.reshape(len(stack), -1).mean(axis=1)[:, None, None]
+    elif mode == "stack":
+        average = stack.mean(axis=0)
+    else:
+        average = kept.mean()
+    fluctuation = stack - average
+    return fluctuation if mask is None else fluctuation * mask
+
+
+def _correlate(
+    frames: np.ndarray, pairs: Sequence[tuple[int, int]], periodic: bool = False
+) -> np.ndarray:
+    """Sum of products over the pixels both frames share, for every lag up to half the frame.
+
+    The Fourier correlation is periodic: at a lag of a quarter of the image, a quarter of the pixels
+    is paired with the opposite edge. A margin of empty pixels keeps them apart.
+
+    Parameters
+    ----------
+    frames : numpy.ndarray
+        Images of shape ``(n, ny, nx)``.
+    pairs : sequence of tuple of int
+        The frames to correlate with each other.
+    periodic : bool
+        Leave the margin out: the frame continues at its opposite edge.
 
     Returns
     -------
     numpy.ndarray
-        The normalised correlation stack, or the input unchanged when it was
-        already normalised.
-
-    Notes
-    -----
-    ``<I>`` and ``N`` must describe the *same* set of pixels the correlation was
-    computed over. Taking them over the enclosing rectangle instead is wrong
-    whenever the region is not that rectangle: the pixels outside it have been
-    zeroed, so they drag the mean down while still being counted in ``N``. Since
-    ``G(0)`` scales as ``1/N_particles``, that misnormalisation lands directly on
-    the reported particle number and concentration.
+        One map per pair, shape ``(n_pairs, ny, nx)``, zero lag at ``(ny // 2, nx // 2)``.
     """
-    finite = np.isfinite(ics_stack)
-    if not np.any(finite):
-        return ics_stack
-    if float(np.median(np.abs(ics_stack[finite]))) <= 1.0:
-        return ics_stack
+    n, ny, nx = frames.shape
+    py, px = (ny, nx) if periodic else (ny + ny // 2 + 1, nx + nx // 2 + 1)
+    padded = np.zeros((n, py, px))
+    padded[:, :ny, :nx] = frames
+    raw = tttrlib.CLSMImage.compute_ics(
+        images=padded,
+        x_range=[0, -1],
+        y_range=[0, -1],
+        subtract_average="",
+        frames_index_pairs=[(int(a), int(b)) for a, b in pairs],
+    )
+    rows = (np.arange(ny) - ny // 2) % py
+    cols = (np.arange(nx) - nx // 2) % px
+    return np.asarray(raw, dtype=float).reshape(len(pairs), py, px)[:, rows[:, None], cols]
 
-    ny_full, nx_full = int(images.shape[1]), int(images.shape[2])
-    x0, x1 = int(x_range[0]), int(x_range[1])
-    y0, y1 = int(y_range[0]), int(y_range[1])
-    if x1 < 0 or x1 > nx_full:
-        x1 = nx_full
-    if y1 < 0 or y1 > ny_full:
-        y1 = ny_full
-    x0, y0 = max(0, x0), max(0, y0)
-    roi = images[:, y0:y1, x0:x1]
-    sub_mask = None if mask is None else np.asarray(mask, dtype=bool)[y0:y1, x0:x1]
-    if roi.ndim != 3 or roi.size == 0:
-        roi = images
-        sub_mask = None if mask is None else np.asarray(mask, dtype=bool)
 
-    if sub_mask is not None and sub_mask.shape == roi.shape[1:]:
-        n_pixels = float(np.count_nonzero(sub_mask))
-        if n_pixels <= 0.0:
-            return ics_stack
-        mean_intensity = float(roi[:, sub_mask].mean())
-    else:
-        mean_intensity = float(roi.mean())
-        n_pixels = float(roi.shape[1] * roi.shape[2])
-
-    norm = mean_intensity**2 * n_pixels
-    if not np.isfinite(norm) or norm <= 0.0:
-        return ics_stack
-    return ics_stack / norm
+#: Images correlated in one go, in bytes of the images with their margin.
+_CHUNK_BYTES = 128 * 2**20
 
 
 #: Most parts a stack is divided into for the error bars of a fit, and the most memory for them.
@@ -171,18 +168,12 @@ _MAX_PARTS = 50
 _MAX_PARTS_BYTES = 32 * 1024**2
 
 
-def _mean_of_parts(maps: np.ndarray, n_parts: int) -> np.ndarray:
-    """The mean of each of *n_parts* runs of consecutive *maps*."""
-    edges = np.linspace(0, len(maps), n_parts + 1).round().astype(int)
-    return np.array([maps[a:b].mean(axis=0) for a, b in zip(edges[:-1], edges[1:])], np.float32)
-
-
 def compute_ics_carpet(
     images: np.ndarray,
     settings: IcsSettings | None = None,
     mask: np.ndarray | ROI | None = None,
     use_fftshift: bool = True,
-    **kwargs: Any,
+    periodic: bool = False,
 ) -> IcsCarpet:
     """Compute the spatiotemporal correlation carpet of an image stack.
 
@@ -205,14 +196,17 @@ def compute_ics_carpet(
         the stack, so intensity-dependent regions work) or a ready-made boolean
         array ``(ny, nx)``. The stack is **cropped** to the region's bounding
         box, so the returned maps are the size of that box rather than of the
-        input. A region that is not its own bounding box additionally zeroes the
-        remaining corners, which biases ``G`` slightly (see Notes).
+        input. Pixels of the box outside the region take no part (see Notes).
     use_fftshift : bool
         Centre the zero lag in each spatial map. When false the maps are left in
         FFT order, with the zero lag at ``[0, 0]``, and the returned lag grids
         are built in that same order so that map and grids stay paired.
-    **kwargs
-        Extra keyword arguments forwarded to the low-level correlator.
+    periodic : bool
+        Correlate the image as if it continued at its opposite edge and divide every lag by the same
+        number of pixels. The amplitude then falls with the lag and a peak that leaves on one side
+        returns on the other, but the subtracted mean is one constant for the whole map. That is what
+        tracking a peak within a small tile needs
+        (:mod:`~chisurf.core.experiments.ics.flow_map`), and never what a fit needs.
 
     Returns
     -------
@@ -229,14 +223,14 @@ def compute_ics_carpet(
 
     Notes
     -----
-    A region is applied by **cropping**, not by blanking pixels in place. A
-    zeroed pixel is not an absent one: it still enters the correlator's sum and
-    the frame average it subtracts from every other pixel, which inflated
-    ``G(0)`` — and so deflated the particle number read from it — by about 15 %
-    for a rectangle and far more for a ragged region. Cropping is exact whenever
-    the region *is* its bounding box. For a ragged region the corners of that
-    box must still be zeroed, so a residual bias remains; removing it needs
-    correlator-level support for excluded pixels.
+    A map is ``G = <dI(r + lag) dI(r)> / <I>^2``, where the average runs over the pixel pairs that
+    exist at that lag: ``(nx - |xi|) (ny - |psi|)`` for a rectangle, the correlation of the region
+    with itself for any other shape (arbitrary-region RICS, Hendrix et al., Biophys. J. 111 (2016)
+    1785). No pixel is paired with the opposite edge of the image, and a pixel outside the region
+    counts nowhere, so the amplitude depends neither on the size nor on the shape of the region. The
+    price is paid in noise: the largest lags average the fewest pairs.
+
+    A lag at which the region holds no pair of pixels has the value 0 and an infinite error.
     """
     if tttrlib is None:
         raise RuntimeError("tttrlib is not available; cannot compute ICS")
@@ -246,40 +240,53 @@ def compute_ics_carpet(
 
     stack = _ensure_3d_stack(images)
     n_frames, ny, nx = stack.shape
+    # a frame lasts as long as all its lines, however few of them are correlated
+    timing = settings.timing.resolved(n_lines=ny)
 
-    region_mask: np.ndarray | None = None
+    region: np.ndarray | None = None
+    y0, y1 = _bounds(settings.y_range, ny)
+    x0, x1 = _bounds(settings.x_range, nx)
     if mask is not None:
         m = as_mask(mask, (ny, nx), image=stack)
         if m.shape != (ny, nx):
             raise ValueError(f"Mask shape {m.shape} does not match image shape {(ny, nx)}")
+        m = m[y0:y1, x0:x1]
         rows = np.flatnonzero(m.any(axis=1))
         cols = np.flatnonzero(m.any(axis=0))
         if rows.size == 0 or cols.size == 0:
             raise ValueError("The region selects no pixels; nothing to correlate")
-        # Crop to the region rather than zeroing it in place. A zeroed pixel is
-        # not an absent pixel: it still enters the correlator's sum and its
-        # frame-average subtraction, which biases G by ~15 % for a rectangle and
-        # far more for a ragged region. Cropping removes those pixels outright,
-        # which is exact whenever the region *is* its bounding box.
-        y0, y1 = int(rows[0]), int(rows[-1]) + 1
-        x0, x1 = int(cols[0]), int(cols[-1]) + 1
-        stack = np.ascontiguousarray(stack[:, y0:y1, x0:x1])
-        m = m[y0:y1, x0:x1]
-        if not m.all():
-            # A ragged region still has to zero the corners of its own bounding
-            # box, so the bias above is reduced but not removed. Normalising over
-            # the kept pixels (below) is the most that can be done without
-            # correlator-level support for excluded pixels.
-            stack = stack * m[None, ...]
-        region_mask = m
-        n_frames, ny, nx = stack.shape
-
-    x_range = list(settings.x_range) if settings.x_range is not None else [0, -1]
-    y_range = list(settings.y_range) if settings.y_range is not None else [0, -1]
+        m = m[rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1]
+        y0, y1 = y0 + int(rows[0]), y0 + int(rows[-1]) + 1
+        x0, x1 = x0 + int(cols[0]), x0 + int(cols[-1]) + 1
+        region = None if m.all() else m
+    stack = stack[:, y0:y1, x0:x1]
+    n_frames, ny, nx = stack.shape
+    if stack.size == 0:
+        raise ValueError("The region selects no pixels; nothing to correlate")
 
     subtract_average = settings.subtract_average or ""
     if subtract_average not in ("frame", "stack", ""):
         subtract_average = "frame"
+
+    line_shift, pixel_shift = np.indices((ny, nx))
+    line_shift = (line_shift - ny // 2).astype(float)
+    pixel_shift = (pixel_shift - nx // 2).astype(float)
+
+    # how many pairs of pixels stand behind every lag
+    if periodic:
+        kept = ny * nx if region is None else int(np.count_nonzero(region))
+        n_pairs_of_pixels = np.full((ny, nx), float(kept))
+    elif region is None:
+        n_pairs_of_pixels = (ny - np.abs(line_shift)) * (nx - np.abs(pixel_shift))
+    else:
+        n_pairs_of_pixels = np.round(_correlate(region[None].astype(float), [(0, 0)])[0])
+    mean_intensity = float((stack if region is None else stack[:, region]).mean())
+    norm = mean_intensity**2 * n_pairs_of_pixels
+    empty = ~(norm > 0.0)
+    norm = np.where(empty, 1.0, norm)
+
+    stack = _fluctuations(stack, subtract_average, region)
+    chunk = max(1, _CHUNK_BYTES // (8 * 5 * ny * nx))
 
     lags = [int(d) for d in settings.frame_lags] or [0]
     counts = [len(pairs) for pairs in (frame_pairs(n_frames, d) for d in lags) if pairs]
@@ -296,40 +303,32 @@ def compute_ics_carpet(
         pairs = frame_pairs(n_frames, d)
         if not pairs:
             continue
-        ics_kwargs: dict[str, Any] = {
-            "images": stack,
-            "x_range": list(x_range),
-            "y_range": list(y_range),
-            "subtract_average": subtract_average,
-            "frames_index_pairs": pairs,
-        }
-        ics_kwargs.update(kwargs)
-        raw = tttrlib.CLSMImage.compute_ics(**ics_kwargs)
-        # Correlator builds before the compute_ics fix allocate one map per frame
-        # *pair* but declare the first dimension as the number of input *frames*.
-        # For any lag > 0 there are fewer pairs than frames, so the returned
-        # array over-declares its length and touching the tail reads past the
-        # allocation. Fixed upstream and ChiSurf builds that source, so this is
-        # belt-and-braces against an older local build; slicing to the pair count
-        # first only touches shape metadata, never the data.
-        raw = np.asarray(raw)[: len(pairs)]
-        raw = np.asarray(raw, dtype=float)
-        if raw.ndim == 2:
-            raw = raw[None, ...]
-        raw = normalise_ics(raw, stack, x_range, y_range, mask=region_mask)
-
-        n_pairs = raw.shape[0]
-        mean = raw.mean(axis=0)
+        # The mean and the scatter over the frame pairs, updated chunk by chunk.
+        n, mean, scatter = 0, np.zeros((ny, nx)), np.zeros((ny, nx))
+        part_of = np.arange(len(pairs)) * n_parts // len(pairs)  # consecutive pairs, equal shares
+        pieces = np.zeros((n_parts if n_parts >= MIN_REPEATS else 0, ny, nx))
+        for start in range(0, len(pairs), chunk):
+            part = pairs[start : start + chunk]
+            first = stack[[a for a, _ in part]]
+            if d == 0:
+                raw = _correlate(first, [(k, k) for k in range(len(part))], periodic)
+            else:
+                both = np.concatenate([first, stack[[b for _, b in part]]])
+                raw = _correlate(both, [(k, k + len(part)) for k in range(len(part))], periodic)
+            raw /= norm
+            if len(pieces):
+                np.add.at(pieces, part_of[start : start + len(part)], raw)
+            m_part, k = raw.mean(axis=0), len(part)
+            scatter += ((raw - m_part) ** 2).sum(axis=0) + (m_part - mean) ** 2 * n * k / (n + k)
+            mean += (m_part - mean) * k / (n + k)
+            n += k
         # a single pair has no scatter: zero, as for a single segment of a pCF
-        err = raw.std(axis=0, ddof=1) / np.sqrt(n_pairs) if n_pairs > 1 else np.zeros_like(mean)
-        pieces = _mean_of_parts(raw, n_parts) if n_parts >= MIN_REPEATS else None
-        if use_fftshift:
-            mean = np.fft.fftshift(mean)
-            err = np.fft.fftshift(err)
-            if pieces is not None:
-                pieces = np.fft.fftshift(pieces, axes=(1, 2))
-        if pieces is not None:
-            parts.append(pieces)
+        err = np.sqrt(scatter / (n - 1) / n) if n > 1 else np.zeros_like(mean)
+        mean[empty], err[empty] = 0.0, np.inf
+        if n_parts >= MIN_REPEATS:
+            pieces /= np.bincount(part_of, minlength=n_parts)[:, None, None]
+            pieces[:, empty] = 0.0
+            parts.append(pieces.astype(np.float32))
         maps.append(mean)
         errors.append(err)
         realised.append(d)
@@ -340,27 +339,23 @@ def compute_ics_carpet(
     correlation = np.asarray(maps, dtype=float)
     error = np.asarray(errors, dtype=float)
 
-    ny_out, nx_out = correlation.shape[1], correlation.shape[2]
-    line_shift, pixel_shift = np.indices((ny_out, nx_out))
-    line_shift = (line_shift - ny_out // 2).astype(float)
-    pixel_shift = (pixel_shift - nx_out // 2).astype(float)
+    split = np.stack(parts, axis=1) if parts else None
     if not use_fftshift:
-        # The maps were left in FFT order, so the grids have to follow them: the
-        # centred grids above describe a shifted map only. Every consumer pairs a
-        # carpet element with the lag at the same index — zero_lag_index, the TICS
-        # decay, lag_time_grid and the model fit — so a centred grid over an
-        # unshifted map reads the wrong point at every position.
-        line_shift = np.fft.ifftshift(line_shift, axes=0)
-        pixel_shift = np.fft.ifftshift(pixel_shift, axes=1)
-
-    timing = settings.timing.resolved(n_lines=ny)
+        # The grids follow the maps: every consumer pairs a carpet element with the lag at the same
+        # index -- zero_lag_index, the TICS decay, lag_time_grid and the model fit.
+        correlation = np.fft.ifftshift(correlation, axes=(1, 2))
+        error = np.fft.ifftshift(error, axes=(1, 2))
+        split = None if split is None else np.fft.ifftshift(split, axes=(2, 3))
+        line_shift = np.fft.ifftshift(line_shift)
+        pixel_shift = np.fft.ifftshift(pixel_shift)
 
     meta: dict[str, Any] = {
         "n_input_frames": int(n_frames),
         "fftshifted": bool(use_fftshift),
-        "x_range": tuple(x_range),
-        "y_range": tuple(y_range),
+        "x_range": (x0, x1),
+        "y_range": (y0, y1),
         "subtract_average": subtract_average,
+        "periodic": bool(periodic),
     }
 
     return IcsCarpet(
@@ -371,5 +366,5 @@ def compute_ics_carpet(
         frame_lags=np.asarray(realised, dtype=int),
         timing=timing,
         meta=meta,
-        parts=np.stack(parts, axis=1) if parts else None,
+        parts=split,
     )

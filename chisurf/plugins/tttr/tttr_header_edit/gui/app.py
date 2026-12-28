@@ -27,7 +27,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.core.plugin.workspace_input import input_section, spec_for
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button
+from chisurf.plugins.emtk_layout import action_button, tool_header
 
 if TYPE_CHECKING:
     from .native import NativeHeaderEditor
@@ -154,16 +154,13 @@ class HeaderEditorGui(TourTarget):
     # ── the tags dock ─────────────────────────────────────────────────────
 
     def _draw_tags(self, box: tuple[float, float, float, float]) -> None:
-        if action_button("example", id="load_example"):
-            self.load_example()
-            self.tour.notify_used("load_example")
-        im.set_item_tooltip(
-            tr(
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
                 "Generate a deterministic demonstration PTU in the settings cache and read its header."
-            )
+            ),
         )
-        self.remember("load_example")
-        im.same_line()
         if im.button(tr("➕ Add")):
             self._rows.append({"name": "NewTag", "type": "AnsiString", "value": "", "idx": "-1"})
             self._commit()
@@ -171,20 +168,6 @@ class HeaderEditorGui(TourTarget):
         im.set_item_tooltip(tr("Append a new header tag with a placeholder name."))
         self.remember("add")
         im.same_line()
-        if action_button("guide"):
-            self.start_guide()
-        self.remember("guide")
-        if im.get_line_avail() < 170.0:
-            im.new_line()
-        else:
-            im.same_line()
-        if action_button("help"):
-            self.show_help()
-        self.remember("help")
-        if im.get_line_avail() < 170.0:
-            im.new_line()
-        else:
-            im.same_line()
         if im.button(tr("💾 Save as PTU"), role="primary"):
             if callable(self.on_save):
                 self.on_save()
@@ -219,10 +202,10 @@ class HeaderEditorGui(TourTarget):
         rows = self._rows
         table_h = max(float(box[3]) - 92.0, 120.0)
         if im.begin_table("header_tags", 5, _TABLE_FLAGS, (0, table_h)):
-            im.table_setup_column("Name", im.TableColumnFlags.WIDTH_FIXED, 170.0)
-            im.table_setup_column("Type", im.TableColumnFlags.WIDTH_FIXED, 120.0)
-            im.table_setup_column("Value", im.TableColumnFlags.WIDTH_STRETCH)
-            im.table_setup_column("Idx", im.TableColumnFlags.WIDTH_FIXED, 60.0)
+            im.table_setup_column("Name", im.TableColumnFlags.WIDTH_STRETCH, 1.0)
+            im.table_setup_column("Type", im.TableColumnFlags.WIDTH_FIXED, 110.0)
+            im.table_setup_column("Value", im.TableColumnFlags.WIDTH_STRETCH, 1.0)
+            im.table_setup_column("Index", im.TableColumnFlags.WIDTH_FIXED, 46.0)
             im.table_setup_column("", im.TableColumnFlags.WIDTH_FIXED, 30.0)
             im.table_headers_row()
             for i, row in enumerate(rows):

@@ -151,25 +151,28 @@ class FilterPanel:
         return f"Fit range: {lo}:{hi} TAC bins"
 
     def enabled(self, name: str) -> bool:
-        running = self.app.job.running
-        if name == "stop":
-            return running
-        if name in ("guide", "help"):
-            return True
-        if running:
+        if self.disabled_reason(name):
             return False
-        if name in ("save_project", "export_results", "export"):
-            return name != "export_results" or bool(self.m.results())
+        return name == "stop" or not self.app.job.running
+
+    def disabled_reason(self, name: str) -> str:
+        """What the action *name* still needs ('' when only a running calculation can block it)."""
+        if name == "stop" and not self.app.job.running:
+            return "Nothing is running."
+        if name == "export_results" and not self.m.results():
+            return "No filters are calculated yet."
         if name in ("edit_component", "duplicate_component", "remove_component"):
-            return 0 <= self.app.selected_component < len(self.m.components)
-        if name in ("unlink_parameter",):
-            return (
-                self.app.selected_parameter is not None
-                and getattr(self.app.selected_parameter, "link", None) is not None
-            )
-        if name == "link_parameter":
-            return self.app.selected_parameter is not None
-        return True
+            if not 0 <= self.app.selected_component < len(self.m.components):
+                return "Select a component in the table first."
+        if name in ("link_parameter", "unlink_parameter"):
+            if self.app.selected_parameter is None:
+                return "Select a parameter in the table first."
+        if (
+            name == "unlink_parameter"
+            and getattr(self.app.selected_parameter, "link", None) is None
+        ):
+            return "This parameter is not linked."
+        return ""
 
     # -- the components table ----------------------------------------------------------------------------------- #
     def component_columns(self):
@@ -514,17 +517,11 @@ class FilterPanel:
         )
 
     def load_example(self):
-        """*Load example*: the synthetic two-component example, populated and computed."""
-        self.app.submit(lambda model: (model.populate_example(), model.compute()))
+        """*Load example*, as the button of the first row."""
+        self.app.load_example()
 
     def stop(self):
         self.app.job.stop()
-
-    def guide(self):
-        self.app.tour.start()
-
-    def help(self):
-        self.app.help.show()
 
     def add_lifetime(self):
         self.app.new_component("lifetime")
@@ -637,6 +634,9 @@ class ComponentPanel:
     def enabled(self, name):
         return True
 
+    def disabled_reason(self, name):
+        return ""
+
     def add_spectrum_row(self):
         self.source.setdefault("amplitudes", []).append(1.0)
         self.source.setdefault("lifetimes", []).append(2.0)
@@ -742,9 +742,9 @@ def component_spec(source: dict) -> dict:
             if model == "gaussian_lifetime"
             else (
                 ("donor_lifetime", "Donor lifetime (ns)"),
-                ("forster_radius", "Foerster radius (A)"),
-                ("mean_distance", "Mean distance (A)"),
-                ("sigma_distance", "Distance width (A)"),
+                ("forster_radius", "Förster radius (Å)"),
+                ("mean_distance", "Mean distance (Å)"),
+                ("sigma_distance", "Distance width (Å)"),
             )
         )
         for key, label in fields:
@@ -788,8 +788,8 @@ def component_spec(source: dict) -> dict:
         )
         for key, label in (
             ("transfer_efficiency", "Transfer efficiency"),
-            ("distance", "Distance (A)"),
-            ("forster_radius", "Foerster radius (A)"),
+            ("distance", "Distance (Å)"),
+            ("forster_radius", "Förster radius (Å)"),
             ("kappa2", "kappa squared"),
             ("x_donly", "Donor-only fraction"),
         ):
@@ -825,8 +825,8 @@ def component_spec(source: dict) -> dict:
         if source.get("fret_mode") == "distance":
             for i in range(len(source.get("distance_rows", []))):
                 for key, label in (
-                    ("dmean", "Distance mean (A)"),
-                    ("dsigma", "Distance width (A)"),
+                    ("dmean", "Distance mean (Å)"),
+                    ("dsigma", "Distance width (Å)"),
                     ("damp", "Distance amplitude"),
                 ):
                     s.append(

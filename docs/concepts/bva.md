@@ -22,12 +22,10 @@ variance on top of that shot-noise floor. BVA makes that excess visible
 For the step-by-step workflow in ChiSurf, see the guide
 {doc}`/guides/08_burst_variance_analysis`.
 
-The native host dimensions and dock/control layout do not enter the BVA
-statistic. Photon routing, micro-time gates, inclusive burst boundaries and
-the slicing settings do. A format-discovery fix must preserve those arrays
-and the one-row-per-burst output contract; skipping a binary cache file is not
-permission to discard a genuine zero-valued or nonfinite burst. The workflow
-is in {doc}`/guides/08_burst_variance_analysis`.
+The result depends on four things: which detector a photon belongs to, the
+micro-time gates, the first and last photon of every burst, and the slicing
+settings. Every burst keeps its row in the table, also when its value is zero
+or cannot be computed.
 
 ## The idea: split each burst and measure the scatter
 
@@ -140,8 +138,10 @@ efficiencies and will be read as dynamics if it is not excluded first:
   linker dynamics, dye sticking to the biomolecule and releasing, or rotational
   states with different quantum yields.
 - **Background** shifts the mean toward the background ratio. Its share is larger
-  at the dim edges of a burst, which adds a little variance: 1–3 % of the standard
-  deviation at 2–5 kHz background and 40–100 kHz peak rate, more in dimmer bursts.
+  at the dim edges of a burst, which adds a little variance: 0.4–2.5 % of the
+  standard deviation at 2–5 kHz background, 40–100 kHz peak rate and $E = 0.25$.
+  It is more in dimmer bursts and where the ratio of the molecule is far from
+  that of the background (up to 9 % at $E = 0.05$).
 - **Spectral crosstalk and direct excitation** shift and compress the axis. The
   slices stay binomial with the new probability, so a static population moves
   *along* the static line, not off it.
@@ -176,12 +176,76 @@ window* {cite}`torella2011`. Filtered FCS {cite}`felekyan2012` and ns-FCS
 ## Per-burst classification
 
 The static line is the root-mean-square scatter of a static molecule with many slices. A
-fifth (bursts of 4 slices) to two fifths (40 slices) of all static bursts lie above it,
-and the fewer slices a burst has the further. ChiSurf therefore classifies each burst
+fifth to a third (bursts of 4 slices, depending on $E$) to two fifths (40 slices) of all
+static bursts lie above it, and the fewer slices a burst has the further. ChiSurf therefore
+classifies each burst
 against its own **static bound**: the 95 % quantile of the SD of binomial simulations
 with the burst's slice photon numbers and proximity ratio. `BVA Class` is 1 (static), 0
 (dynamic) or −1 (untested), stored beside `SD(Proximity Ratio)`; see
 [burst variance](burst_variance.md) for the engine BVA shares with [SVA](sva.md).
+
+(concept-bva-summary)=
+## Model summary
+
+This is what **Burst Variance** computes for the analysis *FRET variance
+(BVA)* ({src}`chisurf/core/fluorescence/burst/variance.py`; the slices are cut
+by `tttrlib.BurstVariance`).
+
+**Assumptions.** Under the hypothesis that is tested, the molecule has one
+proximity ratio $E$ during the burst, and every photon of the two streams is
+an acceptor photon with probability $E$, independently of the others.
+
+**Equations as computed.**
+
+1. The photons of `R|G` (acceptor) and `G|G` (donor) of a burst are cut, in the
+   order of their arrival, into $m$ slices of $n$ photons. The photons left
+   over at the end are not used.
+2. $E_i = n_A^{(i)}/n$, $\bar{E} = \frac{1}{m}\sum_i E_i$ and
+   $s_E = \sqrt{\frac{1}{m}\sum_i (E_i - \bar{E})^2}$.
+3. Static line of the plot: $\sigma_\text{sn}(E) = \sqrt{E(1-E)/n}$.
+4. Static bound of a burst: the burst is simulated 300 times with its own $m$,
+   $n$ and its pooled ratio (binomial); the bound is the 95 % quantile of the
+   simulated $s_E$.
+5. Class: 1 (static) when $s_E$ is not above the bound, 0 (dynamic) when it
+   is, −1 (untested) when the burst has fewer than two slices.
+
+**Names in the program.**
+
+| Name | Symbol | Unit | Meaning |
+|---|---|---|---|
+| **Slice by photons** | | | on: slices of a fixed number of photons; off: time windows |
+| **Photons per slice** | $n$ | photons | 5 at first |
+| **Window length** | | ms | length of a time window; 1 ms at first |
+| **Min photons per slice** | | photons | slices with fewer photons do not count; 1 at first |
+| **Static bound** | | 1 | the quantile of step 4; 0.95 at first |
+| `Proximity Ratio Mean` | $\bar{E}$ | 1 | column of the burst table |
+| `SD(Proximity Ratio)` | $s_E$ | 1 | column of the burst table |
+| `BVA Class` | | | 1, 0 or −1 |
+
+**Objective and uncertainty.** Nothing is fitted. The test is a comparison of
+$s_E$ with the bound. By construction 5 % of all static bursts are called
+dynamic. $s_E$ of a burst with $m$ slices has a relative scatter of about
+$1/\sqrt{2m}$.
+
+**Where it fails.** Exchange faster than a slice or slower than a burst is
+called static. Blinking, bleaching and two molecules in one burst are called
+dynamic. The bound uses no background unless **Background-aware bounds** is on.
+With a detector setup that has no donor detector or no FRET acceptor detector
+(`R|G`), **Run** is grey and its tooltip gives the reason; a setup with only `G|G`
+and `R|R` is not enough.
+
+**Checked.** For 2000 simulated bursts of 22 to 300 photons, mean, $s_E$ and
+number of slices of the program equal steps 1 and 2 (largest difference
+$3 \times 10^{-16}$); on the simulated ALEX measurement the two engines
+(tttrlib, numpy) agree for all 436 tested bursts, and the stored
+`SD(Proximity Ratio)` is their value. `shot_noise_sd` gives 0.2236 ($n$ = 5)
+and 0.1118 ($n$ = 20) at $E$ = 0.5. Of static bursts ($E$ = 0.4) with 4, 10
+and 40 slices, 4.7 %, 5.0 % and 5.6 % are called dynamic; 28 %, 36 % and 44 %
+lie above the static line. With exchange between $E$ = 0.2 and 0.8 and 200
+photons per burst, 98 % are called dynamic when a state lasts 25 photons, 80 %
+at 100 photons, 6 % at 2 photons and 6 % at 5000 photons. On the simulated
+measurement, whose species are static, 46 of 436 tested bursts (10.6 %) are
+called dynamic: the 5 % of the test and the bursts with two molecules.
 
 ## See also
 

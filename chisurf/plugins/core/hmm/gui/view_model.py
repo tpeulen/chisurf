@@ -285,18 +285,23 @@ class HmmViewModel:
 
     def enabled(self, name: str) -> bool:
         """Whether the control *name* is usable now: nothing is edited while a fit runs."""
-        if self.busy:
-            return False
+        return not self.busy and not self.disabled_reason(name)
+
+    def disabled_reason(self, name: str) -> str:
+        """What the action *name* still needs ('' when it can be used)."""
         if name in ("request_run", "request_scan", "run", "run_scan"):
-            return bool(self._traces or self.files)
-        if name == "save_result":
-            return self._fit is not None
-        if name == "remove_file":
-            return bool(self.files)
-        return True
+            if not (self._traces or self.files):
+                return "Pick a trace in the Input section first, or press Load example."
+        if name == "save_result" and self._fit is None:
+            return "Press Fit first."
+        if name == "remove_file" and not self.files:
+            return "No file is picked."
+        return ""
 
     def file_rows(self) -> list[dict]:
-        """One record per selected trace file."""
+        """One record per selected trace file; a trace that is no file (the example) by its label."""
+        if not self.files:
+            return [{"file": row["trace"], "path": ""} for row in self.trace_rows()]
         return [{"file": pathlib.Path(p).name, "path": p} for p in self.files]
 
     def select_file(self, record=None) -> None:

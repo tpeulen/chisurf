@@ -17,12 +17,13 @@ from typing import Any
 from emtk import im
 from emtk.app import ImApp
 from emtk.docking import DockManager, Region
+from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.core.plugin.workspace_input import spec_for, with_workspace_input
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from .model import TttrToPtoModel
 
@@ -96,15 +97,15 @@ class TttrToPtoApp(RestsWhenIdle, ImApp):
         self.tour.draw(*vp.size)
 
     def draw_conversion(self, box: Any) -> None:
-        """The window: Help / Guide, the hint, the buttons, the status and the history."""
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.separator()
+        """The window: the header, the hint, the buttons, the status and the history."""
+        tool_header(
+            self,
+            example=self.model.load_example,
+            example_tip=tr(
+                "Make an example photon file in the settings folder, add it to the workspace and "
+                "convert it to a .pto container."
+            ),
+        )
         draw_sections(self.sections, self.model, self.form, titles=False)
         if TABLE_NAME in self.form.rects:
             self.item_rects["conversion_table"] = self.form.rects[TABLE_NAME]

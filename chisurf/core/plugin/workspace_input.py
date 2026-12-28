@@ -41,6 +41,7 @@ __all__ = [
     "WorkspaceInputMixin",
     "address_of",
     "build_payload",
+    "described",
     "input_section",
     "matches",
     "parse",
@@ -424,20 +425,32 @@ def plugins_accepting(catalog: dict[str, dict], rows: list[dict]) -> list[tuple[
     return out
 
 
+def described(spec: WorkspaceInput, last: str = ", ") -> str:
+    """What *spec* takes, in words: ``"photon streams, burst runs"`` (else its experiments).
+
+    *last* stands before the last one: ``" or "`` in "No trajectories or structures yet".
+    """
+    from chisurf.core.data_kinds import KINDS
+
+    kinds = [KINDS[k].plural.lower() for k in spec.kinds if k in KINDS] or list(spec.experiments)
+    return last.join([", ".join(kinds[:-1]), kinds[-1]]) if len(kinds) > 1 else "".join(kinds)
+
+
 # -- the generated Input section --------------------------------------------------------- #
 def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
     """The AutoForm section a plugin's form shows for *spec*: the workspace rows it takes.
 
     One dataset: picking a row hands it over. Several: rows are selected, then *Use selected*.
     """
-    from chisurf.core.data_kinds import KINDS
-
-    kinds = ", ".join(KINDS[k].plural.lower() for k in spec.kinds if k in KINDS) or ", ".join(
-        spec.experiments
-    )
+    kinds = described(spec)
+    # Saved settings are an extra: without any in the workspace one line stands for the empty list.
+    listed: dict[str, Any] = {}
+    if tuple(spec.kinds) == ("setup",):
+        listed = {"hidden_when": {"attr": "workspace_input_none", "equals": True}}
     table: dict[str, Any] = {
         "type": "custom",
         "key": "data_table",
+        **listed,
         "description": (
             f"The {kinds} in the workspace this tool takes. Data enters ChiSurf by dropping files "
             "on the window; pick here what this tool works on, drag rows down into the tool, or "
@@ -447,6 +460,8 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
             "source": "workspace_input_rows",
             "row_key": "uid",
             "tooltip_key": "address",
+            # The row's tooltip and the line below ("Using …") name the file: no path under the rows.
+            "selection_note": False,
             # a group of files dropped together is one folded row, its files under it
             "tree_key": "parent",
             "expanded_attr": "workspace_input_expanded",
@@ -483,6 +498,13 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
             ],
         },
     }
+    hint: dict[str, Any] = {
+        "type": "info",
+        "key": "workspace_input_hint",
+        "source": "workspace_input_hint",
+        "wrap": True,
+        "description": "What is chosen, or how to add data.",
+    }
     if spec.many:
         table["options"]["selection_attr"] = "workspace_input_selection"
         return {
@@ -491,20 +513,24 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
             "sections": [
                 table,
                 {
-                    "type": "info",
-                    "key": "workspace_input_hint",
-                    "source": "workspace_input_hint",
-                    "wrap": True,
-                    "description": "What is chosen, or how to add data.",
-                },
-                {
-                    "type": "button_row",
-                    "buttons": [
+                    # one row: the button as wide as its caption, what to do beside it
+                    "type": "panel",
+                    "title": "",
+                    "n_col": 2,
+                    "sections": [
                         {
-                            "action": "workspace_input_use",
-                            "label": "Use selected",
-                            "description": "Hand the selected workspace data to this tool.",
-                        }
+                            "type": "button_row",
+                            **listed,
+                            "weight": 0,
+                            "buttons": [
+                                {
+                                    "action": "workspace_input_use",
+                                    "label": "Use selected",
+                                    "description": "Hand the selected workspace data to this tool.",
+                                }
+                            ],
+                        },
+                        hint,
                     ],
                 },
             ],
@@ -515,13 +541,7 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
         "title": title,
         "sections": [
             table,
-            {
-                "type": "info",
-                "key": "workspace_input_hint",
-                "source": "workspace_input_hint",
-                "wrap": True,
-                "description": "What is chosen, or how to add data.",
-            },
+            hint,
         ],
     }
 
@@ -559,6 +579,24 @@ class WorkspaceInputMixin:
     workspace_input_kind: str | None = None
     workspace_input_app: Any = None
     workspace_input_status: str = ""
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        """*Use selected* is grey until something is selected, in every tool: the form asks the
+        model's ``enabled(name)``, which most tools define for their own buttons only."""
+        super().__init_subclass__(**kwargs)
+        own = getattr(cls, "enabled", None)
+        if getattr(own, "_knows_workspace_input", False):
+            return
+
+        def enabled(self, name: str) -> bool:
+            if name == "workspace_input_use":
+                return bool(self.workspace_input_selection)
+            return bool(own(self, name)) if callable(own) else True
+
+        enabled.__doc__ = getattr(own, "__doc__", None)
+        enabled._knows_workspace_input = True  # type: ignore[attr-defined]
+        cls.enabled = enabled  # type: ignore[attr-defined]
+
     #: Called with ``"workspace_input_rows"`` after a pick was handed over (a guided tour awaits it).
     workspace_input_on_used: Any = None
 
@@ -609,13 +647,24 @@ class WorkspaceInputMixin:
     def workspace_input_selection(self, value: list) -> None:
         self._workspace_input_selection = list(value or [])
 
+    @property
+    def workspace_input_none(self) -> bool:
+        """The workspace holds nothing this section takes, and nothing was handed over."""
+        return not self.workspace_input_status and not self.workspace_input_rows()
+
     def workspace_input_hint(self) -> str:
-        """What is chosen, or -- an empty workspace -- how data gets in."""
+        """What is chosen, else what to do: pick a row, or -- none there -- add data first."""
         if self.workspace_input_status:
             return self.workspace_input_status
+        found = self._workspace_input()
         if not self.workspace_input_rows():
-            return "Nothing in the workspace yet: drop files on the ChiSurf window to add data."
-        return "Pick what this tool works on."
+            if found and tuple(found[1].kinds) == ("setup",):
+                return "None saved. A settings file dropped on the ChiSurf window is listed here."
+            what = described(found[1], " or ") if found else "data"
+            return f"No {what} yet: drop the files on the ChiSurf window, or use File, Add data…"
+        if found and found[1].many:
+            return "Select the rows to work on, then press Use selected."
+        return "Click a row to work on it."
 
     def workspace_input_selected(self, row: Any) -> None:
         """A row picked in a one-dataset Input section: hand it over."""

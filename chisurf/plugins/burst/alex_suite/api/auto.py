@@ -237,6 +237,8 @@ class AutoResult:
     #: ``{analysis: {detector: AnalysisResult}}`` of the burst variance analyses.
     variance: Any = None
     cleanup: Any = None
+    #: The accurate ``(E, S)`` of every burst, from the moment accurate FRET is done.
+    es: tuple | None = None
 
     def report(self) -> str:
         """The choices and their outcome, one line each (shown in the results view)."""
@@ -335,6 +337,10 @@ def run_auto(
             ),
         )
     )
+
+    stored = bw.accurate_calibration(out.run)
+    if "E" in stored and "S" in stored:
+        out.es = (np.asarray(stored["E"], float), np.asarray(stored["S"], float))
 
     say("5/6 Burst variance...")
     out.variance, notes = variance.analyse_run(out.run, setup)

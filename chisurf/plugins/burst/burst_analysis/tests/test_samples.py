@@ -80,6 +80,21 @@ def test_a_dye_is_found_in_a_name_through_the_dye_database(name, dye):
     assert samples.dye_in_name(name) == dye
 
 
+def test_a_file_can_be_added_while_the_configured_database_is_absent(monkeypatch):
+    """A database on a drive that is not there kept every measurement out of the workflow."""
+    from chisurf.core.fluorescence import dyes
+
+    def absent():
+        raise dyes.ReferenceSourceUnavailable("configured MMFDB reference database is absent")
+
+    monkeypatch.setattr(dyes, "_entries_from_database", absent)
+    monkeypatch.setattr(dyes, "_CACHE", None)
+    with pytest.raises(dyes.ReferenceSourceUnavailable):
+        dyes.get_dye("Rh110")
+    assert samples.dye_in_name("Rh110_ref") == "Rhodamine 110"
+    assert samples.guess_sample_type("alex_demo.spc") == "measurement"
+
+
 def test_the_colour_row_breaks_a_tie():
     # a green row cannot hold Alexa 647: the colour's default instead
     assert samples.infer_dye(["x/A647.ptu"], "G") == ("Rhodamine 110", "default")

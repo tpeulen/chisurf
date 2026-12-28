@@ -28,6 +28,7 @@ from chisurf.core.support.i18n import tr
 from chisurf.emtk.fit_pages.pages import emtk_notes as N
 from chisurf.emtk.fit_pages.pages import native
 from chisurf.emtk.fit_pages.pages.plotbase import Plot
+from chisurf.emtk.plot_ink import ink
 
 #: Line colours, reused per target parameter.
 TARGET_COLOURS = (
@@ -110,7 +111,7 @@ class ConditionalScanPlot(Plot):
                 return
             native.draw(self.traces)
             if self._scan is not None:
-                moved = implot.drag_line_x(0, self.held_z, native.rgba("#e0e0e0"), 1.0)
+                moved = implot.drag_line_x(0, self.held_z, ink(230), 1.0)
                 if moved.modified:
                     self.set_held(moved.value)
 

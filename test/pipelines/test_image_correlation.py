@@ -62,7 +62,7 @@ def test_density_and_focus_with_errors_that_cover_them(tmp_path):
     truth = np.array([1.0 / (DENSITY * np.pi * WAIST**2), 1e3 * WAIST, 1e3 * WAIST])
     scatter = found.std(axis=0, ddof=1)
     assert np.all(np.abs(found.mean(axis=0) - truth) < 4.0 * scatter / 4.0)  # 4 errors of the mean
-    # 40 series: 0.111 stated for a scatter of 0.112; 8.0 and 8.0 nm for 5.9 and 8.9 nm
+    # 40 series: 0.112 stated for a scatter of 0.111; 8.2 and 8.2 nm for 5.6 and 9.2 nm
     assert np.all(stated.mean(axis=0) / scatter > 0.6)
     assert np.all(stated.mean(axis=0) / scatter < 1.7)
     assert "between 40 parts of the image series" in " ".join(info["notes"])
@@ -102,7 +102,7 @@ def test_diffusion_from_a_raster_scan(tmp_path):
     fit = program.fit(program.add_read(data), "Image correlation (RICS/STICS/TICS/iMSD)")
     p = program.parameters(fit)
     p["w_r"].value, p["w_z"].value = scan.w_r, scan.w_z
-    # Near lags only: over the whole map 16 scans give 1.65 +- 0.44, over these 1.97 +- 0.16.
+    # Near lags only: over the whole map 16 scans give 1.97 +- 0.46, over these 1.98 +- 0.14.
     y, x = np.indices((N, N)) - N // 2
     near = (np.abs(x) <= 10) & (np.abs(y) <= 10) & ((x != 0) | (y != 0))
     program.group(fit).grouped_fits[0].mask = near.astype(float).ravel()

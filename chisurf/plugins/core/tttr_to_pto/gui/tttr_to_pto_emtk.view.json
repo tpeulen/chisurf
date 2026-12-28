@@ -1,6 +1,6 @@
 {
   "window": {"width": 1200, "height": 800},
-  "_comment": "TTTR <-> .pto converter, native emtk window. Drawn by emtk.view_form over TttrToPtoModel (gui/model.py), the generated Input section (workspace photon streams) spliced in first; Help and Guide are drawn by gui/app.py.",
+  "_comment": "TTTR <-> .pto converter, native emtk window. Drawn by emtk.view_form over TttrToPtoModel (gui/model.py), the generated Input section (workspace photon streams) spliced in first; Help, Guide and the example are drawn by gui/app.py.",
   "title": "TTTR <-> .pto",
   "sections": [
     {
@@ -11,10 +11,8 @@
     },
     {
       "type": "button_row",
-      "description": "Convert the example, or forget the finished entries.",
+      "description": "Forget the finished entries.",
       "buttons": [
-        {"action": "load_example", "label": "Load example", "icon": "🧪",
-         "description": "Write the shared demonstration SPC stream (seeded, shaped like an SPC-132 measurement) in the settings cache, add it to the workspace and convert it to a .pto."},
         {"action": "clear_history", "label": "Clear history",
          "role": "danger",
          "description": "Remove the finished entries from the list; the files on disk stay untouched."}

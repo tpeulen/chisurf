@@ -106,8 +106,9 @@ def test_the_form_labels_the_models_and_describes_every_field():
     assert (
         choice["labels"] == ["WIC (Cone)", "DWT (Diffusion)", "Isotropic"] and "style" not in choice
     )
-    # No pictograms -- except the shared vocabulary's Load example icon.
-    assert [s for s in painter.strings if PICTOGRAM.search(s.replace("\U0001f9ea", ""))] == []
+    # No pictograms -- except the icons of the shared actions.
+    shared = {"❓  Help", "📖  Guide", "🧪  Load example", "💾  Save"}
+    assert [s for s in painter.strings if s not in shared and PICTOGRAM.search(s)] == []
     spec = json.loads((PLUGIN / "k2dist.view.json").read_text(encoding="utf-8"))
 
     def walk(sections):

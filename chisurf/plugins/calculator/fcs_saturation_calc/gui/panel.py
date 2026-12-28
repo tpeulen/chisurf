@@ -144,12 +144,6 @@ class SaturationPanel:
     def save_session(self) -> None:
         self.app.save_session()
 
-    def guide(self) -> None:
-        self.app.tour.start()
-
-    def help(self) -> None:
-        self.app.help_window.show()
-
     # -- the rate matrices ------------------------------------------------------------------------------------ #
     def _group(self, which: str):
         sat = self.app.model.saturation

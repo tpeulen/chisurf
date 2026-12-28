@@ -546,7 +546,7 @@ def test_the_new_controls_are_drawn_at_the_small_size(app, inputs):
     drv = open_demo(app, inputs)
     drv.resize(SMALL)
     shown = " ".join(texts(drv.draw(2)))
-    assert "Opt" in shown and "Save fit" in shown
+    assert "Optimize settings" in shown and "Save fit" in shown
     drv.click_text("IRF/BG files")
     shown = " ".join(texts(drv.draw(2)))
     for label in ("Measured IRF", "Measured background", "Save VV/VHs"):

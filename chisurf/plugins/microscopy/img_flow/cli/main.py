@@ -57,23 +57,22 @@ def cli():
     "--pixel-dwell",
     "pixel_duration_us",
     type=float,
-    default=20.0,
-    show_default=True,
-    help="Pixel dwell in microseconds.",
+    default=0.0,
+    help="Pixel dwell in microseconds (default: from the markers of a photon file; 20 for an image).",
 )
 @click.option(
     "--line-time",
     "line_duration_ms",
     type=float,
     default=0.0,
-    help="Line time in ms (default: pixels per line x dwell).",
+    help="Line time in ms (default: from the markers, or pixels per line x dwell).",
 )
 @click.option(
     "--frame-time",
     "frame_duration_ms",
     type=float,
     default=0.0,
-    help="Frame time in ms (default: lines x line time).",
+    help="Frame time in ms (default: from the markers, or lines x line time).",
 )
 @click.option(
     "--pixel-size",

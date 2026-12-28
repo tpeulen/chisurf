@@ -33,6 +33,11 @@ class ImgFlowApp(ImagingToolApp):
     DIALOGS = {
         "export": ("Export flow map", "save", "CSV (*.csv)", "write_export"),
     }
+    EXAMPLE_TIP = (
+        "Simulate a scan whose flow profile is known, and load it, so the arrows can be "
+        "checked against a number. The first time it simulates the scan, which takes "
+        "about twenty seconds; later it reuses the file."
+    )
     #: model event -> the control a tour step waits for
     OUTCOMES = {"file": "filename", "demo": "load_example", "computed": "map_flow"}
 

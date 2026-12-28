@@ -10,6 +10,8 @@ import json
 import pathlib
 import re
 
+from chisurf.plugins.emtk_layout import ACTIONS
+
 GUI = pathlib.Path(__file__).resolve().parents[1] / "gui"
 
 
@@ -19,6 +21,7 @@ def _buttons():
         text = spec.read_text(encoding="utf-8")
         for match in re.finditer(r'"action":\s*"(\w+)",\s*"label":\s*"([^"]+)"', text):
             out[match.group(1)] = match.group(2)
+    out["load_example"] = ACTIONS["example"].label  # drawn by the shared header
     return out
 
 

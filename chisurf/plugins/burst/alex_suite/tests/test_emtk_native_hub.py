@@ -452,13 +452,17 @@ def test_manifest_opens_the_native_hub():
     assert manifest["entrypoints"]["emtk"] == "chisurf.plugins.burst.alex_suite.gui.native:make_app"
 
 
-def test_the_setup_steps_proceed_button_names_the_alex_rails_next_step(hub):
-    """The shared setup step said "Proceed to Data Selection", a step the ALEX rail does not have."""
+def test_the_setup_step_has_no_second_help_guide_or_way_on(hub):
+    """The shared setup step drew Guide, Help and *Proceed to …* below the workflow's own; the way
+    on is the workflow's *Next*."""
     drv = Driver(hub, (1200, 800))
-    hub.set_advanced(True)  # Simple has the hub's Next only
+    hub.set_advanced(True)
     hub.select("setup")
     strings = drv.draw(3).strings
-    assert "Proceed to 2. Files" in strings and "Proceed to Data Selection" not in strings
+    assert not [s for s in strings if s.startswith("Proceed to")]
+    assert sum(s.endswith("  Help") for s in strings) == 1
+    assert sum(s.endswith("  Guide") for s in strings) == 1
+    assert "Next" in strings
 
 
 def test_the_tour_names_the_example_button_by_its_caption(hub):

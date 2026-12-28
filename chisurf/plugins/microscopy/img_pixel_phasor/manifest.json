@@ -261,6 +261,9 @@
   "requires": {
     "imaging_common": "*"
   },
+  "optional_requires": {
+    "formats": "*"
+  },
   "menu_hidden": true,
   "accepts": [
     {

@@ -20,6 +20,7 @@ from chisurf.plugins.core.formats.image import imwrite
 from chisurf.plugins.emtk_layout import help_close_caption
 from chisurf.plugins.microscopy.imaging_emtk.testing import (
     Driver,
+    assert_greyed,
     dialog_open,
     hermetic_env,
     numeric_ticks,
@@ -28,6 +29,7 @@ from chisurf.plugins.microscopy.imaging_emtk.testing import (
 )
 from chisurf.plugins.microscopy.img_frc import core
 from chisurf.plugins.microscopy.img_frc.gui.app import ImgFrcApp, make_app
+from chisurf.plugins.microscopy.img_frc.gui.view_model import criterion_name
 
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
@@ -144,7 +146,10 @@ def check(model, **settings):
     )
     np.testing.assert_allclose(r.threshold, res.threshold, rtol=1e-12)
     assert [int(c) for c in r.counts] == [int(c) for c in curve.counts]
-    assert model.status_line == f"Resolution {r.resolution:.4g} {unit} ({r.criterion})."
+    assert (
+        model.status_line
+        == f"Resolution {r.resolution:.4g} {unit} ({criterion_name(r.criterion)})."
+    )
 
 
 def test_measure_gives_the_ring_correlation_of_even_and_odd_frames_in_pixels(app, drv, stack_a):
@@ -193,7 +198,7 @@ def test_the_real_photon_stream_is_split_by_frames_and_by_channels(app, drv):
     assert m.channel_names == ["ch0", "ch1", "ch4", "ch5"]  # the routing channels in the header
     measure(app, drv, pixel_size_nm=25.0)
     assert m.result.kind == "tttr" and m.result.crossed and m.result.unit == "nm"
-    assert m.status_line == f"Resolution {m.result.resolution:.4g} nm (fixed_1/7)."
+    assert m.status_line == f"Resolution {m.result.resolution:.4g} nm (Fixed 1/7)."
     even_odd = m.result.resolution
     m.channel, m.channel_2 = "ch0", "ch1"
     measure(app, drv, split="channels")
@@ -352,10 +357,11 @@ def open_picker(app, drv, button, path):
 # ── 4. errors ──────────────────────────────────────────────────────────────────────────────────────────────── #
 
 
-def test_measure_with_nothing_loaded_says_why(app, drv):
-    drv.click("measure")
-    assert app.model.status_line == "No image loaded." and not app.job.busy
-    assert "No image loaded." in drv.strings()
+def test_measure_with_nothing_loaded_is_greyed_and_says_why(app, drv):
+    assert (
+        "Pick an image in the Input section first." in drv.draw().strings
+    )  # the empty window names the first step
+    assert_greyed(drv, "measure", "Pick an image in the Input section first.")
 
 
 @pytest.mark.parametrize(
@@ -539,8 +545,7 @@ def test_changing_a_setting_does_not_re_measure_by_itself(app, drv, stack_a):
 
 
 def test_export_without_a_result_says_so(app, drv):
-    drv.click("request_export")
-    assert app.model.status_line == "Nothing to export yet" and not dialog_open(drv)
+    assert_greyed(drv, "request_export", "Press Measure first.")
 
 
 def test_export_csv_writes_the_curve_of_the_numpy_split(app, drv, stack_a, tmp_path):
@@ -633,7 +638,7 @@ def test_the_resolution_window_and_the_curve_are_drawn_after_a_measurement(app, 
     # twice: the choice in the form and the curve's name in the legend
     assert drv.draw(1).strings.count("Fixed 1/7") == 2
     assert "107.3 nm" in strings and any(
-        s.startswith("Criterion fixed_1/7, crossing at") for s in strings
+        s.startswith("Criterion Fixed 1/7, crossing at") for s in strings
     )
     for tab, expect in (
         ("Halves", {"Half 1", "Half 2", "Colormap", "Reset view"}),
@@ -909,7 +914,7 @@ def test_the_window_draws_empty_and_populated_at_both_sizes(app, drv, stack_a):
     loaded(app, drv, stack_a)
     measure(app, drv)
     for size in ((1200, 800), (800, 600)):
-        assert any(s.startswith("Criterion fixed_1/7") for s in drv.draw(3, size).strings)
+        assert any(s.startswith("Criterion Fixed 1/7") for s in drv.draw(3, size).strings)
 
 
 def test_the_idle_window_does_not_ask_for_frames(app, drv):

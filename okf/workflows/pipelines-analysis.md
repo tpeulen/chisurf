@@ -120,10 +120,10 @@ program.
 | FCS MaxEnt: share and times of two species | 0.4; 0.05 and 3 ms | 0.398 ± 0.007; 0.049 and 2.90 ms | 1 % noise |
 | rate constants A⇌B | 1.5 and 0.5 /s | 1.500 ± 0.004, 0.500 ± 0.001 (stated 0.004, 0.001) | stopped flow, 40 runs |
 | ... A + B → C | 1.7 | 1.701 ± 0.006 (stated 0.006) | |
-| image correlation: amplitude, focus | 2.546, 250 nm | 2.548 ± 0.112, 250.1 ± 5.9 nm (stated 0.111, 8.0) | 40 series of 40 frames |
-| RICS: D | 2 µm²/s | 1.98 ± 0.09 (stated 0.09) | lags up to ±4 pixels of 50 nm |
-| ... | | 2.04 ± 0.17 (stated 0.14) | up to ±10 pixels, twice the focus radius |
-| ... | | 1.65 ± 0.44 (stated 0.39) | the whole map, as a new fit does |
+| image correlation: amplitude, focus | 2.546, 250 nm | 2.538 ± 0.111, 250.9 ± 5.6 nm (stated 0.112, 8.2) | 40 series of 40 frames |
+| RICS: D | 2 µm²/s | 1.98 ± 0.10 (stated 0.09) | lags up to ±4 pixels of 50 nm, 16 scans |
+| ... | | 1.98 ± 0.14 (stated 0.13) | up to ±10 pixels, twice the focus radius |
+| ... | | 1.96 ± 0.46 (stated 0.44) | the whole map, as a new fit does |
 | blind IRF, one of several pulses | 2.0 ns | 2.000 ± 0.023 | 2·10⁴ photons on the decay of an earlier pulse |
 
 The stated error bars cover the truth in 64 to 72 % of repeated simulations for decays and joint
@@ -166,7 +166,7 @@ two-focus diffusion with triplet, scanning FCS with triplet, two components with
 # What a user should know
 
 * **Restrict a RICS fit to near lags** (about twice the focus radius) with the range fields of the
-  Analysis panel. The whole map, the start value, is noisier by a factor of 3 to 5 and biased low.
+  Analysis panel. The whole map, the start value, is noisier by a factor of 3 to 5.
 * **The rate constants of a new reaction scheme are fixed**, and so are D and N of *FCS (kinetics)*.
   The Fit button then moves only scale and background. Release what is to be found.
 * **Neyman weights shorten decays with few counts** (3.946 instead of 4.0 ns at 10⁵ photons). The

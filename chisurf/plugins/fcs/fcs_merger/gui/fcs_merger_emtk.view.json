@@ -7,35 +7,17 @@
   "sections": [
     {
       "type": "panel",
-      "description": "Load the example, clear, and the help and guided tour.",
+      "description": "Remove the curves.",
       "sections": [
         {
           "type": "button_row",
-          "description": "Example, clear, guided tour and help.",
+          "description": "Remove the curves.",
           "buttons": [
-            {
-              "action": "load_example",
-              "label": "Load example",
-              "icon": "🧪",
-              "description": "Write four simulated single-diffusion curves into the settings folder and load them, so the merger can be tried without data of your own."
-            },
             {
               "action": "request_clear",
               "label": "🧹 Clear",
               "role": "danger",
               "description": "Remove every curve and the merge (the files stay on disk)."
-            },
-            {
-              "action": "request_guide",
-              "label": "Guide",
-              "icon": "📖",
-              "description": "Start a step-by-step tour that points at the real controls."
-            },
-            {
-              "action": "request_help",
-              "label": "Help",
-              "icon": "❓",
-              "description": "Open the help for this window."
             }
           ]
         }
@@ -79,23 +61,24 @@
           {
             "key": "file",
             "title": "File",
+            "min_width": 90,
             "tooltip": "The curve's file (its path is the row's tooltip)."
           },
           {
             "key": "cr_a",
-            "title": "CR A",
+            "title": "Rate A (kHz)",
             "format": "%.2f",
             "tooltip": "Count rate of channel A, in kHz."
           },
           {
             "key": "cr_b",
-            "title": "CR B",
+            "title": "Rate B (kHz)",
             "format": "%.2f",
             "tooltip": "Count rate of channel B, in kHz."
           },
           {
             "key": "duration",
-            "title": "Duration",
+            "title": "Duration (s)",
             "format": "%.2f",
             "tooltip": "Acquisition time of the curve, in seconds."
           }
@@ -133,6 +116,7 @@
             {
               "action": "request_add",
               "label": "🚀 Add to ChiSurf",
+              "role": "primary",
               "description": "Save the merge and add it to ChiSurf as an FCS dataset (Seidel Kristine)."
             },
             {

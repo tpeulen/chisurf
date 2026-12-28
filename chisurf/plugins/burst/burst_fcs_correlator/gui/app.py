@@ -15,10 +15,12 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import window_size
+from chisurf.emtk.plot_ink import ink, readable
+from chisurf.plugins.emtk_layout import plot_hint, tool_header, window_size
 
 from .controller import BurstFcsController
 from .panel import BurstFcsPanel
@@ -27,7 +29,7 @@ HERE = Path(__file__).parent
 SPEC = json.loads((HERE / "burst_fcs_emtk.view.json").read_text(encoding="utf-8"))
 #: The guide's and the tests' names for the tables (a form records a table under its source).
 ALIASES = {"file_rows": "files", "pair_rows": "pairs", "curve_rows": "curves"}
-WHITE, RED, YELLOW = (255, 255, 255, 255), (230, 40, 40, 255), (250, 204, 21, 255)
+RED, YELLOW = (230, 40, 40, 255), (250, 204, 21, 255)
 #: Width the controls get at least in a narrow window.
 MIN_CONTROLS = 430.0
 DIALOGS = {
@@ -127,7 +129,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
         )
         self.docks.add_window(
             "distribution",
-            "Distribution P(tau_D)",
+            "Distribution P(τ_D)",
             self.draw_distribution,
             dock="distribution",
             closable=False,
@@ -177,7 +179,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
             elif action == "export_curves":
                 c.export_curves(self._suffix(paths[0]))
         except Exception as exc:  # noqa: BLE001 - shown on the status line
-            c.status = f"Error: {exc}"
+            c.status = error_line(exc)
 
     @staticmethod
     def _suffix(path):
@@ -230,6 +232,15 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
 
     # -- the windows ---------------------------------------------------------------------------------------- #
     def draw_toolbar(self, box):
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Generate a small deterministic demonstration data set (photon stream and burst table) and add it."
+            ),
+            enabled=not self.controller.running,
+            separator=False,
+        )
         self.form("toolbar")
         self.form("progress") if self.controller.running else self.form("status")
 
@@ -288,7 +299,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
         if implot.begin_plot(
             "##diffusion_histogram", im.get_content_region_avail(), implot.FLAGS_NO_LEGEND
         ):
-            implot.setup_axes("Diffusion time tau_D (ms)", "Curves")
+            implot.setup_axes("Diffusion time τ_D (ms)", "Curves")
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             if values.size:
                 lo, hi = float(values.min()), float(values.max())
@@ -301,7 +312,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
                 implot.plot_line("##times", x, y)
             else:
                 implot.setup_axes_limits(1e-6, 30.0, 0.0, 1.0, implot.COND_ALWAYS)
-                implot.plot_text("No fitted diffusion times", 1e-3, 0.5)
+                plot_hint(tr("No fitted diffusion times"))
             implot.end_plot()
             im.set_item_tooltip(
                 tr("Histogram of fitted diffusion times in the filtered curve list.")
@@ -344,7 +355,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
                     sx, sy = np.asarray(s["x"], dtype=float), np.asarray(s["y"], dtype=float)
                     ok = np.isfinite(sx) & np.isfinite(sy) & (sx > 0)
                     implot.set_next_line_style(
-                        WHITE if s["name"] == "data" else RED, float(s.get("width", 1.5))
+                        ink() if s["name"] == "data" else RED, float(s.get("width", 1.5))
                     )
                     implot.plot_line(s["name"], sx[ok], sy[ok])
                 lo = m.tmin_fit if m.tmin_fit > 0 else float(np.nanmin(x[x > 0]))
@@ -366,7 +377,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
                     self._used("correlation_plot")
             else:
                 implot.setup_axes_limits(1e-4, 1e2, 0.0, 1.0, implot.COND_ALWAYS)
-                implot.plot_text("Run FCS, then select a curve", 1e-1, 0.5)
+                plot_hint(tr("Run FCS, then select a curve"))
             implot.end_plot()
             im.set_item_tooltip(
                 tr(
@@ -380,26 +391,27 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
         if implot.begin_plot(
             "##distribution", im.get_content_region_avail(), 0 if series else implot.FLAGS_NO_LEGEND
         ):
-            implot.setup_axes("Diffusion time tau_D (ms)", "P")
+            implot.setup_axes("Diffusion time τ_D (ms)", "P")
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             if series:
                 implot.setup_legend()
                 for s in series:
                     sx, sy = np.asarray(s["x"], dtype=float), np.asarray(s["y"], dtype=float)
                     self._frame("dist", sx, sy)
-                    implot.set_next_line_style(YELLOW, 2.0)
+                    yellow = readable(YELLOW)
+                    implot.set_next_line_style(yellow, 2.0)
                     if s.get("marker"):
-                        implot.set_next_marker_style(implot.MARKER_CIRCLE, 4.0, YELLOW, 0.0, YELLOW)
+                        implot.set_next_marker_style(implot.MARKER_CIRCLE, 4.0, yellow, 0.0, yellow)
                         implot.plot_scatter(tr(s["name"]), sx[sx > 0], sy[sx > 0])
                     else:
                         implot.plot_line(s["name"], sx[sx > 0], sy[sx > 0])
             else:
                 implot.setup_axes_limits(1e-6, 30.0, 0.0, 1.0, implot.COND_ALWAYS)
-                implot.plot_text("MaxEnt mode only", 1e-3, 0.5)
+                plot_hint(tr("MaxEnt mode only"))
             implot.end_plot()
             im.set_item_tooltip(
                 tr(
-                    "Simple fitted diffusion time: one estimate point. MaxEnt mode shows the diffusion-time distribution P(tau_D)."
+                    "Simple fitted diffusion time: one estimate point. MaxEnt mode shows the diffusion-time distribution P(τ_D)."
                 )
             )
 

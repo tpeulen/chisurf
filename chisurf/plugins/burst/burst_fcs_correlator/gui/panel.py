@@ -56,7 +56,7 @@ class BurstFcsPanel:
             return self.fit_mode == "maxent"
         if name == "stop":
             return c.running
-        if name in ("guide", "help", "show_pairs"):
+        if name == "show_pairs":
             return True
         if c.running:
             return False
@@ -254,7 +254,7 @@ class BurstFcsPanel:
             },
             {
                 "key": "td",
-                "label": "tau_D (ms)",
+                "label": "τ_D (ms)",
                 "format": "%.4g",
                 "editable": False,
                 "description": "Diffusion time of the fit (the mean of the distribution for MaxEnt).",
@@ -344,12 +344,6 @@ class BurstFcsPanel:
 
     def load_example(self):
         self.app.load_example()
-
-    def guide(self):
-        self.app.tour.start()
-
-    def help(self):
-        self.app.help_window.show()
 
     def use_setup(self):
         self.app.adopt_current_setup()

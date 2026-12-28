@@ -244,6 +244,8 @@ def test_the_parameter_table_edits_a_start_value_and_a_fixed_flag(fitted):
     assert window.model.fix_gamma is False  # the scatter fraction is fitted unless fixed
     drv.click((header[0] + 4, row[1], 20.0, row[3]))
     assert window.model.fix_gamma is True and window.model.parameter_records()[1]["fixed"] is True
+    # the refit's new numbers do not move the table under the pointer
+    assert drv.text_rect(drv.draw(2), "gamma")[1] == row[1]
     drv.click((header[0] + 4, row[1], 20.0, row[3]))
     assert window.model.fix_gamma is False
     for _ in range(12):  # back to the top: the module's next tests click the buttons there

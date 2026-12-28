@@ -6,6 +6,7 @@ from typing import Any
 import numpy as np
 
 import chisurf as cs
+from chisurf.core.support.messages import plain_message
 
 
 def load_vector(
@@ -16,21 +17,13 @@ def load_vector(
     ext = path.suffix.lower()
 
     if ext in (".spc", ".ptu", ".ht3", ".tttr"):
-        import tttrlib
-
         try:
-            # tttrlib.TTTR handles most formats automatically
-            if ext == ".spc":
-                try:
-                    data = tttrlib.TTTR(str(path), "SPC-130")
-                except Exception:
-                    data = tttrlib.TTTR(str(path))
-            else:
-                data = tttrlib.TTTR(str(path))
-
             from chisurf.plugins.core.formats.photon_views import photons_only
+            from chisurf.plugins.core.formats.staging import open_tttr
 
-            data = photons_only(data)
+            # SPC-130 only for a file that does not name its format itself
+            routine = "SPC-130" if ext == ".spc" else None
+            data = photons_only(open_tttr(str(path), routine, apply_lut=False))
             header = data.get_header()
             n_tac = header.number_of_micro_time_channels
             hist = np.zeros(n_tac, dtype=np.float64)
@@ -79,18 +72,24 @@ def load_vector(
             np.add.at(hist, microtimes[valid], 1)
             return hist.ravel()
         except Exception as e:
-            cs.logging.error(f"tttrlib failed to load {path}: {e}")
-            return np.fromfile(path, dtype=np.float64).ravel().astype(float)
+            # Its bytes read as numbers would be a histogram of nonsense.
+            raise ValueError(f"{path.name}: {plain_message(e)}") from e
 
     else:
         # Default text loading
         try:
             data = np.loadtxt(path)
             return data.ravel().astype(float)
-        except (UnicodeDecodeError, ValueError):
-            # Fallback for unexpected binary files
-            data = np.fromfile(path, dtype=np.float64)
-            return data.ravel().astype(float)
+        except (UnicodeDecodeError, ValueError) as e:
+            # Counts saved as raw 64-bit numbers; anything else is no histogram.
+            data = np.fromfile(path, dtype=np.float64).ravel()
+            whole = data.size and path.stat().st_size == data.nbytes
+            if not whole or not np.all(np.isfinite(data)) or np.any(data < 0.0):
+                raise ValueError(
+                    f"{path.name} holds no decay histogram: a text file with one number per line, "
+                    "or a photon file, is expected."
+                ) from e
+            return data.astype(float)
 
 
 def workspace_file(address: str) -> str:

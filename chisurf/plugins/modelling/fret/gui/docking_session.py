@@ -21,6 +21,7 @@ from typing import Any
 
 import numpy as np
 
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.card_shell import Rows
 
 OPERATIONS = ("dock", "refine", "screen", "score")
@@ -470,7 +471,7 @@ class DockingSession:
             self.say("stopped")
             return
         if kind == "err":
-            self.say("error: " + payload.strip().splitlines()[-1], True)
+            self.say(plain_message(payload.strip().splitlines()[-1]), True)
             self.error_detail = payload[-2000:]
             return
         result = payload

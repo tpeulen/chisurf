@@ -1,7 +1,7 @@
 """One colour per kind of action, in every ChiSurf tool.
 
 A button's colour says what it does, the same everywhere: **green** starts something that
-runs (Start, Run, Measure, Record, Fit, Compute, Calculate, Simulate, Sample), **amber**
+runs (Start, Run, Measure, Record, Fit, Compute, Convert, Detect, Simulate, Track), **amber**
 holds it (Pause), **red** ends or destroys (Stop, Abort, Delete, Remove, Clear, Discard).
 The rest stay neutral, and the declared blue "main action" (``primary``) keeps its blue only
 where it is not one of those verbs.
@@ -34,15 +34,33 @@ VERBS: dict[str, tuple[str, ...]] = {
         "optimize",
         "analyse",
         "analyze",
+        "calibrate",
+        "clean",
         "correlate",
         "process",
         "resume",
+        "convert",
+        "detect",
+        "estimate",
+        "generate",
+        "map",
+        "predict",
+        "prepare",
+        "track",
     ),
     "warning": ("pause",),
     "danger": ("stop", "abort", "delete", "remove", "clear", "discard"),
 }
 #: labels that start with one of the verbs but are not that action (a view's "Fit view" zooms)
-NOT_ACTIONS = ("fit view", "fit to view", "fit to window", "fit all", "fit axes", "fit range")
+NOT_ACTIONS = (
+    "fit view",
+    "fit to view",
+    "fit to window",
+    "fit all",
+    "fit axes",
+    "fit range",
+    "generate…",  # opens a dialog
+)
 
 _ROLE_OF = {verb: role for role, verbs in VERBS.items() for verb in verbs}
 _WORD = re.compile(r"[A-Za-z]+")

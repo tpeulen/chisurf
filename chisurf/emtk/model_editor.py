@@ -460,7 +460,7 @@ class ModelEditor:
                         {
                             "label": section.get("add_label") or "add",
                             "action": add,
-                            "description": tr("Add a component."),
+                            "description": tr(section.get("add_refused") or "Add a component."),
                         },
                         {
                             "label": section.get("remove_label") or "del",

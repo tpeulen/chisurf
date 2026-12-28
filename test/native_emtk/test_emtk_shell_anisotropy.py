@@ -82,7 +82,7 @@ def test_wizard_fits_are_listed_windowed_and_fitted(shell, tmp_path):
         "Lifetime - Anisotropy VH",
         "Global anisotropy",
     }
-    assert {r["model"] for r in names.values()} == {"Lifetime", "GlobalFitModel"}
+    assert {r["model"] for r in names.values()} == {"Lifetime", "Global fit"}
     datasets = {r["name"]: r["experiment"] for r in data.datasets.datasets}
     assert datasets["anis_decay_vv.dat"] == datasets["anis_decay_vh.dat"] == "TCSPC"
     # The Datasets dock offers the TCSPC models for a wizard curve, polarisation ones included.

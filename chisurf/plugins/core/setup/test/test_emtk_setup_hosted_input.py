@@ -267,10 +267,8 @@ def test_the_chisurf_settings_help_button_opens_help_and_save_writes_the_file(hu
     hub.app.select("chisurf")
     editor = hub.app.child
     painter = hub.draw(3)
-    bx = hub.app.child_box[0]
-    helps = [t for t in painter.texts if t[5] == "Help" and t[0] >= bx]
-    assert helps
-    hub.click(helps[-1][:4])
+    assert not [t for t in painter.texts if t[5] == "Help" and t[0] >= hub.app.child_box[0]]
+    hub.click(hub.app.item_rects["tool_help"])  # beside the name of the page
     assert editor.help.open
     editor.help.hide()
     hub.draw(2)
@@ -305,12 +303,14 @@ def test_chisurf_settings_shows_the_defaults_under_the_users_values_and_saves_on
     assert "correlator" not in written  # defaults are not frozen into the file
 
 
-def test_a_hosted_panels_own_close_button_does_not_close_the_window_and_says_so(hub):
+def test_a_hosted_panel_has_no_close_button_and_its_close_keeps_the_window(hub):
     hub.app.select("fcs")
     hub.draw(3)
     painter = hub.draw(2)
     bx = hub.app.child_box[0]
-    close = [t for t in painter.texts if t[5] == action_caption("close") and t[0] >= bx][-1]
-    hub.click(close[:4])
+    hosted = {t[5] for t in painter.texts if t[0] >= bx and t[1] >= hub.app.child_box[1]}
+    assert not hosted & {action_caption(k) for k in ("close", "help", "guide")}
+    hub.app.child.request_close()
+    hub.draw(2)
     assert hub.app.status == "Close the Settings window to leave this panel."
     assert hub.app.child.close_requested is False

@@ -66,7 +66,7 @@ class BurstBrowserViewModel:
         #: The burst table, as a ``tttrlib.DataStore``.
         self.table: Any = None
         self.mask: np.ndarray | None = None
-        self.path_text: str = "No data loaded"
+        self.path_text: str = ""
         self._col_E: str | None = None
         self._col_S: str | None = None
         self._col_size: str | None = None
@@ -230,7 +230,7 @@ class BurstBrowserViewModel:
             logger.info("No .bur files could be read.")
             return
         table = concat_stores(parts)
-        self.path_text = f"{folder} ({len(bur_files)} .bur)"
+        self.path_text = str(folder)
         self._prepare_table(table)
         self._load_setup_info(folder)
         self.refresh()

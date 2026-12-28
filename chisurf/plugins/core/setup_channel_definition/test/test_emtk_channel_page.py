@@ -227,7 +227,7 @@ def test_calibration_combo_lists_latest_and_the_snapshots(make):
 
 
 def test_question_mark_opens_the_help_and_the_close_button_closes_it(ui):
-    ui.click("?")
+    ui.click("❓  Setup help")
     assert ui.app.page.help_window.open and ui.drawn("Help - Detector Setup")
     assert any("micro-time units" in s or "IMPORTANT" in s for s in ui.strings)
     x, y, w, h = ui.app.page.help_window.box
@@ -472,7 +472,7 @@ def test_every_detector_cell_is_edited_by_typing_with_enter_or_click_away(make):
     edit(ui, "detectors", "donor", "chs", "4; 5", finish="away")
     assert det(ui, "donor")["chs"] == [4, 5]
     edit(ui, "detectors", "donor", "g", "2.5")
-    assert det(ui, "donor")["g_factor"] == 2.5 and ui.drawn("2.500")
+    assert det(ui, "donor")["g_factor"] == 2.5 and ui.drawn("2.5")
     edit(ui, "detectors", "donor", "l1", "0.07")
     assert det(ui, "donor")["l1"] == 0.07
     edit(ui, "detectors", "donor", "l2", "-0.03")
@@ -488,7 +488,7 @@ def test_every_detector_cell_is_edited_by_typing_with_enter_or_click_away(make):
 def test_an_empty_g_factor_is_one_and_a_typo_reverts(make):
     app, ui = make()
     edit(ui, "detectors", "R|G", "g", "")
-    assert det(ui, "R|G")["g_factor"] == 1.0 and ui.drawn("1.000")
+    assert det(ui, "R|G")["g_factor"] == 1.0 and ui.drawn("1.0")
     edit(ui, "detectors", "R|G", "g", "oops")
     assert det(ui, "R|G")["g_factor"] == 1.0 and app.page.status.startswith("Error:")
     edit(ui, "detectors", "R|G", "l1", "x")
@@ -741,8 +741,8 @@ def test_the_wheel_scrolls_the_page_when_the_window_is_too_short(make):
     ui.wheel("Setup:", -5)  # the wheel over a label scrolls the page down by 40 px a notch
     assert ui.where("Setup:")[1] == pytest.approx(top - 200.0)
     ui.wheel("Polarization resolved", -5)  # over what is visible now: down to the end of the page
-    assert ui.where("Optical Setup...")[1] < 400 and ui.drawn("0 setups available.")
-    ui.wheel("0 setups available.", 20)  # and back up to the top, over the status line at the end
+    assert ui.where("Optical Setup...")[1] < 400 and ui.drawn("No saved setups yet.")
+    ui.wheel("No saved setups yet.", 20)  # and back up to the top, over the status line at the end
     assert ui.where("Setup:")[1] == top
 
 
@@ -818,7 +818,7 @@ def test_the_page_fits_the_width_and_the_setup_row_wraps_instead_of_clipping(mak
     app, ui = make(size)
     for t in ui.painter.texts:
         assert t[0] + t[2] <= size[0] + 1, (t[5], t[:4])
-    labels = ("Setup:", SAVE, "Rename", "Delete", "Public", "Calibration:", "?")
+    labels = ("Setup:", SAVE, "Rename", "Delete", "Public", "Calibration:", "❓  Setup help")
     texts = {}
     for t in reversed(
         ui.painter.texts
@@ -828,7 +828,8 @@ def test_the_page_fits_the_width_and_the_setup_row_wraps_instead_of_clipping(mak
         assert label in texts
     if size[0] >= 1200:
         assert (
-            len({round(texts[label][1]) for label in (SAVE, "Rename", "Delete", "?")}) == 1
+            len({round(texts[label][1]) for label in (SAVE, "Rename", "Delete", "❓  Setup help")})
+            == 1
         )  # one row
 
 

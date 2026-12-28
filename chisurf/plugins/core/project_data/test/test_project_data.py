@@ -24,7 +24,7 @@ SHOTS = Path(os.environ.get("CHISURF_NATIVE_SCREENSHOTS", "/private/tmp/chisurf-
 
 def _click(driver: Driver, app: ProjectDataApp, name: str) -> None:
     driver.frame(2)
-    x, y, w, h = app.form.rects[name]
+    x, y, w, h = {**app.form.rects, **app.item_rects}[name]
     driver.click((x + w / 2, y + h / 2))
     driver.frame(2)
 

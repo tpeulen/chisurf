@@ -252,6 +252,16 @@ def test_tile_windows_makes_a_grid_of_usable_tiles(shell):  # noqa: F811
     driver.screenshot(SHOTS / "emtk_fix_tile_six.png")
 
 
+def test_tile_windows_leaves_the_start_page_out(shell):  # noqa: F811
+    driver = Driver(shell, size=(1920, 1100))
+    _six_fits(driver, shell)
+    shell.tile_windows()
+    driver.frame(4)
+    boxes = [shell.docks.window(w.key).frame for w in shell.data.windows.values()]
+    assert len({tuple(b) for b in boxes if b is not None}) == 6
+    assert "start" not in shell.workspace_docks.floating()
+
+
 def test_tile_windows_minimizes_what_does_not_fit(shell):  # noqa: F811
     from chisurf.emtk.main_app import MIN_TILE
 

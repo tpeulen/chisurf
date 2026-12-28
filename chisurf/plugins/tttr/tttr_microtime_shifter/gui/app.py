@@ -32,10 +32,11 @@ from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 from chisurf.plugins.emtk_layout import (
     NUMBER_WIDTH,
     LabelColumn,
-    action_button,
     icon_label,
     labelled,
     layout_spec,
+    path_line,
+    tool_header,
     window_size,
 )
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
@@ -540,7 +541,7 @@ class MicrotimeShifterApp(TourTarget, ImApp):
         if self.job.running:
             return False
         if not self.files:
-            self.message = "Load TTTR files first."
+            self.message = "Pick photon streams in the Input section first."
             return False
         if archive and not self.sample_id:
             self.message = "Choose an MMFDB sample first."
@@ -734,15 +735,16 @@ class MicrotimeShifterApp(TourTarget, ImApp):
         self.item_rects.update({f"sample_{k}": v for k, v in self.sample_form.rects.items()})
 
     def draw_files(self, box):
-        for key, callback in (("guide", self.start_guide), ("help", self.help.show)):
-            if key == "help":
-                im.same_line()
-            pressed = action_button(key)
-            self.remember(key)
-            if pressed:
-                self.tour.notify_used(key)
-                callback()
-        im.separator()
+        busy = self.job.running or self.dialog is not None or self.sample_definition is not None
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Generate the demonstration stream (two detectors with offset micro-time decays) "
+                "in the settings cache and read it."
+            ),
+            enabled=not busy,
+        )
         im.text_wrapped(self.message)
         if self.job.running:
             self.button(
@@ -752,24 +754,11 @@ class MicrotimeShifterApp(TourTarget, ImApp):
                 key="stop",
                 role="danger",
             )
-        im.begin_disabled(
-            self.job.running or self.dialog is not None or self.sample_definition is not None
-        )
+        im.begin_disabled(busy)
         # The input: photon streams of the workspace (files dropped on ChiSurf land there).
         draw_form(self.input.spec, self.input, self.input.form)
         if "workspace_input_rows" in self.input.form.rects:
             self.remember("add_files", self.input.form.rects["workspace_input_rows"])
-        if action_button("example", id="load_example"):
-            self.load_example()
-            self.tour.notify_used("load_example")
-        im.set_item_tooltip(
-            tr(
-                "Generate the demonstration stream (two detectors with offset micro-time decays) "
-                "in the settings cache and read it."
-            )
-        )
-        self.remember("load_example")
-        im.same_line()
         buttons = (
             (
                 "➖  Remove",
@@ -943,7 +932,7 @@ class MicrotimeShifterApp(TourTarget, ImApp):
         self.remember("histogram")
 
     def draw_status(self, box):
-        im.text_wrapped(f"File: {self.current_path or 'none'}")
+        path_line(self.current_path, tr("File: {name}"), tr("File: none"))
         im.text_wrapped(self.db_status)
         im.text_wrapped(self.message)
         if self.last_result:

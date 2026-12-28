@@ -7,7 +7,7 @@
   "sections": [
    {
     "type": "button_row",
-    "description": "Run the correlation, example data, tour and help.",
+    "description": "Run or stop the correlation.",
     "buttons": [
      {
       "action": "run",
@@ -20,24 +20,6 @@
       "label": "Stop",
       "role": "danger",
       "description": "Cancel between burst files; the previous results are kept."
-     },
-     {
-      "action": "load_example",
-      "label": "Load example",
-      "icon": "🧪",
-      "description": "Generate a small deterministic demonstration data set (photon stream and burst table) and add it."
-     },
-     {
-      "action": "guide",
-      "label": "Guide",
-      "icon": "📖",
-      "description": "Start a step-by-step tour that points at the real controls."
-     },
-     {
-      "action": "help",
-      "label": "Help",
-      "icon": "❓",
-      "description": "Open the help for this window."
      }
     ]
    }
@@ -184,7 +166,7 @@
      {
       "type": "value",
       "attr": "maxent_td_min",
-      "label": "tau_D min (ms)",
+      "label": "τ_D min (ms)",
       "kind": "float",
       "decimals": 6,
       "minimum": 0.0,
@@ -195,7 +177,7 @@
      {
       "type": "value",
       "attr": "maxent_td_max",
-      "label": "tau_D max (ms)",
+      "label": "τ_D max (ms)",
       "kind": "float",
       "decimals": 3,
       "minimum": 0.0,

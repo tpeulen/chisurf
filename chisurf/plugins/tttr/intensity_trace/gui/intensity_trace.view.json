@@ -5,37 +5,6 @@
     "file": {
       "sections": [
         {
-          "type": "button_row",
-          "weight": 0,
-          "description": "Load the example, help, the guided tour, and cancel a running fit.",
-          "buttons": [
-            {
-              "action": "load_example",
-              "label": "Load example",
-              "icon": "🧪",
-              "description": "Load a simulated molecule switching between two FRET states (dwell 20 / 80 ms, two detectors): data whose answer is known, for trying the tool."
-            },
-            {
-              "action": "request_help",
-              "label": "Help",
-              "icon": "❓",
-              "description": "Open the help for this window."
-            },
-            {
-              "action": "request_guide",
-              "label": "Guide",
-              "icon": "📖",
-              "description": "Start a step-by-step tour that points at the real controls."
-            },
-            {
-              "action": "request_cancel",
-              "label": "Cancel",
-              "icon": "✕",
-              "description": "Stop an ongoing HMM fit or BIC scan after its current iteration; keep the previous results."
-            }
-          ]
-        },
-        {
           "type": "value",
           "attr": "path",
           "label": "File",
@@ -77,7 +46,7 @@
             {
               "type": "value",
               "attr": "window_ms",
-              "label": "ms",
+              "label": "Bin width (ms)",
               "kind": "float",
               "style": "spin",
               "minimum": 0.1,
@@ -152,6 +121,23 @@
     "hmm": {
       "sections": [
         {
+          "type": "panel",
+          "title": "HMM Settings",
+          "description": "Number of hidden states of the HMM, and a scan that suggests it.",
+          "sections": [
+            {
+              "type": "value",
+              "attr": "n_states",
+              "label": "Number of states",
+              "kind": "int",
+              "style": "spin",
+              "minimum": 1,
+              "maximum": 15,
+              "description": "Number of hidden states of the model. BIC Elbow suggests one."
+            }
+          ]
+        },
+        {
           "type": "button_row",
           "weight": 0,
           "buttons": [
@@ -160,38 +146,20 @@
               "label": "Compute HMM",
               "role": "primary",
               "description": "Fit a hidden Markov model of the chosen number of states to the trace, then write burst IDs, traces and histograms beside the file (<file>_HMM#<n>_<ms>ms)."
-            }
-          ],
-          "description": "Fit the hidden Markov model."
-        },
-        {
-          "type": "panel",
-          "title": "HMM Settings",
-          "description": "Number of hidden states of the HMM and the fit buttons.",
-          "sections": [
-            {
-              "type": "value",
-              "attr": "n_states",
-              "label": "HMM Components",
-              "kind": "int",
-              "style": "spin",
-              "minimum": 1,
-              "maximum": 15,
-              "description": "Number of hidden states of the model."
             },
             {
-              "type": "button_row",
-              "weight": 0,
-              "buttons": [
-                {
-                  "action": "request_bic",
-                  "label": "BIC Elbow",
-                  "description": "Fit models of 1 to 15 states and plot their BIC: the elbow is the number of states the data supports."
-                }
-              ],
-              "description": "Choose the number of states."
+              "action": "request_bic",
+              "label": "BIC Elbow",
+              "description": "Fit models of 1 to 15 states and plot their BIC: the elbow is the number of states the data supports."
+            },
+            {
+              "action": "request_cancel",
+              "label": "Cancel",
+              "icon": "✕",
+              "description": "Stop an ongoing HMM fit or BIC scan after its current iteration; keep the previous results."
             }
-          ]
+          ],
+          "description": "Fit the hidden Markov model, look for the number of states, or stop."
         },
         {
           "type": "panel",

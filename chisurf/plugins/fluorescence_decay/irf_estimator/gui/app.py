@@ -30,7 +30,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.residual_plot import ResidualPlot, Residuals
-from chisurf.plugins.emtk_layout import LabelColumn, labelled, layout_spec, window_size
+from chisurf.plugins.emtk_layout import LabelColumn, labelled, layout_spec, tool_header, window_size
 
 from ..core.estimation import estimate_irf
 from .view_model import IRFViewModel
@@ -121,7 +121,7 @@ class _Form:
         """Which controls act: estimate needs data, save and transfer need an IRF."""
         app, m = self._app, self._app.model
         if app.future is not None:
-            return name in ("request_help", "request_guide")
+            return False
         if name in ("request_estimate", "dt"):
             return m.decay_data_original is not None
         if name in ("request_save", "request_transfer"):
@@ -140,9 +140,6 @@ class _Form:
     def request_estimate(self):
         self._app.start_estimate()
 
-    def request_help(self):
-        self._app.help_window.show()
-
     def toggle_advanced(self):
         """Simple (the source and the estimate) or Advanced (every setting of the extraction)."""
         m = self._app.model
@@ -153,9 +150,6 @@ class _Form:
 
     def advanced_role(self):
         return "primary" if self._app.model.advanced else ""
-
-    def request_guide(self):
-        self._app.tour.start()
 
 
 class IRFEstimatorApp(ImApp):
@@ -207,15 +201,13 @@ class IRFEstimatorApp(ImApp):
             )
         )
         self.docks.add_window(
-            "settings", "IRF Est Parameters", self.controls, dock="settings", closable=False
+            "settings", "IRF settings", self.controls, dock="settings", closable=False
         )
         self.docks.add_window("plot", "Plots", self.plot, dock="plot", closable=False)
         self.docks.add_window(
             "reference_fit", "Reference fit", self.reference_fit_plot, dock="plot", closable=False
         )
-        self.docks.add_window(
-            "results", "Est Results", self.results, dock="results", closable=False
-        )
+        self.docks.add_window("results", "Results", self.results, dock="results", closable=False)
         self.native_layouts = {"main": self.docks}
         super().__init__(self.render, continuous=False)
 
@@ -363,6 +355,14 @@ class IRFEstimatorApp(ImApp):
         if not self.labels.ready:
             self.labels.measure([f["label"] for f in labelled(self.spec["sections"])])
             self.labels.pad(self.spec["sections"])
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Load a seeded VV/VH decay whose IRF is known (centre 0.4 ns, FWHM 0.18 ns) and estimate it, so the estimate can be checked against the truth."
+            ),
+            enabled=self.form_model.enabled("load_example"),
+        )
         self.form.rects.clear()
         draw_form(self.spec, self.form_model, self.form)
         self.item_rects.update(self.form.rects)
@@ -430,7 +430,6 @@ class IRFEstimatorApp(ImApp):
             x_label=unit,
             y_label="Counts",
             log_y=True,
-            legend=implot.LOCATION_NORTH_EAST,
             wres_tooltip=(
                 "Weighted residuals (data - model) / sqrt(model) of VV and VH, each under its own "
                 "data. The reference dye has one known lifetime: with the right IRF, G, l1, l2, "

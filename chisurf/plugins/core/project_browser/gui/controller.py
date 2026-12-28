@@ -2,6 +2,8 @@
 
 from concurrent.futures import ThreadPoolExecutor
 
+from .model import status_of
+
 
 class ProjectJobs:
     def __init__(self, model):
@@ -41,7 +43,7 @@ class ProjectJobs:
             if callback is not None:
                 callback(result)
         except Exception as exc:
-            self.model.status = "Error: " + str(exc)
+            self.model.status = status_of(exc)
         return True
 
     def close(self):

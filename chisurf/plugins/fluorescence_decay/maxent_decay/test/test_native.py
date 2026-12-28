@@ -94,6 +94,25 @@ def test_actual_isolated_worker_completes():
         jobs.close()
 
 
+def test_a_job_without_a_result_says_whether_it_was_stopped_or_why_it_failed():
+    from chisurf.plugins.fluorescence_decay.maxent_decay.gui.controller import MEMJobs
+
+    jobs = MEMJobs(model())
+    jobs.kind = "run"
+    jobs.output = ["Traceback (most recent call last):", "ValueError: the IRF is empty", ""]
+    assert jobs._not_finished(1) == "MEM failed: the IRF is empty"
+    jobs.output = []
+    assert jobs._not_finished(-9) == "MEM failed: the process ended with code -9"
+    try:
+        jobs.start("run")
+        jobs.cancel()
+        assert jobs.model.status == "MEM cancelled. Previous results kept."
+        # an import warning of a library was shown as the state of the run
+        assert not any("Warning" in line for line in jobs.output)
+    finally:
+        jobs.close()
+
+
 def test_legacy_and_native_preferences_preserve_user_choices():
     m = MEMModel()
     m.restore_preferences(

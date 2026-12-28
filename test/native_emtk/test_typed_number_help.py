@@ -173,3 +173,21 @@ def test_a_width_set_by_the_caller_is_the_whole_field_and_the_pair_stays_on_the_
     x1, _, w1, _ = app.rects["to"]
     assert w0 < 120 and w1 < 120, (w0, w1)
     assert x0 + w0 < x1 < 600 - w1, (app.rects, "the 'to' field must be on screen beside 'from'")
+
+
+def test_a_negative_width_reaches_the_right_edge():
+    """A width of -1 means "up to the right edge": it made a field of 40 px that cut its number."""
+
+    class WideApp(FieldApp):
+        def render(self):
+            im.begin("Typed number", (0.0, 0.0, 520.0, 240.0))
+            im.set_next_item_width(-1)
+            typed_field.typed_number_field("count", 33554432, self.buffers)
+            self.rect = im.get_item_rect()
+            im.end()
+
+    app = WideApp()
+    painter = Driver(app, (520, 240)).frame(2)
+    assert app.rect[2] > 400.0
+    assert app.rect[0] + app.rect[2] < 520.0  # and the arrows still fit beside it
+    assert "33554432" in " ".join(painter.strings)

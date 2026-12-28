@@ -25,6 +25,7 @@ from typing import Any
 import numpy as np
 from emtk.i18n import tr
 
+from chisurf.core.support.messages import plain_message, short_address
 from chisurf.emtk.reader_settings import ReaderSettingsApp
 
 _log = logging.getLogger(__name__)
@@ -279,6 +280,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         self._take_run_setup(self._runs_of(addresses))
         if choice["kind"] == "together":
             slices: dict = {}
+            left_out = []
             for address in choice["addresses"]:
                 entry = next(
                     (c for c in self.choices if c.get("address") == address),
@@ -289,8 +291,12 @@ class PdaHistogramApp(ReaderSettingsApp):
                         slices.setdefault(stream, []).extend(map(tuple, pairs))
                 except Exception as exc:  # noqa: BLE001 - one unreadable entry is named, the rest read
                     _log.warning("Bursts of %s are left out: %s", address, exc)
+                    left_out.append(f"{short_address(address)} ({plain_message(exc)})")
             slices = self._only_given_streams(slices)
             self.take_files(list(slices), slices, choice["label"])
+            if left_out:
+                n = sum(len(v) for v in slices.values())
+                self.say(f"{n} bursts ready. Left out, not readable: {'; '.join(left_out)}")
         elif choice["kind"] == "burst_ids":
             given = selection_payload([choice["address"]])
             slices = self._only_given_streams(given["burst_slices"])
@@ -320,7 +326,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         elif 0 < self.choice <= len(self.choices):
             tooltip += "\n\n" + self.choices[self.choice - 1]["tooltip"]
         im.set_item_tooltip(tooltip)
-        self._remember("bursts")
+        self.remember("bursts")
         if changed and index != self.choice:
             self.choice = index
             self.apply_choice()
@@ -418,7 +424,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         rects.update(self._rects)
         return rects
 
-    def _remember(self, name: str) -> None:
+    def remember(self, name: str) -> None:
         from emtk import im
 
         rect = im.get_item_rect()
@@ -431,25 +437,19 @@ class PdaHistogramApp(ReaderSettingsApp):
         from emtk.view_form import draw_form
 
         from chisurf.emtk.advanced import advanced_mode, draw_toggle
-        from chisurf.plugins.emtk_layout import action_button
+        from chisurf.plugins.emtk_layout import begin_with_margin, tool_header
 
         self._deliver()
         viewport = im.get_main_viewport()
         box = (*viewport.pos, *viewport.size)
         flags = im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_MOVE | im.WindowFlags.NO_RESIZE
         self.form.rects.clear()
-        im.begin("##pda-histogram", box, flags=flags)
+        begin_with_margin("##pda-histogram", box, flags=flags)
         im.begin_child("##pda-histogram-form")
-        if action_button("help"):
-            self.help_window.show()
-        self._remember("help")
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self._remember("guide")
+        tool_header(self, separator=False)
         im.same_line()
         draw_toggle()
-        self._remember("advanced")
+        self.remember("advanced")
         im.separator()
         if self.handed_over:
             self._draw_bursts_choice()

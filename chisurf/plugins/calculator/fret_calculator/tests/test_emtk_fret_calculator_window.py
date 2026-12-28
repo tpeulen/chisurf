@@ -243,7 +243,7 @@ def test_typed_garbage_is_ignored_and_out_of_range_values_are_clamped(app):
     assert m.R == 0.1
     type_into(app, "E", "7")
     assert m.E == 1.0 and m.status.startswith("FRET from efficiency failed")
-    type_into(app, "R", "55 A")  # the unit the field shows is accepted back
+    type_into(app, "R", "55 Å")  # the unit the field shows is accepted back
     assert m.R == 55.0
 
 

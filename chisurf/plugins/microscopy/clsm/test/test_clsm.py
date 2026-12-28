@@ -360,3 +360,14 @@ def test_native_app_creation():
         assert app.tour.steps
     finally:
         app.close()
+
+
+def test_a_preset_for_another_format_still_opens_the_image():
+    """The type of a preset is for files that do not name their own format."""
+    _require_data()
+    from chisurf.plugins.microscopy.clsm.api import clsm
+
+    right = clsm.image_info(str(SP5), tttr_type="PTU")
+    wrong = clsm.image_info(str(SP5), tttr_type="SPC-130")
+    assert wrong["n_photons"] == right["n_photons"] > 0
+    assert wrong["n_pixel"] == right["n_pixel"]

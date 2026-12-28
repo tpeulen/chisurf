@@ -269,7 +269,7 @@ def stics_flow_map(
     same velocity, as they should, rather than the bright one dominating.
 
     The tile size and the largest frame lag are **coupled**, and getting the
-    pairing wrong is the failure mode of this method. A correlation map is
+    pairing wrong is the failure mode of this method. The correlation of a tile is
     periodic, so a peak that travels past the tile edge does not disappear -- it
     wraps around to the opposite side, where the tracker follows it happily and
     fits a straight line through a displacement that has changed sign. On a
@@ -320,7 +320,7 @@ def stics_flow_map(
             y[i, j] = 0.5 * (y0 + y1) * pixel_um
             sub = np.ascontiguousarray(stack[:, y0:y1, x0:x1])
             try:
-                carpet = compute_ics_carpet(sub, settings)
+                carpet = compute_ics_carpet(sub, settings, periodic=True)
                 flow = carpet.velocity(window=window, search=search_radius, method=method)
             except (ValueError, RuntimeError):
                 # One dead tile -- an empty region, a lag the stack is too short
@@ -329,7 +329,7 @@ def stics_flow_map(
             iy, ix = carpet.zero_lag_index()
             amplitude[i, j] = float(np.asarray(carpet.correlation)[0, iy, ix])
             if float(np.abs(flow.shifts).max()) >= search_radius - 0.75:
-                # The peak ran off the edge of its own tile. A correlation map is
+                # The peak ran off the edge of its own tile. The tile's map is
                 # periodic, so it does not vanish -- it **wraps**, and the tracker
                 # then follows a peak that has changed sign, producing a
                 # confident, well-fitted, backwards velocity. Measured on a

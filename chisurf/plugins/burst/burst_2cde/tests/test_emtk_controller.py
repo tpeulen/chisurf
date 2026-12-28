@@ -128,3 +128,36 @@ def test_native_app_has_wired_workflow_and_refuses_a_non_burst_input(tmp_path):
         assert app.model.folder == ""
     finally:
         app.controller.close()
+
+
+def test_a_setup_without_an_acceptor_computes_nothing(tmp_path, monkeypatch):
+    """One colour (G|G alone, as in the example): 2CDE took channels 1 and 9 of its own form for the acceptor."""
+    model = TwoCdeViewModel()
+    model.set_folder(tmp_path)
+    model.apply_channel_settings({"detectors": {"G|G": {"chs": [0, 1]}}})
+    assert (model.donor_channels, model.acceptor_channels) == ([0, 1], [])
+    assert "R|G" in model.can_run()
+    monkeypatch.setattr(core, "read_burst_analysis", lambda *a, **k: pytest.fail("it computed"))
+    ctrl = TwoCdeController(model)
+    try:
+        ctrl.run()
+        assert not model.is_running and "acceptor" in model.status_text
+    finally:
+        ctrl.close()
+    model.apply_channel_settings({"detectors": {"G|G": {"chs": [0]}, "R|G": {"chs": [2, 3]}}})
+    assert model.acceptor_channels == [2, 3] and model.can_run() is None
+
+
+def test_the_map_holds_every_burst():
+    """The map ended at 0 and at the 99.5 % quantile while the axis went on: bursts were missing in it."""
+    import numpy as np
+
+    from chisurf.plugins.burst.burst_2cde.gui.app import BurstTwoCdeGui
+
+    e = np.linspace(0.05, 0.95, 400)
+    y = np.full(400, 10.0)
+    y[:3] = (-85.0, 60.0, 180.0)
+    gui = BurstTwoCdeGui(model=TwoCdeViewModel())
+    grid, (rows, cols), ((_, low), (_, top)) = gui._burst_histogram(e, y)
+    assert int(round(np.expm1(grid).sum())) == 400 and grid.size == rows * cols
+    assert low <= -85.0 and top >= 180.0

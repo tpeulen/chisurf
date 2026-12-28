@@ -39,9 +39,9 @@
                "description": "Square footprint side for the watershed's local-maxima seeds. Larger merges nearby seeds, which is how over-splitting is cured."}
             ]},
             {"type": "panel", "description": "Range of Gaussian sigma in pixels searched for spots and the allowed overlap between neighbours.", "title": "Spot width (log / dog)", "n_col": 2, "collapsed": true, "sections": [
-              {"type": "value", "attr": "min_sigma", "kind": "float", "label": "min σ", "decimals": 2, "minimum": 0.1, "maximum": 100.0,
+              {"type": "value", "attr": "min_sigma", "kind": "float", "label": "Smallest σ (px)", "decimals": 2, "minimum": 0.1, "maximum": 100.0,
                "description": "Smallest spot width to look for, in pixels. A diffraction-limited spot has σ ≈ 0.21 λ / NA."},
-              {"type": "value", "attr": "max_sigma", "kind": "float", "label": "max σ", "decimals": 2, "minimum": 0.1, "maximum": 100.0,
+              {"type": "value", "attr": "max_sigma", "kind": "float", "label": "Largest σ (px)", "decimals": 2, "minimum": 0.1, "maximum": 100.0,
                "description": "Largest spot width to look for, in pixels."},
               {"type": "value", "attr": "num_sigma", "kind": "int", "label": "Scales", "minimum": 2, "maximum": 100,
                "description": "Number of scales between them (log only)."},
