@@ -166,14 +166,74 @@ def test_core_fits_non_fit23_models(model, init, fixed, extra_cols):
 
 
 def test_fast_and_loop_engines_are_equivalent():
-    # The vectorised (uint8 get_fluorescence_decay) and exact (bincount) paths
-    # must produce identical per-pixel lifetimes.
+    # Sorting the photons at once and asking every pixel for its photons must
+    # produce identical per-pixel lifetimes.
     r_loop = fit_pixel_lifetimes_from_file(str(_FLIM_PTU), _settings(engine="loop", n_workers=1))
     r_fast = fit_pixel_lifetimes_from_file(str(_FLIM_PTU), _settings(engine="fast", n_workers=1))
     assert r_loop.n_pixels_fit == r_fast.n_pixels_fit
     tl = numeric_column(r_loop.dataframe, "tau")
     tf = numeric_column(r_fast.dataframe, "tau")
     assert np.allclose(tl, tf, equal_nan=True)
+
+
+def test_blocks_of_histograms_give_the_result_of_one_matrix(monkeypatch):
+    """The histograms are fitted a block at a time, so that they need not all fit in memory."""
+    from chisurf.plugins.microscopy.img_pixel_mle.core import pixel_mle as pm
+
+    whole = fit_pixel_lifetimes_from_file(str(_FLIM_PTU), _settings(n_workers=1))
+    monkeypatch.setattr(pm, "_BLOCK_ELEMENTS", 7 * 2 * _WINDOW)
+    parts = fit_pixel_lifetimes_from_file(str(_FLIM_PTU), _settings(n_workers=1))
+    np.testing.assert_array_equal(parts.tau, whole.tau)
+
+
+_SCAN = pathlib.Path(__file__).resolve().parents[5] / "test/data/clsm/PQ_Olympus_MFIS.ht3"
+
+
+@pytest.mark.skipif(not _SCAN.exists(), reason="the 40-frame scan is not in this checkout")
+def test_a_long_scan_is_fitted_at_full_time_resolution():
+    """40 frames of 256 x 256 pixels at 32768 channels: 172 GB as a dense stack of histograms.
+
+    A frame holds one or two photons per pixel, so nothing is fitted until the frames are
+    summed. The scan's decay falls with 2.5 ns onto a flat background of about 5 %.
+    """
+    import tracemalloc
+
+    from chisurf.core.roi import RectangleROI
+    from chisurf.plugins.microscopy.img_pixel_mle.core import fit_pixel_lifetimes
+
+    tttr = tttrlib.TTTR(str(_SCAN))
+
+    def fit(binning, **overrides):
+        window = 31000 // binning
+        irf1 = np.exp(-0.5 * ((np.arange(window) * binning - 650.0) / 60.0) ** 2)
+        settings = dict(
+            irf=assemble_vv_vh(irf1 / irf1.sum(), irf1 / irf1.sum()),
+            background=np.full(2 * window, 1.0 / window),
+            gamma=0.05,
+            fix_gamma=False,
+            binning_factor=binning,
+            micro_time_stop=window,
+            period=31.25,
+            min_photons=150,
+            roi=RectangleROI(100, 100, 106, 106, name="patch"),
+            n_workers=1,
+        )
+        return fit_pixel_lifetimes(tttr, _settings(**{**settings, **overrides}))
+
+    tracemalloc.start()
+    single = fit(1)
+    summed = fit(1, stack_frames=True)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert single.tau.shape == (40, 256, 256)
+    assert summed.tau.shape == (1, 256, 256)
+    assert single.n_pixels_fit == 0
+    assert summed.n_pixels_fit == 6 * 6
+    assert peak < 1.5e9
+    fitted = summed.tau > 0
+    assert 2.0 < np.median(summed.tau[fitted]) < 3.0
+    binned = fit(32, stack_frames=True)
+    np.testing.assert_allclose(summed.tau[fitted], binned.tau[fitted], rtol=0.03)
 
 
 def test_threaded_matches_serial():

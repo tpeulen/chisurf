@@ -55,7 +55,7 @@
             ]},
             {"type": "panel", "description": "Compute engine and number of parallel workers for the per-pixel fits.", "title": "Performance", "n_col": 2, "collapsed": true, "sections": [
               {"type": "choice", "attr": "engine", "label": "Engine", "options": ["auto", "fast", "loop"],
-               "description": "Histogram extraction: fast = vectorised C++, loop = exact bincount, auto = fast with bincount fallback on saturation."},
+               "description": "How the photons are sorted into pixels. auto and fast: all at once; loop: pixel by pixel, slow, for comparison. The result is the same."},
               {"type": "value", "attr": "n_workers", "kind": "int", "label": "Threads", "minimum": 0, "maximum": 256,
                "description": "Fit worker threads. 0 = auto (cpu − 1); 1 = serial."}
             ]},

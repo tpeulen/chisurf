@@ -60,6 +60,9 @@ class PixelMleSettings:
     use_bg: bool = False
     min_photons: int = 10
 
+    # Sum all frames of the scan into one image before fitting
+    stack_frames: bool = False
+
     # Output
     output_format: str = "hdf"  # "hdf" or "csv"
 

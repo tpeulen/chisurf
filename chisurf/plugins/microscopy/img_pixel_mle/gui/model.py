@@ -21,6 +21,7 @@ PERSISTED = (
     "micro_time_stop",
     "micro_time_binning",
     "min_photons",
+    "stack_frames",
     "irf_threshold",
     "shift_sp",
     "shift_ss",

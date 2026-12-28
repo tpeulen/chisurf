@@ -115,6 +115,7 @@ def _handle_analyze(params: dict[str, Any]) -> dict[str, Any]:
                 l1=settings.l1,
                 l2=settings.l2,
                 min_photons=settings.min_photons,
+                stack_frames=settings.stack_frames,
                 fit_model=settings.fit_model,
                 initial_values=settings.initial_values,
                 fixed_flags=settings.fixed_flags,
