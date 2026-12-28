@@ -46,7 +46,16 @@ instead.
 - `captioned(im.combo, "Input format", …, group="name")` puts the caption of a hand-drawn field on the
   left and aligns the fields of a group, as a spec does. Plain `im.combo("Input format", …)` writes
   the caption on the right.
-- `path_line(path)` writes a file's name; the whole path is the tooltip.
+- `path_line(path, tr("Burst run: {name}"), tr("Burst run: none picked"))` writes a file's name; the
+  whole path is the tooltip. Inside a sentence use `short_address(path)`
+  (`chisurf/core/support/messages.py`): the name, for a container member with its container
+  (`m000.pto/runBursts#1`).
+- `plot_hint(text)` inside `begin_plot` writes the sentence an empty plot shows into its middle.
+  A dummy entry in the legend was used before and read as the name of a curve.
+- `explain_greyed(spec, model)` gives every button of a spec the tooltip of `model.disabled_reason(name)`
+  while it is greyed.
+- `forget_workspace_input(app)` clears "Using m000.ptu" of the Input section; `tool_header` calls it
+  before the example loads, so that the line never names a file the tool no longer shows.
 - `plain_message(error)` (`chisurf/core/support/messages.py`) turns an exception into its sentence.
   Class names are shown only for a mistake in the program.
 
@@ -66,18 +75,32 @@ of the same pattern. The hub calls `mark_step(child)`, which sets `child.workflo
 A button that would do nothing is greyed, and its tooltip says what it waits for ("Pick an image in the
 Input section first."). A message after a useless press is worse: the reader learns of it only by trying.
 
-- A spec: `enabled(name)` of the model, and the reason in the tooltip.
+- A spec: `disabled_reason(name)` of the model returns the sentence or `""`, `enabled(name)` is
+  `not busy and not disabled_reason(name)`, and `explain_greyed` puts the sentence into the tooltip.
+  The reason of the tool's first action is also the status line of the empty window.
 - *add* for a component a model cannot have: `add_refusal(group)` of the model view returns the
   sentence ("This model has at most 2 rotations.").
 - Cancel and Stop are greyed while nothing runs.
 - A refusal that only reaches the log is a defect. The status strip of the main window keeps warnings
   for ten seconds.
 
+# A job that takes long
+
+The shell lays a card over a tool that is busy for half a second (`chisurf/emtk/busy_overlay.py`): what
+it does, the progress, and *Stop*. The tool offers the Stop by `stop()`, `cancel()`, a `cancel_event` of its
+model, or by naming the methods of its `SnapshotJob` that may be ended:
+`SnapshotJob(model, stoppable=("compute_job", "load_job"))`. Such a job is dropped: the window is free at
+once and shows what it showed before, the thread ends at its next progress message (`notify`). Do not name a
+method that writes one big file or changes a store. The compute sweep reports a job without a Stop
+(`no stop`).
+
 # Texts
 
 - Units in the label, in round brackets: `Bin width (ms)`. Older labels with square brackets remain
   until their tool is touched.
 - Captions written out; an abbreviation only where the field uses it (FRET, IRF, HMM).
+- A saved setting is an extra, not the input: a section that takes only setups shows one line while the
+  workspace has none (`input_section`), not an empty table.
 - A menu's names and the names in legends, status and results are the same. The internal key
   (`fixed_1/7`) is never shown.
 - A line whose length changes with a result must not stand above fields: when it wraps, everything
