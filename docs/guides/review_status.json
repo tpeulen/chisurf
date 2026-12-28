@@ -24,7 +24,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "02544c5dea36ca20bb946c814f5d8a6bd9aef56b25ac26612bb3f15cac268f5a",
+    "sha256": "5b241fe8a1a33c6fd939873752de720289fc3f80d157f67b2d81b312c978d8a5",
     "status": "ai-reviewed"
   },
   "05_enderlein_mdf_two_focus_fcs.md": {
@@ -164,7 +164,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "62bd3be6f5ad8ee50be9d8bceb68d3799cdb59f77e25edb4df63585b44a9c27d",
+    "sha256": "9b94b24835a23be852c20169c423b4b62d371b9ca706484131fe98ec4e392314",
     "status": "ai-reviewed"
   },
   "114_project_data.md": {
@@ -241,7 +241,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "33d02b1e66fa41ec96fc226d05da649588b2aab099587b6cb3e5b0230b3625d7",
+    "sha256": "810c302e40bb11333505c8dca0e0d8c85204cdca1f988fe3b8915d375b775c38",
     "status": "ai-reviewed"
   },
   "14_multiparameter_es.md": {
@@ -276,14 +276,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "bb11269887261c5fe5ef4a6ecc10ba25db1a42263d95eedeef29badb3ffc1a35",
+    "sha256": "339aa3decedbdc879179530f43b6b2f6d298059439e4635722d99ec64e52563e",
     "status": "ai-reviewed"
   },
   "19_h2mm_hidden_markov.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "67882f14825a7d59da10ae767d0e28779a50b4b75f8783cce3b071637f8520ca",
+    "sha256": "95c79b29b8a54aa80688f5017019e269fab876061c484a2598b913e7a8bcbf13",
     "status": "ai-reviewed"
   },
   "20_ebfret_binned_hmm.md": {
@@ -308,17 +308,17 @@
     "status": "ai-reviewed"
   },
   "23_accessible_volume.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "4fcbfd6234c3fc59e7124257b9fbc0d4ec5ce9669c2fc23941e1b4fecff93884",
+    "sha256": "72cebc462f66bcfe06b813663960f710fcb5601cdd6509b7053f25cb837ee0a3",
     "status": "ai-reviewed"
   },
   "24_scan_images.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "3e74f568f3f9d32637c92a2f883c96fb32620248ef1d9397db99cbc5fd2f6871",
+    "sha256": "4688dee9a17cf01b18caa634820e91c877f097102431123eaf8d027e07c257dc",
     "status": "ai-reviewed"
   },
   "25_rcm_from_fret_samples.md": {
@@ -339,7 +339,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "244c20da49b9c72d42e1fd1936d40470e86f074837053951dcf6687edf4efa26",
+    "sha256": "40d990dd774f244c9cc4f93b638c921f3bf0522076b8cbb5b9a0cfdef8e651d0",
     "status": "ai-reviewed"
   },
   "28_selecting_fret_populations.md": {
@@ -374,21 +374,21 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "0383df413e2e174fdceb1a4e15f0b66ce73df9a595de126763132976220597bf",
+    "sha256": "a43b505472a55fceab2caf67dd29603943219b0fb1f6da4eee542183f8ec10cc",
     "status": "ai-reviewed"
   },
   "33_timestamps_and_bursts.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "1680b70a978bf849a5be3a8e3a63429a7aada5d97c1a1efcf525ca755201a29a",
+    "sha256": "86bdba8626f3b1f14538e21177eaf33809b4af0c7129f1d9a88ef7571c7b919d",
     "status": "ai-reviewed"
   },
   "34_exporting_burst_data.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "ca91a6dcd8ae05c6d5a232a5e9efff170cb54f3d3477c2c546f873e88269b487",
+    "sha256": "aa740a92d41a0f71ebfec164ecb0b426caf8c9289d868e66f141c4b789421210",
     "status": "ai-reviewed"
   },
   "35_combining_repeats.md": {
@@ -437,7 +437,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "80a2f23279a8bdeb6430da7d0b2d6a56800a1d558a3efaebefa5b02776fe3bed",
+    "sha256": "08fd67511262999c64ad56b3d72cff5e9aa2b740ab5233f9d3a592aa8825b077",
     "status": "ai-reviewed"
   },
   "42_pda3c.md": {
@@ -472,14 +472,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "d538d075846ca35f868e52ed4b7e2e9511405e4bedf00e1e105b6844fa78a064",
+    "sha256": "c97dfa124542f238dd66b53fc39a6e806aa9b0eeaa0f6bca245f8331f39a2c67",
     "status": "ai-reviewed"
   },
   "47_ndxplorer_bridges.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "6796bcf582466d2d7e0aff0d8970ece53603666a26683c329232d2d57dd59b1f",
+    "sha256": "189e58909e619745e8c62023aa8679252793e6aaab050fbe1a97ddd55ccf2ff0",
     "status": "ai-reviewed"
   },
   "48_regions.md": {
@@ -546,10 +546,10 @@
     "status": "ai-reviewed"
   },
   "57_mfd_fitting.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "ec177a080a829ea457f0ea7c48d5d0530ce17e241046878a0c9d297cfe2a9091",
+    "sha256": "6d42564c1b071fe7dd544507ec976e16e8b3a8345a0a14611856e635169bdb00",
     "status": "ai-reviewed"
   },
   "58_burst_fusion.md": {
@@ -570,7 +570,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "d95fd5026a165a6589b28708e4a5c9190d97204324bcf134bda3b524996de24d",
+    "sha256": "286f92ea1cb7200ab9eae1b57d32c194621974d7bd9ca6137e7716fab7455fab",
     "status": "ai-reviewed"
   },
   "61_kappa2_distribution.md": {
@@ -584,14 +584,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "c005041aa238dbab5a4c74164a7958e1474d55c1e9dac15cc9be4bac82524cf1",
+    "sha256": "847b7e69127cd0858a438d44bf6a12af98e104a4f447448f0e86f4868fd7356f",
     "status": "ai-reviewed"
   },
   "63_pto_inspector.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "7790b9f78e70874d7af3616e04395ff2e43a1ec325d2e9d700118871fb99b010",
+    "sha256": "f10238a318e2be77db9dfea138cee747978f17973899e9f30adcfa54b8253375",
     "status": "ai-reviewed"
   },
   "64_notebooks.md": {
@@ -616,10 +616,10 @@
     "status": "ai-reviewed"
   },
   "67_number_and_brightness.md": {
-    "date": "2026-10-20",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "22e43ef9f1d1767b43e087ceb9fa568ef61654c2c0c8714ec92648f54a781119",
+    "sha256": "e0aaffca7b9b545a09b780fccbb9c4ff4ba79d9decad28a3d259db760aa06767",
     "status": "ai-reviewed"
   },
   "70_ask_the_documentation.md": {
@@ -647,14 +647,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "05143d5fd8b83b69b328d2f74bc172ad62c1a512838f4bae4744c0c29279a790",
+    "sha256": "29872079ec87662cb2208018fa6ac31d7867e5c868da1d493c79b3d386168d84",
     "status": "ai-reviewed"
   },
   "75_fcs_toolbox.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "58a8fb2ef9820578c695ed00b9401e451a72ff108fdafd98a9af7962073a129a",
+    "sha256": "27fb45ff5194d429b4248d96c5747a29451210309268c06f7de0d8c4262a548f",
     "status": "ai-reviewed"
   },
   "76_decay_analysis_tools.md": {
@@ -710,7 +710,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "8e517b6d79e741ee10738665729b2ebc5e6148d84601438a70ca78fd78587455",
+    "sha256": "a05a16735b095d5d4cfdd2beae883d4df646a1c035269d25bf06e86aca1aaa3b",
     "status": "ai-reviewed"
   },
   "84_spot_finder.md": {

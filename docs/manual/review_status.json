@@ -119,10 +119,10 @@
     "status": "ai-reviewed"
   },
   "fit_plots.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "5bbc9fbb555535fe5e8e08f240296f24a98dc9819fd6a130875d25118a0e9c6c",
+    "sha256": "b707104402fd03b0c2ee190682c7b45816f5961a86178246cfbb229e9ccaf1ba",
     "status": "ai-reviewed"
   },
   "fluorescence_lifetime.md": {
@@ -196,10 +196,10 @@
     "status": "ai-reviewed"
   },
   "overview.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "21de5b67070a1c9e76d1a811b7c52919070a707e84341f1d7381dbd14dbb95cc",
+    "sha256": "123ae57ece0bf0bdf1016b90b3b7796c7f75358670ad7f7abcf7e32f9fcd8da0",
     "status": "ai-reviewed"
   },
   "overview_2.md": {
