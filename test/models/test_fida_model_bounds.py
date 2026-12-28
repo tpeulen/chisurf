@@ -38,10 +38,9 @@ def test_a_default_fit_keeps_the_numbers_positive():
     p = np.asarray(fida.fida_pch(30, species=[(1.0, 4.0), (8.0, 0.3)], background=0.05))
     counts = np.random.default_rng(2).multinomial(2_000_000, p / p.sum()).astype(float)
     fit = _fit(counts)
+    fit.model.add_component()
     start = {"q1": 0.5, "N1": 1.0, "q2": 5.0, "N2": 0.01}
     for par in fit.model.parameters_all:
-        if par.name in ("q3", "N3"):
-            par.fixed = True
         if par.name in start:
             par.value = start[par.name]
     fit.run()
