@@ -77,10 +77,10 @@
     "status": "ai-reviewed"
   },
   "burst_variance.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "d7527d40e2c638a1a19bddd69ee86986d0f892d6f7f50b517048d8d336f6bdcd",
+    "sha256": "ee257a02bfc207a474fd46a31b130b590b146d8e7e9e57693ccf221579da432f",
     "status": "ai-reviewed"
   },
   "bva.md": {
@@ -175,10 +175,10 @@
     "status": "ai-reviewed"
   },
   "excitation_windows.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "7c5ad16787df036321ce6f8e1195cb43e0e1fff108f7c9519173fec9eefd0e99",
+    "sha256": "70ecf08fd737f43f49a2245269ed2613950c69e0e1bb0bbab1629638ee73d212",
     "status": "ai-reviewed"
   },
   "factor_graphs.md": {
