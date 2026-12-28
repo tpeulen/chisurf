@@ -43,6 +43,15 @@ def test_a_message_names_what_happened_not_the_exception():
     assert _rules([_text("Standard error: 0.1")]) == []
 
 
+def test_the_example_leaves_no_window_that_asks_for_it():
+    """Imaging Tools listed none of the scans its example had written, and no check noticed."""
+    asks = _text("No image yet: pick one in the Browser, or load the example.")
+    assert [rule for rule, _ in _rules([asks], state="example")] == ["empty example"]
+    assert _rules([asks], state="opened", rows=[_button("Load example")]) == []
+    fine = _text("The measurements: any format. No measurement at hand: Load example.")
+    assert _rules([fine], state="example") == []
+
+
 def test_a_tool_opens_with_something_to_do():
     head = [_button("❓ Help"), _button("📖 Guide", x=100)]
     assert ("no next step", "nothing to press but Help") in _rules(rows=head, state="opened")

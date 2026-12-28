@@ -11,6 +11,8 @@ listed in the result (``usability``) for a person to look at.
                     or their like leaves a form and is no Stop)
 ``path``            a whole folder path where the name says it (the path belongs in the tooltip)
 ``exception``       the name of a Python exception in a message
+``empty example``   after Load example the window still says how to get data ("No image yet: pick one,
+                    or load the example.")
 ``no next step``    a tool that opens with nothing to press but Help
 ``hidden step``     the button that computes is reached by scrolling only
 ``header``          Help, Guide or Load example away from the top of the tool
@@ -29,7 +31,7 @@ from __future__ import annotations
 import re
 
 #: Rules that fail the sweep; the rest is recorded.
-STRICT = frozenset({"stop at rest", "exception"})
+STRICT = frozenset({"stop at rest", "exception", "empty example"})
 
 #: Buttons whose second press rightly changes nothing: the result or the view is already there.
 REPEATABLE = re.compile(
@@ -52,6 +54,12 @@ _COMPUTE = re.compile(
     r"^\W*(\d+\.\s*)?(run|compute|calculate|analy[sz]e|fit|simulate|estimate|correlate|process|"
     r"measure|detect|generate|convert|build)\b",
     re.I,
+)
+
+
+#: A tool without data tells how to get some: "No image yet: pick one, or load the example."
+_WANTS_EXAMPLE = re.compile(
+    r"^(?:No|Nothing|Not run|Pick|Choose|Drop|Press)\b.*\bload (?:the )?example\b", re.I
 )
 
 
@@ -137,6 +145,8 @@ def usability_findings(texts, rows, size, *, state: str = "", at_rest: bool = Tr
             found.append(("path", hit))
         for hit in _EXCEPTION.findall(text):
             found.append(("exception", f"{hit} in: {text[:120]}"))
+        if state == "example" and _WANTS_EXAMPLE.search(text):
+            found.append(("empty example", text[:120]))
 
     if state == "opened":
         usable = [
