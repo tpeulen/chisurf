@@ -336,6 +336,26 @@ jobs:
             $t/test_browser_fps_circle.py \
             $t/test_browser_demos.py::test_ray_traces_a_picture_from_the_prompt
 
+      # Every demo of chimol in a process of its own, the tours and the script editor: marked slow,
+      # and one system is enough. The published files they show (90 MB) are kept from run to run;
+      # what a demo computes from them is made anew, so its code is tested, too.
+      # The five that need more than 4 GB of memory skip and say so.
+      - name: Cache the downloads of chimol's demos
+        if: matrix.shard == 7 && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure') && !cancelled()
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/chimol-demos/*.cif.gz
+            ${{ runner.temp }}/chimol-demos/npc_sources
+          key: chimol-demo-downloads-1
+
+      - name: Demos and tours (Linux)
+        if: matrix.shard == 7 && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure') && !cancelled()
+        run: |
+          export CHIMOL_DEMO_CACHE="$RUNNER_TEMP/chimol-demos"
+          pixi run --environment test python test/shards.py extra demos -v -m slow --timeout=300 \
+            chisurf/plugins/chimol/test/test_demos_and_tours.py
+
       - name: Upload coverage to Codecov
         if: runner.os == 'Linux' && !cancelled()
         uses: codecov/codecov-action@v4
