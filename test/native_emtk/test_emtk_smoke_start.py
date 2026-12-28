@@ -17,6 +17,11 @@ def hermetic(monkeypatch, tmp_path):
     monkeypatch.setattr(frame_errors, "_seen", {})
     monkeypatch.setenv("CHISURF_SMOKE_SENTINEL", str(tmp_path / "dist" / "smoke_ok"))
     monkeypatch.setenv("CHISURF_SMOKE_DELAY_MS", "2500")
+    ends: list = []
+    monkeypatch.setattr(
+        smoke.faulthandler, "dump_traceback_later", lambda seconds, exit: ends.append(seconds)
+    )
+    return ends
 
 
 def _shell(frames=3, session="session"):
@@ -41,7 +46,7 @@ def test_only_the_variable_makes_a_start_a_check(monkeypatch, value, wanted):
     assert smoke.requested() is wanted
 
 
-def test_a_clean_start_leaves_the_sentinel_and_closes(tmp_path):
+def test_a_clean_start_leaves_the_sentinel_and_closes(tmp_path, hermetic):
     shell = _shell()
     check, finish = _check(shell)
     assert check.exit_code == 1  # closed before it was judged: no start
@@ -49,6 +54,8 @@ def test_a_clean_start_leaves_the_sentinel_and_closes(tmp_path):
     assert check.exit_code == 0 and shell.closed == 1
     assert (tmp_path / "dist" / "smoke_ok").is_file()
     assert frame_errors._handlers == []
+    # A process that stands still after its window closed says where, too.
+    assert hermetic == [smoke.END_S]
 
 
 def test_a_frame_error_a_blank_window_and_a_missing_session_fail_it(tmp_path, capsys):

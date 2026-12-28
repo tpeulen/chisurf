@@ -4,8 +4,8 @@ The build pipeline starts every installer it made this way. The window opens as 
 session, first frames), stays for ``CHISURF_SMOKE_DELAY_MS`` (5000) and closes without a question.
 A start counts when the window drew, no frame raised and the session came up. Then the file
 ``CHISURF_SMOKE_SENTINEL`` names is written (macOS' ``open`` does not pass an exit code on) and the
-process ends with 0; otherwise the reasons go to stderr and it ends with 1. A start that stands
-still ends after ``LIMIT_S`` with the stack of every thread on stderr.
+process ends with 0; otherwise the reasons go to stderr and it ends with 1. A process that stands
+still, before its window opens or after it closed, ends with the stack of every thread on stderr.
 """
 
 from __future__ import annotations
@@ -21,6 +21,8 @@ DELAY_MS = 5000
 LIMIT_S = 150.0
 #: How long the window may take to close (seconds).
 CLOSE_S = 10.0
+#: How long the process may take to end once its start was judged (seconds).
+END_S = 25.0
 
 
 def requested() -> bool:
@@ -28,10 +30,10 @@ def requested() -> bool:
     return os.environ.get("CHISURF_SMOKE_TEST", "").strip().lower() not in ("", "0", "false")
 
 
-def limit() -> None:
-    """End a start that stands still, with every thread's stack on stderr (none in a windowed Python)."""
+def limit(seconds: float = LIMIT_S) -> None:
+    """End the process in *seconds*, with every thread's stack on stderr (none in a windowed Python)."""
     if sys.stderr is not None:
-        faulthandler.dump_traceback_later(LIMIT_S, exit=True)
+        faulthandler.dump_traceback_later(seconds, exit=True)
 
 
 class SmokeCheck:
@@ -66,7 +68,7 @@ class SmokeCheck:
         """Judge the start, leave the sentinel, close the window."""
         from emtk.frame_errors import remove_frame_error_handler
 
-        faulthandler.cancel_dump_traceback_later()
+        limit(END_S)
         remove_frame_error_handler(self._frame_error)
         problems = list(self.frame_errors)
         if not self.shell.frames_drawn:

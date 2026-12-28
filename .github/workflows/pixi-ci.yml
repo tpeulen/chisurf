@@ -322,12 +322,28 @@ jobs:
           # Not in the checkout: there, `-m chisurf` would start the checkout.
           $p = Start-Process -FilePath $py -ArgumentList "-m","chisurf" -PassThru -NoNewWindow `
             -WorkingDirectory $env:RUNNER_TEMP
-          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "ChiSurf timed out on startup" }
-          if (-not (Test-Path $sentinel)) { throw "ChiSurf did not reach startup" }
-          Write-Host "Windows install started OK"
+          $ended = $p.WaitForExit(180000)
+          if ($ended -and $p.ExitCode -eq 0 -and (Test-Path $sentinel)) {
+            Write-Host "Windows install started OK"
+            exit 0
+          }
+          # ChiSurf prints its threads itself when it stands still (chisurf/emtk/smoke.py). py-spy
+          # reads them from outside, for a process that no longer can.
+          if (-not $ended) {
+            Write-Host "Still running after 180 s; start judged good: $(Test-Path $sentinel)"
+            python -m pip install -q py-spy
+            py-spy dump --native --pid $p.Id
+            $p.Kill()
+          } else {
+            Write-Host ("Exit code 0x{0:X8}; start judged good: {1}" -f $p.ExitCode, (Test-Path $sentinel))
+          }
+          Get-ChildItem "$HOME/.chisurf" -Recurse -Include crash_*.log, session_*.log |
+            Where-Object Length -gt 0 | ForEach-Object { Write-Host "--- $_"; Get-Content $_ -Tail 400 }
+          throw "ChiSurf did not start"
 
+      # Also when the installed program did not start: the installer is what one looks into then.
       - name: Upload Windows installer
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && !cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: installer-windows
