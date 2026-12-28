@@ -74,6 +74,12 @@ def write_fit_document(fit: Any, path: str | Path) -> Path:
     return Path(save_file(project, str(path)))
 
 
+def _report_order(label: str) -> tuple[float, str]:
+    """By name; in a global fit (``2:tau``) one local fit after the other, then the global parameters."""
+    number, colon, _ = label.partition(":")
+    return (int(number) if colon and number.isdigit() else float("inf"), label)
+
+
 def write_report(fit: Any, path: str | Path, images: Images = ()) -> Path:
     """Write the Word report of *fit*: its *images* (caption, PNG bytes) and the parameter table."""
     import io
@@ -103,8 +109,8 @@ def write_report(fit: Any, path: str | Path, images: Images = ()) -> Path:
     header[0].text = "Param"
     for column in range(len(group)):
         header[column + 1].text = str(column + 1)
-    used = [{p.name: p for p in parameters_in_use(member.model)} for member in group]
-    for name in sorted({name for parameters in used for name in parameters}):
+    used = [dict(parameters_in_use(member.model)) for member in group]
+    for name in sorted({name for parameters in used for name in parameters}, key=_report_order):
         row = table.add_row().cells
         row[0].text = name
         for column, parameters in enumerate(used):
