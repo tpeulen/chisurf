@@ -504,33 +504,35 @@ def test_no_exchange_reproduces_the_static_mixture():
 
 
 def test_fast_exchange_collapses_to_one_averaged_population():
-    """At very fast exchange every molecule sees the same time-averaged state."""
-    fit, model = _two_state_fit(k_ex=1e6)  # a true limit: at 5e3 the residual
-    model.dynamic = True  # spread in f is still worth 0.15%
+    """At very fast exchange a molecule shows the average of its two states.
+
+    Each molecule keeps its own distances, so the burst likelihood is averaged over them:
+    here with random numbers, in the model with its fixed set of points.
+    """
+    fit, model = _two_state_fit(k_ex=1e6)
+    model.dynamic = True
     fast = model.total_log_likelihood()
 
-    # A single species at the occupancy-weighted average probability is the
-    # same physical statement; compare through the model's own machinery.
-    setup = model.setup.as_setup()
-    species = model.species.as_species()
-    blue_1, green_1 = model._mean_channel_probabilities(species[0], setup)
-    blue_2, green_2 = model._mean_channel_probabilities(species[1], setup)
-    x1 = species[0].amplitude / (species[0].amplitude + species[1].amplitude)
-
-    from chisurf.core.fluorescence.pda3c import burst_log_likelihood
-
-    counts = model.burst_counts()
-    averaged = burst_log_likelihood(
-        counts.blue,
-        (x1 * blue_1 + (1 - x1) * blue_2)[None, :],
-        model.setup.background_blue,
-    ) + burst_log_likelihood(
-        counts.green,
-        (x1 * green_1 + (1 - x1) * green_2)[None, :],
-        model.setup.background_green,
+    from chisurf.core.fluorescence.pda3c import (
+        blue_channel_probabilities,
+        burst_log_likelihood,
+        green_channel_probabilities,
     )
-    expected = float(np.sum(counts.multiplicity * averaged[0]))
-    assert fast == pytest.approx(expected, rel=1e-3), (fast, expected)
+    from chisurf.core.math.special import logsumexp
+
+    setup, species = model.setup.as_setup(), model.species.as_species()
+    share = species[0].amplitude / (species[0].amplitude + species[1].amplitude)
+    rng, n = np.random.default_rng(3), 4000
+    blue, green = 0.0, 0.0
+    for part, state in zip((share, 1.0 - share), species):
+        r = np.clip(rng.multivariate_normal(state.means, state.covariance, size=n), 1e-6, None)
+        blue = blue + part * blue_channel_probabilities(r[:, 1], r[:, 2], r[:, 0], setup)
+        green = green + part * green_channel_probabilities(r[:, 0], setup)
+    counts = model.burst_counts()
+    nodes = burst_log_likelihood(counts.blue, blue, model.setup.background_blue)
+    nodes = nodes + burst_log_likelihood(counts.green, green, model.setup.background_green)
+    expected = float(np.sum(counts.multiplicity * (logsumexp(nodes, axis=0) - np.log(n))))
+    assert fast == pytest.approx(expected, rel=2e-3), (fast, expected)
 
 
 def test_exchange_fills_in_between_the_two_populations():
