@@ -152,3 +152,21 @@ def test_load_image_map_npy_and_tif(tmp_path):
     p = tmp_path / "map.tif"
     imwrite(p, arr.astype(np.float32))
     np.testing.assert_allclose(load_image_map(str(p)), arr, rtol=1e-5)
+
+
+@pytest.mark.parametrize("n_frames", [3, 10, 100])
+def test_a_stack_is_reduced_over_its_frames(tmp_path, n_frames):
+    """A stack with more frames than columns came out as one image column per frame."""
+    path = tmp_path / "stack.npy"
+    np.save(path, np.full((n_frames, 16, 20), 2.0))
+    np.testing.assert_allclose(load_image_map(str(path)), np.full((16, 20), 2.0 * n_frames))
+    # a lifetime (ns) is not added up over the frames
+    np.testing.assert_allclose(load_image_map(str(path), np.mean), np.full((16, 20), 2.0))
+
+
+def test_a_colour_image_gives_its_first_colour(tmp_path):
+    path = tmp_path / "rgb.npy"
+    rgb = np.zeros((16, 20, 3))
+    rgb[..., 0] = 5.0
+    np.save(path, rgb)
+    np.testing.assert_allclose(load_image_map(str(path)), np.full((16, 20), 5.0))
