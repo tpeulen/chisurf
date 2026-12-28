@@ -80,9 +80,10 @@ is SVA's dispersion statistic.
 
 A static molecule's slices are binomial, $n_{A,i} \sim \mathrm{Bin}(N_i, p)$. The
 root-mean-square scatter of many slices is the shot-noise line
-$\sigma_\mathrm{sn} = \sqrt{p(1-p)/N}$, and a fifth to two fifths of all static bursts
-lie above it. It ignores how many slices a burst has, and a burst with three slices
-scatters far more around it than one with thirty.
+$\sigma_\mathrm{sn} = \sqrt{p(1-p)/N}$. Static bursts lie above it too: in a simulation
+with slices of five photons, 12 to 25 % of the bursts with three slices and about 40 % of the
+bursts with thirty, for $p$ between 0.1 and 0.9. The line ignores how many slices a burst has,
+and a burst with three slices scatters far more around it than one with thirty.
 
 The bound is therefore per burst. Each tested burst is simulated $n_\mathrm{MC}$ times (default
 300) with its own slice photon numbers $N_i$ and its own $p$. The SD of every simulation is taken
