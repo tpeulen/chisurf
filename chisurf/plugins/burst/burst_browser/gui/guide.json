@@ -42,7 +42,7 @@
         "name": "region_presets"
       },
       "await": {
-        "hint": "Press one of the <b>Region</b> presets."
+        "hint": "Press one of the <b>Draggable Region Presets</b>."
       }
     },
     {

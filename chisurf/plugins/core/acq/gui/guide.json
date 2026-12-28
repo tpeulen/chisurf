@@ -17,7 +17,7 @@
     },
     {
       "title": "Point or Image",
-      "text": "<b>Mode</b> chooses a single-molecule measurement at one spot (Point: bursts, E–S, the running trace) or a scan (Image: the image builds up line by line, molecules are picked on it and measured one by one). Keep <b>Point</b> for now; the tour comes back to Image at the end.",
+      "text": "The list in the bar on top chooses a single-molecule measurement at one spot (Point: bursts, E–S, the running trace) or a scan (Image: the image builds up line by line, molecules are picked on it and measured one by one). Keep <b>smFRET (point)</b> for now; the tour comes back to Image at the end.",
       "target": {
         "name": "mode",
         "attr": "mode"
@@ -102,13 +102,13 @@
     },
     {
       "title": "Image: scan a sample",
-      "text": "Switch <b>Mode</b> to <b>Image (scan)</b>. With a TCSPC device and the scanner of the settings file (the MT200's PI E-725) the device records the scanner's line markers while it rasters; without hardware the simulator scans a sample.",
+      "text": "Switch the list in the bar on top to <b>Image (scan)</b>. With a TCSPC device and the scanner of the settings file (the MT200's PI E-725) the device records the scanner's line markers while it rasters; without hardware the simulator scans a sample.",
       "target": {
         "name": "mode",
         "attr": "mode"
       },
       "await": {
-        "hint": "Choose <b>Image (scan)</b> as the <b>Mode</b>.",
+        "hint": "Change <b>smFRET (point)</b> to <b>Image (scan)</b>.",
         "value": "Image (scan)"
       }
     },

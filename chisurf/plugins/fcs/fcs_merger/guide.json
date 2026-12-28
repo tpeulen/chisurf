@@ -44,7 +44,7 @@
         "name": "toolButton_3"
       },
       "await": {
-        "hint": "Press the <b>save</b> button to write the merged curve."
+        "hint": "Press <b>Save</b> to write the merged curve."
       }
     }
   ]

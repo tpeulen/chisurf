@@ -4,7 +4,8 @@ Determine how fast molecules switch between FRET states, from the arrival time a
 
 ## What goes in
 
-A burst run of the Datasets. To test the method, tick [Simulate](chisurf:tool/burst_gs#use_simulation).
+A burst run of the Datasets. To test the method, tick
+[Use Simulation Mode](chisurf:tool/burst_gs#use_simulation).
 
 Given bursts of donor and acceptor photons, it returns
 
@@ -38,9 +39,9 @@ The practical range is set by two limits:
 2. Check the **macro-time tick**. Zero reads it from the file header. Every
    fitted rate is proportional to it, so a wrong value rescales the entire
    answer without any other symptom.
-3. Choose the number of **states** and press **▶ Fit**.
+3. Choose the number of **states** and press **Fit Kinetics**.
 
-If you have no data to hand, tick **Simulate**: it generates photons from a
+If you have no data to hand, tick **Use Simulation Mode**: it generates photons from a
 molecule with known rates, which is the only way to find out what your photon
 budget can actually resolve.
 

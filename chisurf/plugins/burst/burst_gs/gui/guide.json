@@ -13,7 +13,7 @@
         "attr": "use_simulation"
       },
       "await": {
-        "hint": "Tick <b>Simulate</b>.",
+        "hint": "Tick <b>Use Simulation Mode</b>.",
         "signal": "toggled"
       }
     },
@@ -52,7 +52,7 @@
         "action": "Fit"
       },
       "await": {
-        "hint": "Press <b>▶ Fit</b>."
+        "hint": "Press <b>Fit Kinetics</b>."
       }
     },
     {
