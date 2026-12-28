@@ -552,6 +552,8 @@ def search_task(handle, path: str, uid: str, container_dir: str) -> str:
         raise RuntimeError(why)
     result = model.run()
     runs = searched_runs(result, model.files)
+    if runs and not model.n_bursts:
+        raise ValueError(f"no bursts found in {file.name}")
     if not runs:
         raise RuntimeError(f"the burst search wrote no run ({model.status_text})")
     return str(runs[0])

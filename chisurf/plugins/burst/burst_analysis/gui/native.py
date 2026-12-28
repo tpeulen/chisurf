@@ -33,6 +33,7 @@ from ..workflow_context import (
     BurstWorkflowContext,
     analysis_path,
     burst_sources,
+    files_without_bursts,
     folder_from_result,
     materialize_handoff,
     searched_runs,
@@ -282,6 +283,8 @@ class BurstAnalysisHubApp(ToolHubApp):
         self._waiting: set[str] = set()
         #: ``{role: the result the other measurements were last brought up to}``.
         self._followed: dict[str, Any] = {}
+        self._no_bursts = False  # the last burst search found none in any file
+        self._without_bursts: list[str] = []  # ... or none in these: later steps leave them out
         self._background_threads: list[threading.Thread] = []
         #: What a background computation of another measurement could not do (shown once).
         self._follow_errors: list[str] = []
@@ -607,7 +610,13 @@ class BurstAnalysisHubApp(ToolHubApp):
         # The run the search wrote (into the project's analysis container) is what the later
         # steps read -- by its address, ``<container>/<run>``, so a new search is a new input
         # for them. Only a search that wrote no container gets one written here.
-        sources = searched_runs(result, model.files) or materialize_handoff(
+        # A file without bursts is left out; when no file has any, the later steps still get the
+        # new, empty runs: what they show of the search before must go.
+        empty = files_without_bursts(model.files, model.frames_by_file)
+        self._no_bursts = not model.n_bursts
+        self._without_bursts = [f.name for f in empty] if model.n_bursts else []
+        holding = [f for f in model.files if f not in empty] if model.n_bursts else []
+        sources = searched_runs(result, holding or model.files) or materialize_handoff(
             self.context,
             model.frames_by_file,
             run_name=legacy_folder.name if legacy_folder is not None else _search_run(model),
@@ -636,6 +645,9 @@ class BurstAnalysisHubApp(ToolHubApp):
             # at once, each in a process of its own (background_tasks): while the user sets up Burst
             # MLE, without taking the interpreter from it or from the window
             self._run_in_background()
+        if self._no_bursts:  # Next and the fast-forward stay here: there is nothing to go on with
+            self._ff_queue, self._pending_next = [], False
+            self.status = self.summary()
         self.wants_frame = True
 
     def _on_fused_folder(self, folder: str) -> None:
@@ -1269,7 +1281,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         if role in NEEDS_FILES:
             return bool(self.context.raw_files)
         if role == "more":
-            return self.step_done("mle")
+            return self.step_done("selection") and self.step_done("mle")
         return True
 
     def disabled_reason(self, role: str) -> str:
@@ -1291,7 +1303,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         if role == "data":
             return bool(ctx.raw_files)
         if role == "selection":
-            return ctx.burst_folder is not None or bool(ctx.bur_files)
+            return (ctx.burst_folder is not None or bool(ctx.bur_files)) and not self._no_bursts
         if role == "fusion":
             return self._fused_folder is not None
         if role == "two_cde":
@@ -1405,9 +1417,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         Bg_G|G / Bg_R|G / Bg_R|R; in Simple mode the steps not shown (BVA, 2CDE) run with their
         defaults too, so their results exist for the browser and the export."""
         self._estimate_background()
-        if self.advanced:
-            return
-        if not self._runs():
+        if self.advanced or self._no_bursts or not self._runs():
             return
         for role in ("variance", "two_cde"):
             try:
@@ -1530,11 +1540,19 @@ class BurstAnalysisHubApp(ToolHubApp):
             )
             parts.append(f"bursts: {shown}" if width >= 1000 else "bursts ready")
             count = len(ctx.bur_files)
-            if self.search_outdated():
+            if self._no_bursts:
+                parts[-1] = tr(
+                    "No bursts found: lower the threshold or the smallest number of photons in "
+                    "2. Burst Selection"
+                )
+            elif self.search_outdated():
                 parts[-1] = tr(
                     "The bursts are from before the last change of the setup, files or search "
                     "settings: run 2. Burst Selection again"
                 )
+            elif self._without_bursts and self.selected in NEEDS_BURSTS:
+                files = ", ".join(self._without_bursts)
+                parts.append(tr("left out, no bursts: {files}").format(files=files))
             elif count > 1 and self.selected in ONE_RUN_STEPS:
                 parts.append(tr("this step reads the first of {n} measurements").format(n=count))
         return " · ".join(parts)
@@ -1547,6 +1565,8 @@ class BurstAnalysisHubApp(ToolHubApp):
         state["workflow"] = json.loads(json.dumps(payload, default=lambda value: value.tolist()))
         state["fusion_source"] = str(self._fusion_source) if self._fusion_source else None
         state["fused_folder"] = str(self._fused_folder) if self._fused_folder else None
+        state["no_bursts"] = self._no_bursts
+        state["without_bursts"] = list(self._without_bursts)
         return state
 
     def restore_settings(self, state):
@@ -1579,6 +1599,9 @@ class BurstAnalysisHubApp(ToolHubApp):
             )
         self._fusion_source = Path(state["fusion_source"]) if state.get("fusion_source") else None
         self._fused_folder = Path(state["fused_folder"]) if state.get("fused_folder") else None
+        with_files = bool(self.context.raw_files)
+        self._no_bursts = with_files and bool(state.get("no_bursts"))
+        self._without_bursts = list(state.get("without_bursts") or []) if with_files else []
         super().restore_settings(state)
         if self.context.raw_files:
             # files restored, an unsaved setup not: the library's last used one (else a proposal)

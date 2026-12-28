@@ -187,6 +187,10 @@ class AccurateFretController:
         except CancelledError:
             self.status = "Calibration/read cancelled; previous result retained."
         except Exception as exc:
+            if self._action == "load":  # the table and calibration before are not this one's
+                self.model.filename, self.model._columns, self.model._result = "", {}, None
+                self.model.results_text = str(exc)
+                self.model.notify("file")
             self.status = f"Error: {exc}"
         finally:
             self.running = False

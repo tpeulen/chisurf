@@ -490,7 +490,14 @@ class MleViewModel(RunPickerMixin):
             self.clear_files()
         self.status_text = "Reading burst tables and photons…"
         self.notify("progress")
-        self.add_files(paths, build_decay=not bool(prepare_from))
+        try:
+            self.add_files(paths, build_decay=not bool(prepare_from))
+        except Exception as exc:  # noqa: BLE001 - said in the status line
+            # A job that fails merges nothing: the bursts and lifetimes of the run before would
+            # stay on show. They are gone whatever the new run holds.
+            self.clear_files()
+            self.status_text = str(exc)
+            return
         if prepare_from:
             # Preparing patterns below rereads the declared references and auto-extracts
             # the decay and fit. Applying the full setup through set_setup here would

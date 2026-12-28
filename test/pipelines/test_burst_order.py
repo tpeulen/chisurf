@@ -11,6 +11,7 @@ from chisurf.core.datastore import row_count
 
 from .conftest import split
 from .runs import bursts, results
+from .truth import Truth, simulate
 
 FEWER = 100  # photons per burst of the second search (the first uses the default, 60)
 
@@ -166,3 +167,40 @@ def test_a_result_belongs_to_the_run_it_was_computed_for():
     release["b"].set()
     step.wait(20)
     assert step.result == "result of b"
+
+
+def test_a_search_that_finds_nothing_stops_the_workflow(hub, pie, workspace):
+    """The bursts of the search before leave every step, and Next stays at Burst Selection."""
+    window = hub(pie.truth, advanced=True)
+    window.search(split(pie, workspace / "data", 1))
+    for role in ("variance", "two_cde", "browser", "accurate_fret"):
+        window.open(role)
+    window["two_cde"].controller.run()
+    window.settle()
+    window.search(min_photons=100_000)
+
+    app = window.app
+    assert not window["mle"].model.burst_results and not app.step_done("mle")
+    assert app.selected == "selection" and "No bursts found" in app.status
+    assert not app.step_done("selection") and not app.panel_enabled("variance")
+    assert window["variance"].model.result is None
+    assert window["two_cde"].model.df is None
+    assert window["browser"].model.table is None
+    assert not window["accurate_fret"].model._columns
+
+    window.search(min_photons=60)
+    assert app.step_done("selection") and window["variance"].model.result is not None
+
+
+def test_a_file_without_bursts_does_not_stop_the_others(hub, pie, workspace):
+    (full,) = split(pie, workspace / "data", 1)
+    quiet = simulate(Truth(excitation="pie", seconds=1.0, molecules=1e-4, seed=3))
+    empty = quiet.write(workspace / "data" / "a_quiet.ptu")
+    window = hub(pie.truth, advanced=True)
+    window.search([empty, full])
+    (run,) = window.runs
+    assert "m0" in run and bursts(run) > 100
+    window.open("variance")
+    assert "no bursts: a_quiet.ptu" in window.app.summary()
+    analysis = next(iter(window["variance"].model.result["bva"].values()))
+    assert analysis.sd.size == bursts(run)
