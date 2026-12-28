@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Structure:Modelling:ChiMOL",
+  "keywords": ["PDB", "structure viewer", "protein", "mmCIF", "cartoon", "molecule", "3D"],
   "description": "Molecular structure viewer and protein analysis plugin for ChiSurf; its labelling editor builds fps.json plans (Tools > Labelling), and its RPC checks plans and fetches structures headlessly.",
   "authors": [
     "Thomas-Otavio Peulen"

@@ -2,6 +2,7 @@
   "id": "burst_selection",
   "version": "2.1.0",
   "display_name": "Spectroscopy:Single-Molecule:Burst Selection",
+  "keywords": ["burst search", "find bursts", "threshold", "sliding window", "bursts", "all photon", "dual channel", "APBS", "DCBS"],
   "description": "Burst selection and FRET analysis for single-molecule fluorescence data.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -160,6 +161,7 @@
     "burst_analysis": "*"
   },
   "menu_hidden": true,
+  "opened_from": "burst_analysis",
   "requires": {
     "metadata_editor": "*",
     "pto_inspector": "*",

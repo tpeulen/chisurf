@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Imaging:CLSM Simulator",
+  "keywords": ["simulate image", "synthetic image", "confocal", "FLIM", "test image"],
   "description": "Generate a synthetic CLSM photon image from an intensity image + per-detector lifetime map(s).",
   "authors": [
     "Thomas-Otavio Peulen"

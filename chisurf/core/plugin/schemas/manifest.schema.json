@@ -172,6 +172,12 @@
     "menu_hidden": {
       "type": "boolean"
     },
+    "opened_from": {
+      "type": "string"
+    },
+    "keywords": {
+      "type": "array"
+    },
     "single_instance": {
       "type": "boolean"
     },

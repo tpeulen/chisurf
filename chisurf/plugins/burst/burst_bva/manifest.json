@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Single-Molecule:BVA",
+  "keywords": ["burst variance analysis", "dynamics", "variance", "shot noise"],
   "icon": "📊",
   "description": "Burst Variance Analysis for single-molecule FRET experiments.",
   "authors": [

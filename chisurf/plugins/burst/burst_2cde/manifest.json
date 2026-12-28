@@ -2,6 +2,7 @@
   "id": "burst_2cde",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Single-Molecule:2CDE",
+  "keywords": ["FRET-2CDE", "ALEX-2CDE", "kernel density", "dynamics", "photon density"],
   "description": "FRET-2CDE / ALEX-2CDE per-burst dynamics feature (Tomov et al. 2012).",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -68,5 +69,6 @@
   "optional_requires": {
     "burst_selection": "*"
   },
-  "menu_hidden": true
+  "menu_hidden": true,
+  "opened_from": "burst_analysis"
 }

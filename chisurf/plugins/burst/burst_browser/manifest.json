@@ -8,6 +8,7 @@
     "accurate_fret": "*"
   },
   "display_name": "Spectroscopy:Single-Molecule:Burst Browser",
+  "keywords": ["photon table", "inspect burst", "single burst", "E-S histogram", "E-S plot", "ES histogram"],
   "icon": "📇",
   "description": "Inspect burstwise analysis tables and plots.",
   "authors": [
@@ -45,5 +46,6 @@
   "entrypoints": {
     "emtk": "chisurf.plugins.burst.burst_browser.gui.app:create_app"
   },
-  "menu_hidden": true
+  "menu_hidden": true,
+  "opened_from": "burst_analysis"
 }

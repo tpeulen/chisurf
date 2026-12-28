@@ -6,6 +6,7 @@
     "imaging_common": "*"
   },
   "display_name": "Spectroscopy:Imaging:FRC Resolution",
+  "keywords": ["Fourier ring correlation", "resolution", "sharpness"],
   "description": "Measure the resolution an image actually achieved by Fourier ring correlation — of a TIFF stack or a photon stream — and read it against the 1/7, ½-bit or 2σ criterion.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -127,6 +128,7 @@
   "events": [],
   "dependencies": {},
   "menu_hidden": true,
+  "opened_from": "imaging_tools",
   "accepts": [
     {
       "name": "image",

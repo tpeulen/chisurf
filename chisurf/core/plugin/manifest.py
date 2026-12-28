@@ -185,6 +185,14 @@ class PluginManifest:
     #: only for manifests that do not set this).
     menu_hidden: bool = False
 
+    #: The id of the tool a ``menu_hidden`` one is a step or a page of (``"burst_analysis"``). The
+    #: help says from it where a user finds the tool.
+    opened_from: str = ""
+
+    #: Words a user may look for the tool by that are not in its name or description ("anisotropy",
+    #: "FLIM", "E-S plot"); the Tools list and the search of the help match them.
+    keywords: list[str] = field(default_factory=list)
+
     #: One window at most: opening the tool again shows the open one (settings, help).
     #: Every other tool opens again as "<name> #2", "#3", ... in the shell.
     single_instance: bool = False
@@ -320,6 +328,8 @@ class PluginManifest:
             experimental=data.get("experimental", False),
             experimental_message=tr(data.get("experimental_message", "")),
             menu_hidden=data.get("menu_hidden", False),
+            opened_from=data.get("opened_from", ""),
+            keywords=list(data.get("keywords", [])),
             single_instance=data.get("single_instance", False),
             dock_side=data.get("dock_side"),
             default_float_size=data.get("default_float_size"),
@@ -392,6 +402,8 @@ class PluginManifest:
             "experimental": self.experimental,
             "experimental_message": self.experimental_message,
             "menu_hidden": self.menu_hidden,
+            "opened_from": self.opened_from,
+            "keywords": list(self.keywords),
             "single_instance": self.single_instance,
             "dock_side": self.dock_side,
             "default_float_size": self.default_float_size,
@@ -1116,6 +1128,7 @@ def _validate_field_shapes(data: dict[str, Any]) -> list[str]:
         "state_namespace",
         "experimental_message",
         "deprecation_message",
+        "opened_from",
     ):
         value = data.get(key)
         if value is not None and not isinstance(value, str):
@@ -1131,7 +1144,7 @@ def _validate_field_shapes(data: dict[str, Any]) -> list[str]:
         )
     ):
         errors.append("field 'brand' must map name/logo/icon/app_id to strings")
-    for key in ("authors", "categories", "operation_types"):
+    for key in ("authors", "categories", "operation_types", "keywords"):
         errors.extend(_validate_string_list(data, key))
     for key in ("events",):
         value = data.get(key)

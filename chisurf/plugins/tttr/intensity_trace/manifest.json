@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Single-Molecule:Intensity trace",
+  "keywords": ["time trace", "MCS", "count rate", "kHz", "binning", "photon trace"],
   "icon": "📶",
   "description": "Bin a TTTR photon stream into intensity traces per detector, histogram the counts per bin, and find discrete states with a hidden Markov model, with dwell-time histograms of each state.",
   "authors": [

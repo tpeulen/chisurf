@@ -2,6 +2,7 @@
   "id": "code_editor",
   "version": "2.1.0",
   "display_name": "Tools:System:Code Editor",
+  "keywords": ["python", "script", "notebook", "jupyter", "ipynb", "macro", "edit"],
   "description": "Shared multi-document code/text editor with project navigation, symbols, diagnostics, and optional Python LSP integration.",
   "authors": [
     "Thomas-Otavio Peulen"

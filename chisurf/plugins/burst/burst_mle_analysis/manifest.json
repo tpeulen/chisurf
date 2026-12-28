@@ -2,6 +2,7 @@
   "id": "burst_mle_analysis",
   "version": "1.1.0",
   "display_name": "Spectroscopy:Single-Molecule:Burst MLE",
+  "keywords": ["lifetime per burst", "fit23", "burst lifetime", "maximum likelihood", "anisotropy", "fluorescence lifetime"],
   "icon": "📈",
   "description": "Maximum likelihood lifetime analysis for single-molecule burst data.",
   "authors": [
@@ -102,6 +103,7 @@
     }
   ],
   "menu_hidden": true,
+  "opened_from": "burst_analysis",
   "requires": {
     "pto_inspector": "*"
   },

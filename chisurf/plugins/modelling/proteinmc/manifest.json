@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Structure:Computation:Protein Monte Carlo",
+  "keywords": ["Monte Carlo", "protein folding", "simulate structure"],
   "icon": "🎲",
   "description": "Command-line Protein Monte Carlo: torsion-angle sampling of a structure under FRET distance restraints, written as an RMF trajectory.",
   "authors": [
