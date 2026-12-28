@@ -59,11 +59,11 @@ The workflow, in the order the window is used:
    which columns hold donor, acceptor or FRET). Loading with data present asks
    whether to **Keep** it (the new files become a new *group*) or **Replace** it.
 2. **Analysis → Remove Photo-bleaching** crops every series where it bleaches —
-   *Manual* thresholds on donor, acceptor, their sum or FRET (smoothed over 7
+   thresholds set *By hand* on donor, acceptor, their sum or FRET (smoothed over 7
    frames, with optional padding), or *Auto* step detection. **Analysis → Clip
    Outliers** clips the signal to a range (default −0.2…1.2) and excludes series
    with more than 10 points outside it. Both are non-destructive and offer to
-   re-guess the priors (*Auto*, *Manual*, *Keep Current*).
+   re-guess the priors (*Auto*, *By hand*, *Keep Current*).
 3. **Analysis → Set Priors** (optional) — expected state centers (spread from
    *Min* to *Max Center*), *Noise* and *Dwell*, each with a *Prior Strength* in
    equivalent observations. A low *Center* strength leaves superfluous states
