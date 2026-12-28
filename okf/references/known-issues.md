@@ -4,6 +4,32 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## The rotation of a reference dye is found too long; its response comes out too wide (found 2026-12-28)
+
+status: open 2026-12-28 — in ChiSurf (`irf_estimator/core/extraction.py`: `reference_rotation`, `reference_fit`).
+
+Burst MLE and the IRF Estimation take the response from a reference dye with one lifetime. The rotation it needs is the one
+at which the responses of VV and VH look most alike after 100 steps of the deconvolution. After 100 steps neither is
+finished: on ideal decays without noise the search gives 0.61 ns for a rotation of 0.40 ns, and 0.27 ns for 0.20 ns. After
+10000 steps the smallest difference is at 0.40 ns.
+
+Consequences: the example of Burst Analysis gives 2.95 ns for 3.0 ns (3.00 ns with the scatter file as response), and the
+reference fit prefers G 0.88 where 0.92 is right. On ideal decays the lifetimes of a burst fit are 5 to 15 ps short,
+the rotations up to 7 % short.
+
+`reference_fit` also weights each bin by its measured counts. With 9 counts per bin of background it finds 7.7, and chi2r
+is 0.2 too high. Because of both, `test_r_g_takes_the_red_detectors_calibration_placed_at_the_green_window` fails (chi2r
+1.62, limit 1.6). The limit is right: before the example was repaired, 8 seeds gave 1.47 to 1.85, and the seed of the test
+happened to be a low one (1.48).
+
+**Where to pick this up.**
+
+- Open: take one response from VV + 2 G VH, in which the rotation cancels (with l1 and l2 in the weights), then fit the
+  rotation to VV and VH with Poisson weights. On the same ideal decays this gives 0.398 +- 0.004 ns for 0.40 ns.
+- Open: `polarised_kernels` does not know l1 and l2; the burst fit does.
+
+---
+
 ## emtk: the tooltip of a plot showed only over its legend (found and resolved 2026-12-28)
 
 status: resolved 2026-12-28 — emtk 0.1.62 (commit 7d34c1b). After `implot.end_plot()` the last item is now
@@ -49,10 +75,15 @@ status: resolved 2026-12-28 — in ChiSurf (`chisurf/plugins/burst/burst_analysi
 3 f(t) / (2 + r(t)) and no longer the fluorescence decay f(t).
 
 Now a photon is kept with the probability (2 + r) / 3, and the emission rate is higher by the inverse of its
-mean, so that a burst has as many photons as before. The example gives 2.970 ns for the summed decay and
-2.986 +- 0.014 ns for the mean of its 607 bursts. Over six seeds the summed decay gives 2.968 ns
-(scatter 0.018 ns): 1 % goes into the scatter fraction gamma, which the fit cannot make negative; with gamma held
-at 0 the same decays give 3.018 and 2.999 ns.
+mean, so that a burst has as many photons as before.
+
+A second fault of the same example, smaller: the simulation engine gives the channel of a delay, and the example took it for
+the delay itself, so every photon was half a channel (16 ps) early. The photons are now spread over their channel.
+
+Checked with 8 seeds of the repaired example, summed decay of all bursts, truth 3.0 ns: 3.000 +- 0.008 ns with the
+response of the simulation, 3.000 +- 0.008 ns with the response from the scatter file, but 2.949 +- 0.010 ns with the
+response that the window takes from the reference dye (20 seeds: 2.951 +- 0.006 ns). The rest is the open fault
+"The rotation of a reference dye is found too long".
 
 Checked for the same fault: `burst/simulate.py` (VV + 2 G VH within two standard errors of tau, r within 0.001, six
 settings), `test/pipelines/truth.py` (draws from the sum curve of both detectors), tttrlib's `SimEngine` with `r0` (photons
