@@ -543,6 +543,8 @@ Corrected calculations. A result computed before differs by the amount given.
   file now, up to 64 MiB. The server needs the mmfdb of this release.
 - **FCS kinetics model:** the main window no longer stays busy for good when a session holds a fit with
   this model.
+- **Windows: no processes are left behind** when ChiSurf crashes or is ended from outside. The workers of burst fits
+  (1-3 GB each) did not notice it there and stayed.
 - **Datasets:** the header *Experiment* and numbers of members like 3.1 are shown in full.
 - **Burst MLE, *Load example*:** the rotation is fixed, because the photons of the example are not polarised. It was fitted
   with r0 fixed at 0, where nothing determines it.

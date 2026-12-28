@@ -33,18 +33,22 @@ def idle_seconds() -> float:
         return DEFAULT_IDLE_S
 
 
-def _exit_with_parent(parent: int) -> None:
+def _exit_with_parent() -> None:
     """Worker initializer: end this process once the process that started it is gone.
 
     A pool's workers wait for tasks on a pipe and never notice a parent that died without
     shutting them down (a crash, a kill, ``os._exit``): on ``ssh home`` 91 of them were left
-    behind by benchmark runs, each holding its imports and caches."""
+    behind by benchmark runs, each holding its imports and caches. The parent's number says
+    nothing about it on Windows, where ``os.getppid`` keeps naming a process that is gone."""
+    import multiprocessing as mp
+
+    parent = mp.parent_process()
+    if parent is None:  # not started by multiprocessing
+        return
 
     def watch() -> None:
-        while True:
-            time.sleep(1.0)
-            if os.getppid() != parent:
-                os._exit(0)
+        parent.join()
+        os._exit(0)
 
     threading.Thread(target=watch, name="exit-with-parent", daemon=True).start()
 
@@ -86,7 +90,6 @@ class IdlePool:
                     max_workers=self.workers,
                     mp_context=mp.get_context("spawn"),
                     initializer=_exit_with_parent,
-                    initargs=(os.getpid(),),
                 )
             future = self._pool.submit(fn, *args, **kwargs)
             self._in_flight += 1
