@@ -43,7 +43,7 @@
         {"type":"value","attr":"sim_k12","label":"k₁₂ (1/s)","kind":"float","decimals":2,"minimum":0.0,"maximum":1000000.0,"step":1.0,"description":"Transition rate state 1 → 2 (1/s)."},
         {"type":"value","attr":"sim_k21","label":"k₂₁ (1/s)","kind":"float","decimals":2,"minimum":0.0,"maximum":1000000.0,"step":1.0,"description":"Transition rate state 2 → 1 (1/s)."},
         {"type":"value","attr":"sim_intensity_cps","label":"Brightness (counts/s)","kind":"float","decimals":1,"minimum":1.0,"maximum":100000000.0,"step":1000.0,"description":"Per-state brightness in counts per second (equal for both states)."},
-    {"type":"value","attr":"sim_time_s","label":"Duration (s)","kind":"float","decimals":2,"minimum":0.1,"maximum":100000.0,"step":10.0,"description":"Acquisition time of the simulated stream (s). Load example simulates 10 s and writes that here."}
+    {"type":"value","attr":"sim_time_s","label":"Duration (s)","kind":"float","decimals":2,"minimum":0.1,"maximum":100000.0,"step":10.0,"description":"Acquisition time of the stream that Load example simulates (s). A longer one has more photons and takes longer."}
       ]}
     ]},
 

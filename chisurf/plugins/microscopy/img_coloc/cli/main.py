@@ -83,32 +83,36 @@ def cli(
     FILENAME is a TIFF stack or a photon-stream
     file (PTU/HT3/…), which is reconstructed into a confocal-scan image.
     """
-    result = _core.compute_colocalization(
-        filename,
-        channel_a=_channel(channel_a),
-        channel_b=_channel(channel_b),
-        frame=frame,
-        channel_axis=channel_axis,
-        auto_background=auto_background,
-        background_a=background_a,
-        background_b=background_b,
-        threshold_a=threshold_a,
-        threshold_b=threshold_b,
-        auto_threshold=costes_threshold,
-        costes_test=costes_test,
-        costes_block=block,
-        costes_randomizations=randomizations,
-        costes_seed=seed,
-        ccf_max_shift=ccf_shift,
-        ccf_2d=ccf_2d,
-        profiles=profiles,
-        profile_bins=profile_bins,
-        object_analysis=object_analysis,
-        object_min_size=object_min_size,
-        object_smoothing=object_smoothing,
-        object_split=object_split,
-        object_distance=object_distance,
-    )
+    try:
+        result = _core.compute_colocalization(
+            filename,
+            channel_a=_channel(channel_a),
+            channel_b=_channel(channel_b),
+            frame=frame,
+            channel_axis=channel_axis,
+            auto_background=auto_background,
+            background_a=background_a,
+            background_b=background_b,
+            threshold_a=threshold_a,
+            threshold_b=threshold_b,
+            auto_threshold=costes_threshold,
+            costes_test=costes_test,
+            costes_block=block,
+            costes_randomizations=randomizations,
+            costes_seed=seed,
+            ccf_max_shift=ccf_shift,
+            ccf_2d=ccf_2d,
+            profiles=profiles,
+            profile_bins=profile_bins,
+            object_analysis=object_analysis,
+            object_min_size=object_min_size,
+            object_smoothing=object_smoothing,
+            object_split=object_split,
+            object_distance=object_distance,
+        )
+    except (KeyError, IndexError, ValueError) as error:
+        # A KeyError prints its message in quotes: take the message itself.
+        raise click.ClickException(str(error.args[0]) if error.args else str(error)) from error
     metrics = {k: (list(v) if isinstance(v, tuple) else v) for k, v in result["metrics"].items()}
     if as_json:
         click.echo(json.dumps(metrics, indent=2, default=float))

@@ -309,6 +309,9 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Reduced χ² of a fit with excluded points** (a rectangle of a map, points unticked in the data
   table) was divided by all points of the range after a run: 0.43 instead of 6.26 for 60 of 815
   points. The fitted values and their errors were right; fits without excluded points keep their χ².
+- **FCS with the photon filter.** A micro-time range typed as `0:2048`, or a detector name such as `G|G` in the field
+  for channel numbers, was skipped without a message, and all photons were correlated. Both forms of a range,
+  `0:2048` and `0-2048`, are read now; other text is named and nothing is correlated.
 - **Image correlation and pair correlation: error bars.** The standard error over the frame pairs
   (ICS) and over the time segments (pCF) divides by n − 1. Error bars grow by 41 % for two, 15 % for
   four, 7 % for eight (the default number of pCF segments) and 1 % for fifty; χ²r falls by the
@@ -530,6 +533,9 @@ Corrected calculations. A result computed before differs by the amount given.
   a single file.
 - **FRET trajectory:** a file that cannot be read is named, and the previous trajectory stays.
 - **Samplers:** the warm-up is in the form again; a stored 0 switched it off.
+- **2D-FLCS:** *Duration (s)* of the simulator has an effect; *Load example* always simulated 10 s.
+- **`csc img-coloc`** names a channel that the image does not have, and the channels it has, instead of a traceback.
+- **Zenodo Deposit:** the example record has placeholders for the creators, the server and the notes.
 - **CLSM simulator** no longer says "Saved" without a file when the name has no known ending.
 - **A fit that is being sampled or scanned** takes no second job that would move its parameters.
 - **Photon files are written completely or not at all.** A file cut off by a full disk was reported as written, and

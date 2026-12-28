@@ -89899,6 +89899,14 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>When running the 1D-MEM, scan the IRF rise position and average the distributions around the optimum; this reduces the systematic error from the timing of the IRF.</source>
             <translation>Beim Ausführen des 1D-MEM die Anstiegsposition der IRF abtasten und die Verteilungen um das Optimum mitteln; das verringert den systematischen Fehler aus der zeitlichen Lage der IRF.</translation>
         </message>
+        <message>
+            <source>Acquisition time of the stream that Load example simulates (s). A longer one has more photons and takes longer.</source>
+            <translation>Aufnahmezeit des Photonenstroms, den „Beispiel laden“ simuliert (s). Ein längerer hat mehr Photonen und dauert länger.</translation>
+        </message>
+        <message>
+            <source>Micro-time range(s) to keep, e.g. 0:2048;3000:4095.</source>
+            <translation>Zu behaltende Mikrozeit-Bereiche, z. B. 0:2048;3000:4095.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
