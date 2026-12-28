@@ -18,6 +18,7 @@ from chisurf.core.api.live_edit import (  # noqa: F401 -- the live-object write 
     set_parameter_array,
     update_fit,
 )
+from chisurf.core.fitting.fit_labels import model_label
 from chisurf.server.session import SessionState
 
 #: "Argument not given" for a field whose ``None`` is a value (a cleared prior).

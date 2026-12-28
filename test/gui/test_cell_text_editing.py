@@ -109,11 +109,11 @@ def test_readonly_native_cell_cannot_overwrite_calibrated_value(page: Any) -> No
 
 
 def test_user_edit_is_kept_and_normalised(page: Any) -> None:
-    """Actual select-all/type/Enter commits the value and a three-decimal row."""
+    """Actual select-all/type/Enter commits the value; the row shows up to four decimals of it."""
     native, ui, notices = page
-    edit_g(native, ui, 0, "2.3")
-    assert native.detectors["detector"]["g_factor"] == 2.3
-    assert native.editor.detector_rows()[0]["g"] == "2.300"
+    edit_g(native, ui, 0, "2.34567")
+    assert native.detectors["detector"]["g_factor"] == 2.34567
+    assert native.editor.detector_rows()[0]["g"] == "2.3457"
     assert notices, "the committed edit is announced"
 
 

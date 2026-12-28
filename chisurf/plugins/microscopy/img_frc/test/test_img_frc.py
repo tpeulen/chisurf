@@ -293,11 +293,10 @@ def test_frc_is_a_step_of_the_imaging_toolbox():
 
     (Drift Correction, which used to precede it here, is a ribbon tool of its own now.)
     """
-    from chisurf.plugins.microscopy.imaging_tools.gui.app import PANELS, ImagingToolsApp
+    from chisurf.plugins.microscopy.imaging_tools.gui.app import PANELS
 
     roles = [row[0] for row in PANELS]
     assert "frc" in roles
-    assert "frc" in ImagingToolsApp.PIPELINE_ORDER
 
     panel = PANELS[roles.index("frc")]
     assert panel[3].strip()

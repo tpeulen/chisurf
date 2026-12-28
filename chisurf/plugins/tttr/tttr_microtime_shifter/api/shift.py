@@ -14,14 +14,14 @@ import tttrlib
 
 
 def _load_tttr(path: str, filetype: str | None = None) -> tttrlib.TTTR:
-    """Load a TTTR file.
+    """Load a TTTR file: an object of the caller's own, which the shift rewrites in place.
 
     Parameters
     ----------
     path : str
         File path.
     filetype : str, optional
-        Explicit file type for tttrlib.
+        Explicit file type for tttrlib; a file that names its own format is read as that.
 
     Returns
     -------
@@ -29,7 +29,9 @@ def _load_tttr(path: str, filetype: str | None = None) -> tttrlib.TTTR:
         Loaded TTTR object.
 
     """
-    return tttrlib.TTTR(path, filetype=filetype)
+    from chisurf.plugins.core.formats.staging import open_tttr
+
+    return open_tttr(path, filetype, cache=False, apply_lut=False)
 
 
 # The pure shift logic now lives in the core module so that both this plugin and

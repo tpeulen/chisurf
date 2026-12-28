@@ -2,6 +2,22 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+
+def model_label(model: Any) -> str:
+    """The model's name as the model list and the fit's title show it.
+
+    That is the ``name`` of its class. An instance is no help: :class:`~chisurf.core.base.Base`
+    writes a default there, and a model built without a name then calls itself after its Python
+    class (``GeneralFCSModel`` for "FCS (general: ...)"). A name the class does not declare is the
+    instance's own.
+    """
+    declared = getattr(type(model), "name", None)
+    if isinstance(declared, str) and declared.strip():
+        return declared.strip()
+    return str(getattr(model, "name", "") or "")
+
 
 def unique_labels(entries: list[tuple[str, str]]) -> list[str]:
     """One label per ``(name, dataset_name)`` entry, in order, all different.

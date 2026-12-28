@@ -17,11 +17,10 @@ from emtk.view_form import FormState, draw_form
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
-    action_caption,
-    action_tooltip,
     button_row,
     labelled,
     layout_spec,
+    tool_header,
     window_size,
 )
 
@@ -65,7 +64,9 @@ class BeadNavigator:
 class PsfDeterminationApp(TourTarget, ImApp):
     def __init__(self, model=None):
         self.model = model or PsfViewModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(
+            self.model, stoppable=("load_stack", "detect_beads", "fit_selected", "fit_all")
+        )
         self.canvas = ImageCanvas("bead_stack")
         self.canvas.colormap = self.model.colormap
         self.profile_axis = "x"
@@ -273,14 +274,16 @@ class PsfDeterminationApp(TourTarget, ImApp):
     def controls(self, box):
         m = self.model
         idle = not (self.job.busy or self.dialog is not None)
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Replace the stack by a generated one with five beads of known size (a demo, not data)."
+            ),
+            enabled=idle,
+        )
         pressed = button_row(
             [
-                {
-                    "label": action_caption("example"),
-                    "key": "load_example",
-                    "enabled": idle,
-                    "tip": "Replace the stack by a generated one with five beads of known size (a demo, not data).",
-                },
                 {
                     "label": "Detect",
                     "key": "detect_beads",
@@ -311,15 +314,10 @@ class PsfDeterminationApp(TourTarget, ImApp):
                     "enabled": idle,
                     "tip": "Save calibration, ROI, detection and display settings to JSON.",
                 },
-                {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
-                {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
             ],
             remember=self.remember,
         )
-        if pressed == "load_example":
-            self.load_example()
-            self.tour.notify_used("load_example")
-        elif pressed:
+        if pressed:
             self.do(pressed)
         if self.job.busy:
             im.text_wrapped(self.job.progress)

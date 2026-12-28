@@ -13,18 +13,6 @@
       "description": "Which measurements are analysed, how thoroughly, and the run.",
       "sections": [
         {
-          "type": "button_row",
-          "description": "Load the shipped MalE measurements; your own come from the workspace (the three tables).",
-          "buttons": [
-            {
-              "action": "load_example",
-              "label": "Load example",
-              "icon": "🧪",
-              "description": "Load the shipped MalE data set (nine labelled sites, three dyes, apo and holo, H2O and D2O, plus the free-dye amino-acid titrations) and choose the quick preset."
-            }
-          ]
-        },
-        {
           "type": "custom",
           "key": "workspace_tables",
           "description": "The three measurement tables (tcspc_fit_results.csv, amino_acid_quenching_flt.csv, titration_summary.csv) as table rows of the workspace; pick them to analyse their folder."

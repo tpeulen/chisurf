@@ -165,9 +165,12 @@ def list_files(
     """
     root = pathlib.Path(folder)
     meta = load_meta(root)
-    allowed_exts = allowed_exts_for_setup(setup_settings)
     rows: list[dict[str, Any]] = []
-    for path in iter_image_files(root, recursive=recursive, extensions=allowed_exts):
+    found = iter_image_files(root, recursive=recursive)
+    # The setup's format narrows a mixed folder; it never hides all of it (an unsaved setup says
+    # SPC-130, and a folder of .ptu images looked empty).
+    of_setup = allowed_exts_for_setup(setup_settings)
+    for path in [p for p in found if p.suffix.lower() in of_setup] or found:
         # We need a stable key. Since metadata keys can be relative to the folder or name, check both:
         try:
             key = path.resolve().relative_to(root.resolve()).as_posix()

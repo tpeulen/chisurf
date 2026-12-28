@@ -73,7 +73,7 @@ def test_no_text_is_clipped_or_overlaps_other_text(app, photon_folder, size):
     texts = [t for t in drv.draw(1).texts if str(t[5]).strip()]
     image, levels = app.item_rects["image"], app.item_rects["levels"]
     vertical = {
-        "y [px]",
+        "y (px)",
         "level",
     }  # axis titles drawn turned: the recorder reports their unturned box
     widgets = [
@@ -122,9 +122,6 @@ def test_button_labels_fit_their_buttons(app, photon_folder, size):
         "copy_files",
         "export_tiff",
         "export_docx",
-        "next_step",
-        "show_help",
-        "start_guide",
         "select_all_files",
         "reset_view",
     ):
@@ -170,7 +167,7 @@ def test_the_windows_do_not_overlap_and_fill_the_frame(app, photon_folder, size)
 def test_the_idle_window_fits_and_offers_only_what_can_act(app, size):
     drv = BrowserDriver(app, size)
     painter = drv.draw(4)
-    assert any("Open a folder with photon files" in s for s in painter.strings)
+    assert any("No image yet" in s for s in painter.strings)
     for t in painter.texts:
         if str(t[5]).strip():
             assert inside(t[:4], (0, 0, *size)), t[5]

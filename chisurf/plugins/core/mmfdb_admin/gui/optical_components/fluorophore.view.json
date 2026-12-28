@@ -35,7 +35,7 @@
     {
       "type": "value",
       "attr": "abs_max",
-      "label": "Abs max",
+      "label": "Absorption maximum (nm)",
       "kind": "str",
       "read_only": true,
       "description": "Absorption maximum (nm)."
@@ -43,7 +43,7 @@
     {
       "type": "value",
       "attr": "em_max",
-      "label": "Em max",
+      "label": "Emission maximum (nm)",
       "kind": "str",
       "read_only": true,
       "description": "Emission maximum (nm)."
@@ -67,7 +67,7 @@
     {
       "type": "value",
       "attr": "lifetime",
-      "label": "Lifetime",
+      "label": "Lifetime (ns)",
       "kind": "str",
       "read_only": true,
       "description": "Fluorescence lifetime (ns)."

@@ -31,8 +31,9 @@ TRANSLATIONS = {
 class TourApp(ImApp):
     """Expose an actual awaited button beneath the shared tour renderer."""
 
-    def __init__(self):
+    def __init__(self, greyed=False):
         self.actions = 0
+        self.greyed = greyed
         self.target = None
         self.tour = help_guide.EmTkGuidedTour(
             [
@@ -54,10 +55,12 @@ class TourApp(ImApp):
     def render(self):
         """Notify the tour only when the actual target action fires."""
         im.begin("Owner", (0, 0, 640, 500))
+        im.begin_disabled(self.greyed)
         if im.button("Action"):
             self.actions += 1
             self.tour.notify_used("action")
         self.target = im.get_item_rect()
+        im.end_disabled()
         im.end()
         self.tour.draw(640, 500)
 
@@ -114,3 +117,42 @@ def test_translated_buttons_preserve_await_prev_close_and_finish(monkeypatch):
     driver.frame(2)
     driver.click("Fermer")
     assert not app.tour.active
+
+
+def test_a_greyed_control_does_not_hold_the_reader():
+    """ "Press Calibrate" with no bursts loaded: the button was greyed and so was Next."""
+    app = TourApp(greyed=True)
+    driver = Driver(app, (640, 500))
+    driver.frame(2)
+    driver.click("Next ►")
+    assert app.tour.step_idx == 0 and app.tour.awaiting, "it is still asked for first"
+    driver.click("Action")
+    assert app.actions == 0 and not app.tour.awaiting
+    assert "takes no click now" in " ".join(" ".join(driver.frame().strings).split())
+    driver.click("Next ►")
+    assert app.tour.step_idx == 1
+    driver.frame(2)
+    driver.click("◄ Prev")
+    assert app.tour.awaiting, "going back asks again"
+    app.greyed = False  # its input has arrived
+    driver.frame(2)
+    driver.click("Action")
+    assert app.actions == 1 and not app.tour.awaiting
+    assert "takes no click now" not in " ".join(" ".join(driver.frame().strings).split())
+
+
+def test_a_press_that_is_taken_still_waits_for_the_use():
+    """The rule is about greyed controls: holding the button down is not yet using it."""
+    from emtk.events import LEFT_BUTTON
+
+    app = TourApp()
+    driver = Driver(app, (640, 500))
+    driver.frame(2)
+    x, y, w, h = app.target
+    driver.hover((x + w / 2, y + h / 2))
+    driver.surface.on_pointer_press(x + w / 2, y + h / 2, LEFT_BUTTON, 0)
+    driver.frame()
+    assert app.tour.awaiting and app.actions == 0
+    driver.surface.on_pointer_release(x + w / 2, y + h / 2, LEFT_BUTTON, 0)
+    driver.frame(2)
+    assert app.actions == 1 and not app.tour.awaiting

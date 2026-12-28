@@ -175,12 +175,12 @@ def dye_in_name(text: str) -> str | None:
     case- and punctuation-insensitive (``Rh110``, ``rhodamine110``, ``A647``, ``Atto655``,
     ``Cy5``); ``None`` when it names none. The names and aliases are those of the dye database
     (:mod:`chisurf.core.fluorescence.dyes`), never a table of this module."""
-    from chisurf.core.fluorescence.dyes import get_dye
+    from chisurf.core.fluorescence.dyes import known_dye
 
     for token in _tokens(text):
         if len(token) < 2 or token.isdigit():
             continue
-        entry = get_dye(token)
+        entry = known_dye(token)
         if entry is not None and entry.get("category", "organic_dye") == "organic_dye":
             return str(entry["name"])
     return None

@@ -302,7 +302,7 @@ def test_the_guide_points_at_real_controls_and_waits(folder, tmp_path, monkeypat
 def test_help_opens():
     app = MergerApp()
     try:
-        _click(app, "request_help")
+        _click(app, "help")
         assert app.help.open
     finally:
         app.close()
@@ -317,8 +317,8 @@ def test_draws_inside_the_window(folder, size):
             action_caption("save"),
             "Use",
             "File",
-            "CR A",
-            "Duration",
+            "Rate A (kHz)",
+            "Duration (s)",
             "chnk-0000",
             "FCS",
             "FCS Merged",
@@ -327,7 +327,7 @@ def test_draws_inside_the_window(folder, size):
         x0, y0, w0, h0 = app.item_rects["files"]
         for name in (
             "workspace_input_rows",
-            "request_help",
+            "help",
             "folder",
             "curve_rows",
             "output",

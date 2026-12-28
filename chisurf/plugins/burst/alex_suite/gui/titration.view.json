@@ -75,7 +75,7 @@
           "attr": "binding_model",
           "label": "Isotherm",
           "options_source": "binding_model_options",
-          "description": "hill fits the cooperativity too; one_site holds the Hill coefficient at 1."
+          "description": "Hill fits the cooperativity too; One site holds the Hill coefficient at 1."
         },
         {
           "type": "value",

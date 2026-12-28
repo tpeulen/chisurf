@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 
 import numpy as np
+from emtk.i18n import tr
 
 from chisurf.core.fluorescence.fcs.merge import _correlation_from_cor_array
 
@@ -99,6 +100,10 @@ def validate(curves):
         axis = x
 
 
+#: What to do while there is no curve.
+NO_CURVES = "No curves yet: select correlation curves above, or load the example."
+
+
 class MergerModel:
     """The curves on screen and the merge of the used ones."""
 
@@ -109,7 +114,7 @@ class MergerModel:
         self.selected = -1
         self.folder = ""
         self.output = ""
-        self.status = "Drop or open a folder of correlation curves."
+        self.status, self.status_tip = NO_CURVES, ""
         self.error = ""
         #: How the curves were computed (:mod:`chisurf.core.fluorescence.fcs.provenance`), handed on by the
         #: correlator; ``None`` for curves read from files, whose record names those files instead.
@@ -131,13 +136,17 @@ class MergerModel:
         if source_folder:
             self.folder = str(source_folder)
             self.output = target_for(source_folder)
+        self.status_tip = ""
+        self.status = tr(
+            "{n} curves. Untick those that do not belong, then press Add to ChiSurf."
+        ).format(n=len(self.correlations))
         self._rebuild()
 
     def clear(self):
         self.correlations, self.paths, self.use, self.selected = [], [], [], -1
         self.provenance = None
         self.folder = self.output = self.error = ""
-        self.status = "Drop or open a folder of correlation curves."
+        self.status, self.status_tip = NO_CURVES, ""
         self._rebuild()
 
     @property

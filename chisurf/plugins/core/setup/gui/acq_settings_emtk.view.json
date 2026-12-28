@@ -195,7 +195,7 @@
         {
          "type": "value",
          "attr": "sim_box_xy",
-         "label": "Box XY",
+         "label": "Box XY (µm)",
          "kind": "float",
          "description": "Lateral box size (um).",
          "style": "spin",
@@ -207,7 +207,7 @@
         {
          "type": "value",
          "attr": "sim_box_z",
-         "label": "Box Z",
+         "label": "Box Z (µm)",
          "kind": "float",
          "description": "Axial box size (um).",
          "style": "spin",
@@ -219,7 +219,7 @@
         {
          "type": "value",
          "attr": "sim_focus_w0",
-         "label": "Focus w0",
+         "label": "Focus w0 (µm)",
          "kind": "float",
          "description": "Lateral focus waist (um).",
          "style": "spin",
@@ -231,7 +231,7 @@
         {
          "type": "value",
          "attr": "sim_focus_z0",
-         "label": "Focus z0",
+         "label": "Focus z0 (µm)",
          "kind": "float",
          "description": "Axial focus extent (um).",
          "style": "spin",
@@ -243,7 +243,7 @@
         {
          "type": "value",
          "attr": "sim_dt",
-         "label": "Step",
+         "label": "Step (ms)",
          "kind": "float",
          "description": "Simulation time step (ms).",
          "style": "spin",
@@ -278,7 +278,7 @@
         {
          "type": "value",
          "attr": "sim_tac_dt",
-         "label": "TAC dt",
+         "label": "TAC channel width (ns)",
          "kind": "float",
          "description": "Width of one TAC channel (ns).",
          "style": "spin",
@@ -290,7 +290,7 @@
         {
          "type": "value",
          "attr": "sim_laser_period",
-         "label": "Laser period",
+         "label": "Laser period (ns)",
          "kind": "float",
          "description": "Laser repetition period (ns).",
          "style": "spin",

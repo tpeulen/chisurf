@@ -21,6 +21,7 @@ from chisurf.plugins.traj.traj_save_topology.test.real_input import (
     clear_field,
     dead_tour_buttons,
     read_xyz,
+    waits_for,
     wheel_steps_a_number_field,
 )
 from chisurf.plugins.traj.traj_save_topology.test.workspace_pick import check_browse_row, drop
@@ -219,11 +220,9 @@ def test_the_panel_headers_fold_and_unfold_their_controls():
 def test_convert_says_what_is_missing_before_it_runs(small_trajectory):
     ui = _ui()
     try:
-        ui.click("convert")
-        assert ui.shown("Choose a trajectory first.") and not ui.app.running
+        waits_for(ui, "convert", "Choose a trajectory first.")
         drop(ui, small_trajectory / "small.dcd", small_trajectory / "topol.pdb")
-        ui.click("convert")
-        assert ui.shown("Choose a target folder first.") and not ui.app.running
+        waits_for(ui, "convert", "Choose a target folder first.")
     finally:
         ui.app.close()
 

@@ -22,6 +22,8 @@ from typing import Callable
 
 import numpy as np
 
+from chisurf.core.support.messages import plain_message
+
 from .. import jobs
 from ..detect import Experiment, Window
 from ..pipeline import Bursts, BurstSettings
@@ -201,7 +203,7 @@ class Session:
             try:
                 self._take(jobs.analyse(self._report, **params), fresh or redetect)
             except Exception as exc:  # noqa: BLE001 - shown, not swallowed
-                self._failed(str(exc))
+                self._failed(plain_message(exc))
             return
         from emtk import jobs as emtk_jobs  # noqa: PLC0415
 
@@ -235,12 +237,12 @@ class Session:
                 self.status = "Cancelled."
                 self._worker_has = ""
             else:
-                self._failed(job.error.strip().splitlines()[-1])
+                self._failed(plain_message(job.error.strip().splitlines()[-1]))
             return False
         try:
             self._take(job.result, self._job_detects)
         except Exception as exc:  # noqa: BLE001
-            self._failed(str(exc))
+            self._failed(plain_message(exc))
         return False
 
     def cancel(self) -> None:

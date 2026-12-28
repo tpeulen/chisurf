@@ -4,11 +4,16 @@
   "sections": [
     {
       "type": "info",
-      "source": "fit_title"
+      "source": "fit_title",
+      "wrap": true
     },
     {
       "type": "panel",
       "title": "Fit",
+      "hidden_when": {
+        "attr": "has_fit",
+        "equals": "false"
+      },
       "collapsible": true,
       "collapsed": false,
       "n_col": 1,
@@ -24,31 +29,31 @@
               "description": "Optimise the free parameters of the current fit."
             },
             {
-              "label": "MCTS",
+              "label": "Search model",
               "action": "mcts",
               "hidden_when": {
                 "attr": "model_search",
                 "equals": "false"
               },
-              "description": "Search the model structure with BFF's Monte Carlo tree search: every candidate structure the model declares is refined and scored, and the winner is applied to the fit. Shown only for models BFF can search."
+              "description": "Find the model structure the data supports (how many components, which terms): every structure the model declares is fitted and scored by a Monte Carlo tree search (MCTS), and the best one is applied to this fit. Shown only for models that can be searched."
             },
             {
-              "label": "Sample",
+              "label": "Sample…",
               "action": "sample",
               "description": "Sample the posterior of the free parameters. Writes the chains, the diagnostics and the project to a folder."
             },
             {
-              "label": "⚙",
+              "label": "Settings…",
               "action": "settings",
               "description": "Sampling and fitting settings: which sampler, thinning, chunk size, χ² cutoff, chain format and the optimiser tolerances. Saved to your settings."
             },
             {
-              "label": "auto",
+              "label": "Auto range",
               "action": "auto_range",
               "description": "Choose the fit range from the data: the rising edge to where the signal reaches the background."
             },
             {
-              "label": "…",
+              "label": "Change data…",
               "action": "select_dataset",
               "description": "Attach a different dataset to this fit."
             },
@@ -86,7 +91,7 @@
               "type": "value",
               "kind": "int",
               "attr": "xmin",
-              "label": "First",
+              "label": "First point",
               "minimum": 0,
               "call": "range_changed",
               "description": "Index of the first data point the fit uses (the first column of a 2-D grid)."
@@ -95,7 +100,7 @@
               "type": "value",
               "kind": "int",
               "attr": "xmax",
-              "label": "Last",
+              "label": "Last point",
               "minimum": 0,
               "call": "range_changed",
               "description": "End of the range: the index after the last data point the fit uses; the point at this index is not used. On a 2-D grid: the first row."
@@ -104,7 +109,7 @@
               "type": "value",
               "kind": "int",
               "attr": "xmin2",
-              "label": "First (2)",
+              "label": "First (2nd axis)",
               "minimum": 0,
               "call": "range_changed",
               "hidden_when": {
@@ -117,7 +122,7 @@
               "type": "value",
               "kind": "int",
               "attr": "xmax2",
-              "label": "Last (2)",
+              "label": "Last (2nd axis)",
               "minimum": 0,
               "call": "range_changed",
               "hidden_when": {
@@ -135,15 +140,23 @@
             {
               "type": "toggle",
               "attr": "local_first",
-              "label": "Local first",
+              "hidden_when": {
+                "attr": "several_datasets",
+                "equals": "false"
+              },
+              "label": "Fit each dataset first",
               "description": "Optimise each dataset on its own before the global fit, which usually starts the global step much closer to the optimum."
             },
             {
               "type": "toggle",
               "attr": "search_fit_settings",
-              "label": "Search fit settings",
+              "hidden_when": {
+                "attr": "model_search",
+                "equals": "false"
+              },
+              "label": "Search fit settings too",
               "call": "search_fit_settings_changed",
-              "description": "Let MCTS also try other ways of fitting each candidate structure: looser and tighter tolerances, the first declared start only, the parent's values as the start, a smaller first step. Each is scored like a structure, so one only wins by fitting better. Slower; use it when a structure fails to converge from its declared start. Saved to your settings."
+              "description": "Let Search model also try other ways of fitting each candidate structure: looser and tighter tolerances, the first declared start only, the parent's values as the start, a smaller first step. Each is scored like a structure, so one only wins by fitting better. Slower; use it when a structure fails to converge from its declared start. Saved to your settings."
             }
           ]
         }

@@ -21,24 +21,14 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from typing import Any, NamedTuple
+from typing import Any
+
+from chisurf.plugins.emtk_wizard import Step, Stepper
 
 from . import utils
 from .view_model import BoardingViewModel
 
 logger = logging.getLogger(__name__)
-
-
-class Step(NamedTuple):
-    """One wizard step as ``boarding.view.json`` declares it."""
-
-    id: str
-    title: str
-    subtitle: str
-    #: Attribute of the model that says the step is done; ``None`` means always complete.
-    complete_when: str | None = None
-    #: An optional step counts as complete.
-    optional: bool = False
 
 
 #: The steps, in the order and with the titles and subtitles of ``boarding.view.json``.
@@ -86,7 +76,7 @@ _WHERE = {
 RESTORE = "restore"
 
 
-class BoardingModel(BoardingViewModel):
+class BoardingModel(Stepper, BoardingViewModel):
     """The onboarding wizard: current step, completion, confirmation and the host hook.
 
     Parameters
@@ -97,21 +87,18 @@ class BoardingModel(BoardingViewModel):
         whether it did. Without one the action only says where the window is.
     """
 
+    STEPS = STEPS
+
     def __init__(self, host: Callable[[str], bool] | None = None) -> None:
         super().__init__()
         self.host = host
-        #: Index of the current step.
-        self.step = 0
-        #: Set by Finish: the application closes its window.
-        self.finished = False
         #: The open confirmation (``""`` or :data:`RESTORE`).
         self.confirm = ""
         #: A line under the navigation bar, e.g. what an unavailable window action says.
         self.notice = ""
-        self._complete: list[bool] = [False] * len(STEPS)
         self._status_rows: list[dict] = []
         self._deps_rows: list[dict] = []
-        self.refresh_completion()
+        self.init_steps()
         self.reload_tables()
 
     # ------------------------------------------------------------------ steps
@@ -120,57 +107,14 @@ class BoardingModel(BoardingViewModel):
         """The steps of the wizard."""
         return STEPS
 
-    @property
-    def current(self) -> Step:
-        """The current step."""
-        return STEPS[self.step]
-
-    @property
-    def step_id(self) -> str:
-        """Id of the current step."""
-        return self.current.id
-
-    @property
-    def title(self) -> str:
-        """Title of the current step (the header above its page)."""
-        return self.current.title
-
-    @property
-    def subtitle(self) -> str:
-        """Subtitle of the current step."""
-        return self.current.subtitle
-
-    @property
-    def is_first(self) -> bool:
-        """Whether the current step is the first one (Back is unavailable)."""
-        return self.step <= 0
-
-    @property
-    def is_last(self) -> bool:
-        """Whether the current step is the last one (Finish replaces Next)."""
-        return self.step >= len(STEPS) - 1
-
-    def go_to(self, index: int) -> None:
-        """Select step *index* (clamped), as a click on the navigation list does."""
-        index = max(0, min(len(STEPS) - 1, int(index)))
-        if index != self.step:
-            self.step = index
-            self.notice = ""
-            self.refresh_completion()
-            self.notify("step")
-
-    def go_back(self) -> None:
-        """Back: the previous step; nothing on the first one."""
-        self.go_to(self.step - 1)
-
-    def go_next(self) -> None:
-        """Next: the following step; nothing on the last one (the wizard is not linear)."""
-        self.go_to(self.step + 1)
+    def on_step(self, index: int) -> None:
+        """A page was entered: what the last one said is over."""
+        self.notice = ""
 
     def finish(self) -> None:
         """Finish: only on the last step; asks the application to close the wizard."""
-        if self.is_last:
-            self.finished = True
+        super().finish()
+        if self.finished:
             self.notify("finish")
 
     def enabled(self, action: str) -> bool:
@@ -178,40 +122,6 @@ class BoardingModel(BoardingViewModel):
         if action == "go_back":
             return not self.is_first
         return True
-
-    # ------------------------------------------------------------ completion
-    def step_complete(self, index: int) -> bool:
-        """Whether step *index* shows a check mark: optional, no condition, or its condition holds."""
-        step = STEPS[index]
-        if step.optional or step.complete_when is None:
-            return True
-        return bool(self._complete[index])
-
-    def refresh_completion(self) -> None:
-        """Re-evaluate the completion of the steps that have a condition."""
-        for index, step in enumerate(STEPS):
-            if step.complete_when is None or step.optional:
-                self._complete[index] = True
-                continue
-            try:
-                self._complete[index] = bool(getattr(self, step.complete_when))
-            except Exception:
-                logger.debug("boarding: completion of %s failed", step.id, exc_info=True)
-                self._complete[index] = False
-
-    def navigation(self) -> list[dict[str, Any]]:
-        """The navigation list: ``label`` (with a check mark when done), ``current``, ``tooltip``."""
-        return [
-            {
-                "index": i,
-                "label": ("\u2713 " if self.step_complete(i) else "  ") + step.title,
-                "title": step.title,
-                "complete": self.step_complete(i),
-                "current": i == self.step,
-                "tooltip": step.subtitle,
-            }
-            for i, step in enumerate(STEPS)
-        ]
 
     # ------------------------------------------------------------------ tables
     def reload_tables(self) -> None:
@@ -283,18 +193,8 @@ class BoardingModel(BoardingViewModel):
         self._open("plugin_manager")
 
     # ------------------------------------------------------------ persistence
-    def export_settings(self) -> dict:
-        """What is remembered: the current step."""
-        return {"step": int(self.step)}
-
-    def restore_settings(self, settings: dict) -> None:
-        """Restore :meth:`export_settings`; an unusable value starts at the first step."""
-        try:
-            index = int(settings.get("step", 0))
-        except (TypeError, ValueError, AttributeError):
-            index = 0
-        self.step = max(0, min(len(STEPS) - 1, index))
-        self.refresh_completion()
+    export_settings = Stepper.export_step
+    restore_settings = Stepper.restore_step
 
 
 __all__ = ["BoardingModel", "Step", "STEPS", "RESTORE"]

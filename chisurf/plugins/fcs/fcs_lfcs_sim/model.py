@@ -11,6 +11,9 @@ import numpy as np
 
 _GUI_DIR = pathlib.Path(__file__).resolve().parent / "gui"
 
+#: What :meth:`LifetimeFcsSimModel.run` leaves on the model.
+RESULTS = ("reference_decays", "micro_time_resolution_ns", "condition_number", "datasets")
+
 
 class LifetimeFcsSimModel:
     """Settings + Qt-free compute for the lifetime-FCS simulator."""

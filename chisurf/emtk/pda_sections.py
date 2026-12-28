@@ -89,7 +89,7 @@ class PdaSectionsModel(PdaReaderSettings):
             return False
         hook = getattr(self.host, "load_files", None)
         if not callable(hook):
-            self.status = tr("Press + Data with an empty File field to read the checked files.")
+            self.status = tr("Press Read with an empty File field to read the checked files.")
             return False
         hook(filename)
         n = len(self.checked_paths())

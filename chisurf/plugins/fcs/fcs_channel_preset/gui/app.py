@@ -15,7 +15,12 @@ from emtk.view_form import draw_form
 from chisurf.core.support.i18n import tr
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.i18n import install
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    same_line_or_wrap,
+    window_size,
+)
 
 from .view_model import FCSChannelViewModel
 
@@ -146,8 +151,8 @@ class PresetApp(ImApp):
             self.run_action(callback)
         self.item_rects[rect_key] = im.get_item_rect()
 
-    def choice(self, label, value, options, tip):
-        im.text(tr(label))
+    def choice(self, label, value, options, tip, caption=""):
+        im.text(tr(caption or label))
         options = options or [""]
         if value and value not in options:
             options = [*options, value]
@@ -160,7 +165,35 @@ class PresetApp(ImApp):
             self.tour.notify_used(label)
         return changed, options[index]
 
+    def draw_header(self):
+        """The first row, as in every tool: help, guide, and what concerns the whole window.
+
+        Shown inside the settings window (``workflow_step``), Help and Guide stand beside the page's
+        name and there is no window to close.
+        """
+        hosted = getattr(self, "workflow_step", False)
+        if not hosted:
+            self.action("help", "Help", self.help.show)
+            same_line_or_wrap(action_caption("guide"))
+            self.action("guide", "Guide", self.tour.start)
+            same_line_or_wrap(tr("Reload"))
+        self.button(
+            "Reload",
+            "Reload saved detector setups and presets; discard editing drafts.",
+            self.reload,
+        )
+        if not hosted:
+            same_line_or_wrap(action_caption("close"))
+            self.action(
+                "close",
+                "Close",
+                self.request_close,
+                "Close this native editor; exported host state preserves drafts.",
+            )
+        im.separator()
+
     def draw_setup(self, box):
+        self.draw_header()
         changed, name = self.choice(
             "Detector setup",
             self.model.current_setup,
@@ -175,26 +208,24 @@ class PresetApp(ImApp):
             self.run_action(lambda: setattr(self.model, "is_public", public))
         im.set_item_tooltip(tr("Only the owner may change sharing with other MMFDB users."))
         im.end_disabled()
-        self.button(
-            "Reload",
-            "Reload saved detector setups and presets; discard editing drafts.",
-            self.reload,
-        )
         im.separator()
         channels = self.model.channel_names
         if not channels:
-            im.text_wrapped(
-                tr("No logical channels. Define detector and excitation windows first.")
-            )
+            im.text_wrapped(self.no_channels())
         im.begin_disabled(not channels)
         _, self.channel_a = self.choice(
-            "A", self.channel_a, channels, "First logical detector/excitation channel."
+            "A",
+            self.channel_a,
+            channels,
+            "First logical detector/excitation channel.",
+            caption="Channel A",
         )
         _, self.channel_b = self.choice(
             "B",
             self.channel_b,
             channels,
             "Second channel; identical channels make an autocorrelation.",
+            caption="Channel B",
         )
         im.text(tr("Name"))
         _, self.pair_name = im.input_text(
@@ -208,26 +239,34 @@ class PresetApp(ImApp):
         )
         im.end_disabled()
         im.separator()
-        self.action(
-            "save", "Save", self.save, "Validate and persist pairs for this detector setup."
-        )
+        im.begin_disabled(not self.model.current_setup)
         self.button(
             "Apply",
             "Save as the active preset and notify a connected correlator when provided.",
             self.apply,
             role="primary",
         )
+        same_line_or_wrap(action_caption("save"))
+        self.action(
+            "save", "Save", self.save, "Validate and persist pairs for this detector setup."
+        )
+        same_line_or_wrap(tr("Export JSON"))
+        self.button(
+            "Export JSON",
+            "Export the full library including this current editing draft.",
+            self.browse,
+        )
+        same_line_or_wrap(tr("Delete preset"))
         self.button(
             "Delete preset",
             "Delete only the FCS preset; retain its detector definition.",
             self.delete,
             role="danger",
         )
-        self.button(
-            "Export JSON",
-            "Export the full library including this current editing draft.",
-            self.browse,
-        )
+        im.end_disabled()
+        if self.message:
+            im.text_wrapped(tr(self.message))
+        im.separator()
         im.text_disabled(tr("Import a library"))
         im.set_item_tooltip(
             tr(
@@ -240,16 +279,20 @@ class PresetApp(ImApp):
         rect = named.form.rects.get("workspace_input_rows")
         if rect is not None:
             self.item_rects["Import JSON"] = rect
-        self.action("help", "Help", self.help.show)
-        self.action("guide", "Guide", self.tour.start)
-        self.action(
-            "close",
-            "Close",
-            self.request_close,
-            "Close this native editor; exported host state preserves drafts.",
+
+    def no_channels(self) -> str:
+        """Why no pair can be added, and what to do."""
+        if not self.model.setup_names():
+            return tr(
+                "No detector setup is saved yet. Define one in Channel Definition, then "
+                "press Reload."
+            )
+        if not self.model.current_setup:
+            return tr("Choose a detector setup: its channels can then be paired.")
+        return tr(
+            "This detector setup has no logical channels. Add detectors and excitation windows to it "
+            "in Channel Definition, then press Reload."
         )
-        if self.message:
-            im.text_wrapped(tr(self.message))
 
     def draw_pairs(self, box):
         if im.begin_table("pairs", 7, im.TableFlags.BORDERS | im.TableFlags.ROW_BG):

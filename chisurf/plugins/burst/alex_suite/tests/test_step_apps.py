@@ -95,14 +95,14 @@ def test_alternation_step_app_polls_its_job(tmp_path, monkeypatch):
     assert app.item_rects.get("phase_plot")
 
 
-def test_data_step_load_demo_button(tmp_path, monkeypatch):
+def test_data_step_loads_the_simulated_measurement(tmp_path, monkeypatch):
     from chisurf.plugins.burst.alex_suite.gui.step_apps import AlexDataSelectionApp
 
     monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path / "settings"))
     app = AlexDataSelectionApp()
     drv = Driver(app, (1200, 800))
     drv.draw(2)
-    drv.click(app.item_rects["load_example"])
+    app.load_example()  # the hub's Load example
     assert [p.name for p in app.model.paths()] == ["alex_demo.spc"]
     drv.draw(2)
     assert app.item_rects.get("proceed")

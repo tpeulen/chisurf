@@ -39,6 +39,7 @@ def explicit_reference(model):
     clsm = clsm_from_scan(tttr, layout["n_pixel_per_line"], model.settings.detector_chs)
     settings = dataclasses.replace(model.settings)
     irf = tttrlib.TTTR(model.irf_files[0])
+    irf = irf[np.flatnonzero(np.asarray(irf.event_types) == 0)]  # the scan's markers are no photons
     settings.irf, settings.background = build_irf_vv_vh(
         irf,
         detector_chs=settings.detector_chs,

@@ -94,7 +94,7 @@ class RotateTranslateApp(TrajToolApp):
         return None
 
     def extra_captions(self) -> list[str]:
-        return ["Rotation matrix", "Translation [Ang.]"]
+        return ["Rotation matrix", "Translation (Å)"]
 
     def draw_extra_io(self, width: float) -> None:
         """The matrix and the translation as label/field rows: the caption in the label column, the cells beside it."""
@@ -120,7 +120,7 @@ class RotateTranslateApp(TrajToolApp):
             "rotation_matrix",
             (top[0], top[1], 3 * cell + 2 * spacing, im.get_cursor_screen_pos()[1] - top[1]),
         )
-        im.text(tr("Translation [Ang.]"))
+        im.text(tr("Translation (Å)"))
         im.same_line(label_w)
         top = im.get_cursor_screen_pos()
         vector = np.array(self.model.translation_vector, dtype=np.float32)

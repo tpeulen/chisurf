@@ -29,10 +29,11 @@ from chisurf.core.plugin.workspace_input import (
     with_workspace_input,
 )
 from chisurf.core.support.i18n import tr
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.plugins.core.formats.decimate import thin_for_plot
-from chisurf.plugins.emtk_layout import button_row
+from chisurf.plugins.emtk_layout import button_row, tool_header
 from chisurf.plugins.emtk_layout import window_size as shared_window_size
 
 from ..model import IntensityTraceModel, dwell_histograms
@@ -105,8 +106,6 @@ class _Form(WorkspaceInputMixin):
         app, m = self._app, self._app.model
         if name == "request_cancel":
             return app.busy and app._cancellable and not app._cancel_event.is_set()
-        if name in ("request_help", "request_guide", "load_example"):
-            return not app.busy
         if name in ("request_matrix", "request_dwell", "request_fret"):
             return m.states is not None and not (name == "request_fret" and m.fret is None)
         if name in ("request_save_dwell",):
@@ -167,12 +166,6 @@ class _Form(WorkspaceInputMixin):
             lambda p: self._app.save_dwell(p[0]),
             "dwell_times.csv",
         )
-
-    def request_help(self):
-        self._app.help.show()
-
-    def request_guide(self):
-        self._app.tour.start()
 
 
 #: Points one trace may draw: ~4 per pixel of a plot; 10 000 bins as segments cost ~0.1 s a frame.
@@ -235,7 +228,7 @@ class IntensityTraceApp(ImApp):
         )
         self.docks = DockManager(
             Split(
-                "v", 0.40, Region("controls"), Split("h", 0.66, Region("traces"), Region("results"))
+                "h", 0.36, Region("controls"), Split("v", 0.6, Region("traces"), Region("results"))
             )
         )
         self.docks.add_window(
@@ -278,7 +271,7 @@ class IntensityTraceApp(ImApp):
             except CancelledError:
                 self.status = tr("Cancelled. Previous results kept.")
             except Exception as exc:  # noqa: BLE001 - shown in the status line
-                self.status = f"{type(exc).__name__}: {exc}"
+                self.status = plain_message(exc)
             finally:
                 if not self._closed:
                     self.request_frame()
@@ -446,6 +439,15 @@ class IntensityTraceApp(ImApp):
             self.rebin()
 
     def _draw_controls(self, box) -> None:
+        tool_header(
+            self,
+            example=self.form_model.load_example,
+            example_tip=tr(
+                "Load a simulated molecule that switches between two FRET states (20 and 80 ms, two "
+                "detectors), to try the tool on data whose answer is known."
+            ),
+            enabled=not self.busy,
+        )
         self._form("file")
         for i, tab in enumerate(("Processing", "HMM")):
             if i:

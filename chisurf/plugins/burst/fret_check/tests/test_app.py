@@ -256,3 +256,18 @@ def test_no_report_while_another_file_is_analysed():
     assert s.bursts is not None and s.enabled("export_report")
     s.export_report()
     assert len(written) == 1
+
+
+def test_reading_a_second_measurement_does_not_draw_the_first_ones_results_without_it():
+    """The Quality window raised ``'NoneType' object has no attribute 'kind'`` while the next file was read."""
+    a = frame.make_app(runner="sync")
+    a.session.demo = "PIE MFD (0/8, 1/9)"
+    a.session.simulate()
+    grab(a, (1300, 860), frames=3)
+    a.session.exp, a.session.busy, a.session.status = None, True, "Reading photons ..."  # _start()
+    a.docks.focus("quality")
+    painter = grab(a, (1300, 860), frames=2)
+    assert "failed to draw" not in " ".join(painter.strings)
+    assert not any(str(text).startswith("Overall:") for text in painter.strings)
+    a.session.busy = False
+    a.close()

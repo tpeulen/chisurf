@@ -19,10 +19,10 @@ from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
-    action_caption,
-    action_tooltip,
     button_row,
     layout_spec,
+    path_line,
+    tool_header,
     window_size,
 )
 
@@ -109,6 +109,18 @@ class GenerationJob(SnapshotJob):
         self.canceled = False
         self.method = method
         return super().start(method, *args)
+
+    @property
+    def can_stop(self):
+        """The simulation can be stopped; writing its file runs to the end."""
+        return self.busy and self.method == "generate" and not self.canceled
+
+    def stop(self):
+        """The Stop of the shell's busy card."""
+        if not self.can_stop:
+            return False
+        self.cancel()
+        return True
 
     def cancel(self):
         if self.busy:
@@ -240,6 +252,18 @@ class ClsmGeneratorApp(ImApp):
             self.error = "Could not load map: " + ", ".join(failed)
         return not failed
 
+    def load_example(self):
+        """*Load example*: the two maps of the example, in place of the maps loaded before."""
+        from ..demo import INTENSITY, LIFETIME, make_demo
+
+        folder = make_demo()
+        intensity, lifetime = folder / INTENSITY, folder / LIFETIME
+        self.model.sel_lifetime_files = []
+        if self.load_maps([intensity]) and self.load_maps([lifetime], lifetime=True):
+            self.model.status_text = "Example maps loaded: press Generate."
+            for key in ("Intensity image", "Add lifetime maps"):
+                self.tour.notify_used(key)
+
     def validate(self):
         ok, reason = self.model.can_generate()
         if not ok:
@@ -301,18 +325,15 @@ class ClsmGeneratorApp(ImApp):
         return not (self.job.busy or self.dialog is not None)
 
     def controls(self, box):
-        pressed = button_row(
-            [
-                {"label": action_caption("help"), "key": "Help", "tip": action_tooltip("help")},
-                {"label": action_caption("guide"), "key": "Guide", "tip": action_tooltip("guide")},
-            ],
-            remember=self.remember,
-        )
-        if pressed == "Help":
-            self.help_window.show()
-        elif pressed == "Guide":
-            self.tour.start()
         busy = self.job.busy or self.dialog is not None
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Load a small brightness map and a lifetime map with two lifetimes (3.5 and 1.5 ns)."
+            ),
+            enabled=not busy,
+        )
         im.begin_disabled(busy)
         self.draw_input("intensity", "Intensity image", "Intensity map")
         self.draw_input("lifetimes", "Add lifetime maps", "Lifetime maps (detector order)")
@@ -339,9 +360,10 @@ class ClsmGeneratorApp(ImApp):
             self.model.sel_lifetime_files = []
         if pressed:
             self.tour.notify_used(pressed)
-        im.text_wrapped(self.model.intensity_path or "No intensity image loaded.")
-        im.set_item_tooltip(
-            self.model.intensity_path or "Load the image that sets pixel brightness."
+        path_line(
+            self.model.intensity_path,
+            tr("Intensity map: {name}"),
+            tr("Intensity map: none picked"),
         )
         self.remember("intensity_path")
         self.forms["lifetimes"].rects.clear()
@@ -352,12 +374,15 @@ class ClsmGeneratorApp(ImApp):
         self.item_rects.update(self.forms["simulation"].rects)
         im.end_disabled()
         im.begin_disabled(busy)
+        missing = self.model.can_generate()[1]
         pressed = button_row(
             [
                 {
                     "label": "Generate",
                     "key": "Generate",
-                    "tip": "Simulate the photon image on a background worker using the loaded maps.",
+                    "enabled": not missing,
+                    "tip": missing
+                    or "Simulate the photon image on a background worker using the loaded maps.",
                 },
                 {
                     "label": "Save photon stream",

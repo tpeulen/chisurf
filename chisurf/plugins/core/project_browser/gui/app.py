@@ -15,10 +15,11 @@ from emtk.view_form import FormState, draw_form
 from emtk.widgets.menus import MenuItem, Popup
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.emtk.plot_ink import readable_text
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .controller import ProjectJobs
-from .model import ProjectBrowserModel
+from .model import ProjectBrowserModel, status_of
 from .panel import ProjectPanel
 
 SPEC = json.loads(
@@ -31,6 +32,8 @@ DETAIL_TABS = (
     ("Branches", "branches"),
     ("Version graph", "graph"),
 )
+#: How the status line starts after a failure (``error_line``): drawn in red.
+FAILED = ("Error", "Unexpected error")
 
 
 class ProjectBrowserApp(ImApp):
@@ -88,7 +91,7 @@ class ProjectBrowserApp(ImApp):
         try:
             return action()
         except Exception as exc:
-            self.model.status = "Error: " + str(exc)
+            self.model.status = status_of(exc)
             return None
 
     def refresh(self):
@@ -263,11 +266,12 @@ class ProjectBrowserApp(ImApp):
         self.item_rects.update(state.rects)
 
     def browser(self, box):
+        tool_header(self, separator=False)
         self._form("toolbar", SPEC["toolbar"])
         self._form("search", SPEC["search"])
         status = self.model.status
-        if status.startswith("Error"):
-            im.text_colored(status, (1.0, 0.45, 0.4, 1.0))
+        if status.startswith(FAILED):
+            im.text_colored(status, readable_text((1.0, 0.45, 0.4, 1.0)))
         else:
             im.text_wrapped(status)
         if self.notice:
@@ -333,7 +337,7 @@ class ProjectBrowserApp(ImApp):
             signature = (self.name, self.notes, self.visibility)
             if signature != getattr(
                 self, "_save_signature", signature
-            ) and self.model.status.startswith("Error"):
+            ) and self.model.status.startswith(FAILED):
                 self.model.status = ""  # the user is fixing what the message complained about
             self._save_signature = signature
             self.forms["dialog"].rects.clear()
@@ -413,8 +417,8 @@ class ProjectBrowserApp(ImApp):
             self.item_rects["confirm_import"] = im.get_item_rect()
             im.same_line()
             done = self._cancel_button() or done
-        if self.model.status.startswith("Error:"):
-            im.text_colored(self.model.status, (1.0, 0.45, 0.4, 1.0))
+        if self.model.status.startswith(FAILED):
+            im.text_colored(self.model.status, readable_text((1.0, 0.45, 0.4, 1.0)))
         self.modal_window.end()
         if close or done:
             self.modal = ""

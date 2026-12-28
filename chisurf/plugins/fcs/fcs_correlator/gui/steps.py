@@ -21,7 +21,8 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk import job_gate
-from chisurf.plugins.emtk_layout import action_caption
+from chisurf.emtk.plot_ink import ink, readable
+from chisurf.plugins.emtk_layout import action_caption, begin_with_margin, plot_hint
 
 from ..correlator_model import CorrelatorSettingsModel, apply_channel_key, preset_names
 from ..filter_model import FilterSettingsModel
@@ -31,8 +32,6 @@ from .handoffs import FILTER_CALCULATOR
 
 HERE = Path(__file__).resolve().parents[1]
 TTTR_FILTER = "TTTR files (" + " ".join(f"*{e}" for e in FILE_EXTENSIONS) + ");;All files (*)"
-#: Height of the Input section under the file list (its header, a compact table and the hint).
-INPUT_HEIGHT = 120.0
 #: Correlation curve colours (one per chunk / species), RGBA.
 CURVES = [
     (228, 26, 28, 255),
@@ -46,7 +45,7 @@ CURVES = [
 ]
 SELECTED, REMOVED = (0, 220, 220, 255), (230, 200, 0, 255)
 #: Time regions on the Files step's count-rate trace: fill, edge and the region being drawn.
-REGION_FILL, REGION_EDGE, REGION_DRAFT = (0, 220, 220, 48), (0, 220, 220, 255), (255, 255, 255, 40)
+REGION_FILL, REGION_EDGE = (0, 220, 220, 48), (0, 220, 220, 255)
 #: Height of the Files step's regions panel (its toolbar and trace).
 REGIONS_HEIGHT = 290.0
 
@@ -366,28 +365,10 @@ class FilesStepApp(ImApp):
     def render(self) -> None:
         w, h = im.get_main_viewport().size
         frame = (0.0, 0.0, w, h)
-        if im.begin(
+        if begin_with_margin(
             "Files & Steps", frame, flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
             _body("files_body")
-            im.text(tr("Files:"))
-            im.set_item_tooltip(
-                tr("TTTR files (or folders of them) to correlate; only the ticked ones are used.")
-            )
-            x, y = im.get_cursor_screen_pos()
-            regions_h = REGIONS_HEIGHT if self.paths else 0.0
-            input_h = INPUT_HEIGHT if self.workspace_input is not None else 0.0
-            list_h = max(80.0, im.get_content_region_avail()[1] - 90.0 - regions_h - input_h)
-            if not self.paths:
-                im.begin_child("files_list", (im.get_content_region_avail()[0], list_h))
-                im.text_disabled(tr("No file: pick photon streams in the Input section below."))
-                im.end_child()
-            else:
-                from emtk.widgets.data_table import draw_table
-
-                draw_table(self._table_binding(), "fcs_files", height=list_h)
-                self._row_rects()
-            self.item_rects["files"] = (x, y, im.get_content_region_avail()[0], list_h)
             if self.workspace_input is not None:
                 # The input: the workspace's photon streams (files dropped on ChiSurf land there).
                 from emtk.view_form import draw_form
@@ -398,16 +379,32 @@ class FilesStepApp(ImApp):
                     self.item_rects["workspace_input_rows"] = named.form.rects[
                         "workspace_input_rows"
                     ]
+            im.text(tr("Files to correlate"))
+            im.set_item_tooltip(
+                tr("Photon files (or folders of them) to correlate; only the ticked ones are used.")
+            )
+            x, y = im.get_cursor_screen_pos()
+            regions_h = REGIONS_HEIGHT if self.paths else 0.0
+            list_h = max(80.0, im.get_content_region_avail()[1] - 90.0 - regions_h)
+            if not self.paths:
+                im.begin_child("files_list", (im.get_content_region_avail()[0], list_h))
+                im.push_style_color(im.Col.TEXT, im.get_style().color(im.Col.TEXT_DISABLED))
+                im.text_wrapped(
+                    tr(
+                        "None chosen yet: select photon files above and press Use selected, or "
+                        "press Load example."
+                    )
+                )
+                im.pop_style_color()
+                im.end_child()
+            else:
+                from emtk.widgets.data_table import draw_table
+
+                draw_table(self._table_binding(), "fcs_files", height=list_h)
+                self._row_rects()
+            self.item_rects["files"] = (x, y, im.get_content_region_avail()[0], list_h)
             used = 0.0
             for label, key, tip, enabled, act in (
-                (
-                    action_caption("example"),
-                    "load_example",
-                    "Add a simulated FCS measurement (molecules crossing the focus in about "
-                    "0.25 ms) to try the workflow on data whose answer is known.",
-                    True,
-                    self.load_example,
-                ),
                 ("All", "all", "Tick every file.", bool(self.paths), lambda: self.set_all(True)),
                 (
                     "None",
@@ -437,7 +434,7 @@ class FilesStepApp(ImApp):
             im.text(tr("Steps:"))
             im.same_line()
             im.begin_disabled(not self.filter_allowed)
-            changed, value = im.checkbox(tr("Count rate/burst filter"), self.use_filter)
+            changed, value = im.checkbox(tr("Photon / Burst Filter"), self.use_filter)
             im.end_disabled()
             if changed and self.filter_allowed:
                 self.use_filter = value
@@ -450,7 +447,7 @@ class FilesStepApp(ImApp):
             )
             self.item_rects["use_filter"] = im.get_item_rect()
             im.same_line()
-            changed, value = im.checkbox(tr("FCS merger"), self.use_merger)
+            changed, value = im.checkbox(tr("FCS Merger"), self.use_merger)
             if changed:
                 self.use_merger = value
                 self.on_used("use_merger")
@@ -592,7 +589,7 @@ class FilesStepApp(ImApp):
                 implot.setup_axes_limits(*self._view, implot.COND_ALWAYS)
             elif drawing:
                 implot.setup_axes_limits(*self._view, implot.COND_ALWAYS)
-            implot.set_next_line_style(REMOVED, 1.0)
+            implot.set_next_line_style(readable(REMOVED), 1.0)
             implot.plot_line("count rate", np.asarray(x, float), np.asarray(y, float))
             pos, size = implot.get_plot_pos(), implot.get_plot_size()
             top, bottom = pos[1], pos[1] + size[1]
@@ -608,8 +605,8 @@ class FilesStepApp(ImApp):
             if drawing:
                 moved, edges = False, []
                 for i, (a, b) in enumerate(regions):
-                    ra = implot.drag_line_x(2 * i + 1, a, REGION_EDGE, 1.0)
-                    rb = implot.drag_line_x(2 * i + 2, b, REGION_EDGE, 1.0)
+                    ra = implot.drag_line_x(2 * i + 1, a, readable(REGION_EDGE), 1.0)
+                    rb = implot.drag_line_x(2 * i + 2, b, readable(REGION_EDGE), 1.0)
                     on_edge = on_edge or ra.hovered or rb.hovered or ra.held or rb.held
                     moved = moved or ra.modified or rb.modified
                     clamp = lambda v: min(max(float(v), 0.0), duration)  # noqa: E731
@@ -629,7 +626,7 @@ class FilesStepApp(ImApp):
                 draw.add_rect_filled(
                     (implot.plot_to_pixels(min(self._drag_start, at), 0.0)[0], top),
                     (implot.plot_to_pixels(max(self._drag_start, at), 0.0)[0], bottom),
-                    REGION_DRAFT,
+                    ink(40),
                 )
                 if not im.is_mouse_down(0):
                     start, self._drag_start = self._drag_start, None
@@ -692,7 +689,7 @@ class FilterStepApp(ImApp):
             implot.setup_axes("Photon index", "dT (ms)")
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             for s in series:
-                colour = SELECTED if s["name"] == "selected" else REMOVED
+                colour = readable(SELECTED if s["name"] == "selected" else REMOVED)
                 implot.set_next_marker_style(implot.MARKER_CIRCLE, 1.5, colour, 0.0, colour)
                 x, y = np.asarray(s["x"], float), np.asarray(s["y"], float)
                 keep = y > 0
@@ -721,7 +718,9 @@ class FilterStepApp(ImApp):
         if implot.begin_plot("Count rate##fcscr", (-1, 200)):
             implot.setup_axes("Time (s)", "Intensity (kHz)")
             for s in series:
-                implot.set_next_line_style(SELECTED if s["name"] == "selected" else REMOVED, 1.0)
+                implot.set_next_line_style(
+                    readable(SELECTED if s["name"] == "selected" else REMOVED), 1.0
+                )
                 implot.plot_line(s["name"], np.asarray(s["x"], float), np.asarray(s["y"], float))
             implot.end_plot()
         im.set_item_tooltip(tr("Count rate of all photons and of the photons the filter keeps."))
@@ -729,7 +728,7 @@ class FilterStepApp(ImApp):
 
     def render(self) -> None:
         w, h = im.get_main_viewport().size
-        if im.begin(
+        if begin_with_margin(
             "Photon / Burst Filter",
             (0.0, 0.0, w, h),
             flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE,
@@ -863,6 +862,12 @@ class CorrelatorStepApp(ImApp):
         except Exception:  # noqa: BLE001 - the curves stand; the workspace row is the hand-off
             logging.getLogger(__name__).exception("adding the correlation to Datasets failed")
 
+    def cannot_run(self) -> str:
+        """Why there is nothing to correlate (the hub says it); empty when there are photons."""
+        if self.model._tttr is None or len(self.model._tttr) == 0:
+            return tr("Add photon files in 2. Files & Steps first.")
+        return ""
+
     def run_step(self) -> bool:
         """The step's run for the hub's Next / fast-forward: Correlate (only when there are photons)."""
         if self.model._tttr is None or len(self.model._tttr) == 0:
@@ -923,9 +928,9 @@ class CorrelatorStepApp(ImApp):
             im.text_wrapped(self.filter_status)
 
     def _draw_filter_controls(self, section, model, state, width) -> None:
-        used = im.calc_text_size(tr("Unload"))[0] + 2 * im.get_style().frame_padding[0]
+        used = im.calc_text_size(tr("Unload filters"))[0] + 2 * im.get_style().frame_padding[0]
         im.begin_disabled(not self.model.filter_mode)
-        if im.button(tr("Unload")):
+        if im.button(tr("Unload filters")):
             self.model.clear_lifetime_filter()
             self.filter_status = ""
         im.end_disabled()
@@ -958,7 +963,7 @@ class CorrelatorStepApp(ImApp):
         species = m.filter_mode
         names = list(m._filter_labels or []) if species else sorted(m._channel_defs)
         for side in ("a", "b"):
-            label = f"Species {side.upper()}:" if species else f"{side.upper()}:"
+            label = f"Species {side.upper()}:" if species else f"Detector {side.upper()}:"
             if species:
                 idx = int(getattr(m, f"_species_{side}", 0))
             else:
@@ -1012,11 +1017,14 @@ class CorrelatorStepApp(ImApp):
         if implot.begin_plot("FCS Correlation##fcscorr", (-1, -1)):
             implot.setup_axes(s.get("x_label", ""), s.get("y_label", ""))
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
-            for i, c in enumerate(self.model.correlation_series()):
+            series = self.model.correlation_series()
+            for i, c in enumerate(series):
                 implot.set_next_line_style(CURVES[i % len(CURVES)], 1.5)
                 implot.plot_line(
                     f"{c['name']}##{i}", np.asarray(c["x"], float), np.asarray(c["y"], float)
                 )
+            if not series:
+                plot_hint(tr("Press Correlate to see the curves."))
             implot.end_plot()
         im.set_item_tooltip(s.get("description", ""))
         self.item_rects["plot"] = tuple(box)

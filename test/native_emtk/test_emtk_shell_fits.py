@@ -83,7 +83,7 @@ def _row(shell, name: str) -> dict:
 
 
 def test_load_fit_edit_and_run_through_the_api(shell):
-    """Demo → + Data → + Analysis → edit N → Fit: the window shows the fit and χ²ᵣ drops."""
+    """Load example → Add fit → edit N → Fit: the window shows the fit and χ²ᵣ drops."""
     from chisurf.core.experiments.fcs.demo import DEMO
 
     driver = Driver(shell, size=(1500, 950))
@@ -95,7 +95,7 @@ def test_load_fit_edit_and_run_through_the_api(shell):
     driver.frame(2)
     assert Path(data.read.path).is_file()
     assert (data.read.experiment, data.read.setup) == (DEMO["experiment"], DEMO["reader"])
-    driver.click("read.load")
+    # One press: the example is read, not only written and selected.
     _settle(
         driver,
         lambda: _idle(shell) and any(r["name"] == "fcs_demo" for r in data.datasets.datasets),
@@ -141,7 +141,7 @@ def test_load_fit_edit_and_run_through_the_api(shell):
     # The demo was made with N = 2 and the noise its errors state: the fit finds both.
     assert _row(shell, "N")["value"] == pytest.approx(DEMO["n"], rel=0.05)
     assert chi2_after == pytest.approx(1.0, abs=0.3)
-    assert f"χ²ᵣ {chi2_after:.4g}" in " ".join(driver.painter.strings)
+    assert f"χ²ᵣ = {chi2_after:.4g}" in " ".join(driver.painter.strings)
     driver.frame(3)
     driver.screenshot(output / "emtk_shell_fit.png")
     # The Plot settings dock shows the current page's settings form.

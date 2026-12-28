@@ -10,7 +10,7 @@
       "sections": [
         {
           "type": "panel",
-          "title": "Channel Definition",
+          "title": "Detector setup",
           "description": "Detector setup, routing channels and gates that define the channels.",
           "sections": [
             {"type": "custom", "key": "count_rate_channels", "description": "Pick or edit the detector setup that defines the reported channels."}

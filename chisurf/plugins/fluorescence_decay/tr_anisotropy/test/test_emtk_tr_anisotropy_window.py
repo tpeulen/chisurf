@@ -159,24 +159,24 @@ def test_a_crossed_region_is_swapped(files):
     np.testing.assert_allclose(native.data["irf_vv_bg_norm"].y, vv)
 
 
-def test_the_check_marks_need_the_files_on_data_and_both_spectra_on_components(ui, files):
+def test_the_check_marks_say_what_is_done(ui, files):
+    """Every step of a wizard without any data was ticked."""
     native = ui.app.model
-    for state, data_ready in (
-        ({k: "" for k in files}, False),
-        (files, True),
-        ({**files, "data_vh": ""}, False),
-    ):
+
+    def done():
+        return [i for i in range(6) if native.step_complete(i)]
+
+    for state in ({k: "" for k in files}, {**files, "data_vh": ""}):
         set_files(native, state)
-        assert [native.step_complete(i) for i in range(6)] == [
-            True,
-            data_ready,
-            True,
-            True,
-            True,
-            True,
-        ]
+        assert done() == []
+    set_files(native, files)
+    assert done() == [1, 3, 4]  # the corrections and the spectra have values to start from
+    load(ui, files)
+    assert done() == [1, 2, 3, 4]
+    native.fit_groups = ["a fit"]
+    assert done() == [1, 2, 3, 4, 5]
     native.lifetime_spectrum = []
-    assert [native.step_complete(i) for i in range(6)] == [True, False, True, True, False, True]
+    assert done() == [1, 2, 3, 5]
 
 
 def test_corrections_come_from_the_stored_file_and_spectra_from_the_packaged_default(tmp_path):
@@ -223,11 +223,11 @@ def test_back_and_next_walk_the_steps_and_grey_out_at_the_ends(ui):
 
 def test_the_check_marks_follow_the_files_and_the_spectra(ui, files):
     def marks():
-        return {t[5][4:] for t in ui.draw().texts if t[5].startswith("[x] ")}
+        return {t[5][2:] for t in ui.draw().texts if t[5].startswith("\u2713 ")}
 
-    assert "Data" not in marks() and "Components" in marks()
+    assert marks() == set()
     set_files(ui.app.model, files)
-    assert "Data" in marks()
+    assert {"Data", "Components"} <= marks()
     ui.app.model.lifetime_spectrum.clear()
     assert "Components" not in marks()
 

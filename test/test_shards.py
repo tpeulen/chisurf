@@ -110,7 +110,7 @@ def _run_shard(root, tests: dict[str, str], groups: int):
     (root / "test").mkdir(parents=True)
     (root / "pytest.ini").write_text("[pytest]\n")
     (root / "conftest.py").write_text(_CONFTEST)
-    for name in ("shards.py", "resource_guard.py", "resource_watchdog.py"):
+    for name in ("shards.py", "resource_guard.py", "resource_watchdog.py", "private_sources.py"):
         source = (ROOT / "test" / name).read_text(encoding="utf-8")
         (root / "test" / name).write_text(source, encoding="utf-8")
     for name, body in tests.items():

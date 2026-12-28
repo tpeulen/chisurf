@@ -38,18 +38,6 @@
             "label": "Export…",
             "icon": "📤",
             "description": "Export the simulated instrument setting as a JSON file. Greyed until a simulation has been calculated."
-          },
-          {
-            "action": "guide",
-            "label": "Guide",
-            "icon": "📖",
-            "description": "Start a step-by-step tour that points at the real controls."
-          },
-          {
-            "action": "help",
-            "label": "Help",
-            "icon": "❓",
-            "description": "Open the help for this window."
           }
         ]
       }

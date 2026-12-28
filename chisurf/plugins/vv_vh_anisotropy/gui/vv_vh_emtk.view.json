@@ -16,19 +16,13 @@
           "type": "info",
           "wrap": true,
           "key": "deprecation",
-          "text": "Deprecated: VV/VH Anisotropy Decay is deprecated/obsolete. Use the VV/VH G-Factor plugin and reader-integrated anisotropy workflow instead.",
+          "text": "This tool is kept for old projects. For new work use VV/VH G-Factor and read the decays with their polarization.",
           "description": "This tool is obsolete; the VV/VH G-Factor plugin and the reader-integrated anisotropy workflow replace it."
         },
         {
           "type": "button_row",
-          "description": "Pick a VV/VH file, save the results, or process many files with the same settings.",
+          "description": "Save the results, or process many files with the same settings.",
           "buttons": [
-            {
-              "action": "load_example",
-              "label": "Load example",
-              "icon": "🧪",
-              "description": "Generate the reference decays (known r(t) = r0·exp(-t/ρ), four files) in the settings cache, load the slow protein's decay and queue all four for the batch."
-            },
             {
               "action": "request_save",
               "label": "Save outputs…",

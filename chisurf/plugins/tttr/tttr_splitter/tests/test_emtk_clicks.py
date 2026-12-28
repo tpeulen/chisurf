@@ -51,7 +51,7 @@ def test_convert_split_button_writes_chunks_that_keep_every_photon(tmp_path, mon
         drv.click("run")
         _finish(tool)
         drv.draw(2)
-        assert tool.message.startswith("Complete:"), tool.message
+        assert tool.message.startswith("Written "), tool.message
         files = sorted(out.rglob("*.ptu"))
         assert len(files) >= 2
         assert sum(len(tttrlib.TTTR(str(f))) for f in files) == n
@@ -83,10 +83,10 @@ def test_photons_per_file_minus_button_stops_at_the_100k_minimum(tmp_path, monke
         tool._model.photons_per_file_k = 300
         drv = Driver(tool.app, size=(1100, 720))
         drv.draw(3)
-        x, y, w, h = next(t[:4] for t in drv.painter.texts if t[5] == "Photons per file [k]")
+        x, y, w, h = tool.app.item_rects["photons_per_file"]
         seen = []
         for _ in range(4):
-            drv.click((x - 454.0, y + h / 2))  # the minus button, left of the field
+            drv.click((x - 30.0, y + h / 2))  # the minus button, left of the field
             seen.append(tool._model.photons_per_file_k)
         assert seen == [200, 100, 100, 100]
     finally:

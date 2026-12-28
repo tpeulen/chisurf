@@ -15,6 +15,7 @@ from threading import Event
 from emtk.dialog_window import DialogWindow
 
 from chisurf.core.runtime import analysis_cache
+from chisurf.core.support.messages import short_address
 
 from ..core import computation as core
 
@@ -273,8 +274,9 @@ class BvaController:
 
         p = Path(path)
         if p.is_dir() or burst_tree.is_container_path(p):
+            # First the hint: with auto update the run starts here and says so itself.
+            self.model.status_text = f"Burst run: {short_address(p)}. Press Run."
             self.model.set_folder(p)
-            self.model.status_text = f"Data folder: {p}"
             return True
         return False
 

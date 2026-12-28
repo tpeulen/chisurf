@@ -24,7 +24,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.core.plotting import appearance
 from chisurf.core.support.i18n import tr
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import PlotSettingsModel
 
@@ -104,13 +104,7 @@ class PlotSettingsApp(ImApp):
         im.set_next_window_pos((0, 0), im.Cond.ALWAYS)
         im.set_next_window_size(vp.size, im.Cond.ALWAYS)
         if im.begin("Plot Settings##plot_settings", flags=im.WindowFlags.NO_RESIZE):
-            if action_button("help"):
-                self.help_window.show()
-            self.item_rects["help"] = im.get_item_rect()
-            im.same_line()
-            if action_button("guide"):
-                self.tour.start()
-            self.item_rects["guide"] = im.get_item_rect()
+            tool_header(self, separator=False)
             avail_w, avail_h = (float(v) for v in im.get_content_region_avail())
             if avail_w >= _SIDE_BY_SIDE_MIN_WIDTH:
                 column = min(max(avail_w * _COLUMN_SHARE, _COLUMN_MIN), _COLUMN_MAX)
@@ -186,7 +180,7 @@ class PlotSettingsApp(ImApp):
                     implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
                     peak = max(float(max(c["y"])) for c in curves["data"])
                     implot.setup_axis_limits(implot.AXIS_Y1, 1.0, peak * 2.0, implot.COND_ONCE)
-                    implot.setup_legend(implot.LOCATION_NORTH_EAST)
+                    implot.setup_legend()
                     if band is not None:
                         rgb = band[:3]
                         implot.plot_shaded(

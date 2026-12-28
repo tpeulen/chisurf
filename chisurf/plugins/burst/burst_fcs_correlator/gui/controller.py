@@ -9,6 +9,7 @@ from typing import Any
 
 import numpy as np
 
+from chisurf.core.support.messages import error_line
 from chisurf.plugins.core.pto_inspector.core import RunPickerMixin
 
 from ..core import algorithms as core
@@ -174,6 +175,11 @@ class BurstFcsController(RunPickerMixin):
 
     def set_pair_enabled(self, name, enabled):
         (self.enabled_pairs.add if enabled else self.enabled_pairs.discard)(name)
+
+    @property
+    def has_curves(self) -> bool:
+        """Whether the inputs have been correlated."""
+        return bool(self._curves)
 
     def curve_label(self, curve):
         return f"{curve.get('file', '')} - b{curve.get('burst_index', 0)} - {curve.get('pair_name', '')}"
@@ -428,7 +434,7 @@ class BurstFcsController(RunPickerMixin):
         except CancelledError:
             self.status = "Burst FCS cancelled."
         except Exception as exc:
-            self.status = f"Error: {exc}"
+            self.status = error_line(exc)
         finally:
             self.running = False
 
