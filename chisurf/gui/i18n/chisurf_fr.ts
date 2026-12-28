@@ -2008,6 +2008,10 @@ p, li { white-space: pre-wrap; }
             <translation>Premier enregistrement</translation>
         </message>
         <message>
+            <source>G|G gates</source>
+            <translation>Fenêtres G|G</translation>
+        </message>
+        <message>
             <source>How many photons the file holds (and how many marker records besides them), how long the measurement lasted (the last macro-time times the header's resolution) and how many micro-time channels the header declares.</source>
             <translation>Combien de photons le fichier contient (et combien d'enregistrements marqueurs en plus), combien de temps la mesure a duré (le dernier macro-temps fois la résolution de l'en-tête) et combien de canaux de micro-temps l'en-tête déclare.</translation>
         </message>
@@ -2032,12 +2036,24 @@ p, li { white-space: pre-wrap; }
             <translation>Marqueurs</translation>
         </message>
         <message>
+            <source>Micro-time gates of G|G in channels, start:stop with stop excluded, comma separated. Empty: every photon of the G|G channels.</source>
+            <translation>Fenêtres de micro-temps de G|G en canaux, début:fin sans le canal de fin, séparées par des virgules. Vide : tous les photons des voies G|G.</translation>
+        </message>
+        <message>
+            <source>Micro-time gates of R|G in channels, start:stop with stop excluded, comma separated. With PIE or ALEX the donor-excitation window; without it the directly excited acceptor counts as FRET. Empty: every photon of the R|G channels.</source>
+            <translation>Fenêtres de micro-temps de R|G en canaux, début:fin sans le canal de fin, séparées par des virgules. En PIE ou ALEX, la fenêtre d’excitation du donneur ; sans elle, l’accepteur excité directement compte comme FRET. Vide : tous les photons des voies R|G.</translation>
+        </message>
+        <message>
             <source>Move through the records</source>
             <translation>Parcourir les enregistrements</translation>
         </message>
         <message>
             <source>Move through the records of the filtered selection a page at a time.</source>
             <translation>Parcourir les enregistrements de la sélection filtrée page par page.</translation>
+        </message>
+        <message>
+            <source>No bursts found: lower the threshold or the smallest number of photons in 2. Burst Selection</source>
+            <translation>Aucun burst trouvé : abaissez le seuil ou le nombre minimal de photons dans 2. Sélection des bursts</translation>
         </message>
         <message>
             <source>One row per record of the page, photons and markers. Record is the index among the filtered records, File idx the index in the file, Kind what the record is (marker kinds are coloured). Click a header to sort the page, click again to reverse; right click a header to choose columns.</source>
@@ -2060,6 +2076,14 @@ p, li { white-space: pre-wrap; }
             <translation>Enregistrements</translation>
         </message>
         <message>
+            <source>Routing channels of R|G, counted as acceptor photons, comma separated. This is colour 1. Photons in neither stream are dropped.</source>
+            <translation>Canaux de routage de R|G, comptés comme photons de l’accepteur, séparés par des virgules. C’est la couleur 1. Les photons qui ne sont dans aucun des deux flux sont écartés.</translation>
+        </message>
+        <message>
+            <source>R|G gates</source>
+            <translation>Fenêtres R|G</translation>
+        </message>
+        <message>
             <source>Shell panes work on macOS and Linux only. Press Python for a Python console.</source>
             <translation>Les volets shell n'existent que sous macOS et Linux. « Python » ouvre une console Python.</translation>
         </message>
@@ -2070,6 +2094,10 @@ p, li { white-space: pre-wrap; }
         <message>
             <source>Show only the records of one routing channel. 'All channels' keeps the file's order. Choosing a channel goes back to its first record.</source>
             <translation>N'afficher que les enregistrements d'un canal de routage. 'Tous les canaux' garde l'ordre du fichier. Choisir un canal revient à son premier enregistrement.</translation>
+        </message>
+        <message>
+            <source>The bursts are from before the last change of the setup, files or search settings: run 2. Burst Selection again</source>
+            <translation>Les bursts datent d’avant la dernière modification de la configuration, des fichiers ou des réglages de recherche : relancez 2. Sélection des bursts</translation>
         </message>
         <message>
             <source>The file name, the number of photons (and of marker records besides them), the measurement time and the number of micro-time channels the header declares, then the records of each kind and the routing channels that occur in the data.</source>
@@ -2102,6 +2130,10 @@ p, li { white-space: pre-wrap; }
         <message>
             <source>Which records of the filtered selection the table shows now.</source>
             <translation>Quels enregistrements de la sélection filtrée le tableau affiche maintenant.</translation>
+        </message>
+        <message>
+            <source>left out, no bursts: {files}</source>
+            <translation>omis, aucun burst : {files}</translation>
         </message>
         <message>
             <source>line start</source>
@@ -2226,6 +2258,10 @@ p, li { white-space: pre-wrap; }
         <message>
             <source>Bring the next fit window to the front (Ctrl+Tab).</source>
             <translation>Amener la fenêtre d’ajustement suivante au premier plan (Ctrl+Tab).</translation>
+        </message>
+        <message>
+            <source>this step reads the first of {n} measurements</source>
+            <translation>cette étape lit la première de {n} mesures</translation>
         </message>
         <message>
             <source>{title} (minimized)</source>
