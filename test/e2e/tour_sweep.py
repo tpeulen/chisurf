@@ -28,6 +28,8 @@ from test.e2e.compute_sweep import PROGRAMMING_ERROR, _busy_with, _Rows, _wait, 
 
 #: Seconds the job one step starts may take on the tool's own example.
 STEP_TIMEOUT = 150.0
+#: Seconds a tool that runs until the user stops it is watched after its start, and at each later step.
+WATCH_AFTER_START, WATCH_LATER = 25.0, 3.0
 #: Frames drawn before a step's target must be there (a page opens, a picture is uploaded).
 SETTLE_FRAMES = 14
 
@@ -35,6 +37,16 @@ SETTLE_FRAMES = 14
 def tour_card_overflow(driver, tour) -> float:
     """Height in pixels of the card's text that lies below the card's own text area."""
     return float(getattr(tour, "overflow", 0.0) or 0.0)
+
+
+def stopped_by_a_later_step(app, steps, index) -> bool:
+    """Whether the tool runs now and goes on until a step after *index* asks the user to press Stop."""
+    owners = (app, getattr(app, "model", None))
+    runs = any(getattr(o, name, False) is True for o in owners for name in ("running", "busy"))
+    return runs and any(
+        step.get("await") and (step.get("target") or {}).get("name") == "stop"
+        for step in steps[index + 1 :]
+    )
 
 
 def shown_rect(driver, tour, harness):
@@ -258,10 +270,32 @@ def walk_tour(harness, plugin_id, result, png_path):
     recorder = control_recorder(harness)
     animated = plugin_id in harness.ALWAYS_ANIMATED
     seen: set = set()
+    tour = None
+    started: set[int] = set()
+
+    def came_to_rest(driver, index):
+        """Whether the job of step *index* ended in time. A run that only a later step stops is
+        watched for a while instead: it brings in the data the next steps speak about."""
+        end = time.monotonic() + STEP_TIMEOUT
+        while time.monotonic() < end:
+            if stopped_by_a_later_step(app, tour.steps, index):
+                watch_it_run(driver)
+                return True
+            if _wait(driver, 5.0, animated):
+                return True
+        return False
+
+    def watch_it_run(driver):
+        seconds = WATCH_LATER if tour.step_idx in started else WATCH_AFTER_START
+        started.update(range(tour.step_idx, len(tour.steps)))
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            driver.frame()
+            time.sleep(0.01)
 
     def wait_for_the_job(driver, recorder, result):
         """A tour waits for the result of the step; the click sweep would press Stop after 30 s."""
-        if not _wait(driver, STEP_TIMEOUT, animated):
+        if not came_to_rest(driver, tour.step_idx):
             raise TimeoutError(f"still running after {STEP_TIMEOUT:g} s ({_busy_with(driver)})")
 
     harness.settle_with_cancel = wait_for_the_job
@@ -381,7 +415,7 @@ def walk_tour(harness, plugin_id, result, png_path):
                         driver.frame(2)
                 except (AssertionError, TimeoutError, LookupError) as error:
                     fail(record, f"cannot be done: {error}")
-                if not _wait(driver, STEP_TIMEOUT, animated):
+                if not came_to_rest(driver, index):
                     fail(record, f"still running after {STEP_TIMEOUT:g} s ({_busy_with(driver)})")
                 record["seconds"] = round(time.monotonic() - began, 1)
                 errors_of(record)
