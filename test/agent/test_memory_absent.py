@@ -11,7 +11,8 @@ from chisurf.core.agent.memory import AgentMemory
 
 def test_a_missing_package_is_no_message(monkeypatch, caplog):
     """The status line showed "No module named 'mnemosyne'" after the first question in the browser."""
-    monkeypatch.setitem(sys.modules, "mnemosyne", None)
+    for name in ("mnemosyne", "mnemosyne.core", "mnemosyne.core.memory"):
+        monkeypatch.setitem(sys.modules, name, None)
     memory = AgentMemory()
     with caplog.at_level(logging.INFO, "chisurf.core.agent.memory"):
         assert not memory.available
