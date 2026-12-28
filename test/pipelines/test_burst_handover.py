@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from .conftest import split
+from .conftest import search, split
 from .runs import bursts, results
 
 
@@ -17,6 +17,8 @@ from .runs import bursts, results
 def test_a_window_reopened_in_the_middle_goes_on_with_the_same_bursts(hub, pie, workspace):
     window = hub(pie.truth, advanced=True)
     (run,) = window.search(split(pie, workspace / "data", 1))
+    status = window.open("mle").model.status_text  # fitted ahead, stored by Next
+    assert "Written into 1 container" in status and "(Next)" not in status
     window.open("variance")
     window.open("mle").fit_bursts(force=True)
     window.settle()
@@ -65,9 +67,13 @@ def test_a_stopped_fit_leaves_no_result(hub, pie, workspace):
 
 
 def test_the_same_search_twice_gives_the_same_bursts(hub, pie, workspace):
+    """In the window, again in the window, and through Python."""
     window = hub(pie.truth, advanced=False)
-    (first,) = window.search(split(pie, workspace / "data", 1))
+    (file,) = split(pie, workspace / "data", 1)
+    (first,) = window.search([file])
     count = bursts(first)
+    (other,) = search([pie.write(workspace / "other.ptu")], pie.truth.setup("probe"))
+    assert np.array_equal(_pairs(other), _pairs(first))
     (second,) = window.search()
     assert bursts(second) == count
     assert {"bva", "sva", "2cde fret", "background"} <= results(second)
