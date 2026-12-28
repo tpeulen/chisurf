@@ -315,7 +315,13 @@ Corrected calculations. A result computed before differs by the amount given.
   theory, guide and manual pages. The search finds a tool by the words of the task.
 - **Every help page has the same structure**, with an example whose answer is known.
 - **Every analysis has a model summary** in the documentation: assumptions, equations as computed, names in
-  the program, where it fails, and how it was checked (23 theory pages). Guides end with *Check your result*.
+  the program, where it fails, and how it was checked (23 theory pages).
+- **Guides say first what they give and at the end how to check it.** 21 guides open with *At a glance* (aim,
+  data, time, result); 18 of them end with *Check your result*: the numbers of the tool's own example beside
+  the simulated truth, for FCS, PCH, scan images, N&B, burst identification, H2MM, accessible volumes, MFD
+  and MaxEnt among others.
+- **Image correlation theory** says which lags are fitted, where the errors of the parameters come from and
+  where they are still too small.
 - **Greyed buttons say what they need** in their tooltip; empty plots say what fills them.
 - **Stop for calculations** in the image tools, in the lifetime-FCS simulator and on the busy card.
   *Run remaining* reports what ran and why a step could not.
@@ -480,6 +486,8 @@ Corrected calculations. A result computed before differs by the amount given.
   measurement, or nothing, takes its place; the same in ndXplorer. Records written before with such
   a warning are treated alike.
 - Documentation: three sentences that lost text on the built pages are whole again.
+- Documentation: one word for one thing (micro-time, macro-time, G-factor, ndX) and no words of the developers
+  on user pages; the PCH guide names the right menu; the background in the PDA theory is a mean count.
 - **What is set for one dropped file no longer applies to the next one.** The settings window of a
   file whose format cannot be told changed the reader the whole program uses: after a file read as
   VV/VH halves, also after *Skip*, every further decay was cut into halves without a word. With
