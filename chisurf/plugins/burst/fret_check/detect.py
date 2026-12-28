@@ -21,6 +21,7 @@ Every guess is a starting point shown in the UI and editable there.
 from __future__ import annotations
 
 import dataclasses
+import functools
 import pathlib
 
 import numpy as np
@@ -43,6 +44,8 @@ _N_BINS = 64
 #: A donor detector is "dark" under acceptor excitation: its mean count per
 #: bin there is below this fraction of its mean under donor excitation.
 _DARK = 0.15
+#: Two excitation onsets are at least this fraction of the used time range apart.
+_MIN_APART = 0.125
 
 
 @dataclasses.dataclass
@@ -150,6 +153,15 @@ def _find_alternation(hist, n_bins):
     if len(distinct) < 2:
         return None
 
+    # Two detectors of one laser start apart by their cables, a few ns at most: two lasers take
+    # turns a good part of the used range apart.
+    total = np.sum([hist[c] for c in channels], axis=0)
+    used = np.flatnonzero(total > 1e-3 * total.max())
+    apart = _MIN_APART * (used[-1] - used[0] + 1)
+
+    def far(o, d_on):
+        return min(abs(o - d_on), n_bins - abs(o - d_on)) >= apart
+
     def near(o, os_):
         return any(min(abs(o - x), n_bins - abs(o - x)) <= 2 for x in os_)
 
@@ -161,7 +173,9 @@ def _find_alternation(hist, n_bins):
     shared = [o for o in distinct if all(near(o, onsets[c]) for c in channels)]
     bins = np.arange(n_bins)
     for d_on in shared + [o for o in distinct if o not in shared]:
-        others = [o for o in distinct if o != d_on]
+        others = [o for o in distinct if o != d_on and far(o, d_on)]
+        if not others:
+            continue
         a_on = max(others, key=lambda o: max(hist[c][o] - hist[c][o - 1] for c in channels))
         if d_on < a_on:
             donor_bins, acceptor_bins = (bins >= d_on) & (bins < a_on), bins >= a_on
@@ -179,7 +193,29 @@ def _find_alternation(hist, n_bins):
     return donor_bins, acceptor_bins, donor_channels
 
 
-def find_alex_period(data, channels):
+def _in_bursts(data) -> np.ndarray:
+    """Which photons lie in a burst (default search)."""
+    from .pipeline import BurstSettings, find_bursts  # noqa: PLC0415
+
+    bursts = find_bursts(data, BurstSettings())
+    edges = np.zeros(len(data) + 1, dtype=np.int64)
+    np.add.at(edges, bursts[:, 0], 1)
+    np.add.at(edges, bursts[:, 1] + 1, -1)
+    return np.cumsum(edges)[:-1] > 0
+
+
+def _alternation_in(phase, routing, photons, channels, n_phase):
+    """:func:`_find_alternation` of the *phase* (micro time or alternation phase) of some *photons*
+    (a mask), and its bin width."""
+    keep = np.flatnonzero(photons)
+    if keep.size < 1000:
+        return None, 1.0
+    keep = keep[:: max(1, keep.size // 2_000_000)]  # a sample is plenty for the shape
+    hist, scale = _micro_histograms(phase[keep], routing[keep], channels, n_phase)
+    return _find_alternation(hist, len(next(iter(hist.values())))), scale
+
+
+def find_alex_period(data, channels, photons=None):
     """The µsALEX period in macro-time ticks, or ``None``.
 
     Some files keep the alternation only in the macro time (no micro time, or
@@ -187,19 +223,21 @@ def find_alex_period(data, channels):
     (:func:`chisurf.core.fluorescence.excitation.alex.measure_alex_period`) on the
     signal *channels*, in the alternation periods µs-ALEX uses
     (:data:`~chisurf.core.fluorescence.excitation.measure.ALEX_PERIOD_RANGE_S`);
-    ``None`` when the stream does not alternate.
+    ``None`` when the stream does not alternate. *photons* (a mask) limits it to those.
     """
     from chisurf.core.fluorescence.excitation import alex  # noqa: PLC0415
     from chisurf.core.fluorescence.excitation.measure import ALEX_PERIOD_RANGE_S  # noqa: PLC0415
 
     res = float(data.header.macro_time_resolution)
-    if len(data) < 10_000 or res <= 0:
+    keep = slice(None) if photons is None else np.asarray(photons, bool)
+    macro = np.asarray(data.macro_times)[keep].astype(np.int64)
+    if macro.size < 2_000 or res <= 0:
         return None
     try:
         return int(
             alex.measure_alex_period(
-                np.asarray(data.macro_times).astype(np.int64),
-                np.asarray(data.routing_channels),
+                macro,
+                np.asarray(data.routing_channels)[keep],
                 channel_groups=[[int(c)] for c in channels],
                 min_period=max(16, int(ALEX_PERIOD_RANGE_S[0] / res)),
                 max_period=max(64, int(ALEX_PERIOD_RANGE_S[1] / res)),
@@ -404,20 +442,26 @@ def detect_experiment(data) -> Experiment:
     channels, exp.unassigned_channels = signal_channels(data, all_channels, exp)
     sel = np.isin(routing, channels)
 
+    # All photons are asked first. In a dilute sample most of them are background, which fills the
+    # windows in which a detector is dark: there the photons of the bursts decide.
+    in_bursts = functools.cache(lambda: sel & _in_bursts(data))
+    choices = (lambda: sel, in_bursts)
+
     # 1. Alternation in the micro time (PIE / nsALEX, or µsALEX already folded).
     alternation, scale = None, 1.0
     if n_micro > 8:
-        step = max(1, micro.size // 2_000_000)  # a sample is plenty for the shape
-        hist, scale = _micro_histograms(micro[sel][::step], routing[sel][::step], channels, n_micro)
-        alternation = _find_alternation(hist, len(next(iter(hist.values()))))
+        for photons in choices:
+            alternation, scale = _alternation_in(micro, routing, photons(), channels, n_micro)
+            if alternation is not None:
+                break
     # 2. Alternation only in the macro time (µsALEX).
     if alternation is None and len(channels) >= 2:
-        period = find_alex_period(data, channels)
-        if period:
-            phase = macro[sel].astype(np.int64) % period
-            step = max(1, phase.size // 2_000_000)
-            hist, scale = _micro_histograms(phase[::step], routing[sel][::step], channels, period)
-            alternation = _find_alternation(hist, len(next(iter(hist.values()))))
+        for photons in choices:
+            period = find_alex_period(data, channels, photons())
+            if not period:
+                continue
+            phase = macro.astype(np.int64) % period
+            alternation, scale = _alternation_in(phase, routing, photons(), channels, period)
             if alternation is not None:
                 exp.alex_period = int(period)
                 exp.n_micro_channels = int(period)
@@ -425,6 +469,7 @@ def detect_experiment(data) -> Experiment:
                 exp.notes.append(
                     f"µsALEX in the macro time: {1e-3 / (period * mres):.2f} kHz alternation"
                 )
+                break
 
     if alternation is not None:
         donor_bins, acceptor_bins, dark_channels = alternation

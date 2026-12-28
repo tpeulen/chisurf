@@ -68,6 +68,10 @@ class BurstBrowserController:
         except CancelledError:
             self.status = "Loading cancelled; previous data retained."
         except Exception as exc:
+            # the bursts shown before are not those of the run that was asked for
+            self.model.table, self.model.mask, self.model.selected_indices = None, None, []
+            self.model.path_text = ""
+            self.model.notify("data")
             self.status = f"Error: {exc}"
         finally:
             self.running = False

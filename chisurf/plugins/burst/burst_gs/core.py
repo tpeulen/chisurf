@@ -21,6 +21,7 @@ from chisurf.core.fluorescence.burst import gopich_szabo as gs
 from chisurf.core.fluorescence.burst.photons import (
     StreamDef,
     alternation_folds,
+    common_macro_time_resolution,
     extract_burst_photons,
     fold_tick_scale,
     is_sentinel_file_reference,
@@ -62,6 +63,7 @@ def load_photons(
     min_photons: int = 10,
     max_bursts: int = 0,
     fold_alternation: bool = True,
+    micro_time_resolution_ps: float | None = None,
 ) -> tuple[gs.PhotonBursts, dict]:
     """Load bursts from a burst run (or ``.bur`` tables) and their TTTR files.
 
@@ -79,7 +81,7 @@ def load_photons(
     file_type : str
         TTTR container type, ``"auto"`` to infer.
     macro_time_resolution : float, optional
-        Seconds per macro-time tick. Read from the first file's header when
+        Seconds per macro-time tick. Read from the files' headers, which must agree, when
         omitted — the likelihood is in real time, so this is not optional
         information and a wrong value rescales every fitted rate.
     min_photons : int
@@ -92,6 +94,9 @@ def load_photons(
         Fold the µs-ALEX alternation out of the arrival times (default; no effect on TCSPC/PIE
         data). The seconds are real time either way: folded ticks are converted with the
         fold's tick scale. See :mod:`chisurf.core.fluorescence.excitation.alternation_fold`.
+    micro_time_resolution_ps : float, optional
+        Channel width of the streams' micro-time ranges; each measurement's own channels are
+        computed from it. ``None``: the ranges are raw channels.
 
     Returns
     -------
@@ -113,6 +118,7 @@ def load_photons(
     paths = [pathlib.Path(p) for p in bur_paths]
     from chisurf.plugins.core.formats.fluorescence.burst_tree import is_container_path
 
+    container = None
     if any(is_container_path(p) for p in paths):
         if len(paths) != 1:
             raise ValueError("fit one burst run at a time")
@@ -120,9 +126,8 @@ def load_photons(
         from chisurf.plugins.core.formats.fluorescence.burst import read_burst_analysis
 
         table, tttrs = read_burst_analysis(paths[0], file_type)
-        # ``First File`` names resolve beside the container, where the measurement lies.
-        data_dir = container_of(paths[0]).parent
-    if not any(is_container_path(p) for p in paths) and len(paths) > 1:
+        container = container_of(paths[0])
+    if container is None and len(paths) > 1:
         relative_sources: dict[str, pathlib.Path] = {}
         for path in paths:
             frame = load_bur_dataframe([path])
@@ -138,21 +143,14 @@ def load_photons(
                         "use absolute First File references"
                     )
                 relative_sources[str(key)] = resolved
-    if not any(is_container_path(p) for p in paths):
+    if container is None:
         table = load_bur_dataframe(paths)
         tttrs = load_tttrs_for_dataframe(table, data_dir, file_type=file_type)
     if not tttrs:
         raise ValueError("none of the TTTR files referenced by the burst table could be loaded")
 
     if macro_time_resolution is None:
-        # The first entry that actually knows: a file that failed to open comes
-        # back as an empty object whose header reports a negative resolution.
-        macro_time_resolution = 0.0
-        for tttr in tttrs.values():
-            resolution = float(getattr(tttr.header, "macro_time_resolution", 0.0))
-            if np.isfinite(resolution) and resolution > 0.0:
-                macro_time_resolution = resolution
-                break
+        macro_time_resolution = common_macro_time_resolution(tttrs)
     macro_time_resolution = float(macro_time_resolution)
     if not np.isfinite(macro_time_resolution) or macro_time_resolution <= 0.0:
         raise ValueError(
@@ -160,7 +158,9 @@ def load_photons(
             "every fitted rate is proportional to it"
         )
 
-    folds = alternation_folds(tttrs, stream_defs, enabled=bool(fold_alternation))
+    folds = alternation_folds(
+        tttrs, stream_defs, micro_time_resolution_ps, enabled=bool(fold_alternation)
+    )
     times, stream_idx, _micro, _channel, indices, rows = extract_burst_photons(
         table,
         tttrs,
@@ -168,6 +168,7 @@ def load_photons(
         min_photons=int(min_photons),
         with_meta=True,
         with_rows=True,
+        micro_time_resolution_ps=micro_time_resolution_ps,
         folds=folds,
     )
     if max_bursts and len(times) > int(max_bursts):
@@ -188,7 +189,9 @@ def load_photons(
     files = np.asarray(table["First File"])
     lengths = [len(times[i]) for i in retained]
     keys = [str(files[rows[i]]) for i in retained]
-    sources = [str((pathlib.Path(data_dir) / key).resolve()) for key in keys]
+    # The photons of a container run are the container's own, whatever file they once came from
+    # (``First File``); that file need not be there any more.
+    sources = [str((container or pathlib.Path(data_dir) / key).resolve()) for key in keys]
     identity = {
         "Photon": np.concatenate([indices[i] for i in retained]).tolist(),
         "Burst Row": np.repeat(rows[retained], lengths).tolist(),

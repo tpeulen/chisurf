@@ -317,7 +317,9 @@ class BurstGsGui:
                 self._group(
                     "file_type",
                     "donor_channels",
+                    "donor_gates",
                     "acceptor_channels",
+                    "acceptor_gates",
                     "min_photons",
                     "max_bursts",
                 ),
@@ -527,12 +529,18 @@ def receive_bursts(app: BurstGsApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``bursts``): fit the burst run ``payload["folder"]``.
 
     ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) -- as the
-    Input section, *Open in…* or a drag from the Datasets view hands it.
+    Input section, *Open in…* or a drag from the Datasets view hands it. The channels and gates
+    become the ones the run was searched with, where it records them.
     """
+    from chisurf.plugins.burst.workspace_io import run_setup
+
     if app.controller is None:
         raise RuntimeError("this window has no controller to run the fit")
     address = read_address(str(payload["folder"]))
     if not app.controller.set_run(address):
         raise ValueError(f"{address} is not a burst run")
+    setup = run_setup(address)
+    if setup.get("detectors"):
+        app.model.apply_channel_settings(setup)
     app.model.use_simulation = False
     app.model.notify("use_simulation")

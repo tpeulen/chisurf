@@ -291,6 +291,9 @@ class Session:
         self.chunked = bool(result.get("chunked"))
         self.busy, self.progress = False, None
         self.status = f"{self.bursts.n} bursts · QC: {self.qc.level.upper()}"
+        if self.auto_calibrate and result.get("factors_kept"):
+            kept = ", ".join(result["factors_kept"])
+            self.status += f" · {kept} not determined by the data, value kept"
         self.version += 1
 
     def demo_names(self) -> list:

@@ -20,6 +20,7 @@ from chisurf.core.datastore import store_from_rows
 from chisurf.core.fluorescence.burst.photons import (
     PhotonMeta,
     StreamDef,
+    common_macro_time_resolution,
     default_streams,
     extract_burst_photons,
     load_bur_dataframe,
@@ -132,8 +133,10 @@ def bursts_from_dataframe(
     Raises
     ------
     ValueError
-        If no burst has enough stream-assigned photons.
+        If no burst has enough stream-assigned photons, or the measurements were counted with
+        different clocks (the fit pools their photons in ticks).
     """
+    common_macro_time_resolution(tttrs)
     divisors = max(int(divisors), 1)
     need_meta = return_meta or divisors > 1
     rows = None

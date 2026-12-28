@@ -44,6 +44,8 @@ class TwoCdeViewModel:
         self.stale_results: list[str] = []
 
         self.df: Any | None = None
+        #: The settings :attr:`df` was computed with (another measurement is computed the same way).
+        self.computed_settings: dict[str, Any] | None = None
         self.last_computed_variant: str = "fret"
         self.status_text: str = ""
         self.is_running: bool = False
@@ -113,7 +115,11 @@ class TwoCdeViewModel:
         self.notify("channels")
 
     def set_folder(self, folder: str | pathlib.Path) -> None:
-        self.folder = str(folder).strip()
+        folder = str(folder).strip()
+        if folder != self.folder:
+            self.df = self.computed_settings = None  # another run's result is not this one's
+            self.status_text, self.restart_attention = "", False
+        self.folder = folder
         self.notify("folder")
 
     def settings(self) -> dict[str, Any]:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import pathlib
+from dataclasses import asdict
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -540,7 +541,7 @@ def compute_handler(
     """Run H2MM analysis from explicit parameters or a workflow handoff."""
     try:
         resolved_folder = _resolve_analysis_folder(analysis_folder, files, workflow_context)
-        h2mm_settings = _settings_from_workflow(settings, workflow_context)
+        h2mm_settings = _settings_from_workflow(settings, workflow_context, resolved_folder)
 
         result, bundle = run_analysis(
             h2mm_settings,
@@ -569,7 +570,7 @@ def prepare_workflow_handler(
     """Resolve H2MM inputs from explicit params plus a workflow context."""
     try:
         resolved_folder = _resolve_analysis_folder(analysis_folder, files, workflow_context)
-        h2mm_settings = _settings_from_workflow(settings, workflow_context)
+        h2mm_settings = _settings_from_workflow(settings, workflow_context, resolved_folder)
         return service_success(
             {
                 "analysis_folder": str(resolved_folder) if resolved_folder else None,
@@ -734,44 +735,45 @@ def _micro_resolution(tttrs) -> float:
 def _settings_from_workflow(
     settings: dict[str, Any] | None,
     workflow_context: dict[str, Any] | None,
+    run: pathlib.Path | None = None,
 ) -> H2mmSettings:
-    """Build H2MM settings, deriving streams from a workflow context."""
-    if settings:
-        result = settings_from_dict(H2mmSettings, settings)
-        if result.micro_time_resolution_ps is None and workflow_context:
-            from tttrlib import setup_micro_time_resolution
+    """H2MM settings: explicit ones win; the photon streams, their channel width and the file type
+    left open come from the workflow's detector setup, else from the setup *run* was searched with.
 
-            width = setup_micro_time_resolution(workflow_context.get("channel_settings") or {})
-            result.micro_time_resolution_ps = width * 1e12 if width else None
-        return result
+    Streams: the donor, the FRET acceptor, then the setup's other detectors.
+    """
+    setup = dict((workflow_context or {}).get("channel_settings") or {})
+    if not setup and run is not None:
+        from chisurf.plugins.burst.workspace_io import run_setup
 
-    streams: list[StreamSettings] = []
-    file_type = "SPC-130"
-    if workflow_context:
-        channel_settings = workflow_context.get("channel_settings") or {}
-        detectors = channel_settings.get("detectors") or {}
-        for name, det in detectors.items():
-            streams.append(
+        setup = run_setup(run)
+    kwargs = dict(settings or {})
+    detectors = setup.get("detectors") or {}
+    if detectors and not kwargs.get("streams"):
+        from chisurf.core.fluorescence.burst.streams import fret_pair_from_workflow
+
+        pair = [n for n in fret_pair_from_workflow({"channel_settings": setup})["names"]]
+        names = [n for n in pair if n in detectors] + [n for n in detectors if n not in pair]
+        kwargs["streams"] = [
+            asdict(
                 StreamSettings(
                     name=str(name),
-                    channels=[int(c) for c in det.get("chs", [])],
+                    channels=[int(c) for c in detectors[name].get("chs", [])],
                     # the setup's gates are [start, stop); a stream's ranges inclusive
-                    micro_time_ranges=ranges_to_inclusive(det.get("micro_time_ranges")),
+                    micro_time_ranges=ranges_to_inclusive(detectors[name].get("micro_time_ranges")),
                 )
             )
+            for name in names
+        ]
+    if kwargs.get("micro_time_resolution_ps") is None:
         from tttrlib import setup_micro_time_resolution
 
-        width = setup_micro_time_resolution(channel_settings)
-        tttr_reading = channel_settings.get("tttr_reading") or {}
-        if tttr_reading.get("file_type"):
-            file_type = str(tttr_reading["file_type"])
-
-    kwargs: dict[str, Any] = {"file_type": file_type}
-    if workflow_context and width:
-        kwargs["micro_time_resolution_ps"] = width * 1e12
-    if streams:
-        kwargs["streams"] = streams
-    return H2mmSettings(**kwargs)
+        width = setup_micro_time_resolution(setup)
+        kwargs["micro_time_resolution_ps"] = width * 1e12 if width else None
+    reading = setup.get("tttr_reading") or {}
+    if not kwargs.get("file_type"):
+        kwargs["file_type"] = str(reading.get("file_type") or "SPC-130")
+    return settings_from_dict(H2mmSettings, kwargs)
 
 
 def _service_error(message: str) -> dict[str, Any]:

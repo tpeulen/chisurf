@@ -70,6 +70,50 @@ def test_native_stop_discards_result_and_does_not_write(tmp_path, monkeypatch):
         ctrl.close()
 
 
+def test_a_new_run_does_not_wait_for_the_old_computation(tmp_path, monkeypatch):
+    """The bursts changed while 2CDE computed: the old run's result is not shown for the new run."""
+    release = {"old": threading.Event(), "new": threading.Event()}
+    started = threading.Event()
+
+    def read(folder, *args, **kwargs):
+        name = str(folder).rsplit("/", 1)[-1]
+        started.set()
+        assert release[name].wait(5)
+        return pd.DataFrame({"run": [name], core.COLUMN_FRET_2CDE: [12.0]}), {}
+
+    monkeypatch.setattr(core, "read_burst_analysis", read)
+    monkeypatch.setattr(core, "compute_2cde", lambda df, tttrs, **kw: df)
+    monkeypatch.setattr(core, "write_2cde_container", lambda *args, **kw: [])
+    for name in release:
+        (tmp_path / name).mkdir()
+    model = TwoCdeViewModel()
+    ctrl = TwoCdeController(model)
+    try:
+        model.set_folder(tmp_path / "old")
+        ctrl.run()
+        old = ctrl._future
+        assert started.wait(5)
+        ctrl.release()
+        assert not model.is_running and not model.is_locked
+        model.set_folder(tmp_path / "new")
+        assert model.df is None
+        ctrl.run()
+        release["old"].set()
+        with pytest.raises(InterruptedError):
+            old.result(timeout=5)
+        ctrl.poll()
+        assert model.df is None and model.is_running
+        release["new"].set()
+        ctrl._future.result(timeout=5)
+        ctrl.poll()
+        assert list(model.df["run"]) == ["new"]
+        assert model.computed_settings["variant"] == "fret"
+    finally:
+        for event in release.values():
+            event.set()
+        ctrl.close()
+
+
 def test_native_app_has_wired_workflow_and_refuses_a_non_burst_input(tmp_path):
     import pytest
 

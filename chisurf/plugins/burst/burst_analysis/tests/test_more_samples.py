@@ -167,6 +167,18 @@ def test_two_more_samples_equal_the_pipeline_run_by_hand(first):
     data.source.add_paths([first["files"]["measurement"]], "measurement")
 
 
+def test_a_recipe_with_fusion_fuses_every_sample(first):
+    from chisurf.plugins.burst.burst_analysis.more_samples import Recipe, process_more
+
+    recipe = first["hub"].capture_recipe().to_payload()
+    recipe["optional"] = {"fusion": {}}
+    (plain,) = process_more(first["hub"].capture_recipe(), [first["more"][0]])
+    (row,) = process_more(Recipe.from_payload(recipe), [first["more"][0]])
+    assert row["status"] == "done", row["error"]
+    assert "fused" in Path(row["run"]).name
+    assert 0 < row["bursts"] <= plain["bursts"]
+
+
 def test_a_failing_sample_does_not_stop_the_others(first, tmp_path):
     from chisurf.plugins.burst.burst_analysis.more_samples import process_more
 

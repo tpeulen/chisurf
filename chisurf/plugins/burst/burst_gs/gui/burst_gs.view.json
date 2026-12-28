@@ -38,10 +38,24 @@
                 },
                 {
                   "type": "value",
+                  "attr": "donor_gates",
+                  "label": "G|G gates",
+                  "kind": "str",
+                  "description": "Micro-time gates of G|G in channels, start:stop with stop excluded, comma separated. Empty: every photon of the G|G channels."
+                },
+                {
+                  "type": "value",
                   "attr": "acceptor_channels",
                   "label": "R|G channels",
                   "kind": "str",
-                  "description": "Routing channels of R|G, counted as acceptor photons, comma separated. This is colour 1. Photons in neither list — acceptor-excitation photons, for instance — are dropped."
+                  "description": "Routing channels of R|G, counted as acceptor photons, comma separated. This is colour 1. Photons in neither stream are dropped."
+                },
+                {
+                  "type": "value",
+                  "attr": "acceptor_gates",
+                  "label": "R|G gates",
+                  "kind": "str",
+                  "description": "Micro-time gates of R|G in channels, start:stop with stop excluded, comma separated. With PIE or ALEX the donor-excitation window; without it the directly excited acceptor counts as FRET. Empty: every photon of the R|G channels."
                 },
                 {
                   "type": "value",

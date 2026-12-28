@@ -260,6 +260,24 @@ def test_a_fit_recovers_simulated_rates_and_efficiencies():
 
 
 @pytest.mark.slow
+def test_three_static_states_are_all_found():
+    """States that outlive the bursts: from an even spread of efficiencies the fit puts two states on
+    the highest group and one on the two others, several hundred log-likelihood units below."""
+    rng = np.random.default_rng(1)
+    truth = (0.08, 0.28, 0.70)
+    times, colors = [], []
+    for e in np.repeat(truth, (30, 80, 60)):
+        times.append(np.cumsum(rng.exponential(2e-5, 120)))
+        colors.append((rng.random(120) < e).astype(np.int32))
+    bursts = gs.PhotonBursts.from_lists(times, colors)
+    result = gs.fit(bursts, n_states=3)
+    np.testing.assert_allclose(np.sort(result.efficiencies), truth, atol=0.02)
+    # exchange within the bursts averages their fractions: there the even spread is kept
+    fast = simulate_two_state(3000.0, 1000.0, (0.25, 0.75), n_bursts=50, seed=1)
+    start = gs.starting_efficiencies(fast, 2, [1e3, 1e3])
+    np.testing.assert_allclose(start, [0.2, 0.8])
+
+
 def test_fixing_the_efficiencies_still_recovers_the_rates():
     """With E known from a static measurement only the rates are free."""
     bursts = simulate_two_state(3000.0, 1000.0, [0.25, 0.75], 50e3, 200, 200, seed=11)
