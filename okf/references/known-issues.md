@@ -81,6 +81,12 @@ status: open — in ChiSurf (`chisurf/plugins/tttr/microtime_histogram/gui/app.p
 
 ---
 
+## Synthetic Decay Generator shows a temporary path for an IRF from the workspace (found 2026-12-28)
+
+status: open — in ChiSurf (`chisurf/plugins/fluorescence_decay/synthetic_decay/gui/app.py`, `receive_irf`, lines 322 to 327): a curve of the session that is handed over as IRF is written as counts into `<temporary folder>/chisurf-synthetic-decay-input/<name>.txt`, and the read-only field **IRF** shows that path instead of the name of the dataset; the field should name the dataset, and the file should lie in the settings folder or not be needed at all.
+
+---
+
 ## Synthetic Decay Generator: the IRF table says "No decays yet" beside an IRF that is set (found 2026-12-28)
 
 status: open — in ChiSurf (`chisurf/core/plugin/workspace_input.py`, line 704, the text of an empty workspace table; `chisurf/plugins/fluorescence_decay/synthetic_decay/gui/app.py`, `receive_irf`): an IRF given as a path (from a script, or a restored session) fills the read-only field **IRF**, while the table above it says that there are no decays and how to add data; the table should name the IRF in use, or say nothing.
