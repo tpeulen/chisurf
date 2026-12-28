@@ -47,8 +47,12 @@ Core: `chisurf.core.fluorescence.burst.cleanup` (`compute_cleanup`, `cleanup_mas
 `tukey_upper`, `tgx_trr_ms`); the cut quantities and stored columns are declared in
 `cleanup_columns.yaml`. The keep mask is stored beside the bursts as `<run>/cleanup`
 (**Cleanup keep**, **Cleanup selected**, **|TGX-TRR| (ms)**; the thresholds in its parameters),
-so the burst table and ndX read the same selection (gate on **Cleanup keep** in ndX and send
-the population to the [PDA histograms](../guides/120_pda_histograms.md) tool). Window: the **Burst cleanup**
+so the burst table and ndX read the same selection. **Cleanup keep** is 1 for every burst that
+passes the cuts, also for a burst outside the S range; **Cleanup selected** is 1 inside the S
+range. The cleaned population is the bursts with both: gate on both in ndX and send the
+population to the [PDA histograms](../guides/120_pda_histograms.md) tool. In the example of the
+ALEX Suite 328 of 491 bursts pass the cuts, and 327 of them are among the 363 bursts of the S
+range. Window: the **Burst cleanup**
 step of Burst Analysis and of the ALEX Suite (`chisurf/plugins/burst/burst_cleanup/`, parameters:
 {ref}`plugin-burst_cleanup`); command `csc burst-cleanup cleanup`. All five cuts are on at first,
 with 0.3 ≤ S ≤ 0.75 and $k$ = 1.5. Workflow:
