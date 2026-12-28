@@ -23,6 +23,15 @@ def preset_dir() -> Path:
     return get_path("settings") / "presets" / "lightpath_optical"
 
 
+#: What the rows of each result matrix are.
+ROW_TITLES = {
+    "excitation": "Laser line",
+    "emission": "Dye",
+    "detected": "Laser line and dye",
+    "forster": "Donor",
+}
+
+
 class ResultTable:
     """One results tab as rows and columns for a ``data_table`` section."""
 
@@ -38,7 +47,13 @@ class ResultTable:
 
     def columns(self) -> list[dict]:
         matrix = self._matrix()
-        cols = [{"key": "row", "title": "", "description": "The row of the matrix."}]
+        cols = [
+            {
+                "key": "row",
+                "title": ROW_TITLES.get(self.kind, "Row"),
+                "description": "The row of the matrix.",
+            }
+        ]
         for i, name in enumerate(matrix.get("columns") or []):
             cols.append(
                 {

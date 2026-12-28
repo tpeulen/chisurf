@@ -23,7 +23,7 @@ from chisurf.emtk.optical_configuration import OpticalConfigurationWidget
 from chisurf.plugins.emtk_layout import action_button, explain_greyed, tool_header, window_size
 
 from ..core.easy_config import load_last_config, save_last_config
-from .controller import LightPathController
+from .controller import LightPathController, spectra_line
 from .emtk_view import BeampathContent
 from .node_types import optical_registry
 from .panel import LightPathPanel
@@ -452,7 +452,7 @@ class LightPathApp(TourTarget, ImApp):
     def _set_probes(self, probes):
         self.content.set_probes(probes)
         self.easy.probes = list(probes)
-        self.easy.status = f"{len(probes)} optical spectra available."
+        self.easy.status = spectra_line(len(probes))
 
     def _adopt_result(self, result):
         self.easy.results = result

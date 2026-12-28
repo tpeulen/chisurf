@@ -22,6 +22,16 @@ from ..core import workflow
 from .node_types import build_optical_registry, optical_registry
 
 
+def spectra_line(count: int) -> str:
+    """How many spectra the components can be chosen from, and where to get them."""
+    if count:
+        return f"{count} optical spectra available."
+    return (
+        "The spectra library is empty: fill it with Tools > Calculators > Spectra Downloader, "
+        "then press Load Catalogue under Backend."
+    )
+
+
 def json_safe(value):
     if callable(value):
         return None
@@ -397,6 +407,27 @@ class LightPathController:
                 else "Stopping; the current backend call will finish before results are discarded …"
             )
 
+    def no_signal(self) -> str:
+        """Why no detector sees a dye: the first thing the path lacks."""
+        nodes = self.document.nodes
+        kinds = {n.type for n in nodes}
+        for kind, name in (
+            ("light_source", "light source"),
+            ("sample", "sample"),
+            ("detector", "detector"),
+        ):
+            if kind not in kinds:
+                return f"No signal: the light path has no {name}. Add one to the graph."
+        samples = [n.config for n in nodes if n.type == "sample"]
+        if not any(c.get("probe_ids") or c.get("probe_id") for c in samples):
+            if not self.probes:
+                return f"No signal: the sample holds no fluorophore. {spectra_line(0)}"
+            return "No signal: choose a fluorophore in the Sample node."
+        return (
+            "No signal: no light reaches a detector. Check the links of the graph, the laser lines "
+            "and the filters."
+        )
+
     def adopt_result(self, result):
         self.result = result
         for node_id, state in result.get("states", {}).items():
@@ -418,8 +449,9 @@ class LightPathController:
             )
         if callable(self.on_result):
             self.on_result(result)
+        signals = len(result.get("detector_signals", []))
         self.status = (
-            f"Simulation produced {len(result.get('detector_signals', []))} detector/dye signals."
+            f"Simulation produced {signals} detector/dye signals." if signals else self.no_signal()
         )
 
     def poll(self):
@@ -442,7 +474,7 @@ class LightPathController:
                         # Nothing was edited yet: the default path picks its components from the catalogue.
                         self.load_document(self.default_graph(result))
                         self._default_revision = self.revision
-                    self.status = f"{len(result)} optical spectra available."
+                    self.status = spectra_line(len(result))
                 elif self._action == "save":
                     self.last_operation_id = str(result.get("operation_id", ""))
                     self.status = f"Simulation saved: {self.last_operation_id}"

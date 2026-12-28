@@ -173,21 +173,26 @@ def ids(model, *step_ids):
 
 
 def test_marks_fresh_and_after_create_missing(model):
-    """A step without a completion rule is complete; detector and FCS wait for a saved setup.
+    """A step without a completion rule is complete once it was opened; detector and FCS wait for a
+    saved setup.
 
     No settings_chisurf.yaml yet means release defaults: the Settings step is complete.
     """
-    open_steps = ids(model, "detector", "fcs")
-    assert marks(model) == [i not in open_steps for i in range(len(STEPS))]
+    done = ids(model, "welcome", "settings")
+    assert marks(model) == [i in done for i in range(len(STEPS))]
     model.create_missing()
+    assert marks(model) == [i in done for i in range(len(STEPS))]
+    open_steps = ids(model, "detector", "fcs")
+    for i in range(len(STEPS)):
+        model.go_to(i)
     assert marks(model) == [i not in open_steps for i in range(len(STEPS))]
 
 
 def test_a_saved_detector_setup_completes_the_detector_step_only(model, app):
     app.detector_editor().toolbar.save("lab")
     model.refresh_completion()
-    open_steps = ids(model, "fcs")
-    assert marks(model) == [i not in open_steps for i in range(len(STEPS))]
+    done = ids(model, "welcome", "settings", "detector")
+    assert marks(model) == [i in done for i in range(len(STEPS))]
 
 
 def test_back_next_and_finish_states_by_step(model):

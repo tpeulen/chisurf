@@ -2003,7 +2003,7 @@ class ZenodoDepositModel:
                 "Reviewing works without it; uploading does not."
             )
         if self.record is None:
-            return "**Pick a record** in the list below, or make a new one in *1 · Create*."
+            return "**Pick a record** in the list of records, or make a new one in *1 · Create*."
         rec = self.record
         r = self._r()
         if r.get("doi"):

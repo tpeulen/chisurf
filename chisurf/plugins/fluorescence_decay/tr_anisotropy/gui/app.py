@@ -384,17 +384,25 @@ class AnisotropyApp(ImApp):
     def finish_step(self):
         m = self.model
         im.text_wrapped(_clean_html_text(m.finish_html().split("<p style")[0]))
-        if im.button(
-            tr("Create fits"),
-        ) and m.enabled("create_fits"):
+        ready = m.enabled("create_fits")
+        if button_row(
+            [
+                {
+                    "label": "Create fits",
+                    "key": "create_fits",
+                    "role": "primary",
+                    "enabled": ready,
+                    "tip": "Create the VV, VH and global fits with configured spectra, corrected IRFs and linked parameters."
+                    if ready
+                    else "Load the data (step Normalize IRF) and define both spectra first.",
+                }
+            ],
+            remember=lambda name: self.item_rects.__setitem__(name, im.get_item_rect()),
+        ):
             m.error(m.create_fits)
             self.tour.notify_used("create_fits")
-        im.set_item_tooltip(
-            "Create the VV, VH and global fits with configured spectra, corrected IRFs and linked parameters."
-            if m.enabled("create_fits")
-            else "Load the data and define both spectra first."
-        )
-        self.item_rects["create_fits"] = im.get_item_rect()
+        if not ready:
+            im.text_wrapped(tr("Load the data (step Normalize IRF) and define both spectra first."))
         if m.fit_groups:
             im.text(
                 tr("Created:") + " " + ", ".join(str(getattr(g, "name", g)) for g in m.fit_groups)

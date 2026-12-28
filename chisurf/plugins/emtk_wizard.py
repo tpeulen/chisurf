@@ -25,9 +25,9 @@ class Step(NamedTuple):
     id: str
     title: str
     subtitle: str
-    #: Attribute of the model that says the step is done; ``None``: complete as soon as it exists.
+    #: Attribute of the model that says the step is done; ``None``: complete once it was opened.
     complete_when: str | None = None
-    #: An optional step counts as complete.
+    #: An optional step counts as complete once it was opened, whatever its condition says.
     optional: bool = False
 
 
@@ -42,6 +42,7 @@ class Stepper:
         #: Set by Finish: the application closes its window.
         self.finished = False
         self._complete: list[bool] = [False] * len(self.STEPS)
+        self._opened: set[int] = {0}
         self.refresh_completion()
 
     # -- steps ------------------------------------------------------------------------------------------------------- #
@@ -77,6 +78,7 @@ class Stepper:
         index = max(0, min(len(self.STEPS) - 1, int(index)))
         if index != self.step:
             self.step = index
+            self._opened.add(index)
             self.on_step(index)
             self.refresh_completion()
             notify = getattr(self, "notify", None)
@@ -98,17 +100,15 @@ class Stepper:
 
     # -- completion -------------------------------------------------------------------------------------------------- #
     def step_complete(self, index: int) -> bool:
-        """Whether step *index* shows a check mark: optional, no condition, or its condition holds."""
-        step = self.STEPS[index]
-        if step.optional or step.complete_when is None:
-            return True
+        """Whether step *index* shows a check mark: its condition holds; a step that has none, or is
+        optional, was opened (a wizard nobody has worked in yet ticked its results)."""
         return bool(self._complete[index])
 
     def refresh_completion(self) -> None:
         """Re-evaluate the completion of the steps that have a condition."""
         for index, step in enumerate(self.STEPS):
             if step.complete_when is None or step.optional:
-                self._complete[index] = True
+                self._complete[index] = index in self._opened
                 continue
             try:
                 self._complete[index] = bool(getattr(self, step.complete_when))
@@ -143,6 +143,7 @@ class Stepper:
         except (TypeError, ValueError, AttributeError):
             index = 0
         self.step = max(0, min(len(self.STEPS) - 1, index))
+        self._opened.add(self.step)
         self.on_step(self.step)
         self.refresh_completion()
 
