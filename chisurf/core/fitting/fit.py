@@ -1507,23 +1507,31 @@ class Fit(cs.core.base.Base):
                 # are not linked, freed or rediscovered between two evaluations --
                 # so resolve the free-parameter list and the bounds once.
                 with cs.core.fitting.factorgraph.frozen_structure(self):
-                    # The optimiser runs in C++, on the same side of the
-                    # boundary as the residual: one crossing per evaluation
-                    # instead of one per parameter plus one per part. Same
-                    # MINPACK lmdif, same bounds transform, same tolerances --
-                    # pinned against this module's own leastsqbound in
-                    # IMP.bff's test/minimizer.
-                    cs.core.fitting.minimizer.minimize(
-                        get_wres,
-                        self.model.parameter_values,
-                        args=(self.model, True),
-                        bounds=self.model.parameter_bounds,
-                        progress_callback=progress_callback,
-                        n_free=self.model.n_free,
-                        fit=self,
-                        model=self.model,
-                        **fitting_options,
-                    )
+                    # A model may hold a setting it chose from the data (the
+                    # entropy weight of a DEER inversion) while the optimiser
+                    # runs, so that the objective stays smooth. It chooses again
+                    # at the solution, and the fit repeats while that changes.
+                    choose_again = getattr(self.model, "choose_again", None)
+                    for _ in range(6):
+                        # The optimiser runs in C++, on the same side of the
+                        # boundary as the residual: one crossing per evaluation
+                        # instead of one per parameter plus one per part. Same
+                        # MINPACK lmdif, same bounds transform, same tolerances --
+                        # pinned against this module's own leastsqbound in
+                        # IMP.bff's test/minimizer.
+                        cs.core.fitting.minimizer.minimize(
+                            get_wres,
+                            self.model.parameter_values,
+                            args=(self.model, True),
+                            bounds=self.model.parameter_bounds,
+                            progress_callback=progress_callback,
+                            n_free=self.model.n_free,
+                            fit=self,
+                            model=self.model,
+                            **fitting_options,
+                        )
+                        if choose_again is None or not choose_again():
+                            break
         except OptimizationCancelled:
             cancelled = True
         self._last_run_cancelled = cancelled
