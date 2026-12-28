@@ -426,7 +426,7 @@ def _read_catalogue(path) -> dict:
 
     import yaml
 
-    text = pathlib.Path(path).read_text()
+    text = pathlib.Path(path).read_text(encoding="utf-8")
     data = yaml.safe_load(text) or {}
     return {str(k): v for k, v in data.items() if isinstance(v, dict) and v.get("equation")}
 

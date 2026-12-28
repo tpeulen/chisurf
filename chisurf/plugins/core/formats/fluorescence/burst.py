@@ -821,7 +821,7 @@ def read_burst_analysis(
     for path in paris_path.glob(pattern):
         stacked = list()
         for fn in sorted(path.glob("*")):
-            with open(fn) as f:
+            with open(fn, encoding="utf-8", errors="replace") as f:
                 t = [line.rstrip("\n") for line in f.readlines()]
             header = t[0].split("\t")
             rows = [line.split("\t") for line in t[2::row_stride]]

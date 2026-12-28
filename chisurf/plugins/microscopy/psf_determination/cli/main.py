@@ -116,7 +116,7 @@ def fit_stack(
         import csv as _csv
 
         keys = list(fits[0].keys())
-        with open(csv_output, "w", newline="") as fh:
+        with open(csv_output, "w", encoding="utf-8", newline="") as fh:
             writer = _csv.DictWriter(fh, fieldnames=keys)
             writer.writeheader()
             writer.writerows(fits)

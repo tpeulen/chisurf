@@ -132,9 +132,9 @@ class PsfDeterminationApp(TourTarget, ImApp):
 
     def build_panels(self):
         """The value sections of ``psf.view.json`` (one source of truth), as spin forms."""
-        spec = json.loads((HERE / "psf.view.json").read_text())["sections"][0]["sections"][0][
+        spec = json.loads((HERE / "psf.view.json").read_text(encoding="utf-8"))["sections"][0][
             "sections"
-        ]
+        ][0]["sections"]
         out = {}
         for panel in spec:
             if panel.get("type") != "panel":
@@ -469,7 +469,9 @@ class PsfDeterminationApp(TourTarget, ImApp):
                     if self.dialog_action == "save_settings":
                         # The schema makes the file a setup the workspace hands back here.
                         state = {"schema": SETTINGS_SCHEMA, **self.settings()}
-                        path.with_suffix(".json").write_text(json.dumps(state, indent=2))
+                        path.with_suffix(".json").write_text(
+                            json.dumps(state, indent=2), encoding="utf-8"
+                        )
                     else:
                         self.start(self.dialog_action, str(path.with_suffix(".csv")))
                     self.dialog = None

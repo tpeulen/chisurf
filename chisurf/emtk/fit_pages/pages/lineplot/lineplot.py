@@ -34,7 +34,7 @@ def _load_reference_presets() -> dict:
     """
     builtin: dict[str, dict] = {}
     try:
-        with open(str(_BUILTIN_PRESETS_PATH)) as fh:
+        with open(str(_BUILTIN_PRESETS_PATH), encoding="utf-8") as fh:
             data = json.load(fh)
             if isinstance(data, dict):
                 builtin = data
@@ -45,7 +45,7 @@ def _load_reference_presets() -> dict:
     try:
         user_path = cs.core.settings.get_path("settings") / "reference_presets.json"
         if user_path.exists():
-            with open(str(user_path)) as fh:
+            with open(str(user_path), encoding="utf-8") as fh:
                 data = json.load(fh)
                 if isinstance(data, dict):
                     user = data
@@ -429,14 +429,14 @@ class LinePlotSettings:
         presets: dict = {}
         try:
             if user_path.exists():
-                raw = json.loads(user_path.read_text())
+                raw = json.loads(user_path.read_text(encoding="utf-8"))
                 if isinstance(raw, dict):
                     presets = raw
         except Exception:
             pass
         presets[str(mode.key)] = entry
         try:
-            user_path.write_text(json.dumps(presets, indent=2))
+            user_path.write_text(json.dumps(presets, indent=2), encoding="utf-8")
         except Exception as exc:
             cs.logging.warning("Could not save reference presets: %s", exc)
             return

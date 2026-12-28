@@ -264,7 +264,7 @@ def export_action_catalog(target_path: str, file_type: str = "yaml"):
     from chisurf.core.actions._infra import get_action_catalog
 
     catalog = get_action_catalog()
-    with open(target_path, "w") as f:
+    with open(target_path, "w", encoding="utf-8") as f:
         yaml.dump(catalog, f)
     return {"target_path": target_path}
 

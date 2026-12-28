@@ -12,11 +12,16 @@ The screen is updated on the reader thread; the frame thread only *reads* it
 a consistent line). UTF-8 is decoded incrementally: a multi-byte character
 split across two reads is held back by the codec, not mangled.
 
-Windows has no ``pty`` module: the terminal plugin's factory reports that and
-draws a message instead of a session.
+Windows has no pseudo-terminal: this module cannot be imported there, and the
+terminal plugin draws a sentence that says so instead of a session.
 """
 
 from __future__ import annotations
+
+import sys
+
+if sys.platform == "win32":
+    raise ImportError("a shell pane needs a pseudo-terminal, which Windows does not have")
 
 import contextlib
 import fcntl

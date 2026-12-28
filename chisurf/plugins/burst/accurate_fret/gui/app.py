@@ -479,7 +479,9 @@ class AccurateFretApp(RestsWhenIdle, ImApp):
         setup_model=None,
         db_path=None,
     ):
-        specification = json.loads(Path(__file__).with_name("accurate_fret.view.json").read_text())
+        specification = json.loads(
+            Path(__file__).with_name("accurate_fret.view.json").read_text(encoding="utf-8")
+        )
         self.window_size = window_size(specification, (1100, 720))
         self.model = model or AccurateFretViewModel()
         self.controller = AccurateFretController(

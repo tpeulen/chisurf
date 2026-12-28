@@ -42,7 +42,7 @@ TABLE_KEYS = {
 def read_csv_columns(path: str | Path) -> dict[str, np.ndarray]:
     """``{column: array}`` of a CSV file with a header line; numeric columns as float64
     (int64 when every value is integral), the others as str."""
-    with open(path, newline="") as fh:
+    with open(path, encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
     if not rows:
         raise ValueError(f"{path}: no rows")

@@ -205,7 +205,7 @@ def read_pycorrfit_header(filename: str) -> str:
         The comment header string.
     """
     header = ""
-    with open(filename) as fp:
+    with open(filename, encoding="utf-8", errors="replace") as fp:
         lines = fp.readlines()
         for line in lines:
             if line[0] == "#":

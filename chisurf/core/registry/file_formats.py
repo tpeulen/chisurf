@@ -22,7 +22,7 @@ _FILE = pathlib.Path(__file__).resolve().parent / "file_formats.json"
 
 FILE_FORMATS: typing.Dict[str, typing.Dict[str, typing.Any]] = {}
 try:
-    with open(_FILE) as fh:
+    with open(_FILE, encoding="utf-8") as fh:
         raw = json.load(fh)
     FILE_FORMATS = {k: v for k, v in raw.items() if not k.startswith("_")}
 except Exception:

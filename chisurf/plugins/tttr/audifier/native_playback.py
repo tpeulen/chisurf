@@ -4,10 +4,40 @@ import os
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 
 from .core import _write_wav_mono
+
+#: Windows has no command that plays a file; its Python plays one, in a process like the others.
+_WINDOWS_PLAYER = """
+import sys, winsound
+try:
+    winsound.PlaySound(sys.argv[1], winsound.SND_FILENAME | winsound.SND_NODEFAULT)
+except RuntimeError:
+    sys.exit("Windows did not play the sound. Check that a sound output is connected.")
+"""
+
+
+def suspend(process) -> None:
+    """Hold a running player where it is."""
+    if sys.platform == "win32":  # which has no SIGSTOP
+        import ctypes
+
+        ctypes.WinDLL("ntdll").NtSuspendProcess(ctypes.c_void_p(int(process._handle)))
+    else:
+        process.send_signal(signal.SIGSTOP)
+
+
+def resume(process) -> None:
+    """Let a held player go on."""
+    if sys.platform == "win32":
+        import ctypes
+
+        ctypes.WinDLL("ntdll").NtResumeProcess(ctypes.c_void_p(int(process._handle)))
+    else:
+        process.send_signal(signal.SIGCONT)
 
 
 class NativeSoundPlayer:
@@ -36,6 +66,8 @@ class NativeSoundPlayer:
     def _command(self):
         if self.command:
             return [*self.command, self.path]
+        if sys.platform == "win32":
+            return [sys.executable, "-I", "-S", "-c", _WINDOWS_PLAYER, self.path]
         for name, options in (
             ("afplay", []),
             ("ffplay", ["-nodisp", "-autoexit", "-loglevel", "error"]),
@@ -50,7 +82,7 @@ class NativeSoundPlayer:
 
     def play(self):
         if self.state == "paused" and self.process is not None:
-            self.process.send_signal(signal.SIGCONT)
+            resume(self.process)
             self.started = self.clock() - self.position
         else:
             if not self.path:
@@ -82,13 +114,13 @@ class NativeSoundPlayer:
         if self.state == "playing":
             self.poll()
             if self.state == "playing":
-                self.process.send_signal(signal.SIGSTOP)
+                suspend(self.process)
                 self.state = "paused"
 
     def stop(self):
         if self.process and self.process.poll() is None:
             if self.state == "paused":
-                self.process.send_signal(signal.SIGCONT)
+                resume(self.process)
             self.process.terminate()
             try:
                 self.process.wait(timeout=1)

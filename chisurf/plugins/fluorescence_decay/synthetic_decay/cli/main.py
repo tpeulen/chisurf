@@ -30,9 +30,10 @@ def _write(
                 output,
                 np.column_stack([result[c] for c in columns]),
                 header=header,
+                encoding="utf-8",
             )
         else:
-            with open(output, "w") as fh:
+            with open(output, "w", encoding="utf-8") as fh:
                 json.dump(result, fh, indent=2)
         click.echo(f"Wrote {result['n_bins']} bins to {output}")
     else:
@@ -98,7 +99,7 @@ def generate(
 @click.option("--output", "-o", default=None, type=click.Path(dir_okay=False))
 def component(component_json, n_bins, irf_path, output) -> None:
     """Generate a decay from a component-definition JSON file."""
-    with open(component_json) as fh:
+    with open(component_json, encoding="utf-8") as fh:
         comp = json.load(fh)
     result = compute_component_decay(n_bins=n_bins, component=comp, irf=irf_path)
     _write(result, output)

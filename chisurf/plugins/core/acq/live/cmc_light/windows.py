@@ -94,7 +94,7 @@ def load_ini(path):
     """Read an imgui.ini-style layout file -> {key: {x, y, w, h, visible, collapsed, anchor}}."""
     states, section = {}, None
     try:
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             lines = f.read().splitlines()
     except OSError:
         return states
@@ -163,7 +163,7 @@ def save_ini(path, windows, viewport, main_window=None):
         out.append("")
     try:
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             f.write("\n".join(out))
     except OSError:
         pass

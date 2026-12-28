@@ -216,7 +216,9 @@ class SpotFinderApp(ImApp):
         self.item_rects = {}
         self._deferred_context = {}
         self._image = None
-        spec = json.loads(Path(__file__).with_name("spot_finder.view.json").read_text())
+        spec = json.loads(
+            Path(__file__).with_name("spot_finder.view.json").read_text(encoding="utf-8")
+        )
         self.window_size = window_size(spec, (1100, 720))
         self.sections = spec["sections"][0]["sections"]
         detection = self.sections[0]["sections"]
@@ -714,7 +716,9 @@ class SpotFinderApp(ImApp):
                     elif self.dialog_action == "save_settings":
                         # The schema makes the file a setup the workspace hands back here.
                         state = {"schema": SETTINGS_SCHEMA, **self.state_dict()}
-                        path.with_suffix(".json").write_text(json.dumps(state, indent=2))
+                        path.with_suffix(".json").write_text(
+                            json.dumps(state, indent=2), encoding="utf-8"
+                        )
                     elif self.dialog_action == "save_regions":
                         self.regions.save(path)
                     elif self.dialog_action == "load_regions":

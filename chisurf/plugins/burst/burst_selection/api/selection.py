@@ -597,9 +597,9 @@ def _write_legacy_output_info(request: AnalysisRequest, output_folder: Path) -> 
             "files": [Path(file_name).name for file_name in request.files],
         }
     )
-    with (info_dir / "photon_selection_parameters.json").open("w") as fp:
+    with (info_dir / "photon_selection_parameters.json").open("w", encoding="utf-8") as fp:
         json.dump(payload, fp, indent=4, default=str)
-    with (info_dir / "datetime.txt").open("w") as fp:
+    with (info_dir / "datetime.txt").open("w", encoding="utf-8") as fp:
         fp.write(f"Date: {time.strftime('%Y-%m-%d')}\nTime: {time.strftime('%H:%M:%S')}\n")
 
 

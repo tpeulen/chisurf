@@ -316,7 +316,7 @@ def hdf5_dialog_cancel_writes_nothing(app: Any, drv: Driver, path: Any, tmp_path
 def hdf5_unwritable_place_is_reported(app: Any, drv: Driver, path: Any, tmp_path: Path) -> None:
     computed(app, drv, path)
     blocker = tmp_path / "afile"
-    blocker.write_text("x")
+    blocker.write_text("x", encoding="utf-8")
     app.model.write_hdf5(str(blocker / "x.imaging.h5"))
     drv.settle()
     assert app.model.status_line.startswith("Failed:") and app.model.pipeline_hdf5 == ""

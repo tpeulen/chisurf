@@ -47,7 +47,7 @@ class LifetimeFcsSimApp(ImApp):
     def __init__(self, model: LifetimeFcsSimModel | None = None) -> None:
         self.model = model or LifetimeFcsSimModel()
         self.message = tr("Set parameters and simulate.")
-        self.spec = json.loads((GUI_DIR / "lfcs_sim.view.json").read_text())
+        self.spec = json.loads((GUI_DIR / "lfcs_sim.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (1100, 720))
         for panel in self.spec["sections"]:  # the form's panels fold
             panel["collapsible"] = True

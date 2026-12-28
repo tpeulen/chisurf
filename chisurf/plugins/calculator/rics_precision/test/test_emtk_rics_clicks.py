@@ -185,10 +185,13 @@ def test_export_to_an_unwritable_place_is_reported(ui, tmp_path, monkeypatch):
     ui.key(ord("A"), "a", CONTROL_MODIFIER)
     ui.type("blocker/out")
     ui.click("Save")
-    assert ui.app.notice.startswith("Could not write out.csv:")
-    assert any(
-        t.startswith("Could not write out.csv:") for t in ui.strings
-    )  # on the status line (wrapped)
+    assert ui.app.dialog.error == "No such folder.", "the dialog says so and stays"
+    ui.click("blocker/out")
+    ui.key(ord("A"), "a", CONTROL_MODIFIER)
+    ui.type("x" * 300)  # longer than any system takes: the write itself fails
+    ui.click("Save")
+    assert ui.app.notice.startswith("Could not write xxx")
+    assert any(t.startswith("Could not write") for t in ui.strings)  # on the status line (wrapped)
 
 
 # -- the fields ----------------------------------------------------------------------------------------

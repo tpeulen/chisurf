@@ -11,6 +11,8 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -133,6 +135,28 @@ def test_abandoned_temporary_projects_are_cleaned_or_kept_for_recovery(_temp_dir
     kept = temp_project.clean_abandoned()
     assert kept == [work]
     assert not empty.exists() and not old.exists() and work.exists() and alive.exists()
+
+
+def test_the_project_of_another_running_chisurf_is_left_alone(_temp_dir):
+    """Its owner is asked for without disturbing it, on every system; when it ends, it is abandoned."""
+    path = temp_project.temp_root() / "untitled-20200101-000000.cs.pto"
+    path.write_bytes(b"x")
+    owner = subprocess.Popen(
+        [sys.executable, "-c", "print('up', flush=True); input()"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+    )
+    try:
+        assert owner.stdout.readline().strip() == b"up"
+        Path(f"{path}{temp_project.MARKER_SUFFIX}").write_text(
+            json.dumps({"pid": owner.pid, "has_content": False}), encoding="utf-8"
+        )
+        assert temp_project.clean_abandoned() == [] and path.exists()
+        owner.communicate(b"\n", timeout=30)  # it still answers, and ends as it should
+        assert owner.returncode == 0
+    finally:
+        owner.kill()
+    assert temp_project.clean_abandoned() == [] and not path.exists()
 
 
 def test_only_temporary_paths_are_ever_removed(tmp_path, _temp_dir):

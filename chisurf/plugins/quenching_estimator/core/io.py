@@ -11,7 +11,7 @@ def write_xyz(filename, points, verbose=False):
         print("\nwrite_xyz")
         print("---------")
         print("Filename: %s" % filename)
-    fp = open(filename, "w")
+    fp = open(filename, "w", encoding="utf-8")
     npoints = len(points)
     fp.write("%i\n" % npoints)
     fp.write("Name\n")

@@ -9,11 +9,11 @@ from __future__ import annotations
 
 import json
 import os
-import pwd
 from pathlib import Path
 
 import pytest
 
+from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.fcs.fcs_filter_calculator.gui.app import SPEC, create_app
 from chisurf.plugins.fcs.fcs_filter_calculator.gui.panel import INSTRUMENT_ROWS
 
@@ -255,12 +255,7 @@ def test_a_project_round_trips_through_save_and_load(drv, tmp_path):
 
 
 def test_the_real_user_settings_are_never_touched(drv):
-    real = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".chisurf"
-    before = (
-        sorted((str(p), p.stat().st_mtime_ns) for p in real.rglob("*setup*"))
-        if real.exists()
-        else []
-    )
+    before = snapshot(words=("setup",))
     drv.tab("Detector setup")
     # the shared editor's Add is a list of the unused default names: pick R|G
     drv.click_text("Add detector ...")
@@ -268,10 +263,5 @@ def test_the_real_user_settings_are_never_touched(drv):
     drv.click_text("R|G")
     drv.settle()
     drv.app.close()
-    after = (
-        sorted((str(p), p.stat().st_mtime_ns) for p in real.rglob("*setup*"))
-        if real.exists()
-        else []
-    )
-    assert before == after
+    assert_untouched(before, words=("setup",))
     assert str(drv.app.setup.model.__class__)  # the editor ran on the temporary settings

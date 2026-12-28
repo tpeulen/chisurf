@@ -541,7 +541,9 @@ class LLTFApp(TourTarget, ImApp):
                     self.error(lambda: self.model.save_config(result[0]))
                 elif action == "save_results":
                     self.error(
-                        lambda: Path(result[0]).write_text(json.dumps(self.model.result, indent=2))
+                        lambda: Path(result[0]).write_text(
+                            json.dumps(self.model.result, indent=2), encoding="utf-8"
+                        )
                     )
                 elif action == "output_dir":
                     import chisurf

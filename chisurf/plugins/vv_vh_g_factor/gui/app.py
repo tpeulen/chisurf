@@ -40,7 +40,7 @@ DISPLAY = ("show_fast", "show_slow", "show_sample", "show_raw", "show_corrected"
 
 class GFactorApp(TourTarget, ImApp):
     def __init__(self, client=None, on_close=None, dataset_client=None):
-        primary = json.loads((HERE / "gfactor_emtk.view.json").read_text())
+        primary = json.loads((HERE / "gfactor_emtk.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(primary, (1100, 720))
         self.on_close = on_close
         self._closed = False

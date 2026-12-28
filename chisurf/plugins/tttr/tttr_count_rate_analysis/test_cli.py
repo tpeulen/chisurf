@@ -95,7 +95,7 @@ def test_analyze_command():
         # Check if the output file was created and has content
         if os.path.exists(output_file) and os.path.getsize(output_file) > 0:
             print(f"Output file created successfully: {output_file}")
-            with open(output_file) as f:
+            with open(output_file, encoding="utf-8") as f:
                 print("\n=== Output file content ===")
                 print(f.read())
         else:

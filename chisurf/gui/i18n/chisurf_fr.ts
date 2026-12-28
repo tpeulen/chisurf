@@ -2060,6 +2060,10 @@ p, li { white-space: pre-wrap; }
             <translation>Enregistrements</translation>
         </message>
         <message>
+            <source>Shell panes work on macOS and Linux only. Press Python for a Python console.</source>
+            <translation>Les volets shell n'existent que sous macOS et Linux. « Python » ouvre une console Python.</translation>
+        </message>
+        <message>
             <source>Show every record, only the photons, only the marker records, or one kind of marker (pixel, line start, line stop, frame, other) the file holds. Works together with the channel filter; choosing a kind goes back to its first record.</source>
             <translation>Afficher tous les enregistrements, seulement les photons, seulement les enregistrements marqueurs, ou un type de marqueur (pixel, début de ligne, fin de ligne, image, autre) présent dans le fichier. Fonctionne avec le filtre de canal ; choisir un type revient à son premier enregistrement.</translation>
         </message>
@@ -70502,14 +70506,6 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal; this platform has none.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <source>Test token</source>
             <translation type="unfinished" />
         </message>
@@ -85295,6 +85291,13 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Yellow</source>
             <translation type="obsolete">Jaune</translation>
+        </message>
+    </context>
+    <context>
+        <name>chisurf.emtk.file_places</name>
+        <message>
+            <source>Working folder</source>
+            <translation>Dossier de travail</translation>
         </message>
     </context>
 </TS>

@@ -584,7 +584,7 @@ def make_app(kappa2: float = 0.667, **kwargs):
             "# kappa2,probability",
         ]
         lines = [f"{x:.6f},{y:.6f}" for x, y in zip(m._k2scale[1:], m._k2hist)]
-        path.write_text("\n".join(header + lines) + "\n")
+        path.write_text("\n".join(header + lines) + "\n", encoding="utf-8")
         # the status line names the file and its folder separately, as a long path would not wrap in the window
         state.status = tr("Saved to {name} ({folder})").format(name=path.name, folder=path.parent)
 

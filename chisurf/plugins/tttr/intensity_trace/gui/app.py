@@ -392,7 +392,7 @@ class IntensityTraceApp(ImApp):
             self.dwell_bins,
             self.dwell_normalize,
         )
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             f.write("State,BinCenter,Count\n")
             for state, (x, y, _fit) in hists.items():
                 f.writelines(f"{state},{xc},{yc}\n" for xc, yc in zip(x, y))

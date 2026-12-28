@@ -101,7 +101,7 @@ def reproduce(params_file: str, output: str | None) -> None:
     ``irf_time_ns``, ``data`` (and ``data_cor``), ``mi``, ``regulator``.
     """
     try:
-        p = json.loads(Path(params_file).read_text())
+        p = json.loads(Path(params_file).read_text(encoding="utf-8"))
         arr = {
             k: (None if p.get(k) is None else np.asarray(p[k], dtype=float))
             for k in ("irf", "irf_time_ns", "data", "data_cor", "mi")
@@ -512,7 +512,7 @@ def _emit_json(payload: dict, output: str | None) -> None:
     """Print or write JSON payload."""
     text = json.dumps(payload, indent=2)
     if output:
-        Path(output).write_text(text + "\n")
+        Path(output).write_text(text + "\n", encoding="utf-8")
         click.echo(f"Wrote {output}")
     else:
         click.echo(text)

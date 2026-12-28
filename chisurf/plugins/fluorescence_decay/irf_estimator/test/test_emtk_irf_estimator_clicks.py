@@ -8,7 +8,6 @@ assertions read what is drawn, the model and the files written.
 from __future__ import annotations
 
 import os
-import pwd
 import sys
 import time
 from pathlib import Path
@@ -26,6 +25,7 @@ from emtk.app import LEFT_BUTTON  # noqa: E402
 from emtk.testing import RecordingPainter  # noqa: E402
 
 from chisurf.plugins.fluorescence_decay.irf_estimator.gui.app import IRFEstimatorApp  # noqa: E402
+from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.emtk_layout import help_close_caption
 # isort: on
 
@@ -370,15 +370,10 @@ def test_the_plot_has_axes_a_crosshair_and_zooms_with_the_wheel(estimated):
     assert [s for s in estimated.last.strings if s.replace(".", "", 1).isdigit()] != before
 
 
-def _real_chisurf_state():
-    root = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".chisurf"
-    return {str(p): p.stat().st_mtime_ns for p in root.rglob("*")} if root.exists() else {}
-
-
 def test_a_full_session_leaves_the_real_chisurf_folder_untouched(estimated, tmp_path):
-    before = _real_chisurf_state()
+    before = snapshot()
     estimated.app.model.save(str(tmp_path / "x.dat"))
-    assert _real_chisurf_state() == before
+    assert_untouched(before)
 
 
 def test_importing_and_drawing_the_app_pulls_in_no_qt():

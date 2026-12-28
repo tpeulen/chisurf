@@ -1,9 +1,9 @@
 """Scientific audification, native transport and Qt-free GUI regressions."""
 
 import json
-import signal
 import subprocess
 import sys
+import time
 import wave
 from pathlib import Path
 from threading import Event
@@ -11,6 +11,7 @@ from threading import Event
 import numpy as np
 import pytest
 
+from chisurf.plugins.tttr.audifier import native_playback
 from chisurf.plugins.tttr.audifier.core import TTTRData, compute_microtime_waterfall
 from chisurf.plugins.tttr.audifier.gui.app import create_app
 from chisurf.plugins.tttr.audifier.gui.view_model import AudifierViewModel
@@ -126,7 +127,43 @@ class Process:
         return self.code
 
 
-def test_native_true_pause_resume_revert_stop_cleanup():
+def test_a_player_is_held_and_goes_on(tmp_path):
+    """On every system: a held process does nothing, and goes on from where it was."""
+    ticks = tmp_path / "ticks"
+    code = (
+        "import sys, time\n"
+        "while True:\n"
+        "    open(sys.argv[1], 'ab').write(b'x')\n"
+        "    time.sleep(0.005)\n"
+    )
+
+    def size():
+        return ticks.stat().st_size if ticks.exists() else 0
+
+    def grows(after):
+        end = time.monotonic() + 30
+        while size() <= after and time.monotonic() < end:
+            time.sleep(0.01)
+        return size() > after
+
+    process = subprocess.Popen([sys.executable, "-I", "-S", "-c", code, str(ticks)])
+    try:
+        assert grows(0)
+        native_playback.suspend(process)
+        time.sleep(0.2)  # a write under way ends
+        held = size()
+        time.sleep(0.3)
+        assert size() == held and process.poll() is None
+        native_playback.resume(process)
+        assert grows(held)
+    finally:
+        process.kill()
+        process.wait(timeout=30)
+
+
+def test_native_true_pause_resume_revert_stop_cleanup(monkeypatch):
+    monkeypatch.setattr(native_playback, "suspend", lambda process: process.signals.append("hold"))
+    monkeypatch.setattr(native_playback, "resume", lambda process: process.signals.append("go on"))
     now = [0.0]
     processes = []
 
@@ -144,7 +181,7 @@ def test_native_true_pause_resume_revert_stop_cleanup():
     assert player.position == 0.25 and player.state == "paused"
     now[0] = 10
     player.play()
-    assert len(processes) == 1 and processes[0].signals == [signal.SIGSTOP, signal.SIGCONT]
+    assert len(processes) == 1 and processes[0].signals == ["hold", "go on"]
     now[0] = 10.1
     assert player.poll()[0] == pytest.approx(0.35)
     player.revert()

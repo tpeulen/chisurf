@@ -452,7 +452,7 @@ class FretLineModel:
         path = Path(path)
         if path.suffix.lower() != ".csv":
             path = path.with_name(path.name + ".csv")
-        with open(path, "w") as fh:
+        with open(path, "w", encoding="utf-8") as fh:
             fh.write(f"# {len(self.lines)} FRET line(s)\n")
             fh.write("# line,sweep,log,components,parameter,tau_F_ns,tau_X_ns,E_FRET\n")
             for ln in self.lines:

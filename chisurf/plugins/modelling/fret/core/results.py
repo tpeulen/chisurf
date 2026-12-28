@@ -174,7 +174,7 @@ def write_screening_results_csv(
             f"{r.n_violations_1sigma},{r.n_violations_2sigma},{r.n_violations_3sigma},"
             f"{r.n_nan},{r.ref_rmsd:.4f}"
         )
-    with open(output_path, "w") as f:
+    with open(output_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
 
@@ -207,7 +207,7 @@ def write_pymol_pml(
         lines.append(f"show cartoon, {obj_name}")
         lines.append(f"color spectrum, {obj_name}")
     lines.append("orient")
-    with open(output_path, "w") as f:
+    with open(output_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
 
@@ -239,7 +239,7 @@ def write_r_table(
             val = sr.model_distances.get(k, 0.0)
             row.append(f"{val:.4f}")
         lines.append("\t".join(row))
-    with open(output_path, "w") as f:
+    with open(output_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
 
@@ -286,5 +286,5 @@ def write_chi2_table(
             row.append(f"{contrib:.4f}")
         row.append(f"{chi2_total:.4f}")
         lines.append("\t".join(row))
-    with open(output_path, "w") as f:
+    with open(output_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")

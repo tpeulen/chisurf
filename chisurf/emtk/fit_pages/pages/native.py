@@ -454,7 +454,7 @@ class Panel:
             columns.append((f"{name} x", np.asarray(x).ravel()))
             columns.append((f"{name} y", np.asarray(y).ravel()))
         rows = max((c.size for _, c in columns), default=0)
-        with open(path, "w", newline="") as handle:
+        with open(path, "w", encoding="utf-8", newline="") as handle:
             writer = csv.writer(handle)
             writer.writerow([header for header, _ in columns])
             for i in range(rows):

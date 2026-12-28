@@ -135,7 +135,7 @@ def detect(
 
     if save_workflow:
         pathlib.Path(save_workflow).write_text(
-            json.dumps(workflow_from_request(request), indent=2) + "\n"
+            json.dumps(workflow_from_request(request), indent=2) + "\n", encoding="utf-8"
         )
         click.echo(f"workflow written to {save_workflow}", err=True)
 

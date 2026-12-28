@@ -118,6 +118,49 @@ def test_ctrl_c_interrupts_a_busy_loop_and_the_console_stays_usable(driver, shel
     assert "Out[2]: 42" in console.transcript.text()
 
 
+def _hold_worker(console, monkeypatch) -> threading.Event:
+    """The worker takes no cell before the returned event is set."""
+    go = threading.Event()
+    run = console._run_cell
+    monkeypatch.setattr(console, "_run_cell", lambda cell: (go.wait(30), run(cell)))
+    return go
+
+
+def test_ctrl_c_before_the_worker_took_the_cell_interrupts_that_cell(driver, shell, monkeypatch):
+    """Enter and Ctrl+C within a moment: the cell is shown and interrupted, not dropped unseen."""
+    console = shell.console
+    go = _hold_worker(console, monkeypatch)
+    _submit(driver, "while True: pass")
+    _submit(driver, "never_ran = 1")
+    assert console.busy and console.running is None
+    driver.press(ord("c"), CONTROL_MODIFIER)
+    go.set()
+    _frames_until(driver, lambda: not console.busy, timeout=5.0)
+    text = console.transcript.text()
+    assert "while True: pass" in text and "KeyboardInterrupt" in text
+    assert "1 queued cell(s) dropped" in text and "never_ran" not in console.engine.user_ns
+    _submit(driver, "40 + 2")
+    _frames_until(driver, lambda: not console.busy)
+    assert "Out[2]: 42" in console.transcript.text()
+
+
+def test_ctrl_c_for_a_cell_behind_a_dropped_one_is_not_lost(driver, shell, monkeypatch):
+    """The dropped cell the worker only skips does not use up the interrupt of the next one."""
+    console = shell.console
+    _submit(driver, "while True: pass")
+    _frames_until(driver, lambda: console.running is not None, timeout=5.0)
+    go = _hold_worker(console, monkeypatch)
+    _submit(driver, "never_ran = 1")
+    driver.press(ord("c"), CONTROL_MODIFIER)  # stops the first, drops the second
+    _frames_until(driver, lambda: console.running is None, timeout=5.0)
+    _submit(driver, "while 'again': pass")
+    driver.press(ord("c"), CONTROL_MODIFIER)
+    go.set()
+    _frames_until(driver, lambda: not console.busy, timeout=5.0)
+    assert console.transcript.text().count("KeyboardInterrupt") == 2
+    assert "never_ran" not in console.engine.user_ns
+
+
 def test_a_second_cell_queues_behind_the_first(driver, shell):
     console = shell.console
     # The first cell holds until the test lets it go: a fixed sleep raced the typing of the second

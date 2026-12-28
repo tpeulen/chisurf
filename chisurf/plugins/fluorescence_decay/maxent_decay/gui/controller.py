@@ -70,11 +70,13 @@ class MEMJobs:
             ],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             bufsize=1,
             env={
                 **os.environ,
                 "PYTHONUNBUFFERED": "1",
+                "PYTHONIOENCODING": "utf-8",
                 "MPLBACKEND": "Agg",
                 # The window shows the last line printed: a library's import warning says nothing there.
                 "PYTHONWARNINGS": "ignore",

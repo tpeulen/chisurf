@@ -434,7 +434,9 @@ class BurstBackgroundApp(ImApp):
         on_guide: Callable[[], None] | None = None,
         on_help: Callable[[], None] | None = None,
     ) -> None:
-        spec = json.loads(Path(__file__).with_name("background.view.json").read_text())
+        spec = json.loads(
+            Path(__file__).with_name("background.view.json").read_text(encoding="utf-8")
+        )
         self.window_size = window_size(spec, (1100, 720))
         self.controller = None
         if on_estimate is None:

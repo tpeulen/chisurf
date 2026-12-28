@@ -65,7 +65,7 @@ def load_template_library(directory: str | Path = TEMPLATE_LIBRARY_DIR) -> list[
     valid = []
     for path in sorted(template_dir.glob("*.json")):
         try:
-            template = json.loads(path.read_text())
+            template = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             logger.warning("Failed to load lightpath template %s: %s", path, exc)
             continue
@@ -88,7 +88,7 @@ def save_easy_preset(config: dict, path: str | Path) -> None:
     path : str or pathlib.Path
         Destination file.
     """
-    Path(path).write_text(json.dumps(config, indent=2))
+    Path(path).write_text(json.dumps(config, indent=2), encoding="utf-8")
 
 
 def load_easy_preset(path: str | Path) -> dict:
@@ -103,7 +103,7 @@ def load_easy_preset(path: str | Path) -> dict:
     -------
     dict
     """
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def save_last_config(config: dict) -> None:
@@ -118,7 +118,7 @@ def save_last_config(config: dict) -> None:
         clean = {k: v for k, v in config.items() if not str(k).startswith("_") or k == "_graph"}
         path = last_config_path()
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(clean, indent=2, default=str))
+        path.write_text(json.dumps(clean, indent=2, default=str), encoding="utf-8")
     except Exception as exc:  # noqa: BLE001 - a settings write must not break a simulation
         logger.warning("Failed to save last easy config: %s", exc)
 
@@ -133,7 +133,7 @@ def load_last_config() -> dict | None:
     try:
         path = last_config_path()
         if path.exists():
-            value = json.loads(path.read_text())
+            value = json.loads(path.read_text(encoding="utf-8"))
             return value if isinstance(value, dict) else None
     except Exception as exc:  # noqa: BLE001
         logger.warning("Failed to load last easy config: %s", exc)
@@ -178,12 +178,12 @@ def persist_fret_setting(key: str, value: float) -> None:
 
         settings_file = get_path("settings") / "settings_chisurf.yaml"
         try:
-            data = yaml.safe_load(settings_file.read_text()) or {}
+            data = yaml.safe_load(settings_file.read_text(encoding="utf-8")) or {}
         except Exception:  # noqa: BLE001 - a missing or unreadable file starts empty
             data = {}
         data.setdefault("fret", {})[key] = float(value)
         settings_file.parent.mkdir(parents=True, exist_ok=True)
-        settings_file.write_text(yaml.safe_dump(data, default_flow_style=False))
+        settings_file.write_text(yaml.safe_dump(data, default_flow_style=False), encoding="utf-8")
     except Exception as exc:  # noqa: BLE001
         logger.warning("Failed to persist fret setting %s: %s", key, exc)
 

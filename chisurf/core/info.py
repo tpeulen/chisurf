@@ -11,7 +11,8 @@ def _run_git(args: list[str], cwd: pathlib.Path) -> str | None:
             ["git", *args],
             cwd=str(cwd),
             stderr=subprocess.DEVNULL,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
         )
     except Exception:
         return None

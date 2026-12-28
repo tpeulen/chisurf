@@ -288,11 +288,11 @@ def check_browse_row(
         ui.click(f"{row}_browse")
         ui.press_text("×")
         assert not ui.dialog_open and not getattr(app.model, attr)
-        # a folder is entered by a click and left by "[..]"
+        # a folder is entered by a double click and left by its parent in the path
         ui.click(f"{row}_browse")
-        ui.press_text("[sub]")
+        ui.press_text("sub", clicks=2)
         assert os.path.basename(app.dialog.directory) == "sub" and not ui.shown(pick.name)
-        ui.press_text("[..]")
+        ui.press_text(folder.name)
         assert app.dialog.directory == str(folder) and ui.shown(pick.name)
         # a click selects, Open takes it into the row
         ui.press_text(pick.name)
@@ -375,9 +375,9 @@ def check_action_flow(
         ui.click(key)
         ui.save_dialog_type_name(str(target))
         ui.press_text("Save")
-        assert ui.dialog_open and ui.shown("Replace the existing file?")
+        assert ui.dialog_open and ui.shown("Replace existing file")
         ui.press_text("Choose another name")
-        assert ui.dialog_open and not ui.shown("Replace the existing file?")
+        assert ui.dialog_open and not ui.shown("Replace existing file")
         ui.press_text("Save")
         ui.press_text("Cancel")
         assert not ui.dialog_open and target.stat().st_mtime_ns == stamp

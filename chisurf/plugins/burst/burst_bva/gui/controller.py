@@ -226,7 +226,7 @@ class BvaController:
         if self.model.analysis_folder:
             config["General"]["last_folder"] = str(self.model.analysis_folder)
         self.settings_path.parent.mkdir(parents=True, exist_ok=True)
-        with self.settings_path.open("w") as stream:
+        with self.settings_path.open("w", encoding="utf-8") as stream:
             config.write(stream)
         self.model.status_text = "Settings saved"
 

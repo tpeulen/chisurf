@@ -141,33 +141,3 @@ def tiff_pair(path, seed: int = SEED):
     stack = np.stack([rng.poisson(a), rng.poisson(b)]).astype(np.float32)
     imwrite(path, stack)
     return str(path)
-
-
-def real_settings_state() -> dict:
-    """``{path: (size, mtime)}`` of the real ``~/.chisurf`` (taken at import, before a test sets HOME): a hermetic test leaves it as it was."""
-    import os
-
-    root = _REAL_HOME / ".chisurf"
-    state = {}
-    if root.exists():
-        for dirpath, dirs, files in os.walk(root):
-            # chisurf's own session logger ignores CHISURF_SETTINGS_DIR and writes a log for every process that imports
-            # chisurf (other test runs and agents too): a log or a .pyc is not a setting.
-            # The bytecode cache (``PYTHONPYCACHEPREFIX``) is written by every python process that imports chisurf.
-            if pathlib.Path(dirpath) == root:
-                dirs[:] = [d for d in dirs if d not in {"logs", "cache"}]
-            for name in files:
-                if name.endswith(
-                    ("-wal", "-shm")
-                ):  # a running ChiSurf rewrites the MMFDB's SQLite journal
-                    continue
-                f = pathlib.Path(dirpath) / name
-                try:
-                    st = f.stat()
-                    state[str(f)] = (st.st_size, st.st_mtime_ns)
-                except OSError:
-                    pass
-    return state
-
-
-_REAL_HOME = pathlib.Path.home()

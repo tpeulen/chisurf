@@ -14,6 +14,7 @@ import numpy as np
 import pytest
 from emtk import keys
 
+from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.microscopy.imaging_emtk import pixel_checks as C
 from chisurf.plugins.microscopy.imaging_emtk import pixel_testing as data
 from chisurf.plugins.microscopy.imaging_emtk.testing import (
@@ -63,7 +64,7 @@ TOOL = C.Tool(
 FREQ = 40.0
 
 
-_REAL_BEFORE = data.real_settings_state()
+_REAL_BEFORE = snapshot()
 
 
 @pytest.fixture(autouse=True)
@@ -661,7 +662,7 @@ def test_the_image_gets_the_space_and_the_settings_stay_beside_it(app, drv, flim
 
 def test_zz_the_real_user_settings_were_never_touched():
     """Runs last in the module: nothing under the real ~/.chisurf was written, created or removed by these tests."""
-    assert data.real_settings_state() == _REAL_BEFORE
+    assert_untouched(_REAL_BEFORE)
 
 
 def test_an_emptied_irf_field_is_committed_on_enter(app, drv, flim):

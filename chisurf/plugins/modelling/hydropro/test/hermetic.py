@@ -13,14 +13,14 @@ import os
 import shutil
 from pathlib import Path
 
-REAL_HOME = Path(os.path.expanduser("~"))
+from chisurf.plugins.emtk_hermetic import REAL_CHISURF, REAL_HOME, snapshot
+
 #: The real preference files the retired Qt HydroPro tool wrote (its own and the dock tool's geometry).
 REAL_PLISTS = (
     REAL_HOME / "Library/Preferences/com.chisurf.HydroPRO.plist",
     REAL_HOME / "Library/Preferences/com.chisurf.ChisurfDockTool.plist",
     REAL_HOME / "Library/Preferences/com.chisurf.hydropro.plist",
 )
-REAL_CHISURF = REAL_HOME / ".chisurf"
 DATA = Path(__file__).parent / "data"
 FAKE_EXE = DATA / "fake_hydro.sh"
 RECORDED = DATA / "recorded"
@@ -32,6 +32,7 @@ def env_for(tmp: Path) -> dict[str, str]:
         (tmp / name).mkdir(parents=True, exist_ok=True)
     return {
         "HOME": str(tmp / "home"),
+        "USERPROFILE": str(tmp / "home"),  # the home folder on Windows
         "CHISURF_SETTINGS_DIR": str(tmp / "settings"),
         "MMFDB_SETTINGS_DIR": str(tmp / "mmfdb"),
         "MMFDB_DATABASE_PATH": str(tmp / "mmfdb.sqlite"),
@@ -57,24 +58,7 @@ class RealState:
 
     def snapshot(self) -> dict:
         out = {str(p): _digest(p) for p in self.plists}
-        if self.chisurf.exists():
-            for path in sorted(self.chisurf.rglob("*")):
-                rel = path.relative_to(self.chisurf)
-                if (
-                    (rel.parts and rel.parts[0] == "logs")
-                    or "__pycache__" in rel.parts
-                    or not path.is_file()
-                ):
-                    continue
-                if (
-                    path.suffix == ".pyc"
-                ):  # ChiSurf keeps its bytecode cache here (a module edited meanwhile is recompiled)
-                    continue
-                if path.name.endswith(
-                    ("-wal", "-shm")
-                ):  # a running ChiSurf rewrites the MMFDB's SQLite journal
-                    continue
-                out[str(path)] = _digest(path)
+        out.update(snapshot(self.chisurf))
         return out
 
     def changes(self) -> list[str]:

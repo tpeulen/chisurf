@@ -295,7 +295,7 @@ class PackageManagerModel(DialogMixin):
             self.append_log(f"Export failed: {err}")
             return
         try:
-            with open(path, "w") as handle:
+            with open(path, "w", encoding="utf-8") as handle:
                 handle.write(data)
             self.append_log(f"Exported successfully to {path}")
         except Exception as exc:
