@@ -212,10 +212,12 @@ so an unfiltered map paints a convincing flow field onto a sample that has none.
 0.5–0.7 is a reasonable working range; a still sample should lose most of its
 arrows.
 
-**`subtract_average`** — `"frame"` removes each frame's own mean, `"stack"` also
-removes the time-averaged image, i.e. the immobile fraction. On a shearing flow
-the difference was under 2 %, but on a sample with genuinely stuck material it
-matters much more.
+**`subtract_average`** — what the fluctuations are measured from: `"frame"`
+the mean of each frame, `"stack"` the mean image, which removes everything
+that does not move, and `""` the mean of the whole stack
+({ref}`concept-image-correlation-carpet`). On a shearing flow the difference
+between `"frame"` and `"stack"` was under 2 %; on a sample with material that
+is stuck it is much larger.
 
 ### The second route, for a cross-check
 
