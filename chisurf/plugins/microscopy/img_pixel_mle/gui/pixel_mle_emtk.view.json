@@ -55,6 +55,15 @@
           }
         },
         {
+          "type": "choice",
+          "attr": "detector",
+          "label": "Detector",
+          "options_source": "detector_names",
+          "call": "select_detector",
+          "hidden_when": {"attr": "one_detector", "equals": true},
+          "description": "The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF."
+        },
+        {
           "type": "value",
           "attr": "channels_parallel_text",
           "kind": "str",

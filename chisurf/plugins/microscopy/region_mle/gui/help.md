@@ -22,8 +22,9 @@ paths make separately.
 ## What a region needs before it can be fitted
 
 - **Two detection channels.** The estimator wants a VV/VH stack: parallel then
-  perpendicular, laid end to end. Channels are split even/odd from the detector
-  list.
+  perpendicular, laid end to end. The detector list
+  names the VV and the VH channel in turn. With a setup of several detectors, **Detector**
+  selects the one that is fitted.
 - **An IRF measurement**, on the same optics and detectors, with the same
   micro-time axis. It is what lets the fit deconvolve rather than assume. An
   analytic, noiseless IRF against noisy data hands the fit an advantage no
