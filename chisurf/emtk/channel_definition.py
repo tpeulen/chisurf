@@ -167,6 +167,15 @@ def _signature(value):
     return json.dumps(value, sort_keys=True, default=str)
 
 
+def _factor_text(value) -> str:
+    """A correction factor as its table shows it: four decimals at most (``1.1465``, ``1.0``)."""
+    try:
+        text = f"{float(value):.4f}".rstrip("0")
+    except (TypeError, ValueError):
+        return str(value)
+    return text + "0" if text.endswith(".") else text
+
+
 class _ButtonCells:
     """Buttons inside the cells of a ``data_table`` column (emtk's table has no button column).
 
@@ -1118,9 +1127,9 @@ class ChannelDefinitionWidget:
                     "name": name,
                     "chs": ", ".join(map(str, info.get("chs", []))),
                     "ranges": format_ranges(info.get("micro_time_ranges", [])),
-                    "g": str(info.get("g_factor", 1.0)),
-                    "l1": str(info.get("l1", 0.0)),
-                    "l2": str(info.get("l2", 0.0)),
+                    "g": _factor_text(info.get("g_factor", 1.0)),
+                    "l1": _factor_text(info.get("l1", 0.0)),
+                    "l2": _factor_text(info.get("l2", 0.0)),
                     "gch": format_gate(info.get("g_factor_channels")),
                     "calc": "",
                     "delete": "",
@@ -1201,6 +1210,9 @@ class ChannelDefinitionWidget:
         if info is None:
             return
         text = str(value).strip()
+        stored = {"g": "g_factor", "l1": "l1", "l2": "l2"}.get(key)
+        if stored in info and text == _factor_text(info[stored]):
+            return  # not edited: the value behind the shown digits stays
         if key == "name":
             if not text or (text != name and text in detectors):
                 record["name"] = name
@@ -1221,16 +1233,16 @@ class ChannelDefinitionWidget:
             try:
                 number = float(text) if text else 1.0
             except ValueError:
-                record["g"] = str(info.get("g_factor", 1.0))
+                record["g"] = _factor_text(info.get("g_factor", 1.0))
                 self.status = tr("Error: The G factor must be a number.")
                 return
             info["g_factor"] = number
-            record["g"] = f"{number:.3f}"
+            record["g"] = _factor_text(number)
         elif key in ("l1", "l2"):
             try:
                 info[key] = float(text)
             except ValueError:
-                record[key] = str(info.get(key, 0.0))
+                record[key] = _factor_text(info.get(key, 0.0))
                 self.status = tr("Error: {name} must be a number.").format(name=key)
                 return
         elif key == "gch":

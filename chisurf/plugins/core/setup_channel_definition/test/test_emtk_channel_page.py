@@ -472,7 +472,7 @@ def test_every_detector_cell_is_edited_by_typing_with_enter_or_click_away(make):
     edit(ui, "detectors", "donor", "chs", "4; 5", finish="away")
     assert det(ui, "donor")["chs"] == [4, 5]
     edit(ui, "detectors", "donor", "g", "2.5")
-    assert det(ui, "donor")["g_factor"] == 2.5 and ui.drawn("2.500")
+    assert det(ui, "donor")["g_factor"] == 2.5 and ui.drawn("2.5")
     edit(ui, "detectors", "donor", "l1", "0.07")
     assert det(ui, "donor")["l1"] == 0.07
     edit(ui, "detectors", "donor", "l2", "-0.03")
@@ -488,7 +488,7 @@ def test_every_detector_cell_is_edited_by_typing_with_enter_or_click_away(make):
 def test_an_empty_g_factor_is_one_and_a_typo_reverts(make):
     app, ui = make()
     edit(ui, "detectors", "R|G", "g", "")
-    assert det(ui, "R|G")["g_factor"] == 1.0 and ui.drawn("1.000")
+    assert det(ui, "R|G")["g_factor"] == 1.0 and ui.drawn("1.0")
     edit(ui, "detectors", "R|G", "g", "oops")
     assert det(ui, "R|G")["g_factor"] == 1.0 and app.page.status.startswith("Error:")
     edit(ui, "detectors", "R|G", "l1", "x")
