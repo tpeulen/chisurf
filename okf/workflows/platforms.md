@@ -34,7 +34,6 @@ What it is there for:
 | Text files | Name the encoding, always: `encoding="utf-8"`. The CI sets `PYTHONUTF8=1`, which hides a missing one; `test/test_text_files_name_their_encoding.py` looks at the calls. |
 | Paths in files | `relative_text(path, base)` writes `/`; `from_relative` reads both spellings (`chisurf/core/support/paths.py`). `test/test_relative_paths_in_files.py` looks at every module. |
 | Names of files | `valid_file_name`: `|`, `:`, `?` and others are not allowed. The detector `G|G` is a name in a table, never in a file. |
-| Address in a container | `join_address(container, run)`; `str(Path("m.pto/run"))` gives `m.pto\run`. |
 | Command lines | `split_command`; `shlex.split` takes `\` for an escape. |
 | Open files | Cannot be removed or replaced. Close first, also the handle of `tempfile.mkstemp`. |
 | Is a process alive | `os.kill(pid, 0)` sends Ctrl+C there. |
@@ -42,7 +41,7 @@ What it is there for:
 | `select` | Sockets only, no pipes. |
 | Home folder | `USERPROFILE`, not `HOME`. |
 | Locks | No `fcntl`; tttrlib's `PtoWriteLock` locks a byte with `msvcrt`. A file that another process is just removing cannot be opened for a moment (`PermissionError`): try again, do not go on without it. |
-| Addresses | `m.pto/<run>` is an address, not a path: write it with `join_address`. `str(Path(...) / run)` gives a second spelling, and a comparison of texts then fails. |
+| Addresses | `m.pto/<run>` is an address, not a path. Make it with `join_address` or `run_path`; `str(Path(...) / run)` gives `m.pto\<run>`, a second name of the same run. What may have gone through a `Path` (an argument, an old file) goes through `canonical_address` where it is taken in, not where it is compared. A table keyed by addresses gives no error for the other spelling: burst FCS correlated every burst instead of the selected ones. `test/core/test_address_spelling.py` |
 | Solvers of conda-forge | In `Library\bin`. |
 
 ## Numbers
