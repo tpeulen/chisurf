@@ -2700,8 +2700,9 @@ class MleSession:
             poor = f" (chi2_r {found.fit.chi2r:.0f})" if found.fit is not None else ""
             warnings.append(
                 f"the IRF shift stopped at its limit of {MAX_IRF_SHIFT:g} bins: the IRF does not "
-                f"describe {dye}'s decay{poor}. Scattered light in the reference does this, and the "
-                "burst lifetimes come out too long; measure the dye brighter, or set the shifts to 0"
+                f"describe {dye}'s decay{poor}, as with scattered light in the reference. A wrong shift "
+                f"moves the burst lifetimes by as much (here up to {MAX_IRF_SHIFT * dt:.2f} ns); measure "
+                "the dye brighter, or set the shifts to 0"
             )
         warning = "; ".join(warnings)
         entry = {
