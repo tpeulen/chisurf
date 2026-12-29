@@ -51,10 +51,6 @@ def test_settings_dock_only_shown_in_advanced_mode(tmp_path):
         assert app.docks.is_shown("settings")
         assert "Settings" in " ".join(ui.strings())
 
-        # Backward compatibility alias 'phacq' focuses settings
-        app.focus_dock("phacq")
-        assert app.docks.is_shown("settings")
-
         # Switch back to Simple mode -> settings dock is hidden again
         model.ui_mode = "simple"
         model.ui_mode_changed()
@@ -196,7 +192,7 @@ def test_phacq_json_editor_mode_and_apply(tmp_path):
     try:
         panel = app.settings_panel
         panel.source_mode = True
-        app.focus_dock("phacq")
+        app.focus_dock("settings")
         ui = Driver(app, SIZE)
         ui.draw(3)
 

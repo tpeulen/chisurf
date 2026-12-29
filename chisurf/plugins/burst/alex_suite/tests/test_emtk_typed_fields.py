@@ -6,16 +6,10 @@ up to 1e8, each gate edge inside the period).
 
 from __future__ import annotations
 
-import pytest
 from emtk import keys
 
-from chisurf.plugins.burst.alex_suite.gui.app import make_app
+from chisurf.plugins.burst.alex_suite.gui.step_apps import AlternationStepApp, TitrationStepApp
 from chisurf.plugins.emtk_test_input import Driver
-
-
-@pytest.fixture
-def drv():
-    return Driver(make_app())
 
 
 def step_name(drv, name, code, times=1):
@@ -25,9 +19,9 @@ def step_name(drv, name, code, times=1):
         drv.press(code)
 
 
-def test_titration_integer_fields_step_and_float_fields_take_typing(drv):
-    drv.app.suite_gui.selected_tab = "titration"
-    model = drv.app.suite_gui.titration_state.model
+def test_titration_integer_fields_step_and_float_fields_take_typing():
+    drv = Driver(TitrationStepApp())
+    model = drv.app.model
     n0 = model.n_populations
     step_name(drv, "n_populations", keys.KEY_UP)
     assert model.n_populations == n0 + 1
@@ -53,9 +47,10 @@ def test_titration_integer_fields_step_and_float_fields_take_typing(drv):
     assert model.beta == 0.25, "text that is not a number leaves the value"
 
 
-def test_alternation_gates_step_with_the_arrows(drv):
+def test_alternation_gates_step_with_the_arrows():
     """The period is measured, not typed; only the gate edges step (clamped to [0, period])."""
-    state = drv.app.suite_gui.alternation_state
+    drv = Driver(AlternationStepApp())
+    state = drv.app.model
     state.period = 1000
     state.windows = {"green": [0, 400], "red": [500, 1000]}
     step_name(drv, "green_from", keys.KEY_UP)

@@ -3076,10 +3076,8 @@ RUN_BAR_H = 34.0
 _DOCK_ACCENTS = {
     "acquisition": _style.Accent("#235e85"),
     "laser": _style.Accent("#8a520a"),
-    "shutters": _style.Accent("#8a520a"),
     "analysis": _style.Accent("#694892"),
     "settings": _style.Accent("#167a8c"),
-    "phacq": _style.Accent("#167a8c"),
     "workspace": _style.Accent("#694892"),
     "plot_hist": _style.Accent("#694892"),
     "plot_correlation": _style.Accent("#694892"),
@@ -3381,15 +3379,7 @@ from emtk.docking import DockManager, Region, Split
 
 
 class RecordDockManager(DockManager):
-    """The Record tool's dock manager, supporting aliases and unrestricted docking across all regions."""
-
-    @staticmethod
-    def _alias(key: str) -> str:
-        if key == "shutters":
-            return "laser"
-        if key == "phacq":
-            return "settings"
-        return key
+    """The Record tool's dock manager: every window docks in every region."""
 
     def admits(self, key: str, region: str | None) -> bool:
         if region is None or region not in self.regions:
@@ -3400,43 +3390,8 @@ class RecordDockManager(DockManager):
         return True
 
     def in_workspace(self, key: str) -> bool:
-        k = self._alias(key)
-        win = self.windows.get(k)
+        win = self.windows.get(key)
         return bool(win and win.workspace and self.workspace is not None)
-
-    def window(self, key: str):
-        return super().window(self._alias(key))
-
-    def minimize(self, key: str):
-        return super().minimize(self._alias(key))
-
-    def add_window(self, key: str, *args, **kwargs):
-        return super().add_window(self._alias(key), *args, **kwargs)
-
-    def remove_window(self, key: str) -> bool:
-        return super().remove_window(self._alias(key))
-
-    def is_shown(self, key: str) -> bool:
-        return super().is_shown(self._alias(key))
-
-    def is_visible(self, key: str) -> bool:
-        return super().is_visible(self._alias(key))
-
-    def hide(self, key: str):
-        return super().hide(self._alias(key))
-
-    def show(self, key: str):
-        return super().show(self._alias(key))
-
-    def focus(self, key: str):
-        return super().focus(self._alias(key))
-
-    def undock(self, key: str, box=None):
-        return super().undock(self._alias(key), box=box)
-
-    def region_of(self, key: str):
-        return super().region_of(self._alias(key))
-
 
 class RecordApp(ImApp):
     """The Record tool: settings, laser, analysis, quality and every plot in its own dock, with a
@@ -3613,10 +3568,6 @@ class RecordApp(ImApp):
 
     def focus_dock(self, key: str) -> None:
         """Show the dock *key* and bring it in front of the tabs it shares its region with."""
-        if key == "shutters":
-            key = "laser"
-        if key == "phacq":
-            key = "settings"
         if key == "analysis":  # the analysis settings live in the Settings menu, on their page
             self.open_settings()
             self.settings_panel.category = "analysis"
@@ -3660,7 +3611,7 @@ class RecordApp(ImApp):
 
     def _dock_drawer(self, dock: str):
         def draw(box) -> None:
-            if dock in ("settings", "phacq"):
+            if dock == "settings":
                 if not (self.model.advanced or getattr(self, "_settings_wanted", False)):
                     return
                 self.settings_panel.draw(width=box[2])

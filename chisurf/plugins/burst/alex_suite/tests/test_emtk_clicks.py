@@ -1,11 +1,4 @@
-"""Real-input click tests for the alex_suite EMTK app (AGY_ACCEPTANCE bar).
-
-Every interactive control is operated through the Driver: tabs switch, the
-fields accept typing, Help opens its window, and the titration table's cells
-take typed values. The old ALEX-Suite CSV export is not part of the app any
-more (the pipeline is pto end to end; the converter command writes those
-files), which the tab test asserts.
-"""
+"""The titration step operated with real input: Help opens its window, the table's cells take typed values."""
 
 from __future__ import annotations
 
@@ -13,7 +6,7 @@ import pathlib
 
 import pytest
 
-from chisurf.plugins.burst.alex_suite.gui.app import make_app
+from chisurf.plugins.burst.alex_suite.gui.step_apps import TitrationStepApp
 from chisurf.plugins.emtk_layout import action_caption
 from chisurf.plugins.emtk_test_input import Driver
 
@@ -45,8 +38,7 @@ def _burst_table(n, e_true, *, s_true=0.5, size=200, seed=0):
 
 @pytest.fixture
 def app():
-    application = make_app()
-    return application
+    return TitrationStepApp()
 
 
 @pytest.fixture
@@ -54,19 +46,9 @@ def drv(app):
     return Driver(app, (800, 600))
 
 
-def test_tabs_switch_by_click(app, drv):
-    drv.draw(2)
-    assert app.suite_gui.selected_tab == "alternation"
-    drv.click_text("🧪 Titration")
-    assert app.suite_gui.selected_tab == "titration"
-    drv.click_text("🚦 Alternation")
-    assert app.suite_gui.selected_tab == "alternation"
-
-
 def test_help_button_opens_the_help_window(app, drv):
-    app.suite_gui.selected_tab = "titration"
     drv.draw(2)
-    gui = app.suite_gui.titration_gui
+    gui = app.titration_gui
     assert not gui.help_window.open
     drv.click_text(action_caption("help"), last=True)
     drv.draw(2)
@@ -74,8 +56,7 @@ def test_help_button_opens_the_help_window(app, drv):
 
 
 def test_titration_cells_take_typing(app, drv, tmp_path):
-    app.suite_gui.selected_tab = "titration"
-    model = app.suite_gui.titration_state.model
+    model = app.model
     p = tmp_path / "t1.bur"
     _write_burst_table(p, _burst_table(80, 0.3, seed=3))
     model.add_files([str(p)])
@@ -89,15 +70,3 @@ def test_titration_cells_take_typing(app, drv, tmp_path):
     drv.enter()
     drv.draw(2)
     assert any(abs(float(r["concentration"]) - 12.5) < 1e-9 for r in model.rows)
-
-
-def _rects(drv):
-    drv.draw()
-    out = dict(getattr(drv.app, "item_rects", {}) or {})
-    for form in (
-        (getattr(drv.app, "forms", None) or {}).values()
-        if isinstance(getattr(drv.app, "forms", None), dict)
-        else [getattr(drv.app, "form", None)]
-    ):
-        out.update(getattr(form, "rects", {}) or {})
-    return out

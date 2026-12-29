@@ -1,11 +1,7 @@
-"""EMTK immediate-mode UIs for the ALEX Suite's own workflow steps.
+"""The views of the ALEX Suite's own workflow steps: the µs-ALEX alternation and the titration series.
 
-Two panels, one file, because they are one workflow's steps rather than
-two tools: the µs-ALEX alternation (step 3) and the titration series. Each
-app renders inside the EMTK canvas of the workflow shell — no Qt widgets, no
-modal dialogs — while the panels in :mod:`.alternation` and :mod:`.titration`
-keep the workflow hand-off API (``set_files``, ``set_burst_files``, …) and
-the GUI-free models behind them.
+Each draws the state of its step: :class:`~.alternation_model.AlexAlternationModel` and
+:class:`~.step_apps.TitrationStep`. :mod:`.step_apps` puts them into the workflow window.
 """
 
 from __future__ import annotations
@@ -34,8 +30,8 @@ from chisurf.plugins.emtk_layout import (
 )
 
 if TYPE_CHECKING:
-    from .alternation import AlexAlternationPanel
-    from .titration import TitrationPanel
+    from .alternation_model import AlexAlternationModel
+    from .step_apps import TitrationStep
 
 logger = logging.getLogger(__name__)
 
@@ -168,11 +164,11 @@ class TitrationGui(TourTarget):
         if r is not None:
             self.item_rects[name] = tuple(r)
 
-    def draw(self, w: float = 0.0, h: float = 0.0, y_offset: float = 0.0) -> None:
+    def draw(self, w: float = 0.0, h: float = 0.0) -> None:
         vp = im.get_main_viewport()
         width = float(w or vp.size[0] or 1000.0)
         height = float(h or vp.size[1] or 700.0)
-        self.docks.draw((0.0, y_offset, width, max(100.0, height - y_offset)))
+        self.docks.draw((0.0, 0.0, width, max(100.0, height)))
         if self.help_window.open:
             self.help_window.draw((0.0, 0.0, width, height))
         if self.tour.active:
@@ -340,7 +336,7 @@ class TitrationGui(TourTarget):
 class TitrationApp(ImApp):
     """The EMTK ImApp for the titration step."""
 
-    def __init__(self, panel: TitrationPanel) -> None:
+    def __init__(self, panel: TitrationStep) -> None:
         self.panel = panel
         self.titration_gui = TitrationGui(
             panel,
@@ -371,7 +367,7 @@ class TitrationApp(ImApp):
 class AlexAlternationGui(TourTarget):
     """EMTK GUI for the µs-ALEX alternation step.
 
-    The panel (:class:`~.alternation.AlexAlternationPanel`) keeps the workflow
+    The model (:class:`~.alternation_model.AlexAlternationModel`) keeps the workflow
     logic — detection, conversion, publishing the setup — and this GUI renders
     its state. The conversion itself belongs to the ALEX Creator plugin (one
     implementation, :mod:`chisurf.plugins.tttr.ptu_alex_creator`, also behind
@@ -431,11 +427,11 @@ class AlexAlternationGui(TourTarget):
         if r is not None:
             self.item_rects[name] = tuple(r)
 
-    def draw(self, w: float = 0.0, h: float = 0.0, y_offset: float = 0.0) -> None:
+    def draw(self, w: float = 0.0, h: float = 0.0) -> None:
         vp = im.get_main_viewport()
         width = float(w or vp.size[0] or 1000.0)
         height = float(h or vp.size[1] or 700.0)
-        self.docks.draw((0.0, y_offset, width, max(100.0, height - y_offset)))
+        self.docks.draw((0.0, 0.0, width, max(100.0, height)))
         if self.help_window.open:
             self.help_window.draw((0.0, 0.0, width, height))
         if self.tour.active:
@@ -574,7 +570,7 @@ _GATE_IDS = {"green": 701, "red": 702}
 class AlexAlternationApp(ImApp):
     """The EMTK ImApp for the µs-ALEX alternation step."""
 
-    def __init__(self, panel: AlexAlternationPanel) -> None:
+    def __init__(self, panel: AlexAlternationModel) -> None:
         self.panel = panel
         self.alternation_gui = AlexAlternationGui(
             panel,
@@ -595,215 +591,6 @@ class AlexAlternationApp(ImApp):
 
     def _render(self) -> None:
         self.alternation_gui.draw()
-
-
-class AlexAlternationState:
-    """Standalone state container for the µs-ALEX alternation step."""
-
-    def __init__(self) -> None:
-        self.donor_text: str = "auto"
-        self.acceptor_text: str = "auto"
-        self.period: int = 0
-        self.windows: dict[str, list[int]] | None = None
-        self.status_text: str = "µs-ALEX alternation: drop TTTR files or set channel routing."
-        self.detail_text: str = ""
-        self.detail_note: str = ""
-        self.phase_hist: dict[str, Any] = {}
-        self._files: list[Path] = []
-        self._converted: list[Path] = []
-        self._result: dict[str, Any] | None = None
-
-    def set_files(self, files: list[str | Path]) -> None:
-        self._files = [Path(p) for p in files]
-        if self._files:
-            self.status_text = f"{len(self._files)} file(s) loaded."
-
-    def set_gate(self, name: str, lo: int, hi: int) -> None:
-        if self.windows is None:
-            self.windows = {}
-        self.windows[name] = [int(lo), int(hi)]
-        self.status_text = (
-            f"Gates updated: green {self.windows.get('green')}, red {self.windows.get('red')}."
-        )
-
-    def run(self, *, convert: bool = True) -> None:
-        if not self._files:
-            self.status_text = "No files loaded — drop TTTR files (.sm, .ptu) first."
-            return
-        try:
-            donor = [
-                int(c.strip()) for c in self.donor_text.split(",") if c.strip().isdigit()
-            ] or None
-            acceptor = [
-                int(c.strip()) for c in self.acceptor_text.split(",") if c.strip().isdigit()
-            ] or None
-        except Exception as exc:
-            self.status_text = f"Invalid channels: {exc}"
-            return
-        from chisurf.plugins.burst.alex_suite.api.convert import detect_and_convert
-
-        manual_period = int(self.period) or None
-        try:
-            outcome = detect_and_convert(
-                self._files,
-                donor_channels=donor,
-                acceptor_channels=acceptor,
-                period=manual_period,
-                dry_run=not convert,
-            )
-            self._result = outcome
-            self.period = int(outcome["period"])
-            self.windows = dict(outcome["windows"])
-            self.donor_text = ", ".join(str(c) for c in outcome["donor_channels"])
-            self.acceptor_text = ", ".join(str(c) for c in outcome["acceptor_channels"])
-            self.phase_hist = outcome.get("phase_hist", {})
-            self._converted = list(outcome.get("converted", []))
-            self.status_text = f"Detected period: {self.period} units."
-            self.detail_text = f"Period: {self.period} | Green: {self.windows.get('green')} | Red: {self.windows.get('red')}"
-        except Exception as exc:
-            self.status_text = f"Detection failed: {exc}"
-
-
-class TitrationState:
-    """Standalone state container for the titration step."""
-
-    def __init__(self) -> None:
-        from .titration_view_model import TitrationViewModel
-
-        self.model = TitrationViewModel()
-
-    def set_burst_files(self, files: list[str | Path]) -> None:
-        self.model.add_files([str(p) for p in files])
-
-    def export_csv(self, path: str = "titration.csv") -> None:
-        try:
-            self.model.export_csv(path)
-        except Exception as exc:
-            logger.warning(f"Titration export failed: {exc}")
-
-
-class AlexSuiteGui(TourTarget):
-    """Unified immediate-mode GUI for the ALEX Suite workflow steps."""
-
-    def __init__(
-        self,
-        owner: Any = None,
-        on_help: Callable[[], None] | None = None,
-        on_guide: Callable[[], None] | None = None,
-    ) -> None:
-        self.owner = owner
-        self.item_rects: dict[str, tuple[float, float, float, float]] = {}
-
-        self.alternation_state = AlexAlternationState()
-        self.titration_state = TitrationState()
-
-        self.alternation_gui = AlexAlternationGui(self.alternation_state)
-        self.titration_gui = TitrationGui(self.titration_state)
-
-        self.selected_tab: str = "alternation"
-        self.on_help = on_help
-        self.on_guide = on_guide
-        self.help_window = _make_help(self.owner or self, "ALEX Suite — Help & Reference")
-        self.tour = _make_tour(self.owner or self, self.item_rects)
-
-    def start_guide(self) -> None:
-        self.tour.start()
-
-    def show_help(self) -> None:
-        self.help_window.show()
-
-    def remember(self, name: str, rect: tuple[float, float, float, float] | None = None) -> None:
-        r = rect if rect is not None else im.get_item_rect()
-        if r is not None:
-            self.item_rects[name] = tuple(r)
-
-    def draw(self, w: float = 0.0, h: float = 0.0) -> None:
-        vp = im.get_main_viewport()
-        width = float(w or vp.size[0] or 1000.0)
-        height = float(h or vp.size[1] or 700.0)
-
-        bar_h = 36.0
-        im.set_next_window_pos((0.0, 0.0), im.Cond.ALWAYS)
-        im.set_next_window_size((width, bar_h), im.Cond.ALWAYS)
-        flags = (
-            im.WindowFlags.NO_TITLE_BAR
-            | im.WindowFlags.NO_RESIZE
-            | im.WindowFlags.NO_MOVE
-            | im.WindowFlags.NO_SCROLLBAR
-        )
-        if im.begin("##alex_suite_tabs", (0.0, 0.0, width, bar_h), flags):
-            im.text_colored("ALEX Suite", readable_text((0.35, 0.75, 1.0, 1.0)))
-            im.same_line()
-            im.separator()
-            im.same_line()
-
-            tabs = [
-                ("alternation", "🚦 Alternation"),
-                ("titration", "🧪 Titration"),
-            ]
-            for tab_id, tab_label in tabs:
-                is_selected = self.selected_tab == tab_id
-                if im.button(f"{tab_label}##nav_{tab_id}", role="primary" if is_selected else None):
-                    self.selected_tab = tab_id
-                im.set_item_tooltip(f"Switch to {tab_label}.")
-                self.remember(f"tab_{tab_id}")
-                im.same_line()
-
-            im.separator()
-            im.same_line()
-            if action_button("guide", id="suite_guide"):
-                self.start_guide()
-            self.remember("guide_button")
-
-            im.same_line()
-            if action_button("help", id="suite_help"):
-                self.show_help()
-            self.remember("help_button")
-        im.end()
-
-        # Render active tab sub-gui below the top navigation bar
-        if self.selected_tab == "alternation":
-            self.alternation_gui.draw(width, height, y_offset=bar_h)
-        elif self.selected_tab == "titration":
-            self.titration_gui.draw(width, height, y_offset=bar_h)
-
-        if self.help_window.open:
-            self.help_window.draw((0.0, 0.0, width, height))
-        if self.tour.active:
-            self.tour.draw(width, height)
-
-
-class AlexSuiteApp(ImApp):
-    """The unified EMTK ImApp for the ALEX Suite."""
-
-    def __init__(self, **kwargs: Any) -> None:
-        self.suite_gui = AlexSuiteGui(owner=self)
-        super().__init__(gui=self._render, continuous=False)
-
-    @property
-    def item_rects(self) -> dict[str, tuple[float, float, float, float]]:
-        rects = dict(self.suite_gui.item_rects)
-        rects.update(self.suite_gui.alternation_gui.item_rects)
-        rects.update(self.suite_gui.titration_gui.item_rects)
-        return rects
-
-    def start_guide(self) -> None:
-        self.suite_gui.start_guide()
-
-    def show_help(self) -> None:
-        self.suite_gui.show_help()
-
-    def _render(self) -> None:
-        vp = im.get_main_viewport()
-        w, h = vp.size[0] or 1200.0, vp.size[1] or 800.0
-        self.suite_gui.draw(w, h)
-
-
-def make_app(**kwargs: Any) -> AlexSuiteApp:
-    from chisurf.emtk.i18n import install
-
-    install()
-    return AlexSuiteApp(**kwargs)
 
 
 def _draw_summary(summary: str) -> None:
@@ -851,11 +638,6 @@ def _draw_summary(summary: str) -> None:
 __all__ = [
     "AlexAlternationApp",
     "AlexAlternationGui",
-    "AlexAlternationState",
-    "AlexSuiteApp",
-    "AlexSuiteGui",
     "TitrationApp",
     "TitrationGui",
-    "TitrationState",
-    "make_app",
 ]

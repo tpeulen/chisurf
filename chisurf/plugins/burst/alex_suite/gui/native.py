@@ -16,7 +16,7 @@ adds is what only µs-ALEX has, and the defaults it wants:
 
 No Burst MLE, H2MM or IRF step: under µs-ALEX the micro time is the alternation phase, not a lifetime.
 So a user gets from files to an E–S histogram and a cleaned population with Next presses
-only. Nothing here imports Qt.
+only.
 """
 
 from __future__ import annotations
