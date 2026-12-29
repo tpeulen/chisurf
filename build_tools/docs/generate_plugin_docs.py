@@ -705,11 +705,5 @@ def generate() -> None:
     print(f"Wrote parameter glossary ({len(registry_params)} params)")
 
 
-# Backwards-compatible entry point used by the docs pipeline.
-def generate_plugin_md(output_path=None) -> None:  # noqa: D401
-    """Compatibility shim: regenerate the full plugin & parameter reference."""
-    generate()
-
-
 if __name__ == "__main__":
     generate()

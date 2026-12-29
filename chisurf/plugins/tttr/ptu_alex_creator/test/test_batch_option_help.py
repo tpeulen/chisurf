@@ -116,7 +116,7 @@ def test_hover_displays_each_operational_note_without_changing_settings(ui, loca
     assert {"batch_mode.0", "batch_mode.1"} <= ui.app.item_rects.keys()
     x, y, w, h = ui.rect(f"batch_mode.{index}")
     # Hover the visible radio indicator; long localized labels can extend
-    # beyond the legacy pane even though the indicator remains reachable.
+    # beyond the pane even though the indicator remains reachable.
     ui.app.pointer_move(x + min(10.0, w / 2), y + h / 2)
     ui.draw(2)
     time.sleep(0.55)
