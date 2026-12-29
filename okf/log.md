@@ -2,6 +2,14 @@
 
 ## 2026-12-29
 
+- **Release round: convolution of decays.** tttrlib and IMP.bff had the trapezoid rule for the light within a channel:
+  lifetimes came out 3 % (0.1 ns, channels of 50 ps) to 10 % (0.1 ns, 100 ps) too long. Now the integral over the
+  channels, for any laser period, from one header (`DecayConvolution.h`, tttrlib; IMP.bff copies it). ChiSurf's
+  simulators, VV/VH pairs and the acceptor decay follow ([theory](references/tcspc-lifetime-theory.md)). Tests:
+  where a curve was recorded with the old rule, the test writes the old rule out, gets the recording, and then
+  expects the integral; so a recording stays useful after a change of rule.
+- **A small sparse burst has a flat valley.** With 196 photons a lifetime and a rotation time that are both 5 % longer
+  fit as well (0.08 in 2I*); compilers stop at different places of it. Compare such fits by their likelihood.
 - **The pages of the subsystems describe the present window only.** Rewritten: [plotting](subsystems/chiplot.md), [tables](subsystems/gui-tables.md), [GUI layout](architecture/gui-layout.md), [start-up](architecture/gui-startup.md), [help and tours](subsystems/gui-help-and-guides.md), [node editor](subsystems/node-editor.md), [console and csc](subsystems/macros-cli.md), [games](subsystems/games.md) and passages of ten others. The page of the former toolbar buttons is gone; the shared buttons are in [emtk UI action vocabulary](subsystems/ui-vocabulary.md). The history of the port stays in [Qt retirement](subsystems/qt-retirement.md) and in the plans.
 - **No component for old callers in the core.** Gone: `chisurf.cs` and everything that only a main window object used, the class registry and deprecation helpers, `chisurf.action_execute` / `action_catalog`, API mode `hybrid`, the short names of the RPC client, replay and JSON lines of the history, migrations of settings and setup files, widget hooks of parameters and readers, forwarding modules, second names, ignored parameters, about 80 pictures. Rule: `test/test_no_legacy_components.py` with `test/legacy_allowlist.txt`, which may only shrink. Kept on purpose: readers of projects and files that earlier releases wrote ([Project persistence](subsystems/project-persistence.md)), and the manifest keys `deprecated` / `deprecation_message`, which the Plugin Manager shows. Traps: a name can be used only from C++ or from a JSON description of IMP.bff (`fret_efficiency_from_spectra`, `evaluate_with_gradient`), so search there before deleting.
 - **A theme is the whole look, and the look follows Blender (emtk 0.1.63).** Colours, corner radii, spacing, shadows, faces and button colours come from `emtk.theme`; `dark` and `light` are new, the old look is `classic_dark` / `classic_light`. ChiSurf's own style sheets are gone, ndXplorer and ChiMOL draw with the same colours. Rules for drawing code and the traps: [Light and dark theme](subsystems/theme.md).
