@@ -47,7 +47,6 @@ class EntitySpec:
     list_key: str = ""
     item_key: str = ""
     writable: bool = True
-    schema_type: str = ""  # Fallback to legacy SCHEMAS type if dictionary has no category
 
     def __post_init__(self) -> None:
         if not self.list_key:
@@ -67,7 +66,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         rpc="samples",
         id_field="sample_id",
         group="Samples & chemistry",
-        schema_type="sample",  # bridge: flr_sample dic is sparse; legacy covers FK fields
     ),
     EntitySpec(
         key="condition",
@@ -76,7 +74,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         rpc="sample_conditions",
         id_field="condition_id",
         group="Samples & chemistry",
-        schema_type="condition",
         item_key="condition",
     ),
     EntitySpec(
@@ -95,7 +92,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         rpc="probes",
         id_field="probe_id",
         group="Samples & chemistry",
-        schema_type="probe",  # bridge: dic category doesn't map optical-property columns
     ),
     EntitySpec(
         key="position",
@@ -126,7 +122,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         rpc="experiments",
         id_field="experiment_id",
         group="Experiments & data",
-        schema_type="experiment",  # bridge: dic sparse on sample_id/device/user FKs
     ),
     EntitySpec(
         key="experiment_type",
@@ -135,7 +130,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         rpc="experiment_types",
         id_field="type_id",
         group="Experiments & data",
-        schema_type="experiment_type",
     ),
     EntitySpec(
         key="setup",
@@ -144,7 +138,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         rpc="setups",
         id_field="setup_id",
         group="Experiments & data",
-        schema_type="setup",
     ),
     EntitySpec(
         key="detector_channel",
@@ -155,7 +148,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         list_key="detector_channels",
         group="Experiments & data",
         writable=False,
-        schema_type="mmfdb_setup_detector_channel",
     ),
     EntitySpec(
         key="pie_window",
@@ -166,7 +158,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         list_key="pie_windows",
         group="Experiments & data",
         writable=False,
-        schema_type="mmfdb_setup_pie_window",
     ),
     EntitySpec(
         key="fcs_pair",
@@ -177,7 +168,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         list_key="fcs_pairs",
         group="Experiments & data",
         writable=False,
-        schema_type="mmfdb_setup_fcs_pair",
     ),
     EntitySpec(
         key="device",
@@ -186,7 +176,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         rpc="devices",
         id_field="device_id",
         group="Experiments & data",
-        schema_type="device",
     ),
     EntitySpec(
         key="raw_data",
@@ -196,7 +185,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         id_field="raw_data_id",
         group="Experiments & data",
         writable=False,
-        schema_type="raw_data",
     ),
     EntitySpec(
         key="processing_run",
@@ -206,7 +194,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         id_field="processing_id",
         group="Experiments & data",
         writable=False,
-        schema_type="processing_run",
     ),
     EntitySpec(
         key="processed_product",
@@ -216,7 +203,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         id_field="product_id",
         group="Experiments & data",
         writable=False,
-        schema_type="processed_product",
     ),
     EntitySpec(
         key="analysis",
@@ -226,7 +212,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         id_field="analysis_id",
         group="Experiments & data",
         writable=False,
-        schema_type="analysis",
     ),
     EntitySpec(
         key="object",
@@ -236,7 +221,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         id_field="object_uuid",
         group="Experiments & data",
         writable=False,
-        schema_type="object",
     ),
     # ---- Provenance ----
     EntitySpec(
@@ -247,7 +231,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         id_field="project_id",
         group="Provenance",
         writable=False,
-        schema_type="project",
     ),
     EntitySpec(
         key="branch",
@@ -256,7 +239,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         rpc="branches",
         id_field="branch_uuid",
         group="Provenance",
-        schema_type="branch",
         item_key="branch",
     ),
     # ---- Administration ----
@@ -267,7 +249,6 @@ ENTITY_REGISTRY: list[EntitySpec] = [
         rpc="users",
         id_field="user_id",
         group="Administration",
-        schema_type="user",
     ),
 ]
 

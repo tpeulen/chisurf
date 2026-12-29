@@ -1,18 +1,15 @@
-"""The legacy per-entity field lists of the MMFDB Admin forms (GUI-free).
+"""The form fields of the MMFDB Admin entities whose dictionary category is sparse.
 
-Entities whose dictionary category is sparse (a sample's foreign keys, a probe's
-optical columns) are still described by these lists; everything else is derived
-from the mmCIF dictionary by :mod:`.entity_schema`. Shared by the Qt
-``MMFDBDetailWidget``/``EntityDock`` and the native emtk admin.
+The mmCIF category of a sample does not name its foreign keys, that of a probe not its
+optical columns: such an entity lists its fields here, by its registry key. The fields of
+every other entity come from the mmCIF dictionary (:mod:`.entity_schema`).
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-# Legacy hardcoded schemas — kept for backward compatibility only.
-# New code should use entity_schema.field_specs_for_category() instead.
-SCHEMAS: dict[str, list[dict[str, Any]]] = {
+FIELD_LISTS: dict[str, list[dict[str, Any]]] = {
     "user": [
         {"name": "user_id", "label": "User ID", "type": "str", "required": True},
         {
