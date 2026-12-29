@@ -1,7 +1,13 @@
 ---
 type: Index
 title: Guides — how to do it in ChiSurf
-description: Step-by-step guides for the analyses in ChiSurf. A guide shows the work in the
+description: Step-by-step guides for the fluorescence analyses in ChiSurf.
+tags: [guides, index]
+---
+
+# Guides — how to do it in ChiSurf
+
+Step-by-step guides for the analyses in ChiSurf. A guide shows the work in the
 program, with the names of the buttons and fields, and links to the
 {doc}`concept </concepts/index>` page with the theory. The pictures show the
 program and the results of the functions the guide describes; where each one
