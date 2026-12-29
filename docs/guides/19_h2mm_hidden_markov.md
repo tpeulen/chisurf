@@ -106,7 +106,7 @@ it.
 :width: 100%
 
 The H2MM tool after a 2–3 state scan of the BH SPC-132 sample folder (donor
-*green* = routing channels 0/8, acceptor *red* = 1/9, the *Fast EM (float32)*
+`G|G` = routing channels 0/8, acceptor `R|G` = 1/9, the *Fast EM (float32)*
 engine, 1 restart, seed 0), followed by **Bootstrap** and **LL scan**: three
 states at E = 0.029, 0.422 and 0.866, as in the command-line run above. The rate and
 state tables are those of the fitted analysis; the *Dwell FRET* tab draws the

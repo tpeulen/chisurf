@@ -20,22 +20,21 @@ The calibration is a step of the [Image Tools pipeline](98_imaging_tools.md) (**
 :name: fig-img-calibration
 :width: 100%
 
-IRF & BG on real photons (the micro-time shifter's demo SPC as both source and IRF; detector *green* from channel 0
-parallel and channel 8 perpendicular). Left: the toolbar, the source, the **Calibration** form and **Apply →**. Right:
-the decay and the IRF on a log axis with the draggable windows tagged **Fit**, **IRF** and **BG**.
+IRF & BG on a simulated FLIM scan and its IRF measurement; detector `G|G`, channel 0 parallel and channel 1
+perpendicular. Left: the source, the **Calibration** form and **Apply →**. Right: the decay and the IRF on a log axis
+with the draggable windows tagged **Fit**, **IRF** and **Background**.
 ```
 
-1. **Open TTTR…** chooses the source photon file whose decay is shown. In Image Tools the source is the one chosen in
-   **Browser**, and the detectors are the ones defined in **Setup**; the window says *Configure detector windows in
-   Imaging Tools* until a detector exists.
+1. On the **Data** tab pick the source photon file whose decay is shown, or press **Load example**. In Image Tools the
+   source is the one chosen in **Browser**, and the detectors are the ones defined in **Setup**; the window says
+   *Configure detector windows in Imaging Tools* until a detector exists.
 2. **Detector** picks the detector to calibrate; every setting below is kept per detector.
 
 ## 2. Add the IRF
 
-**IRF files (this detector)** lists the photon files that make up the IRF. **Files…** opens a multi-select chooser,
-**Database…** picks files from the MMFDB object store, **Remove** deletes the selected row, **Clear** empties the list, and
-a file dropped on the window is added. The files are summed using the detector's VV and VH channels. With
-no IRF file the raw data are used (the list says so).
+Pick the IRF measurements on the **Data** tab. **IRF files (this detector)** lists the photon files that make up the
+IRF; **Remove** deletes the selected row and **Clear** empties the list. The files are summed using the detector's VV and
+VH channels. With no IRF file the raw data are used (the list says so).
 
 ## 3. Windows, backgrounds, shifts
 
@@ -43,7 +42,7 @@ no IRF file the raw data are used (the list says so).
 | --- | --- |
 | **Conv start / Conv stop** | the convolution / fit window in micro-time channels (the blue **Fit** boundaries on the decay) |
 | **IRF start / IRF stop** | the window of the IRF (the green **IRF** boundaries) |
-| **Background VV / VH** | background counts per micro-time bin subtracted from each IRF; the grey **BG** interval estimates them from the source decay; **0** uses the IRF's automatic baseline |
+| **Background VV / VH** | background counts per micro-time bin subtracted from each IRF; the grey **Background** interval estimates them from the source decay; **0** uses the IRF's automatic baseline |
 | **Shift VV / VH (ch)** | circular shift of each IRF in micro-time channels; fractions are allowed |
 
 Type a number and press Enter, step with the arrows, or drag a boundary on the plot. The raw histograms are cached, so
@@ -61,7 +60,7 @@ click in the list.
 ## 5. Help and the guided tour
 
 **Help** explains the windows and where the calibration goes; **Guide** walks through choosing the photons, adding the
-IRF and applying; it waits for you to press **Open TTTR…** and **Apply →**.
+IRF and applying; it waits until you have picked the files and pressed **Apply →**.
 
 ## See also
 

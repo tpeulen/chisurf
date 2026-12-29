@@ -81,7 +81,7 @@ pixels above both thresholds.
 :width: 100%
 
 The colocalization tool on the two-detector confocal test image
-(`test/data/clsm/PQ_Olympus_MFIS.ht3`, green vs red, auto background): the
+(`test/data/clsm/PQ_Olympus_MFIS.ht3`, `G|G` vs `R|G`, auto background): the
 settings and the channel pair on the left, the coefficients on the right.
 ```
 
@@ -161,7 +161,7 @@ table, while the *Colocalized pixels* map highlights them.
 :name: fig-coloc-scatter
 :width: 70%
 
-Joint intensity histogram of the confocal test image (green vs red). A gate box
+Joint intensity histogram of the confocal test image (`G|G` vs `R|G`). A gate box
 is typed under *Scatter gate*, or added with **Add rectangle** in the *Gate regions*
 list and dragged by its handles; the gated pixel population gets its own
 coefficients.

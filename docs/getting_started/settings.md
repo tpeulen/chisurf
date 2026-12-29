@@ -23,14 +23,15 @@ it.
 
 A theme sets colours, distances, the rounding of corners and the face of the interface text. Every
 theme keeps text readable on every surface (WCAG contrast of at least 4.5:1). The colours of data in
-a plot, task colours and button roles (the blue main action, the red destructive one) each have a
+a plot, task colours and button roles (green starts a computation, blue is the main action of a
+dialog, red deletes or stops) each have a
 light and a dark variant of their own.
 
 *Settings → Styles* edits a theme as a style sheet and keeps your own
 ({doc}`/reference/settings`, `style_sheet`).
 
 ```{figure} ../images/settings_theme_light.png
-:alt: The ChiSurf window in the light theme with a TCSPC lifetime fit: light docks, white tables and plots, a blue Fit button and red Remove buttons.
+:alt: The ChiSurf window in the light theme with a TCSPC lifetime fit: light docks, white tables and plots, a green Fit button and a red Remove fit button.
 
 The light theme, with a TCSPC lifetime fit open.
 ```

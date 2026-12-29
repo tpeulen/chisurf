@@ -39,13 +39,14 @@ column:
 The Burst Browser on a real single-molecule DNA dataset (the ten `.bur` files of
 `bh_spc132_sm_dna/burstwise_All 0.1000#15`, 2980 bursts). **Data & columns** picks
 the histogram column ($E$); **Burst gates** sets the **E Range**, **S Range** and
-**Photon Size Range** (2057 of the 2980 bursts pass); the **Bursts table** lists the
-gated bursts, 50 to a page; the **Histogram** shows the FRET-efficiency
-distribution — clearly bimodal, a donor-only peak near $E=0$ and a FRET population
-around $E\approx0.4$.
+**Photon Size Range**, which open on the whole range of the data, so all 2980 bursts
+pass; the **Bursts table** lists the gated bursts, 50 to a page; the **Histogram** shows
+the FRET-efficiency distribution — clearly bimodal, a donor-only peak near $E=0$ and a
+FRET population around $E\approx0.4$.
 ```
 
-**Open Folder** or **Open File** loads the bursts, then:
+Drop the burst run or the `.bur` files on the ChiSurf window and choose them in the
+**Input** section, then:
 
 1. Set the **E**, **S** and burst-size gates in **Burst gates**, then choose the
    histogram column. Corrected values and the displayed gate limits can extend

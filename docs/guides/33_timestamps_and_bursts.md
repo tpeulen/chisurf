@@ -61,14 +61,15 @@ index into the three arrays — and colours the photons inside bursts:
 :name: fig-33-burst-selection-dt
 :width: 100%
 
-Burst Selection, **Inter-photon time** tab, the first second of `m000.spc` (**Window
-length** 1.00 s). Outside bursts the photons (blue: all photons) arrive
-~0.1–1 ms apart; the three dips to ~0.01 ms (orange: selected photons) are bursts, at photon indices 383–401, 1786–1807 and
-1996–2034 — the ranges `burst_search` returns above, less each burst's first
-photon: its dT is the gap *before* the burst, which **Max dT** (0.15 ms) rejects.
-The **Bursts** tab lists the bursts of the whole file as rows of `First Photon` /
-`Last Photon` with the reductions over each slice (duration, mean macro-time,
-photon counts per detector).
+Burst Selection, **Inter-photon time** tab, the first second of `m000.spc` (**Length**
+1.00 s), after a run with **Min photons per burst** set to 19. Outside bursts the photons
+(blue: all photons) arrive ~0.1–1 ms apart; the three dips to ~0.01 ms (orange: selected
+photons) are bursts, at photon indices 383–401, 1786–1807 and 1996–2034 — the ranges
+`burst_search` returns above, less each burst's first photon: its dT is the gap *before* the
+burst, which **Max dT** (0.15 ms) rejects. Below, the **Bursts** tab lists the bursts of the
+whole file as rows of `First Photon` / `Last Photon` with the reductions over each slice
+(duration, mean macro-time, photon counts per detector); the first three rows are the three
+bursts of the plot.
 ```
 
 Bursts can be sliced into time bins (the basis of [BVA](08_burst_variance_analysis.md)),
@@ -93,10 +94,10 @@ indices. **Bottom:** the same stream binned into a count-rate trace — the burs
 are the spikes the search flags.
 ```
 
-The orange photons are those the search selected; the **Bursts** table then keeps
-the bursts of at least **Min photons** (60 under **Filter**), so the three short
-bursts above (19, 22 and 39 photons) are drawn in orange but are not rows of the
-table — set **Min photons** to 19 and **▶ Run** again to list them (161 bursts).
+The orange photons are those of the bursts in the table. The table keeps the bursts of at
+least **Min photons per burst** (60 under **Filter settings → Filter**), so with the default
+the three short bursts above (19, 22 and 39 photons) are neither rows of the table nor drawn
+in orange: `m000.spc` then has 71 bursts, with 19 it has 161.
 
 ## See also
 

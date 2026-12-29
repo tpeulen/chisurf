@@ -59,9 +59,9 @@ burst table it was cut from.
 :name: fig-120-burst-ids-tooltip
 :width: 85%
 
-The Datasets workspace after an export from ndX: the burst run `countrate_All 0.1500#60` of
-the simulated µs-ALEX demo container, its **Burst IDs** folder, and in it the selection
-*Burst IDs: S 0.3 .. 0.75*. Hovering the row shows its tooltip.
+The Datasets workspace after an export from ndX: the selection *Burst IDs: Stoichiometry
+0.3..0.75* of the burst run `cusum_All 0.1500#60` in the simulated µs-ALEX demo container.
+Hovering the row shows its tooltip.
 ```
 
 **Hover** a Burst IDs row to see its tooltip. The first line gives the bursts selected out of
@@ -111,7 +111,7 @@ histograms**, and **Bursts** lists every selection its measurement holds.
 :name: fig-120-pda-histograms
 :width: 60%
 
-The PDA histograms tool opened by ndX's *Send selection to → PDA* on 120 Burst IDs of a simulated
+The PDA histograms tool opened by ndX's *Send selection to → PDA* on 367 Burst IDs of a simulated
 µs-ALEX demo run. It has no input list: **Bursts** names what was handed over and **Compute S1S2
 histograms** sits right under it, above the settings.
 ```

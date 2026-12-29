@@ -148,8 +148,7 @@ as a window of its own.
 :width: 100%
 
 The **Burst Selection** tab after **Run** on copies of `m000.spc` and `m001.spc`:
-198 bursts (71 and 127), 45 868 of 353 909 photons selected. Right: the count rate of the first 10 s of
-`m000.spc` and the proximity-ratio histogram of its 71 bursts.
+198 bursts (71 and 127), 45 868 of 353 909 photons selected. Right: the count rate of `m000.spc` and the proximity-ratio histogram of its 71 bursts.
 ```
 
 **Spectroscopy → Single-Molecule → Burst Analysis → 2. Burst Selection**. The panel has no

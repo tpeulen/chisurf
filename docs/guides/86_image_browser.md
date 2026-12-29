@@ -34,8 +34,8 @@ opens on) and **Detector setup**. Inside Image Tools it has no **Detector setup*
 :width: 100%
 
 The Image Browser on `Leica_SP8.ptu` (a Leica SP8 confocal scan, 12 MB, 93
-frames) with a two-detector setup: the **green** detector (routing channels 0
-and 1) shows the cells, the **red** one (channel 2) saw nothing in this file.
+frames) with a two-detector setup: the detector `G|G` (routing channels 0
+and 1) shows the cells, `R|G` (channel 2) saw nothing in this file.
 The file list, rating, annotation and the display controls are on the left and
 above the image; the histogram on the right is the display levels.
 ```

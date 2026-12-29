@@ -96,10 +96,10 @@ burst. Do not drop them to read off rates: the dwells that remain are too short 
 :width: 100%
 
 The H2MM window after a 1–4-state scan of the BH SPC-132 sample's 2980 DNA
-bursts (donor *green* = routing channels 0/8, acceptor *red* = 1/9, no
+bursts (donor `G|G` = routing channels 0/8, acceptor `R|G` = 1/9, no
 acceptor-excitation stream, *Fast EM (float32)*, 2 restarts, seed 0), with the
 *Selection* and *Dwell times* tabs showing. BIC falls to four states (ICL turns
-up at four); *Rates and states* gives E = 0.029, 0.218, 0.612 and 0.879 with
+up at four); *Rates and states* gives E = 0.029, 0.219, 0.612 and 0.879 with
 occupancies 0.39 / 0.28 / 0.30 / 0.04. The dwell-time distributions leave out
 the burst-edge dwells.
 ```

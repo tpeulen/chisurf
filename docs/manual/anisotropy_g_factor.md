@@ -45,7 +45,7 @@ one short rotation are a good start. Fit VV first, then VH.
 ```{figure} figures/anisotropy_step1_vv_fit.png
 :width: 100%
 
-After the two single fits, corrections still fixed: VV is described (χ²ᵣ ≈ 1.1), VH is not (χ²ᵣ ≈ 4),
+After the two single fits, corrections still fixed: VV is described (χ²ᵣ ≈ 1.1), VH is not (χ²ᵣ ≈ 4.5),
 because its anisotropy follows the VV fit.
 ```
 
@@ -61,7 +61,7 @@ Now free the corrections: untick **Fixed** of *g*, *l1* and *l2* in the *Anisotr
 ```{figure} figures/anisotropy_step2_global_fit.png
 :width: 100%
 
-After the joint fit: χ²ᵣ about 2, the residuals flat except under the peak of VH.
+After the joint fit: χ²ᵣ about 1.1 in both windows, the residuals flat.
 ```
 
 If the residuals still show structure at the start, add a second lifetime in both fits and link it.

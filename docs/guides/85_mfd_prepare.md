@@ -56,8 +56,8 @@ client the preparation runs in this process, otherwise through `mfd_prepare.prep
 MFD Prepare on the measured `bh_spc132_sm_dna` burst folder shipped with the burst-selection tests: 2980 bursts
 (2990 interleaved sentinel rows removed), three detectors, exclusive photon indices, ten `m00N.spc` files resolved
 through their `.mti` sidecars, 225 358 photons in the bursts, every detector's count agreement 1.0000. Under the
-status line the window names, for each of the ten files, the gate of the detector `yellow` that holds no
-excitation pulse (section 3); the report repeats these lines at its end. The folder was handed to the tool
+status line the window names the gate of the detector `yellow`, which holds no excitation pulse
+(section 3), in one line for all ten files; the report repeats it at its end. The folder was handed to the tool
 directly, so the **Input** table is empty.
 ```
 
@@ -110,8 +110,8 @@ the MFD fit.
   bleached, and they become the donor-only population in the fit. In the example they
   mean nothing: it was recorded with one laser, and its `yellow` window holds only the late
   tail of the red decay.
-* **"Detector gates do not match the data"**, one line per file: a micro-time
-  window of a detector contains no excitation pulse of that file. The line names
+* **"Detector gates do not match the data"**, one line for all files that agree: a micro-time
+  window of a detector contains no excitation pulse of these files. The line names
   the window, the channel of the pulses found and the gates that would fit. In the
   example it is the window of `yellow` (2048:4095) with the pulses near channel
   790, for the reason just given. With PIE data such a line means that the

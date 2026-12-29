@@ -222,8 +222,8 @@ FRET efficiency and the mean arrival time per bin.
 :name: fig-65-points-running
 :width: 100%
 
-Point 3 of 3 recording: its live trace with the bleach threshold; the points done
-already carry their results.
+Point 3 of 3 recording: its trace grows while it is measured, with the bleach threshold as an
+orange line; the points done already carry their results.
 ```
 
 Each point is a recording of its own in Datasets (SymPhoTime's point header:

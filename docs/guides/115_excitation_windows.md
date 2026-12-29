@@ -73,12 +73,12 @@ Auto-detect in the setup editor, the setup still holding the SPC-130 windows.
 ## 3. During a Record run
 
 Record checks the setup's windows against the live decays once 5000 photons have arrived, and
-again whenever the count has doubled. A mismatch puts a warning under **Experiment setup** with
-**Update windows** (the next run uses the detected windows; this run is recorded whole) and
+again whenever the count has doubled. A mismatch puts a warning on the Settings page **Burst
+search & analysis**, under *Instrument setup*, with **Update windows** (the next run uses the detected windows; this run is recorded whole) and
 **Keep** (asked again only if the decays show another pulse pattern). The run is never
 interrupted and nothing changes silently. One pulse only gives an info line: *one excitation
 pulse seen — donor-only or not PIE; windows not checked*. The **Decays** dock draws the decays
-over micro-time channels with the run's window edges and, on a mismatch, the detected ones in
+over the micro-time in ns with the run's window edges and, on a mismatch, the detected ones in
 orange.
 
 A setup whose windows were defined at another channel width (its *Microtime res.*) has them —
@@ -103,9 +103,10 @@ warning names both periods and offers the detected period and laser windows.
 :width: 100%
 
 A simulated PIE run under windows of another instrument (prompt 2048–3000, delayed 3000–4000 of
-4000 channels): the donor pulse at channel 39 is in no window. Left, the warning with Update
-windows / Keep; right, the Decays dock with the run's windows (grey) and the detected ones
-(orange, 4 / 2012 / 4000).
+4000 channels): the donor excitation rising at channel 51 is in no window. In the middle, the
+Settings page **Burst search & analysis** with the warning and **Update windows** / **Keep**;
+right, the Decays dock with the run's windows (grey) and the detected ones (orange, 12:2008 and
+2008:4000).
 ```
 
 **From a measurement…** under *Instrument setup* opens the review on an earlier FRET measurement
@@ -122,7 +123,8 @@ detected windows** for the search; the saved setup is not changed.
 :width: 100%
 
 Burst selection on the demo with the SPC-130 setup: the warning under the micro-time window
-choice, with the detected windows on offer.
+choice (*delayed* starts at 3200, beyond the data), with the detected windows (50:1613 and
+1613:3125) on offer.
 ```
 
 ## 5. Every other tool that uses windows or detector gates

@@ -50,9 +50,9 @@ fitted together, which is what the whole measurement needs.
 :name: fig-29-burst-selection-gmm
 :width: 100%
 
-Burst Selection, **Histogram** tab: the proximity ratio of all 1130 bursts
-from ten BH SPC-130 files of a double-labelled DNA sample, fitted with three
-Gaussians. The donor-only peak sits at PR = 0.031 (σ = 0.016, weight 0.35),
+Burst Selection, **Histogram** tab: three Gaussians fitted to the proximity ratio of
+all 1130 bursts from ten BH SPC-130 files of a double-labelled DNA sample. The bars are
+the 71 bursts of the file that is shown, the curves the fit to all files. The donor-only peak sits at PR = 0.031 (σ = 0.016, weight 0.35),
 the FRET population at PR = 0.428 (σ = 0.063, weight 0.47); the third
 component (σ = 0.24, weight 0.19) absorbs the flat background between them.
 ```
