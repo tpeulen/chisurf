@@ -116,9 +116,10 @@ dictionaries.
 Saving a project writes the history with it. The project carries the entries
 `history_state` (the whole history) and `history_events` (the events alone).
 Loading checks both against each other before anything in the session
-changes; a project whose history does not fit is refused. These entries do not
-count for the fingerprint that says whether a project has unsaved changes
-(`chisurf/core/project/lifecycle.py`).
+changes; a project whose history does not fit is refused. The events of the
+history and the action catalogue do not count for the fingerprint that says
+whether a project has unsaved changes (`chisurf/core/project/lifecycle.py`):
+saving and loading change them.
 
 ## Tests
 
