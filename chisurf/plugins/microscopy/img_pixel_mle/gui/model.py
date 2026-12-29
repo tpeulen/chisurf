@@ -7,6 +7,8 @@ import pathlib
 import threading
 from typing import Any
 
+from chisurf.core.fluorescence.mle.decay_mle import SOFT_BIFL_MODELS
+
 from ...imaging_emtk.model_base import EmtkModelMixin
 from .view_model import PixelMleViewModel
 
@@ -76,6 +78,8 @@ class PixelMleModel(EmtkModelMixin, PixelMleViewModel):
             return "" if ok else reason
         if name == "export_results" and not self.results:
             return "Press Run first."
+        if name == "bifl_scatter" and self.fit_model not in SOFT_BIFL_MODELS:
+            return "Choose fit23 or fit25: this model has no BIFL scatter term."
         return ""
 
     # -- files ---------------------------------------------------------------------------- #

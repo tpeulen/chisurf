@@ -41,6 +41,10 @@ except Exception:  # pragma: no cover - exercised only without tttrlib
     HAVE_TTTRLIB = False
 
 
+#: The models whose score has a soft-BIFL term; the others refuse or ignore the switch.
+SOFT_BIFL_MODELS = ("fit23", "fit25")
+
+
 class DecayMLEModel(str, enum.Enum):
     """The MLE decay models ChiSurf fits with.
 
@@ -189,7 +193,8 @@ class DecayMLESettings:
     p2s_twoIstar : bool, optional
         Optimise ``P + 2S`` instead of ``P`` and ``S`` individually.
     soft_bifl_scatter : bool, optional
-        Reduce ``Istar`` by the background contribution ("soft" BIFL scatter).
+        Reduce ``Istar`` by the background contribution ("soft" BIFL scatter). Only for the
+        models in :data:`SOFT_BIFL_MODELS`; fit24 raises an error.
     fit_window : tuple of int, optional
         ``(start, stop)`` bins of each polarisation that are fitted. The MLE decay
         models normalise their model over every bin they are given and score

@@ -698,8 +698,12 @@ class MleViewModel(RunPickerMixin):
         """No demo input during an immutable snapshot job; no Fit23 score with PhotonMLE."""
         if name == "load_example":
             return not self._snapshot_running.is_set()
-        if name in ("p2s_twoIstar", "BIFL_scatter"):
+        if name == "p2s_twoIstar":
             return self.fit_model != "photonmle"
+        if name == "BIFL_scatter":
+            from chisurf.core.fluorescence.mle.decay_mle import SOFT_BIFL_MODELS
+
+            return self.fit_model in SOFT_BIFL_MODELS
         return True
 
     def select_file(self, record) -> None:

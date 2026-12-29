@@ -351,7 +351,7 @@
           "type": "toggle",
           "attr": "BIFL_scatter",
           "label": "BIFL scatter",
-          "description": "Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23; without one, fit23's historical term, which weighs a single photon. Not available with PhotonMLE: Background from the rate alone sets its prior. Off by default."
+          "description": "Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23; without one, fit23's historical term, which weighs a single photon. Only for Fit23 and Fit25; with PhotonMLE, Background from the rate alone sets the prior. Off by default."
         },
         {
           "type": "toggle",

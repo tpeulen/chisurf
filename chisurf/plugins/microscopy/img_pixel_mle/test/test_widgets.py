@@ -295,3 +295,15 @@ def test_a_window_outside_the_binned_axis_is_named():
     with pytest.raises(ValueError, match="32768 channels in bins of 128 are 256 channels"):
         check_fit_window(1500, 20000, 128, 32768)
     check_fit_window(0, 20000, 128, 32768)
+
+
+def test_bifl_scatter_is_used_only_by_the_models_that_have_the_term():
+    """tttrlib refuses the switch for fit24; left on from fit23 it must not stop the fit."""
+    from chisurf.plugins.microscopy.img_pixel_mle.gui.model import PixelMleModel
+
+    vm = PixelMleModel()
+    vm.bifl_scatter = True
+    for model, used in (("fit23", True), ("fit24", False), ("fit25", True)):
+        vm.set_fit_model(model)
+        assert (vm.uses_bifl_scatter, vm.enabled("bifl_scatter")) == (used, used), model
+    assert vm.enabled("twoi_star")

@@ -1116,8 +1116,12 @@ class MleSettings:
         """Whether the fit uses the score option *name* (``p2s_twoIstar``, ``BIFL_scatter``).
 
         PhotonMLE has one score, the global VV/VH likelihood: an option left on from Fit23
-        does not apply to it.
+        does not apply to it. Soft BIFL is a term of Fit23 and Fit25 only.
         """
+        from chisurf.core.fluorescence.mle.decay_mle import SOFT_BIFL_MODELS
+
+        if name == "BIFL_scatter" and self.model not in SOFT_BIFL_MODELS:
+            return False
         return (
             bool(getattr(self, name)) and self.polarization_resolved and self.model != "photonmle"
         )

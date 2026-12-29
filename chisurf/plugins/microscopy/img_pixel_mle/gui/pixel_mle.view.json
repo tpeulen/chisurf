@@ -503,7 +503,7 @@
               "type": "toggle",
               "attr": "bifl_scatter",
               "label": "BIFL scatter",
-              "description": "Reduce Istar by the background contribution."
+              "description": "Reduce Istar by the background contribution. Only for fit23 and fit25."
             }
           ],
           "collapsible": true

@@ -27,7 +27,11 @@ from typing import NamedTuple
 import numpy as np
 
 from chisurf.core.datastore import numeric_column, row_count, write_csv_table
-from chisurf.core.fluorescence.mle.decay_mle import DecayMLEModel, parameter_names_of
+from chisurf.core.fluorescence.mle.decay_mle import (
+    SOFT_BIFL_MODELS,
+    DecayMLEModel,
+    parameter_names_of,
+)
 from chisurf.core.roi import ROI
 from chisurf.plugins.microscopy.mle_common.base import MleObserverMixin, SetupDetectorMixin, scalar
 
@@ -137,6 +141,11 @@ class PixelMleViewModel(SetupDetectorMixin, MleObserverMixin):
     def fit_model(self, value) -> None:
         value = str(value)
         self._fit_model = value if value in _FIT_MODELS else "fit23"
+
+    @property
+    def uses_bifl_scatter(self) -> bool:
+        """Whether the fit has the soft-BIFL term: switched on, and the model has one."""
+        return bool(self.settings.bifl_scatter) and self._fit_model in SOFT_BIFL_MODELS
 
     def set_fit_model(self, value) -> None:
         """Combo callback: adopt *value* and rebuild the editor for its params."""
@@ -467,7 +476,7 @@ class PixelMleViewModel(SetupDetectorMixin, MleObserverMixin):
                     fixed_flags=list(fixed),
                     convolution_stop=-1,
                     p2s_twoIstar=s.twoi_star,
-                    soft_bifl_scatter=s.bifl_scatter,
+                    soft_bifl_scatter=self.uses_bifl_scatter,
                     engine=s.engine,
                     n_workers=s.n_workers,
                 )
