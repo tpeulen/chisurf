@@ -136,7 +136,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | 2I* (P+2S) | `twoi_star` | bool |  | Optimise P+2S instead of P and S separately. |
-| BIFL scatter | `bifl_scatter` | bool |  | Reduce Istar by the background contribution. |
+| BIFL scatter | `bifl_scatter` | bool |  | Reduce Istar by the background contribution. Only for fit23 and fit25. |
 
 ### Background
 

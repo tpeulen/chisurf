@@ -74549,7 +74549,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Ask the agent… (Enter sends, Shift+Enter: new line, ↑/↓: earlier prompts)</source>
-            <translation>Den Agenten fragen … (Eingabe sendet, Umschalt+Eingabe: neue Zeile, ↑/↓: frühere Anfragen)</translation>
+            <translation type="obsolete">Den Agenten fragen … (Eingabe sendet, Umschalt+Eingabe: neue Zeile, ↑/↓: frühere Anfragen)</translation>
         </message>
         <message>
             <source>While working:</source>
@@ -82011,7 +82011,7 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23; without one, fit23's historical term, which weighs a single photon. Not available with PhotonMLE: Background from the rate alone sets its prior. Off by default.</source>
-            <translation>Weiches BIFL. Mit einer Untergrundrate (Untergrund aus der Rate) ist es der Prior auf die Untergrundphotonen von fit23; ohne sie der historische Term von fit23, der nur ein Photon wiegt. Nicht verfügbar mit PhotonMLE: dort setzt allein Untergrund aus der Rate den Prior. Standardmäßig aus.</translation>
+            <translation type="obsolete">Weiches BIFL. Mit einer Untergrundrate (Untergrund aus der Rate) ist es der Prior auf die Untergrundphotonen von fit23; ohne sie der historische Term von fit23, der nur ein Photon wiegt. Nicht verfügbar mit PhotonMLE: dort setzt allein Untergrund aus der Rate den Prior. Standardmäßig aus.</translation>
         </message>
         <message>
             <source>Load a parameter network from a GraphML file (.graphml; .gml of earlier versions) and apply its values, fixed flags and links to the fits.</source>
@@ -88762,6 +88762,22 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>|d| (px)</source>
             <translation>|d| (px)</translation>
+        </message>
+        <message>
+            <source>Ask the agent…</source>
+            <translation>Den Agenten fragen …</translation>
+        </message>
+        <message>
+            <source>Enter sends, Shift+Enter: new line, ↑/↓: earlier prompts.</source>
+            <translation>Eingabe sendet, Umschalt+Eingabe: neue Zeile, ↑/↓: frühere Anfragen.</translation>
+        </message>
+        <message>
+            <source>Reduce Istar by the background contribution. Only for fit23 and fit25.</source>
+            <translation>Istar um den Beitrag des Untergrunds verringern. Nur für fit23 und fit25.</translation>
+        </message>
+        <message>
+            <source>Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23; without one, fit23's historical term, which weighs a single photon. Only for Fit23 and Fit25; with PhotonMLE, Background from the rate alone sets the prior. Off by default.</source>
+            <translation>Weiches BIFL. Mit einer Untergrundrate (Untergrund aus der Rate) ist es der Prior auf die Untergrundphotonen von fit23; ohne sie der historische Term von fit23, der nur ein Photon wiegt. Nur für Fit23 und Fit25; mit PhotonMLE setzt allein Untergrund aus der Rate den Prior. Standardmäßig aus.</translation>
         </message>
     </context>
     <context>

@@ -74682,7 +74682,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Ask the agent… (Enter sends, Shift+Enter: new line, ↑/↓: earlier prompts)</source>
-            <translation>Demander à l’agent… (Entrée envoie, Maj+Entrée : nouvelle ligne, ↑/↓ : requêtes précédentes)</translation>
+            <translation type="obsolete">Demander à l’agent… (Entrée envoie, Maj+Entrée : nouvelle ligne, ↑/↓ : requêtes précédentes)</translation>
         </message>
         <message>
             <source>While working:</source>
@@ -82144,7 +82144,7 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23; without one, fit23's historical term, which weighs a single photon. Not available with PhotonMLE: Background from the rate alone sets its prior. Off by default.</source>
-            <translation>BIFL doux. Avec un taux de fond (Fond à partir du taux), c'est l'a priori sur les photons de fond de fit23 ; sans taux, le terme historique de fit23, qui pèse un seul photon. Indisponible avec PhotonMLE : seul Fond à partir du taux y fixe l'a priori. Désactivé par défaut.</translation>
+            <translation type="obsolete">BIFL doux. Avec un taux de fond (Fond à partir du taux), c'est l'a priori sur les photons de fond de fit23 ; sans taux, le terme historique de fit23, qui pèse un seul photon. Indisponible avec PhotonMLE : seul Fond à partir du taux y fixe l'a priori. Désactivé par défaut.</translation>
         </message>
         <message>
             <source>Load a parameter network from a GraphML file (.graphml; .gml of earlier versions) and apply its values, fixed flags and links to the fits.</source>
@@ -88895,6 +88895,22 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>|d| (px)</source>
             <translation>|d| (px)</translation>
+        </message>
+        <message>
+            <source>Ask the agent…</source>
+            <translation>Demander à l’agent…</translation>
+        </message>
+        <message>
+            <source>Enter sends, Shift+Enter: new line, ↑/↓: earlier prompts.</source>
+            <translation>Entrée envoie, Maj+Entrée : nouvelle ligne, ↑/↓ : requêtes précédentes.</translation>
+        </message>
+        <message>
+            <source>Reduce Istar by the background contribution. Only for fit23 and fit25.</source>
+            <translation>Réduit Istar de la contribution du fond. Seulement pour fit23 et fit25.</translation>
+        </message>
+        <message>
+            <source>Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23; without one, fit23's historical term, which weighs a single photon. Only for Fit23 and Fit25; with PhotonMLE, Background from the rate alone sets the prior. Off by default.</source>
+            <translation>BIFL doux. Avec un taux de fond (Fond à partir du taux), c'est l'a priori sur les photons de fond de fit23 ; sans taux, le terme historique de fit23, qui pèse un seul photon. Seulement pour Fit23 et Fit25 ; avec PhotonMLE, seul Fond à partir du taux fixe l'a priori. Désactivé par défaut.</translation>
         </message>
     </context>
     <context>
