@@ -18,6 +18,7 @@ class Fail(logging.Handler):
             raise AssertionError(record.getMessage())
 logging.getLogger().addHandler(Fail())
 class Painter:
+    _emtk_font = (None, 0.0)  # emtk's default font
     def text_width(self, text): return len(str(text))*7
     def line_height(self): return 14
     def __getattr__(self,name): return lambda *a, **kw: None
@@ -52,6 +53,8 @@ def test_native_real_simulation_fit_exports_numerical_rates(tmp_path, caplog):
         assert model.analysis.fit.rate_matrix.shape == (2, 2)
 
         class Painter:
+            _emtk_font = (None, 0.0)  # emtk's default font
+
             def text_width(self, text):
                 return len(str(text)) * 7
 
