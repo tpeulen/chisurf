@@ -1167,11 +1167,6 @@ class LifecyclePanel(Panel):
     def type_options(self) -> list[str]:
         return sorted(self.definitions)
 
-    def set_entity(self, entity_type: str, entity_id: str) -> None:
-        """Pre-select an entity (opening the panel from a record)."""
-        self.entity_type = entity_type
-        self.entity_id = entity_id
-
     def state_text(self) -> str:
         return f"Current state: {self.current or '—'}"
 

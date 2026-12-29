@@ -1,4 +1,4 @@
-"""The native Burst Selection app (cards BS1 to BS6): emtk over :class:`.model.BurstSelectionModel`, no Qt behind it.
+"""The native Burst Selection app (cards BS1 to BS6): emtk over :class:`.model.BurstSelectionModel`.
 
 Files, output, the burst search, the filter, the display, the histogram, the scatter, the bursts and the summary are
 the spec ``native.view.json`` (tables as ``data_table`` / ``table`` sections); the parameters of the selected search

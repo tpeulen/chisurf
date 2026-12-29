@@ -1192,38 +1192,6 @@ class Measurement:
 
     # -- writing --------------------------------------------------------------
 
-    def add_instrument(
-        self,
-        raw_path: str | Path,
-        artifact_kind: str = "tttr_photon_stream",
-        *,
-        as_sidecar: bool = False,
-    ) -> int:
-        """Add an instrument file verbatim or as an external sidecar.
-
-        Parameters
-        ----------
-        raw_path : str or Path
-            The instrument file.
-        artifact_kind : str, optional
-            The artifact kind, default "tttr_photon_stream".
-        as_sidecar : bool, optional
-            Whether to record as an external sidecar reference.
-
-        Returns
-        -------
-        int
-            The object UID.
-        """
-        self._require_writable()
-        raw = Path(raw_path)
-        if not raw.exists():
-            raise PtoMfdbError(f"no such instrument file: {raw}")
-        uid = self._add_instrument(raw, artifact_kind, as_sidecar=as_sidecar)
-        if not self._instrument_uid:
-            self._instrument_uid = uid
-        return uid
-
     def put_table(
         self,
         name: str,

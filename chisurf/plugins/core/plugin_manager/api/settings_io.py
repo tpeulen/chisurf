@@ -105,12 +105,6 @@ class PluginSettings:
         """Whether the table hides switched-off plugins."""
         self._data["hide_disabled_plugins"] = bool(hide)
 
-    def set_icon_generation(self, **values: Any) -> None:
-        """Update the AI icon-generation settings."""
-        block = dict(self._data.get("icon_generation") or {})
-        block.update({k: v for k, v in values.items() if v is not None})
-        self._data["icon_generation"] = block
-
     def move(self, key: str, keys_in_order: list[str], delta: int) -> None:
         """Move *key* one position up or down and renumber the whole sequence 0..n-1."""
         sequence = [k for k in keys_in_order if k]

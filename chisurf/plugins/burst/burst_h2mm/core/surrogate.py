@@ -24,7 +24,7 @@ over-determine the model (many bursts).  A trained surrogate is specific to a
 trained on; it does not ship pretrained.  Train one with :func:`train_surrogate`
 and cache it, or fall back to EM (:func:`~.engines.fit_states`).
 
-This module has **no Qt / ChiSurf-GUI dependency** and uses only ``numpy`` plus
+This module uses only ``numpy`` plus
 the in-tree estimators of :mod:`chisurf.core.ml` (``MLPRegressor``,
 ``StandardScaler``) for the network, and the photon library's burst features
 through ``IMP.bff.HmmSurrogate`` (present only in an IMP.bff built with

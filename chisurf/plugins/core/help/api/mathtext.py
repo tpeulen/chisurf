@@ -1108,15 +1108,6 @@ class MathRenderer:
         return f'<img src="data:image/png;base64,{encoded}"{attrs}{style} alt="{alt}">'
 
 
-def _png_size(data: bytes) -> tuple[int, int]:
-    """Read the pixel size out of a PNG header without decoding the image."""
-    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
-        return 0, 0
-    width = int.from_bytes(data[16:20], "big")
-    height = int.from_bytes(data[20:24], "big")
-    return width, height
-
-
 #: ``$$…$$``, ``\[…\]``, ``$…$`` and ``\(…\)``, in that precedence.
 _MATH_PATTERNS = (
     (re.compile(r"\$\$(.+?)\$\$", re.DOTALL), True),

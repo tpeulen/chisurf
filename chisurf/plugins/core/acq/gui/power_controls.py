@@ -889,42 +889,6 @@ class AveragePowerMixin(RecordHost):
         except Exception:
             return "— µW"
 
-    def power_control_sections(self):
-        """The compact Laser-page control: color selector, calibrated reading, editable
-        target slider (its commit calls :meth:`request_power_target`), Cancel/off, and the
-        compact status and warning lines. There is no Set µW and no Other-lasers-off
-        button: the committed target is the one gesture, and isolation is part of it."""
-        return [
-            {
-                "type": "choice",
-                "attr": "power_selected_slot",
-                "label": "Color / laser",
-                "options_source": "power_head_options",
-                "call": "power_selection_changed",
-                "description": "Only connected heads are offered. Selecting never switches a laser on.",
-            },
-            {"type": "info", "source": "power_reading"},
-            {
-                "type": "custom",
-                "key": "power_target_slider",
-                "description": "Editable target in µW. Committing it is the one gesture that may allow light: "
-                "other heads go to zero, the excitation shutter opens and only this head is "
-                "enabled, from verified readback. Zero disables this head and never opens a shutter.",
-            },
-            {
-                "type": "button_row",
-                "buttons": [
-                    {
-                        "action": "cancel_power_target",
-                        "label": "Cancel + laser off",
-                        "description": "Cancel the adjustment and block all emission. Immediate and always allowed.",
-                    },
-                ],
-            },
-            {"type": "info", "source": "power_change_warning", "wrap": True},
-            {"type": "info", "source": "power_message", "wrap": True},
-        ]
-
 
 class SimplePowerPanelModel:
     """Manual measured pairs; no pulse/repetition controls or mandatory dark step."""

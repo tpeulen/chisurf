@@ -168,7 +168,7 @@ def contract_descriptor() -> dict[str, Any]:
 
     The descriptor intentionally stays dependency-free and JSON-schema-like so
     desktop GUI, ZMQ JSON-RPC, CLI callers and future node/workflow runtimes can
-    validate their own payloads without importing Qt or tttrlib.
+    validate their own payloads without importing tttrlib.
     """
     return {
         "plugin_id": PLUGIN_ID,

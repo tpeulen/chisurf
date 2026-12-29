@@ -438,9 +438,6 @@ class TerminalScreen:
 
     # ── erasing and editing ───────────────────────────────────────────────
 
-    def _blank_line(self) -> list[tuple[str, SgrState]]:
-        return []
-
     def _erase_line(self, mode: int) -> None:
         line = self._lines[self._row]
         if mode == 0:

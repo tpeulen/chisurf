@@ -2598,26 +2598,6 @@ def _plot_correlations(
         implot.end_plot()
 
 
-def _plot_correlation(
-    corr: dict, height: float, fit_tau: np.ndarray | None = None, fit_g: np.ndarray | None = None
-) -> None:
-    """The live correlation curve G(tau) - 1 on a logarithmic lag axis with optional model fit overlay."""
-    from emtk import implot
-
-    tau = np.asarray(corr.get("tau_s", ()), dtype=float)
-    g = np.asarray(corr.get("g", ()), dtype=float)
-    width = im.get_content_region_avail()[0]
-    if implot.begin_plot("##correlation", (width, height), implot.FLAGS_NO_TITLE):
-        implot.setup_axes(tr("lag time τ (s)"), tr("G(τ) − 1"))
-        implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
-        keep = (tau > 0) & np.isfinite(g)
-        if keep.any():
-            implot.plot_line(tr("correlation"), tau[keep], g[keep])
-        if fit_tau is not None and fit_g is not None and len(fit_tau) > 0:
-            implot.plot_line(tr("fit (diffusion + bunching)"), fit_tau, fit_g)
-        implot.end_plot()
-
-
 def _histogram_display_grid(counts, scale: str, cap: float):
     """Return display-only values and upper scale in linear or log10(1+count)."""
     grid = np.maximum(np.asarray(counts, dtype=float), 0.0)
@@ -2793,13 +2773,6 @@ def _rate_text(hz: float) -> str:
     if a >= 0.995e3:
         return f"{hz / 1e3:.1f} kHz"
     return f"{hz:.0f} Hz"
-
-
-def _rate_value(hz: float) -> None:
-    """One count rate in large digits (the dock's point is reading it from the desk)."""
-    im.push_font_scale(1.9)
-    im.text(_rate_text(hz))
-    im.pop_font_scale()
 
 
 def _view_limit(lo: float, hi: float, data_lo: float, data_hi: float) -> tuple[float, float]:

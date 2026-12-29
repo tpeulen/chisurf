@@ -77,16 +77,6 @@ class BurstIdsModel(TableModel):
         first, last = int(self.first[j]), int(self.last[j])
         return f"{self.files[int(self.file[j])]}: photons {first} .. {last} ({last - first + 1})"
 
-    def column_text(self, key):
-        head = [row[0 if key == "Field" else 1] for row in self.summary]
-        if key == "Field":
-            return head + [f"Burst {j}" for j in range(1, len(self.first) + 1)]
-        names = self.files
-        return head + [
-            f"{names[f]}: photons {a} .. {b} ({b - a + 1})"
-            for f, a, b in zip(self.file.tolist(), self.first.tolist(), self.last.tolist())
-        ]
-
     def rows(self):
         """Every ``(field, value)`` pair, in order (for a test or an export)."""
         return [(self.value(i, "Field"), self.value(i, "Value")) for i in range(self.row_count())]

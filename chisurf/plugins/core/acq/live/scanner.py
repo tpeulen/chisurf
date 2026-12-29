@@ -685,13 +685,6 @@ class ImageSimSource:
         return PhotonBatch(macro, micro, channel, event=event)
 
 
-def _emit_overflow(out: list, n: int) -> None:
-    while n > 0:
-        k = min(n, 1023)
-        out.append(0xFE000000 | k)
-        n -= k
-
-
 class PointSimSource:
     """The simulated sample under a parked focus: a point measurement's photons.
 

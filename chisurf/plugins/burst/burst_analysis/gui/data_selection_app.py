@@ -3,7 +3,7 @@
 :class:`BurstDataSelectionModel` holds the raw TTTR files every later step reads and the role
 each is assigned to -- measurement, buffer, and per colour of the detector setup an IRF and a
 reference dye (:mod:`..samples`) -- and registers each newly added local file in MMFDB (object
-store + raw-data registry) through :func:`import_raw_file`. Nothing in it imports Qt.
+store + raw-data registry) through :func:`import_raw_file`.
 
 :class:`BurstDataSelectionApp` draws a *source* -- the model, or any object that speaks the same
 few methods (``paths``, ``add_paths``, ``remove_index``, ``clear``, ``mmfdb_payload``,
@@ -644,7 +644,7 @@ class _SampleInput(NamedWorkspaceInput):
 
 
 class BurstDataSelectionApp(TourTarget, ImApp):
-    """What the workflow works on, by role, and the calibrations of the non-measurement files (emtk; no Qt).
+    """What the workflow works on, by role, and the calibrations of the non-measurement files.
 
     The Input section (top) lists the workspace's photon streams; the assignment table (bottom)
     has one row per role -- Measurement, Buffer, and per colour of the detector setup an IRF and

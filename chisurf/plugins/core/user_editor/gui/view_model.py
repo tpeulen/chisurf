@@ -92,10 +92,6 @@ class UserEditorViewModel:
 
     # -- table -----------------------------------------------------------
 
-    def user_rows(self) -> list[dict[str, Any]]:
-        """The table source."""
-        return [u.as_record() for u in self.users]
-
     def select_row(self, record: Any) -> None:
         """Called by the table when the selection moves."""
         # A message about the previous account ("New account...", "Changes

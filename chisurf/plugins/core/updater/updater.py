@@ -1762,23 +1762,6 @@ class PackageManager:
         ok, out, err, _ = self._popen(args)
         return ok, (out if ok else err)
 
-    def dry_run_update_all(self, prefix: str | None = None) -> tuple[bool, Any, str]:
-        args = self._with_prefix([self.pkg_exe(), "update", "--dry-run", "--json", "--all"], prefix)
-        ok, out, err, _ = self._popen(args)
-        data = None
-        if ok:
-            try:
-                data = json.loads(out)
-            except Exception:
-                ok = False
-                err = err or "Failed to parse dry-run update JSON"
-        return ok, data, err
-
-    def clean_all(self) -> tuple[bool, str]:
-        args = [self.pkg_exe(), "clean", "-y", "--all"]
-        ok, out, err, _ = self._popen(args)
-        return ok, (out if ok else err)
-
     # ----- Environments -----
     def list_envs(self) -> tuple[bool, list[str], str]:
         args = [self.pkg_exe(), "env", "list", "--json"]
@@ -1895,38 +1878,6 @@ class PackageManager:
                     pass
         return ok, channels, err
 
-    def ensure_micromamba(self, prefix: str | None = None) -> tuple[bool, str]:
-        """Ensure micromamba is present in the target environment prefix.
-
-        If missing, attempts installation into prefix via existing conda or mamba.
-        """
-        target = prefix or sys.prefix
-        ext = ".exe" if self.system == "windows" else ""
-        sub = "Scripts" if self.system == "windows" else "bin"
-        local_binary = os.path.join(target, sub, f"micromamba{ext}")
-        if os.path.isfile(local_binary):
-            self._pkg_exe_cache = local_binary
-            return True, f"Micromamba is present at {local_binary}"
-
-        solver = shutil.which("mamba") or shutil.which("conda")
-        if not solver and self._pkg_exe_cache and os.path.isabs(self._pkg_exe_cache):
-            solver = self._pkg_exe_cache
-        if (
-            not solver
-            or not os.path.isfile(solver)
-            or "micromamba" in os.path.basename(solver).lower()
-        ):
-            return False, "No conda/mamba solver available to bootstrap micromamba"
-
-        ok, out, err, _ = self._popen(
-            [solver, "install", "-y", "-p", target, "-c", "conda-forge", "micromamba"]
-        )
-        if ok:
-            self._pkg_exe_cache = None
-            exe = self.pkg_exe()
-            return True, f"Successfully installed micromamba: {exe}"
-        return False, err or out
-
     def add_channel(self, channel: str) -> tuple[bool, str]:
         args = [self.pkg_exe(), "config", "--add", "channels", channel]
         ok, out, err, _ = self._popen(args)
@@ -1936,16 +1887,6 @@ class PackageManager:
         args = [self.pkg_exe(), "config", "--remove", "channels", channel]
         ok, out, err, _ = self._popen(args)
         return ok, (out if ok else err)
-
-    def set_channels(self, channels: list[str]) -> tuple[bool, str]:
-        ok, out = self._popen([self.pkg_exe(), "config", "--remove-key", "channels"])[:2]
-        last_msg = ""
-        for ch in channels:
-            ok2, msg = self.add_channel(ch)
-            last_msg = msg
-            if not ok2:
-                return False, msg
-        return True, (last_msg or "Channels updated")
 
 
 def build_installed_vs_latest_changelog(

@@ -9,7 +9,7 @@ as arrays, and the emtk app only draws them.
 defaults, and the parameters recorded with a run are this run's (``dT_min``, ``use_gap_fill``). The registry search
 reads none of them.
 
-Nothing here imports Qt, emtk or ``chisurf.gui``.
+Nothing here imports emtk or ``chisurf.gui``.
 """
 
 from __future__ import annotations

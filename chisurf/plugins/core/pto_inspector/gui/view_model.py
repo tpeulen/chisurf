@@ -379,7 +379,3 @@ class PtoInspectorViewModel:
         """Select a node and ask the host to open its tool (graph double-click)."""
         self.select_node(node)
         self.notify("open_tool")
-
-    def request_tool(self) -> None:
-        """Ask the host to open the tool for the current selection."""
-        self.notify("open_tool")

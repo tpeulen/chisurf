@@ -5,7 +5,7 @@ photon streams), or files dropped on the window -- and processed, one short row 
 :class:`..more_samples.Recipe` the workflow hands it: the pipeline as the user tuned it on the
 first data. The work runs off the UI thread (:class:`..more_samples.SampleQueue`): the shell's busy
 overlay shows it and its Stop stops it. Simple: the drop target, the table and Run. Advanced: the
-recipe, part by part, and Re-run of the selected sample. Nothing in it imports Qt.
+recipe, part by part, and Re-run of the selected sample.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ HERE = Path(__file__).resolve().parent
 
 
 class BurstMoreSamplesApp(TourTarget, ImApp):
-    """The further measurements of a burst workflow and their processing (emtk; no Qt).
+    """The further measurements of a burst workflow and their processing.
 
     Parameters
     ----------
