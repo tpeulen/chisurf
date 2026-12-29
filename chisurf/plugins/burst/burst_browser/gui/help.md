@@ -8,7 +8,7 @@ A burst run of the Datasets, picked in the **Input** section: the result of Burs
 
 ## Steps
 
-1. Pick a run in the [Input section](chisurf:tool/burst_browser#workspace_input_rows) and press **Use selected**.
+1. Click a run in the [Input section](chisurf:tool/burst_browser#workspace_input_rows).
 2. Choose the [Detector](chisurf:tool/burst_browser#detector) the columns refer to. **All** takes the columns of the whole burst.
 3. Choose the [Histogram column](chisurf:tool/burst_browser#hist_column).
 4. Set the gates: [E Range](chisurf:tool/burst_browser#e_range), **S Range** and **Photon Size Range**. A [region preset](chisurf:tool/burst_browser#region_presets) sets the *E* gate in one press. With *E* or *S* in the histogram, drag the edges of the shaded band.
