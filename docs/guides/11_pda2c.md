@@ -81,9 +81,10 @@ a width of 6 Å its mean is 49.3 Å and its efficiency 0.580 instead of 0.560. F
 ## Building the histograms
 
 The **PDA histograms** tool (*Spectroscopy → Single-Molecule → PDA histograms*,
-{doc}`120_pda_histograms`) is the PDA reader with a window. Above its settings are two
-Inputs — **Burst IDs** (bursts gated and exported in ndX) and **photon streams** — and
-below them five panels — **Colours** (2 or 3) and:
+{doc}`120_pda_histograms`) is the PDA reader with a window. It has no input list: open
+it on photon streams, a burst run or Burst IDs (**Open in… → PDA histograms** in the
+Datasets, or ndX's **Send selection to → PDA**), and **Bursts** names what is read.
+Below **Compute S1S2 histograms** are the panels **Colours** (2 or 3) and:
 
 - **Detector**: *Setup* picks a saved detector setup; each colour row then takes
   the setup's detector of that colour, its routing *Channels* and, with two
@@ -95,9 +96,10 @@ below them five panels — **Colours** (2 or 3) and:
 - **Acquisition**: *Min. photons*/*Max. photons*, and the time-window list. *Time window (ms)* and
   **+** add an entry (for example `20 ph @ 1 ms`); every entry is read as a dataset of its own.
   Double-click or press Delete to remove one.
-- **Files**: drop TTTR files, `.bur` burst tables or burst-analysis folders onto
-  the list; only ticked entries are read by **Compute S1S2 histograms**. With
-  *Auto load* a drop is read at once and the list is emptied afterwards.
+- **Files** (only with **Advanced**): drop TTTR files, `.bur` burst tables or
+  burst-analysis folders onto the list; only ticked entries are read by
+  **Compute S1S2 histograms**. With *Auto load* a drop is read at once and the
+  list is emptied afterwards.
 
 What an entry stands for:
 

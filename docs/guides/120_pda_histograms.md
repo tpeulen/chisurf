@@ -136,6 +136,7 @@ histograms** sits right under it, above the settings.
 
 The tool has no input list. Open it on data: right-click photons, a burst run or Burst IDs in the
 Datasets and choose **Open in… → PDA histograms**, or use ndX's **Send selection to → PDA**.
+Without data of your own, **Load example** brings a simulated burst run with two FRET levels.
 
 Press **Compute S1S2 histograms**. The line under it says how many datasets were added.
 
