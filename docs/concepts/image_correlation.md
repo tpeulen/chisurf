@@ -567,4 +567,4 @@ central lags.
 
 ## See also
 
-- Tools in ChiSurf: **RICS-Precision** (`chisurf/plugins/calculator/rics_precision/`) for choosing the dwell time, and **Flow Maps** (`chisurf/plugins/microscopy/img_flow/`) for the STICS velocity field.
+- Tools in ChiSurf: **RICS Precision** (`chisurf/plugins/calculator/rics_precision/`) for choosing the dwell time, and **Flow Maps** (`chisurf/plugins/microscopy/img_flow/`) for the STICS velocity field.
