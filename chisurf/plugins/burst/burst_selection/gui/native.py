@@ -1120,6 +1120,8 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         if note:
             im.text_disabled(note)
         title = f"{m.hist_feature}: {int(counts.sum())} bursts in the visible window"
+        if (m.gmm_result or {}).get("x") is not None and n_all > int(counts.sum()):
+            title += f", the fit of all {n_all}, scaled"
         if implot.begin_plot(title + "##histogram", (-1, -112 if m.gmm_rows() else -1)):
             implot.setup_axes(m.hist_feature, "Bursts")
             if (m.gmm_result or {}).get("x") is not None:

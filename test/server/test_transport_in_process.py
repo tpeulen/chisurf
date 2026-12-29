@@ -72,3 +72,25 @@ def test_removing_a_data_set_keeps_the_list_the_session_holds(monkeypatch):
     assert api.remove_datasets(dataset_uids=[curves[1].unique_identifier])["ok"]
     assert chisurf.imported_datasets is live
     assert [d["name"] for d in api.list_datasets()] == ["kept"]
+
+
+def test_a_subscriber_hears_the_events_when_the_client_is_drained():
+    from chisurf.server.eventbus import InProcessEventBus
+    from chisurf.web import BusEventSubscriber
+
+    bus, heard = InProcessEventBus(), []
+    client = ChisurfClient.in_process(lambda method, params: {}, BusEventSubscriber(bus))
+    client.subscribe("fit.", heard.append)
+    bus.publish("fit.updated", {"fit_uid": "u1"})
+    bus.publish("dataset.added", {})
+    assert heard == []
+    client.drain()
+    assert [event["fit_uid"] for event in heard] == ["u1"]
+    client.unsubscribe("fit.", heard.append)
+    client.close()
+    client.drain()
+
+    silent = ChisurfClient.in_process(lambda method, params: {})
+    silent.subscribe("fit.", heard.append)
+    silent.drain()
+    silent.close()

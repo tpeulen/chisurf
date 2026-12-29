@@ -224,6 +224,8 @@ def test_a_frozen_parameter_gets_one_verdict_whatever_its_value(value):
     # And it is said out loud: R-hat is 1.0 here, so nothing else would.
     messages = dg.convergence_warnings([e])
     assert any("never moved" in m and "tau1" in m for m in messages)
+    assert any(m.startswith("1 parameter never moved") for m in messages)
+    assert any(m.startswith("2 parameters never moved") for m in dg.convergence_warnings([e, e]))
 
 
 def test_a_moving_parameter_is_not_reported_as_frozen():
@@ -260,7 +262,7 @@ def test_an_undefined_rhat_says_which_failure_it_is():
         return hits[0]
 
     stuck = _message(disagreeing, "stuck")
-    assert "disagree completely between chains" in stuck
+    assert stuck.startswith("1 parameter disagrees completely between chains")
     assert "R-hat is infinite" in stuck
 
     bad_draw = _message(contaminated, "bad_draw")

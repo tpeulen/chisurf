@@ -306,9 +306,7 @@ def burst_selection_details(address, bursts: bool = True) -> dict:
         summary.append(("Gate", _gate_text(gate) if isinstance(gate, dict) else str(gate)))
     if not gates:
         summary.append(("Gate", "none: every displayed burst"))
-    for key, value in (doc.get("display_filter") or {}).items():
-        if value not in (None, False, "", [], {}):
-            summary.append((f"Display filter: {key}", json.dumps(value)))
+    summary += _display_filter_lines(doc)
     table = doc.get("table") or {}
     digest = str(table.get("columns_sha256", ""))
     summary.append(
@@ -395,6 +393,33 @@ def _short_run(source: str, container: str) -> str:
 
 
 _TOOLTIPS: dict = {}
+
+
+def _display_filter_lines(doc: dict) -> list[tuple[str, str]]:
+    """The stored display filter of a selection in words, for the columns it names."""
+    state = doc.get("display_filter") or {}
+    columns = list(doc.get("columns") or [])
+
+    def name(index) -> str:
+        known = isinstance(index, int) and 0 <= index < len(columns)
+        return str(columns[index]) if known else f"column {index}"
+
+    lines = []
+    axes = [name(index) for index in state.get("axis_indices") or []]
+    kinds = [
+        text for key, text in (("mask_inf", "infinite"), ("mask_nan", "missing")) if state.get(key)
+    ]
+    if kinds:
+        of = f" in {', '.join(axes[:2])}" if axes else ""
+        lines.append(("Display filter", f"without bursts of {' or '.join(kinds)} values{of}"))
+    if state.get("z_range"):
+        low, high = state["z_range"]
+        lines.append(("Display filter", f"{axes[2] if len(axes) > 2 else 'z'} {low:g} .. {high:g}"))
+    if state.get("cluster_label") is not None:
+        lines.append(("Display filter", f"cluster {state['cluster_label']}"))
+    if state.get("slice_key") is not None:
+        lines.append(("Display filter", f"playback slice {json.dumps(state['slice_key'])}"))
+    return lines
 
 
 def burst_selection_tooltip(address) -> str:

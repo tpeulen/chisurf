@@ -662,6 +662,14 @@ def summarize(
     return out
 
 
+def _parameters(found: typing.Sequence[typing.Any], verb: str = "") -> str:
+    """``1 parameter has`` or ``3 parameters have``: the subject of a message on *found*."""
+    if len(found) == 1:
+        verb = {"have": "has"}.get(verb, verb and f"{verb}s")
+        return f"1 parameter {verb}".rstrip()
+    return f"{len(found)} parameters {verb}".rstrip()
+
+
 def convergence_warnings(
     summary: typing.Sequence[typing.Dict[str, typing.Any]],
     rhat_threshold: float = RHAT_THRESHOLD,
@@ -694,7 +702,7 @@ def convergence_warnings(
     if bad_rhat:
         worst = max(bad_rhat, key=lambda e: e["rhat"])
         messages.append(
-            f"{len(bad_rhat)} parameter(s) have rank-normalised split R-hat > "
+            f"{_parameters(bad_rhat, 'have')} rank-normalised split R-hat > "
             f"{rhat_threshold} (worst: {worst['name']} at {worst['rhat']:.3f}) -- "
             "the chains have not mixed in location or in spread; sample longer "
             "or improve the proposal."
@@ -710,7 +718,7 @@ def convergence_warnings(
             else "the quantiles a credible interval is made of"
         )
         messages.append(
-            f"{len(low)} parameter(s) have a {what} effective sample size below "
+            f"{_parameters(low, 'have')} a {what} effective sample size below "
             f"{ess_threshold:g} (worst: {worst['name']} at {worst[key]:.0f}) -- "
             f"{governs} are dominated by sampling noise."
         )
@@ -721,7 +729,7 @@ def convergence_warnings(
         if low_ess:
             worst = min(low_ess, key=lambda e: e["ess"])
             messages.append(
-                f"{len(low_ess)} parameter(s) have an effective sample size below "
+                f"{_parameters(low_ess, 'have')} an effective sample size below "
                 f"{ess_threshold:g} (worst: {worst['name']} at {worst['ess']:.0f})."
             )
     # A parameter that never moved is the one failure the numbers cannot state
@@ -730,7 +738,7 @@ def convergence_warnings(
     frozen = [e for e in summary if e.get("frozen")]
     if frozen:
         messages.append(
-            f"{len(frozen)} parameter(s) never moved -- every draw is identical "
+            f"{_parameters(frozen)} never moved -- every draw is identical "
             f"(e.g. {frozen[0]['name']} at {frozen[0]['mean']:g}); the sample "
             "size and the Monte-Carlo error are undefined, not perfect. A "
             "parameter pinned at a bound, or one the proposal never reaches, "
@@ -743,7 +751,7 @@ def convergence_warnings(
     stuck = [e for e in summary if e.get("rhat", np.nan) == np.inf]
     if stuck:
         messages.append(
-            f"{len(stuck)} parameter(s) disagree completely between chains "
+            f"{_parameters(stuck, 'disagree')} completely between chains "
             f"(e.g. {stuck[0]['name']}): R-hat is infinite -- every chain is "
             "constant on its own while the chains sit at different values, so "
             "there is no within-chain spread to compare the disagreement to."
@@ -753,7 +761,7 @@ def convergence_warnings(
     if contaminated:
         worst = max(contaminated, key=lambda e: e["n_nonfinite"])
         messages.append(
-            f"{len(contaminated)} parameter(s) contain non-finite draws "
+            f"{_parameters(contaminated, 'contain')} non-finite draws "
             f"(e.g. {worst['name']}, {worst['n_nonfinite']} of "
             f"{worst['n_chains'] * worst['n_draws']}) -- R-hat and the "
             "sample-size statistics are undefined for them, not merely poor; "
@@ -763,7 +771,7 @@ def convergence_warnings(
     if too_short:
         e = too_short[0]
         messages.append(
-            f"{len(too_short)} parameter(s) have too few draws for R-hat "
+            f"{_parameters(too_short, 'have')} too few draws for R-hat "
             f"(e.g. {e['name']}: {e['n_chains']} chain(s) x {e['n_draws']} "
             "draw(s) after burn-in) -- a split half needs two draws, and a "
             "single chain needs four before its halves can be compared."

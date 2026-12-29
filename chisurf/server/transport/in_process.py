@@ -21,17 +21,38 @@ class InProcessTransport:
     ----------
     handler : callable
         ``handler(method, params)``, a server's dispatch; it runs on the calling thread.
+    events : object, optional
+        The server's events, with ``subscribe``, ``unsubscribe``, ``drain`` and ``stop``. Without
+        it a subscriber is never called.
     """
 
-    def __init__(self, handler: Callable[[str, dict[str, Any]], Any]) -> None:
+    def __init__(self, handler: Callable[[str, dict[str, Any]], Any], events: Any = None) -> None:
         self._handler = handler
+        self._events = events
         self._request_id = 0
 
     def connect(self) -> None:
         """Nothing to connect."""
 
     def close(self) -> None:
-        """Nothing to close."""
+        """Stop listening to the events."""
+        if self._events is not None:
+            self._events.stop()
+
+    def subscribe(self, topic: str = "", callback: Callable | None = None) -> None:
+        """Call *callback* from :meth:`drain` for every event whose topic begins with *topic*."""
+        if self._events is not None and callback is not None:
+            self._events.subscribe(topic, callback)
+
+    def unsubscribe(self, topic: str, callback: Callable) -> None:
+        """Take *callback* off *topic* again."""
+        if self._events is not None:
+            self._events.unsubscribe(topic, callback)
+
+    def drain(self) -> None:
+        """Hand the events that arrived to their subscribers, on the calling thread."""
+        if self._events is not None:
+            self._events.drain()
 
     def call(self, method: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         """Serve one request and return its JSON-RPC reply."""

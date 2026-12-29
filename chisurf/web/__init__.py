@@ -555,11 +555,12 @@ class WebEventHost:
             self._dispatcher = dispatcher
         return self._dispatcher.dispatch(method, params)
 
-    def connect(self) -> Any:
-        """A client of these services that calls them in this process."""
+    def connect(self, wake: Callable[[], None] | None = None) -> Any:
+        """A client of these services that calls them in this process and hears their events."""
         from chisurf.core.api._client import ChisurfClient
 
-        return ChisurfClient.in_process(self.dispatch)
+        events = BusEventSubscriber(self.event_bus, wake=wake)
+        return ChisurfClient.in_process(self.dispatch, events)
 
     def stop(self) -> None:  # noqa: D401 - the server's shape, minus the sockets
         """Nothing to stop: no sockets were bound."""
@@ -718,6 +719,7 @@ def start_web_session(
     _stage("session", "Starting the local session", 0.3)
     import chisurf
     from chisurf.core.api import ChiSurfAPI
+    from chisurf.core.api.fitting_client import install_fitting_client
     from chisurf.emtk.session import ShellSession
     from chisurf.server.startup import session_state_from_live_chisurf
 
@@ -731,6 +733,9 @@ def start_web_session(
     client = host.connect()
     api = ChiSurfAPI(client=client, mode="server", state=state)
     session = ShellSession(api=api, events=events, server=host, client=client, thread=None)
+    # The tools that work on the session's fits (Global View, the pages of a fit window), as on
+    # the desktop.
+    session.tools = install_fitting_client(host.connect(wake=wake))
     # fit.update() and friends publish on this bus through
     # get_shared_event_bus(), which reads __chisurf_rpc_server__.event_bus --
     # so the page's host is the shared bus's owner, as the desktop's server is.

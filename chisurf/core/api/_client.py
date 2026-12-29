@@ -155,12 +155,18 @@ class ChisurfClient:
         )
 
     @classmethod
-    def in_process(cls, handler: Callable[[str, dict[str, Any]], Any]) -> ChisurfClient:
-        """A client whose calls *handler* (a server's dispatch) serves in this process, no socket."""
+    def in_process(
+        cls, handler: Callable[[str, dict[str, Any]], Any], events: Any = None
+    ) -> ChisurfClient:
+        """A client whose calls *handler* (a server's dispatch) serves in this process, no socket.
+
+        *events* brings the server's events (see
+        :class:`~chisurf.server.transport.in_process.InProcessTransport`).
+        """
         from chisurf.server.transport.in_process import InProcessTransport
 
         client = cls.__new__(cls)
-        client._client = InProcessTransport(handler)
+        client._client = InProcessTransport(handler, events)
         return client
 
     def connect(self) -> None:
@@ -269,11 +275,11 @@ class ChisurfClient:
         return self._client.subscribe(topic, callback)
 
     def unsubscribe(self, topic: str = "", callback: Callable | None = None) -> None:
-        import zmq
-
         if callback is not None:
             self._client.unsubscribe(topic, callback)
             return
+        import zmq
+
         if self._client._sub_socket is not None:
             self._client._sub_socket.setsockopt_string(zmq.UNSUBSCRIBE, topic)
 

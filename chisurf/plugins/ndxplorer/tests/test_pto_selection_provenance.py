@@ -338,6 +338,29 @@ def test_the_tooltip_of_burst_ids_says_what_was_selected_and_how(tmp_path):
     assert "Source burst run:" in text and text.endswith("Double-click: details and provenance")
 
 
+def test_the_display_filter_is_said_in_words_with_the_names_of_its_columns():
+    from chisurf.plugins.ndxplorer.selection_provenance import _display_filter_lines
+
+    doc = {
+        "columns": ["Duration", "E", "S"],
+        "display_filter": {
+            "axis_indices": [1, 2, 0],
+            "mask_inf": True,
+            "mask_nan": True,
+            "z_range": [0.5, 3.0],
+            "cluster_label": 0,
+            "slice_key": None,
+        },
+    }
+    assert [text for _field, text in _display_filter_lines(doc)] == [
+        "without bursts of infinite or missing values in E, S",
+        "Duration 0.5 .. 3",
+        "cluster 0",
+    ]
+    assert _display_filter_lines({"display_filter": {"axis_indices": [1, 2, 9]}}) == []
+    assert _display_filter_lines({}) == []
+
+
 def test_double_click_details_list_the_selection_provenance_and_every_burst(tmp_path):
     from chisurf.plugins.core.table_viewer.gui.app import columns_for_dataset
 

@@ -682,6 +682,14 @@ settle(lambda: bool(names()))
 result["opened"] = names()
 opened = next(d for d in chisurf.imported_datasets if d.name == "one curve")
 result["values"] = [float(v) for v in opened.y]
+# The tools that work on the session's fits (Global View) ask for this client.
+from chisurf.core.api.fitting_client import get_fitting_client
+tools, heard = get_fitting_client(), []
+tools.subscribe("dataset.", heard.append)
+result["tools_reached"] = [d["name"] for d in tools._client.call("dataset.list", {})["datasets"]]
+chisurf.__chisurf_rpc_server__.event_bus.publish("dataset.added", {"name": "for the tools"})
+app.draw(painter, 0, 0, 1200, 800)
+result["tools_heard"] = [event.get("name") for event in heard]
 result["status"] = project.status
 print(json.dumps(result))
 """
@@ -713,6 +721,7 @@ def test_page_factory_boots_without_qt_or_sockets():
     assert out["undone"] == [] and out["redone"] == ["one curve"]
     assert out["opened"] == ["one curve"], out["status"]
     assert out["values"] == [float(v) for v in range(1, 9)]
+    assert "one curve" in out["tools_reached"] and out["tools_heard"] == ["for the tools"]
     assert not out["qt_modules"], f"Qt loaded: {out['qt_modules']}"
 
 
