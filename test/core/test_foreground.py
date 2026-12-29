@@ -153,7 +153,6 @@ NOT_IN_THE_FOREGROUND = {
     "chisurf.emtk.session": "serves a socket",
     "chisurf.plugins.burst.burst_analysis.api.workflow": "serves a socket (a demo)",
     "chisurf.plugins.modelling.proteinmc.api.server": "serves a socket",
-    "chisurf.server.startup": "serves a socket",
     "chisurf.startup.services": "serves a socket",
     "chisurf.core.fitting.mcts.execution": "watches for Stop, which nobody can press meanwhile",
     # they read from another program, which a page cannot start
