@@ -142,6 +142,69 @@ def _send(driver, model, text: str, timeout: float = 300.0) -> None:
     driver.frame(4)
 
 
+def busy() -> None:
+    """Guide 40: a run in progress, one message sent while it works and the next one being typed."""
+    import threading
+
+    from emtk.testing_realistic import RealisticDriver
+
+    from chisurf.core.agent import (
+        AgentConfig,
+        AgentSession,
+        LLMClient,
+        LLMSettings,
+        build_default_registry,
+    )
+    from chisurf.core.agent.llm import LLMResponse
+    from chisurf.plugins.core.agent.gui.panel import make_app
+    from chisurf.plugins.core.code_editor.agent_modes import AgentMode
+
+    asked, answer = threading.Event(), threading.Event()
+
+    class WaitingLLM(LLMClient):
+        """Holds its turn until the picture is taken; nothing is sent anywhere."""
+
+        def complete(self, messages, tools=None):
+            asked.set()
+            answer.wait(60)
+            return LLMResponse(text="Done.", tool_calls=[], raw_message={"role": "assistant", "content": "Done."})
+
+    app = make_app()
+    model = app.chat_gui.model
+    model.provider, model.mode, model.busy_mode = "openrouter", "chisurf_tools", "steer"
+    model.show_provider_settings = False
+    llm = WaitingLLM(LLMSettings(base_url="http://scripted.invalid", model="scripted"))
+
+    def scripted_session(mode):
+        if model._agent_session is None:
+            context = model.build_agent_context(mode)
+            context.working_directory = tempfile.mkdtemp()
+            model._agent_session = AgentSession(
+                llm, context=context, registry=build_default_registry(),
+                config=AgentConfig(max_safety=AgentMode(mode).safety),
+            )
+        return model._agent_session
+
+    model.agent_session_for = scripted_session
+    driver = RealisticDriver(app, (560, 800), real_painter=True)
+    driver.frame(4)
+    model.send_prompt("do a burstwise analysis of the data in tttr/")
+    end = time.monotonic() + 60
+    while not asked.is_set() and time.monotonic() < end:
+        time.sleep(0.05)
+        driver.frame(1)
+    model.send_prompt("only use the files of 2026-11-02")
+    model.input_text = "and save the project afterwards"
+    driver.frame(6)
+    driver.screenshot(FIG / "40_agent_busy.png")
+    print("wrote 40_agent_busy.png", flush=True)
+    answer.set()
+    while model.is_generating and time.monotonic() < end:
+        time.sleep(0.05)
+        driver.frame(1)
+    app.close()
+
+
 def main() -> None:
     """Draw the two figures."""
     from emtk.testing_realistic import RealisticDriver
@@ -191,4 +254,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    busy() if "busy" in sys.argv[1:] else main()
