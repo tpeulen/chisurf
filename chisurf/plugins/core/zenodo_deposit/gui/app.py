@@ -1,6 +1,6 @@
 """Native emtk Zenodo deposit tool: review a record, then upload it as a draft.
 
-The window is the view spec ``zenodo_deposit_emtk.view.json`` drawn by
+The window is the view spec ``zenodo_deposit.view.json`` drawn by
 :func:`emtk.view_form.draw_sections`; the review state, the gate and the
 worker are :class:`~.model.ZenodoDepositModel`. Only Help and Guide are drawn
 here.
@@ -36,7 +36,7 @@ class ZenodoDepositApp(RestsWhenIdle, ImApp):
 
     def __init__(self, model: ZenodoDepositModel | None = None) -> None:
         self.model = model or ZenodoDepositModel(list_in_background=True)
-        spec = json.loads((HERE / "zenodo_deposit_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "zenodo_deposit.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1280, 900))
         self.sections = spec["sections"]
         self.metadata_editor = MetadataEditorWidget(on_apply=self.model.apply_metadata)

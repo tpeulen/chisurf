@@ -22,9 +22,7 @@ from .controller import ProjectJobs
 from .model import ProjectBrowserModel, status_of
 from .panel import ProjectPanel
 
-SPEC = json.loads(
-    Path(__file__).with_name("project_browser_emtk.view.json").read_text(encoding="utf-8")
-)
+SPEC = json.loads(Path(__file__).with_name("project_browser.view.json").read_text(encoding="utf-8"))
 DETAIL_TABS = (
     ("Summary", "summary"),
     ("Artifacts", "artifacts"),

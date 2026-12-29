@@ -187,7 +187,6 @@ class BurstFusionGui(TourTarget):
 
             target = copy.copy(self.model)
             target.settings = copy.deepcopy(self.model.settings)
-            target._observers = []
         if not self.labels.ready:
             fields = [s for s in labelled(self.fusion_panel.get("sections", []))]
             self.labels.measure([f["label"] for f in fields])

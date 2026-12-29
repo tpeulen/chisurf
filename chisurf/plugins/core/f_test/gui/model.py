@@ -7,8 +7,6 @@ from typing import Any
 from chisurf.core.dataspec import load_view_spec
 from chisurf.core.math.statistics import chi2_max, f_test_chi2r, f_test_confidence
 
-_GUI_DIR = Path(__file__).parent
-
 #: Edited attr -> the recompute method it triggers (mirrors the legacy slots).
 _CONF_ATTRS = frozenset({"chi2_2", "n1", "n2"})
 _CHI2_2_ATTRS = frozenset({"chi2_1", "conf_level"})
@@ -34,9 +32,6 @@ class FTestModel:
         self.conf_level_2 = 0.95
         self.chi2_max = 0.0
         self.recompute_chi2_max()
-
-    def view_spec(self):
-        return load_view_spec(_GUI_DIR / "ftest.view.json")
 
     def recompute_conf(self, _value=None) -> None:
         """Confidence that model 2 is justified: ``F.cdf(χ²₁/χ²₂, n₁, n₂)``."""

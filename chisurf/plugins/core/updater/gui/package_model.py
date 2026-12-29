@@ -30,7 +30,6 @@ class PackageManagerModel(DialogMixin):
 
     def __init__(self, manager: PackageManager | None = None) -> None:
         self.manager = manager or PackageManager()
-        self._observers: list[Callable[[str], None]] = []
         self.runner: Callable[..., bool] | None = None
         self.busy = False
         self.tab = 0
@@ -51,19 +50,6 @@ class PackageManagerModel(DialogMixin):
         #: What the app has to do: ``"export"`` / ``"import"`` open a file dialog; ``"export_path:<p>"`` etc. are not used.
         self.request = ""
         self._import_path = ""
-
-    # -- observer plumbing ----------------------------------------------------------------------------------------------- #
-    def add_observer(self, callback: Callable[[str], None]) -> None:
-        """Register a callback invoked with an event name after every change."""
-        self._observers.append(callback)
-
-    def notify(self, event: str = "changed") -> None:
-        """Tell observers something changed."""
-        for callback in list(self._observers):
-            try:
-                callback(event)
-            except Exception:  # pragma: no cover
-                pass
 
     @property
     def status_text(self) -> str:

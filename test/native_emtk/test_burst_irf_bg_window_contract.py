@@ -44,8 +44,8 @@ def test_authored_primary_dimensions_reach_constructor(tmp_path, monkeypatch):
     primary["window"] = {"width": 960, "height": 640}
     (tmp_path / "irf_bg.view.json").write_text(json.dumps(primary))
     # The results spec is an independent resource consumed by the same GUI.
-    (tmp_path / "irf_bg_results_emtk.view.json").write_bytes(
-        Path(owner.__file__).with_name("irf_bg_results_emtk.view.json").read_bytes()
+    (tmp_path / "irf_bg_results.view.json").write_bytes(
+        Path(owner.__file__).with_name("irf_bg_results.view.json").read_bytes()
     )
     monkeypatch.setattr(owner, "__file__", str(tmp_path / "app.py"))
     app = owner.create_app()
@@ -64,8 +64,8 @@ def test_missing_primary_declaration_uses_family_fallback(tmp_path, monkeypatch)
     primary = json.loads(Path(owner.__file__).with_name("irf_bg.view.json").read_text())
     primary.pop("window")
     (tmp_path / "irf_bg.view.json").write_text(json.dumps(primary))
-    (tmp_path / "irf_bg_results_emtk.view.json").write_bytes(
-        Path(owner.__file__).with_name("irf_bg_results_emtk.view.json").read_bytes()
+    (tmp_path / "irf_bg_results.view.json").write_bytes(
+        Path(owner.__file__).with_name("irf_bg_results.view.json").read_bytes()
     )
     monkeypatch.setattr(owner, "__file__", str(tmp_path / "app.py"))
     app = owner.create_app()

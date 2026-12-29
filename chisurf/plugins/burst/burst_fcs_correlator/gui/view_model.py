@@ -6,8 +6,6 @@ from typing import Any
 
 from ..core.algorithms import BurstFcsSettings
 
-_GUI_DIR = Path(__file__).parent
-
 
 class _BurstFcsModel:
     """Settings model + plot data sources for the declarative editor."""
@@ -25,11 +23,6 @@ class _BurstFcsModel:
         self.tmin_fit = 0.002
         self.tmax_fit = 0.0
         self._selected: dict[str, Any] | None = None
-
-    def view_spec(self):
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_GUI_DIR / "burst_fcs.view.json")
 
     # -- settings <-> core ---------------------------------------------
     def to_settings(self) -> BurstFcsSettings:

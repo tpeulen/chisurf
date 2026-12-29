@@ -16,7 +16,7 @@ from emtk.testing import RecordingPainter
 
 HERE = Path(__file__).parent
 GUI = HERE.parent / "gui"
-SPEC = json.loads((GUI / "plot_settings_emtk.view.json").read_text(encoding="utf-8"))
+SPEC = json.loads((GUI / "plot_settings.view.json").read_text(encoding="utf-8"))
 
 #: Fields that style the node graphs, not the fit plots the preview shows.
 NODE_GRAPH_FIELDS = (
@@ -97,7 +97,7 @@ def test_every_control_and_panel_has_a_description():
 
 
 def test_no_ui_string_names_pyqtgraph():
-    for name in ("plot_settings_emtk.view.json", "guide.json", "help.md"):
+    for name in ("plot_settings.view.json", "guide.json", "help.md"):
         assert "pyqtgraph" not in (GUI / name).read_text(encoding="utf-8").lower(), name
 
 

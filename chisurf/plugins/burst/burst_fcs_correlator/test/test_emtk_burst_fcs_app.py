@@ -157,20 +157,17 @@ def test_every_fit_mode_produces_its_result(drv, data):
 
 # -- the settings ------------------------------------------------------------------------------------------------------ #
 
-
-def model_fields():
-    """The fields of the settings model's spec (``burst_fcs.view.json``)."""
-    spec = json.loads((Path(__file__).parents[1] / "gui" / "burst_fcs.view.json").read_text())
-    out = {}
-
-    def walk(sections):
-        for s in sections:
-            if s.get("attr"):
-                out[s["attr"]] = s
-            walk(s.get("sections", []))
-
-    walk(spec["sections"])
-    return out
+#: The ranges the form allows.
+RANGES = {
+    "n_bins": (1, 65535),
+    "n_casc": (1, 64),
+    "padding_ms": (0.0, 1000000.0),
+    "maxent_log10_reg": (-12.0, 12.0),
+    "maxent_td_min": (0.0, 1000000.0),
+    "maxent_td_max": (0.0, 1000000000.0),
+    "tmin_fit": (0.0, 1000000000.0),
+    "tmax_fit": (0.0, 1000000000.0),
+}
 
 
 def our_fields():
@@ -190,22 +187,11 @@ def our_fields():
     return out
 
 
-def test_every_field_of_the_model_spec_is_in_the_emtk_spec_with_its_range():
-    model, ours = model_fields(), our_fields()
-    for attr, section in model.items():
-        assert attr in ours, attr
-        for key in ("kind", "minimum", "maximum"):
-            if key in section and not (
-                attr == "maxent_log10_reg" and key in ("minimum", "maximum")
-            ):
-                assert ours[attr].get(key) == section[key], (attr, key)
-    assert (
-        ours["maxent_log10_reg"]["minimum"] == -12.0 and ours["maxent_log10_reg"]["maximum"] == 12.0
-    )  # the controller clamps to 12 (model spec: 6)
-    panel_modes = create_app().panel.fit_modes()
-    assert [v for v, _ in panel_modes] == model["fit_mode"]["options"] and [
-        l for _, l in panel_modes
-    ] == model["fit_mode"]["labels"]
+def test_every_setting_of_the_model_is_in_the_form_with_its_range():
+    fields = {k: (s.get("minimum"), s.get("maximum")) for k, s in our_fields().items()}
+    assert {k: v for k, v in fields.items() if v != (None, None)} == RANGES
+    assert set(_BurstFcsModel().__dict__) - {"_selected"} <= set(fields)
+    assert [v for v, _ in create_app().panel.fit_modes()] == ["none", "simple", "maxent"]
 
 
 def test_the_settings_model_converts_to_backend_settings():

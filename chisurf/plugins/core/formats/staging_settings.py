@@ -28,12 +28,6 @@ class DataLoadingSettingsModel:
     immediately. Values that the core stores in bytes are presented in MB.
     """
 
-    def view_spec(self):
-        """Return the AutoForm view-spec loaded from ``staging_settings.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(VIEW_JSON)
-
     # -- helpers ---------------------------------------------------------
     @staticmethod
     def _cfg() -> dict:

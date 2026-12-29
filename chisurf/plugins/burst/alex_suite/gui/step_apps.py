@@ -177,7 +177,6 @@ class TitrationStep:
             self.model.gamma = float(gamma)
         if beta is not None:
             self.model.beta = float(beta)
-        self.model.notify("changed")
 
 
 class TitrationStepApp(TitrationApp):

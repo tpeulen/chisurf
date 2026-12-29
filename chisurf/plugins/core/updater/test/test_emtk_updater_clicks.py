@@ -597,4 +597,3 @@ def test_there_is_nothing_to_drop_and_the_host_hook_is_absent_as_in_the_qt_tool(
 
 def test_the_window_closes_cleanly(app):
     app.close()
-    assert app.model._observers == []

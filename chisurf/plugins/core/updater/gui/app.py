@@ -285,12 +285,6 @@ class UpdaterApp(RestsWhenIdle, ImApp):
         """Restore :meth:`export_settings`."""
         self.model.restore_settings(settings)
 
-    def close(self) -> None:
-        """Detach the model's observers."""
-        self.model._observers.clear()
-        if self.packages is not None:
-            self.packages.close()
-
 
 def make_app() -> UpdaterApp:
     """Build the updater app (the manifest's ``entrypoints.emtk``)."""

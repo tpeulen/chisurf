@@ -5,7 +5,7 @@ The dialog edits :class:`SimulationSetupModel`, the GUI-free
 that the CLI serializes too, so both say the same thing about what a value means. What this
 module adds is the emtk side of that model: the species grid (molecules, diffusion, per-colour
 brightness, background), the two N x N kinetics rate grids and the per-species decay editor, all
-declared as ``data_table`` sections in ``sim_setup_emtk.view.json`` / ``sim_decay_emtk.view.json``.
+declared as ``data_table`` sections in ``sim_setup.view.json`` / ``sim_decay.view.json``.
 
 Apply (``OK``) hands :meth:`SimulationSettingsModel.to_parameters` -- the dictionary the simulator
 engine consumes -- to the host, which validates it with the production engine before use.
@@ -30,8 +30,8 @@ from chisurf.plugins.core.acq.tcspc_devices.simulation.settings_model import (
 from chisurf.plugins.emtk_layout import action_button
 
 HERE = Path(__file__).resolve().parent
-SETUP_VIEW = HERE / "sim_setup_emtk.view.json"
-DECAY_VIEW = HERE / "sim_decay_emtk.view.json"
+SETUP_VIEW = HERE / "sim_setup.view.json"
+DECAY_VIEW = HERE / "sim_decay.view.json"
 
 _DEFAULT_COMPONENT = [1.0, 3.2]
 _COLOR_ABBR = {"green": "G", "red": "R", "yellow": "Y"}

@@ -4,7 +4,7 @@ Parity target: the Qt ``AcquisitionSettingsWidget`` of the hub -- the standard o
 real-time pacing switch, the active device type and, for the simulator, its parameters. Every edit is stored at once
 under ``gui.acquisition`` (as the Qt panel does on each change) through
 :func:`chisurf.core.settings.settings_utils.set_acquisition_settings`. The form is the spec
-``acq_settings_emtk.view.json`` drawn by :func:`emtk.view_form.draw_sections`.
+``acq_settings.view.json`` drawn by :func:`emtk.view_form.draw_sections`.
 
 The Acquisition tool starts from what is stored here (device type, simulator parameters). The simulator's per-species
 table, kinetics matrices, decay spectra and channel switches have no form of their own: they are part of the parameter
@@ -200,7 +200,7 @@ class AcquisitionSettingsApp(ImApp):
 
     def __init__(self, model: AcquisitionSettingsModel | None = None) -> None:
         self.model = model or AcquisitionSettingsModel()
-        spec = json.loads((HERE / "acq_settings_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "acq_settings.view.json").read_text(encoding="utf-8"))
         self.panels = {p["name"]: p for p in spec["sections"]}
         self.form = FormState()
         self.item_rects: dict[str, tuple] = {}

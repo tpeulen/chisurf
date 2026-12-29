@@ -184,7 +184,6 @@ class UpdaterModel(DialogMixin):
         self.cs_settings = cs_settings
         #: Whether the check on start stays quiet (the Settings dialog / startup embed the window this way).
         self.suppress_initial_notification = bool(suppress_initial_notification)
-        self._observers: list[Callable[[str], None]] = []
         #: ``runner(method)`` starts a slow method in the background (the app's job); ``None`` runs it inline.
         self.runner: Callable[[str], bool] | None = None
         self.current_version = info.__version__
@@ -210,19 +209,6 @@ class UpdaterModel(DialogMixin):
         update_url = cs_settings.get("update_url", HARDCODED_URL)
         self.updater = updater or ChiSurfUpdater(update_url=update_url)
         self._apply_channel()
-
-    # -- observer plumbing ----------------------------------------------------------------------------------------- #
-    def add_observer(self, callback: Callable[[str], None]) -> None:
-        """Register a callback invoked with an event name after every change."""
-        self._observers.append(callback)
-
-    def notify(self, event: str = "changed") -> None:
-        """Tell observers something changed."""
-        for callback in list(self._observers):
-            try:
-                callback(event)
-            except Exception:  # pragma: no cover - an observer must not break the model
-                pass
 
     @property
     def status_text(self) -> str:
@@ -323,7 +309,6 @@ class UpdaterModel(DialogMixin):
     def set_status(self, text: str) -> None:
         """Replace the status line."""
         self.status = text
-        self.notify("status")
 
     # -- what the controls may do ------------------------------------------------------------------------------------ #
     def enabled(self, name: str) -> bool:
@@ -509,7 +494,6 @@ class UpdaterModel(DialogMixin):
 
         def callback(message: str) -> None:
             self.update_message = message
-            self.notify("message")
 
         try:
             if self.available_versions and 0 <= self.version_index < len(self.available_versions):

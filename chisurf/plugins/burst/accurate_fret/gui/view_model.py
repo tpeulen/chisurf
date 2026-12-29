@@ -21,8 +21,6 @@ from .. import core as _core
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "accurate_fret.view.json"
-
 #: Colour per burst class in the E-S / E-tau scatter plots.
 _CLASS_STYLE = {
     -3: ("unassigned", "#999999"),
@@ -49,7 +47,6 @@ class AccurateFretViewModel:
 
     def __init__(self) -> None:
         #: The authored view spec (also the anchor for view-relative resources).
-        self._view_json = _VIEW_JSON
         # ── data source ──
         self.filename: str = ""
         #: The background rates the present table's measurement stores, ``{field: kHz}``: they go
@@ -99,26 +96,6 @@ class AccurateFretViewModel:
         self.results_text: str = (
             "Load a burst table (or drop one), map the channel columns and press Calibrate."
         )
-        self._observers: list[Callable[[str], None]] = []
-
-    # ── observer hook ──
-    def add_observer(self, cb: Callable[[str], None]) -> None:
-        """Register *cb* to be called with an event name on every change."""
-        self._observers.append(cb)
-
-    def notify(self, event: str = "changed") -> None:
-        """Notify observers that the state changed."""
-        for cb in list(self._observers):
-            try:
-                cb(event)
-            except Exception:
-                logger.debug("accurate-FRET observer failed", exc_info=True)
-
-    def view_spec(self):
-        """Resolve the AutoForm view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── data source ──
     def set_filename(self, path: str) -> None:
@@ -138,7 +115,6 @@ class AccurateFretViewModel:
         except Exception as exc:
             self._columns = {}
             self.results_text = f"Could not read {pathlib.Path(path).name}: {exc}"
-            self.notify("error")
             return
         self._map_columns()
         self._result = None
@@ -166,7 +142,6 @@ class AccurateFretViewModel:
             names = {"i_dd": "I_DD (donor)", "i_da": "I_DA (FRET)"}
             wanted = " and ".join(names[k] for k in missing)
             self.results_text = head + f" Choose the column of {wanted} under Channels."
-        self.notify("file")
 
     def take_stored_background(self) -> bool:
         """Fill Bg_G|G / Bg_R|G / Bg_R|R with the rates the measurement's container stores.
@@ -254,7 +229,6 @@ class AccurateFretViewModel:
         self.load_calibration_from_setup()
         if self._columns:
             self._map_columns()
-        self.notify("setup")
 
     def load_calibration_from_setup(self) -> bool:
         """Seed the photophysics fields from the setup's stored calibration.
@@ -383,7 +357,6 @@ class AccurateFretViewModel:
         self._dye_pair = pair
         if pair is None:
             self.results_text = "The dye pair could not be resolved in the database."
-            self.notify("error")
             return self.results_text
         if pair.forster_radius:
             self.forster_radius = float(pair.forster_radius)
@@ -394,7 +367,6 @@ class AccurateFretViewModel:
         if pair.donor.lifetime:
             self.donor_lifetime = float(pair.donor.lifetime)
         self.results_text = pair.summary()
-        self.notify("dyes")
         return f"{pair.donor.name} → {pair.acceptor.name}: R0 = " + (
             f"{pair.forster_radius:.1f} Å" if pair.forster_radius else "not in the database"
         )
@@ -474,7 +446,6 @@ class AccurateFretViewModel:
         reason = self.can_run()
         if reason:
             self.results_text = reason
-            self.notify("error")
             return False
         if progress:
             progress(0.1, "Reading columns")
@@ -511,13 +482,11 @@ class AccurateFretViewModel:
             # calibration. Let it out rather than reporting it as a failure --
             # a cancelled run has no result *and* nothing went wrong.
             self._result = None
-            self.notify("error")
             raise
         except Exception as exc:
             logger.debug("calibration failed", exc_info=True)
             self._result = None
             self.results_text = f"Calibration failed: {exc}"
-            self.notify("error")
             return False
         if progress:
             progress(1.0, "Done")
@@ -526,7 +495,6 @@ class AccurateFretViewModel:
         )
         self._write_container()
         self._publish_parameters()
-        self.notify("result")
         return True
 
     def _publish_parameters(self) -> None:

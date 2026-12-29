@@ -1,6 +1,6 @@
 """Native emtk TTTR <-> .pto converter: pack a vendor photon stream, unpack a container.
 
-The window is the view spec ``tttr_to_pto_emtk.view.json`` drawn by
+The window is the view spec ``tttr_to_pto.view.json`` drawn by
 :func:`emtk.view_form.draw_sections`, with the generated Input section first (the
 workspace's photon streams, as the manifest's ``accepts[].from_workspace`` declares).
 Only the Help / Guide buttons are handled here; the queue, the worker and the
@@ -36,7 +36,7 @@ class TttrToPtoApp(RestsWhenIdle, ImApp):
 
     def __init__(self, converter=None, extractor=None) -> None:
         self.model = TttrToPtoModel(converter, extractor)
-        spec = json.loads((HERE / "tttr_to_pto_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "tttr_to_pto.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1200, 800))
         manifest = json.loads((HERE.parent / "manifest.json").read_text(encoding="utf-8"))
         found = spec_for(manifest)

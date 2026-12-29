@@ -74,7 +74,6 @@ class FusionController:
         snapshot = copy.copy(self.model)
         snapshot.settings = copy.deepcopy(self.model.settings)
         snapshot.set_definition(copy.deepcopy(self.model.definition()))
-        snapshot._observers = []
         snapshot.folder_written = None
         self.running = True
         self._action = action
@@ -99,10 +98,10 @@ class FusionController:
             snapshot = future.result()
             if self._cancel.is_set() and not (self._action == "fuse" and snapshot._written):
                 raise CancelledError()
-            observers, handoff = self.model._observers, self.model.folder_written
+            handoff = self.model.folder_written
             previous_definition = copy.deepcopy(self.model.definition())
             self.model.__dict__.update(snapshot.__dict__)
-            self.model._observers, self.model.folder_written = observers, handoff
+            self.model.folder_written = handoff
             definition = self.model.definition()
             if definition != previous_definition:
                 # A new authoritative definition replaces the old editor draft.
@@ -110,11 +109,6 @@ class FusionController:
                 self.channel_text = json.dumps(definition, indent=2)
             if self._action == "fuse" and snapshot._written and callable(handoff):
                 handoff(snapshot._written)
-            self.model.notify(
-                "written"
-                if self._action == "fuse"
-                else ("demo" if self._action == "demo" else "analyzed")
-            )
             # The model's status is drawn under the actions; a copy here doubled it.
             self.status = ""
         except CancelledError:
@@ -182,7 +176,6 @@ class FusionController:
             self.apply_channels(json.dumps(data))
         self.model.settings = settings
         self.model._invalidate()
-        self.model.notify("changed")
         self.status = "Fusion settings loaded."
 
     def export_summary(self, path):

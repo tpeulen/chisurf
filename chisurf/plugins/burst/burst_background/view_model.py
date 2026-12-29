@@ -24,8 +24,6 @@ from chisurf.core.fluorescence.burst.background import TAIL_FRACTION
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "gui" / "background.view.json"
-
 # Stable per-detector colours for the diagnostics traces / bars.
 _COLORS = {
     "green": (44, 160, 44),
@@ -55,15 +53,7 @@ def det_color(name: str) -> tuple[int, int, int]:
 class BackgroundViewModel:
     """State + logic for the Burst Background Estimation tool (no GUI toolkit)."""
 
-    def __init__(
-        self,
-        show_channel_definition: bool = True,
-        show_files: bool = True,
-    ) -> None:
-        self.show_channel_definition = bool(show_channel_definition)
-        #: Whether the tool picks its own files. A workflow that has already
-        #: chosen the measurements hides the dock and pushes them in.
-        self.show_files = bool(show_files)
+    def __init__(self) -> None:
         self.files: list[str] = []
 
         # ── the fit, and what it is fitted to ──────────────────────────
@@ -114,25 +104,6 @@ class BackgroundViewModel:
         )
 
         self._observers: list[Callable[[str], None]] = []
-
-    def view_spec(self):
-        """Resolve the view spec, dropping the channels dock when hidden."""
-        from chisurf.core.dataspec import load_view_spec
-
-        spec = load_view_spec(_VIEW_JSON)
-        hidden = set()
-        if not self.show_channel_definition:
-            hidden.add("Detector setup")  # the shell supplies the channels
-        if not self.show_files:
-            hidden.add("Files")  # the shell supplies the files
-        if not hidden:
-            return spec
-        import dataclasses
-
-        root = spec.sections[0]
-        kept = tuple(s for s in root.sections if s.title not in hidden)
-        new_root = dataclasses.replace(root, sections=kept)
-        return dataclasses.replace(spec, sections=(new_root,))
 
     # ── observers ──────────────────────────────────────────────────────
     def add_observer(self, cb: Callable[[str], None]) -> None:

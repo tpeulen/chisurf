@@ -11,14 +11,14 @@ from emtk.testing import Driver
 from chisurf.emtk.state import attach_native_state
 
 CASES = [
-    ("plot_settings", "gui.app", "make_app", "plot_settings_emtk.view.json"),
-    ("plugin_check", "gui.app", "make_app", "plugin_check_emtk.view.json"),
+    ("plot_settings", "gui.app", "make_app", "plot_settings.view.json"),
+    ("plugin_check", "gui.app", "make_app", "plugin_check.view.json"),
     ("plugin_manager", "gui.app", "make_app", "plugins.view.json"),
     ("setup", "gui.app", "make_app", "app.view.json"),
     ("setup_channel_definition", "gui.app", "make_app", "app.view.json"),
     ("style_manager", "gui.app", "make_style_manager_app", "app.view.json"),
-    ("switch_user", "app", "make_app", "switch_user_emtk.view.json"),
-    ("tttr_to_pto", "gui.app", "create_app", "tttr_to_pto_emtk.view.json"),
+    ("switch_user", "app", "make_app", "switch_user.view.json"),
+    ("tttr_to_pto", "gui.app", "create_app", "tttr_to_pto.view.json"),
     ("updater", "gui.app", "make_app", "updater.view.json"),
     ("user_editor", "gui.app", "make_app", "users.view.json"),
 ]

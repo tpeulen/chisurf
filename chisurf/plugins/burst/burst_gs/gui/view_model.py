@@ -21,15 +21,12 @@ from .. import core as _core
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "burst_gs.view.json"
-
 
 class BurstGsViewModel:
     """State and logic of the photon-by-photon kinetics tool (no GUI toolkit)."""
 
     def __init__(self) -> None:
         #: The authored view spec (also the anchor for view-relative resources).
-        self._view_json = _VIEW_JSON
 
         # ── data source ──
         self.bur_files: list[str] = []
@@ -83,26 +80,6 @@ class BurstGsViewModel:
             "This fits kinetic rates directly to the arrival time and colour of "
             "every photon, so it resolves exchange faster than any bin."
         )
-        self._observers: list[Callable[[str], None]] = []
-
-    # ── observer hook ──
-    def add_observer(self, cb: Callable[[str], None]) -> None:
-        """Register *cb* to be called with an event name on every change."""
-        self._observers.append(cb)
-
-    def notify(self, event: str = "changed") -> None:
-        """Notify observers that the state changed."""
-        for cb in list(self._observers):
-            try:
-                cb(event)
-            except Exception:
-                logger.debug("burst-GS observer failed", exc_info=True)
-
-    def view_spec(self):
-        """Resolve the AutoForm view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── choices ──
     @property
@@ -136,7 +113,6 @@ class BurstGsViewModel:
         file_type = ((settings or {}).get("tttr_reading") or {}).get("file_type")
         if file_type in self.file_type_options:
             self.file_type = file_type
-        self.notify("changed")
 
     # ── results ──
     @property
@@ -237,7 +213,6 @@ class BurstGsViewModel:
             logger.debug("loading photons failed", exc_info=True)
             self._analysis = None
             self.results_text = f"Could not load the photons: {exc}"
-            self.notify("computed")
             return False
 
         if progress is not None:
@@ -266,18 +241,15 @@ class BurstGsViewModel:
             # fit. Let it out rather than reporting it as a failure -- a
             # cancelled run has no result *and* nothing went wrong.
             self._analysis = None
-            self.notify("computed")
             raise
         except Exception as exc:
             logger.debug("the Gopich-Szabo fit failed", exc_info=True)
             self._analysis = None
             self.results_text = f"The fit failed: {exc}"
-            self.notify("computed")
             return False
 
         self.results_text = self._analysis.report()
         self._write_container()
-        self.notify("computed")
         return True
 
     def _starting_efficiencies(self, n_states: int) -> np.ndarray | None:

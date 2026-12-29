@@ -44,7 +44,7 @@ from chisurf.plugins.emtk_layout import action_caption
 
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
-SPEC = PLUGIN / "gui/plugin_check_emtk.view.json"
+SPEC = PLUGIN / "gui/plugin_check.view.json"
 BIG = (1200, 800)
 SMALL = (800, 600)
 

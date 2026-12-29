@@ -75,7 +75,6 @@ class AccurateFretController:
         }
         snapshot._lightpaths = copy.deepcopy(self.model._lightpaths)
         snapshot.detectors = copy.deepcopy(self.model.detectors)
-        snapshot._observers = []
         snapshot._write_container = lambda: None
         snapshot._publish_parameters = lambda: None
         return snapshot
@@ -174,7 +173,6 @@ class AccurateFretController:
                     self.model._write_container()
                     self.model._publish_parameters()
                 self.model.results_text = value.results_text
-                self.model.notify("file" if self._action == "load" else "result")
                 self.status = "Burst table loaded."
                 if self._action == "calibrate":
                     # what the data did not determine belongs beside "calibrated", not only in
@@ -198,7 +196,6 @@ class AccurateFretController:
             if self._action == "load":  # the table and calibration before are not this one's
                 self.model.filename, self.model._columns, self.model._result = "", {}, None
                 self.model.results_text = plain_message(exc)
-                self.model.notify("file")
             self.status = error_line(exc)
         finally:
             self.running = False
@@ -239,7 +236,6 @@ class AccurateFretController:
         self.model.filename = "<ndX>"
         self.model._map_columns()
         self.model._result = None
-        self.model.notify("file")
         self.status = f"Loaded {len(next(iter(columns.values())))} bursts from native ndX."
 
     def to_ndx(self):

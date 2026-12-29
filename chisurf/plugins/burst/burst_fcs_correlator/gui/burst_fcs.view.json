@@ -1,51 +1,343 @@
 {
+ "window": {
+  "width": 1100,
+  "height": 720
+ },
+ "toolbar": {
   "sections": [
-    {
-      "description": "Burst-wise FCS correlator: binning, cascades, fine grid and padding around each burst.",
-      "type": "panel",
-      "title": "Correlator",
-      "collapsed": false,
-      "sections": [
-        {"type": "value", "attr": "n_bins", "label": "FCS bins (B)", "kind": "int",
-         "minimum": 1, "maximum": 65535,
-         "description": "Number of linear correlation bins per cascade."},
-        {"type": "value", "attr": "n_casc", "label": "cascades", "kind": "int",
-         "minimum": 1, "maximum": 64,
-         "description": "Number of multi-tau cascades (n_casc)."},
-        {"type": "toggle", "attr": "make_fine", "label": "Fine grid",
-         "description": "Use the fine (micro-time-resolved) correlation grid."},
-        {"type": "value", "attr": "padding_ms", "label": "Padding (±ms)", "kind": "float",
-         "decimals": 1, "minimum": 0.0, "maximum": 1000000.0, "step": 0.1,
-         "description": "Photon time padding added around each burst before correlation."},
-        {"type": "toggle", "attr": "fold_alternation", "label": "Fold ALEX alternation",
-         "description": "\u00b5s-ALEX data: correlate on the folded clock (laser alternation overlaid); lags stay in real time. No effect on PIE/TCSPC data or the fine grid."}
-      ]
-    },
-    {
-      "description": "Fit of the burst-wise correlation curve: mode, MaxEnt regularisation and diffusion-time and lag ranges.",
-      "type": "panel",
-      "title": "Fitting",
-      "collapsed": false,
-      "sections": [
-        {"descriptions": ["No fit; correlation curve only.", "Single-component diffusion model.", "Maximum-entropy distribution of diffusion times."], "type": "choice", "attr": "fit_mode", "label": "Mode", "style": "radio",
-         "options": ["none", "simple", "maxent"], "labels": ["None", "Simple", "MaxEnt"],
-         "description": "Per-curve fit: none, single-component diffusion, or MaxEnt distribution."},
-        {"type": "value", "attr": "maxent_log10_reg", "label": "MaxEnt reg (log10)", "kind": "float",
-         "decimals": 2, "minimum": -12.0, "maximum": 6.0, "step": 0.5,
-         "description": "MaxEnt regularisation strength as log10(reg)."},
-        {"type": "value", "attr": "maxent_td_min", "label": "τ_D min (ms)", "kind": "float",
-         "decimals": 6, "minimum": 0.0, "maximum": 1000000.0,
-         "description": "Lower diffusion-time bound for the MaxEnt grid (0 = auto)."},
-        {"type": "value", "attr": "maxent_td_max", "label": "τ_D max (ms)", "kind": "float",
-         "decimals": 3, "minimum": 0.0, "maximum": 1000000000.0,
-         "description": "Upper diffusion-time bound for the MaxEnt grid (0 = auto)."},
-        {"type": "value", "attr": "tmin_fit", "label": "t_min (ms)", "kind": "float",
-         "decimals": 6, "minimum": 0.0, "maximum": 1000000000.0,
-         "description": "Lower correlation-time bound of the fit window (0 = full)."},
-        {"type": "value", "attr": "tmax_fit", "label": "t_max (ms)", "kind": "float",
-         "decimals": 3, "minimum": 0.0, "maximum": 1000000000.0,
-         "description": "Upper correlation-time bound of the fit window (0 = full)."}
-      ]
-    }
+   {
+    "type": "button_row",
+    "description": "Run or stop the correlation.",
+    "buttons": [
+     {
+      "action": "run",
+      "label": "Run FCS",
+      "role": "primary",
+      "description": "Correlate every ticked burst file with every ticked channel pair and fit each curve."
+     },
+     {
+      "action": "stop",
+      "label": "Stop",
+      "role": "danger",
+      "description": "Cancel between burst files; the previous results are kept."
+     }
+    ]
+   }
   ]
+ },
+ "files": {
+  "sections": [
+   {
+    "type": "button_row",
+    "description": "Tick, untick and remove inputs (they are added from the Datasets workspace above).",
+    "buttons": [
+     {
+      "action": "check_all",
+      "label": "All",
+      "description": "Tick every input."
+     },
+     {
+      "action": "check_none",
+      "label": "None",
+      "description": "Untick every input."
+     },
+     {
+      "action": "remove_files",
+      "label": "Remove",
+      "role": "danger",
+      "description": "Remove the selected input."
+     },
+     {
+      "action": "clear",
+      "label": "Clear",
+      "role": "danger",
+      "description": "Remove every input and every curve."
+     }
+    ]
+   },
+   {
+    "type": "table",
+    "name": "files",
+    "source": "file_rows",
+    "columns_source": "file_columns",
+    "editable": true,
+    "edited_call": "edit_file",
+    "editable_call": "file_editable",
+    "height": 120,
+    "stretch": 1,
+    "min_height": 120,
+    "fit_columns": true,
+    "selected_call": "select_file",
+    "description": "The burst runs this tool correlates, added from the Datasets workspace (the Input section above, Open in… or a drag from the Datasets view). Click Use to include or exclude one."
+   }
+  ]
+ },
+ "correlator": {
+  "sections": [
+   {
+    "type": "panel",
+    "title": "Correlator",
+    "description": "The multi-tau correlator and the photon window of each burst.",
+    "sections": [
+     {
+      "type": "value",
+      "attr": "n_bins",
+      "label": "FCS bins (B)",
+      "kind": "int",
+      "minimum": 1,
+      "maximum": 65535,
+      "style": "spin",
+      "step": 1,
+      "call": "edited",
+      "description": "Number of linear correlation bins per cascade."
+     },
+     {
+      "type": "value",
+      "attr": "n_casc",
+      "label": "Cascades",
+      "kind": "int",
+      "minimum": 1,
+      "maximum": 64,
+      "style": "spin",
+      "step": 1,
+      "call": "edited",
+      "description": "Number of multi-tau cascades."
+     },
+     {
+      "type": "toggle",
+      "attr": "make_fine",
+      "label": "Fine grid",
+      "call": "edited",
+      "description": "Use the fine (micro-time resolved) correlation grid."
+     },
+     {
+      "type": "value",
+      "attr": "padding_ms",
+      "label": "Padding +- (ms)",
+      "kind": "float",
+      "decimals": 1,
+      "minimum": 0.0,
+      "maximum": 1000000.0,
+      "style": "spin",
+      "step": 0.5,
+      "call": "edited",
+      "description": "Photon time added before and after each burst before correlation."
+     },
+     {
+      "type": "toggle",
+      "attr": "fold_alternation",
+      "label": "Fold ALEX alternation",
+      "call": "edited",
+      "description": "\u00b5s-ALEX data: correlate on the folded clock (the two laser half-periods overlaid), so the curve does not oscillate with the alternation period; lags stay in real time. No effect on PIE/TCSPC data or the fine grid."
+     }
+    ]
+   }
+  ]
+ },
+ "fitting": {
+  "sections": [
+   {
+    "type": "panel",
+    "title": "Fitting",
+    "description": "The per-curve fit and its window.",
+    "sections": [
+     {
+      "type": "choice",
+      "attr": "fit_mode",
+      "label": "Mode",
+      "style": "radio",
+      "options_source": "fit_modes",
+      "call": "edited",
+      "description": "Per-curve fit: none, single-component diffusion, or a MaxEnt distribution of diffusion times."
+     },
+     {
+      "type": "value",
+      "attr": "maxent_log10_reg",
+      "label": "MaxEnt reg (log10)",
+      "kind": "float",
+      "decimals": 2,
+      "minimum": -12.0,
+      "maximum": 12.0,
+      "style": "spin",
+      "step": 0.5,
+      "call": "edited",
+      "description": "MaxEnt regularisation strength as log10(reg). Used in MaxEnt mode."
+     },
+     {
+      "type": "value",
+      "attr": "maxent_td_min",
+      "label": "τ_D min (ms)",
+      "kind": "float",
+      "decimals": 6,
+      "minimum": 0.0,
+      "maximum": 1000000.0,
+      "call": "edited",
+      "description": "Lower diffusion-time bound of the MaxEnt grid (0 = automatic). Used in MaxEnt mode."
+     },
+     {
+      "type": "value",
+      "attr": "maxent_td_max",
+      "label": "τ_D max (ms)",
+      "kind": "float",
+      "decimals": 3,
+      "minimum": 0.0,
+      "maximum": 1000000000.0,
+      "call": "edited",
+      "description": "Upper diffusion-time bound of the MaxEnt grid (0 = automatic). Used in MaxEnt mode."
+     },
+     {
+      "type": "value",
+      "attr": "tmin_fit",
+      "label": "t_min (ms)",
+      "kind": "float",
+      "decimals": 6,
+      "minimum": 0.0,
+      "maximum": 1000000000.0,
+      "call": "edited",
+      "description": "Lower correlation-time bound of the fit window (0 = from the start). The left line on the correlation plot drags it."
+     },
+     {
+      "type": "value",
+      "attr": "tmax_fit",
+      "label": "t_max (ms)",
+      "kind": "float",
+      "decimals": 3,
+      "minimum": 0.0,
+      "maximum": 1000000000.0,
+      "call": "edited",
+      "description": "Upper correlation-time bound of the fit window (0 = to the end). The right line on the correlation plot drags it."
+     }
+    ]
+   }
+  ]
+ },
+ "settings_files": {
+  "sections": [
+   {
+    "type": "button_row",
+    "description": "Settings files.",
+    "buttons": [
+     {
+      "action": "save_settings",
+      "label": "Save settings...",
+      "description": "Save the correlator and fitting settings as JSON."
+     }
+    ]
+   }
+  ]
+ },
+ "pairs": {
+  "sections": [
+   {
+    "type": "table",
+    "name": "pairs",
+    "source": "pair_rows",
+    "columns_source": "pair_columns",
+    "editable": true,
+    "edited_call": "edit_pair",
+    "editable_call": "pair_editable",
+    "height": 110,
+    "stretch": 1,
+    "min_height": 110,
+    "fit_columns": false,
+    "selected_call": "select_pair",
+    "description": "FCS channel pairs: a pair of routing-channel lists, optionally gated in raw micro-time channels. A start:end window includes the lower bound and excludes the upper bound; an empty gate list imposes no micro-time restriction. Equal sides make an auto-correlation."
+   },
+   {
+    "type": "button_row",
+    "description": "Edit the channel pairs.",
+    "buttons": [
+     {
+      "action": "add_pair",
+      "label": "Add pair",
+      "description": "Add a channel pair to edit."
+     },
+     {
+      "action": "remove_pair",
+      "label": "Remove pair",
+      "role": "danger",
+      "description": "Remove the selected channel pair."
+     },
+     {
+      "action": "save_pairs",
+      "label": "Save pairs...",
+      "description": "Save the channel pairs with their micro-time gates as JSON."
+     },
+     {
+      "action": "show_pairs",
+      "label": "Show JSON",
+      "description": "Show the channel pairs as JSON."
+     }
+    ]
+   }
+  ]
+ },
+ "curves": {
+  "sections": [
+   {
+    "type": "table",
+    "name": "curves",
+    "source": "curve_rows",
+    "columns_source": "curve_columns",
+    "editable": false,
+    "height": 240,
+    "fit_columns": true,
+    "selected_call": "select_curve",
+    "filter": true,
+    "expand": true,
+    "description": "The correlation curves of every burst and pair. Filter by file or pair name; select one to show it in the plots."
+   },
+   {
+    "type": "button_row",
+    "description": "Export.",
+    "buttons": [
+     {
+      "action": "export_curves",
+      "label": "Export curves...",
+      "description": "Save the calculated data, fits and diffusion distributions as JSON."
+     },
+     {
+      "action": "export_to_workspace",
+      "label": "Export dataset to Workspace",
+      "description": "Add the correlation curves to ChiSurf Workspace Datasets panel as FCS datasets ready for fitting."
+     }
+    ]
+   }
+  ]
+ },
+ "status": {
+  "sections": [
+   {
+    "type": "info",
+    "source": "status_line",
+    "wrap": true,
+    "description": "What the tool did last."
+   }
+  ]
+ },
+ "progress": {
+  "sections": [
+   {
+    "type": "progress",
+    "attr": "progress_fraction",
+    "text_source": "progress_text",
+    "description": "How many burst files are done."
+   }
+  ]
+ },
+ "setup_button": {
+  "sections": [
+   {
+    "type": "button_row",
+    "description": "Use the detector setup for the channel pairs.",
+    "buttons": [
+     {
+      "action": "use_setup",
+      "label": "Use setup for pairs",
+      "description": "Replace the channel pairs by those of the detector setup chosen below (its saved FCS pairs, or one auto-correlation per detector)."
+     }
+    ]
+   }
+  ]
+ }
 }

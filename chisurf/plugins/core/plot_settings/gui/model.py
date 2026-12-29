@@ -145,7 +145,7 @@ RANGES: dict[str, tuple[float, float]] = {
 
 
 class PlotSettingsModel:
-    """Backing model of ``plot_settings_emtk.view.json``.
+    """Backing model of ``plot_settings.view.json``.
 
     Parameters
     ----------

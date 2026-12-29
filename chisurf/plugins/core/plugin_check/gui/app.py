@@ -1,7 +1,7 @@
 """Native plugin checker: every plugin's startup check, its details and a guided tour, without Qt.
 
 The sweep actions, the two sweep options, the progress bar, the status line and the plugin table are the view spec
-``plugin_check_emtk.view.json`` drawn by :func:`emtk.view_form.draw_sections` over
+``plugin_check.view.json`` drawn by :func:`emtk.view_form.draw_sections` over
 :class:`~.model.PluginCheckModel`. Only what a spec cannot draw is drawn here: the selected plugin's details, the
 selectable error text, and the Help / Guide buttons.
 """
@@ -31,7 +31,7 @@ DETAILS_MIN = 280.0
 
 
 def _load_spec() -> dict:
-    spec = json.loads((HERE / "plugin_check_emtk.view.json").read_text(encoding="utf-8"))
+    spec = json.loads((HERE / "plugin_check.view.json").read_text(encoding="utf-8"))
     cap_widths(spec["sections"])
     return spec
 

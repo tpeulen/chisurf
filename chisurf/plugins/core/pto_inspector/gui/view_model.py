@@ -26,15 +26,12 @@ from ..core import PtoInspection, settings_text, short_uid
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "pto.view.json"
-
 
 class PtoInspectorViewModel:
     """One open container, one selected artifact, and the views onto both."""
 
     def __init__(self) -> None:
         """Start with nothing open."""
-        self._view_json = _VIEW_JSON
         self._observers: list[Callable[[str], None]] = []
 
         self.filename: str = ""
@@ -56,12 +53,6 @@ class PtoInspectorViewModel:
                 cb(event)
             except Exception:
                 logger.debug("pto inspector observer failed", exc_info=True)
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(self._view_json)
 
     # -- opening --------------------------------------------------------------
 

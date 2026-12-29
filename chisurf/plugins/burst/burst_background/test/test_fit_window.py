@@ -18,7 +18,7 @@ def _model(streams: dict[str, np.ndarray]):
     """A view model holding *streams* as if they had just been read."""
     from chisurf.plugins.burst.burst_background.view_model import BackgroundViewModel
 
-    model = BackgroundViewModel(show_channel_definition=False, show_files=False)
+    model = BackgroundViewModel()
     model.files = ["/synthetic.ptu"]
     model.channels_provider = lambda: {name: {"chs": [0]} for name in streams}
     model._interphoton = {"/synthetic.ptu": streams}

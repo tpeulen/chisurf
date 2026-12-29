@@ -58,24 +58,6 @@ def tool(folder):
     return _Tool(folder)
 
 
-def test_view_spec_binds_every_source_it_names():
-    """A ``source`` that is not a model *method* renders blank with no error."""
-    from chisurf.plugins.burst.burst_fusion.gui.view_model import FusionViewModel
-
-    model = FusionViewModel()
-    spec = model.view_spec()
-    sources = [
-        str(getattr(section, "source", ""))
-        for section in spec.flat_sections()
-        if getattr(section, "source", "")
-    ]
-    assert sources
-    for source in sources:
-        attribute = getattr(model, source, None)
-        assert callable(attribute), f"{source!r} must be a method of the view model"
-        assert attribute() is not None
-
-
 def test_tool_constructs_with_help_and_guide():
     """Both are in-EMTK buttons: the app carries a tour and help content."""
     from chisurf.plugins.burst.burst_fusion.gui.app import create_app

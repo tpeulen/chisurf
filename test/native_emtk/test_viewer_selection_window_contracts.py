@@ -14,7 +14,7 @@ CASES = [
     (
         "project_browser",
         "chisurf.plugins.core.project_browser.gui.app",
-        "project_browser_emtk.view.json",
+        "project_browser.view.json",
         (1200, 800),
     ),
     (

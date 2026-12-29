@@ -215,10 +215,6 @@ class PackagePanel:
         if pressed == "close":
             model.dialog_cancel() if model._dialog_cancel else model.dialog_ok()
 
-    def close(self) -> None:
-        """Detach the model's observers."""
-        self.model._observers.clear()
-
 
 class PackageApp(RestsWhenIdle, ImApp):
     """The package manager as a window of its own (and what the Settings panel embeds)."""

@@ -270,15 +270,6 @@ class AlexAlternationModel:
         self._thread: threading.Thread | None = None
         self._outcome: tuple[str, Any] | None = None
         self._gate_edit_at: float | None = None
-        self._observers: list[Callable[[str], None]] = []
-
-    # -- observers ------------------------------------------------------------------------------------------- #
-    def add_observer(self, callback: Callable[[str], None]) -> None:
-        self._observers.append(callback)
-
-    def notify(self, event: str = "changed") -> None:
-        for callback in list(self._observers):
-            callback(event)
 
     @property
     def running(self) -> bool:
@@ -316,7 +307,6 @@ class AlexAlternationModel:
                 "Press Next; or Detect only to check for an alternation anyway."
             )
             self._republish_container_setup(files[0])
-        self.notify("files")
 
     def _republish_container_setup(self, path: Path) -> None:
         """Publish the detector setup a converted container already stores (the "pie" pass-through).
@@ -424,7 +414,6 @@ class AlexAlternationModel:
             else:
                 self._apply_detection(*payload)
             changed = True
-            self.notify("updated")
         if (
             self._gate_edit_at is not None
             and time.monotonic() - self._gate_edit_at >= GATE_SETTLE_S

@@ -32,8 +32,6 @@ from ..api.models import FusionAnalysis
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "fusion.view.json"
-
 #: Colours of the before/after overlays. Grey is "as selected", blue "as fused",
 #: kept consistent across the three comparison plots.
 _BEFORE = "#9e9e9e"
@@ -43,12 +41,6 @@ _MARK = "#d62728"
 
 class FusionViewModel(WindowsPreflightMixin):
     """State and logic of the Burst Fusion tool (no GUI toolkit)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``fusion.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         from ..api.models import FusionSettings
@@ -86,7 +78,6 @@ class FusionViewModel(WindowsPreflightMixin):
         #: being a preview: the emitted bursts contain the photons *between* the
         #: fragments as well, which the table-level preview cannot know about.
         self._emitted: list | None = None
-        self._observers: list[Callable[[str], None]] = []
 
     # ── bound settings (flat, so the view spec stays declarative) ───────
     @property
@@ -178,26 +169,12 @@ class FusionViewModel(WindowsPreflightMixin):
     def write_source_companion(self, value: bool) -> None:
         self.settings.write_source_companion = bool(value)
 
-    # ── observers ──────────────────────────────────────────────────────
-    def add_observer(self, callback: Callable[[str], None]) -> None:
-        """Register *callback*, called with an event name on every change."""
-        self._observers.append(callback)
-
-    def notify(self, event: str = "changed") -> None:
-        """Notify observers that the model changed."""
-        for callback in list(self._observers):
-            try:
-                callback(event)
-            except Exception:
-                logger.debug("burst fusion: observer failed", exc_info=True)
-
     def _invalidate(self) -> None:
         """Drop a stale analysis when a setting that shaped it changed."""
         if self._analysis is not None:
             self._analysis = None
             self._emitted = None
             self._status = "Settings changed — press Estimate (or Run)."
-            self.notify("invalidated")
 
     # ── the demo ───────────────────────────────────────────────────────
     def load_demo(self, progress: Callable[[float, str], None] | None = None) -> str:
@@ -226,7 +203,6 @@ class FusionViewModel(WindowsPreflightMixin):
         self.detectors = dict(demo_detectors())
         self.windows = {}
         self.set_folder(run)
-        self.notify("demo")
         return run
 
     @property
@@ -263,11 +239,6 @@ class FusionViewModel(WindowsPreflightMixin):
         self.windows_check = None
         self._preflight_definition = None
         self._status = "Press Estimate to compute the same-molecule probability."
-        self.notify("folder")
-
-    def update(self) -> None:
-        """AutoForm hook: a bound field wrote to the model."""
-        self.notify("changed")
 
     # ── actions ────────────────────────────────────────────────────────
     def can_run(self) -> str | None:
@@ -310,7 +281,6 @@ class FusionViewModel(WindowsPreflightMixin):
             f"gaps fused up to {analysis.tau_used_s * 1e3:.3f} ms."
         )
         logger.info("Burst fusion: %s", self._status)
-        self.notify("analyzed")
         return analysis
 
     def fuse(self) -> str:
@@ -346,7 +316,6 @@ class FusionViewModel(WindowsPreflightMixin):
                 self.folder_written(self._written)
             except Exception:
                 logger.warning("burst fusion: folder handoff failed", exc_info=True)
-        self.notify("written")
         return self._written
 
     # ── the excitation windows against the photons (the shared pre-flight) ──
@@ -430,7 +399,6 @@ class FusionViewModel(WindowsPreflightMixin):
         )
         self._preflight_definition = None
         self._status = "Windows from the data: " + format_ranges(self.windows)
-        self.notify("changed")
 
     def _read_runs(self, runs) -> list | None:
         """Read the fused runs back the way every burst tool reads a run (the plots show them)."""

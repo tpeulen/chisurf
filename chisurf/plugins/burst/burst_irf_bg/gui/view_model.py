@@ -26,20 +26,12 @@ import tttrlib
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "irf_bg.view.json"
-
 # Distinct colours for the per-detector IRF traces.
 _COLORS = ["#2ca02c", "#d62728", "#1f77b4", "#9467bd", "#ff7f0e", "#17becf"]
 
 
 class IrfBackgroundViewModel:
     """State + logic for the Burst IRF & Background tool (no GUI toolkit)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``irf_bg.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         self.files: list[str] = []
