@@ -21,6 +21,7 @@ class Errors(logging.Handler):
         if record.levelno>=40: raise AssertionError(record.getMessage())
 logging.getLogger().addHandler(Errors())
 class Painter:
+    _emtk_font = (None, 0.0)  # emtk's default font
     def text_width(self,text): return len(str(text))*7
     def line_height(self): return 14
     def __getattr__(self,name): return lambda *a,**kw:None
@@ -91,6 +92,8 @@ def test_native_fusion_real_photons_handoff_settings_report(tmp_path, caplog):
         assert json.loads(report.read_text())["output_folder"] == outputs[0]
 
         class Painter:
+            _emtk_font = (None, 0.0)  # emtk's default font
+
             def text_width(self, text):
                 return len(str(text)) * 7
 
