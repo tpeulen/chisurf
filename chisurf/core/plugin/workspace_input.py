@@ -243,11 +243,21 @@ def _unique_display_names(rows: list[dict]) -> list[dict]:
     return result
 
 
+def _source_name(address: str, name: str) -> str:
+    """The file at *address*; where the row's *name* is that already, the folder or container it is in."""
+    if address.startswith(SESSION_PREFIX):
+        return ""
+    parts = [part for part in address.replace("\\", "/").split("/") if part]
+    if not parts:
+        return ""
+    return parts[-2] if parts[-1] == name and len(parts) > 1 else parts[-1]
+
+
 def workspace_rows(
     spec: WorkspaceInput, dtos: Iterable[dict] | None = None, *, tree: bool = False
 ) -> list[dict]:
     """The workspace rows *spec* takes: ``uid``, ``name``, ``kind``, ``kind_label``,
-    ``experiment``, ``source`` (file name), ``address`` and ``result_of``.
+    ``experiment``, ``source`` (see :func:`_source_name`), ``address`` and ``result_of``.
 
     With *tree*, a group of datasets (several files dropped together) is one row (``group``:
     its member count, no ``address``) and the members it holds that *spec* takes are its children
@@ -292,7 +302,6 @@ def workspace_rows(
         label = f"{found.icon}  {found.label}" if found else ""
         if dto.get("representation"):
             label = f"{label} · {dto['representation']}"
-        source = "" if address.startswith(SESSION_PREFIX) else address.replace("\\", "/")
         rows.append(
             {
                 "uid": str(dto.get("uid", "")),
@@ -300,7 +309,7 @@ def workspace_rows(
                 "kind": str(dto.get("kind", "")),
                 "kind_label": label,
                 "experiment": str(dto.get("experiment", "")),
-                "source": source.rsplit("/", 1)[-1],
+                "source": _source_name(address, str(dto.get("name", ""))),
                 "address": address,
                 "result_of": str(dto.get("result_of", "") or ""),
             }
@@ -525,7 +534,8 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
                     "key": "source",
                     "title": "Source",
                     "width": 160,
-                    "tooltip": "The file it comes from; empty for data that lives in the session.",
+                    "tooltip": "The file it comes from, or the folder or container of a file named like the "
+                    "dataset; empty for data that lives in the session.",
                 },
             ],
         },

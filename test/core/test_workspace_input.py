@@ -114,10 +114,18 @@ def test_the_payload_carries_addresses_uids_a_setup_and_the_defaults():
     assert payload["setup"] == "/x/setup.json"
 
 
+def test_the_source_of_a_row_tells_more_than_its_name():
+    spec = WorkspaceInput(kinds=["photons", "bursts"])
+    file = {**PHOTONS, "name": "trace_1.spc", "filename": "/data/monday/trace_1.spc"}
+    run = {**BURSTS, "name": "runBursts#1"}
+    rows = workspace_rows(spec, [PHOTONS, file, run])
+    assert [row["source"] for row in rows] == ["m000.pto", "monday", "burstwise"]
+
+
 def test_the_rows_a_tool_takes_and_the_tools_a_row_goes_to():
     rows = workspace_rows(WorkspaceInput(kinds=["bursts"]), [PHOTONS, BURSTS, DECAY])
     assert [r["uid"] for r in rows] == ["b1"]
-    assert rows[0]["result_of"] == "p1" and rows[0]["source"] == "burstwise"
+    assert rows[0]["result_of"] == "p1" and rows[0]["source"] == "m000.pto"
     catalog = {
         "tool_a": {
             "accepts": [
