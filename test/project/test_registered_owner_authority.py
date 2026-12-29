@@ -194,7 +194,7 @@ def test_capability_rejects_retargeted_history_and_document_path(monkeypatch):
 
 
 def test_declared_tcspc_dependencies_publish_at_actual_api_owner(monkeypatch):
-    """An IRF behind the declared model facade must not break registry publication."""
+    """An IRF behind the declared model facade must not break publication."""
     from chisurf.core.api import ChiSurfAPI
     from chisurf.core.base import Base
     from chisurf.core.project.session import _local_fits
@@ -215,7 +215,6 @@ def test_declared_tcspc_dependencies_publish_at_actual_api_owner(monkeypatch):
     for member, uid, values in zip(_local_fits(state.fits[0]), irf_uids, expected):
         dependency = member.model.convolve._irf
         assert dependency.unique_identifier == uid
-        assert state.registry._datasets[uid] is dependency
         assert Base._uuid_index[uid] is dependency
         import numpy as np
 

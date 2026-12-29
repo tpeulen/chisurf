@@ -39,6 +39,32 @@ def _submit(fn: Callable[..., Any], *args: Any) -> Future[Any]:
     return future
 
 
+def wait_for_background_work(timeout: float = 30.0) -> bool:
+    """Block until every database call a picker started has finished.
+
+    Closing a picker does not stop a call already running: it opens (and may create) the
+    configured database on its worker thread. A caller that is about to point the process at
+    another database, or tear it down, waits here first.
+
+    Parameters
+    ----------
+    timeout : float
+        Seconds to wait at most.
+
+    Returns
+    -------
+    bool
+        ``True`` when nothing is left running.
+    """
+    from concurrent.futures import wait
+
+    pending = list(_IN_FLIGHT)
+    if not pending:
+        return True
+    _done, not_done = wait(pending, timeout=timeout)
+    return not not_done
+
+
 @dataclass
 class DatasetSelection:
     artifact_id: str

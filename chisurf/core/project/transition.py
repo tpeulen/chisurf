@@ -500,12 +500,6 @@ class OwnerTransaction:
         self.uid_installed: dict[str, Any] = {}
         self.native_previous: Any = None
         self.native_installed: Any = None
-        self.registry = getattr(owner, "registry", None)
-        self.registry_state = (
-            _Attributes(self.registry, ("_datasets", "_fits", "_parameters"))
-            if self.registry is not None
-            else None
-        )
 
     def _publish_identities(self) -> None:
         """Publish owned UID mappings and native science without clearing peers."""
@@ -516,28 +510,6 @@ class OwnerTransaction:
         old = _transition_science(self.owner)
         new = _transition_science(self.restored)
         self.old_science = old
-        if self.registry is not None:
-            with self.registry._lock:
-                for field in ("_datasets", "_fits", "_parameters"):
-                    index = getattr(self.registry, field)
-                    for uid in list(index):
-                        if uid in old and index[uid] is old[uid]:
-                            del index[uid]
-                for uid in self.project.datasets:
-                    self.registry._datasets[uid] = new[uid]
-                for layout in self.project.ui_state.get("dataset_layout", []):
-                    if layout["kind"] == "group":
-                        self.registry._datasets[layout["uid"]] = new[layout["uid"]]
-                for record in self.project.fits:
-                    self.registry._fits[record["uid"]] = new[record["uid"]]
-                    for member in record["members"]:
-                        self.registry._fits[member["uid"]] = new[member["uid"]]
-                    models = [m["model"] for m in record["members"]]
-                    if record.get("aggregate_model"):
-                        models.append(record["aggregate_model"])
-                    for model in models:
-                        for parameter in model["parameters"]:
-                            self.registry._parameters[parameter["uid"]] = new[parameter["uid"]]
         for uid in old.keys() | new.keys():
             previous = Base._uuid_index.get(uid)
             self.uid_previous[uid] = previous
@@ -757,8 +729,6 @@ class OwnerTransaction:
                     if uid in peer.uid_previous and peer.uid_previous[uid] is installed:
                         peer.uid_previous[uid] = self.uid_previous[uid]
             self._rollback_identities()
-            if self.registry_state is not None:
-                self.registry_state.restore()
             self.attributes.restore()
             if self.runtime_state is not None:
                 self.runtime_state.restore()

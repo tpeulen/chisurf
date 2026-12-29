@@ -175,31 +175,28 @@ def test_duplicate_native_uid_is_rejected_without_registry_pollution():
     assert Base.find_by_uuid(original.unique_identifier) is original
 
 
-def test_owner_registry_replacement_and_rollback_retain_containers():
-    """The session registry's exact owned mappings follow its scientific graph."""
+def test_a_rejected_replacement_gives_the_owner_its_own_objects_back():
+    """While a project is put in, its objects belong to the owner; after a rollback the old ones do."""
+    from chisurf.core.project.session import owned_scientific_objects
+
     state = scientific_state()
     fit = state.fits[0]
     parameter = fit.model.parameters_all_dict["a"]
-    state.registry.register_fit(fit.unique_identifier, fit)
-    state.registry.register_parameter(parameter.unique_identifier, parameter)
-    parameters = state.registry._parameters
-    lock = state.registry._lock
     project = capture_session(state.datasets, state.fits)
 
     def reject(*args):
-        assert (
-            state.registry.get_parameter(parameter.unique_identifier)
-            is state.fits[0].model.parameters_all_dict["a"]
-        )
-        assert state.registry.get_fit(fit.unique_identifier) is state.fits[0]
-        raise RuntimeError("registry rollback")
+        owned = owned_scientific_objects(state)
+        assert state.fits[0] is not fit
+        assert owned[parameter.unique_identifier] is state.fits[0].model.parameters_all_dict["a"]
+        assert owned[fit.unique_identifier] is state.fits[0]
+        raise RuntimeError("rejected")
 
-    with pytest.raises(RuntimeError, match="registry rollback"):
+    with pytest.raises(RuntimeError, match="rejected"):
         replace_project(project, owner=state, present=reject)
-    assert state.registry._parameters is parameters
-    assert state.registry._lock is lock
-    assert state.registry.get_parameter(parameter.unique_identifier) is parameter
-    assert state.registry.get_fit(fit.unique_identifier) is fit
+    owned = owned_scientific_objects(state)
+    assert owned[parameter.unique_identifier] is parameter
+    assert owned[fit.unique_identifier] is fit
+    assert Base.find_by_uuid(parameter.unique_identifier) is parameter
 
 
 def test_fresh_process_repeated_uid_publication_is_stable(tmp_path):
