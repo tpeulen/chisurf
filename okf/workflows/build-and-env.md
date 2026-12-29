@@ -313,7 +313,7 @@ Two consequences worth stating, because both were violated for months:
   builds that no longer happen; only python, pip, setuptools, wheel, numpy (for
   `--no-build-isolation`) and git (the version fallback) remain. Whatever still
   compiles does so elsewhere — tttrlib in `build_tools/build_tttrlib.py`,
-  labellib and the local modules in `build_tools/build_installer.py`.
+  the local modules in `build_tools/build_installer.py`.
   **`run:` is now held to the same list**, which is how `boost-cpp` survived the
   first sweep: the guard only read `host:`, so a build-time C++ library sitting
   in the *runtime* list — the strangest place of the two — went unseen for

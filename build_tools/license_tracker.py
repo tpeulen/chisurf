@@ -67,7 +67,6 @@ OVERRIDES = {
     # Installed only where the optional window backend / labelling library is; the licence is
     # what each project's own metadata states.
     "glfw": ("MIT", "https://github.com/FlorianRhiem/pyGLFW/blob/master/LICENSE.txt"),
-    "labellib": ("MPL-2.0", "https://github.com/Fluorescence-Tools/LabelLib"),
     # Sibling projects in this ecosystem; license from their pyproject.toml.
     "mmfdb": ("MIT", "https://github.com/tpeulen/mmfdb"),
     # imp-bff is an IMP module: LGPL-2.1-or-later (its COPYING.LGPL, pyproject and recipes).

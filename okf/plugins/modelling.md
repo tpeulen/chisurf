@@ -81,13 +81,9 @@ The `modelling/fret` engine keeps all computation in importable, GUI-free core
 modules (`av.py`, `clash.py`, `distance.py`, `engine.py`, `docking.py`,
 `screening.py`, `results.py`, `io.py`), with thin `cli/` (click) and `gui/`
 (`wizard.py`) layers on top — the design intent is that the plugin is a strict
-**superset of the legacy FPS + OLGA** tools. Load points to keep stable:
+**superset of FPS and OLGA**. Load points to keep stable:
 
-- **AV backends are selectable.** `av.py` computes accessible volumes via an
-  external labelling library (primary) with a biophysical-modeling-framework
-  fallback; `select_backend(name)` and an `--av-backend auto|…` flag pick between
-  them, gated by availability flags. The fallback AV path is unavailable on
-  Windows and must skip gracefully.
+- **One accessible-volume engine.** `av.py` computes accessible volumes with IMP.bff.
 - **`fps.json` is the interchange format.** Never rename its keys (`Positions`,
   `Distances`, `χ²`); multi-body docking carries a `body_id` per position and
   evaluators serialize under an `Evaluators` key. The labelling UI and the

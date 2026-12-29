@@ -5,8 +5,7 @@ The maturity flags (`experimental` / `deprecated`) are **manifest-only**:
 them from `manifest.json`, and the legacy AST scan in `chisurf.plugins`
 (`_read_plugin_metadata`) reads only `name`, `cli_entrypoint`, `cli_only` and
 `menu_hidden`. A module-level ``deprecated = True`` in a manifest-less plugin is
-therefore dead text — which is exactly how `vv_vh_anisotropy` carried a
-deprecation and a replacement message that nothing could ever show (RF-518).
+therefore dead text that nothing can show.
 
 These tests pin the rule: a flag declared in ``__init__.py`` must be mirrored in
 the plugin's manifest.
