@@ -1,6 +1,6 @@
 """Spot Finder screenshots on a real HT3 confocal image (mGBP puncta in a MEF cell).
 
-The window is the native emtk app, driven headlessly (no Qt) and written to ``figures/``.
+The window is the native emtk app, driven headlessly and written to ``figures/``.
 """
 import os
 import pathlib

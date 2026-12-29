@@ -5,7 +5,7 @@ space and colour but differ in fluorescence lifetime. Each photon is weighted by
 statistical filter built from the species' TCSPC decays, and the weighted stream is
 correlated — yielding one correlation curve per species from a single measurement.
 
-This script uses chisurf's Qt-free FCS core end to end:
+This script uses chisurf's FCS core end to end:
 
 * :func:`chisurf.core.fluorescence.fcs.simulate.simulate_lifetime_fcs` simulates
   diffusing species (via ``tttrlib.SimEngine``) with distinct lifetimes and optional

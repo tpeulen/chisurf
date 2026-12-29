@@ -34,7 +34,7 @@ What the page carries
 Which plugins
 -------------
 Every plugin directory ships whose ``entrypoints.emtk`` factory imports. That is
-the gate ``test/native_emtk/test_emtk_plugins_are_qt_free.py`` enforces, so the page's plugin set is
+the gate ``test/native_emtk/test_emtk_plugin_factories_import.py`` enforces, so the page's plugin set is
 exactly the shell's menu. A tool that
 needs what a page cannot have (an instrument, a server, the measurement
 database, a system shell, other programs) is not offered: see

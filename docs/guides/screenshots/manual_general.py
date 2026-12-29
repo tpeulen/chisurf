@@ -9,11 +9,7 @@ VV/VH reading) are drawn by the emtk shell, driven on a private session with bun
 
     pixi run -e test python docs/guides/screenshots/manual_general.py [shot ...]
 
-The Global View save/load figures still come from a real Qt Main (a loaded link is applied through the
-fitting server of that Main) and need a catalogue case directory as first argument:
-
-    python -m test.project.scientific_catalogue_probe --case 0 /tmp/case0
-    python docs/guides/screenshots/manual_general.py /tmp/case0 global_view_save_load
+The Global View save/load figures (``global_view_save_load``) use the two fits of the overview.
 
 Writes into ``docs/manual/figures/``.
 """

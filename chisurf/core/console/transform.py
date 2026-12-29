@@ -331,7 +331,7 @@ def check_complete(source: str) -> tuple[str, str]:
     accepts ``for i in range(3):\\n    pass`` as complete the moment the body
     has one statement, so pressing Enter after the first body line would
     execute the loop instead of letting you write a second line. The
-    compound-statement rule below is what both IPython and qtconsole add on
+    compound-statement rule below is what IPython and its consoles add on
     top, and it is why a block only runs once you leave a blank line.
     """
     if not source.strip():

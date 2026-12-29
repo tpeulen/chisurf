@@ -1,4 +1,4 @@
-"""Regenerated replacements for the hand-made guide and manual figures (all drawn by emtk, no Qt).
+"""Regenerated replacements for the hand-made guide and manual figures (all drawn by emtk).
 
 Each function drives the current emtk UI into the state its page describes and writes one PNG
 into ``docs/guides/figures`` (the guide figures) or ``docs/manual/figures`` (the manual figures).

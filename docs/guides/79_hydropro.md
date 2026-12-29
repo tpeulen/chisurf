@@ -139,7 +139,7 @@ relaxation times from there.
 
 ## From a script
 
-The input writer, the runner and the report parser do not need Qt. This was
+The input writer, the runner and the report parser do not need a window. This was
 run on 148L; it writes the job folder and the `hydropro.dat` HYDROPRO reads:
 
 ```python

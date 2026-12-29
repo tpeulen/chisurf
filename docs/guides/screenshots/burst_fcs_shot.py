@@ -1,4 +1,4 @@
-"""Guide 16: Burst-wise FCS on its built-in example (headless emtk, no Qt).
+"""Guide 16: Burst-wise FCS on its built-in example (headless emtk).
 
 Presses **Load example** (eight simulated bursts on two detectors, pairs ACF_0, ACF_1 and cross_01),
 then **Run FCS**, waits for the 24 curves, and writes the Inputs tab to
