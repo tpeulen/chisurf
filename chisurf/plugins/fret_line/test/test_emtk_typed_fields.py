@@ -29,11 +29,11 @@ def test_a_model_scalar_is_typed_including_a_negative_value(drv):
     top = drv.text_rect("Live model editor")[1]  # the editor window is below the plots' left column
     for _ in range(12):  # wheel the editor until the scalar is inside the window
         x, y, w, h = drv.rect("scalar.amplitude_threshold")
-        if top < y and y + h <= BIG[1]:
+        if top < y and y + h <= BIG[1] - 100:
             break
         drv.wheel(270, 600, -3)
         drv.draw(2)
-    assert top < y and y + h <= BIG[1], "the scalar could not be scrolled into the editor window"
+    assert top < y and y + h <= BIG[1] - 100, "the scalar could not be scrolled into the editor window"
     name = "amplitude_threshold"
     drv.type_into(f"scalar.{name}", "0.25")
     assert model.get_scalar(name) == 0.25
