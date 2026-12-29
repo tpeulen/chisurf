@@ -398,6 +398,12 @@ def labelled(sections: Sequence[dict]) -> Iterator[dict]:
         yield from labelled(section.get("sections", []))
 
 
+def _long_choice(section: dict) -> bool:
+    """Whether a choice offers a sentence rather than a word: it then takes the rest of its line."""
+    offered = section.get("labels") or section.get("options") or ()
+    return any(len(str(text)) > 20 for text in offered)
+
+
 def cap_widths(sections: Sequence[dict]) -> None:
     """Declare a width for number, text and choice fields that have none (paths stay as wide as the window)."""
     for section in sections:
@@ -411,6 +417,7 @@ def cap_widths(sections: Sequence[dict]) -> None:
             kind == "choice"
             and not section.get("width")
             and section.get("style") not in ("radio", "radio_list")
+            and not _long_choice(section)
         ):
             section["width"] = CHOICE_WIDTH
         cap_widths(section.get("sections", []))

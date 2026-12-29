@@ -700,13 +700,15 @@ def test_the_z_slice_slider_scrubs_the_movie(app, drv):
     panel = app.panels["movie"]
     drv.draw(2)
     label = [t for t in drv.painter.texts if t[5] == "Z slice"][0]
-    left, y = panel.rects["image"][0], label[1] + label[3] / 2
+    left, y = label[0] + label[2], label[1] + label[3] / 2  # the caption stands before the slider
+    image = panel.rects["image"]
+    right = image[0] + image[2]
     drv.click_at(left + 30, y)
     near_start = panel.frame
     assert near_start <= 10
-    drv.drag((left + 30, y), (label[0] - 40, y))
+    drv.drag((left + 30, y), (right - 40, y))
     assert panel.frame >= 30
-    drv.drag((label[0] - 40, y), (left + 30, y))
+    drv.drag((right - 40, y), (left + 30, y))
     assert panel.frame <= 10
 
 

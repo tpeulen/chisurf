@@ -124,23 +124,31 @@
           "description": "Add up all frames of the scan and fit one image. Off: every frame is fitted on its own and needs the minimum photons by itself."
         },
         {
-          "type": "value",
-          "attr": "roi_path",
-          "label": "Region",
-          "kind": "str",
-          "call": "commit_roi",
-          "elide": "start",
-          "placeholder": "none: the whole frame",
-          "description": "Optional region confining the fit to part of the frame — regions saved in CLSM Draw (.json), a Cellpose segmentation (_seg.npy), a label image or a binary mask. Leave empty to fit the whole frame."
-        },
-        {
-          "type": "button_row",
-          "description": "Pick the region file.",
-          "buttons": [
+          "type": "row",
+          "n_col": 2,
+          "description": "The part of the frame that is fitted.",
+          "sections": [
             {
-              "action": "open_roi",
-              "label": "Browse region",
-              "description": "Browse for a region file: regions saved in CLSM Draw (.json), a Cellpose segmentation (_seg.npy), a label image or a binary mask."
+              "type": "value",
+              "attr": "roi_path",
+              "label": "Region",
+              "kind": "str",
+              "call": "commit_roi",
+              "elide": "start",
+              "placeholder": "none: the whole frame",
+              "description": "Optional region confining the fit to part of the frame — regions saved in CLSM Draw (.json), a Cellpose segmentation (_seg.npy), a label image or a binary mask. Leave empty to fit the whole frame."
+            },
+            {
+              "type": "button_row",
+              "weight": 0,
+              "description": "Pick the region file.",
+              "buttons": [
+                {
+                  "action": "open_roi",
+                  "label": "Browse region",
+                  "description": "Browse for a region file: regions saved in CLSM Draw (.json), a Cellpose segmentation (_seg.npy), a label image or a binary mask."
+                }
+              ]
             }
           ]
         },
@@ -149,7 +157,6 @@
           "attr": "fit_model",
           "call": "set_fit_model",
           "label": "Fit model",
-          "min_chars": 36,
           "options": [
             "fit23",
             "fit24",

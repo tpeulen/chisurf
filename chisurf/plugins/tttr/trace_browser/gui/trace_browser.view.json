@@ -48,29 +48,35 @@
       ]
     },
     {
-      "type": "button_row",
-      "description": "Compute the traces of all listed files in the background, so that selecting a file shows its trace at once.",
-      "buttons": [
-        {"action": "precompute_traces", "label": "Precompute",
-         "description": "Compute and cache the trace of every listed file in the background, with the current bin window. Selecting a file afterwards shows its trace at once."},
-        {"action": "stop_precompute", "label": "Stop",
-         "role": "danger",
-         "description": "Stop the running precompute after the file it is working on. The traces computed so far stay cached."}
+      "type": "row", "n_col": 3,
+      "description": "Compute the traces ahead, and which folders are listed.",
+      "sections": [
+        {
+          "type": "button_row", "weight": 0,
+          "description": "Compute the traces of all listed files in the background, so that selecting a file shows its trace at once.",
+          "buttons": [
+            {"action": "precompute_traces", "label": "Precompute",
+             "description": "Compute and cache the trace of every listed file in the background, with the current bin window. Selecting a file afterwards shows its trace at once."},
+            {"action": "stop_precompute", "label": "Stop",
+             "role": "danger",
+             "description": "Stop the running precompute after the file it is working on. The traces computed so far stay cached."}
+          ]
+        },
+        {
+          "type": "toggle", "attr": "precompute_after_scan", "label": "Precompute after scan",
+          "description": "Run the precompute automatically after every scan of a folder. Switch it off for big folders if you only look at a few files."
+        },
+        {
+          "type": "toggle", "attr": "include_subfolders", "label": "Include subfolders",
+          "call": "set_include_subfolders",
+          "description": "Also list the files in the sub-folders of the opened folder (the .trash folder is never listed). Switching it rescans the folder."
+        }
       ]
-    },
-    {
-      "type": "toggle", "attr": "precompute_after_scan", "label": "Precompute after scan",
-      "description": "Run the precompute automatically after every scan of a folder. Switch it off for big folders if you only look at a few files."
     },
     {
       "type": "value", "attr": "folder_text", "label": "Folder", "kind": "str",
       "read_only": true, "elide": "start",
       "description": "The folder whose files are listed. Use Open, or drop a folder on the window."
-    },
-    {
-      "type": "toggle", "attr": "include_subfolders", "label": "Include subfolders",
-      "call": "set_include_subfolders",
-      "description": "Also list the files in the sub-folders of the opened folder (the .trash folder is never listed). Switching it rescans the folder."
     },
     {
       "type": "choice", "attr": "rating_filter", "label": "Filter",

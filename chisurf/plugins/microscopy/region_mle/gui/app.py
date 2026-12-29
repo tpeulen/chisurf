@@ -34,7 +34,7 @@ from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.regions import RegionControls
 from chisurf.emtk.residual_plot import ResidualPlot, Residuals
-from chisurf.plugins.emtk_layout import tool_header, window_size
+from chisurf.plugins.emtk_layout import captioned, tool_header, window_size
 
 from .model import RegionMleModel
 
@@ -354,10 +354,12 @@ class RegionMleApp(ImApp):
         """Filterable region list with its fit summary, and the image with region overlays."""
         view = self._view_of_results()
         entries = view["entries"]
-        filter_label = tr("Filter regions")
-        im.set_next_item_width(max(80.0, width - im.calc_text_size(filter_label)[0] - 16.0))
-        _, self.region_filter = im.input_text(
-            filter_label, self.region_filter, hint=tr("Region name")
+        _, self.region_filter = captioned(
+            im.input_text,
+            "Filter regions",
+            self.region_filter,
+            hint=tr("Region name"),
+            group="region_mle",
         )
         im.set_item_tooltip(
             tr("Show only regions whose name contains this text; the image is unchanged.")
@@ -365,10 +367,12 @@ class RegionMleApp(ImApp):
         shown = [e for e in entries if self.region_filter.casefold() in e["label"].casefold()]
         if shown:
             current = next((i for i, e in enumerate(shown) if e["id"] == model.current_molecule), 0)
-            region_label = tr("Region")
-            im.set_next_item_width(max(80.0, width - im.calc_text_size(region_label)[0] - 16.0))
-            changed, index = im.combo(
-                region_label, current, [f"{e['label']}   {e['badge']}" for e in shown]
+            changed, index = captioned(
+                im.combo,
+                "Region",
+                current,
+                [f"{e['label']}   {e['badge']}" for e in shown],
+                group="region_mle",
             )
             im.set_item_tooltip(section.get("description", ""))
             if changed:

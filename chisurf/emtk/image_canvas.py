@@ -13,6 +13,7 @@ from chisurf.plugins.calculator.inputs import bounded_float, bounded_int
 from chisurf.plugins.emtk_layout import (
     NUMBER_WIDTH,
     button_width,
+    captioned,
     field_beside,
     same_line_or_wrap,
 )
@@ -152,7 +153,9 @@ class ImageCanvas:
             legend_label = f"{legend_label} ({self.image_unit})"
         if source.ndim == 3:
             self.z = int(np.clip(self.z, 0, source.shape[0] - 1))
-            _, self.z = bounded_int("Z slice", self.z, minimum=0, maximum=source.shape[0] - 1)
+            _, self.z = captioned(
+                bounded_int, "Z slice", self.z, minimum=0, maximum=source.shape[0] - 1
+            )
             im.set_item_tooltip(
                 tr("Browse the axial stack; image picks and bead overlays refer to this slice.")
             )
@@ -214,7 +217,10 @@ class ImageCanvas:
         previous_pan, previous_fit = input_map.pan, input_map.fit
         if on_brush is not None:
             input_map.pan, input_map.fit = 2, 2
-        plot_flags = implot.FLAGS_EQUAL | (implot.FLAGS_NO_LEGEND if labels else 0)
+        # An image alone needs no legend over its corner, unless its unit stands only there.
+        overlays = any(len(items) for items in (markers, found, picked, analysis or ()))
+        named = bool(self.image_unit) or overlays or selection is not None or fit_circle
+        plot_flags = implot.FLAGS_EQUAL | (implot.FLAGS_NO_LEGEND if labels or not named else 0)
         try:
             # the width there is, stated: "-1" is at least 200 px and ran out of a narrow panel
             if implot.begin_plot("##" + self.key, (max(available[0], 1.0), height), plot_flags):
