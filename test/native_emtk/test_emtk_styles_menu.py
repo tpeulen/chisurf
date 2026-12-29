@@ -18,6 +18,12 @@ def shell(tmp_path, monkeypatch):
     app.close()
 
 
+def _is_drawn(painter, ground) -> bool:
+    """Whether something has this ground, whatever shapes its round corners are made of."""
+    colours = [call[-1] for call in painter.calls] + [fill[4] for fill in painter.fills]
+    return any(isinstance(one, tuple) and tuple(one[:3]) == ground[:3] for one in colours)
+
+
 def test_styles_submenu_in_settings_menu(shell):
     driver = Driver(shell, size=(1200, 800))
     driver.frame(2)
@@ -58,16 +64,13 @@ def test_styles_submenu_in_settings_menu(shell):
     # 3. Verify that re-opening the menu immediately reflects dark_green colors live without restart
     from emtk import style as emtk_style
 
-    assert emtk_style.POPUP_BG == (36, 44, 38, 255)
+    ground = theme.THEMES["dark_green"].palette["POPUP_BG"]
+    assert emtk_style.POPUP_BG == ground
+    assert ground[1] > ground[0] and ground[1] > ground[2], "a green tint"
     driver.click("menu.Settings")
     driver.frame(2)
 
-    menu_strokes = [
-        call for call in driver.painter.calls if call[0] == "stroke_rect" and call[2] == 16.0
-    ]
-    assert len(menu_strokes) > 0
-    # Last stroke_rect for popup background must use dark_green POPUP_BG
-    assert menu_strokes[-1][6] == (36, 44, 38, 255)
+    assert _is_drawn(driver.painter, ground)
 
     # 4. Switch to Light style live
     driver.click("menu.styles")
@@ -76,14 +79,11 @@ def test_styles_submenu_in_settings_menu(shell):
     driver.frame(2)
 
     assert theme.current_theme() == "light"
-    assert emtk_style.POPUP_BG == (252, 252, 253, 255)
+    ground = theme.THEMES["light"].palette["POPUP_BG"]
+    assert emtk_style.POPUP_BG == ground
 
     driver.click("menu.Settings")
     driver.frame(2)
 
-    menu_strokes = [
-        call for call in driver.painter.calls if call[0] == "stroke_rect" and call[2] == 16.0
-    ]
-    assert len(menu_strokes) > 0
-    # Popup background must immediately use light POPUP_BG without restart
-    assert menu_strokes[-1][6] == (252, 252, 253, 255)
+    # The open menu has the light ground at once, without a restart
+    assert _is_drawn(driver.painter, ground)

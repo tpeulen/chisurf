@@ -87,8 +87,9 @@ def test_native_errors_dialogs_preferences_and_help(tmp_path):
         assert restored.output_types == {"pto"}
         app.io.wall_clock = False
         app.io.delta_time = 0.01
-        painter = RecordingPainter()
-        app.draw(painter, 0, 0, 800, 600)
+        for _ in range(2):  # a message that wraps moves what is below it one frame later
+            painter = RecordingPainter()
+            app.draw(painter, 0, 0, 800, 600)
         button = next(text for text in painter.texts if text[5] == "Process")
         app.hover(button[0] + button[2] / 2, button[1] + button[3] / 2)
         hovered = RecordingPainter()

@@ -91,7 +91,9 @@ def test_the_owner_decision_is_what_the_table_says():
     table = stack_table()
     assert table["tttrlib"] == "BSD-3-Clause"
     assert table["imp-bff"] == "LGPL-2.1-or-later"
-    assert {table[p] for p in REPOSITORY if p not in ("tttrlib", "imp-bff")} == {"MIT"}
+    # emtk's own code is MIT; the typeface it brings along has a licence of its own.
+    assert table["emtk"] == "MIT AND OFL-1.1"
+    assert {table[p] for p in REPOSITORY if p not in ("tttrlib", "imp-bff", "emtk")} == {"MIT"}
 
 
 @pytest.mark.parametrize("package", sorted(REPOSITORY))

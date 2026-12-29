@@ -158,9 +158,9 @@ rmf = ">=1.7.0,<2"
 # just in pyproject.toml's [project.dependencies], because pixi.toml's own
 # [pypi-dependencies] is what the solver actually reads -- pyproject.toml's
 # list is metadata for a bare `pip install chisurf`, not consumed by pixi.
-# Pinned to a commit of the branch release-prep (0.1.62): emtk's main is older than
+# Pinned to a commit of the branch release-prep (0.1.63): emtk's main is older than
 # chisurf.emtk.requirement.EMTK_MIN_VERSION. `branch = "main"` again once it is merged there.
-emtk = { git = "https://github.com/tpeulen/emtk.git", rev = "b4f20a70adf19737a4b764e2fad7cd2db2a32f98" }
+emtk = { git = "https://github.com/tpeulen/emtk.git", rev = "453bb34b460c93282f30b11e56a5c3bcaeba1135" }
 # imp-bff (PyPI name; imports as IMP.bff) is the structure/dye-simulation/
 # scoring engine: AV backend, structure I/O and kappa-squared correction all
 # import it unguarded. Bare `imp` (the full IMP suite) is no longer a chisurf

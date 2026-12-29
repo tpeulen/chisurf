@@ -112,7 +112,7 @@ and conda recipe). The table below is checked against those declarations by
 | Package | Licence (SPDX) | Role |
 |---|---|---|
 | chisurf | MIT | the application |
-| emtk | MIT | the GUI toolkit |
+| emtk | MIT AND OFL-1.1 | the GUI toolkit; OFL-1.1 is the licence of the typeface Inter it brings along |
 | chimol | MIT | the molecular viewer |
 | mmfdb | MIT | the metadata and provenance store |
 | ndxplorer | MIT | the n-dimensional histogram explorer |

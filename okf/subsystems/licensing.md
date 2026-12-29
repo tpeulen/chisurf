@@ -20,7 +20,7 @@ clean-room (ndxplorer `a78db6d`; Orange provenance text gone from `analysis/*.py
 | --- | --- | --- |
 | chisurf | MIT | `LICENSE`, `pyproject.toml`, `core/info.py` |
 | modules/ndxplorer | MIT | `LICENSE`, `pyproject.toml` (submodule of chisurf; 5 commits ahead of origin — push pending) |
-| emtk | MIT | `LICENSE`, `pyproject.toml` |
+| emtk | MIT AND OFL-1.1 | `LICENSE`, `licenses/`, `pyproject.toml` (OFL-1.1: the typeface Inter, `emtk/fontfiles`, since 0.1.63) |
 | chimol | MIT | `LICENSE`, `pyproject.toml` |
 | mmfdb | MIT | `LICENSE`, `pyproject.toml` |
 | imp.bff | LGPL-2.1-or-later | `pyproject.toml` (made explicit everywhere in `5bb2bf267`, 2026-10-21) |
