@@ -95,13 +95,12 @@ def pytest_sessionfinish(session, exitstatus):
 
     chisurf = sys.modules.get("chisurf")
     if chisurf is not None:
-        for attr in ("__chisurf_rpc_server__", "__mmfdb_rpc_server__"):
-            srv = getattr(chisurf, attr, None)
-            if srv is not None:
-                try:
-                    srv.stop()
-                except Exception:
-                    pass
+        srv = getattr(chisurf, "__chisurf_rpc_server__", None)
+        if srv is not None:
+            try:
+                srv.stop()
+            except Exception:
+                pass
         thread = getattr(chisurf, "__chisurf_rpc_server_thread__", None)
         if thread is not None and thread.is_alive():
             thread.join(timeout=1.0)

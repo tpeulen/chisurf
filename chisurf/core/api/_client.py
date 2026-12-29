@@ -88,41 +88,6 @@ def _install_rpc_methods(cls: type[ChisurfClient]) -> None:
         setattr(cls, spec["name"], _make_method(spec))
 
 
-def _make_alias(target: str, param_map: dict[str, str] | None = None) -> Callable[..., Any]:
-    param_map = param_map or {}
-
-    def alias(self: ChisurfClient, *args: Any, **kwargs: Any) -> Any:
-        for old_name, new_name in param_map.items():
-            if old_name in kwargs:
-                kwargs[new_name] = kwargs.pop(old_name)
-        return getattr(self, target)(*args, **kwargs)
-
-    alias.__name__ = target
-    alias.__doc__ = f"Compatibility alias for {target}."
-    return alias
-
-
-def _install_legacy_aliases(cls: type[ChisurfClient]) -> None:
-    aliases = {
-        "list_datasets": ("dataset__list", {}),
-        "get_dataset_info": ("dataset__get", {}),
-        "remove_datasets": ("dataset__remove", {}),
-        "clear_datasets": ("dataset__clear", {}),
-        "list_fits": ("fit__list", {}),
-        "get_fit_info": ("fit__get", {}),
-        "run_fit": ("fit__run", {}),
-        "remove_fits": ("fit__remove", {}),
-        "clear_fits": ("fit__clear", {}),
-        "save_project": ("project__save", {"filename": "target_path"}),
-        "load_project": ("project__load", {"filename": "project_path"}),
-        "get_project_info": ("project__info", {}),
-        "list_methods": ("meta__methods", {}),
-        "ping": ("meta__ping", {}),
-    }
-    for name, (target, param_map) in aliases.items():
-        setattr(cls, name, _make_alias(target, param_map))
-
-
 class ChisurfClient:
     """Small client wrapper around the ChiSurf JSON-RPC transport."""
 
@@ -205,9 +170,6 @@ class ChisurfClient:
     def _call(self, method: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         return self.call(method, params)
 
-    def _call_result(self, method: str, params: dict[str, Any] | None = None) -> Any:
-        return self._call(method, params).get("result")
-
     def dataset__load(
         self,
         reader: Any = None,
@@ -229,59 +191,11 @@ class ChisurfClient:
             return {"ok": False, "error": "dataset.load requires reader or reader_name"}
         return self.call("dataset.load", params)
 
-    def add_dataset(
-        self,
-        reader_name: str,
-        filename: str,
-        curves: list[int] | None = None,
-        dataset_name: str | None = None,
-        **kwargs: Any,
-    ) -> dict[str, Any]:
-        params: dict[str, Any] = {"reader_name": reader_name, "filename": filename}
-        if curves is not None:
-            params["curves"] = curves
-        if dataset_name is not None:
-            params["dataset_name"] = dataset_name
-        params.update(kwargs)
-        return self._call("dataset.load", params)
-
-    def get_parameter(self, fit_index: int, param_id: str) -> dict[str, Any]:
-        return self._call(
-            "parameter.get",
-            {"fit_index": fit_index, "parameter_name": param_id},
-        ).get("parameter", {})
-
-    def set_parameter_value(self, fit_index: int, param_id: str, value: float) -> dict[str, Any]:
-        return self._call(
-            "parameter.set_value",
-            {"fit_index": fit_index, "parameter_name": param_id, "value": value},
-        )
-
-    def set_parameter_fixed(self, fit_index: int, param_id: str, fixed: bool) -> dict[str, Any]:
-        return self._call(
-            "parameter.set_fixed",
-            {"fit_index": fit_index, "parameter_name": param_id, "fixed": fixed},
-        )
-
-    def set_parameter_bounds(
-        self, fit_index: int, param_id: str, lower: float, upper: float
-    ) -> dict[str, Any]:
-        return self._call(
-            "parameter.set_bounds",
-            {"fit_index": fit_index, "parameter_name": param_id, "bounds": [lower, upper]},
-        )
-
     def subscribe(self, topic: str = "", callback: Callable | None = None) -> Any:
         return self._client.subscribe(topic, callback)
 
     def unsubscribe(self, topic: str = "", callback: Callable | None = None) -> None:
-        if callback is not None:
-            self._client.unsubscribe(topic, callback)
-            return
-        import zmq
-
-        if self._client._sub_socket is not None:
-            self._client._sub_socket.setsockopt_string(zmq.UNSUBSCRIBE, topic)
+        self._client.unsubscribe(topic, callback)
 
     def drain(self) -> None:
         """Process all buffered subscriber events from the main thread."""
@@ -289,4 +203,3 @@ class ChisurfClient:
 
 
 _install_rpc_methods(ChisurfClient)
-_install_legacy_aliases(ChisurfClient)

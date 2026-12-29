@@ -15,10 +15,10 @@ from chisurf.core.data import DataCurve
 from chisurf.core.experiments.core.experiment import Experiment
 from chisurf.core.experiments.tcspc.simulator import TCSPCSimulatorSetup
 from chisurf.macros import core_data
-from chisurf.server import protocol
 from chisurf.server.app import ChiSurfServer
 from chisurf.server.dispatcher import ServiceDispatcher
 from chisurf.server.session import SessionState
+from chisurf.server.transport.zmq import answer
 
 
 class _ProtocolTransport:
@@ -32,18 +32,10 @@ class _ProtocolTransport:
 
     def call(self, method, params):
         """Round-trip the request through JSON, protocol, app, registry and service."""
-        request = json.loads(json.dumps(protocol.encode_request(method, params, 1)))
+        request = json.loads(json.dumps({"method": method, "params": params, "id": 1}))
         self.requests.append(request)
-        method, params, request_id = protocol.decode_request(request)
-        result = self.server._zmq_dispatch(method, params)
-        if result.get("ok") is False:
-            return protocol.encode_error(
-                -32000,
-                result["error"],
-                request_id=request_id,
-                data={"error_code": result.get("error_code")},
-            )
-        return json.loads(json.dumps(protocol.encode_response(result, request_id)))
+        reply = answer(self.server._zmq_dispatch, request["method"], request["params"], 1)
+        return json.loads(json.dumps(reply))
 
 
 def _client(state):

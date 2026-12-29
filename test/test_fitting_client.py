@@ -200,19 +200,6 @@ class TestRemoveFits:
         assert result.get("ok") is False
 
 
-class TestReorderFits:
-    def test_reorder(self, fc, mock_client):
-        mock_client.set_response(
-            "fit.reorder",
-            {
-                "ok": True,
-                "count": 3,
-            },
-        )
-        result = fc.reorder_fits(["a", "b", "c"])
-        assert result["count"] == 3
-
-
 # ── Fit actions ──────────────────────────────────────────────────────
 
 
@@ -389,37 +376,6 @@ class TestLinkUnlink:
 # ── Model operations ─────────────────────────────────────────────────
 
 
-class TestModelComponent:
-    def test_add_component(self, fc, mock_client):
-        mock_client.set_response("model.component.add", {"ok": True})
-        result = fc.model_add_component("lifetime", fit_uid="abc")
-        assert result["ok"] is True
-
-    def test_remove_component(self, fc, mock_client):
-        mock_client.set_response("model.component.remove", {"ok": True})
-        result = fc.model_remove_component(component_index=1, fit_uid="abc")
-        assert result["ok"] is True
-
-
-class TestModelState:
-    def test_get_state(self, fc, mock_client):
-        mock_client.set_response(
-            "model.state.get",
-            {
-                "ok": True,
-                "state": {"convolve": True, "n_components": 3},
-            },
-        )
-        result = fc.model_get_state(fit_uid="abc")
-        assert result["convolve"] is True
-        assert result["n_components"] == 3
-
-    def test_set_state(self, fc, mock_client):
-        mock_client.set_response("model.state.set", {"ok": True})
-        result = fc.model_set_state({"convolve": True}, fit_uid="abc")
-        assert result["ok"] is True
-
-
 # ── Fit selection & group ────────────────────────────────────────────
 
 
@@ -428,33 +384,6 @@ class TestFitSelect:
         mock_client.set_response("fit.select", {"ok": True, "fit": {"uid": "abc"}})
         result = fc.select_fit(fit_uid="abc")
         assert result.get("ok") is True
-
-    def test_get_active(self, fc, mock_client):
-        mock_client.set_response("fit.select", {"ok": True, "fit": {"uid": "active"}})
-        result = fc.get_active_fit()
-        assert result.get("uid") == "active"
-
-
-class TestFitGroup:
-    def test_select_member(self, fc, mock_client):
-        mock_client.set_response("fit.group.select_member", {"ok": True})
-        result = fc.group_select_member("group_uid", 0)
-        assert result["ok"] is True
-
-    def test_add_member(self, fc, mock_client):
-        mock_client.set_response("fit.group.add_member", {"ok": True})
-        result = fc.group_add_member("group_uid", "member_uid")
-        assert result["ok"] is True
-
-    def test_remove_member(self, fc, mock_client):
-        mock_client.set_response("fit.group.remove_member", {"ok": True})
-        result = fc.group_remove_member("group_uid", 0)
-        assert result["ok"] is True
-
-    def test_link_by_name(self, fc, mock_client):
-        mock_client.set_response("fit.group.link_parameters_by_name", {"ok": True})
-        result = fc.group_link_parameters_by_name("group_uid", "tau1")
-        assert result["ok"] is True
 
 
 # ── Sampling ─────────────────────────────────────────────────────────
@@ -519,11 +448,6 @@ class TestParameterScan:
         result = fc.parameter_scan_result("scan_123")
         assert len(result["values"]) == 3
 
-    def test_cancel(self, fc, mock_client):
-        mock_client.set_response("fit.parameter_scan.cancel", {"ok": True})
-        result = fc.cancel_parameter_scan("scan_123")
-        assert result["ok"] is True
-
 
 # ── Plot data ────────────────────────────────────────────────────────
 
@@ -576,35 +500,6 @@ class TestGlobalAdapter:
 
 
 # ── Fit count convenience ────────────────────────────────────────────
-
-
-class TestFitCount:
-    def test_fit_count(self, fc, mock_client):
-        mock_client.set_response(
-            "fit.list",
-            {
-                "ok": True,
-                "fits": [{"uid": "a"}, {"uid": "b"}, {"uid": "c"}],
-            },
-        )
-        assert fc.fit_count() == 3
-
-    def test_parameter_dict(self, fc, mock_client):
-        mock_client.set_response(
-            "fit.get",
-            {
-                "ok": True,
-                "fit": {
-                    "parameters": {
-                        "tau1": {"value": 3.5},
-                        "tau2": {"value": 1.0},
-                    }
-                },
-            },
-        )
-        params = fc.parameter_dict(fit_uid="abc")
-        assert "tau1" in params
-        assert params["tau1"]["value"] == 3.5
 
 
 # ── Param verification ─────────────────────────────────────────────────
@@ -773,24 +668,3 @@ class TestParamVerification:
         method, params = _last_call(mock_client)
         assert method == "fit.remove"
         assert params == {"fit_uids": ["a", "b"]}
-
-    def test_reorder_fits(self, fc, mock_client):
-        mock_client.set_response("fit.reorder", {"ok": True})
-        fc.reorder_fits(["a", "b", "c"])
-        method, params = _last_call(mock_client)
-        assert method == "fit.reorder"
-        assert params == {"fit_order": ["a", "b", "c"]}
-
-    def test_group_select_member(self, fc, mock_client):
-        mock_client.set_response("fit.group.select_member", {"ok": True})
-        fc.group_select_member("group_uid", 0)
-        method, params = _last_call(mock_client)
-        assert method == "fit.group.select_member"
-        assert params == {"fit_uid": "group_uid", "member_index": 0}
-
-    def test_model_set_state(self, fc, mock_client):
-        mock_client.set_response("model.state.set", {"ok": True})
-        fc.model_set_state({"convolve": True}, fit_uid="abc")
-        method, params = _last_call(mock_client)
-        assert method == "model.state.set"
-        assert params == {"state_data": {"convolve": True}, "fit_uid": "abc"}

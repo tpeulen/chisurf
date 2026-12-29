@@ -94,13 +94,10 @@ method wrappers are generated from {src}`chisurf/server/client_methods.json`.
 | `editor` | `editor.document.list`, `editor.document.get`, `editor.document.set`, `editor.document.apply_edits`, `editor.document.ruff_check`, `editor.document.ruff_fix` |
 | `log` | `log.write` |
 
-The flat aliases (`ping`, `list_datasets`, `get_dataset_info`, `list_fits`,
-`get_fit_info`, `run_fit`, `get_parameter`, `set_parameter_value`,
-`save_project`, `load_project`, …) were removed — each method answers to its
-namespaced name only. `list_methods` is kept as a version-independent health
-probe. `ChisurfClient` still offers the short Python spellings
-(`client.list_datasets()`, `client.ping()`); they are convenience wrappers that
-send the namespaced method over the wire.
+Each method answers to its namespaced name. `list_methods` also answers without
+a namespace: it is the health probe of ndX. `ChisurfClient` has one method per
+RPC method, with `__` for the dot: `client.dataset__list()` sends `dataset.list`,
+`client.meta__ping()` sends `meta.ping`.
 
 ## Payload Principles
 

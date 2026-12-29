@@ -184,10 +184,6 @@ def fit_objects() -> list[Any]:
     return list(_global_fits())
 
 
-def _local_datasets() -> list[Any]:
-    return list(_global_datasets())
-
-
 def _local_fits() -> list[Any]:
     return list(_global_fits())
 
@@ -227,12 +223,6 @@ def _resolve_indexed(
     if index is not None and 0 <= index < len(items):
         return items[index], index
     return None, -1
-
-
-def _local_dataset(
-    dataset_index: int | None = None, dataset_uid: str | None = None
-) -> tuple[Any, int]:
-    return _resolve_indexed(_local_datasets(), dataset_index, dataset_uid)
 
 
 def _local_parameter(

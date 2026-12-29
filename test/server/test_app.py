@@ -18,7 +18,7 @@ def test_server_app_list_methods():
     assert server.wait_ready(), "the server did not bind its sockets"
 
     client = ChisurfClient(cmd_port=cmd_port, pub_port=pub_port)
-    methods = client.list_methods()
+    methods = client.meta__methods()
     assert "dataset.list" in methods
     assert "fit.list" in methods
     assert "meta.methods" in methods
@@ -36,7 +36,7 @@ def test_server_app_list_datasets():
     assert server.wait_ready(), "the server did not bind its sockets"
 
     client = ChisurfClient(cmd_port=cmd_port, pub_port=pub_port)
-    datasets = client.list_datasets()
+    datasets = client.dataset__list()
     assert isinstance(datasets, list)
     client.close()
     server.stop()

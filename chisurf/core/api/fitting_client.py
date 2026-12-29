@@ -19,7 +19,6 @@ from __future__ import annotations
 import atexit
 import threading
 import time
-import warnings
 from collections.abc import Callable
 from typing import Any
 
@@ -34,21 +33,6 @@ Set via :func:`install_fitting_client` during application startup
 (when a ZMQ server is available).  Widgets access it through
 :func:`get_fitting_client`.
 """
-
-
-def ensure_fitting_client() -> FittingClient:
-    """Return the current :class:`FittingClient`, creating one with no ZMQ
-    client if none is installed yet.
-
-    Returns
-    -------
-    FittingClient
-        Always returns a valid instance (never ``None``).
-    """
-    global _FITTING_CLIENT
-    if _FITTING_CLIENT is None:
-        _FITTING_CLIENT = FittingClient()
-    return _FITTING_CLIENT
 
 
 def install_fitting_client(client: ChisurfClient | None = None) -> FittingClient:
@@ -220,9 +204,7 @@ class FittingClient:
             pub_port = int(mmfdb_cfg.get("pub_port", cmd_port + 1))
             timeout_ms = int(mmfdb_cfg.get("fitting_timeout_ms", 5000))
 
-            server = getattr(chisurf, "__chisurf_rpc_server__", None) or getattr(
-                chisurf, "__mmfdb_rpc_server__", None
-            )
+            server = getattr(chisurf, "__chisurf_rpc_server__", None)
             if not rpc_is_available(host, cmd_port, pub_port, timeout_ms=100):
                 if server is not None:
                     deadline = time.time() + 1.0
@@ -241,8 +223,6 @@ class FittingClient:
                         server = None
                         chisurf.__chisurf_rpc_server__ = None
                         chisurf.__chisurf_rpc_server_thread__ = None
-                        chisurf.__mmfdb_rpc_server__ = None
-                        chisurf.__mmfdb_rpc_server_thread__ = None
 
                 if server is None:
                     from chisurf.server.app import ChiSurfServer
@@ -261,8 +241,6 @@ class FittingClient:
                     thread.start()
                     chisurf.__chisurf_rpc_server__ = server
                     chisurf.__chisurf_rpc_server_thread__ = thread
-                    chisurf.__mmfdb_rpc_server__ = server
-                    chisurf.__mmfdb_rpc_server_thread__ = thread
                     atexit.register(server.stop)
 
                 deadline = time.time() + 3.0
@@ -394,12 +372,6 @@ class FittingClient:
             return result
         return {"ok": False}
 
-    def reorder_fits(self, fit_order: list[str]) -> dict[str, Any]:
-        result = self._try_rpc("fit.reorder", {"fit_order": fit_order})
-        if result is not None:
-            return result
-        return {"ok": False}
-
     # ── Fit actions ──────────────────────────────────────────────────
 
     @property
@@ -425,9 +397,7 @@ class FittingClient:
         try:
             import chisurf
 
-            server = getattr(chisurf, "__chisurf_rpc_server__", None) or getattr(
-                chisurf, "__mmfdb_rpc_server__", None
-            )
+            server = getattr(chisurf, "__chisurf_rpc_server__", None)
             return getattr(server, "dispatcher", None)
         except Exception:
             return None
@@ -606,63 +576,7 @@ class FittingClient:
             return result
         return {"ok": False}
 
-    def get_active_fit(self) -> dict[str, Any]:
-        result = self._try_rpc("fit.select", {"_action": "get"})
-        if result is not None:
-            return result.get("fit", {})
-        return {}
-
     # ── Fit group operations ─────────────────────────────────────────
-
-    def group_select_member(self, fit_uid: str, member_index: int) -> dict[str, Any]:
-        result = self._try_rpc(
-            "fit.group.select_member",
-            {
-                "fit_uid": fit_uid,
-                "member_index": member_index,
-            },
-        )
-        if result is not None:
-            return result
-        return {"ok": False}
-
-    def group_add_member(self, group_fit_uid: str, member_fit_uid: str) -> dict[str, Any]:
-        result = self._try_rpc(
-            "fit.group.add_member",
-            {
-                "group_fit_uid": group_fit_uid,
-                "member_fit_uid": member_fit_uid,
-            },
-        )
-        if result is not None:
-            return result
-        return {"ok": False}
-
-    def group_remove_member(self, group_fit_uid: str, member_index: int) -> dict[str, Any]:
-        result = self._try_rpc(
-            "fit.group.remove_member",
-            {
-                "group_fit_uid": group_fit_uid,
-                "member_index": member_index,
-            },
-        )
-        if result is not None:
-            return result
-        return {"ok": False}
-
-    def group_link_parameters_by_name(
-        self, group_fit_uid: str, parameter_name: str
-    ) -> dict[str, Any]:
-        result = self._try_rpc(
-            "fit.group.link_parameters_by_name",
-            {
-                "group_fit_uid": group_fit_uid,
-                "parameter_name": parameter_name,
-            },
-        )
-        if result is not None:
-            return result
-        return {"ok": False}
 
     # ── Parameter operations ─────────────────────────────────────────
 
@@ -930,71 +844,6 @@ class FittingClient:
             return result
         return {"ok": False}
 
-    def model_add_component(
-        self,
-        component_type: str,
-        fit_uid: str | None = None,
-        fit_index: int | None = None,
-        **kwargs: Any,
-    ) -> dict[str, Any]:
-        params: dict[str, Any] = {"component_type": component_type}
-        if fit_uid is not None:
-            params["fit_uid"] = fit_uid
-        if fit_index is not None:
-            params["fit_index"] = fit_index
-        params.update(kwargs)
-        result = self._try_rpc("model.component.add", params)
-        if result is not None:
-            return result
-        return {"ok": False}
-
-    def model_remove_component(
-        self,
-        component_index: int,
-        fit_uid: str | None = None,
-        fit_index: int | None = None,
-    ) -> dict[str, Any]:
-        params: dict[str, Any] = {"component_index": component_index}
-        if fit_uid is not None:
-            params["fit_uid"] = fit_uid
-        if fit_index is not None:
-            params["fit_index"] = fit_index
-        result = self._try_rpc("model.component.remove", params)
-        if result is not None:
-            return result
-        return {"ok": False}
-
-    def model_get_state(
-        self,
-        fit_uid: str | None = None,
-        fit_index: int | None = None,
-    ) -> dict[str, Any]:
-        params: dict[str, Any] = {}
-        if fit_uid is not None:
-            params["fit_uid"] = fit_uid
-        if fit_index is not None:
-            params["fit_index"] = fit_index
-        result = self._try_rpc("model.state.get", params)
-        if result is not None:
-            return result.get("state", {})
-        return {}
-
-    def model_set_state(
-        self,
-        state_data: dict[str, Any],
-        fit_uid: str | None = None,
-        fit_index: int | None = None,
-    ) -> dict[str, Any]:
-        params: dict[str, Any] = {"state_data": state_data}
-        if fit_uid is not None:
-            params["fit_uid"] = fit_uid
-        if fit_index is not None:
-            params["fit_index"] = fit_index
-        result = self._try_rpc("model.state.set", params)
-        if result is not None:
-            return result
-        return {"ok": False}
-
     # ── Plot data ────────────────────────────────────────────────────
 
     def get_plot_data(
@@ -1084,12 +933,6 @@ class FittingClient:
             return result
         return {"ok": False}
 
-    def cancel_parameter_scan(self, job_id: str) -> dict[str, Any]:
-        result = self._try_rpc("fit.parameter_scan.cancel", {"job_id": job_id})
-        if result is not None:
-            return result
-        return {"ok": False}
-
     def parameter_scan_result(self, job_id: str) -> dict[str, Any]:
         result = self._try_rpc("fit.parameter_scan.result", {"job_id": job_id})
         if result is not None:
@@ -1099,16 +942,12 @@ class FittingClient:
     # ── GlobalView helpers ─────────────────────────────────────────────
 
     def get_fit_objects(self) -> list[Any]:
-        """Return a snapshot of fit objects from the global fit list.
+        """The fits of this process, as objects.
 
-        .. deprecated::
-            Use :meth:`list_fits` or :meth:`get_fit` instead.
+        For a tool that works on the fits themselves (the batch, the Global View, the
+        anisotropy tool). :meth:`list_fits` and :meth:`get_fit` describe them as plain data and
+        also reach the fits of a server in another process.
         """
-        warnings.warn(
-            "get_fit_objects() is deprecated, use list_fits() or get_fit() instead",
-            DeprecationWarning,
-            stacklevel=2,
-        )
         try:
             import chisurf as cs
 
@@ -1132,20 +971,3 @@ class FittingClient:
             self._client.unsubscribe(topic, callback)
 
     # ── Convenience helpers ──────────────────────────────────────────
-
-    def fit_count(self) -> int:
-        return len(self.list_fits())
-
-    def parameter_dict(
-        self,
-        fit_uid: str | None = None,
-        fit_index: int | None = None,
-    ) -> dict[str, dict[str, Any]]:
-        fit = self.get_fit(fit_uid=fit_uid, fit_index=fit_index)
-        return fit.get("parameters", {})
-
-    def subscribe_to_fit_events(self, callback: Callable) -> Any:
-        return self.subscribe("fit.", callback)
-
-    def subscribe_to_parameter_events(self, callback: Callable) -> Any:
-        return self.subscribe("parameter.", callback)

@@ -54,7 +54,7 @@ EXPECTED_VIOLATIONS: dict[str, int] = {
 ALLOWED_FILES: set[str] = {
     "test_forbidden_communication.py",
     "test_fitting_client.py",
-    "fitting_client.py",  # contains deprecated get_fit_objects() bridge with getattr(cs, "fits", [])
+    "fitting_client.py",  # get_fit_objects() reads the fits of this process
 }
 
 # ── Forbidden patterns ────────────────────────────────────────────────

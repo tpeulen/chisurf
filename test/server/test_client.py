@@ -32,7 +32,7 @@ def zmq_server():
 def test_client_list_methods(zmq_server):
     cmd_port, pub_port, dispatcher, server = zmq_server
     client = ChisurfClient(cmd_port=cmd_port, pub_port=pub_port)
-    methods = client.list_methods()
+    methods = client.meta__methods()
     assert isinstance(methods, list)
     assert "dataset.list" in methods
     assert "fit.list" in methods
@@ -43,7 +43,7 @@ def test_client_list_methods(zmq_server):
 def test_client_list_datasets(zmq_server):
     cmd_port, pub_port, dispatcher, server = zmq_server
     client = ChisurfClient(cmd_port=cmd_port, pub_port=pub_port)
-    result = client.list_datasets()
+    result = client.dataset__list()
     assert isinstance(result, list)
     client.close()
 
@@ -51,7 +51,7 @@ def test_client_list_datasets(zmq_server):
 def test_client_list_fits(zmq_server):
     cmd_port, pub_port, dispatcher, server = zmq_server
     client = ChisurfClient(cmd_port=cmd_port, pub_port=pub_port)
-    result = client.list_fits()
+    result = client.fit__list()
     assert isinstance(result, list)
     client.close()
 
@@ -71,7 +71,7 @@ def test_client_connect_timeout():
     port = find_free_port()
     client = ChisurfClient(cmd_port=port, timeout_ms=500)
     with pytest.raises(Exception):
-        client.list_methods()
+        client.meta__methods()
     client.close()
 
 
@@ -165,18 +165,6 @@ def test_client_call_public_method(zmq_server):
     result = client.call("meta.ping")
     assert result.get("ok") is True
     assert result.get("status") == "alive"
-    client.close()
-
-
-def test_client_legacy_methods_still_work(zmq_server):
-    cmd_port, pub_port, _, _ = zmq_server
-    client = ChisurfClient(cmd_port=cmd_port, pub_port=pub_port)
-    # Legacy methods should still work
-    assert client.ping().get("ok") is True
-    assert isinstance(client.list_methods(), list)
-    assert isinstance(client.list_datasets(), list)
-    assert isinstance(client.list_fits(), list)
-    assert client.get_project_info().get("ok") is True
     client.close()
 
 
@@ -361,5 +349,5 @@ def test_remote_error_on_timeout():
     port = find_free_port()
     client = ChisurfClient(cmd_port=port, timeout_ms=500)
     with pytest.raises(RemoteError):
-        client.list_methods()
+        client.meta__methods()
     client.close()

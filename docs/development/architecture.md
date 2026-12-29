@@ -123,16 +123,15 @@ Qt-free and lives under `chisurf/server/`.
 |------|------|
 | `app.py` | `ChiSurfServer`, server wiring and lifecycle |
 | `__main__.py` | `python -m chisurf.server` entry point |
-| `startup.py` | Subprocess startup/termination helpers |
+| `startup.py` | Whether a server answers, the shared event bus, the session of the running program |
 | `dispatcher.py` | `ServiceDispatcher`, method registration and invocation |
 | `server_methods.json` | Declarative server RPC registry |
 | `client_methods.json` | Declarative client wrapper method registry |
-| `protocol.py` | JSON-RPC encode/decode helpers and protocol metadata |
+| `protocol.py` | Error codes and protocol metadata (catalogue, parameter schemas) |
 | `session.py` | `SessionState`, server-side runtime state container |
 | `eventbus.py` | In-process event bus feeding ZMQ PUB/SUB events |
 | `jobs.py` | Job lifecycle helpers for long-running work |
-| `rpc_logging.py` | `RpcLogWriter`, ships log records to the server over JSON-RPC (`log.write`), with local logging as fallback |
-| `services/` | Handler modules: datasets, fits, parameters, models, model_svc, projects, session_svc, graph, plot_svc, detector_setups, flr, code_editor, log_svc, agent |
+| `services/` | Handler modules: datasets, fits, parameters, models, model_svc, projects, session_svc, graph, plot_svc, detector_setups, flr, code_editor, log_svc |
 | `transport/zmq.py` | ZMQ REP/PUB server and REQ/SUB client transport |
 
 Services receive a `SessionState` and return `ServiceResult` dictionaries with

@@ -290,12 +290,6 @@ class JobManager:
 
     # ── synchronous execution helpers ───────────────────────────────
 
-    def run_fn(self, action: str, params: dict[str, Any] | None, fn: Callable) -> Job:
-        """Synchronously create and execute a job.  Returns the completed job."""
-        job = self.create_job(action, params)
-        self._execute_job(job, fn)
-        return job
-
     def run_threaded(self, action: str, params: dict[str, Any] | None, fn: Callable) -> Job:
         """Run *fn* in a daemon thread.  Returns the job immediately (RUNNING)."""
         return self.start_threaded(self.create_job(action, params), fn)
