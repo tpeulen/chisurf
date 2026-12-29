@@ -50,12 +50,12 @@ has $B = 1$ and $\varepsilon = 0$ whatever its intensity. $\gamma$ is the shape
 factor of the observation volume; with $\gamma = 1$ the numbers are those of
 Digman et al., with $\gamma = 2^{-3/2} = 1/\sqrt{8}$ (3-D Gaussian) they are the
 $\gamma$-corrected values some packages report. For a Gaussian focus with the
-radii $w$ and $z_0$ (at $1/e^2$) the two choices mean:
+radii $w_{xy}$ and $w_z$ (at $1/e^2$) the two choices mean:
 
 | $\gamma$ | $\varepsilon$ is | $n$ is the number of molecules in |
 |---|---|---|
-| 1 | the brightness in the centre of the focus times $2^{-3/2}$ | $\pi^{3/2} w^2 z_0$, the volume of FCS |
-| $2^{-3/2}$ | the brightness in the centre of the focus | $(\pi/2)^{3/2} w^2 z_0$ |
+| 1 | the brightness in the centre of the focus times $2^{-3/2}$ | $\pi^{3/2} w_{xy}^2 w_z$, the effective volume $V_\mathrm{eff}$ of FCS |
+| $2^{-3/2}$ | the brightness in the centre of the focus | $(\pi/2)^{3/2} w_{xy}^2 w_z$ |
 
 The variance is the **unbiased** sample variance (divided by $K-1$ for $K$
 frames). The population variance underestimates $\sigma^2$, and therefore $B$, by

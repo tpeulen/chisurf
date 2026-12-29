@@ -179,7 +179,7 @@ what shows a barrier, a connection, or a direction: see
 | **Observable** | $D$, $N$, brightness | a **velocity field** | $\tau_D$, flow, blinking | an **MSD curve** (free, confined or anomalous) |
 | **Assumes a transport model** | yes | no | yes | no |
 
-Two consequences matter in practice. STICS follows where the peak *moves*,
+Two consequences matter in practice. STICS {cite}`hebert2005` follows where the peak *moves*,
 model-free and per sub-region, so it yields a map; fitting one global velocity
 to the whole carpet is a different and weaker measurement. iMSD reads the
 *shape* of $\sigma^2(\tau)$ — a plateau means confinement — so fitting an
@@ -200,7 +200,9 @@ drifting peak {cite}`kolin2006`.
 
 ChiSurf fits the carpet with one Gaussian transport model. $N$ mobile particles
 and $N_\mathrm{imm}$ immobile ones in a focus with the lateral waist $w_r$ and
-the axial waist $w_z$ give
+the axial waist $w_z$ give the equation below. $w_r$ is the $1/e^2$ radius
+$w_{xy}$ of the {ref}`table of symbols <symbols-and-units>`; this page writes
+it as the model names it, `w_r`.
 
 $$
 G(\xi, \psi, \Delta) = G_0 + \frac{\gamma}{(N + N_\mathrm{imm})^2}
@@ -553,6 +555,8 @@ central lags.
   form, the basis of image cross-correlation.
 - {cite}`digman2005b` — RICS: the scan's own pixel and line clocks as the lag
   axis, which is what makes a normal image stack yield $D$.
+- {cite}`hebert2005` — STICS: the peak of the correlation map followed over
+  the frame lags gives a velocity.
 - {cite}`kolin2006` — k-space ICS, separating flow from diffusion in the
   spatial-frequency domain.
 - {cite}`hendrix2016` — RICS in a region of any shape: every lag is divided by
