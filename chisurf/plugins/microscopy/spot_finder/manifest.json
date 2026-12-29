@@ -148,8 +148,7 @@
     "region_detection"
   ],
   "requires": {
-    "mle_common": "*",
-    "psf_determination": "*"
+    "mle_common": "*"
   },
   "optional_requires": {
     "formats": "*"
