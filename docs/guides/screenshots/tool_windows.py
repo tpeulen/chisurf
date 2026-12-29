@@ -908,6 +908,18 @@ def reader_sdt() -> None:
 # -- the program's own windows ----------------------------------------------------------------------
 
 
+def settings_theme() -> None:
+    """The manual's Settings -> Theme page."""
+    from chisurf.plugins.core.setup.gui.app import make_app
+
+    hub = make_app(settings_dir=os.environ["CHISURF_SETTINGS_DIR"])
+    driver = _driver(hub, (1048, 560))
+    hub.select("theme")
+    driver.settle()
+    render(hub, "../../images/settings_theme.png", driver=driver)
+    hub.close()
+
+
 def settings_fonts() -> None:
     """The manual's Settings -> Fonts page."""
     from chisurf.plugins.core.setup.gui.app import make_app

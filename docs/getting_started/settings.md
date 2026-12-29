@@ -14,7 +14,9 @@ the packaged defaults sit underneath it, so the file holds only what you changed
 
 ## Theme
 
-*Settings → Themes* lists the themes. **Dark** is the shipped one; **Light** is its counterpart.
+The **Theme** destination shows every theme as a card: a small window with real controls, drawn in
+that theme. The card with the frame is in use; a click on another one switches every window at once.
+The menu *Settings → Themes* lists the same themes. **Dark** is the shipped one; **Light** is its counterpart.
 **Dark Blue**, **Dark Green**, **Dark Orange** and **Dark Violet** are *Dark* with a tint.
 **Classic Dark** and **Classic Light** are the look of earlier versions: one monospaced face, square
 corners and coloured dock headers. A click switches the whole window at once: docks, tabs, tables,
@@ -27,7 +29,14 @@ a plot, task colours and button roles (green starts a computation, blue is the m
 dialog, red deletes or stops) each have a
 light and a dark variant of their own.
 
-*Settings → Styles* edits a theme as a style sheet and keeps your own
+```{figure} ../images/settings_theme.png
+:alt: The Settings tool with the Theme destination: a card for each theme, Dark with the frame of the chosen one, Light, four tints of Dark and the two classic themes, each showing buttons, a check box, a field, a chosen row and a decay curve in its own colours.
+
+Settings → Theme. Each card is drawn in its own theme.
+```
+
+**Edit style sheets…** on that page, or the **Styles** destination, edits a theme as a style sheet
+and keeps your own, which then has a card too
 ({doc}`/reference/settings`, `style_sheet`).
 
 ```{figure} ../images/settings_theme_light.png

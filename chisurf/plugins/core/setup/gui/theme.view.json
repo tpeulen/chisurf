@@ -1,0 +1,61 @@
+{
+  "window": {
+    "width": 900,
+    "height": 620
+  },
+  "_comment": "Settings > Theme: the look of every window, bound to ThemeSettingsModel (theme_model.py). A click on a card applies its theme at once and saves it to gui.style_sheet. The 'theme_cards' custom section draws each card in its own theme (theme_app.py): that is what a spec cannot express.",
+  "title": "Theme",
+  "sections": [
+    {
+      "type": "panel",
+      "title": "Themes",
+      "description": "Colours, spacing, corners and face of every window. Each card shows its theme; a click uses it.",
+      "sections": [
+        {
+          "type": "custom",
+          "key": "theme_cards",
+          "title": "",
+          "description": "One card for every theme and for every style sheet of your own."
+        }
+      ],
+      "collapsible": true,
+      "collapsed": false
+    },
+    {
+      "type": "panel",
+      "title": "Dialogs",
+      "description": "How the window looks while a dialog is open.",
+      "sections": [
+        {
+          "type": "toggle",
+          "attr": "modal_blur",
+          "label": "Blur behind dialogs",
+          "description": "While a dialog is open, everything behind it is blurred, so the dialog is the only thing in focus. Kept for the next start."
+        }
+      ],
+      "collapsible": true,
+      "collapsed": false
+    },
+    {
+      "type": "button_row",
+      "buttons": [
+        {
+          "action": "reset_defaults",
+          "label": "Reset to defaults",
+          "description": "The shipped theme, Dark, applied at once and saved."
+        },
+        {
+          "action": "edit_style_sheets",
+          "label": "Edit style sheets…",
+          "description": "Open the Styles page, where a copy of a theme can be changed line by line and saved under a name of its own."
+        }
+      ]
+    },
+    {
+      "type": "info",
+      "source": "status",
+      "wrap": true,
+      "description": "What the last change did."
+    }
+  ]
+}

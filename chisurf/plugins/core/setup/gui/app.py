@@ -778,6 +778,11 @@ class UnifiedSettingsApp(ImApp):
             self.draw_child(self._painter, self.child, *self.child_box, local_coordinates=True)
         elif self._builder.busy:
             draw_opening(tr(self.panel_of(self.selected).label), self.child_box, "Settings opening")
+        target = getattr(self.child, "open_destination", "")
+        if target:  # a hosted page's button that leads to another page
+            self.child.open_destination = ""
+            self.choose(target)
+            self.request_frame()
         if self.child is not None and getattr(self.child, "close_requested", False):
             # A hosted panel's own Close button: the window stays, the panel says so instead of doing nothing.
             self.child.close_requested = False

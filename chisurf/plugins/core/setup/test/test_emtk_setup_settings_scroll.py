@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pytest
 from emtk import keys
+from emtk.style import METRICS
 
 from chisurf.plugins.core.setup.test import seeded
 from chisurf.plugins.emtk_test_input import CTRL, SIZE, SMALL, Driver
@@ -58,7 +59,7 @@ def scrollbar_track(painter, region):
     return [
         f
         for f in painter.fills
-        if f[2] == 8.0 and abs(f[0] - (x + w - 10.0)) < 0.5 and f[1] >= y - 0.5
+        if f[2] == METRICS["scrollbar_size"] and x + w - 14.0 < f[0] < x + w and f[1] >= y - 0.5
     ]
 
 

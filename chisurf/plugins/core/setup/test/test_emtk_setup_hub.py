@@ -35,7 +35,7 @@ QT_PANEL_NAMES = [
     "Plugin Check",
 ]
 #: Destinations the emtk hub has and the retired Qt hub had not (the Qt shell has no font settings).
-EMTK_ONLY = ["Fonts", "Zenodo", "FRET distance axis"]
+EMTK_ONLY = ["Theme", "Fonts", "Zenodo", "FRET distance axis"]
 #: The dedicated panel (class name) each destination must host: never the generic file editor.
 EXPECTED = {
     "boarding": "BoardingApp",
@@ -54,6 +54,7 @@ EXPECTED = {
     "fcs": "PresetApp",
     "lut": "LutToolsApp",
     "check": "PluginCheckApp",
+    "theme": "ThemeSettingsApp",
     "fonts": "FontSettingsApp",
     "zenodo": "ZenodoTokenApp",
 }
@@ -113,7 +114,8 @@ def test_the_hub_opens_on_getting_started_and_lists_the_fifteen_qt_destinations(
 
 def test_the_destinations_equal_the_qt_hub_in_name_and_order():
     assert [label for label in LABELS if label not in EMTK_ONLY] == QT_PANEL_NAMES
-    assert LABELS[LABELS.index("ChiSurf Settings") + 1] == "Fonts"
+    first = LABELS.index("ChiSurf Settings") + 1
+    assert LABELS[first : first + 2] == ["Theme", "Fonts"]
 
 
 @pytest.mark.parametrize("size", SIZES, ids=lambda s: f"{s[0]}x{s[1]}")
