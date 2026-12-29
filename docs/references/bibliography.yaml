@@ -1285,6 +1285,7 @@ mcinnes2018:
   journal: arXiv
   year: 2018
   volume: "1802.03426"
+  doi: 10.48550/arXiv.1802.03426
   url: https://arxiv.org/abs/1802.03426
   topics: [statistics, exploration]
 
