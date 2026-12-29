@@ -2186,6 +2186,17 @@ blanco2010:
   note: Transition-density plots and the practice of reading them.
   topics: [dynamics, smfret]
 
+mckinney2006:
+  authors: S. A. McKinney, C. Joo, T. Ha
+  title: Analysis of single-molecule FRET trajectories using hidden Markov modeling
+  journal: Biophysical Journal
+  year: 2006
+  volume: 91
+  pages: 1941-1951
+  doi: 10.1529/biophysj.106.082487
+  note: HaMMy, the maximum-likelihood hidden Markov analysis of FRET trajectories, and the transition-density plot.
+  topics: [dynamics, smfret]
+
 lerner2018h2mm:
   authors: E. Lerner, A. Ingargiola, S. Weiss
   title: "Characterizing highly dynamic conformational states: the transcription bubble in RNAP-promoter open complex as an example"
