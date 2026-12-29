@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: 'Global analysis: linking parameters across fits'
-description: 'Theory: Global analysis · Tool: Tools → Views → Global View · Code: chisurf.core.fitting.fit, chisurf.core.models.global_model'
+description: Link a parameter that several measurements share and fit them together, in the window and from a script.
 tags: [guides, fitting, global-analysis]
 ---
 
@@ -135,20 +135,28 @@ blocks*. Linking that curve's `t0` too makes it one block.
 The number that matters is the **free-parameter count**, which must drop. If it
 did not, the link is not in effect and any result is meaningless.
 
-## 5. Run the fits again
+## 5. Fit all datasets together
 
-A link changes the objective of every fit it touches, so results computed before
-it are stale. Re-run each fit. Expect $\chi^2_r$ to rise a little for the
-individual datasets — that is the price of the constraint. A large rise means
-the parameter is not actually shared; see
-[the concept page](../concepts/global_analysis.md) for how to test that.
+A follower only takes the value of its master. To estimate the shared value
+from all datasets, fit them in one global fit:
+
+1. In the **Datasets** dock select **Global Dataset**, choose `Global fit`
+   under **Model** and press **Add fit**.
+2. In the **Analysis** dock of the new fit choose each fit under **Add** and
+   press **➕ Add**. **Local fits** lists the fits that are fitted together.
+3. Press **Fit**.
+
+Expect $\chi^2_r$ to rise a little for the individual datasets — that is the
+price of the constraint. A large rise means the parameter is not actually
+shared; see [the concept page](../concepts/global_analysis.md) for how to test
+that.
 
 ## 6. Save the scheme
 
 **Save** writes the network as GraphML (`.graphml`): node values, fixed flags and
-links. (Earlier versions named the same file `.gml`, which other programs take for a different
-format; **Load…** opens both.) **Load…** applies a saved one back onto the fits you have open, which is how the same
-linking scheme is reused on a new set of datasets.
+links. **Load…** applies a saved one back onto the fits you have open, which is how the same
+linking scheme is reused on a new set of datasets. Of a `.gml` file it applies the values and the
+fixed flags, not the links ({doc}`/manual/saving_and_loading_networks`).
 
 ## From a script: linking two fits
 
@@ -184,7 +192,7 @@ for k, f in enumerate(fits):
 ```
 
 ```text
-0 2.5085956876064945 0.9301236777296892
+0 2.5085968449313234 0.9301236774177639
 1 2.4834977809457968 1.1647084389660811
 ```
 
@@ -219,7 +227,7 @@ print(float(tau.value), host.chi2r)
 ```
 
 ```text
-2.505863211955553 1.0413524086960884
+2.505863211963463 1.0413524086960875
 ```
 
 One lifetime, both decays, one number out — and the follower in `fits[1]`

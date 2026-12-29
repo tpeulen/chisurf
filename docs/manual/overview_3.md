@@ -12,7 +12,7 @@ In ChiSurf dependencies between parameters can be introduced by linking and visu
 ```{figure} figures/globalview_include_fixed.png
 :width: 100%
 
-**A parameter network.** Four lifetime fits (a donor-only decay and three FRET decays) whose lifetime `t0` follows the donor-only fit's. Each fit is a large cyan node, owning its parameters; a linked parameter (green) has an arrow to the parameter it follows; free parameters are magenta, and with **Include fixed** ticked the fixed ones are shown too (grey).
+**A parameter network.** Four lifetime fits (a donor-only decay and three FRET decays) whose lifetime `t0` follows the donor-only fit's. Each fit is a large blue node, owning its parameters; a linked parameter (green) has an arrow to the parameter it follows; free parameters are purple, and with **Include fixed** ticked the fixed ones are shown too (grey).
 ```
 
 ```{image} figures/globalview_tool.png
