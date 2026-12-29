@@ -33,17 +33,6 @@ def register_emtk_editor(editor: Any) -> None:
         _ACTIVE_EMTK_EDITORS.append(editor)
 
 
-def host_in_open_shell(plugin_id: str, then: Any = None) -> bool:
-    """Open *plugin_id* in the emtk shell of this process, if one is open; ``then()`` once built.
-
-    Looked up in :data:`sys.modules`, so a process without the shell never imports it.
-    """
-
-    shell_module = sys.modules.get("chisurf.emtk.main_app")
-    host = getattr(shell_module, "host_in_shell", None)
-    return bool(host(plugin_id, then)) if callable(host) else False
-
-
 def unregister_emtk_editor(editor: Any) -> None:
     """Unregister an EMTK code editor instance."""
     if editor in _ACTIVE_EMTK_EDITORS:
@@ -107,7 +96,6 @@ def open_source(
             logger.debug("the shell refused the code editor hand-off", exc_info=True)
     try:
         import subprocess
-        import sys
 
         cmd = [
             sys.executable,

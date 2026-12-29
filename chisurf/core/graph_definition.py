@@ -135,13 +135,6 @@ class GraphDef:
             version=d.get("version", 1),
         )
 
-    @classmethod
-    def from_scene_dict(cls, data: dict) -> "GraphDef":
-        return cls.from_dict(data)
-
-    def to_scene_dict(self) -> dict:
-        return self.to_dict()
-
     def to_dict(self) -> dict:
         """Produce graph-schema v1 (``json_schema.md``) output."""
         return {

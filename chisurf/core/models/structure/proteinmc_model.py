@@ -923,39 +923,6 @@ class ProteinMCModel(Model):
         logging.warning(f"ProteinMC: no RMF trajectory file is written: {reason}")
         return None
 
-    def run_sampling(
-        self,
-        output_directory: str | Path | None = None,
-        run_count: int = 1,
-        n_iter: int | None = None,
-    ) -> None:
-        """Start sampling from ChiSurf's generic **Sampling** button.
-
-        The fit controller looks for this name on a model that samples itself,
-        and hands it the folder and the run length its own panel collected.
-
-        Parameters
-        ----------
-        output_directory : str or pathlib.Path, optional
-            Where to write; keeps :attr:`output_directory` when omitted.
-        run_count : int
-            Number of independent runs.
-        n_iter : int, optional
-            MC trials per run; keeps :attr:`n_iter` when omitted.
-        """
-        if output_directory:
-            self.output_directory = str(output_directory)
-        try:
-            self.n_runs = max(1, int(run_count))
-        except (TypeError, ValueError):
-            self.n_runs = 1
-        if n_iter is not None:
-            try:
-                self.n_iter = max(1, int(n_iter))
-            except (TypeError, ValueError):
-                pass
-        self.start_sampling()
-
     def stop_sampling(self) -> None:
         """Ask the running sampler to stop at the next opportunity."""
         self._stop_requested = True

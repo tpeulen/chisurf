@@ -154,24 +154,6 @@ class HistoryManager:
         if len(self.entries) > self.max_entries * 2:
             del self.entries[: -self.max_entries]
 
-    def search_prefix(self, prefix: str, before: int | None = None) -> list[str]:
-        """Return entries starting with *prefix*, most recent first.
-
-        Parameters
-        ----------
-        prefix : str
-        before : int, optional
-            Only consider entries before this index.
-
-        Returns
-        -------
-        list of str
-        """
-        window = self.entries[:before] if before is not None else self.entries
-        if not prefix:
-            return list(reversed(window))
-        return [entry for entry in reversed(window) if entry.startswith(prefix)]
-
     def search_substring(self, needle: str, before: int | None = None) -> list[str]:
         """Return entries containing *needle*, most recent first.
 

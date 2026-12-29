@@ -111,10 +111,6 @@ def _iter_files(root: pathlib.Path, pattern: str, recursive: bool) -> list[pathl
     return sorted(out)
 
 
-def _is_skipped_dir(path: pathlib.Path) -> bool:
-    return any(part in _SKIP_DIRS for part in path.parts)
-
-
 @registry.add(
     name="grep_files",
     description=(

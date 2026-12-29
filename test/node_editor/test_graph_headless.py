@@ -80,14 +80,14 @@ def test_graph_def_round_trip():
         "meta": {"purpose": "workflow"},
     }
 
-    graph = GraphDef.from_scene_dict(data)
+    graph = GraphDef.from_dict(data)
     assert len(graph.nodes) == 1
     assert graph.nodes[0].id == "1"
     assert graph.nodes[0].pos == [10.0, 20.0]
     assert graph.nodes[0].config["value"] == 5.0
     assert graph.meta["purpose"] == "workflow"
 
-    out = graph.to_scene_dict()
+    out = graph.to_dict()
     assert out["nodes"][0]["inputs"] == []
     assert out["nodes"][0]["outputs"] == ["Value"]
     assert out["meta"]["purpose"] == "workflow"

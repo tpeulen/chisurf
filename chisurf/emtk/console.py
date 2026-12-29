@@ -1790,10 +1790,6 @@ class ShellConsole:
         """Write *text* to the transcript."""
         self.transcript.append(str(text), kind)
 
-    def append_message(self, text: str) -> None:
-        """Write an informational line."""
-        self.append_output(text if text.endswith("\n") else text + "\n", kind="message")
-
     def append_error(self, text: str) -> None:
         """Write an error line."""
         self.append_output(text if text.endswith("\n") else text + "\n", kind="stderr")

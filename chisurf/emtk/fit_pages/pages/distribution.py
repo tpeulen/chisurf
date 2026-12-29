@@ -1,3 +1,5 @@
+"""The Distribution page of a fit: what a model publishes as a distribution, drawn as curves."""
+
 from __future__ import annotations
 
 import copy
@@ -17,15 +19,6 @@ color_scheme = chisurf.core.settings.colors
 #: The legend's corner. Not the automatic place: that keeps clear of the data only and would lie on
 #: the fit-quality box, which starts at the top right.
 LEGEND_PLACE = implot.LOCATION_NORTH_WEST
-
-"""
-For plotting
-"""
-
-
-def d21(x, **kwargs):
-    return x[0][0], x[0][1]
-
 
 # Define some distribution options: If an attribute in a model is there it will be plotted.
 # accessor: a function that accesses the attribute and returns a pair (y, x)
