@@ -1,4 +1,4 @@
-[![DOI](https://zenodo.org/badge/149296509.svg)](https://zenodo.org/badge/latestdoi/149296509)
+[![DOI](https://zenodo.org/badge/149296509.svg)](https://doi.org/10.5281/zenodo.15170559)
 [![Pixi CI](https://github.com/Fluorescence-Tools/chisurf/actions/workflows/pixi-ci.yml/badge.svg?branch=development)](https://github.com/Fluorescence-Tools/chisurf/actions/workflows/pixi-ci.yml)
 [![Release](https://github.com/Fluorescence-Tools/chisurf/actions/workflows/pixi-ci.yml/badge.svg)](https://github.com/Fluorescence-Tools/chisurf/releases)
 

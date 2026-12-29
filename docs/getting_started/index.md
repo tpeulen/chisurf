@@ -122,10 +122,12 @@ with the manifest's icon. In a narrow window the rightmost groups fold into one
 button each (▾) that lists their tools, and what still does not fit goes behind
 **»**, so every tool stays one click away. In the ribbon's corner,
 **Search…** lists the matching tools of every tab, ▴ folds the ribbon down to
-its tabs (a tab click then shows its buttons until you pick one), **❓ Help**
-opens the documentation and 🌍 switches the language. The menu bar and the
-**Tools** dock list the same tools under the same groups; the dock is a tree
-with a filter.
+its tabs (a tab click then shows its buttons until you pick one), and the pin
+beside it keeps the ribbon as you left it, also at the next start. **Agent**
+opens the AI agent, **❓ Help** the documentation, and 🌍 switches the language.
+The menu bar and the **Tools** dock list the same tools under the same groups;
+the dock is a tree with a filter. A ⚠ after a name marks a tool that is still
+experimental.
 
 ### Colours tell the kind of task
 
