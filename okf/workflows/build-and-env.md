@@ -103,34 +103,10 @@ it, so it is installed either way, and the gain is that no ChiSurf code reaches
 for it (the kernel that replaced it is also 22× faster). `pyarrow-core` was
 worth a real **37**.
 
-`pandas` is the same story and is **not a removal candidate**, measured
-2026-08-06 (before `pdb2pqr` left, see below — due for a re-run): taking it out
-of the recipe's `run:` list moved the closure 256 → 255 — it is worth exactly
-**itself**. Its usual companions stay behind for other owners
-(`python-dateutil` for matplotlib and the Jupyter client, `pytz` and
-`python-tzdata` for `arrow`). At the time, in the **dev env it would not leave
-at all**, because `pdb2pqr` required `pandas >=1.0`; `pdb2pqr` has since been
-dropped outright (structure preparation for ProteinMC's H-bond potential is
-now built in-tree from ideal geometry — see the entry below), so that
-particular blocker is gone. Against pandas itself still stands the port: 69
-importing files, 31 of them at module scope, 202 `DataFrame`
-constructions, and an API surface — `groupby`, `merge`, `query`, `describe`,
-`quantile`, `Categorical`, `read_csv`/`to_csv`, `HDFStore` — that is not the
-page of code the reimplementation rule is about. Two of those uses are
-**contracts rather than conveniences**: the `chitable` widget family is
-DataFrame-backed by design ([PRD-66](../prds/prd-66.md)), and the burst
-exports' pandas HDF5 `format="table"` layout is what ndX opens, so replacing it
-changes a file format another tool reads. The rule is *reimplement what is
-trivial*, and the trigger for it is the size of the package's job here, not the
-size of the package.
-
-What *is* worth doing is moving the **storage model** off it, which is a
-different question from removing the import: [PRD-82](../prds/prd-82.md) stages
-`chitable`, the burst tables and the HDF5 writers onto the simulation library's
-columnar store, keeping pandas as an interop and fallback layer. The gain there
-is not a package count — it is 114.3 → **60.2 MB** on a 1M-row burst table,
-dtypes and missing values that survive a file, and finally making the `pytables`
-removal true rather than declared.
+`pandas` is worth exactly **itself** (closure 256 → 255). It left all the same, because the storage model moved to the
+photon library's columnar store ([PRD-82](../prds/prd-82.md)): 114.3 → **60.2 MB** on a 1M-row burst table, and dtypes and
+missing values that survive a file. The rule for the others is *reimplement what is trivial*: the size of the package's
+job here decides, not the size of the package.
 
 The mirror image of an undeclared *dependency* is an undeclared *import*, and it
 fails the same way: on a developer machine the package is there transitively, in

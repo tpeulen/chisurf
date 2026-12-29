@@ -50,9 +50,8 @@ brotli-python = "*"
 # llama.cpp (the agent's on-device model server) is optional: see
 # [feature.agent.dependencies]. The agent works with any OpenAI-compatible
 # server without it.
-# Packages the tree replaced by its own code, with the module that does the work, are
-# listed in okf/workflows/build-and-env.md; test/test_no_retired_dependency_imports.py
-# keeps them out.
+# test/test_no_retired_dependency_imports.py lists the packages the tree replaced by its
+# own code, with the module that does the work, and keeps them out.
 # WebGPU: the graphics API emtk draws the ChiSurf window, the plugins and chimol
 # with, and the platform surface plumbing (native windows, offscreen rendering).
 # The conda-forge package is `wgpu-py` (PyPI's is `wgpu`, imported as `wgpu`

@@ -120,8 +120,8 @@ requirements:
     - wgpu-py
     - rendercanvas
     - pyglfw
-    # Packages the tree replaced by its own code are listed in
-    # okf/workflows/build-and-env.md.
+    # test/test_no_retired_dependency_imports.py lists the packages the tree
+    # replaced by its own code.
     - python-docx
     - ihm
     - ${{ "libcxx" if osx }}

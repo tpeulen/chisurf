@@ -42,7 +42,7 @@ RETIRED = {
     ),
     "matplotlib": (
         "matplotlib",
-        "plot through chiplot; static figures emtk.figure, colours emtk.colormaps, "
+        "plot with emtk.implot; static figures emtk.figure, colours emtk.colormaps, "
         "formulas emtk.tex",
     ),
     "deprecation": (
