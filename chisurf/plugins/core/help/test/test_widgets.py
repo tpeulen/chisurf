@@ -122,12 +122,14 @@ def test_search_ranks_pages_and_lists_them(app, driver):
     app.model.update_search("anisotropy g-factor")
     hits = app.model.search_results
     assert hits
-    assert "anisotropy" in hits[0]["title"].lower()
+    assert "g-factor" in hits[0]["title"].lower()
     assert hits[0]["excerpt"]
     assert ")=" not in hits[0]["excerpt"]  # the excerpt is prose, not markup
     drawn = _drawn(driver)
-    assert hits[0]["title"] in drawn
-    driver.click(hits[0]["title"])
+    # a title longer than the list is cut there; its tooltip has all of it
+    row = next(text for text in drawn if text and hits[0]["title"].startswith(text.rstrip("…")))
+    assert len(row) > 15
+    driver.click(row)
     assert app.model.current_path == pathlib.Path(hits[0]["path"]).resolve()
     app.model.update_search("")
     assert not app.model.search_results

@@ -280,7 +280,7 @@ connects a measured efficiency to a structure or an ensemble.
 
 In ChiSurf the labeling/scoring configuration lives in an `fps.json` file edited in
 ChiMOL's labelling window (*ChiMOL → Tools → Labelling*); the AV grid
-engine is the external Bayesian-fluorescence framework (`IMP.bff`, dye code `IMP.bff.cgdye`), and the FRET plugin
+engine is the external Bayesian-fluorescence framework (`IMP.bff`), and the FRET plugin
 hands the network to an AV-restraint scoring function for docking and refinement.
 
 (concept-accessible-volume-summary)=

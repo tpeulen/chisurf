@@ -127,10 +127,10 @@ def distance_between_mean_positions(av1, av2):
     )
 
 
-def standard_deviation_of_distances(av1, av2, n_samples=50000, seed=0):
+def standard_deviation_of_distances(av1, av2, n_samples=50000):
     """Spread of the sampled donor-acceptor distances, Angstrom."""
     return _bff().standard_deviation_of_distances(
-        _flat_points(av1), _flat_points(av2), int(n_samples), int(seed)
+        _flat_points(av1), _flat_points(av2), int(n_samples)
     )
 
 

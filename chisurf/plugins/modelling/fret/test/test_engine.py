@@ -16,7 +16,13 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from ..core.distance import chi2_score
+from ..core.distance import (
+    average_distance,
+    chi2_score,
+    distance_between_mean_positions,
+    mean_fret_distance,
+    standard_deviation_of_distances,
+)
 from ..core.engine import DistanceRestraint, RigidBody
 from ..core.evaluate import score_bodies
 from ..evaluators import EulerAngleEvaluator, MinDistanceEvaluator, TranslationEvaluator
@@ -140,3 +146,24 @@ def test_chi2_score_asymmetric_branches():
     assert chi2_score(3.0, 6.0, 2.0, 4.0) == pytest.approx((3 / 2) ** 2)  # delta<0 → error_neg
     assert chi2_score(6.0, 6.0, 2.0, 4.0) == pytest.approx(0.0)
     assert chi2_score(9.0, 6.0, 0.0, 0.0) == pytest.approx(0.0)  # err<=0 → 0
+
+
+# --------------------------------------------------------------------------------------
+# distances between two point clouds
+# --------------------------------------------------------------------------------------
+def test_the_four_distances_of_two_gaussian_clouds():
+    class Cloud:
+        def __init__(self, points):
+            self.points = points
+            self.mean_position = points[:, :3].mean(axis=0)
+
+    rng = np.random.default_rng(1)
+    weight = np.ones((20000, 1))
+    a = Cloud(np.hstack([rng.normal(0.0, 5.0, (20000, 3)), weight]))
+    b = Cloud(np.hstack([rng.normal([50.0, 0.0, 0.0], 6.0, (20000, 3)), weight]))
+    var = 5.0**2 + 6.0**2  # per axis, of the difference of both positions
+    assert distance_between_mean_positions(a, b) == pytest.approx(50.0, abs=0.2)
+    assert average_distance(a, b) == pytest.approx(50.0 + var / 50.0, abs=0.2)
+    spread = np.sqrt(var - var**2 / 50.0**2)  # to second order in sigma / R
+    assert standard_deviation_of_distances(a, b) == pytest.approx(spread, abs=0.15)
+    assert 40.0 < mean_fret_distance(a, b, 52.0) < 55.0
