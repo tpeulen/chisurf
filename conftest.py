@@ -287,22 +287,26 @@ def _restore_file_places():
 
 @pytest.fixture(scope="module", autouse=True)
 def _restore_ui_theme():
-    """A test file leaves the toolkit theme, and the stored choice of it, as it found them.
+    """A test file starts in the look the program opens with, and leaves the stored choice as it was.
 
-    A theme is a set of module colours: a test that picks "Light" in the menu hands every later
-    file light plots, and one that looks for a plot's border by its colour finds none. Per file:
-    an application of a module-scoped fixture keeps the theme it was opened with.
+    A theme is a set of module colours and sizes: a test that picks "Light" in the menu hands every
+    later file light plots, and one that looks for a plot's border by its colour finds none. Until a
+    theme is applied emtk has its old, denser look, in which more fits a window than in the program.
+    Per file: an application of a module-scoped fixture keeps the theme it was opened with.
     """
-    theme = sys.modules.get("emtk.theme")
-    before = theme.current_theme() if theme is not None else None
+    try:
+        from emtk import theme
+    except ImportError:
+        theme = None
+    if theme is not None:
+        theme.apply_theme("dark")
     settings = sys.modules.get("chisurf.core.settings")
     gui = (getattr(settings, "cs_settings", None) or {}).get("gui")
     keys = ("theme", "style_sheet")
     stored = {k: gui[k] for k in keys if k in gui} if isinstance(gui, dict) else None
     yield
-    theme = sys.modules.get("emtk.theme")
-    if theme is not None and theme.current_theme() != (before or "dark"):
-        theme.apply_theme(before or "dark")
+    if theme is not None:
+        theme.apply_theme("dark")
     if stored is not None and {k: gui[k] for k in keys if k in gui} != stored:
         for key in keys:
             gui.pop(key, None)
