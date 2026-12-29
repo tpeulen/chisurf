@@ -3561,7 +3561,11 @@ which now states the current behaviour.
 
 ## `calc_transfer_matrix` never zeroes its donor-only bins (found 2026-10-14)
 
-status: resolved 2026-12-29 — the function and `et2pRDA`, its only caller, are gone: nothing used them.
+status: resolved 2026-10-14
+
+The donor-only bins are zeroed since 2026-10-14. The function and `et2pRDA`, its only
+caller, are gone since 2026-12-29: nothing used them. Found with it: `gaussian2rates`
+ignored its `kappa2` argument (hard-coded 0.66667); its doctest values were regenerated.
 
 ## mmfdb: `AnalysisReconstructor` has never been run against a real container
 
