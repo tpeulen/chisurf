@@ -343,7 +343,7 @@ fit the pixels that matter.
 ## Model summary
 
 This is what **Phasor-FLIM** computes per pixel (`CLSMImage.get_phasor` of the
-photon library) and what the overlays of the **Phasor-Calculator** show.
+photon library) and what the overlays of the **Phasor Calculator** show.
 
 **Assumptions.** The laser repeats with the period $T = 1/f$ and the whole
 period is recorded. The IRF is the same in all pixels and in the IRF file. A
@@ -448,9 +448,9 @@ fractions 0.2, 0.5, 0.3 of a three-component pixel.
   data, including reference calibration; {cite}`ranjit2018` is the working
   protocol; {cite}`vallmitjana2020` uses higher harmonics to resolve more
   components per pixel.
-- Guide: {doc}`/guides/77_phasor_calculator` — the Phasor-Calculator, with
+- Guide: {doc}`/guides/77_phasor_calculator` — the Phasor Calculator, with
   every overlay from a script as well.
-- Tools in ChiSurf: the **Phasor-Calculator** (`chisurf/plugins/calculator/phasor_calculator/`) for the universal circle and the FRET trajectory; **Phasor-FLIM** (`chisurf/plugins/microscopy/img_pixel_phasor/`), **Mean Micro-Time** (`chisurf/plugins/microscopy/img_pixel_micro_time/`) and **Pixel-wise MLE** (`chisurf/plugins/microscopy/img_pixel_mle/`) for the maps themselves.
+- Tools in ChiSurf: the **Phasor Calculator** (`chisurf/plugins/calculator/phasor_calculator/`) for the universal circle and the FRET trajectory; **Phasor-FLIM** (`chisurf/plugins/microscopy/img_pixel_phasor/`), **Mean Micro-Time** (`chisurf/plugins/microscopy/img_pixel_micro_time/`) and **Pixel-wise MLE** (`chisurf/plugins/microscopy/img_pixel_mle/`) for the maps themselves.
 
 
 ## Finding the imaging tools
