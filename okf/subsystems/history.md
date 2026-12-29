@@ -1,26 +1,24 @@
 ---
 type: Subsystem
 title: Operation History
-description: Append-only recording of user/scripted actions with headless replay, projected durably into the MMFDB provenance store.
+description: Record of user and scripted actions with the scientific state of every step, also written to the MMFDB provenance store.
 resource: chisurf/history/
 tags: [history, core, provenance]
-timestamp: '2026-07-05T00:00:00Z'
+timestamp: '2026-12-29T00:00:00Z'
 ---
 
 # Scope
 
 `chisurf/history/` records every traceable state change as an ordered event log
-and can reconstruct the scientific state at any cursor position (undo/replay),
-independently of Qt.
+and restores the scientific state of any step (undo and redo).
 
 | Module | Role |
 | --- | --- |
-| `core.py` | `OperationHistory` — append-only log, subscribers, checkpoints |
-| `projection.py` | `DomainState`, `build_target_state` — pure replay projection |
-| `replay.py` | `reconstruct_*_state` / `capture_domain_snapshot` deltas |
+| `core.py` | `OperationHistory` — the event log, its subscribers, the cursor and the states it restores |
+| `science.py` | A project as a detached, comparable record: what one step restores |
 
-The package name doubles as the process-wide singleton `cs.history` (a shim in
-`__init__.py` reconciles the collision).
+The package name doubles as the history of the process: `chisurf.history` passes
+every name it does not define on to the `OperationHistory` it holds.
 
 # Recording
 
@@ -28,8 +26,12 @@ State changes call `record_action(...)`
 (`chisurf/core/actions/_infra.py`), which forwards to `cs.history.record(...)`.
 So macros, the [action layer](/architecture/action-layer.md), and GUI clicks all
 produce identical events `{action_type, summary, payload, source_uid,
-target_uid}`. `suppress_recording()` guards re-entrant replay; the log
-auto-compacts past ~5000 events.
+target_uid}`. `suppress_recording()` guards against recording while a step is
+restored.
+
+**Open (2026-12-29):** the log holds at most 10,000 events; the next `record` raises
+"History event limit reached". `compact_history(keep_recent)` drops the oldest steps, and
+nothing calls it. The shell should offer it or call it.
 
 **Open (2026-12-28):** an action whose macro records itself gives two rows of the same name in
 `cs.history` and in the MMFDB event log, for example `dataset.group`. No result and no undo step
@@ -37,19 +39,16 @@ depends on it: the window's undo has its own history (`chisurf/emtk/shell_sessio
 should take the summary and the payload from what the handler returns, and the macros should stop
 recording.
 
-# Replay / projection
+# Undo and redo
 
-- Periodic **checkpoints** (`DEFAULT_CHECKPOINT_INTERVAL = 50`, capped at 20
-  in-memory snapshots) are full-domain deep copies; evicted ones are rebuildable
-  from the log.
-- `build_target_state(checkpoint, events_to_replay)` seeds from the nearest
-  snapshot and merges deltas from `replay.py`
-  (`reconstruct_navigation_state`, `reconstruct_parameter_state`,
-  `reconstruct_fit_range_state`, `reconstruct_setup_state`,
-  `reconstruct_model_state`) into a plain-dict `DomainState`.
-- Projection is deliberately **GUI-free** so it is headless-testable and reusable
-  server-side; applying the state to live widgets is the GUI adapter's job
-  (`chisurf/gui/main_helper.py`).
+- `configure_science(capture, publish)` binds the owner of the session. From then on each
+  recorded event keeps the whole science after it (`science.encode_science`).
+- `navigate(index)` publishes the state of a step through the same transaction that opens a
+  project, and moves the cursor only when the owner acknowledged it.
+- `step_target(direction)` finds the next stop: a recompute (`side_effect_class` `derived`)
+  belongs to the step before it.
+- `export_state` / `import_state` are the form in which a project file holds the history. Its
+  field `checkpoints` is always empty.
 
 # Audit contracts
 
@@ -95,7 +94,7 @@ The in-memory list is authoritative for the live session; each event is also
   identically offline (local mode).
 - `list_events(source="mmfdb")` reads the durable log back; `source="memory"`
   (default) returns the live view. `action_type` values use the dotted MMFDB
-  vocabulary, normalized in `replay.py`.
+  vocabulary (`core.dictionary_name`).
 
 Per [PRD-43](/prds/prd-43.md) the GUI history browser is a **projection over
 MMFDB** rather than a parallel store, aligning session history with the

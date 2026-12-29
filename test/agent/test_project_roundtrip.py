@@ -94,14 +94,9 @@ def test_saving_into_a_new_directory_works(fitted_session):
     assert pathlib.Path(result["path"]).is_file()
 
 
-def test_the_history_of_the_session_is_serialisable(fitted_session, tmp_path):
-    """The whole event log goes into the archive, so it must encode."""
-    history = getattr(cs, "history", None)
-    if history is None or not hasattr(history, "save_jsonl"):
-        pytest.skip("no history in this build")
-    target = tmp_path / "history.jsonl"
-    history.save_jsonl(target)
-    assert target.is_file() and target.stat().st_size > 0
+def test_the_history_of_the_session_is_serialisable(fitted_session):
+    """The whole event log goes into the archive: ``export_state`` raises on what JSON cannot hold."""
+    assert cs.history.export_state()["events"]
 
 
 # ── reloading ─────────────────────────────────────────────────────────
