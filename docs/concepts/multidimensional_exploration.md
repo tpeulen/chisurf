@@ -104,8 +104,8 @@ $$
 
 where $N_{\bullet}$ are the burst's photon counts per detector ($N_{G|G}$ and
 $N_{R|G}$ are $I_{DD}$ and $I_{DA}$ of the
-{ref}`table of symbols <symbols-and-units>`, $F_D$ and $F_A$ its $F_{DD}$ and
-$F_{DA}$ with the further corrections), $T$ its
+{ref}`table of symbols <symbols-and-units>`; $F_D$ is its $F_{DD}$, and $F_A$
+its $F_{DA}$ less crosstalk and direct excitation), $T$ its
 duration, and the background rates $\mathrm{Bg}_{<detector>}$ (kHz, one per
 detector of the setup, so $\mathrm{Bg}\,T$ is photons), $\gamma$, $g_G/g_R$,
 $\Phi_A/\Phi_D$, $R_0$, $\tau_{D(0)}$ are the constants. Change a constant and
