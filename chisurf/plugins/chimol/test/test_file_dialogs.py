@@ -165,6 +165,10 @@ _DRIVE = """
     ty = int(min(max(win3.y + 6, 0), arr.shape[0] - 1))
     tx = int(min(max(win3.x + win3.w / 2, 0), arr.shape[1] - 1))
     emit("title_px", tuple(int(v) for v in arr[ty, tx]))
+    from chimol.ui import palette
+    emit("button_colour", tuple(int(v) for v in palette.BUTTON_BG[:3]))
+    emit("primary_colour", tuple(int(v) for v in palette.PRIMARY_BG[:3]))
+    emit("title_colour", tuple(int(v) for v in palette.WINDOW_TITLE_ACTIVE_BG[:3]))
     emit("errors", "; ".join(errors[:3]) or "none")
 """
 
@@ -183,11 +187,11 @@ def test_open_save_and_render_through_the_dialog():
     assert m["chose"] == "True"
     assert m["png_written"] == "True", "save did not write the PNG"
     assert m["quoted_junk"] == "False", "the quotes leaked into the filename"
-    # BUTTON_BG (157,157,255) buttons, dark panes, active-blue title bar.
-    assert m["up_px"] == "(157, 157, 255)", m["up_px"]
-    assert m["choose_px"] == "(157, 157, 255)", m["choose_px"]
+    # The window is drawn in the colours of the theme: its buttons, a dark pane, its title bar.
+    assert m["up_px"] == m["button_colour"]
+    assert m["choose_px"] == m["primary_colour"], "the button that finishes is the coloured one"
     assert sum(int(v) for v in m["pane_px"].strip("()").split(", ")) < 200
-    assert m["title_px"] == "(41, 74, 122)", m["title_px"]
+    assert m["title_px"] == m["title_colour"]
     assert m["errors"] == "none", m["errors"]
 
 

@@ -73,6 +73,7 @@ def swept():
     """Drive every interaction and report whether the cache stayed honest."""
     return probe("""
         from emtk.quad_painter import QuadPainter
+        from chimol.render.chrome_images import image_atlas
 
         app = open_app(size=(1100, 760))
         app.cmd.do("fetch 148L")
@@ -81,6 +82,8 @@ def swept():
 
         def fresh():
             painter = QuadPainter(scale=renderer._ratio(), font_scale=gui.ui_scale)
+            # letters of the interface's face are pictures in this atlas, as in the window
+            painter.image_uv_resolver = image_atlas().place
             gui.paint(painter)
             vertices = painter.vertices()
             return vertices if len(vertices) else None

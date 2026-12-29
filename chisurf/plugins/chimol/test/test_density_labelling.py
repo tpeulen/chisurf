@@ -222,6 +222,9 @@ def test_stacked_rows_carry_their_own_eye_and_alpha(session):
         def stroke_rect(self, *a, **k):
             pass
 
+        def fill_triangle(self, *a, **k):
+            pass
+
         def text(self, *a, **k):
             pass
 
@@ -281,6 +284,9 @@ class _PanelRecorder:
         pass
 
     def stroke_rect(self, *a, **k):
+        pass
+
+    def fill_triangle(self, *a, **k):
         pass
 
     def text(self, *a, **k):

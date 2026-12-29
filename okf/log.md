@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-29
+
+- **A theme is the whole look, and the look follows Blender (emtk 0.1.63).** Colours, corner radii, spacing, shadows, faces and button colours come from `emtk.theme`; `dark` and `light` are new, the old look is `classic_dark` / `classic_light`. ChiSurf's own style sheets are gone, ndXplorer and ChiMOL draw with the same colours. Rules for drawing code and the traps: [Light and dark theme](subsystems/theme.md).
+
 ## 2026-12-28
 
 - **FRET decays are tested against numpy, not against stored curves.** `test/fitting/test_fret_views.py` writes the instrument (response, pulses before, scatter, background) and the physics (Gaussian and discrete distances, polarisation, static orientation, energy migration, acceptors at a density, accessible volumes) out itself. `test_description_model.py` does the same for the modelled response and `test_parsed_decay_view.py` for every equation of the decay catalogue. The stored curves of the classic models went with it: their axis (12.8 ns) is longer than the period (12.5 ns), and there they had the light of the earlier pulses 5 channels too early, as tttrlib had before cc5b5b972. The calculation found a fault in IMP.bff: static orientation without a distribution started at κ² = 0.01 and lost 7.6 % of the molecules. `kappa2_controls.isotropic_kappa2_pairs` follows the kernel's new points.

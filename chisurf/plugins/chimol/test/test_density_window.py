@@ -77,6 +77,9 @@ class _Recorder:
     def stroke_rect(self, *a, **k):
         pass
 
+    def fill_triangle(self, *a, **k):
+        pass
+
     def text(self, *a, **k):
         pass
 
