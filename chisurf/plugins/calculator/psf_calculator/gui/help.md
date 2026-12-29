@@ -18,10 +18,10 @@ plane, and the longitudinal component that creates is not small. At NA 1.4 and
 520 nm the consequences are measurable:
 
 * with **linear** illumination the focus is elongated *along the polarization
-  axis* — 250 nm across x against 179 nm across y, 40% longer in one
+  axis* — 251 nm across x against 182 nm across y, almost 40 % longer in one
   direction. No scalar or Gaussian model can produce that asymmetry at all.
 * even with **circular** illumination the scalar answer is optimistic by about
-  11%: 210 nm actual against the 189 nm that 0.51 λ/NA predicts.
+  12 %: 211 nm actual against the 189 nm that 0.51 λ/NA predicts.
 
 **Airy (scalar)** is the exact scalar in-focus result — correct at low NA,
 and the right reference when you want the textbook number. It is repeated
@@ -32,8 +32,8 @@ wings: beyond the Airy first zero it holds 1.6% of its energy against the Airy
 pattern's 16%, about ten times less. That is exactly where out-of-focus
 background and crosstalk between detector elements live, so anything judged on
 a Gaussian-simulated background inherits that error. Its axial envelope is
-currently about four times too short (117 nm at NA 1.4, where the vectorial
-focus is 510 nm), so use it for the lateral profile only.
+about four times too short (the vectorial focus at NA 1.4 is 512 nm long), so
+use it for the lateral profile only.
 
 ## Polarization entering the pupil
 
@@ -41,7 +41,7 @@ focus is 510 nm), so use it for the lateral profile only.
 | --- | --- |
 | Linear (x, y, or at an angle) | elongates the spot along its own axis |
 | Circular / left / unpolarized | radially symmetric; identical in intensity |
-| Radial | a strong longitudinal lobe on axis inside a transverse ring; over the full aperture the total focus is *wider* than circular — it beats linear only with an annular aperture. The calculator currently over-weights the longitudinal field and shows it tighter (181 nm against 210 nm); a correct integral gives about 241 nm, so do not use the radial width yet |
+| Radial | a strong longitudinal lobe on axis inside a transverse ring; over the full aperture the total focus is *wider* than circular — it beats linear only with an annular aperture. The calculator over-weights the longitudinal field and shows it tighter (184 nm against 211 nm); a correct integral gives about 241 nm, so do not use the radial width |
 | Azimuthal | a doughnut, with an exact zero on the optical axis |
 
 The **Polarization vectors** toggle draws the state as strokes on a ring above

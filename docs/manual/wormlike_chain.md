@@ -24,12 +24,6 @@ remembered).
 
 Choose it in the **Model** list of a TCSPC fit as `FRET: worm-like chain`.
 
-```{warning}
-Persistence lengths fitted with a version before release 26.1 were too long.
-Fit such data again: see
-[Results of earlier versions](#results-of-earlier-versions).
-```
-
 ## What the model computes
 
 ChiSurf computes the distribution of the end-to-end **distance** of the chain
@@ -81,12 +75,8 @@ count more ({ref}`the weights in the fit model <concept-wlc-weights>`). The mode
 **Linear distance axis** in the box **Chain** before you compare a persistence
 length with a value from another method, and say which axis you used.
 
-## Results of earlier versions
-
-Versions before release 26.1 weighted the distances by $q$, without the factor
-$R_{DA}^2$, and had a wrong sign in one coefficient. Short distances had too
-much weight, and a fitted persistence length was too long. With `l` = 100 Å and
-$R_0$ = 52 Å those versions reached $E$ = 0.678 at `lp` = 37 Å, where the
-chain has 12 Å. The factor is 2.2 to 3.2 for chains with `lp` from 30 to 8 Å
-on a linear axis, and 2.4 to 4.6 on the logarithmic axis. It depends on the
-chain, so an old value cannot be converted. **Repeat these fits.**
+```{note}
+A persistence length fitted with a version before 26.1 cannot be compared with
+one of this version, and it cannot be converted: fit the data again. The
+release notes (*Results that change*) give the size of the difference.
+```

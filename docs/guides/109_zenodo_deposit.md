@@ -82,7 +82,7 @@ flagged ones, which carry a ⚠ in the column *Check*: hover a row for why it is
 flagged, where it came from, and the review so far. Double click a file row to
 read it in a viewer (mmCIF highlighting for `metadata.cif`, JSON for
 `origins.json`, the inspector for a TTTR file); double click an item row to
-look at its bursts (`.mmfdb.pto`) in ndXplorer.
+look at its bursts (`.mmfdb.pto`) in ndX.
 
 **Approve** on the row approves the item. A right click on the row offers
 *Reject*, *Undo decision* and *Open in ndX*. Text typed into **Note** is stored

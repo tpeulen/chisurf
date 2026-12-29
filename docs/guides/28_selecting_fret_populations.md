@@ -27,7 +27,9 @@ doubly-labelled species.
 
 ## In ChiSurf
 
-The **Burst Browser** loads a burst run of a `.pto` container, or a folder of exported
+The **Burst Browser** is the side tool **Browser** of *Spectroscopy → Single-Molecule →
+Burst Analysis* (tick **Advanced** to see the side tools; on its own:
+`python -m chisurf.emtk --plugin burst_browser`). It loads a burst run of a `.pto` container, or a folder of exported
 `.bur` files, into a sortable table and live histogram; the **Burst gates** panel gates
 the population by efficiency, stoichiometry and burst size before histogramming any
 column:
@@ -45,8 +47,9 @@ the FRET-efficiency distribution — clearly bimodal, a donor-only peak near $E=
 FRET population around $E\approx0.4$.
 ```
 
-Drop the burst run or the `.bur` files on the ChiSurf window and choose them in the
-**Input** section, then:
+Inside Burst Analysis the browser opens on the bursts of the workflow. Alone, drop the container
+with the burst run, or the `.bur` files, on the ChiSurf window and choose them in the
+**Input** section (**Load example** loads a run to try), then:
 
 1. Set the **E**, **S** and burst-size gates in **Burst gates**, then choose the
    histogram column. Corrected values and the displayed gate limits can extend
@@ -69,7 +72,7 @@ A one-file burst table (152 bursts, 110 pass the gates) scrolled to its last
 column, *S*; the page controls stay above the table.
 ```
 
-The window layout is remembered; the data and gates are not — reopen the folder
+The window layout is remembered; the data and gates are not — pick the run
 and set the gates again after a restart.
 
 The table is a datastore-backed column store. For Python selection, use

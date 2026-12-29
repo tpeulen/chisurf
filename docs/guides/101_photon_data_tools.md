@@ -32,7 +32,7 @@ after the laser pulse). Bursts and correlations use the first, lifetimes and dec
 | **Count Rate Analysis** | counts photons per detector over the macro-time | below |
 | **Audifier** | plays the stream, draws its micro-time waterfall | [Audifier](94_tttr_audifier.md) |
 
-File-level operations (split and convert, header editing, `.pto` packing, time windows) are in **File → Data**.
+File-level operations (Split/Convert, TTTR Inspector, ⇄ .pto, TTTR→Time-Window BIDs) are in **File → Data**.
 
 ## Detector setups
 
@@ -46,7 +46,8 @@ library.
 1. **Tools → Photon data → Count Rate Analysis**.
 2. In **Detector channels**, pick a saved **Setup** or define the detectors: set the **File Type**, add a detector and
    enter its routing channels.
-3. **Add files** (or **Folder…**, or drop files on the list) to queue the measurements.
+3. In **TTTR files**, select the measurements in the table and press **Use selected** to queue them (drop files on
+   the ChiSurf window to add them to the Datasets).
 4. Press **Calculate**. **Count rate per file** plots one point per file and detector; **Results per channel** gives the
    mean, the standard deviation, the photon count and the measurement time. **Save** writes the table.
 

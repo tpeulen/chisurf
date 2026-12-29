@@ -163,8 +163,10 @@ computes. The kinetics runs in IMP.bff.
 $R$ that does not change while a dye is excited. Each has its own decay without
 transfer. A molecule has one lifetime of $A$ and one of $B$: components of the
 two spectra are combined in pairs, each pair with the product of the two
-amplitudes. The orientation factor is one number for all molecules (`kappa2`,
-2/3 at first). Singly labelled molecules decay as the free chromophore.
+amplitudes. At first the orientation factor is one number for all molecules
+(**dynamic κ²**, `kappa2` = 2/3); **static κ²** and **time-resolved κ²** act as
+in the other FRET models ({ref}`concept-kappa2-orientation`). Singly labelled molecules decay as the
+free chromophore.
 
 **Fitted equation.** For one distance and one pair of lifetimes $\tau_A$,
 $\tau_B$, with $k_{AB} = f_{AB}\,k(R)$ and $k_{BA} = f_{BA}\,k(R)$:
@@ -214,6 +216,13 @@ lifetime model ({ref}`concept-tcspc-lifetime`).
 | `R0`, `tau0`, `kappa2` | **FRET parameters** | Å, ns, 1 | 52, 4, 2/3 | $R_0$, $\tau_0$, $\kappa^2$ |
 | **share of A in the emission**, **share of B in the emission** | results | 1 | | $m_A/(m_A+m_B)$, $m_B/(m_A+m_B)$ |
 
+These are the names of the parameter table and of scripts. The rows of the
+panels carry the symbols: $x_{L,1}$, $\tau_{L,1}$ in both decay panels,
+$R_{DA,1}$, $w_1$, $x_1$ for the distances, $\tau_0$, $R_0$, $\kappa^2$ in
+**FRET parameters**. The panel **PDDEM** has the columns **A** and **B** and
+the rows **transfer**, **pure**, **excitation**, **emission** and **α**; the
+row **α** shows the two shares in the emission.
+
 At first the model is one-way transfer from $A$ to $B$ with $A$ excited and
 $B$ detected, the case of a donor and an acceptor.
 
@@ -225,8 +234,9 @@ factor changes the amplitude `n0` and nothing else. Fix one of each pair.
 
 **Where it fails.** More than two chromophores. Distances that change within
 the excited-state lifetime. Dyes whose orientation does not average while they
-are excited: one $\kappa^2$ for all molecules is then wrong, and for
-homo-transfer between slowly rotating dyes it usually is. Polarised decays:
+are excited: one $\kappa^2$ for all molecules (**dynamic κ²**) is then wrong,
+and for homo-transfer between slowly rotating dyes it usually is; choose
+**static κ²** or **time-resolved κ²** there. Polarised decays:
 the model has no term for the anisotropy that the transfer removes; its
 rotation terms act on the whole decay as in the other lifetime models. A wide
 distance distribution on the logarithmic distance axis that the model uses at
@@ -245,7 +255,10 @@ lifetime of $A$ or $B$ in its place differs by 1 to 2 %), for `kappa2` = 1
 6 % in the third case), and for two lifetimes per chromophore (a single pair
 with averaged rates differs by 4 %). $F(0)$ equals
 $p_x^A p_m^A + p_x^B p_m^B$, and amplitudes that do not sum to one give the
-same decay.
+same decay. For one-way transfer at $R = R_0$ with lifetimes of 4 ns, $A$
+excited and detected, the mean lifetime is 2.00 ns with **dynamic κ²**,
+2.49 ns with **static κ²** and 2.08 ns with **time-resolved κ²** at its start
+values.
 
 ## See also
 

@@ -7,7 +7,7 @@ Learn what filtered FCS (FLCS) can separate and when it fails: the tool simulate
 1. Set the two [lifetimes](chisurf:tool/fcs-lfcs-sim#tau1_ns) (ns).
 2. Set the two [diffusion coefficients](chisurf:tool/fcs-lfcs-sim#d1_um2_ms) (µm²/ms).
 3. Set the [exchange rate](chisurf:tool/fcs-lfcs-sim#exchange_rate_ms) (1/ms); 0 means that the species do not interconvert.
-4. Set the number of [photons](chisurf:tool/fcs-lfcs-sim#n_photons) and press **Run**.
+4. Set the number of [photons](chisurf:tool/fcs-lfcs-sim#n_photons) and press **Simulate + Correlate**.
 5. Read the condition number, then compare the curves with the diffusion times that you set.
 
 ## What is simulated

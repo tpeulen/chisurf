@@ -38,11 +38,11 @@ analysis in ChiSurf.
 
 ## In ChiSurf
 
-Correlation curves are computed from TTTR photon data by the **`fcs_correlator`**
-plugin (multi-tau, with optional fine/ns-scale correlation; see
-{doc}`16_fret_fcs` and {doc}`17_filtered_fcs`) and fitted in the **FCS
-experiment** against the model catalogue in
-{src}`chisurf/core/models/fcs/models.yaml`.
+A correlation curve is computed from a photon file by the **FCS** tool
+(**Spectroscopy → Correlation → FCS**, {doc}`75_fcs_toolbox`; see also
+{doc}`16_fret_fcs` and {doc}`17_filtered_fcs`). It is fitted as a dataset of the
+experiment **FCS** with a model of the catalogue
+{src}`chisurf/core/models/fcs/models.yaml`. The lag time is in ms.
 
 The **composable FCS model editor** builds the correlation function from
 independent factors — pick a diffusion geometry, then add bunching /
@@ -75,13 +75,20 @@ Many papers write $1 + \frac{T}{1-T}e^{-\tau/\tau_T}$ instead; there $T = a$ and
 
 ### Steps
 
-1. Correlate a photon stream with the **FCS Correlator** (or load a `.cor`/
-   Kristine curve) — see {doc}`12_handling_tttr_files` for reading TTTR data.
-2. Add an **FCS fit** on the resulting curve; the model editor
-   ({numref}`fig-fcs-model-editor`) opens.
+1. Get the curve into **Datasets**. From a photon file: drop the file on the
+   ChiSurf window, open **Spectroscopy → Correlation → FCS**, take the file with
+   **Use selected** and press **Run remaining**; the curve is added as
+   `FCS · <file>` ({doc}`75_fcs_toolbox`). A curve of another program: in
+   **Read data** set **Experiment** to **FCS** and **File type** to its format,
+   then press **Add data…** ({doc}`/reference/file_formats/fcs_files`).
+2. Select the curve in **Datasets**, choose
+   `FCS (general: diffusion + bunching/anticorr)` under **Model** and press
+   **Add fit**; the model editor ({numref}`fig-fcs-model-editor`) is in the
+   **Analysis** dock.
 3. Choose the diffusion **Type**. In one focus the curve depends on $D$ only
    through $D/w_r^2$ and $D/w_z^2$, so $w_r$ starts **Fixed**: set it to the waist
-   calibrated with a dye of known $D$ before reading $D$ (the **Two-focus** type
+   calibrated with a dye of known $D$ before reading $D$
+   ({doc}`/manual/fcs_calibration`; the **Two-focus** type
    frees it, as its known focus separation sets the length scale). For a
    mixture, for example free dye beside a labelled protein, choose
    **Components**: the box *Diffusion components* then holds one amplitude `x`
@@ -149,6 +156,6 @@ information on it, which is why the focus is calibrated with a reference dye
   {doc}`/reference/plugins/index`.
 - Model catalogue: {src}`chisurf/core/models/fcs/models.yaml`; correlator:
   `chisurf/plugins/fcs/fcs_correlator/`.
-- Correlating a photon file with **TTTR: Correlate**: {doc}`73_tttr_decay_and_correlation`.
+- A quick correlation of one photon file: {doc}`73_tttr_decay_and_correlation`.
 - Absolute concentrations & two-focus: {doc}`05_enderlein_mdf_two_focus_fcs`.
 - Higher-order statistics: {doc}`06_nsfcs_second_order`.

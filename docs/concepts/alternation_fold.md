@@ -18,8 +18,8 @@ that period into its micro-time, so stoichiometry and FRET are computed as for P
 arrival *times* sees it as a property of the molecule:
 
 - an [H2MM](h2mm.md) of FRET bursts with the streams DD, DA and AA finds states that cycle
-  DD/DA → AA at the alternation rate. In a µs-ALEX data set of the transporter BmrA (2026-11,
-  *P* = 100 µs) the model selected six states with rates of ~60 000 s⁻¹ — the lasers;
+  DD/DA → AA at the alternation rate. In a µs-ALEX data set of the transporter BmrA
+  (*P* = 100 µs) the model selected six states with rates of ~60 000 s⁻¹ — the lasers;
 - a correlation curve between the two excitations is zero at lags shorter than the gap
   between the windows, rises to its maximum near half a period and oscillates with *P*;
 - a time window shorter than a period sees one laser only, and a window of 2.5 periods holds two
@@ -102,7 +102,7 @@ result: `fold_alternation`, the period, slot starts, common window and `alternat
 ## Guardrail
 
 `test/core/test_alternation_fold.py` simulates a µs-ALEX burst population of two static species
-(no interconversion) in the 2026-11 BmrA window layout. On the default clock H2MM selects two
+(no interconversion) in the BmrA window layout given above. On the default clock H2MM selects two
 states without transitions; on the raw clock it selects four with rates of 4–6·10⁴ s⁻¹ — the
 artefact above.
 

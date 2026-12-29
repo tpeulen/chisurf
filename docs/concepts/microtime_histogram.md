@@ -17,9 +17,9 @@ at the same signal), one excitation window, optionally only the photons of selec
 
 ## Selecting photons
 
-- **Detector and channels.** A detector of the setup is a list of routing channels, interleaved parallel, perpendicular,
-  parallel, ... when the detector is polarization resolved; the histogram of the even entries is the **VV** (parallel)
-  decay $I_\parallel(t)$, that of the odd ones the **VH** (perpendicular) decay $I_\perp(t)$ (a detector that names
+- **Detector and channels.** A detector of the setup is a list of routing channels, interleaved VV, VH,
+  VV, ... when the detector is polarization resolved; the histogram of the even entries is the **VV**
+  decay $I_\parallel(t)$, that of the odd ones the **VH** decay $I_\perp(t)$ (a detector that names
   its channels as `ch_p` / `ch_s` uses those). Without polarization
   resolution the selected detector channels form one stream.
 - **Excitation window.** A micro-time window $[t_a, t_b)$ (half-open, as the setup's windows and detector gates) keeps the photons excited by one pulse of an
@@ -34,7 +34,7 @@ at the same signal), one excitation window, optionally only the photons of selec
 ## The combined trace
 
 The two polarized decays are not equally detected, so the intensity that does not depend on the orientation of the
-emission dipole is built with the **G-factor** $G$ (the relative sensitivity of the perpendicular and parallel
+emission dipole is built with the **G-factor** $G$ (the sensitivity of the VV detection divided by that of the VH
 detection, {ref}`concept-anisotropy`):
 
 $$
@@ -67,7 +67,7 @@ polarization to the TCSPC reader directly; a saved file loaded later needs those
 ## Synthetic demonstration
 
 **Load example** (`make_demo()` in {src}`chisurf/plugins/tttr/microtime_histogram/demo.py`) writes a PTU
-file with known clocks: 32 ps micro-time bins, a 25 ns macro-time clock, 3,000 parallel and 1,500 perpendicular photons
+file with known clocks: 32 ps micro-time bins, a 25 ns macro-time clock, 3,000 VV and 1,500 VH photons
 and a four-bin (0.128 ns) prompt width. It is cached under `demos/microtime_histogram` in the settings folder;
 `overwrite=True` regenerates it.
 

@@ -21,9 +21,9 @@ The photon file of the scan, a detector from the setup, and for each detector on
 
 ## Steps
 
-1. [Open the photon file](chisurf:tool/img_calibration#open_source) of the scan. Inside Image Tools it comes from the step before.
+1. On the **Data** tab click the row of the [photon file](chisurf:tool/img_calibration#open_source) of the scan. Inside Image Tools it comes from the step **Browser**.
 2. Choose the [Detector](chisurf:tool/img_calibration#display_detector). All settings below belong to it.
-3. [Add the IRF files](chisurf:tool/img_calibration#add_irf) of this detector. Several files are added up.
+3. On the **Data** tab select the [IRF files](chisurf:tool/img_calibration#add_irf) of this detector and press **Use selected**. Several files are added up.
 4. Set the ranges, by number or by dragging the lines in the plot: **Conv start/stop** (blue) is the fit range, **IRF start/stop** (green) the part of the IRF that is used.
 5. Drag the grey range over channels before the pulse. Its mean becomes the [background](chisurf:tool/img_calibration#sel_bg_vv) of VV and VH, in counts per micro-time channel.
 6. Move the IRF with **Shift VV** and **Shift VH** (in micro-time channels, fractions allowed) until it lies on the rising edge of the decay.

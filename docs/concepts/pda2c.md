@@ -22,25 +22,26 @@ For the step-by-step workflow in ChiSurf, see the guide {doc}`/guides/11_pda2c`.
 
 ## Why an E-histogram is broad: shot noise
 
-Each burst carries only a finite number of photons $N = F_D + F_A$ split between
-the donor ($F_D$) and acceptor ($F_A$) channels. The apparent efficiency of one
-burst,
+Each burst carries only a finite number of fluorescence photons
+$F = F_G + F_R$, split between the green detector of the donor ($F_G$) and the
+red detector of the acceptor ($F_R$). Leave the background and the corrections
+out for the moment. The proximity ratio of one burst,
 
 $$
-E_\text{app} = \frac{F_A}{F_D + F_A},
+E_\mathrm{PR} = \frac{F_R}{F_G + F_R},
 $$
 
-is a *ratio of two small integers*. Even if the true probability of an acceptor
-photon is a fixed $p_A = E$, the actual split fluctuates from burst to burst
-because photon emission is a Bernoulli process. A burst of $N$ photons therefore
-draws $F_A$ from a **binomial distribution**,
+is a *ratio of two small integers*. Even if the true probability of a red
+photon is a fixed $p_R = E$, the actual split fluctuates from burst to burst
+because photon emission is a Bernoulli process. A burst of $F$ photons therefore
+draws $F_R$ from a **binomial distribution**,
 
 $$
-P(F_A \mid N, E) = \binom{N}{F_A}\, E^{F_A}\,(1-E)^{\,N-F_A}.
+P(F_R \mid F, E) = \binom{F}{F_R}\, E^{F_R}\,(1-E)^{\,F-F_R}.
 $$
 
-This is *shot noise*: for $N = 20$ photons the binomial standard deviation of
-$E_\text{app}$ is already $\sqrt{E(1-E)/N}\approx 0.11$ at $E=0.5$. Small bursts
+This is *shot noise*: for $F = 20$ photons the binomial standard deviation of
+$E_\mathrm{PR}$ is already $\sqrt{E(1-E)/F}\approx 0.11$ at $E=0.5$. Small bursts
 are broad, large bursts are narrow — the observed width is a property of the
 photon statistics, not of the molecule. PDA turns this liability into
 information: since the broadening is *known exactly*, any excess width beyond
@@ -49,16 +50,19 @@ shot noise is real heterogeneity or dynamics {cite}`antonik2006`.
 ## Forward-modelling the full count distribution
 
 The measured object PDA fits is not a smooth $E$ curve but the joint
-distribution of green/red photon counts, $P(F_D, F_A)$, accumulated over all
-bursts. Building it requires two ingredients.
+distribution of the green and red photon counts of an observation,
+$P(S_G, S_R)$, accumulated over all bursts. $S_G$ and $S_R$ are the counted
+photons, fluorescence and background together. Building the distribution
+requires two ingredients.
 
-**The burst-size distribution $P(N)$.** Real bursts do not all contain the same
-number of photons; the experiment supplies an empirical distribution $P(N)$ of
-photons per time window (or per burst). The predicted count distribution is the
-average of the per-burst binomials weighted by how often each burst size occurs:
+**The burst-size distribution $P(F)$.** Real bursts do not all contain the same
+number of photons; the experiment supplies an empirical distribution $P(F)$ of
+photons per time window (or per burst). The predicted distribution of the
+fluorescence photons is the average of the per-burst binomials weighted by how
+often each burst size occurs:
 
 $$
-P(F_D, F_A) = \sum_{N} P(N)\; P(F_A \mid N, E)\,\big[\,N = F_D + F_A\,\big].
+P(F_G, F_R) = \sum_{F} P(F)\; P(F_R \mid F, E)\,\big[\,F = F_G + F_R\,\big].
 $$
 
 Fixing the burst-size distribution to the measured one is essential — it is what
@@ -69,15 +73,15 @@ above assumes every photon is a signal photon and every acceptor photon comes
 from FRET. Real detectors see more:
 
 - **Background** adds uncorrelated counts in each channel. Their means per
-  observation, $\bar b_D$ and $\bar b_A$, are the background count rates
+  observation, $\bar b_G$ and $\bar b_R$, are the background count rates
   $B_{DD}$, $B_{DA}$ times the duration of the observation. Per burst the
-  counts are (near-)Poisson, so the signal binomial is **convolved** with a
-  background distribution channel by channel,
+  counts are (near-)Poisson, so the binomial of the fluorescence is
+  **convolved** with a background distribution channel by channel,
 
   $$
-  P(F_D, F_A) = \sum_{s_D + b_D = F_D}\ \sum_{s_A + b_A = F_A}
-      P_\text{signal}(s_D, s_A)\; \mathrm{Pois}(b_D \mid \bar b_D)\;
-      \mathrm{Pois}(b_A \mid \bar b_A).
+  P(S_G, S_R) = \sum_{F_G + b_G = S_G}\ \sum_{F_R + b_R = S_R}
+      P(F_G, F_R)\; \mathrm{Pois}(b_G \mid \bar b_G)\;
+      \mathrm{Pois}(b_R \mid \bar b_R).
   $$
 
 - **Crosstalk / spectral leakage** ($\alpha$): a fraction of donor photons is
@@ -116,7 +120,7 @@ increasing realism:
   logarithmic distance axis see {ref}`concept-distance-distributions`):
 
   $$
-  P(F_D, F_A) = \int p(R)\; P\big(F_D, F_A \mid E(R)\big)\, \mathrm{d}R .
+  P(S_G, S_R) = \int p(R)\; P\big(S_G, S_R \mid E(R)\big)\, \mathrm{d}R .
   $$
 
 - **Polymer distance distributions.** For unfolded / intrinsically disordered
@@ -259,7 +263,7 @@ confirm that a fitted $K$ is real.
 
 ## Pitfalls
 
-**The burst-size distribution is data, not a parameter.** $P(N)$ must be taken
+**The burst-size distribution is data, not a parameter.** $P(F)$ must be taken
 from the measurement. Letting it float, or borrowing it from another dataset,
 silently converts the shot-noise prediction into a free width and destroys the
 entire basis of the method.
@@ -271,7 +275,7 @@ Determine them independently ({ref}`concept-smfret-bursts`) rather than fitting
 them alongside the model.
 
 **Background rates must be measured, not assumed.** The background convolution uses
-$\bar b_D$, $\bar b_A$ as fixed Poisson means; underestimating them makes the predicted peak
+$\bar b_G$, $\bar b_R$ as fixed Poisson means; underestimating them makes the predicted peak
 narrower than the measured one, and the fit makes up the difference with extra width or
 an extra state. Overestimating them hides real heterogeneity.
 
@@ -288,8 +292,8 @@ the burst-size diagnostic above and, for dynamics, the characteristic valley
   dynamics, disorder) — fit a Gaussian or SAW-$\nu$ $p(R)$.
 - **Counts between two peaks** that a static two-state mixture cannot reproduce
   imply exchange during the burst — fit a dynamic model and read off $K$.
-- The photon-number window ($N_\text{Ph,min}$, $N_\text{Ph,max}$) selects which
-  bursts enter the analysis; narrowing it sharpens all peaks (larger $N$) at the
+- The photon-number window ($N_\min$, $N_\max$) selects which
+  bursts enter the analysis; raising $N_\min$ sharpens all peaks at the
   cost of statistics.
 
 ## Where the S1S2 histogram comes from
@@ -298,7 +302,7 @@ An S1S2 histogram is a choice of *observations* before it is data: which bursts 
 gated on S, cleaned of photophysics), how each is cut (variable-duration bursts or fixed time
 bins of length $T$), which photons count (each colour's routing channels inside its micro-time
 window — under PIE or µs-ALEX the donor-excitation gate) and which photon numbers are kept
-($n_\min \le F \le n_\max$). Every one of these enters the forward model: $P(F)$ is measured on
+($N_\min \le S_G + S_R \le N_\max$). Every one of these enters the forward model: $P(F)$ is measured on
 the kept observations, and a dynamic model needs a constant $T$. ChiSurf therefore makes the
 histograms in one place, the **PDA histograms** tool, from photon streams or from the exported
 **Burst IDs** of a gated population, one dataset per time window
@@ -366,9 +370,9 @@ observation ($S_0$ and $S_1$ in the names of the axes).
 
 | **Axis** | Value |
 |---|---|
-| *Proximity ratio S1/(S0+S1)* | $PR = S_R/(S_G + S_R)$ |
+| *Proximity ratio S1/(S0+S1)* | $E_\mathrm{PR} = S_R/(S_G + S_R)$ |
 | *Intensity ratio S0/S1 (log)* | $S_G/S_R$; $S_G$ where $S_R = 0$ |
-| *FRET efficiency E (γ-corrected)* | $PR/[PR + \gamma\,(1 - PR)]$ with `gamma` |
+| *FRET efficiency E (γ-corrected)* | $E_\mathrm{PR}/[E_\mathrm{PR} + \gamma\,(1 - E_\mathrm{PR})]$ with `gamma` |
 | *Distance R [Å]* | $R_0\,(1/E - 1)^{1/6}$ of that $E$ |
 
 The last two axes correct for `gamma` only. Background, leakage and direct

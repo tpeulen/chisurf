@@ -31,10 +31,23 @@ populations the $E$–$S$ plot isolates.
 
 ## In ChiSurf
 
+### Where the E–S histogram is drawn
+
+| Your data | Tool | Where |
+|---|---|---|
+| a first look at one photon file | *Spectroscopy → Single-Molecule → FRET check* | page **E / S** ({doc}`112_fret_check`) |
+| µs-ALEX or PIE files, with corrections | *Spectroscopy → Single-Molecule → ALEX Suite* | **2. Results**, plot **E–S map** (Advanced: step **6. E–S histogram**; {doc}`66_alex_suite`) |
+| bursts of *Burst Analysis* | step **2. Burst Selection**, button **Open in ndX** | any two burst columns against each other, with gates ({doc}`26_2d_peak_fitting`) |
+
+FRET check draws the uncorrected values (proximity ratio and $S$); in its Advanced mode
+**Auto-calibrate** corrects them. The ALEX Suite draws the corrected values, with the
+factors of its step **5. Accurate FRET**, the tool below.
+
 ### In the GUI: Accurate FRET
 
-**Spectroscopy → Single-Molecule → Burst Analysis**, step **Accurate FRET**
-(on its own: `python -m chisurf.emtk --plugin accurate_fret`) finds all four
+**Spectroscopy → Single-Molecule → Burst Analysis**, side tool **Accurate FRET**
+(tick **Advanced** to see the side tools; step **5. Accurate FRET** of the ALEX Suite;
+on its own: `python -m chisurf.emtk --plugin accurate_fret`) finds all four
 factors from one burst table. Drop the table on ChiSurf and pick it in the tool's
 **Input** section (a burst table is a *table* row of the workspace), check the columns **Channels** guessed — **I_DD (donor)**,
 **I_DA (FRET)**, **I_AA (acceptor)** and optionally **Donor lifetime** — and press

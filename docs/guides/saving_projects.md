@@ -49,9 +49,12 @@ local file. **Export Project…** is the explicit portable-file operation.
 Saving an individual fit is a separate operation (`Ctrl+Alt+S`), not a
 substitute for saving the entire project.
 
-The project container embeds its recorded scientific arrays. Reopening does
-not re-read the original measurement files or reconstruct science from their
-filenames. Supported built-in reader configuration is recorded separately;
+The project container embeds its recorded scientific arrays: the curves, the
+fits and their results. Reopening does not re-read the files the curves came
+from. Photon files, images and burst containers are linked instead (their
+path, size and checksum are recorded) unless **Add as** in the **Read data**
+dock is set to *Embed in the project*; a tool that reads them again needs the
+files ({doc}`114_project_data`). Supported built-in reader configuration is recorded separately;
 reader controllers and database connections are runtime resources, not
 portable project state. Unsupported scientific state causes a visible error
 instead of being omitted from an apparently successful save.
@@ -86,8 +89,9 @@ session open. The same decision protects project replacement and reset.
 
 The **File** menu holds the project commands: **Save Project**
 (`Ctrl+S`), **Export Project…** (`Ctrl+Shift+S`, save under a new file), **Open
-Project…**, **Import Project…**, **Close Project**, **Reinitialize** (`Ctrl+R`),
-**Recent Projects** and **Quit** (`Ctrl+Q`); **View** has **Undo** (`Ctrl+Z`)
+Project…**, **Import Project…**, **Make Self-contained…** and **Locate Missing
+Data…** (for linked files, {doc}`114_project_data`), **Close Project**,
+**Reinitialize** (`Ctrl+R`), **Recent Projects** and **Quit** (`Ctrl+Q`); **View** has **Undo** (`Ctrl+Z`)
 and **Redo** (`Ctrl+Y`). Closing the window, quitting, opening or closing a
 project ask the Save / Don't Save / Cancel question once, and only when the
 session has unsaved work; an empty session asks "Quit ChiSurf?" instead. The
@@ -109,7 +113,7 @@ identity. File saving validates a temporary candidate before publishing it;
 failed validation or replacement preserves the previous valid file.
 
 The current pre-release project schema is version 5. Old `.csp`/ZIP projects
-and earlier project schemas are not supported by this replacement. Do not
+and earlier project schemas cannot be opened. Do not
 rename an old archive to `.cs.pto` to try to convert it.
 
 ## Theory

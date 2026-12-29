@@ -40,8 +40,7 @@ and the line says so. See {ref}`concept-reference-dye-calibration`.
 
 ## Extracting patterns from non-burst photons
 
-**Spectroscopy → Single-Molecule → Burst Analysis**, side tool **IRF & Background** (Advanced mode; also a step of the
-burst workflow). The window remembers its layout, not its analysis: after a fresh
+**Spectroscopy → Single-Molecule → Burst Analysis**, side tool **IRF & Background** (tick **Advanced** to see the side tools). The window remembers its layout, not its analysis: after a fresh
 start, open the measurement, apply its detector definition and **Compute** again.
 
 ```{figure} figures/burst_irf_bg_native_primary_window.png
@@ -75,7 +74,7 @@ Set binning in the detector definition so every tool reading it
 agrees.
 
 For an extraction from a script, save the following as `irf_background.py` and run
-`pixi run -e test python irf_background.py`:
+`python irf_background.py`:
 
 ```python
 import tttrlib
@@ -117,7 +116,7 @@ settings = DecayMLESettings(dt=micro_resolution_ns, period=laser_period_ns,
                          irf=irf_vv_vh, background=background_vv_vh)
 fit = DecayMLE(settings)      # Fit23; the Burst MLE window starts with PhotonMLE
 
-# one burst: stack the parallel/perpendicular micro-time histograms
+# one burst: stack the VV and VH micro-time histograms
 data = assemble_vv_vh(burst_vv, burst_vh)
 res = fit.fit(data, initial_values=[2.0, 0.02, 0.38, 1.0])
 
@@ -148,8 +147,8 @@ tables that open in ndxplorer.
 
 Step *3. Burst MLE* of **Spectroscopy → Single-Molecule → Burst Analysis** (no menu
 entry of its own; `python -m chisurf.emtk --plugin burst_mle_analysis` opens it alone).
-Tabs on the left: **Burst MLE** (input files, runs, detector, fit window and the
-editable parameter table), **IRF** (pattern settings), **IRF/BG files** (measured
+Tabs on the left: **Burst MLE** (input, runs, detector, fit window and the
+editable parameter table), **IRF** (where the IRF comes from), **IRF/BG files** (measured
 patterns) and **Detector setup** (the shared channel editor). **Save settings**
 writes the selected model and its per-model edits; drop the file on ChiSurf and pick it
 (a *setup* row) to carry them into another analysis.
@@ -162,16 +161,16 @@ the ranges on each half. **Fit window** (green) is where the decay is fitted:
 (**Detector setup**; Burst MLE has no binning of its own). Until you set it,
 the window is picked from the decay inside the detector's gate; what you set is
 what is fitted, also past the gate. The model is drawn only there. **IRF range** (orange) is where the IRF the fit
-convolves with is not zero, inside the IRF clip (**IRF start** / **IRF stop**).
-Every edge is a line you can drag, in either half. Letting go of a line writes
-its field and fits again. Changing a field moves its line, so the plot always
+convolves with is not zero, inside the IRF clip (settings `irf_start` / `irf_stop`;
+the window has no fields for them).
+Every edge is a line you can drag, in either half. Letting go of a line of the
+fit window writes its field and fits again. Changing a field moves its line, so the plot always
 shows what is fitted. The window is a window for the fit too: the model is
-normalised over its bins (`DecayMLESettings.fit_window`). The MLE decay models
-normalise over every bin they are given, and with the bins outside the window
-merely zeroed they read them as observed zeros, pushed the model's tail (1.5 %
-of a 4 ns decay cut at 18 ns) into the window and bent the fit: a reference dye
-fitted at χ²ᵣ 3.6 instead of 1.5, the bursts of a measured FRET sample (a
-double-labelled DNA, called the DNA sample below) at 14.6 instead of 5.9.
+normalised over its bins (`DecayMLESettings.fit_window`). Bins outside the window
+are left out, not read as zeros: read as zeros they push the model's tail (1.5 %
+of a 4 ns decay cut at 18 ns) into the window and bend the fit (a reference dye
+then fits at χ²ᵣ 3.6 instead of 1.5, the bursts of a measured FRET sample, a
+double-labelled DNA called the DNA sample below, at 14.6 instead of 5.9).
 **Min photons** (default 5) is the fewest photons a burst needs in the fit
 window to be fitted.
 
@@ -211,10 +210,10 @@ the model is still one lifetime per burst; the summed decay's single-lifetime
 :name: fig-21-burst-fit-steps
 :width: 100%
 
-The DNA sample, G|G: Fit23 on the summed decay as versions before release 26.1 fitted it (χ²ᵣ 27.7: G 1.000, the IRF
-cut at 2 % of its peak, the decay-shaped background, the window as zeroed bins),
-with G 1.436 (14.6), the window honoured (5.9), the IRF kept whole (6.2), and the
-flat + scatter background (14.9) -- the decay-shaped background had been a second
+The DNA sample, G|G: what each part of the fit does to Fit23 on the summed decay. First with G 1.000, the IRF
+cut at 2 % of its peak, a decay-shaped background and the window as zeroed bins (χ²ᵣ 27.7);
+then with G 1.436 (14.6), the window honoured (5.9), the IRF kept whole (6.2), and the
+flat + scatter background (14.9) -- the decay-shaped background acts as a second
 lifetime (gamma 0.21). Last: the two-lifetime diagnostic (2.9).
 ```
 
@@ -358,8 +357,8 @@ lifetime fixed at 4.00 ns and G 1.436, χ²ᵣ 1.45 (G free: 1.428, 1.40).
 :name: fig-21-reference-fit-steps
 :width: 100%
 
-The Rh110 reference fitted with Fit23 itself, τ 4.00 ns fixed: as versions before release 26.1 fitted it, χ²ᵣ 269
-(G 1.000), with G 1.436 6.1, the window honoured 3.6, the IRF kept whole (no
+The Rh110 reference fitted with Fit23 itself, τ 4.00 ns fixed: with G 1.000, the IRF cut at 2 % of its
+peak and the window as zeroed bins χ²ᵣ 269, with G 1.436 6.1, the window honoured 3.6, the IRF kept whole (no
 2 % level taken off it) 1.49; last, the reference fit Burst MLE shows, 1.45.
 What is left: a slight rise of VV late in the window (the dye's 4.02 ns from its
 tail against the database's 4.0 ns) and a bulk measurement at 61 kHz.
@@ -442,10 +441,10 @@ In the pipeline the IRF of each detector is taken, in this order (Auto), from:
    exponential, (1 + 2r(t))·exp(−t/τ) in VV and (1 − r(t))·exp(−t/τ) in VH; the IRF is recovered by Richardson–Lucy
    deconvolution of that kernel, τ fitted to the tail of VV + 2VH and the
    rotation read from VV and VH ([extracting the instrument
-   response](../concepts/irf_extraction.md)). The exact difference that versions before release 26.1 used,
-   IRF[i] = D[i] − exp(−Δt/τ)·D[i−1], gave the noisy, broad hump of a single
-   polarisation's rotation; on a simulated Rh110 its VV IRF was 0.12 ns early
-   and a 2.5 ns sample came out 2.63 ns (with the deconvolution: 2.50 ns). Of several dyes, each
+   response](../concepts/irf_extraction.md)). The exact difference,
+   IRF[i] = D[i] − exp(−Δt/τ)·D[i−1], is not used: it gives the noisy, broad hump of a single
+   polarisation's rotation; on a simulated Rh110 its VV IRF is 0.12 ns early
+   and a 2.5 ns sample comes out 2.63 ns (with the deconvolution: 2.50 ns). Of several dyes, each
    detector takes the one with the most photons in its gate: Rh110 for
    `G|G`, Alexa647 for `R|G` and `R|R` of a PIE set-up. A colour
    without a reference dye falls through to the next source for that colour only.
@@ -482,8 +481,8 @@ and the decay was fitted with it.
 :name: fig-21-burst-mle-irf-difference
 :width: 100%
 
-The same IRF by the exact difference used before (and the tab's former
-fields): a noisy hump, cut off where the difference sank into its noise.
+The same IRF by the exact difference, for comparison: a noisy hump, cut off
+where the difference sinks into its noise.
 ```
 
 A detector that a reference file shows nothing (a green dye in the red
@@ -492,14 +491,12 @@ names the source of the selected detector. The scatter fraction **gamma** is
 fitted, not fixed: on the DNA sample a fixed gamma of 0.1 gave 2I* = 570 and a
 free one 133. With the IRF from Rh110, 2I* was 87.
 
-#### Measured IRF, buffer, Opt, Save fit
-
 #### The background
 
 The photons outside the bursts are not a buffer. Molecules too dim to make a
 burst pass the focus, and every burst has flanks (the molecule entering and
 leaving) the search left out: their histogram is a fluorescence decay, and as
-the fit's background it gave a single-lifetime fit a second lifetime through
+the fit's background it gives a single-lifetime fit a second lifetime through
 gamma. The background of the fit is therefore, in this order:
 
 1. the **buffer** of Data Selection: its histogram is the shape, its rate the rate;
@@ -584,20 +581,24 @@ VV (no buffer measured): outside the bursts, the strict selection at its own
 rate, a stricter one (3 % of the time) and the flat + scatter model the fit uses.
 ```
 
+#### Measured IRF, buffer, Optimize settings, Save fit
+
 The tab **IRF/BG files** replaces the IRF estimate from the non-burst
 photons by measurements; background (buffer) files correct a scatter IRF
 for its background and are the fit's background. An IRF file may be a scatter or a reference dye: a dye
-is recognised by its name and its IRF is recovered as above. **Add IRF files** and **Add background files** take any
-TTTR measurement; each detector reads its own channels, the histograms of
+is recognised by its name and its IRF is recovered as above. The lists **Measured IRF** and
+**Measured background** show the photon files of the workspace (drop them on the ChiSurf window):
+select the rows and press **Use selected**; **Clear IRF** and **Clear background** take them out.
+Any TTTR measurement can be used; each detector reads its own channels, the histograms of
 several files are summed, the IRF is normalised to one per polarisation and the
-buffer to counts per second. With **one for all** the files serve every
-detector, without it only the selected one. **Auto IRF/background** keeps a
+buffer to counts per second. With **IRF: one for all** (**Background: one for all**) the files serve every
+detector, without it only the selected one. **1. Auto IRF/background** keeps a
 measured IRF; a new binning in the setup re-reads the files. **Save VV/VHs** writes each file's VV|VH histogram beside it
-(`<file>_<channels>.dat`). **IRF model** (Skewed Gaussian, the default; Gaussian; Experimental) is the
-shape that **Auto IRF/background** estimates; changing it re-estimates.
+(`<file>_<channels>.dat`). The shape that **1. Auto IRF/background** estimates is the setting `irf_model`
+(`skewed`, the default; `gaussian`; `experimental`); the window has no field for it.
 
 **Optimize settings** searches the VH shift, the sub-bin shifts, the IRF window and the IRF
-thresholds (**Optimization iterations** in the **IRF** tab) for the lowest 2I* of the
+thresholds (**Fit options → Optimization iterations**) for the lowest 2I* of the
 current decay: a Latin-hypercube exploration, then a coordinate line search,
 starting from the current settings, so the result is never worse than them. The
 fit window is not searched, because a narrower window lowers 2I* by leaving out
@@ -611,11 +612,13 @@ synthetic bursts of 1000 photons each, a known input lifetime of 2 ns and a
 32 ps micro-time clock, stored in the settings cache. It does not fit for you.
 Choose a model, press **Auto IRF/background**, inspect the decay, then press
 **Fit bursts**. The generated ground truth is not an acquisition calibration;
-finite-photon estimates fluctuate. With measured inputs, add your `.bur` files
-and use your measured IRF/background wherever available.
+finite-photon estimates fluctuate. With measured data use your measured IRF and
+background wherever available.
 
-A measurement's `.pto` can be added instead of a `.bur` (**Add files**, or drop
-it on the window). The **Runs** table under the burst files lists the burst
+The input of the tool alone is the `.pto` container of a measurement, with the
+bursts that Burst Selection stored in it: drop it on the ChiSurf window, select it in
+the **Input** section and press **Use selected**. A `.bur` folder is no input: open the
+photon file in Burst Analysis and search the bursts there. The **Runs** table under the burst files lists the burst
 searches stored in the container; the run you click is the burst table that is
 fitted, over the photons stored in the same file (a bare container opens its
 newest run). Every finished **Fit bursts** writes the per-detector fits at once
@@ -627,8 +630,8 @@ opens the run with `Tau (G|G)`, `Tau (R|G)`, `Tau (R|R)`, `gamma`, `r0`, `2I*`
 ... beside the burst columns, the workspace lists them under that run, and a new
 search (another run) does not inherit them; a refit replaces them. **Save
 results** writes them again. **Export legacy...** in the PTO inspector makes
-`bg4`/`br4` folders on request. **Split by H2MM state** still reads
-the loose `h2mm` folder and does not apply to a container.
+`bg4`/`br4` folders on request. **Split by H2MM state** reads
+the H2MM run that is stored in the container.
 
 Saved detector definitions carry LUTs and channel shifts to the photon reader.
 The file header's timing is used unless a timing value is typed into the
@@ -651,7 +654,7 @@ rows = session.run_batch(max_workers=1)
 paths = session.export_results()
 ```
 
-Run the same script without a window through `pixi run -e test python demo_fit.py`.
+Run the same script without a window through `python demo_fit.py`.
 Use a fresh dedicated output directory for the demo. Its generated files can
 also be loaded through the normal burst-file selector.
 
@@ -809,7 +812,7 @@ unit of observation; the state is a label on the photons inside it.
 Two practical points:
 
 * A burst split by colour *and* state holds far fewer photons than the whole
-  burst, so the per-state passes have their own **min ph.** floor. Below it the
+  burst, so the per-state passes have their own floor, **State min photons**. Below it the
   row is still written, with the photon counts and an empty fit — never omitted,
   because a missing row would shift every later burst against the `.bur` grid.
 * Photons H2MM did not assign to any state (outside a burst, or dropped by its
@@ -821,15 +824,14 @@ A single burst's state holds tens of photons, so its per-burst lifetime is a
 noisy number — useful as a distribution, not as a value to quote. The run
 therefore starts by pooling: every burst's photons of state *i*, over the whole
 measurement, added into one decay per detector, fitted once with the same model,
-IRF and background. That is **the** lifetime of the state, and it is written to
-`Info/state_lifetimes.csv` beside the analysis:
+IRF and background. That is **the** lifetime of the state. The panel **H2MM states**
+lists it, one line per detector and state with the lifetime and the number of photons, and it is
+stored in the run beside the per-detector fits, with these columns:
 
 | Detector | Colour | State | Photons (parallel) | Photons (perpendicular) | Photons | Tau | 2I* | … |
 |---|---|---|---|---|---|---|---|---|
 
-One row per *state* — which is why it is a plain CSV in `Info/` and not a `…4`
-companion. A companion carries one row per burst and is merged onto the burst
-table by position; this table would misalign every burst after the first.
+One row per *state*, not per burst: this table is kept apart from the burst table.
 
 The pooled fit also runs **first**, and each state's fitted lifetime becomes the
 start value for that state's per-burst fits. Started instead from the panel's

@@ -98,6 +98,17 @@ eggeling2001:
   note: Burst selection and multi-parameter detection.
   topics: [smfret, mfd]
 
+fries1998:
+  authors: J. R. Fries, L. Brand, C. Eggeling, M. Köllner, C. A. M. Seidel
+  title: Quantitative identification of different single molecules by selective time-resolved confocal fluorescence spectroscopy
+  journal: Journal of Physical Chemistry A
+  year: 1998
+  volume: 102
+  pages: 6601-6613
+  doi: 10.1021/jp980965t
+  note: Bursts found in the photon stream from the times between photons; the origin of the sliding-window burst search.
+  topics: [smfret, mfd]
+
 peulen2017:
   authors: T. O. Peulen, O. Opanasyuk, C. A. M. Seidel
   title: Combining graphical and analytical methods with molecular simulations to analyze time-resolved FRET measurements of labeled macromolecules accurately
@@ -413,7 +424,7 @@ kapusta2010:
   title: Absolute Diffusion Coefficients - Compilation of Reference Data for FCS Calibration
   journal: PicoQuant application note
   year: 2010
-  url: https://www.picoquant.com/images/uploads/page/files/7353/appnote_diffusioncoefficients.pdf
+  url: https://web.archive.org/web/20251120024759/https://www.picoquant.com/images/uploads/page/files/7353/appnote_diffusioncoefficients.pdf
   topics: [fcs]
 
 siegel2013:
@@ -727,6 +738,17 @@ digman2008b:
   pages: 2320-2332
   doi: 10.1529/biophysj.107.114645
   note: "Number & Brightness: per-pixel mean and variance map oligomeric state across an image."
+  topics: [imaging, pch]
+
+digman2009cross:
+  authors: M. A. Digman, P. W. Wiseman, C. Choi, A. R. Horwitz, E. Gratton
+  title: Stoichiometry of molecular complexes at adhesions in living cells
+  journal: Proceedings of the National Academy of Sciences
+  year: 2009
+  volume: 106
+  pages: 2170-2175
+  doi: 10.1073/pnas.0806036106
+  note: "Cross Number & Brightness: the covariance of two detection channels per pixel gives the brightness and number of complexes that carry both labels."
   topics: [imaging, pch]
 
 dalal2008:
@@ -1285,6 +1307,7 @@ mcinnes2018:
   journal: arXiv
   year: 2018
   volume: "1802.03426"
+  doi: 10.48550/arXiv.1802.03426
   url: https://arxiv.org/abs/1802.03426
   topics: [statistics, exploration]
 
@@ -1296,6 +1319,28 @@ campello2013:
   volume: 7819
   pages: 160-172
   doi: 10.1007/978-3-642-37456-2_14
+  topics: [statistics, exploration]
+
+leban2006:
+  authors: G. Leban, B. Zupan, G. Vidmar, I. Bratko
+  title: "VizRank: Data visualization guided by machine learning"
+  journal: Data Mining and Knowledge Discovery
+  year: 2006
+  volume: 13
+  pages: 119-136
+  doi: 10.1007/s10618-005-0031-5
+  note: Scores every projection of a table and ranks them; the nearest-neighbour score for classes.
+  topics: [statistics, exploration]
+
+edelsbrunner2002:
+  authors: H. Edelsbrunner, D. Letscher, A. Zomorodian
+  title: Topological persistence and simplification
+  journal: Discrete & Computational Geometry
+  year: 2002
+  volume: 28
+  pages: 511-533
+  doi: 10.1007/s00454-002-2885-2
+  note: Persistence pairs every peak with the saddle at which it merges into a higher one.
   topics: [statistics, exploration]
 
 koshioka1995:
@@ -2139,6 +2184,17 @@ blanco2010:
   pages: 153-178
   doi: 10.1016/S0076-6879(10)72011-5
   note: Transition-density plots and the practice of reading them.
+  topics: [dynamics, smfret]
+
+mckinney2006:
+  authors: S. A. McKinney, C. Joo, T. Ha
+  title: Analysis of single-molecule FRET trajectories using hidden Markov modeling
+  journal: Biophysical Journal
+  year: 2006
+  volume: 91
+  pages: 1941-1951
+  doi: 10.1529/biophysj.106.082487
+  note: HaMMy, the maximum-likelihood hidden Markov analysis of FRET trajectories, and the transition-density plot.
   topics: [dynamics, smfret]
 
 lerner2018h2mm:
@@ -3941,6 +3997,17 @@ steinberg1971:
   doi: 10.1146/annurev.bi.40.070171.000503
   note: The effective orientation factor 0.476 for rigid, randomly oriented and distributed acceptors (static averaging).
   topics: [fret, kappa2, acceptor_density]
+
+stryer1967:
+  authors: L. Stryer, R. P. Haugland
+  title: "Energy transfer: a spectroscopic ruler"
+  journal: Proceedings of the National Academy of Sciences
+  year: 1967
+  volume: 58
+  pages: 719-726
+  doi: 10.1073/pnas.58.2.719
+  note: The 1/R^6 distance dependence measured on poly-L-proline oligomers of known length.
+  topics: [fret]
 
 # ── from bib_new_C ──
 # live_streaming_analysis). Every DOI verified against Crossref 2026-09-23.

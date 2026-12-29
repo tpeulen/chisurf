@@ -21,7 +21,7 @@ keeps all of it under one name, so the analysis tools only have to be told which
 ## Steps
 
 1. Read a measurement: [File Type](chisurf:tool/setup_channel_definition#section_detectors) *Auto*, then **Read**. This takes the time resolution from the file.
-2. Enter the detectors with their routing channels, for example donor `0, 8` and acceptor `1, 9`. With *Polarization resolved*, the first of a pair is parallel, the second perpendicular.
+2. Enter the detectors with their routing channels, for example donor `0, 8` and acceptor `1, 9`. With *Polarization resolved*, the first of a pair is VV, the second VH.
 3. For PIE or ALEX data, find the excitation windows with **Auto-detect**.
 4. Look at **Plot**: every detector must have counts, and each window must hold one excitation pulse.
 5. [Save](chisurf:tool/setup_channel_definition#save) the setup under a name.
@@ -55,7 +55,7 @@ window to read it, a `.json` file to switch to that setups library.
 * **Detectors**: one row per detector with its routing channels, micro-time ranges, G factor, l1,
   l2 and the channel range the G factor is calculated from; *Calc G* calculates it from the loaded
   decays, *Delete* removes the detector, *Add* appends one. *Polarization resolved* says that
-  paired routing channels are parallel and perpendicular. Double-click a cell, type, and press
+  paired routing channels are VV and VH. Double-click a cell, type, and press
   Enter (or click elsewhere) to change it. Ranges are `start:end`, several separated by `,` or
   `;` (`0:10;20:30`); a reversed range (`20:10`) is swapped.
 * **LUT handling (TAC linearization)**: *Apply TAC linearization (LUT) when reading* switches the

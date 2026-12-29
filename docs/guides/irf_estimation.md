@@ -93,8 +93,8 @@ print(irf.text, irf.info)                      # irf.irf: VV | VH, each summing 
 ```
 
 **Measured** against a known IRF (simulated Rh110, 80 ps bins): the exact
-difference IRF[i] = D[i] − exp(−Δt/τ)·D[i−1] used before was 0.16 (TV) off the
-IRF and moved a 2.5 ns sample to 2.63 ns; the deconvolution is 0.03 off and
+difference IRF[i] = D[i] − exp(−Δt/τ)·D[i−1] is 0.16 (TV) off the
+IRF and moves a 2.5 ns sample to 2.63 ns; the deconvolution is 0.03 off and
 gives 2.50 ns. Details in the [concept](../concepts/irf_extraction.md).
 
 ## How the blind estimate works
@@ -129,7 +129,7 @@ summed difference of the two normalised IRFs (0: the same, 1: nothing in common)
 
 | Decay | Peak counts | Lifetimes found | IRF mismatch |
 |---|---|---|---|
-| 1.1 ns (70 %) + 3.9 ns (30 %), 10 ns window (**Load example**) | 10 000 | 1.07–1.13 and 3.81–3.97 ns | 0.03 |
+| 1.1 ns (70 %) + 3.9 ns (30 %), 10 ns window (**Load example**) | 10 000 | 1.07–1.13 and 3.82–4.01 ns | 0.06 |
 | 2.5 ns or 3.9 ns, 10 ns window | 10 000 | within 0.02 ns | 0.03 |
 | 0.3, 1.5 and 4.0 ns | 200 000 | 0.24–0.31, 1.46–1.52, 3.99–4.01 ns | below 0.05 |
 | a decay of a burst selection | 300 | within 12 % | 0.16, centre within 40 ps |
@@ -153,7 +153,8 @@ What it cannot do:
 :width: 100%
 
 **Load example**: a decay of 1.1 ns (70 %) and 3.9 ns (30 %) behind an IRF of 0.18 ns FWHM at
-0.4 ns. **Results** lists both lifetimes with their shares and the background.
+0.4 ns. **Results** lists both lifetimes with their shares and the background: 1.13 ns (71 %) and
+3.99 ns (29 %).
 ```
 
 Opened as a window of its own, the tool starts with 1100 × 720 pixels. The
@@ -162,19 +163,20 @@ scroll the parameters when the window is small. The size and the arrangement
 are kept for the next start. The analysis is not: load the decay and estimate
 again.
 
-**Manual Background** 0 leaves the background to the fit. Type a value only when you measured it.
+**Manual Background** (under **Advanced**) 0 leaves the background to the fit. Type a value only when you measured it.
 The last channels of a short window do not tell it, they still hold fluorescence.
 
 1. Pick the decay in the **Input** section, which lists the decays of the Datasets workspace. Drop a
    file on the ChiSurf window to add one. **Load example** loads a simulated decay with a known IRF.
-2. Check **Time/Channel (ns)**. It comes from the file; a file without a time
-   axis gives 1 ns per channel. You can correct it in the window, which
-   rescales the lifetime and rate without a new estimate.
+2. Check the time per channel: the line under the status gives it as *dt*. It
+   comes from the file; a file without a time axis gives 1 ns per channel. To
+   correct it press **Advanced** and type **Time/Channel (ns)**: this rescales
+   the lifetime and rate without a new estimate.
 3. **🔮 Estimate IRF** runs the tail fit and the Richardson–Lucy deconvolution
-   in the background. **📍 Use Range Selection** limits the estimate to the
-   green region (drag it in the plot, or type the first and last channel).
-   **🔄 Auto-Update IRF** re-estimates with 50 iterations after a change, once
-   an IRF exists.
+   in the background. Under **Advanced**, **📍 Use Range Selection** limits the
+   estimate to the green region (drag it in the plot, or type the first and
+   last channel), and **🔄 Auto-Update IRF** re-estimates with 50 iterations
+   after a change, once an IRF exists.
 4. **💾 Save IRF** writes identical VV and VH channels. **🚀 Transfer to
    ChiSurf** registers the IRF as a TCSPC VV/VH dataset (g = 1, 10 MHz).
 

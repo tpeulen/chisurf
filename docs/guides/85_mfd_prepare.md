@@ -196,6 +196,6 @@ consumes; `prep.summary` holds the diagnostics.
 MFD Prepare at its initial 1100 × 720 on a single-file excerpt of the same
 BH SPC-132 measurement (`burst_analysis_handoff`, inclusive photon indices):
 152 bursts, 17 282 burst photons, every detector's count agreement 1.0000. The
-folder is not remembered: choose it and press **Prepare** again after
+run is not remembered: click it and press **Prepare** again after
 reopening. On a narrow window, scroll the **Report** to its last lines.
 ```

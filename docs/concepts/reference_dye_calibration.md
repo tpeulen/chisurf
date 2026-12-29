@@ -53,17 +53,18 @@ the rise of VV + VH (the last bin within five Poisson deviations of the pre-puls
 fixed time before the peak: a broad IRF starts the decay well over a nanosecond before its
 maximum. The ratio of the sums, not the mean of the per-bin ratios: where the tail nears the
 background a bin's VH holds a few photons and its ratio scatters widely, which biases a mean
-high. Both errors together turned an Rh110 reference with $G = 1.61$ into 2.30, and every
-burst's scatter-corrected anisotropy (*r Scatter*) fell by about 0.1, to negative values. The background window
+high. With a fixed background window and the mean of the per-bin ratios an Rh110 reference with
+$G = 1.61$ gives 2.30, and every burst's scatter-corrected anisotropy (*r Scatter*) falls by
+about 0.1, to negative values. The background window
 also never ends later than 1 ns before the peak, and the tail end is judged on the decay smoothed
 over 0.5 ns, so a sparse reference keeps a sensible window. The reported error (*sem*) is the
 Poisson error of $G$ from the tail and background counts, not the spread of per-bin ratios: a
 sparse or background-dominated reference (Rh110 with 1500 background counts per bin under a
 3500-count peak) shows up as a large error instead of a confident wrong value.
-This is the tail matching of the VV/VH
-G-factor tool (`calculate_g_factor_core`), with the same convention as the setup's G-Factor
+This is the tail matching of the **VV/VH G-Factor Calculator**
+(`calculate_g_factor_core`), with the same convention as the setup's G-Factor
 column ($G$ multiplies $VH$). Detectors on the same channels (``R|G`` and ``R|R``: one red pair,
-two PIE windows) share one value, taken in the window that saw the dye best. The value is shown
+two PIE windows) share one value, taken in the window that saw the dye best. The value is written
 into the setup's G-Factor column as soon as it is computed; a G the user then edits in the setup is kept
 (the role row says *hand-edited*).
 
@@ -109,6 +110,11 @@ Literature values differ: the database lists Rh110 at 470 µm²/s (25 °C, PFG-N
 Gendron et al. propose 440 µm²/s, many labs use 430 µm²/s at 22.5 °C. Use the value your lab's
 volumes were calibrated with — through the temperature or a custom $D$ — so volumes stay
 comparable. $V_\mathrm{eff}$ scales with $D^{3/2}$.
+
+Alexa Fluor 488 is not in the database. Scanning FCS, which needs no calibrated volume, gave
+(435 ± 10) µm²/s at 22.5 °C {cite}`petrasek2008`; with the formula above that is about
+465 µm²/s at 25 °C. Enter it with *Other (custom D)*. The 414 µm²/s of the database is the value
+of Rhodamine 6G at 25 °C, not of Alexa Fluor 488.
 
 ## What the table shows, and what a good value is
 

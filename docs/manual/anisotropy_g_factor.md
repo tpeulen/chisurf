@@ -103,12 +103,12 @@ Enter the three values in the *Corrections* step of the wizard; it keeps them. T
 For cytosolic eGFP in HEK293T cells the start values were lifetimes of 2.6 and 1.6 ns (0.7, 0.3) and one
 rotation of 10 ns with amplitude 0.38. The fit gave a mean lifetime of 2.44 ns and a rotation of 17.8 ns.
 
-Check that the scatter fraction *Sc* is not negative. Scatter is short-lived and easily mistaken for a
+Check that the scatter fraction *sc* is not negative. Scatter is short-lived and easily mistaken for a
 fast rotation.
 
 ```{note}
-The pictures show the shipped recordings of `test/data/tcspc/Jordi` (a small dye, lifetime 2.9 ns, 80 MHz,
-8 ps channels), not the original data. Their curves rise again in the last 100 channels, which no model
+The pictures show recordings of the source code (below `test/data/tcspc`; a small dye, lifetime 2.9 ns,
+80 MHz, 8 ps channels), not the original data. Their curves rise again in the last 100 channels, which no model
 describes; the default fit range stops before that.
 ```
 

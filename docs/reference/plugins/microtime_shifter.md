@@ -43,7 +43,7 @@ A new file for each input, in which a photon in channel b lies in channel (b + g
 
 - Introduction: [Introduction to fluorescence decays](/getting_started/intro_decays.md)
 - Theory: [Micro-time shift: putting detectors on one time axis](/concepts/microtime_shift.md)
-- Guide: [Aligning detectors in micro time (Micro-time Shifter)](/guides/88_microtime_shifter.md)
+- Guide: [Aligning detectors in micro-time (Microtime Shifter)](/guides/88_microtime_shifter.md)
 - Guide: [Handling TTTR files](/guides/12_handling_tttr_files.md)
 
 ## Identity

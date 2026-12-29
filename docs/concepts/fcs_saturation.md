@@ -63,7 +63,8 @@ scheme does that.
 ### Excitation rate
 
 For a Gaussian focus of waist `w_r` (1/e² radius) illuminated with total power
-`P` at wavelength `λ`:
+`P` at wavelength `λ`, and a dye with the molar extinction coefficient `ε(λ)`
+(M⁻¹cm⁻¹; on this page `ε` is not the brightness):
 
 ```
 Φ_total    = P / (h c / λ)                      photons / s
@@ -183,7 +184,7 @@ sharper edge, which decorrelates over a shorter distance than the flat centre.
 
 ### Fitting it: a global triplet times two diffusion times
 
-The established analysis ({cite}`widengren1995`) is a **global triplet term**
+A practical analysis is a **global triplet term** ({cite}`widengren1995`)
 multiplying a **sum of two diffusion components**. Diffusion terms add and bunching terms
 multiply, so this needs a summed multi-component diffusion — the `species` mode
 of the `FCS (general)` model, with the triplet as one of its bunching terms.
@@ -288,7 +289,7 @@ brightnesses.
   {src}`chisurf/core/fluorescence/fcs/saturation.py#gaussian_g_diff`, and the
   linked power-series fit
   {src}`chisurf/core/fluorescence/fcs/power_series.py#build_power_series_fit`.
-- Tools in ChiSurf: the **FCS Saturation Calculator** (`chisurf/plugins/calculator/fcs_saturation_calc/`) solves an arbitrary kinetic scheme and drives the power series from a slider.
+- Tools in ChiSurf: **FCS Saturation** (**Tools → Calculators → FCS Saturation**, `chisurf/plugins/calculator/fcs_saturation_calc/`) solves an arbitrary kinetic scheme and drives the power series from a slider.
 
 ## References
 * {cite}`widengren1995` — the triplet term, and the power dependence that
@@ -300,8 +301,8 @@ brightnesses.
 * {cite}`gregor2005` — how optical saturation distorts an FCS measurement, and
   the correction this page implements.
 
-The displayed one-component approximation is assessed by its fitting objective
-and reconstructed curve. Small optimizer-decimal changes are bounded using
-convergence tolerance and Jacobian conditioning; the underlying diffusion and
-photokinetic calculations remain exact between renderer changes. See the
-[workflow](../guides/56_fcs_saturation.md) for the sampling normalization convention.
+The one-component curve that the calculator shows is a least-squares fit of
+the computed curve. Its last digits can differ between two runs, within the
+tolerance of the optimiser; the computed curve itself does not. The
+[workflow](../guides/56_fcs_saturation.md) says how the curve is sampled and
+normalised.

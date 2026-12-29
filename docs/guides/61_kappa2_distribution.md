@@ -15,8 +15,9 @@ supports. The theory is in {ref}`concept-kappa2-orientation`.
 **Open it:** *Tools → Calculators → Kappa2 Distribution*, or
 `csg_kappa2distribution` from a shell.
 
-If this is your first time, press **Guide** in the tool for a six-step walk
-through the controls.
+If this is your first time, press **Guide** in the tool for a walk through the
+controls. **Load example** computes with the values in the fields (the shipped
+ones at the start) and writes the distribution as a CSV file into the settings folder.
 
 ## What you need first
 
@@ -30,7 +31,7 @@ Three of the four inputs come from ordinary time-resolved anisotropy fits
 | `r_A∞` | The acceptor, directly excited |
 | `r_AD∞` | The FRET-sensitized acceptor — the hard one |
 
-Leave **r_AD known** unchecked unless you actually measured $r_\infty^{AD}$.
+Leave **r_AD known (use δ)** unchecked unless you actually measured $r_\infty^{AD}$.
 Without it the tool averages over all angles $\delta$ between the two dye axes.
 
 ## Step 1 — establish the worst case

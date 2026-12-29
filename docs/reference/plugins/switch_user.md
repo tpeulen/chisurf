@@ -11,7 +11,7 @@ generator: build_tools/docs/generate_plugin_docs.py
 (plugin-switch_user)=
 # Switch User
 
-**In ChiSurf:** [Setup → Switch User](chisurf:tool/switch_user) · [guided tour](chisurf:guide/switch_user)
+**In ChiSurf:** [File → Setup → Switch User](chisurf:tool/switch_user) · [guided tour](chisurf:guide/switch_user)
 
 Sign in to the database (MMFDB) with another account.
 
@@ -42,7 +42,7 @@ The window closes and ChiSurf works with the new account. The password is never 
 | Field | Value |
 | --- | --- |
 | Plugin id | `switch_user` |
-| Menu path | Setup → **Switch User** |
+| Menu path | File → Setup → **Switch User** |
 | Categories | Setup |
 | Version | 1.0.0 |
 | Surfaces | emtk |

@@ -59,8 +59,8 @@ through them.
 ```{figure} ../images/settings_fonts.png
 :alt: The Settings tool with the Fonts destination: Interface, Editor and console, Documentation, Formulas and Rendering sections, each with a sample line in its font.
 
-Settings → Fonts. Under each section a sample line is drawn in that section's font and
-follows every change.
+The **Fonts** destination of the Settings tool. Under each section a sample line is drawn in that
+section's font and follows every change.
 ```
 
 | Section | Setting | What it does |
@@ -109,5 +109,5 @@ From Python (the console, a macro) the same settings are emtk's font configurati
 ```python
 from emtk import fonts
 fonts.update(zoom=1.25, code={"family": "Menlo"})   # applies on the next frame
-fonts.config().to_dict()                              # what Settings → Fonts saves
+fonts.config().to_dict()                              # what the Fonts destination saves
 ```

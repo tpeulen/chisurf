@@ -7,7 +7,7 @@ tags: [guides, imaging, photons, python]
 
 # Browsing a folder of scan images (Image Browser)
 
-**No data at hand?** **Load example** (beside *Open folder*) simulates two small confocal scans into the settings folder (`demos/tttr_image_browser`) and opens that folder; the guided tour starts from it. From Python, `chisurf.plugins.tttr.tttr_image_browser.demo.make_demo()` returns the folder and reuses a valid cache (`overwrite=True` rewrites it).
+**No data at hand?** **Load example** simulates two small confocal scans into the settings folder (`demos/tttr_image_browser`) and opens that folder; the guided tour starts from it. From Python, `chisurf.plugins.tttr.tttr_image_browser.demo.make_demo()` returns the folder and reuses a valid cache (`overwrite=True` rewrites it).
 
 **What you get:** a quick look at every photon file of a folder before any
 analysis: for the file you pick, one **tile per detector** of the detector
@@ -62,12 +62,15 @@ A detector with routing channels `0, 1` and the micro-time range `0:4095`
 becomes one tile; all its windows are summed. The tile label says which
 detector, micro-time range and channels it is.
 
-## 3. Open a folder
+## 3. Choose the scans
 
-**Open folder** chooses a folder (or drop a folder on the window); **Include
-subfolders** also lists the files below it, shown with their relative path
-(`sub/Leica_SP5.ptu`). Files are listed in name order with their size and
-rating. The **filter** box above the list narrows the rows by any text in them,
+The table at the top lists the photon files of the Datasets workspace: a file
+dropped on the ChiSurf window, or added with **File → Add data…**, is listed
+there. Select the scans and press **Use selected**. The browser lists them and
+shows their folder in **Folder**; ratings, notes and caches are kept in that
+folder. Tick **Include subfolders** to list every scan of the folder and of the
+folders below it, shown with their relative path (`sub/Leica_SP5.ptu`). Files
+are listed in name order with their size and rating. The **filter** box above the list narrows the rows by any text in them,
 a click on a header sorts, and **Rating filter** keeps all files, those with at
 least 1, 2 or 3 stars, or only the unrated ones.
 
@@ -151,7 +154,7 @@ model.do_export_tiff("tiffs")                  # the stacks of the selected file
 
 | symptom | cause |
 |---|---|
-| the list is empty after **Use setup and continue** | the setup's **TTTR format** reads another extension than the files have |
+| the list is empty after **Use setup and continue** | the setup's **File Type** reads another extension than the files have |
 | every tile is black or one tile shows everything | the detectors' routing channels are not the file's (the SP8 file has its photons in channel 1, the SP5 file in channel 0; other numbers in these files are scanner markers) |
 | a file says "no image could be reconstructed" | it has no scanner markers (a point measurement), or the reading routine is wrong |
 | the image looks unchanged after **Clear caches** | the mosaic is rebuilt from the file at once; only the cache was cleared |

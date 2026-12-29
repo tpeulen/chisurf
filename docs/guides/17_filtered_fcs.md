@@ -47,9 +47,10 @@ one-photon bins; see "Empty bins" in {ref}`concept-filtered-fcs`. For VV
 and VH detectors sharing one filter, concatenate their decays and
 patterns on one micro-time axis.
 
-The `fcs_filter_calculator` and `flc_2d` plugins provide the interactive
-filter-design and 2D-FLCS workflow, and the lifetime-FCS simulator closes the
-loop for validation.
+The tools **FCS Filter Calculator** and **2D-FLCS** (both under
+**Spectroscopy → Correlation**) design the filters and compute the maps in a
+window; the **Lifetime-FCS Simulator** makes data with a known answer to test
+them.
 
 ### The Filter Calculator
 
@@ -65,13 +66,13 @@ The calculator with the built-in example of convolved lifetimes: filters,
 reconstruction and residuals.
 ```
 
-**Spectroscopy → Correlation → FCS**, then **Filter Calc** under *Tools* in its rail,
-opens with a built-in example (two lifetimes,
+**Spectroscopy → Correlation → FCS Filter Calculator**, or **Filter Calc...** in step 4 of the
+**FCS** tool, opens with a built-in example (two lifetimes,
 scatter and afterpulsing) so the panel is never empty; a measured decay (`.pto`, TTTR, or a
 text histogram) picked in the **Data** tab replaces it — drop the file on the ChiSurf window to
 put it in the Datasets workspace first. The window has a **Sources** tab, a **Data** tab, a **Detector setup** tab (the shared detector editor), **Auto-fit**, **Instrument** and **Info** tabs on the left and the three plots on the right:
 
-- **Sources** — the toolbar (**Auto-fit**, **Unmix**, **Compute filters**, **Save project...**, **Export results...**, **Load example**, **Guide**, **Help**), *Inputs* (**Polarized (VV, VH)** for parallel/perpendicular filters,
+- **Sources** — the toolbar (**Auto-fit**, **Unmix**, **Compute filters**, **Save project...**, **Export results...**, **Load example**, **Guide**, **Help**), *Inputs* (**Polarized (VV, VH)** for filters of the VV and VH detectors,
   **Reject scattered light (IRF)**, **Reject afterpulsing and dark counts**), the **Detectors** of the
   selected setup with a per-detector IRF *Width*, *Skew*, *Shift* and IRF file
   (picked in the **Data** tab for the selected row), **Global (stacked) detectors**, the **Mixed decay** with

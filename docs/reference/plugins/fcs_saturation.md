@@ -20,7 +20,7 @@ Find out how much laser power an FCS measurement tolerates: how far the detectio
 1. Choose a [Scheme](chisurf:tool/fcs_saturation#scheme_preset), the states of the dye.
 2. Enter the [wavelength](chisurf:tool/fcs_saturation#wavelength_nm) (nm) and pick the dye.
 3. Enter the [beam waists](chisurf:tool/fcs_saturation#optics) (nm) and *D* (µm²/s) of a measurement at low power.
-4. Set the [power](chisurf:tool/fcs_saturation#power_mW) (mW) at the back aperture of the objective.
+4. Set the [power](chisurf:tool/fcs_saturation#power_mW) (mW) in the sample: the power measured before the objective times its transmission.
 5. Read V_eff/V₀ and the apparent τ_D, and choose a power at which the curves in [Volume(P)](chisurf:tool/fcs_saturation#Volume%28P%29) are still flat.
 
 ## Why saturation distorts an FCS curve
@@ -82,7 +82,7 @@ calculator warns when a scheme does this.
 | --- | --- |
 | **Excitation λ** | Laser wavelength (nm). Sets the photon energy — the same power delivers 33 % more photons at 650 nm than at 488 nm. |
 | **Dye (MMFDB)** | Type-to-search over the dyes of the repository that have an absorption spectrum, matching any part of the name. A dye that is not listed needs ε typed by hand. Reads ε **at the excitation wavelength** off the stored absorption spectrum. |
-| **Laser Power** | Total average power at the objective back aperture (mW). Type a value, use the arrows, or drag the **logarithmic** *Power (log)* slider below it to watch the curve respond; results are cached, so revisiting a power is instant. |
+| **Laser power** | Total average power in the sample (mW): the power before the objective times its transmission. Type a value, use the arrows, or drag the **logarithmic** *Power (log)* slider below it to watch the curve respond; results are cached, so revisiting a power is instant. |
 | **w_r, w_z** | 1/e² beam waists (nm) — calibration, from a dye standard at low power. |
 | **D** | Diffusion coefficient (µm²/s). |
 

@@ -8,14 +8,14 @@ One photon file or one photon stream of a container, from the **Input** table. [
 
 ## Steps
 
-1. Pick the file in the [Input table](chisurf:tool/tttr_splitter#input) and press **Use selected**.
+1. Click the file in the [Input table](chisurf:tool/tttr_splitter#input).
 2. Choose the [output folder](chisurf:tool/tttr_splitter#output).
 3. Choose **Input format** (**Auto** reads it from the file) and **Output format**.
 4. To cut the file, tick [Split into files](chisurf:tool/tttr_splitter#split) and set **Photons per file [k]** in thousands of photons. Untick it for one output file.
 5. **Micro time binning** joins neighbouring micro-time channels: 2 halves their number. If the output format holds fewer channels than the input, more are joined.
 6. Press [Convert / Split](chisurf:tool/tttr_splitter#run).
 
-For many files with the same settings, pick them in the **Batch** panel, press **Use selected** and then **Start batch**.
+For many PTU files with the same settings, select them in the table of the **Batch** dock, press **Use selected** and then **Start batch**.
 
 ## Results
 

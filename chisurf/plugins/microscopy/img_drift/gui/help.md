@@ -14,7 +14,7 @@ A TIFF stack or a photon file (TTTR) of a scan with several frames. [Load exampl
 4. Look at the [Drift trace](chisurf:tool/img_drift#Drift%20trace): it must be smooth. Then compare the images [before and after](chisurf:tool/img_drift#Projection).
 5. **Export stack** writes the corrected images, **Export shifts** the numbers.
 
-It is its own tool (**Spectroscopy › Imaging › Drift Correction**), not a step
+It is its own tool (**Spectroscopy → Imaging → Drift Correction**), not a step
 of the Image Tools pipeline: it reads its own stack and takes neither the shared
 detector setup nor the pipeline's source. Use it *before* the per-pixel maps,
 because every map is built from frames that must already be aligned: correct the

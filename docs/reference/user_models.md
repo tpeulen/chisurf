@@ -124,8 +124,8 @@ offered in this release. Three more carry no models: `Single photon counting` (p
 not fit them.
 
 :::{note}
-Older versions read a file `experiment_configs.yaml` in the settings folder. It is ignored now, and the log
-says so when the program starts; a model listed there has to be added as above.
+A file `experiment_configs.yaml` in the settings folder is not read, and the log says so when the
+program starts; a model listed there has to be added as above.
 :::
 
 ---

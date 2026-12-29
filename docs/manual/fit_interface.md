@@ -29,3 +29,4 @@ The **Fit** section.
 | **Dataset** | The member of a group that is shown. |
 | **Result** | Which stored result is shown. |
 | **First point**, **Last point** | The range of data points used for the score: from the index in **First point** up to, but without, the index in **Last point** ({doc}`model_scoring_range`). |
+| **First column**, **Last column**, **First row**, **Last row** | For data on a grid (an image correlation, an MFD histogram): the rectangle of the grid that is fitted, counted from 0. The last column and the last row are included. |

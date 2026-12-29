@@ -47,7 +47,9 @@ diffusion model fitted to it has only one way to reproduce a decay — report a
 larger $D$. The correction restores the flat curve the physics demands.
 
 The scale that matters is the **beam waist**, not the pixel. For a Gaussian
-focus the spatial correlation falls as $\exp(-\delta^2/w_r^2)$
+focus of lateral $1/e^2$ radius $w_r$ ($w_{xy}$ in the
+{ref}`table of symbols <symbols-and-units>`) the spatial correlation falls as
+$\exp(-\delta^2/w_r^2)$ with the displacement $\delta$
 {cite}`petersen1993`, so a drift of one $w_r$ already cuts the frame-pair
 overlap to $1/e$ and two waists to $e^{-4}$; drift well below one pixel does
 nothing at all. Hence the rule of thumb:

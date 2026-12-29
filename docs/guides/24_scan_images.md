@@ -77,17 +77,28 @@ or a `.tif` / `.npy` mask image for tools that read nothing else. **Load
 regions** reads all of those back, plus a Cellpose `_seg.npy` segmentation, which
 arrives as one region per detected object.
 
-The tool is **CLSM Draw** in **Spectroscopy → Imaging → Image Tools** (`chisurf/plugins/microscopy/clsm/`);
-**Load example** opens a small simulated scan. Its left
-window holds the controls: **Open TTTR / imaging**, **Build CLSM**,
-**Add representation**, **Compute decay**, the exports, the **Setup preset** (PTU,
-Leica SP5/SP8, MFIS Olympus), **Detector channels**, the CLSM image and representation
-choices, the folded **Acquisition** fields (markers read from the file header,
-pixels per line), **Brush & Decay** (brush size/width, select/deselect, live
-update, *Image type* Intensity / Mean micro-time, *Min #Ph*, micro-time *Coarsen*,
-*Frames* mode), **Paint selection**, **Save painted region**, **Analysis regions**
-and **Save / Load settings**. Settings and named regions are restored on reopening;
-the image is not — load the measurement again. The image and the decay plot are two windows beside it;
+The tool is **CLSM Draw** in **Spectroscopy → Imaging → Image Tools**
+(`chisurf/plugins/microscopy/clsm/`). Its left window holds the controls; the
+image and the decay plot are two windows beside it. From a scan to the decay of
+a region:
+
+1. Click the row of your scan in the table at the top (a file dropped on the
+   ChiSurf window is listed there), or press **Load example** for a small
+   simulated scan.
+2. Choose the **Setup preset** (PTU, Leica SP5, Leica SP8, MFIS Olympus) and
+   the **Detector channels**. The fold **Acquisition** shows the markers read
+   from the header and the pixels per line.
+3. Press **Build CLSM**, then **Add representation**. *Image type* in the fold
+   **Brush & Decay** chooses the image: Intensity or Mean micro time.
+4. Paint pixels with the left mouse button. With **Live update** the decay
+   follows the brush; without it press **Compute decay**. **Brush & Decay**
+   also holds the brush size and width, select or deselect, *Min #Ph*, the
+   micro-time *Coarsen* and the *Frames* mode.
+5. **Add decay → ChiSurf** puts the decay into **Datasets** for a fit;
+   **Export decay CSV** and **Export image** write files.
+
+**Save settings** and **Load settings** keep the settings. Settings and named
+regions are restored on reopening; the image is not: choose the scan again.
 **Guide** walks through a first scan and **Help** is the reference.
 
 ```{figure} figures/24_clsm_draw_window.png
@@ -161,11 +172,11 @@ intensity images and why dim pixels are masked rather than fitted.
 **Intensity** (`img_pixel_intensity`) is the first per-pixel step: it counts the photons of every pixel for each detector window and writes the imaging HDF5 the
 other per-pixel tools enrich.
 
-1. Type a path into **TTTR file** and press Enter, press **Browse…** or **Database**, or drop a PTU/HT3 file on the window (a drop is also run).
+1. Click the row of your scan in the table at the top of the settings. A PTU or HT3 file dropped on the ChiSurf window, or added with **File → Add data…**, is listed there. **TTTR file** shows the path of the chosen scan.
 2. Optionally open the **Detectors** tab: it is the Setup tool's detector editor; without a window the channel-0 window is computed.
 3. Press **Run**. **Cancel** stops a running calculation.
 4. Read the **Intensity**, **Count rate (kHz)** and **Frames (movie)** tabs; **Detector window** chooses the window shown. Wheel zooms, drag pans.
-5. **Create imaging HDF5** writes the table, **Save container** writes it beside the photon file, **ndX** explores it, **Next** hands the file on inside the Imaging Tools pipeline.
+5. **Create imaging HDF5** writes the table, **Save container** writes it beside the photon file, **ndX** explores it. In Image Tools, **Next** at the bottom of the window hands the file to the next step.
 
 ```{figure} figures/24_intensity_tool.png
 :width: 90%
@@ -175,16 +186,16 @@ The Intensity tool on a simulated 32 x 32 scan (12 frames, brighter disc on a gr
 
 ### Mean micro-time, phasor and pixel-wise MLE
 
-The other per-pixel tools use the same shell as Intensity: **TTTR file**, **Detector window**, **Run** / **Cancel**, **Add ... to HDF5**, **ndX**, **Next**
-and the **Detectors** tab.
+The other per-pixel tools use the same shell as Intensity: the table of scans, **TTTR file**, **Detector window**, **Run** / **Cancel**, a button that adds
+the maps to the imaging HDF5 (**Add mean micro-time to HDF5**, **Add phasor to HDF5**), **ndX** and the **Detectors** tab.
 
-- **Mean micro-time** (`img_pixel_micro_time`) shows the photon-weighted arrival time per pixel in ns, with **Min. photons** discriminating dim pixels, and a
+- **Mean Micro-Time** (`img_pixel_micro_time`) shows the photon-weighted arrival time per pixel in ns, with **Min. photons** discriminating dim pixels, and a
   per-frame movie. It is not a fitted lifetime.
 - **Phasor-FLIM** (`img_pixel_phasor`) computes (g, s) per pixel at the **Frequency** (MHz, -1 reads the header) with the **IRF reference** of each window.
   On the **Phasor plot** add an ellipse, rectangle or polygon cursor under **Analysis regions** and drag its handles; the **Selected** tab shows the pixels
   it picks out.
-- **Pixel-wise MLE** (`img_pixel_mle`) fits every pixel by Poisson maximum likelihood: add the photon files and the IRF (or press **Load example**), name the parallel and perpendicular
-  channels, set the fit window and the model, and press **Run**; the **Lifetime map** tab shows tau and each file's table is written beside it.
+- **Pixel-wise MLE** (`img_pixel_mle`) fits every pixel by Poisson maximum likelihood: choose the photon files and the IRF on the **Data** tab (or press **Load example**), name the **VV channels** and **VH channels**,
+  set the fit window and the model, and press **Run**; the **Lifetime map** tab shows tau and each file's table is written beside it.
   At first every frame is fitted by itself and needs the minimum number of photons by itself; **Sum frames** adds up all frames of the scan and fits one image.
 
 ```{figure} figures/24_micro_time_tool.png
@@ -227,6 +238,6 @@ are read as intended.
 - `tttrlib.CLSMImage`; plugins in `chisurf/plugins/microscopy/`.
 - Fit-free lifetime imaging via phasors and the same MLE estimator per burst:
   {ref}`concept-imaging-flim-phasor`, [lifetime from bursts](21_lifetime_from_bursts.md).
-- Tool: **Pixel-wise MLE** (`chisurf/plugins/microscopy/img_pixel_mle/`), **Pixel Phasor** (`chisurf/plugins/microscopy/img_pixel_phasor/`) and **Mean Micro-Time** (`chisurf/plugins/microscopy/img_pixel_micro_time/`).
+- Tool: **Pixel-wise MLE** (`chisurf/plugins/microscopy/img_pixel_mle/`), **Phasor-FLIM** (`chisurf/plugins/microscopy/img_pixel_phasor/`) and **Mean Micro-Time** (`chisurf/plugins/microscopy/img_pixel_micro_time/`).
 - Also for images: **Intensity** (`chisurf/plugins/microscopy/img_pixel_intensity/`) for the plain photon-count map, **IRF & BG** (`chisurf/plugins/microscopy/img_calibration/`) for the per-detector calibration the lifetime tools consume, **CLSM-Draw** (`chisurf/plugins/microscopy/clsm/`) to build an image from a stream by hand, **CLSM Simulator** (`chisurf/plugins/microscopy/clsm_generator/`) to simulate one whose answer is known, and the **Image Browser** (`chisurf/plugins/tttr/tttr_image_browser/`) to page through a folder ({doc}`86_image_browser`).
 - Shared: the per-pixel tool shell (`chisurf/plugins/microscopy/imaging_common/`) and the shared maximum-likelihood base of the spot, region and pixel MLE tools (`chisurf/plugins/microscopy/mle_common/`).

@@ -11,7 +11,7 @@ generator: build_tools/docs/generate_plugin_docs.py
 (plugin-setup)=
 # Settings
 
-**In ChiSurf:** [Setup → Settings](chisurf:tool/setup) · [guided tour](chisurf:guide/setup)
+**In ChiSurf:** [File → Setup → Settings](chisurf:tool/setup) · [guided tour](chisurf:guide/setup)
 
 All settings of ChiSurf in one window: a list of pages on the left, the chosen page on the right.
 
@@ -54,7 +54,7 @@ A page keeps what you typed while you look at another one. **Step help** and **S
 | Field | Value |
 | --- | --- |
 | Plugin id | `setup` |
-| Menu path | Setup → **Settings** |
+| Menu path | File → Setup → **Settings** |
 | Categories | Setup |
 | Version | 1.0.0 |
 | Surfaces | emtk |

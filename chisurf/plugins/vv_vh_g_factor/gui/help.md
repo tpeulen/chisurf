@@ -14,14 +14,14 @@ Determine from reference dyes how your setup treats the two polarizations: the r
 
 1. Pick the [fast reference](chisurf:tool/vv_vh_g_factor#reference.workspace_input_rows) and press **Use selected**.
 2. Set the range of the [tail](chisurf:tool/vv_vh_g_factor#parameter_rows) and of the background, in micro-time channels. The tail must start when the dye has lost its orientation, 5 to 10 times its rotation time after the pulse.
-3. Move VH with **VH shift** until both rising edges coincide.
+3. Move VH with **Shift** until both rising edges coincide.
 4. Pick the [slow reference](chisurf:tool/vv_vh_g_factor#slow.workspace_input_rows) and enter **rho** (ns), **tau** (ns) and **r0**.
 5. [Export](chisurf:tool/vv_vh_g_factor#export) the calibration, or apply it to a list of samples and save the table of anisotropies.
 
 ## Results
 
 - **G** is the ratio of the two channels in the tail, where the anisotropy is zero. The two curves must lie on each other there.
-- **l₁** and **l₂** follow from the steady-state anisotropy of the slow reference, which is known from r₀, lifetime and rotation time (Perrin equation). One number cannot give two unknowns: the tool determines one common value l₁ = l₂. In the example it is 0.033, the mean of the two.
+- **l₁** and **l₂** follow from the steady-state anisotropy of the slow reference, which is known from r₀, lifetime and rotation time (Perrin equation). One number cannot give two unknowns: the tool determines one common value l₁ = l₂. The example has three slow references and solves the two separately: l₁ = 0.024 ± 0.028 and l₂ = 0.039 ± 0.012. One common value would be 0.034 ± 0.002; the mean of the simulated two is 0.033.
 
 Errors come from the number of photons and, for l₁ and l₂, from the error of G.
 

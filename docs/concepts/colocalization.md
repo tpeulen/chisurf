@@ -109,7 +109,10 @@ Now walk a threshold $T$ down that line and, at each step, compute Pearson's
 coefficient **restricted to the pixels below it** ($G_i \le T$ and
 $R_i \le aT+b$). Where that below-threshold correlation first reaches zero, the
 remaining pixels are statistically indistinguishable from uncorrelated
-background. That crossing defines
+background. ChiSurf takes the pixels that are below the threshold in **both**
+channels. Coloc 2 of Fiji takes the pixels that are below it in **either**
+channel, so the two programs can give different thresholds for one image. That
+crossing defines
 
 $$
 t_G = T^\ast, \qquad t_R = a\,T^\ast + b .

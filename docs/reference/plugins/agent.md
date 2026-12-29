@@ -53,7 +53,7 @@ round, and only when a request is ambiguous.
 **Use memory (Mnemosyne)** (on by default) gives the agent the long-term memory your other agents share:
 before each request it recalls the few memories that bear on it (a preference, a fix that worked, a setting a
 dataset needed), and it keeps new lessons — one fact each, with why it matters; never secrets or session
-noise. Without Mnemosyne installed, the agent works as before. Your saved **skills** are different: a skill is
+noise. Without Mnemosyne installed, the agent works without this memory. Your saved **skills** are different: a skill is
 a whole procedure, loaded when a request's words match it.
 
 ## Results

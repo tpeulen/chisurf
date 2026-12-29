@@ -24,18 +24,18 @@ Write two trajectories into one file, one after the other or side by side.
 
 1. Choose the files, or press [Load example](chisurf:example/traj_join).
 2. Choose the [Join mode](chisurf:tool/traj_join#join_mode).
-   - **By time** writes all frames of trajectory 1, then all of trajectory 2. Both need the same atoms.
-   - **By atoms** puts frame 1 of both together as one system, then frame 2, and so on. Both need the same number of frames.
+   - **By time (append frames)** writes all frames of trajectory 1, then all of trajectory 2. Both need the same atoms.
+   - **By atoms (stack)** puts frame 1 of both together as one system, then frame 2, and so on. Both need the same number of frames.
 3. **Reverse trajectory 1** and **Reverse trajectory 2** write the last frame first. A trajectory joined with itself reversed runs forward and back.
 4. Press **Save joined…** and choose the new file.
 
 ## Results
 
-The log gives the number of frames and atoms written. After **By atoms** you need a topology of the combined system to read the file.
+The log gives the number of frames and atoms written. After **By atoms (stack)** you need a topology of the combined system to read the file.
 
 ## Problems
 
-- Different atoms (by time) or different numbers of frames (by atoms) stop the run with a message.
+- Different atoms (*By time*) or different numbers of frames (*By atoms*) stop the run with a message.
 - Not enough memory: both files are read whole. **Chunk size** limits only the copy made while writing.
 
 ## Learn more

@@ -7,7 +7,7 @@ tags: [manual, anisotropy, wizard]
 
 # Anisotropy Wizard
 
-The wizard sets up the joint fit of a parallel (VV) and a perpendicular (VH) decay: one fit per
+The wizard sets up the joint fit of the two polarised decays VV and VH: one fit per
 polarisation and a global fit over both, with lifetimes, rotations and corrections linked.
 
 Open it with **Tools → Wizards → Anisotropy Wizard**. The six steps are listed on the left and get a
@@ -33,8 +33,8 @@ Give the instrument response (IRF) and the decay of both polarisations. Type the
 ```{figure} figures/anisotropy_wizard_stacked.png
 :width: 90%
 
-Stacked files: the shipped recording in `test/data/tcspc/Jordi`, 2048 channels of 0.008 ns per
-polarisation.
+Stacked files: a recording of the source code (below `test/data/tcspc`; the installers do not contain
+the test data), 2048 channels of 0.008 ns per polarisation.
 ```
 
 *Use file header* or *Header rows* skips a header. *Repetition rate (MHz)* is the rate at which this dye

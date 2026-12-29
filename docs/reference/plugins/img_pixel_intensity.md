@@ -21,7 +21,7 @@ A photon file (TTTR) of a scan with line and frame markers, from the [Input sect
 
 ## Steps
 
-1. Pick the scan and press **Use selected**.
+1. Click the row of the scan in the table at the top.
 2. Press [Run](chisurf:tool/img_pixel_intensity#run). **Cancel** drops an unfinished result.
 3. Choose the [Detector window](chisurf:tool/img_pixel_intensity#display_window) that is shown.
 4. Look at **Intensity**, [Count rate (kHz)](chisurf:tool/img_pixel_intensity#Count%20rate%20%28kHz%29) and [Frames (movie)](chisurf:tool/img_pixel_intensity#Frames%20%28movie%29).

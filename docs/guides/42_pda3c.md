@@ -139,19 +139,19 @@ model.find_parameters()
 
 fit.run()
 print([round(float(p.value), 2) for p in model.species.means_of(0)])
-# -> [51.99, 46.11, 67.24]   (truth 52, 46, 68)
+# -> [52.01, 46.11, 67.27]   (truth 52, 46, 68)
 ```
 
 Note which distance is least well recovered. `R_GR` and `R_BG` land within
-0.15 Å; `R_BR` comes back 0.8 Å short. That ordering is not accidental —
+0.15 Å; `R_BR` comes back 0.7 Å short. That ordering is not accidental —
 blue→red is the weakest pathway and is partly degenerate with the
 blue→green→red relay, so it carries the least information. Expect `R_BR` to be
 your loosest number, and check its confidence interval rather than reading the
 point estimate.
 
-Now release the `GR`/`BG` correlation and refit: it comes back at **+0.793**
-against a truth of 0.8, and `R_BR` moves to 67.81 Å. Generating with
-`correlation=0.0` and fitting the same way returns **+0.037**. Run that
+Now release the `GR`/`BG` correlation and refit: it comes back at **+0.792**
+against a truth of 0.8, and `R_BR` moves to 67.82 Å. Generating with
+`correlation=0.0` and fitting the same way returns **+0.036**. Run that
 uncorrelated control whenever a correlation
 matters to your conclusion — a method that measures joint motion has to be
 shown not inventing it.

@@ -35,12 +35,14 @@ posterior.
 
 ## Steps
 
-1. **File → Load** — pick the file type in the dialog's filter list: a saved
-   session (`.mat`), raw donor/acceptor `.dat` (stacked `[series donor
-   acceptor]` or unstacked columns, first row of each series a label),
-   SF-Tracer `.tsv`, or an SMD (`.mat`, `.json`, `.json.gz`). Loading while
-   data is loaded asks whether to *Keep* it (the new files become a new group)
-   or *Replace* it.
+1. Drop the files on the ChiSurf window. **File → Load** opens the dialog
+   **Load time series** with the traces of the Datasets workspace: select the
+   rows and press **Use selected**. The type follows from the file name: raw
+   donor/acceptor `.dat` (stacked `[series donor acceptor]` or unstacked
+   columns, first row of each series a label), SF-Tracer `.tsv`, SMD `.json`
+   or `.json.gz`. For a `.mat` the window asks whether it is an *ebFRET
+   session* or an *SMD time series*. Loading while data is loaded asks whether
+   to *Keep* it (the new files become a new group) or *Replace* it.
 2. **Analysis → Remove Photo-bleaching** crops every series where it bleaches
    (thresholds set *By hand* on donor, acceptor, their sum or FRET, with padding; or
    *Auto* detection). **Analysis → Clip Outliers** clips the signal to a range

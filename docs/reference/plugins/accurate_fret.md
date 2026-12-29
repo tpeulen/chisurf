@@ -31,7 +31,7 @@ Determine the correction factors of your setup from the bursts themselves, and g
 4. Choose [Gamma from](chisurf:tool/accurate_fret#gamma_source): the *E*–*S* fit, the lifetime, or both.
 5. Press [Calibrate](chisurf:tool/accurate_fret#Calibrate).
 6. Read the [factors](chisurf:tool/accurate_fret#Correction%20factors) and look at the [E–S plot](chisurf:tool/accurate_fret#es_plot).
-7. [Share in session](chisurf:tool/accurate_fret#Share%20in%20session) to use the factors in fits.
+7. [Share calibration in session](chisurf:tool/accurate_fret#Share%20in%20session) to use the factors in fits.
 
 ## The corrections
 
@@ -149,10 +149,10 @@ the dynamic range.
 
 ## Afterwards
 
-*Share in session* publishes the calibration so any fit can link its correction
+*Share calibration in session* publishes the calibration so any fit can link its correction
 parameters to it — one calibration, many datasets. *To ndX* writes the
 factors into an open ndX window's MFD constants and recomputes its derived
-columns. *Export CSV* writes the per-burst accurate values with the calibration
+columns. *Export per-burst CSV* writes the per-burst accurate values with the calibration
 in the file header, so the numbers stay traceable to how they were produced.
 
 The same from the command line or a script: `csc accurate-fret --help` for the CLI, or
@@ -160,7 +160,7 @@ The same from the command line or a script: `csc accurate-fret --help` for the C
 
 ## Problems
 
-- *Origin* of a factor says *not identified; retained value* or *optics prior*: the data do not contain the bursts for it, and the line below **Calibrate** names it too. α needs donor-only bursts, δ acceptor-only bursts. A factor that stays at 0 shifts every *E*: measure a sample that has these bursts under the same conditions, and calibrate with it.
+- The column *Determined by* says *not identified; retained value* or *optics prior* for a factor: the data do not contain the bursts for it, and the line below **Calibrate** names it too. α needs donor-only bursts, δ acceptor-only bursts. A factor that stays at 0 shifts every *E*: measure a sample that has these bursts under the same conditions, and calibrate with it.
 - *Background not determined*: the bursts are used without a background correction. Enter the count rates under **Background**, for example those of a buffer measurement.
 - The doubly labelled bursts do not lie at *S* = 0.5 after the calibration: β or γ is wrong, or the populations overlap. Raise **Min bursts per population**.
 - *E* is reliable, but the distance is not: near *E* = 0 and *E* = 1 a small error of *E* is a large error of the distance.

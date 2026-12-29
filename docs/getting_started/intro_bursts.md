@@ -123,6 +123,68 @@ Theory: {ref}`concept-smfret-bursts`, {ref}`concept-accurate-fret`,
    ({ref}`intro-decays`), or correlate its photons
    ({doc}`/guides/16_fret_fcs`).
 
+(intro-bursts-own-data)=
+## With a file of your own
+
+You have a photon file of freely diffusing molecules (`.ptu`, `.ht3`, `.spc`,
+`.sm`, …). Drop it on the ChiSurf window, or use **File → Add data…**: it is
+then listed in the **Input** section of every tool that reads photons. Which
+tool you open depends on how the lasers alternate:
+
+| Your file | Tool | What you get |
+|---|---|---|
+| any, for a first look | *Spectroscopy → Single-Molecule → FRET check* | the kind of experiment, the bursts, a verdict, and the uncorrected $E$–$S$ plot |
+| µs-ALEX (lasers alternate every 10 to 100 µs; `.sm`, or `.ptu` without pulses) | *Spectroscopy → Single-Molecule → ALEX Suite* | bursts, background, correction factors, the corrected $E$–$S$ histogram |
+| PIE or one pulsed laser (TCSPC with micro-times) | *Spectroscopy → Single-Molecule → Burst Analysis* | bursts and one lifetime per burst and detector; the corrected $E$ with its side tool *Accurate FRET* |
+
+**µs-ALEX, ALEX Suite.** In step **1. Files** select your files in **Input** and
+press **Use selected**. The
+suite finds the alternation and the detectors, searches the bursts, takes the
+background, determines $\alpha$, $\beta$, $\gamma$, $\delta$ and shows the
+result in **2. Results**: the list of what it chose and the plot **E–S map**
+with the corrected values. Tick **Advanced** to see and change every step
+({doc}`/guides/66_alex_suite`). A µs-ALEX file has no micro-times, so it gives
+no lifetimes.
+
+**PIE, Burst Analysis.**
+
+1. Step **0. Setup Selection**: press **Choose photon files**. This leads to
+   step **1. Data Selection**.
+2. Drag your file from *Workspace data* onto the row **Measurement** of *Files
+   of this workflow*. A detector setup is proposed from the first file; go
+   **Back** to step 0 to check which routing channel is which detector and
+   where the windows of the two lasers are
+   ({doc}`/guides/87_channel_definition`, {doc}`/guides/115_excitation_windows`).
+   A buffer, an IRF measurement and a reference dye go onto their own rows, if
+   you have them.
+3. **Next** opens **2. Burst Selection**: check in the count-rate trace that the
+   marked bursts are the bursts you see, then press **Next**
+   ({doc}`/guides/13_burst_identification`).
+4. **3. Burst MLE** fits one lifetime per burst
+   ({doc}`/guides/21_lifetime_from_bursts`).
+5. For the $E$–$S$ histogram press **Open in ndX** in step 2 and plot the
+   stoichiometry against the proximity ratio ({doc}`/guides/46_ndxplorer`).
+6. For the corrected $E$ tick **Advanced** (top left) and open the side tool
+   **Accurate FRET** below the steps. Press **Calibrate**: it finds the
+   correction factors and stores the corrected $E$ and $S$ of every burst with
+   the bursts ({doc}`/guides/41_accurate_fret`).
+
+All results are tables in the container (`.pto`) of the measurement, listed
+under the photon file in the **Datasets** dock; ndX shows them as columns of one burst table (`Tau (G|G)`, `E`,
+`S`, …). To give them to another program, see
+{doc}`/guides/34_exporting_burst_data`.
+
+Three things to know before you start:
+
+- **Load example** of *Burst Analysis* is a measurement with one colour. It
+  shows the burst search and the lifetimes, but no $E$ and no $S$. For those,
+  use **Load example** of the *ALEX Suite* or the examples of *FRET check*.
+- The steps of *Burst Analysis* in Simple mode end with the lifetimes. The
+  corrections, the browser of the burst table and the background tool are side
+  tools, shown in Advanced mode.
+- The ALEX Suite also reads PIE files: in Advanced mode, pick your detector
+  setup in its step **1. Setup** and skip the alternation step.
+
 (intro-bursts-mistakes)=
 ## The usual mistakes
 

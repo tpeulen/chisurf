@@ -83,7 +83,7 @@ therefore gives G = 2 and r = 0. Applying that same ratio to VV instead creates
 spurious anisotropy. Background subtraction can leave bins with a zero total
 signal; their anisotropy is undefined, rather than a measured zero.
 
-The tool **VV/VH G-Factor** measures $G$ by tail matching and reports its
+The tool **VV/VH G-Factor Calculator** measures $G$ by tail matching and reports its
 standard deviation; it subtracts a background per channel when that correction
 is switched on ({doc}`/guides/91_vv_vh_g_factor`). A slowly rotating reference
 can in addition give one common value for $l_1$ and $l_2$. The detector setup
@@ -398,8 +398,7 @@ rising edge, from the integration rule of the convolution). Amplitudes 0.35 and
 0.15 give the same curves as 0.7 and 0.3. With $b$ = 0.6 at 1.5 ns and 0.4 at
 10⁶ ns the curves hold $r$ = 0.1642 and 0.1526 at 4.4 ns and 10.8 ns after the
 pulse (expected 0.1641 and 0.1522). The choice *VV/VH (both together)* agrees with the sum of
-the two equations within 0.5 %. This needs IMP.bff 0.15 or later; earlier
-builds applied $l_1$, $l_2$ after the division by $G$.
+the two equations within 0.5 %. This needs IMP.bff 0.15 or later.
 
 **Module.** The polarized channels are built by the node
 `PhotophysicsAnisotropySpectrumNode` of IMP.bff; ChiSurf's side is
@@ -425,7 +424,8 @@ equations outside a fit:
   model is declared in {src}`chisurf/core/models/views/tcspc_lifetime.view.json`.
 - Key literature: {cite}`lakowicz2006` (anisotropy chapters) covers
   steady-state and time-resolved anisotropy, the Perrin equation and hindered
-  rotors; {cite}`schaffer1999` is the $G = S_\parallel/S_\perp$ convention and
-  the $l_1, l_2$ correction used throughout; {cite}`perrin1934` and
+  rotors; {cite}`schaffer1999` gives the $l_1, l_2$ correction used throughout. It
+  writes the same estimator with $G = g_\perp/g_\parallel$ on the VV signal,
+  the inverse of the $G = S_\parallel/S_\perp$ of this page; {cite}`perrin1934` and
   {cite}`perrin1936` are the ellipsoid papers behind the non-spherical case.
-- Tools in ChiSurf: the **Anisotropy Wizard** (`chisurf/plugins/fluorescence_decay/tr_anisotropy/`) sets up the linked VV/VH fit, **VV/VH Anisotropy Decay** (`chisurf/plugins/vv_vh_anisotropy/`) computes $r(t)$ from a stacked file, and **VV/VH G-Factor** (`chisurf/plugins/vv_vh_g_factor/`) measures $G$ by tail matching.
+- Tools in ChiSurf: the **Anisotropy Wizard** (`chisurf/plugins/fluorescence_decay/tr_anisotropy/`) sets up the linked VV/VH fit, **VV/VH Anisotropy Decay** (`chisurf/plugins/vv_vh_anisotropy/`) computes $r(t)$ from a stacked file, and the **VV/VH G-Factor Calculator** (`chisurf/plugins/vv_vh_g_factor/`) measures $G$ by tail matching.

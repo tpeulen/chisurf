@@ -66,8 +66,8 @@ model is fitted changes.
 
 | engine | description | accuracy |
 | --- | --- | --- |
-| `em` (default) | Exact Baum-Welch with SQUAREM acceleration | exact MLE |
-| `em-float32` | The same EM in `float32` | ≈ (small round-off) |
+| `em` (default of the command line and of `analyze`) | Exact Baum-Welch with SQUAREM acceleration | exact MLE |
+| `em-float32` (default of the window) | The same EM in `float32` | ≈ (small round-off) |
 | `surrogate` | Amortised neural estimator — one forward pass, no iteration | approximate |
 | `surrogate-refine` | Surrogate seed + a few EM polish maps | ≈ exact |
 
@@ -91,12 +91,13 @@ network must *replace* EM, not initialise it).
 
 ## Inputs and outputs
 
-**Input.** A folder of Seidel-style `.bur` burst files whose rows index into raw
-`tttrlib.TTTR` photon data. Each photon is mapped to a *stream* from its routing
+**Input.** A burst run: a run of a measurement's `.pto` container (`m000.pto/<run>`,
+what Burst Selection writes) or a burst folder with `.bur` files, whose rows index
+into the photon data. Each photon is mapped to a *stream* from its routing
 channel (and optional micro-time window).
 
 **Outputs** — recorded in each measurement's `.pto` container, as tables of the H2MM run
-(nothing is written beside the data; there is no HDF5):
+(nothing is written beside the data):
 
 * `h2mm` — a **per-burst** table, one row per burst of that measurement's burst table
   (dominant state, transition count, mean FRET, photons, `H2MM Fitted`);
@@ -112,7 +113,7 @@ CSV files on request: `h2mm_result.json`, `h2mm_photons.csv`, `h2mm_bursts.csv`,
 `h2mm_dwells.csv`, `h2mm_state_decays.csv`.
 
 The photon and burst tables are plain numeric tables (time column
-`Mean Macro Time (s)`) that open directly in **ndxplorer (ndX)** through its
+`Mean Macro Time (s)`) that open directly in **ndX** through its
 CSV reader — colour the per-photon scatter by `State` to visualise the
 recovered state trajectory.
 

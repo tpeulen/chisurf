@@ -1,24 +1,22 @@
 ---
 type: Index
 title: Fitting interface & worked examples
-description: This section teaches ChiSurf's fitting interface — importing data, creating a fit, the analysis dock, parameters and linking, global fits, nuisances, and plots…
+description: The fit window of ChiSurf, chapter by chapter, and worked examples for FCS and anisotropy.
 tags: [manual, fitting, global-analysis]
 ---
 
 # Fitting interface & worked examples
 
-This section teaches ChiSurf's **fitting interface** — importing data, creating a
-fit, the analysis dock, parameters and linking, global fits, nuisances, and plots
-— and walks through complete **worked examples** (a full FCS fit with detection-
-volume calibration, and a joint anisotropy analysis) using real screenshots of the
-application.
+The manual describes the **fit window**: how data come in, how a fit is made, what the docks and
+the parameter rows show, how parameters are linked across fits, how errors are obtained and how
+results are saved. Two worked examples follow each step with the numbers the program gives: an FCS
+fit with the calibration of the detection volume, and the anisotropy of two reference dyes.
 
-It complements the two other layers: the {doc}`Concepts </concepts/index>` explain
-the *theory* (e.g. {ref}`FCS <concept-fcs-correlation>`,
-{ref}`TCSPC lifetimes <concept-tcspc-lifetime>`,
-{ref}`anisotropy <concept-anisotropy>`,
-{ref}`filtered FCS <concept-filtered-fcs>`), and the
-{doc}`Guides </guides/index>` cover specific single-molecule analyses.
+The theory of each method is under {doc}`Concepts </concepts/index>`
+({ref}`decays <concept-tcspc-lifetime>`, {ref}`anisotropy <concept-anisotropy>`,
+{ref}`FCS <concept-fcs-correlation>`, {ref}`filtered FCS <concept-filtered-fcs>`). The
+{doc}`Guides </guides/index>` show the work in each tool. If you have not fitted with ChiSurf yet,
+begin with {ref}`first-hour-first-fit`.
 
 ```{toctree}
 :maxdepth: 1
@@ -66,9 +64,9 @@ Anisotropy wizard <anisotropy_wizard>
 
 ```{toctree}
 :maxdepth: 1
-:caption: Correlator plugin
+:caption: The FCS tool: from photons to a correlation curve
 
-Correlator: overview <overview_2>
+The FCS tool: overview <overview_2>
 Loading the photon files <loading__plotting_data>
 Photon filter <photon_filter>
 Correlator <correlator>
@@ -77,7 +75,7 @@ Correlation merging <correlation_merging>
 
 ```{toctree}
 :maxdepth: 1
-:caption: Parameter dependency graphs
+:caption: Global View: parameters and their links
 
 Global view: overview <overview_3>
 Changing visualizations <changing_visualizations>
@@ -87,7 +85,7 @@ Linking parameters <linking_parameters>
 
 ```{toctree}
 :maxdepth: 1
-:caption: Worked example — FCS and FCCS
+:caption: Worked example: FCS and FCCS
 
 Fit of an FCS curve, step by step <fit_of_a_fcs_curve>
 Calibrating an FCS/FCCS setup <fcs_calibration>
@@ -97,7 +95,7 @@ FRET dynamics in FCS curves <fcs_fret_dynamics>
 
 ```{toctree}
 :maxdepth: 1
-:caption: Worked example — anisotropy
+:caption: Worked example: anisotropy
 
-g-factor and depolarisation factors from two dyes <anisotropy_g_factor>
+G-factor and depolarisation factors from two dyes <anisotropy_g_factor>
 ```

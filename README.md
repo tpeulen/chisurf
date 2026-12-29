@@ -1,4 +1,4 @@
-[![DOI](https://zenodo.org/badge/149296509.svg)](https://zenodo.org/badge/latestdoi/149296509)
+[![DOI](https://zenodo.org/badge/149296509.svg)](https://doi.org/10.5281/zenodo.15170559)
 [![Pixi CI](https://github.com/Fluorescence-Tools/chisurf/actions/workflows/pixi-ci.yml/badge.svg?branch=development)](https://github.com/Fluorescence-Tools/chisurf/actions/workflows/pixi-ci.yml)
 [![Release](https://github.com/Fluorescence-Tools/chisurf/actions/workflows/pixi-ci.yml/badge.svg)](https://github.com/Fluorescence-Tools/chisurf/releases)
 
@@ -73,37 +73,22 @@ ChiSurf comes without warranty of any kind; see [LICENSE](LICENSE).
 ChiSurf is installed and developed with [pixi](https://pixi.sh/):
 
 ```bash
-git clone https://github.com/Fluorescence-Tools/chisurf.git
+git clone --recurse-submodules https://github.com/Fluorescence-Tools/chisurf.git
 cd chisurf
 pixi run chisurf
 ```
 
+The first start builds the extensions. For this the sources of tttrlib, mmfdb and chimol have to lie
+in folders of these names beside `chisurf`: the links in `modules/` point there. ndxplorer comes as a
+git submodule.
+
 `pixi run -e build build-installer` builds the installer of the system it runs on (Windows: with the
 Inno Setup compiler `ISCC.exe` on the path).
 
-### Docker (Linux)
-
-1. **Build the Docker image**:
-   ```bash
-   docker build -t chisurf-linux -f Dockerfile.linux .
-   ```
-
-2. **Run import verification**:
-   ```bash
-   docker run --rm chisurf-linux
-   ```
-
-3. **Run unittests**:
-   ```bash
-   docker run --rm chisurf-linux pixi run test
-   ```
-
-## Local CI & Smoke Tests
-
-- Follow [docs/development/ci-act.md](docs/development/ci-act.md) to reproduce the Pixi-based GitHub Actions Linux job locally with [`act`](https://github.com/nektos/act).
-- Performance of the compute cores ChiSurf owns (Gaussian HMM, ensemble samplers) is
-  tracked in [docs/development/benchmarks.md](docs/development/benchmarks.md); the scripts
-  behind every table live in `test/benchmarks/` and are re-run whenever the component changes.
+`pixi run test` runs the tests that are neither slow nor need a window, and
+`pixi run python -m chisurf --self-test` checks the program as a whole: packages, reference data,
+every example, a project saved and read, and two fits with a known answer. The pages for developers
+begin at [docs/development/index.md](docs/development/index.md).
 
 ---
 

@@ -19,13 +19,14 @@ molecules in the focus; the lag where the curve falls is the time a molecule nee
 
 ## What goes in
 
-Photon files (TTTR) of a solution, best several measurements of the same sample, and a detector setup.
+Photon files (TTTR) of a solution, best several measurements of the same sample, and a detector setup. The files
+come from the Datasets workspace: drop them on the ChiSurf window, or use **File → Add data…**.
 
 ## Steps
 
 1. **Detector setup**: the detector setup, and which detectors are the logical channels of A and B.
-2. **Files & Steps**: the TTTR files (ticked ones are correlated; a folder adds the TTTR files in it), and whether the
-   photon filter (3) and the merger (5) run. [Load example](chisurf:example/fcs_correlator) adds a simulated measurement whose curve falls near 0.5 ms.
+2. **Files & Steps**: select the photon files in the table of the workspace and press **Use selected** (ticked files
+   are correlated; a folder adds the TTTR files in it). Choose whether the photon filter (3) and the merger (5) run. [Load example](chisurf:example/fcs_correlator) adds a simulated measurement whose curve falls near 0.5 ms.
    A Burst-ID (`.bst`) file switches the filter off. With several files, **Correlate files separately** correlates
    each file on its own (Splits within each file) and the merger averages the files' pieces (`<file>-<n>`); off, the
    files' photons are stacked into one stream first.
@@ -38,7 +39,8 @@ Photon files (TTTR) of a solution, best several measurements of the same sample,
    background do not dominate the curve. The plots show what is kept; drag the blue lines to set min / max dMT.
 4. **Correlator**: routing channels and micro-time windows of A and B (empty = all detectors), multi-tau **Bins per cascade** and
    **Cascades**, **Splits** (the stream is cut into pieces correlated separately: their spread is the error, an odd
-   one flags a bubble or bleaching), **Use the micro times** for lag times below the laser period. Picking filters under **Lifetime filters** (a
+   one flags a bubble or bleaching), **Method** (Laurence at the start, Wahl, Felekyan), **Use the micro times** for
+   lag times below the laser period. **Correlate** adds the mean of the pieces to Datasets as `FCS · <file>`. Picking filters under **Lifetime filters** (a
    Filter Calculator export or a `.npy`/`.npz` matrix from the Datasets workspace) switches to
    lifetime-filtered (FLCS) species correlation.
 5. **FCS Merger**: untick the pieces that do not belong; the mean and its standard error are saved as `.cor` or added
@@ -49,7 +51,7 @@ Photon files (TTTR) of a solution, best several measurements of the same sample,
 
 ## Results
 
-A curve that starts at 1 + 1/N and falls to 1. Judge it before you fit: it must reach 1 at long lag times and stay there, and the pieces must lie on each other within their noise.
+A curve that starts at 1 + 1/N and falls to 1, over the lag time in ms. Judge it before you fit: it must reach 1 at long lag times and stay there, and the pieces must lie on each other within their noise.
 
 ## Problems
 
@@ -59,9 +61,9 @@ A curve that starts at 1 + 1/N and falls to 1. Judge it before you fit: it must 
 
 ## The other FCS tools
 
-**Filter Calc...** in the Correlator step opens the fFCS Filter Calculator in its own window with the checked files as
+**Filter Calc...** in the Correlator step opens the FCS Filter Calculator in its own window with the ticked files as
 its mixed decay (the calculator keeps a mixed decay you loaded there yourself). 2D-FLCS, Lifetime-FCS Simulator,
-Burst-wise FCS and the Diffusion/Volume Calculator are buttons of their own in **Spectroscopy › Correlation**, each with
+Burst-wise FCS and the Diffusion/Volume Calculator are buttons of their own in **Spectroscopy → Correlation**, each with
 its own **Help** and **Guide**.
 
 ## Learn more

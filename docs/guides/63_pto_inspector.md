@@ -15,8 +15,9 @@ settings that produced it (see
 All of that is recorded whether or not anyone reads it. This guide is about
 reading it.
 
-Open **File → Data → PTO Inspector**, or drop a `.pto` on the window.
-Nothing here writes to the file.
+Open **File → Data → PTO Inspector**, select a photon stream or a burst run
+of the container in the **Input** section and press **Use selected** (drop the
+`.pto` on the ChiSurf window to add it to the Datasets). Nothing here writes to the file.
 
 ## What is in it
 

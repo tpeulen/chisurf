@@ -180,8 +180,8 @@ FRET states of the simulated sample. The values are *uncorrected*: the proximity
 ratio becomes a FRET efficiency only after the corrections described in
 {ref}`concept-accurate-fret`.
 
-For a real measurement, drop the photon file on the window instead of pressing
-**Simulate**. The full analysis, with selections, lifetimes and export, is the
+For a real measurement, drop the photon file on the ChiSurf window and click its
+row in the **Input** section of the tool instead of pressing **Simulate**. The full analysis, with selections, lifetimes and export, is the
 subject of {doc}`/guides/27_alex_smfret_workflow`; the checks of this tool are
 explained in {doc}`/guides/112_fret_check`.
 

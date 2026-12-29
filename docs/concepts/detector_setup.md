@@ -21,7 +21,7 @@ selects that definition; it does not by itself establish instrument calibration.
 Routing-channel integers identify records in the photon stream. Logical names
 such as green or red depend on the acquisition wiring and setup; they cannot
 be inferred from the integer alone. For polarization-resolved detectors, the
-declared channel order alternates parallel and perpendicular entries. Without
+declared channel order alternates VV and VH entries, VV first. Without
 polarization resolution, the selected detector channels form one stream.
 
 PIE windows and detector micro-time ranges use **raw micro-time channels**,
@@ -85,9 +85,11 @@ cancelled or failed export. Controls and Python interfaces are in the
 - [Measurement and provenance](measurement_database.md).
 - Portable model: {src}`chisurf/core/setup_channel_definition.py`.
 - Reading/LUT adapter: {src}`chisurf/core/data_io/detector_setups.py`.
-- Tools: **Setup → Channel Definition**
+- Tools: **Channel Definition** is in no menu: it opens from
+  **File → Setup → Settings** and from the workflows
   (`chisurf/plugins/core/setup_channel_definition/`, guide:
-  [channel definition](../guides/87_channel_definition.md)), **IRF & BG**
+  [channel definition](../guides/87_channel_definition.md)). **IRF & BG**
   (`chisurf/plugins/microscopy/img_calibration/`, guide:
-  [calibration](../guides/99_img_calibration.md)), **Tools → TTTR → LUT Tools**
+  [calibration](../guides/99_img_calibration.md)). **TTTR LUT Tools** is the
+  page of that name in **File → Setup → Settings**
   (`chisurf/plugins/tttr/tttr_lut_tools/`).
