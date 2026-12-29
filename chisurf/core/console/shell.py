@@ -124,17 +124,6 @@ class ExecutionResult:
             self.error_before_exec is None and self.error_in_exec is None and not self.interrupted
         )
 
-    def raise_error(self) -> None:
-        """Re-raise whatever the cell raised.
-
-        Raises
-        ------
-        BaseException
-        """
-        error = self.error_before_exec or self.error_in_exec
-        if error is not None:
-            raise error
-
 
 class Shell:
     """An interactive Python shell with magics, history and rich display.

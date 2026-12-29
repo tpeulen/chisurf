@@ -406,23 +406,6 @@ def fret_species_patterns(
     return patterns
 
 
-def _component_irf(component: dict, n_bins: int, dt: float):
-    """Build the IRF for a persisted component (experimental file or Gaussian)."""
-    import pathlib
-
-    path = str(component.get("irf_path") or "")
-    if path and pathlib.Path(path).is_file():
-        p = pathlib.Path(path)
-        return np.load(p) if p.suffix.lower() == ".npy" else np.loadtxt(p)
-    fwhm = float(component.get("irf_fwhm_ns", 0.0) or 0.0)
-    if fwhm > 0.0:
-        from chisurf.core.fluorescence.tcspc.irf import synthetic_irf
-
-        time = np.arange(int(n_bins), dtype=float) * float(dt)
-        return synthetic_irf(time, 2.0 * fwhm, fwhm, shape=float(component.get("irf_skew", 0.0)))
-    return None
-
-
 _DETECTOR_IN_NAME = re.compile(r"[BGYR]\|[BGYR]")
 
 

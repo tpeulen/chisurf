@@ -97,8 +97,6 @@ class EmtkAnalysisForm:
         self._condition_box: tuple[float, float, float, float] | None = None
 
     # -- values (the vocabulary _refresh speaks) ----------------------- #
-    def set_analysis_id(self, text: str) -> None:
-        self.analysis_id.set_text(text)
 
     def set_method(self, text: str) -> None:
         self.method.set_text(text)
@@ -108,9 +106,6 @@ class EmtkAnalysisForm:
         self.sample.set_options(options)
         if current:
             self.sample.set_text(current)
-
-    def set_sample(self, text: str) -> None:
-        self.sample.set_text(text)
 
     def set_uuid(self, text: str) -> None:
         self.uuid_text = text

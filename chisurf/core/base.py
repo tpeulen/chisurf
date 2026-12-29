@@ -923,12 +923,6 @@ def _safe_import_notify(title, text):
     return None
 
 
-def set_safe_import_notify(callback):
-    """Set a callback ``(title, text) -> None`` for missing-package alerts."""
-    global _safe_import_notify
-    _safe_import_notify = callback
-
-
 def safe_import(module_name: str, package_name: str | None = None, parent=None):
     """
     Safely import a module with user-friendly error handling for conda packages.

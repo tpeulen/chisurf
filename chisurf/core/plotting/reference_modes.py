@@ -442,11 +442,6 @@ REFERENCE_MODES: typing.Dict[str, typing.Callable[..., plot_transforms.PlotRefer
 _MODEL_AWARE = {"tcspc_anisotropy_rt", "tcspc_donor_reference", "fcs_diffusion", "fcs_molecules"}
 
 
-def photon_modes() -> typing.List[plot_transforms.PlotReferenceMode]:
-    """The total- and peak-photon normalisations."""
-    return [REFERENCE_MODES["tcspc_total_photons"](), REFERENCE_MODES["tcspc_peak_photons"]()]
-
-
 def modes_named(
     names: typing.Iterable[str], model=None
 ) -> typing.List[plot_transforms.PlotReferenceMode]:

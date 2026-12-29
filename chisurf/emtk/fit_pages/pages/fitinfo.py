@@ -423,13 +423,6 @@ class FitInfo(plotbase.Plot):
             return self.db.get_analysis_metadata(self.analysis_id)
         return dict(getattr(self.fit, "flr_metadata", self._memory_metadata))
 
-    def _set_metadata(self, metadata):
-        if self.db is not None:
-            self.db.set_analysis_metadata(self.analysis_id, metadata)
-        else:
-            self._memory_metadata = dict(metadata)
-            self.fit.flr_metadata = self._memory_metadata
-
     @staticmethod
     def _is_tttr_stream(stream: dict) -> bool:
         """Check if a photon stream originates from a TTTR file format.
@@ -691,11 +684,6 @@ class FitInfo(plotbase.Plot):
             ]
             self.fit.flr_photon_streams = self._memory_streams
         self._update_cif_preview(full=False)
-
-    def add_external_data(self, path: str, file_format: str | None = None) -> None:
-        """Add an external data reference to the external data table."""
-        self.external._add(file_path=str(path), file_format=file_format or "")
-        self._on_external_table_changed()
 
     # ── Export tab ────────────────────────────────────────────────
 

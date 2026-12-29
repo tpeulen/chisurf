@@ -1898,14 +1898,6 @@ class Fit(cs.core.base.Base):
         self.update()
         self.model.finalize()
 
-    def next_result(self):
-        """Advance to the next stored result."""
-        self.set_result_idx(self._result_current + 1)
-
-    def previous_result(self):
-        """Go back to the previous stored result."""
-        self.set_result_idx(self._result_current - 1)
-
     def update_error_estimates(self):
         """Update parameter error estimates from the covariance matrix."""
         # Estimate errors based on gradient
@@ -3775,41 +3767,6 @@ def _apply_fit_mask(model: cs.core.models.Model, wres: np.ndarray) -> np.ndarray
     w_slice = m[xmin:xmax]
     wres *= w_slice
     return wres
-
-
-def _closest_quantile(
-    quantiles: typing.Dict[str, float], target: float, tolerance: float = 0.02
-) -> typing.Optional[float]:
-    """Return the stored quantile nearest ``target``, or ``None`` if none is close.
-
-    A summary carries a fixed ladder of quantiles (2.5/16/50/84/97.5 %), so a
-    request for a 68 % interval matches the 16/84 pair exactly while an unusual
-    coverage has no honest answer and returns ``None`` rather than an
-    interpolation the sample may not support.
-
-    Parameters
-    ----------
-    quantiles : dict
-        Mapping of probability (as a string) to value.
-    target : float
-        Requested probability.
-    tolerance : float, optional
-        Largest acceptable difference in probability.
-
-    Returns
-    -------
-    float or None
-        The value at the closest stored probability.
-    """
-    best, best_gap = None, tolerance
-    for key, value in quantiles.items():
-        try:
-            gap = abs(float(key) - target)
-        except (TypeError, ValueError):
-            continue
-        if gap <= best_gap:
-            best, best_gap = value, gap
-    return None if best is None else float(best)
 
 
 def _smooth_prior(parameter) -> typing.Optional[cs.core.fitting.priors.Prior]:

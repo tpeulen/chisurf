@@ -10,97 +10,6 @@ from chisurf import typing
 from chisurf.core.math.numerics import odeint
 
 
-def stoichometry_matrix(
-    n_species: int, educts, products, educts_stoichometry, products_stoichometry
-):
-    """
-    Computes the stoichiometry matrix for a given chemical reaction system.
-
-    This function constructs a stoichiometry matrix for a set of chemical reactions
-    based on the number of species involved, their educts, products, and their respective
-    stoichiometry coefficients. The resulting matrix provides information about
-    how each reaction transforms the number of molecules of each species.
-
-    Parameters
-        n_species (int): The total number of chemical species in the system.
-        educts (List[List[int]]): The indices of reactant species for each reaction.
-        products (List[List[int]]): The indices of product species for each reaction.
-        educts_stoichometry (List[List[float]]): The stoichiometric coefficients
-            for reactants of each reaction.
-        products_stoichometry (List[List[float]]): The stoichiometric coefficients
-            for products of each reaction.
-
-    Returns
-        np.ndarray: A 2D array of shape (n_species, n_reactions) representing the
-            stoichiometry matrix, where rows correspond to species and columns
-            correspond to reactions.
-    """
-    n_reactions = len(educts_stoichometry)
-    m = np.zeros((n_species, n_reactions))
-    for i, (e, s) in enumerate(zip(educts, educts_stoichometry)):
-        for ei, si in zip(e, s):
-            m[ei, i] = -si
-    for i, (e, s) in enumerate(zip(products, products_stoichometry)):
-        for ei, si in zip(e, s):
-            m[ei, i] = si
-    return m
-
-
-class ChemicalSpecies:
-    """
-    Represents a chemical species with a name and an optional description.
-
-    This class is used to define chemical species by providing a name and an optional
-    description, which describe the species' identity and details. It allows retrieval
-    of these properties using the relevant accessors.
-    """
-
-    @property
-    def name(self) -> str:
-        """
-        Represents the getter method for the 'name' property of an object, which
-        returns the stored private attribute '_name'.
-
-        @property
-            Retrieves the name attribute stored in the '_name' instance attribute.
-
-        Returns
-        -------
-        str
-            The value of the '_name' attribute representing the name.
-        """
-        return self._name
-
-    @property
-    def description(self) -> str:
-        """
-        Property to get the description attribute of the object.
-
-        The `description` property provides access to the private `_description`
-        attribute. It does not allow modification of the attribute and is used
-        to retrieve the stored value representing the object's descriptive information.
-
-        @return: The value of the `_description` attribute.
-        @rtype: str
-        """
-        return self._description
-
-    def __init__(self, name: str, description: str = ""):
-        """
-        Initializes an instance of the class to handle specific data and
-        assign initial values to attributes.
-
-        Parameters
-        ----------
-        name : str
-            A name to uniquely identify the instance.
-        description : str, optional
-            A brief description of the instance, defaults to an empty string.
-        """
-        self._name = name
-        self._description = description
-
-
 class ReactionSystem:
     """
     ReactionSystem is a computational framework to model, analyze, and simulate
@@ -456,17 +365,6 @@ class ReactionSystem:
             re[e] -= fr * es
             re[p] += fr * ps
         return re
-
-    @property
-    def species_fractions(self):
-        """Get the fractional concentration of each species over time.
-
-        Returns
-        -------
-        np.ndarray
-            Array of shape (n_times, n_species) where each row sums to one.
-        """
-        return (self.concentrations.T / self.concentrations.sum(axis=1)).T
 
     @property
     def initial_concentrations(self):

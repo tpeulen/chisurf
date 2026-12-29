@@ -813,10 +813,6 @@ class SimulatedSmfret:
             rows["species"].append(int(np.bincount(labels).argmax()) if labels.size else -1)
         return {k: np.asarray(v) for k, v in rows.items()}
 
-    def with_parameters(self, **changes) -> SmfretParameters:
-        """Return the parameter set with ``changes`` applied (for a rerun)."""
-        return replace(self.parameters, **changes)
-
     # ── burst definition ──
     def true_bursts(self, *, min_photons: int = 20, gap_ms: float = 0.5) -> np.ndarray:
         """Return ``(first, last)`` photon indices of each single-molecule transit.

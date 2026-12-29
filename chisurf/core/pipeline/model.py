@@ -63,11 +63,6 @@ class Pipeline:
         """Edges feeding ``node_name`` (its upstream wires)."""
         return [e for e in self.edges if e.target == node_name]
 
-    def source_nodes(self) -> list[PipelineNode]:
-        """Nodes with no incoming edge — they take external inputs at run time."""
-        fed = {e.target for e in self.edges}
-        return [n for n in self.nodes if n.name not in fed]
-
 
 class PipelineValidationError(ValueError):
     """A pipeline is not a valid, type-checked composition."""

@@ -101,28 +101,6 @@ class ProjectArchive:
         archive._path = archive_path
         return archive
 
-    @classmethod
-    def is_project_archive(cls, path: PathLike) -> bool:
-        """Return whether a path points to a ChiSurf project archive.
-
-        Parameters
-        ----------
-        path : str or pathlib.Path
-            Path to test.
-
-        Returns
-        -------
-        bool
-            True if the path is a readable ``.cs.pto`` project with
-            ``project.json``.
-        """
-        try:
-            archive = cls.open(path)
-        except Exception:
-            return False
-        archive.close()
-        return True
-
     def write_text(self, name: str, text: str, overwrite: bool = False) -> None:
         """Write a UTF-8 text entry to the archive.
 
@@ -297,98 +275,8 @@ class ProjectArchive:
         """
         return list(self._entries)
 
-    def extract_to(self, target_dir: PathLike) -> pathlib.Path:
-        """Extract all entries to a directory.
-
-        Parameters
-        ----------
-        target_dir : str or pathlib.Path
-            Destination directory.
-
-        Returns
-        -------
-        pathlib.Path
-            Destination directory.
-        """
-        destination = pathlib.Path(target_dir)
-        destination.mkdir(parents=True, exist_ok=True)
-        for name in self.list_entries():
-            self.extract_entry_to(name, destination)
-        return destination
-
-    def extract_to_temp(self) -> tuple[pathlib.Path, tempfile.TemporaryDirectory]:
-        """Extract all entries to a temporary directory.
-
-        Returns
-        -------
-        tuple of pathlib.Path and tempfile.TemporaryDirectory
-            Temporary directory path and its handle. Keep the handle alive until
-            the extracted files are no longer needed.
-        """
-        temp_dir = tempfile.TemporaryDirectory(prefix="chisurf_project_")
-        self.extract_to(temp_dir.name)
-        return pathlib.Path(temp_dir.name), temp_dir
-
-    def extract_entry_to(self, name: str, target_dir: PathLike) -> pathlib.Path:
-        """Extract one entry to a directory.
-
-        Parameters
-        ----------
-        name : str
-            Archive-internal entry name.
-        target_dir : str or pathlib.Path
-            Destination directory.
-
-        Returns
-        -------
-        pathlib.Path
-            Extracted file path.
-        """
-        destination = self._safe_destination(target_dir, name)
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_bytes(self.read_bytes(name))
-        return destination
-
     def close(self) -> None:
         """Release in-memory entries retained by this archive view."""
-
-    def write_mmfdb_layer(
-        self,
-        manifest: dict[str, Any],
-        provenance_lines: list[str],
-        object_blobs: dict[str, bytes] | None = None,
-        overwrite: bool = False,
-    ) -> None:
-        """Write the V5 MMFDB artifact layer to the archive.
-
-        Parameters
-        ----------
-        manifest : dict
-            Artifact registry (``mmfdb/manifest.json`` content).
-        provenance_lines : list of str
-            JSONL lines for ``mmfdb/provenance.jsonl``.
-        object_blobs : dict, optional
-            Mapping of ``{object_uuid: blob_bytes}`` to write under
-            ``mmfdb/objects/``.
-        overwrite : bool, default=False
-            If True, overwrite existing entries.
-        """
-        import json as _json
-
-        self.write_text(
-            MMFDB_MANIFEST_JSON,
-            _json.dumps(manifest, sort_keys=True, ensure_ascii=True, indent=2),
-            overwrite=overwrite,
-        )
-        self.write_text(
-            MMFDB_PROVENANCE_JSONL,
-            "\n".join(provenance_lines) + "\n" if provenance_lines else "",
-            overwrite=overwrite,
-        )
-        if object_blobs:
-            for obj_uuid, blob in object_blobs.items():
-                entry_name = f"{MMFDB_OBJECTS_DIR}/{obj_uuid}.blob"
-                self.write_bytes(entry_name, blob, overwrite=overwrite)
 
     def __enter__(self) -> ProjectArchive:
         return self
@@ -406,10 +294,3 @@ class ProjectArchive:
         if not path.parts:
             raise ValueError(f"Empty archive entry name: {name!r}")
         return path.as_posix()
-
-    def _safe_destination(self, target_dir: PathLike, name: str) -> pathlib.Path:
-        root = pathlib.Path(target_dir).resolve()
-        destination = (root / self._normalize_name(name)).resolve()
-        if not destination.is_relative_to(root):
-            raise ValueError(f"Unsafe archive extraction path: {name!r}")
-        return destination

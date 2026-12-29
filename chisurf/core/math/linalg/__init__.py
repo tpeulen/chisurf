@@ -16,8 +16,6 @@ submodules lazily (PEP 562) in the first place.
 
 from __future__ import annotations
 
-from math import cos, sin, sqrt
-
 import numpy as np
 
 from chisurf import typing
@@ -87,22 +85,6 @@ def sub3(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     array([1., 0., 0.])
     """
     return np.subtract(a, b)
-
-
-def add3(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    """Add two 3-vectors.
-
-    Parameters
-    ----------
-    a, b : numpy.ndarray
-        Vectors with 3 elements on the last axis.
-
-    Returns
-    -------
-    numpy.ndarray
-        ``a + b``.
-    """
-    return np.add(a, b)
 
 
 def dot3(a: np.ndarray, b: np.ndarray) -> float | np.ndarray:
@@ -291,114 +273,6 @@ def dihedral(v1: np.ndarray, v2: np.ndarray, v3: np.ndarray, v4: np.ndarray) -> 
 # :func:`chisurf.core.fluorescence.imaging.restoration.richardson_lucy`
 # (already ``tttrlib``-backed, parity-tested against scikit-image in
 # ``test/core/test_restoration.py``).
-
-
-def euler_matrix(psi, theta, phi, approx: bool = False) -> np.ndarray:
-    """Return homogeneous rotation matrix from Euler angles psi, theta and phi
-
-    Here the Euler-angles are defined according to DIN 9300. For small angles the Trigonometric functions can be
-    approximated by the first order if the parameter approx is True.
-
-    :param psi: double
-        yaw-angle
-    :param theta: double
-        pitch-angle
-    :param phi: double
-        yaw-angle
-    :param approx: bool
-
-    """
-    if approx is False:
-        sin_psi, sin_theta, sin_phi = sin(psi), sin(theta), sin(phi)
-        cos_psi, cos_theta, cos_phi = cos(psi), cos(theta), cos(phi)
-    else:
-        sin_psi, sin_theta, sin_phi = psi, theta, phi
-        cos_psi, cos_theta, cos_phi = 1 - abs(psi), 1 - abs(theta), 1 - abs(phi)
-
-    m = np.identity(3)
-
-    m[0, 0] = cos_theta * cos_psi
-    m[0, 1] = cos_theta * sin_psi
-    m[0, 2] = -sin_theta
-
-    m[1, 0] = sin_phi * sin_theta * cos_psi - cos_phi * sin_psi
-    m[1, 1] = sin_phi * sin_theta * sin_psi + cos_phi * cos_psi
-    m[1, 2] = sin_phi * cos_theta
-
-    m[2, 0] = cos_phi * sin_theta * cos_psi + sin_phi * sin_psi
-    m[2, 1] = cos_phi * sin_theta * sin_psi - sin_phi * cos_psi
-    m[2, 2] = cos_phi * cos_theta
-    return m
-
-
-def vector4_norm(v: np.ndarray) -> np.ndarray:
-    """Normalise a 4-vector in place.
-
-    Parameters
-    ----------
-    v : numpy.ndarray
-        4-element vector, modified in place.
-
-    Returns
-    -------
-    numpy.ndarray
-        The same array, normalised.
-    """
-    s = sqrt(v[0] ** 2 + v[1] ** 2 + v[2] ** 2 + v[3] ** 2)
-    v[0] /= s
-    v[1] /= s
-    v[2] /= s
-    v[3] /= s
-    return v
-
-
-def quaternion_about_axis(angle: float, axis: np.ndarray) -> np.ndarray:
-    """Return the quaternion for a rotation about an axis.
-
-    Parameters
-    ----------
-    angle : float
-        Rotation angle in radians.
-    axis : numpy.ndarray
-        3-element axis; need not be normalised.
-
-    Returns
-    -------
-    numpy.ndarray
-        Quaternion ``(w, x, y, z)``.
-    """
-    q = np.array([0.0, axis[0], axis[1], axis[2]], dtype=np.float64)
-    vector4_norm(q)
-    q[1] *= sin(angle / 2.0)
-    q[2] *= sin(angle / 2.0)
-    q[3] *= sin(angle / 2.0)
-    q[0] = cos(angle / 2.0)
-    return q
-
-
-def quaternion_multiply(quaternion0: np.ndarray, quaternion1: np.ndarray) -> np.ndarray:
-    """Multiply ``quaternion1`` into ``quaternion0`` in place.
-
-    Parameters
-    ----------
-    quaternion0 : numpy.ndarray
-        Left factor ``(w, x, y, z)``; modified in place.
-    quaternion1 : numpy.ndarray
-        Right factor ``(w, x, y, z)``.
-
-    Returns
-    -------
-    numpy.ndarray
-        ``quaternion0``, holding the product.
-    """
-    w0, x0, y0, z0 = quaternion0
-    w1, x1, y1, z1 = quaternion1
-
-    quaternion0[0] = -x1 * x0 - y1 * y0 - z1 * z0 + w1 * w0
-    quaternion0[1] = x1 * w0 + y1 * z0 - z1 * y0 + w1 * x0
-    quaternion0[2] = -x1 * z0 + y1 * w0 + z1 * x0 + w1 * y0
-    quaternion0[3] = x1 * y0 - y1 * x0 + z1 * w0 + w1 * z0
-    return quaternion0
 
 
 def rotate_point(p3: np.ndarray, quaternion: np.ndarray) -> np.ndarray:

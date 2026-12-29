@@ -36,11 +36,6 @@ class Universe:
             self.potentials.pop(potentialNbr)
             self.scaling.pop(potentialNbr)
 
-    def clearPotentials(self) -> None:
-        """Remove all potentials and scaling factors."""
-        self.potentials = list()
-        self.scaling = list()
-
     def getEnergy(self, structure: Structure | None = None) -> float:
         """Calculate total energy as sum of all potentials for a given structure."""
         for p in self.potentials:

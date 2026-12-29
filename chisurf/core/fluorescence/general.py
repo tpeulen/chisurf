@@ -130,18 +130,6 @@ def species_averaged_lifetime(
         return np.sum(i2) * dt
 
 
-def fret_efficiency_from_spectra(fret_lifetime_spectrum, donor_lifetime_spectrum) -> float:
-    """The FRET efficiency ``1 - <tau>x(DA) / <tau>x(D0)`` of two lifetime spectra.
-
-    The contrast of the species-averaged lifetimes, which is what ChiSurf's FRET
-    models report as ``fret_efficiency``.
-    """
-    donor = species_averaged_lifetime(donor_lifetime_spectrum)
-    if not donor > 0.0:
-        return float("nan")
-    return 1.0 - species_averaged_lifetime(fret_lifetime_spectrum) / donor
-
-
 def fluorescence_averaged_lifetime(
     fluorescence,
     taux: float | None = None,
@@ -838,42 +826,6 @@ def gaussian2rates(
         return np.dstack((ps, ls)).ravel()
     else:
         return np.dstack((ps, ls))[0]
-
-
-def rates2lifetimes_old(rates, donors, x_donly: float = 0.0):
-    """
-    Converts an interleaved rate spectrum to an interleaved lifetime spectrum
-    given an interleaved donor spectrum and the fraction of donor-only
-
-    :param rates: numpy-array
-    :param donors: numpy-array
-    :param x_donly: float
-
-    """
-    n_donors = donors.shape[0] / 2
-    n_rates = rates.shape[0] / 2
-
-    pd, ld = donors.reshape((n_donors, 2)).T
-    pr, r = rates.reshape((n_rates, 2)).T
-
-    # allocated memory
-    ls = np.empty((n_donors, n_rates), dtype=np.float64)
-    ps = np.empty_like(ls)
-
-    x_fret = 1.0 - x_donly
-    ## Quench donor ##
-    for i in range(n_donors):
-        ps[i] = pd[i] * pr * x_fret
-        ls[i] = rate_constant_to_lifetime(r, ld[i])
-    ls = ls.ravel()
-    ps = ps.ravel()
-
-    gl = np.dstack((ps, ls)).ravel()
-    if x_donly > 0.0:
-        donor = np.dstack((pd * x_donly, ld)).ravel()
-        return np.hstack([gl, donor])
-    else:
-        return gl
 
 
 def rates2lifetimes_new(

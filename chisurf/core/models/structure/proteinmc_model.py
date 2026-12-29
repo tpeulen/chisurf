@@ -15,7 +15,6 @@ a ``QWidget``, which is why nothing about ProteinMC could be scripted.
 
 from __future__ import annotations
 
-import json
 import re
 import threading
 from copy import deepcopy
@@ -1143,7 +1142,3 @@ class ProteinMCModel(Model):
             stored = item.get("settings")
             if isinstance(stored, dict):
                 term["settings"].update(stored)
-
-    def scheme_json(self) -> str:
-        """Return the sampling setup as JSON (for logs and bug reports)."""
-        return json.dumps(self.get_state()["proteinmc"], indent=2, default=str)

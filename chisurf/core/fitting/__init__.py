@@ -353,23 +353,6 @@ def find_fit_idx_of_parameter(
     return fit_idx
 
 
-def find_fit_idx_of_model(
-    model: chisurf.core.models.Model, fits: typing.Sequence[typing.Any] | None = None
-) -> int:
-    """Returns index of the fit of a model in chisurf.fits array
-
-    :param model:
-    :param fits:
-    :return: the index, or -1 when no fit holds *model* (it returned None)
-    """
-    if fits is None:
-        fits = chisurf.fits
-    for idx, f in enumerate(fits):
-        if f.model is model:
-            return idx
-    return -1
-
-
 def __getattr__(name: str):
     """Resolve the fit owner lazily without relying on incidental import order."""
     if name == "fit":

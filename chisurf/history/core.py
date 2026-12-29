@@ -512,11 +512,6 @@ class OperationHistory:
             if callback not in self._state_subscribers:
                 self._state_subscribers.append(callback)
 
-    def unsubscribe_state(self, callback):
-        """Detach a state subscriber without disturbing event subscriptions."""
-        with self._lock:
-            self._state_subscribers[:] = [cb for cb in self._state_subscribers if cb != callback]
-
     def _notify_state(self):
         """Notify observers with independent cursor values on acknowledged changes."""
         if getattr(self._recording_context, "notification_depth", 0):
@@ -982,11 +977,6 @@ class OperationHistory:
                 return None
             nearest = max(candidates)
             return copy.deepcopy(self._checkpoints[nearest])
-
-    def clear_checkpoints(self) -> None:
-        """Remove all checkpoints."""
-        with self._lock:
-            self._checkpoints.clear()
 
     def checkpoint_count(self) -> int:
         """Return the number of stored checkpoints."""

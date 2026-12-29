@@ -306,17 +306,6 @@ class LabeledStructure(Structure):
         return chisurf.core.fluorescence.general.rates2lifetimes(rs, ds)
 
     @property
-    def transfer_efficency(self) -> float:
-        """FRET transfer efficiency computed from species-averaged lifetimes."""
-        tau_x_da = chisurf.core.fluorescence.general.species_averaged_lifetime(
-            self.lifetime_spectrum
-        )
-        tau_x_d0 = chisurf.core.fluorescence.general.species_averaged_lifetime(
-            self.donor_lifetime_spectrum
-        )
-        return 1.0 - tau_x_da / tau_x_d0
-
-    @property
     def donor_av(self):
         """The donor Accessible Volume (ACV) object."""
         return self._donor_av

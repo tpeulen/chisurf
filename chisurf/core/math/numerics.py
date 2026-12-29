@@ -527,18 +527,6 @@ def _objective(fun, args, jac):
                 value = value[0]
             return float(np.asarray(value).item())
 
-        def evaluate_with_gradient(self, x):
-            x = np.asarray(x, dtype=float)
-            if jac is True:
-                value, grad = fun(x, *args)
-            else:
-                value, grad = fun(x, *args), jac(x, *args)
-            grad = np.asarray(grad, dtype=float).ravel()
-            out = np.empty(grad.size + 1)
-            out[0] = float(np.asarray(value).item())
-            out[1:] = grad
-            return out
-
     return _Objective()
 
 

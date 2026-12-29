@@ -31,7 +31,7 @@ import copy
 import json
 import logging
 
-from .model import NodeModel, PortSpec
+from .model import PortSpec
 
 __all__ = ["GraphDocument", "GraphEdge", "GraphNode"]
 
@@ -101,24 +101,6 @@ class GraphNode:
         """
         ports = self.outputs if is_output else self.inputs
         return ports[index] if 0 <= index < len(ports) else None
-
-    def to_model(self) -> NodeModel:
-        """Express this node as the :class:`~.model.NodeModel` consumers expect.
-
-        Returns
-        -------
-        NodeModel
-            A model carrying the same title, ports, type and config.
-        """
-        model = NodeModel(
-            title=self.title,
-            inputs=list(self.inputs),
-            outputs=list(self.outputs),
-            node_type=self.type,
-            config=dict(self.config),
-        )
-        model.id = self.id
-        return model
 
 
 class GraphEdge:

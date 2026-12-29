@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import dataclass, field
-from typing import Any
+from dataclasses import dataclass
 
 
 @dataclass
@@ -26,21 +24,3 @@ class PortSpec:
     fixed: bool = False
     min_value: float | None = None
     max_value: float | None = None
-
-
-@dataclass
-class NodeModel:
-    """Model for a node: title, port specs and optional widget factory.
-
-    The document layer reads from this model; the emtk control draws it.
-    The ``content_factory`` hook is what a host sets when a node body needs
-    to host live controls rather than drawn text.
-    """
-
-    title: str
-    inputs: list[PortSpec]
-    outputs: list[PortSpec]
-    node_type: str = "generic"
-    config: dict[str, Any] = field(default_factory=dict)
-    content_factory: Callable | None = None
-    id: str = field(default_factory=lambda: str(__import__("uuid").uuid4()))

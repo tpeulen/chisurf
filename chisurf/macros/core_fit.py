@@ -1,12 +1,8 @@
 from __future__ import annotations
 
-import hashlib
-import importlib
-import inspect
 import json
 import os
 import pathlib
-import tempfile
 
 import numpy as np
 
@@ -16,13 +12,10 @@ import chisurf.core.data
 import chisurf.core.fitting
 from chisurf import typing
 from chisurf.core.actions import get_action_catalog, record_action
-from chisurf.core.experiments.core.reader import ExperimentReader
 from chisurf.core.experiments.core.serialize import decode_array, encode_array
 from chisurf.core.project import Project as CSProject
-from chisurf.core.project import ProjectArchive, capture_session
-from chisurf.core.project import fit_state as project_fit_state
-from chisurf.core.project import load_project as project_load_json
-from chisurf.core.project.archive import DATA_DIR, PROJECT_ARCHIVE_SUFFIX, PROJECT_JSON
+from chisurf.core.project import capture_session
+from chisurf.core.project.archive import PROJECT_ARCHIVE_SUFFIX
 from chisurf.core.project.project import project_file_name, project_input_path
 from chisurf.core.project.storage import load_file, save_file
 from chisurf.emtk.datasets import (
@@ -59,91 +52,7 @@ from chisurf.emtk.datasets import (
     _resolve_dataset_g_factor as _resolve_dataset_g_factor,
 )
 
-
-def _call_gui_reinitialize(
-    gui: typing.Any,
-    show_confirmation: bool = True,
-    show_success: bool = True,
-) -> None:
-    """Call the GUI reinitializer with the requested dialog behavior.
-
-    Parameters
-    ----------
-    gui : object
-        Main window object that may provide ``reinitialize`` or ``onCloseAllFits``.
-    show_confirmation : bool, optional
-        Whether the GUI reinitializer should ask for confirmation.
-    show_success : bool, optional
-        Whether the GUI reinitializer should show a completion message.
-    """
-    reinit = getattr(gui, "reinitialize", None)
-    if callable(reinit):
-        try:
-            signature = inspect.signature(reinit)
-            accepts_kwargs = any(
-                parameter.kind == inspect.Parameter.VAR_KEYWORD
-                for parameter in signature.parameters.values()
-            )
-            accepts_dialog_flags = accepts_kwargs or {
-                "show_confirmation",
-                "show_success",
-            }.issubset(signature.parameters)
-        except (TypeError, ValueError):
-            accepts_dialog_flags = False
-
-        if accepts_dialog_flags:
-            reinit(show_confirmation=show_confirmation, show_success=show_success)
-        else:
-            reinit()
-        return
-
-    try:
-        gui.onCloseAllFits()
-    except Exception:
-        pass
-
-
 HISTORY_FILENAME = "history.jsonl"
-
-
-def _save_history_snapshot(
-    project_dir: typing.Union[str, pathlib.Path],
-) -> typing.Optional[pathlib.Path]:
-    try:
-        history_obj = getattr(cs, "history", None)
-        if history_obj is None or not hasattr(history_obj, "save_jsonl"):
-            return None
-        history_path = pathlib.Path(project_dir).resolve() / HISTORY_FILENAME
-        return history_obj.save_jsonl(history_path)
-    except Exception:
-        return None
-
-
-def _load_history_snapshot(
-    project_dir: typing.Union[str, pathlib.Path],
-    replace: bool = True,
-) -> bool:
-    try:
-        history_obj = getattr(cs, "history", None)
-        if history_obj is None or not hasattr(history_obj, "load_jsonl"):
-            return False
-        history_path = pathlib.Path(project_dir).resolve() / HISTORY_FILENAME
-        if not history_path.exists():
-            return False
-        history_obj.load_jsonl(history_path, replace=replace)
-        return True
-    except Exception:
-        return False
-
-
-def _refresh_history_browser() -> None:
-    try:
-        gui = getattr(cs, "cs", None)
-        browser = getattr(gui, "historyBrowser", None)
-        if browser is not None and hasattr(browser, "reload"):
-            browser.reload()
-    except Exception:
-        pass
 
 
 def _record_history(
@@ -166,208 +75,12 @@ def _record_history(
         pass
 
 
-def _history_event_count() -> int:
-    try:
-        history_obj = getattr(cs, "history", None)
-        if history_obj is not None and hasattr(history_obj, "list_events"):
-            return int(len(history_obj.list_events()))
-    except Exception:
-        pass
-    return 0
-
-
 def _project_archive_path(target_path: str, project_name: str) -> tuple[pathlib.Path, str]:
     """Return the ``.cs.pto`` save path and canonical project name."""
     path = pathlib.Path(target_path)
     if str(path).lower().endswith(PROJECT_ARCHIVE_SUFFIX):
         return path, project_file_name(path) or project_name
     return path / f"{project_name}{PROJECT_ARCHIVE_SUFFIX}", project_name
-
-
-def _current_project_root() -> pathlib.Path | None:
-    gui = getattr(cs, "cs", None)
-    current_path = getattr(gui, "_current_project_path", None)
-    if current_path:
-        return pathlib.Path(current_path).parent
-    return None
-
-
-def _history_snapshot_bytes() -> bytes | None:
-    history_obj = getattr(cs, "history", None)
-    if history_obj is None or not hasattr(history_obj, "save_jsonl"):
-        return None
-    with tempfile.TemporaryDirectory() as tmpdir:
-        history_path = history_obj.save_jsonl(pathlib.Path(tmpdir) / HISTORY_FILENAME)
-        return pathlib.Path(history_path).read_bytes()
-
-
-def _write_history_snapshot_to_archive(archive: ProjectArchive) -> None:
-    history_bytes = _history_snapshot_bytes()
-    if history_bytes is not None:
-        archive.write_bytes(HISTORY_FILENAME, history_bytes)
-
-
-def _write_bff_session_to_archive(archive: ProjectArchive) -> None:
-    """Persist bff's default session (chinet's JSONL format) to the archive.
-
-    The node-graph session file is byte-compatible with chinet's format;
-    bff's Session reads and writes it, so old projects open unchanged.
-    """
-    try:
-        import IMP.bff as bff
-    except (ImportError, AttributeError):
-        return
-
-    with tempfile.TemporaryDirectory() as tmpdir:
-        session_path = pathlib.Path(tmpdir) / "session.jsonl"
-        bff.get_session().save(str(session_path))
-        archive.write_bytes("session.jsonl", session_path.read_bytes())
-
-
-def _resolve_external_path(value: str, project_root: pathlib.Path | None) -> pathlib.Path | None:
-    path = pathlib.Path(value)
-    candidates: list[pathlib.Path] = []
-    if path.is_absolute():
-        candidates.append(path)
-    else:
-        if project_root is not None:
-            candidates.append(project_root / path)
-        candidates.append(pathlib.Path.cwd() / path)
-
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate
-    return None
-
-
-def _archive_name_for_file(source_path: pathlib.Path, used_names: set[str]) -> str:
-    base_name = f"{DATA_DIR}/{source_path.name}"
-    if base_name not in used_names:
-        used_names.add(base_name)
-        return base_name
-
-    digest = hashlib.md5(str(source_path.resolve()).encode("utf-8", errors="ignore")).hexdigest()[
-        :8
-    ]
-    stem = source_path.stem or "file"
-    suffix = source_path.suffix
-    name = f"{DATA_DIR}/{stem}-{digest}{suffix}"
-    counter = 1
-    while name in used_names:
-        name = f"{DATA_DIR}/{stem}-{digest}-{counter}{suffix}"
-        counter += 1
-    used_names.add(name)
-    return name
-
-
-def _rewrite_proteinmc_paths(
-    state: typing.Any,
-    archive: ProjectArchive,
-    used_names: set[str],
-    missing: list[str],
-    project_root: pathlib.Path | None,
-    log: typing.Any,
-) -> None:
-    """Rewrite known ProteinMC file paths to archive-relative paths."""
-    if not isinstance(state, dict):
-        return
-    proteinmc = state.get("proteinmc")
-    if not isinstance(proteinmc, dict):
-        return
-
-    for key in ("structure_source", "labeling_file", "output_file", "trajectory_file"):
-        value = proteinmc.get(key)
-        if not isinstance(value, str) or not value:
-            continue
-        source_path = _resolve_external_path(value, project_root)
-        if source_path is not None:
-            archive_name = _archive_name_for_file(source_path, used_names)
-            try:
-                archive.write_file(archive_name, source_path)
-            except Exception as exc:
-                log.warning(f"save_project: could not embed {source_path}: {exc}")
-                continue
-            proteinmc[key] = archive_name
-        elif value.startswith(f"{DATA_DIR}/"):
-            continue
-        else:
-            missing.append(value)
-
-
-def _embed_external_file_refs(
-    proj: CSProject,
-    archive: ProjectArchive,
-    project_root: pathlib.Path | None,
-    log: typing.Any,
-) -> None:
-    """Embed known external project files into a project archive."""
-    used_names: set[str] = set()
-    missing: list[str] = []
-
-    for payload in (proj.datasets or {}).values():
-        if not isinstance(payload, dict) or not _is_file_backed_dataset(payload):
-            continue
-        value = payload.get("path")
-        if not isinstance(value, str) or not value:
-            continue
-        source_path = _resolve_external_path(value, project_root)
-        if source_path is not None:
-            archive_name = _archive_name_for_file(source_path, used_names)
-            try:
-                archive.write_file(archive_name, source_path)
-            except Exception as exc:
-                log.warning(f"save_project: could not embed {source_path}: {exc}")
-                continue
-            payload["path"] = archive_name
-        elif value.startswith(f"{DATA_DIR}/"):
-            continue
-        else:
-            missing.append(value)
-
-    ui_state = proj.ui_state if isinstance(proj.ui_state, dict) else {}
-    chimol = ui_state.get("chimol")
-    if isinstance(chimol, dict) and isinstance(chimol.get("open_files"), list):
-        open_files = []
-        for value in chimol["open_files"]:
-            if not isinstance(value, str):
-                open_files.append(value)
-                continue
-            source_path = _resolve_external_path(value, project_root)
-            if source_path is not None:
-                archive_name = _archive_name_for_file(source_path, used_names)
-                try:
-                    archive.write_file(archive_name, source_path)
-                except Exception as exc:
-                    log.warning(f"save_project: could not embed {source_path}: {exc}")
-                    open_files.append(value)
-                    continue
-                open_files.append(archive_name)
-            elif value.startswith(f"{DATA_DIR}/"):
-                open_files.append(value)
-            else:
-                missing.append(value)
-                open_files.append(value)
-        chimol["open_files"] = open_files
-
-    _rewrite_proteinmc_paths(ui_state, archive, used_names, missing, project_root, log)
-
-    for fit_record in proj.fits or []:
-        if not isinstance(fit_record, dict):
-            continue
-        for local_fit in fit_record.get("local_fits") or []:
-            if isinstance(local_fit, dict):
-                _rewrite_proteinmc_paths(
-                    local_fit.get("fit_state"),
-                    archive,
-                    used_names,
-                    missing,
-                    project_root,
-                    log,
-                )
-
-    if missing:
-        proj.extra["missing_external_files"] = sorted(set(missing))
-        log.warning(f"save_project: could not embed external files: {missing}")
 
 
 def export_action_catalog(
@@ -423,108 +136,6 @@ def export_action_catalog(
     )
 
     return out_path
-
-
-def _serialize_reader(reader: typing.Any) -> typing.Optional[typing.Dict[str, typing.Any]]:
-    """Serialize an ExperimentReader into a JSON-friendly dict.
-
-    We keep this minimal to avoid recursion loops (e.g. experiment._readers
-    holding the same reader). Only elementary attributes are retained; Qt
-    widgets, experiment references, and controllers are skipped.
-    """
-    if not isinstance(reader, ExperimentReader):
-        return None
-
-    def _is_basic(v: typing.Any) -> bool:
-        return isinstance(v, (str, int, float, bool, type(None)))
-
-    def _to_basic(v: typing.Any):
-        if _is_basic(v):
-            return v
-        if isinstance(v, np.integer):
-            return int(v)
-        if isinstance(v, np.floating):
-            return float(v)
-        if isinstance(v, np.ndarray):
-            return v.tolist()
-        if isinstance(v, (list, tuple)):
-            out = []
-            for item in v:
-                if _is_basic(item) or isinstance(item, (np.integer, np.floating)):
-                    out.append(_to_basic(item))
-                else:
-                    # skip non-basic entries in sequences
-                    continue
-            return out
-        return None
-
-    state: typing.Dict[str, typing.Any] = {}
-    banned_keys = {"experiment", "_experiment", "controller", "_readers", "setup"}
-    for k, v in getattr(reader, "__dict__", {}).items():
-        if k in banned_keys or (k.startswith("_") and k not in {"_irf"}):
-            continue
-        basic = _to_basic(v)
-        if basic is not None:
-            state[k] = basic
-
-    rec: typing.Dict[str, typing.Any] = {
-        "module": type(reader).__module__,
-        "class": type(reader).__name__,
-        "state": state,
-    }
-    return rec
-
-
-def _deserialize_reader(
-    reader_info: typing.Dict[str, typing.Any],
-) -> typing.Optional[ExperimentReader]:
-    """Reconstruct an ExperimentReader from serialized info."""
-    if not isinstance(reader_info, dict):
-        return None
-    mod_name = reader_info.get("module")
-    cls_name = reader_info.get("class")
-    state = reader_info.get("state") or {}
-    if not mod_name or not cls_name:
-        return None
-    try:
-        mod = importlib.import_module(mod_name)
-        cls = getattr(mod, cls_name)
-    except Exception:
-        return None
-    try:
-        reader = cls.__new__(cls)
-    except Exception:
-        return None
-    try:
-        if isinstance(state, dict):
-            reader.__dict__.update(state)
-    except Exception:
-        pass
-    # Attach current experiment if available so autofitrange works
-    try:
-        exp_obj = getattr(cs.cs, "current_experiment", None)
-        if exp_obj is not None:
-            reader.experiment = exp_obj
-    except Exception:
-        pass
-    return reader
-
-
-def _datacurve_arrays(
-    dc: cs.core.data.DataCurve,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Return x/y/ex/ey arrays for a DataCurve as float64 arrays."""
-    try:
-        x = np.asarray(getattr(dc, "x", []), dtype=float)
-        y = np.asarray(getattr(dc, "y", []), dtype=float)
-        ex = np.asarray(getattr(dc, "ex", np.zeros_like(x)), dtype=float)
-        ey = np.asarray(getattr(dc, "ey", np.ones_like(y)), dtype=float)
-    except Exception:
-        x = np.asarray([], dtype=float)
-        y = np.asarray([], dtype=float)
-        ex = np.asarray([], dtype=float)
-        ey = np.asarray([], dtype=float)
-    return x, y, ex, ey
 
 
 def _encode_curve_array(arr: np.ndarray) -> dict[str, typing.Any]:
@@ -989,15 +600,6 @@ def save_fit(target_path: str | None = None, use_complex_name: bool = False, fit
     return export_fit(fit, target, render_fit_images(fit), use_complex_name=use_complex_name)
 
 
-def load_fit_result(fit_index: int, filename: str) -> bool:
-    if os.path.isfile(filename):
-        cs.fits[fit_index].model.load(filename)
-        cs.fits[fit_index].update()
-        return True
-    else:
-        return False
-
-
 def save_fits(target_path: str, use_complex_name: bool = False, existing: str = "skip"):
     """*File ▸ Fits ▸ All Fits*: a folder per fit under *target_path* and ``all_fits.docx``.
 
@@ -1345,44 +947,6 @@ def get_project_payload(
     return project
 
 
-def build_project_archive(
-    project_name: str = "chisurf_project",
-    *,
-    include_save_history_event: bool = False,
-    target_path: pathlib.Path | None = None,
-) -> typing.Tuple[CSProject, bytes]:
-    """Build a complete project payload and finalized ``.cs.pto`` bytes.
-
-    Parameters
-    ----------
-    project_name : str, optional
-        Project display name.
-    include_save_history_event : bool, optional
-        Whether to record a project-save event before writing history.
-    target_path : pathlib.Path, optional
-        Target path used only for the optional history event.
-
-    Returns
-    -------
-    tuple
-        The project payload and finalized archive bytes.
-    """
-    proj = get_project_payload(project_name)
-    archive = ProjectArchive()
-    if include_save_history_event and target_path is not None:
-        _record_history(
-            action_type="project.save",
-            summary=f"save project '{project_name}' to '{target_path.as_posix()}'",
-            payload={
-                "project_path": target_path.as_posix(),
-                "project_name": project_name,
-            },
-        )
-    _write_history_snapshot_to_archive(archive)
-    archive.write_text(PROJECT_JSON, json.dumps(proj.to_dict(), indent=2, sort_keys=True))
-    return proj, archive.to_bytes()
-
-
 def save_project(target_path: str, project_name: str = "chisurf_project"):
     """Save the current state of the application as a ``.cs.pto`` project.
 
@@ -1407,97 +971,6 @@ def save_project(target_path: str, project_name: str = "chisurf_project"):
     return project_path
 
 
-def _build_fitgroup_payload(
-    fit_group,
-    register_datacurve: typing.Callable[[cs.core.data.DataCurve], str],
-    log: typing.Any,
-    group_index: int = 0,
-) -> typing.Tuple[str | None, typing.Dict]:
-    """Helper to serialize a FitGroup into the Project payload.
-
-    Works headlessly — no GUI window required.
-    """
-    if fit_group is None:
-        return None, {}
-
-    local_fits_state = []
-    model_name = None
-    model_module = None
-    model_class_name = None
-
-    grouped = getattr(fit_group, "grouped_fits", [])
-    for local_fit in grouped:
-        data_obj = getattr(local_fit, "data", None)
-        ds_id = None
-        if isinstance(data_obj, cs.core.data.DataCurve):
-            ds_id = register_datacurve(data_obj)
-
-        # Derive human-readable model label from experiment, if available
-        if model_name is None and data_obj is not None:
-            try:
-                exp = getattr(data_obj, "experiment", None)
-                mn = getattr(exp, "model_names", [])
-                mc = getattr(exp, "model_classes", [])
-                for name, cls in zip(mn, mc):
-                    try:
-                        if isinstance(local_fit.model, cls):
-                            model_name = name
-                            break
-                    except Exception:
-                        continue
-            except Exception:
-                pass
-
-        # Capture per-fit model state and current x-range so that a
-        # round-trip restores both parameters and fit limits.
-        try:
-            get_state = getattr(local_fit, "get_state", None)
-            if callable(get_state):
-                fit_state = get_state()
-            else:
-                fit_state = project_fit_state.fit_to_state(local_fit)
-        except Exception as exc:
-            log.warning(f"save_fit: could not serialize fit group #{group_index}: {exc}")
-            fit_state = {}
-
-        if model_module is None:
-            model_module = str(fit_state.get("model_module") or type(local_fit.model).__module__)
-            model_class_name = str(fit_state.get("model_class") or type(local_fit.model).__name__)
-            if model_name is None:
-                model_name = str(
-                    getattr(type(local_fit.model), "name", "") or model_class_name
-                ).strip()
-
-        try:
-            fr = getattr(local_fit, "fit_range", None)
-            if isinstance(fr, tuple) and len(fr) == 2:
-                fit_range = [int(fr[0]), int(fr[1])]
-            else:
-                fit_range = None
-        except Exception:
-            fit_range = None
-
-        rec = {
-            "dataset_id": ds_id,
-            "fit_state": fit_state,
-        }
-        if fit_range is not None:
-            rec["fit_range"] = fit_range
-
-        local_fits_state.append(rec)
-
-    fg_key = f"fitgroup_{group_index:03d}"
-    return fg_key, {
-        "type": "fit_group",
-        "name": getattr(fit_group, "name", fg_key),
-        "model_name": model_name,
-        "model_module": model_module,
-        "model_class": model_class_name,
-        "data_group_name": str(getattr(getattr(fit_group, "_data", None), "name", "")),
-        "local_fits": local_fits_state,
-    }
-
-
 def _project_path(project_root: pathlib.Path, value: typing.Any) -> pathlib.Path | None:
     """Return an absolute path for a project-local path value."""
     if not isinstance(value, str) or not value:
@@ -1506,49 +979,6 @@ def _project_path(project_root: pathlib.Path, value: typing.Any) -> pathlib.Path
     if not path.is_absolute():
         path = project_root / path
     return path
-
-
-def _is_file_backed_dataset(payload: typing.Any) -> bool:
-    """Return whether a project dataset describes an external file."""
-    if not isinstance(payload, dict):
-        return False
-    fmt = str(payload.get("format", "")).lower()
-    role = str(payload.get("role", "")).lower()
-    if fmt in {"pdb", "pqr", "cif", "mmcif", "gro", "rmf", "rmf3", "fps.json", "json"}:
-        return True
-    return role in {"structure", "trajectory", "labeling_file", "labeling", "fps_json"}
-
-
-def _resolve_project_local_model_state(
-    state: typing.Any,
-    project_root: pathlib.Path | None,
-) -> typing.Any:
-    """Resolve known model-state file paths relative to a project root."""
-    if project_root is None or not isinstance(state, dict):
-        return state
-    proteinmc = state.get("proteinmc")
-    if not isinstance(proteinmc, dict):
-        return state
-    for key in ("structure_source", "labeling_file", "output_file", "trajectory_file"):
-        value = proteinmc.get(key)
-        path = _project_path(project_root, value)
-        if path is not None:
-            proteinmc[key] = str(path)
-    return state
-
-
-def _apply_pending_plot_state(
-    fit_group: typing.Any, fit_record: typing.Dict[str, typing.Any]
-) -> None:
-    """Attach serialized plot state to a fit group for later GUI restoration."""
-    if not isinstance(fit_record, dict):
-        return
-    state = fit_record.get("plot_state")
-    if isinstance(state, dict) and state:
-        try:
-            setattr(fit_group, "_project_plot_state", state)
-        except Exception:
-            pass
 
 
 def save_fit_project(target_path: str, fit_window=None, fit_name: str = "chisurf_project"):

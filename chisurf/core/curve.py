@@ -690,10 +690,6 @@ class CurveGroup:
             seq = []
         self._curves = seq
 
-    def clear_curves(self):
-        """Remove all curves from the group."""
-        self._curves.clear()
-
     def get_data_curves(self, *args, **kwargs) -> typing.List[chisurf.core.curve.Curve]:
         """Return the list of curves stored in the group."""
         return self._curves

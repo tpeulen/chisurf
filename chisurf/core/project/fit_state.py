@@ -427,39 +427,6 @@ def apply_state_to_fit(
     _apply_state_to_model(fit.model, state)
 
 
-def make_fit_record(
-    fit_id: str,
-    fit: Fit,
-    dataset_id: str | None = None,
-    experiment_id: str | None = None,
-) -> dict[str, Any]:
-    """Create a serializable record for a single fit.
-
-    The resulting dictionary is suitable for storage in ``Project.fits``
-    under the given ``fit_id``. It contains lightweight references to the
-    dataset / experiment and the full parameter snapshot from
-    :func:`fit_to_state`.
-    """
-    return {
-        "fit_id": str(fit_id),
-        "dataset_id": dataset_id,
-        "experiment_id": experiment_id,
-        "fit_state": fit_to_state(fit),
-    }
-
-
-def apply_fit_record(fit: Fit, record: dict[str, Any]) -> None:
-    """Apply a previously stored fit record to a :class:`Fit` instance.
-
-    This is a thin wrapper around :func:`apply_state_to_fit` that expects
-    the structure produced by :func:`make_fit_record`.
-    """
-    state = record.get("fit_state") or {}
-    if not isinstance(state, dict):
-        return
-    apply_state_to_fit(fit, state)
-
-
 # -- sampling chains ------------------------------------------------------------
 #
 # A sampling run leaves its draws on the fit (``fit.sampling_chain``) and its

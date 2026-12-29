@@ -373,19 +373,6 @@ class GlobalFitModel(Model, Curve):
         return [p.fixed for p in self.global_parameters_all]
 
     @property
-    def parameter_names_all(self) -> typing.List[str]:
-        """Formatted names of all parameters (local + global), including fixed."""
-        try:
-            re = list()
-            for i, f in enumerate(self.fits):
-                if getattr(f, "model", None) is not None:
-                    re += ["%i:%s" % (i + 1, p.name) for p in f.model._parameters]
-            re += self.global_parameters_all_names
-            return re
-        except AttributeError:
-            return []
-
-    @property
     def parameter_dict(self) -> typing.Dict[str, cs.core.fitting.parameter.FittingParameter]:
         """Dictionary mapping formatted parameter names to parameters."""
         re = dict()
@@ -690,49 +677,6 @@ class GlobalFitModel(Model, Curve):
                 )
             except Exception:
                 pass
-            # Notify any subscribers that a fit was appended (non-Qt callbacks)
-            try:
-                callbacks = getattr(self, "_on_fit_appended", None)
-                if isinstance(callbacks, list):
-                    for cb in list(callbacks):
-                        try:
-                            cb(fit)
-                        except Exception:
-                            # Keep notifications best-effort; ignore callback errors
-                            pass
-            except Exception:
-                pass
-
-    # --- Lightweight non-Qt subscription API for append notifications ---
-    def on_fit_appended(self, fn) -> None:
-        """Register a callback called with (fit) whenever a new fit is appended.
-
-        This keeps the model free of Qt dependencies while allowing UI layers
-        to react to changes triggered via macros/actions as well as the GUI.
-
-        Parameters
-        ----------
-        fn : callable
-            Callback accepting one argument (fit).
-        """
-        lst = getattr(self, "_on_fit_appended", None)
-        if lst is None:
-            lst = []
-            setattr(self, "_on_fit_appended", lst)
-        if callable(fn) and fn not in lst:
-            lst.append(fn)
-
-    def off_fit_appended(self, fn) -> None:
-        """Unregister a callback previously registered with :meth:`on_fit_appended`.
-
-        Parameters
-        ----------
-        fn : callable
-            The callback to remove.
-        """
-        lst = getattr(self, "_on_fit_appended", None)
-        if isinstance(lst, list) and fn in lst:
-            lst.remove(fn)
 
     def append_global_parameter(
         self, parameter: cs.core.fitting.parameter.FittingParameter

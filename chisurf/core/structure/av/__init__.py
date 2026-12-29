@@ -559,11 +559,6 @@ class ACV(BasicAV):
         else:
             self._slow_radius = np.ascontiguousarray(v, dtype=np.float64)
 
-    @property
-    def contact_density(self):
-        """The contact ("slow") part of the density grid."""
-        return self._contact_density
-
     def update_density(self):
         """Re-split the volume into its free and contact parts."""
         if self._slow_centers is None or self._slow_radius is None:
@@ -661,29 +656,9 @@ class DynamicAV(BasicAV):
         return self._dynamic
 
     @property
-    def diffusion_map(self):
-        """Per-voxel diffusion coefficient (Å²/ns)."""
-        return self.dynamic.get_diffusion_map()
-
-    @property
-    def quenching_rate_map(self):
-        """Per-voxel decay rate (1/ns): intrinsic plus exponential PET."""
-        return self.dynamic.get_quenching_rate_map()
-
-    @property
-    def fret_rate_map(self):
-        """Per-voxel effective FRET rate, once an acceptor has been set."""
-        return self.dynamic.get_fret_rate_map()
-
-    @property
     def rate_map(self):
         """Total decay rate per voxel: quenching, plus FRET if set."""
         return self.dynamic.get_rate_map()
-
-    @property
-    def excited_state_map(self):
-        """The equilibrium occupancy of the volume."""
-        return self.dynamic.get_occupancy()
 
     def update_diffusion_map(self, **kwargs):
         return self.dynamic.update_diffusion_map(**kwargs)
@@ -729,55 +704,3 @@ class DynamicAV(BasicAV):
             forster_radius=forster_radius,
             **kwargs,
         )
-
-    def update_equilibrium(self, **kwargs):
-        """Relax the density to its equilibrium occupancy.
-
-        This is what turns a uniform accessible volume into an *occupancy*: with
-        a position-dependent diffusion coefficient the dye dwells where it moves
-        slowly, and the stationary distribution is not flat. Upstream needs the
-        diffusion field in place before the relaxation runs, so make sure of it.
-        """
-        self.update_diffusion_map()
-        self.dynamic.update_occupancy()
-        occupancy = self.excited_state_map
-        self._density = occupancy
-        self._points = None
-        return occupancy
-
-    def get_donor_only_decay(
-        self,
-        t_max: float | None = None,
-        t_step: float = 0.004,
-        n_out: int | None = None,
-        n_it: int | None = None,
-        **kwargs,
-    ):
-        """Integrate the donor decay on the grid.
-
-        :param t_step: integration step in ns; upstream's default 0.004.
-        :param n_it: number of integration steps; ``t_max = n_it * t_step``
-            when ``t_max`` is not given (the spell the AV-decay model uses).
-        :param n_out: number of reported samples, default enough for ``t_max``.
-
-        :returns: ``(time, fluorescence, density)`` — the time axis in ns, the
-            surviving excited-state fraction, and the final density.
-        """
-        if n_it is not None:
-            t_max = n_it * t_step
-        if t_max is None:
-            t_max = 50.0
-        if n_out is None:
-            n_out = int(t_max / t_step) + 1
-        result = self.dynamic.donor_decay(float(t_max), float(t_step), int(n_out))
-        return (
-            np.asarray(result.get_time()),
-            np.asarray(result.get_fluorescence()),
-            np.asarray(result.get_density()),
-        )
-
-    @property
-    def donor_only_fluorescence(self):
-        """``(time, fluorescence)`` of the donor-only decay."""
-        time, fluorescence, _density = self.get_donor_only_decay()
-        return time, fluorescence

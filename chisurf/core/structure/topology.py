@@ -168,14 +168,6 @@ class _ElementNamespace:
             raise AttributeError(f"unknown element {name!r}") from None
         return Element(symbol, number, mass)
 
-    def get_by_symbol(self, symbol: str) -> Element:
-        """Return the element with this symbol."""
-        wanted = str(symbol).upper()
-        for _, (sym, number, mass) in self._BY_NAME.items():
-            if sym == wanted:
-                return Element(sym, number, mass)
-        return Element(wanted)
-
 
 #: ``element.carbon`` and friends, matching the spelling the tree already uses.
 element = _ElementNamespace()

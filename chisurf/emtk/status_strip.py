@@ -27,7 +27,7 @@ from __future__ import annotations
 import logging
 import threading
 import time
-from typing import Any, Callable
+from typing import Callable
 
 from emtk import im, style
 from emtk.i18n import mark, tr
@@ -359,8 +359,3 @@ def draw_strip(strip: StatusStrip, width: float, height: float) -> None:
     if im.begin("shell status", flags=flags):
         strip.draw((x, y, w, h))
     im.end()
-
-
-def stage_task_text(payload: dict[str, Any]) -> str:
-    """The text of a startup stage on the strip (its label, untranslated)."""
-    return str(payload.get("label") or payload.get("id") or "")
