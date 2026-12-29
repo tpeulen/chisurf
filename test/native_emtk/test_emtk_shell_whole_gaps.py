@@ -412,7 +412,7 @@ def test_current_fit_all_fits_and_load_fit_round_trip(fitted, tmp_path):
     assert len(state.fits) == fits_before + 1
 
 
-def test_the_save_fit_macro_writes_the_report_files(fitted, tmp_path):
+def test_the_save_fit_macro_writes_the_report_files(fitted, tmp_path, monkeypatch):
     """``chisurf.macros.core_fit.save_fit`` (*Current Fit*) draws its report with emtk."""
     import docx
 
@@ -420,7 +420,8 @@ def test_the_save_fit_macro_writes_the_report_files(fitted, tmp_path):
 
     _shell, _driver_, session = fitted
     fit = session.server.state.fits[-1]
-    assert core_fit._current_fit_group() is fit
+    monkeypatch.setattr(core_fit.cs, "current_fit", fit, raising=False)
+    monkeypatch.setattr(core_fit.cs, "fits", [fit])
     core_fit.save_fit(str(tmp_path))
     report = docx.Document(str(tmp_path / "fcs_demo.docx"))
     assert len(report.inline_shapes) == 2

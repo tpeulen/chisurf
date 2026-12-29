@@ -2030,7 +2030,9 @@ def exercise_settle(driver, result):
                 entry["settled"] = False
                 result["errors"].append(f"settle: {error}")
             if view["kind"] == "plot":
-                driver.wheel(-1, at=centre)  # the view as the tool shows it, for the checks after this one
+                driver.wheel(
+                    -1, at=centre
+                )  # the view as the tool shows it, for the checks after this one
             driver.hover((-1, -1))
             driver.frame()
 
