@@ -502,7 +502,7 @@ def test_settings_round_trip(tmp_path):
             other.restore_settings(saved)
             assert [r["status"] for r in other.model.rows] == ["verified", "interrupted"]
             assert other.model.last_dir == str(tmp_path)
-            other.poll()
+            other.model.poll()
             assert not other.model.job.running and not other.model.pending  # never replayed
             assert draw(other).strings
         finally:
