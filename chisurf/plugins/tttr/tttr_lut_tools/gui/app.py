@@ -1,7 +1,7 @@
-"""Standalone, Qt-free native LUT computation and detector settings workspace.
+"""Standalone, native LUT computation and detector settings workspace.
 
 The form (header, files, tab 1 parameters, tab 2 assignment, status) is the view spec
-``lut_tools_emtk.view.json`` drawn by :func:`emtk.view_form.draw_sections` over
+``lut_tools.view.json`` drawn by :func:`emtk.view_form.draw_sections` over
 :class:`~.model.LutToolModel`. Only what a spec cannot express is drawn here: the two
 plots (the raw TAC histogram with a draggable plateau region, offset and threshold, and
 the corrected preview), the file dialogs and the JSON preview window. Slow work runs on a
@@ -71,7 +71,7 @@ class LutToolsApp(RestsWhenIdle, ImApp):
         install()
         self.model = LutToolModel(apply_callback)
         self.job = SnapshotJob(self.model)
-        self._spec_source = json.loads((HERE / "lut_tools_emtk.view.json").read_text("utf-8"))
+        self._spec_source = json.loads((HERE / "lut_tools.view.json").read_text("utf-8"))
         self.window_size = window_size(self._spec_source, (1100, 720))
         self._spec_locale = None
         self.panels = {}

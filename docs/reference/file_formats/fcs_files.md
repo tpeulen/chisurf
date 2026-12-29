@@ -17,6 +17,7 @@ The readers offered in **Read data** (Experiment **FCS**, list *File type*):
 | --- | --- | --- |
 | Seidel Kristine | `kristine` | `*.cor` |
 | FCS-CSV | `csv` | any |
+| PicoQuant PQRES | `pqres` | `*.pqres` |
 | Zeiss Confocor3 | `confocor3` | `*.fcs` |
 | China FCS | `china-mat` | `*.mat` |
 | Ries SFCS | `ries-mat` | `*.mat` |
@@ -439,5 +440,6 @@ count rate are estimated from the intensity history and feed the noise model.
 - YAML (`yaml` → `fcs_yaml.read_yaml`): the inverse of `write_yaml`, a list of
   `FCSDataset` mappings; each needs `measurement_id`, `correlation_times` and
   `correlation_amplitudes`.
-- PicoQuant **`.pqres`** (`pqres` →
-  `chisurf.plugins.core.formats.fluorescence.pqres.read_pqres_fcs`).
+
+The reader *PicoQuant PQRES* of the table (SymPhoTime result files) is
+`chisurf.plugins.core.formats.fluorescence.pqres.read_pqres_fcs`.

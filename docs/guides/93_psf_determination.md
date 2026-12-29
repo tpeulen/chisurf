@@ -26,9 +26,10 @@ width is the convolution of the PSF with the bead, so the bead must be much smal
 
 ## 1. Open the tool and load a stack
 
-*Spectroscopy → Imaging → PSF Determination*. Press **Load stack** and choose a 2-D or 3-D TIFF (or drop it on the window), or use
-**MMFDB dataset** for a registered one. **Demo stack** generates a stack with five beads of known size (FWHM 424 nm
-laterally, 2120 nm axially at 100 nm per pixel and 300 nm per slice) to try the tool. The z slider browses the
+*Spectroscopy → Imaging → PSF Determination*. On the **Data** tab click the row of a 2-D or 3-D TIFF stack; a file
+dropped on the ChiSurf window, or added with *File → Add data…*, is listed there. **Load example** generates a stack
+with five beads of known size (FWHM 424 nm laterally, 2120 nm axially at 100 nm per pixel and 300 nm per slice) to try
+the tool. The z slider browses the
 slices; colormap, gamma and levels change only the display; the wheel zooms and a drag pans.
 
 ```{figure} figures/psf_determination.png
@@ -59,8 +60,8 @@ width. **Export CSV** writes one row per bead (position, sigmas, FWHM in nm, axi
 
 ## 4. Save the settings
 
-**Save settings** writes calibration, ROI, detection and display settings (and the stack path) to JSON; **Load
-settings** restores them and reopens the stack.
+**Save settings** writes calibration, ROI, detection and display settings (and the stack path) to JSON. A saved
+file is listed under **Load settings** on the **Data** tab; a click restores the settings and reopens the stack.
 
 ## From a script
 

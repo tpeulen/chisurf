@@ -1,7 +1,7 @@
 """The QuEst window: Brownian-dynamics simulation of dye quenching (PET) and FRET on a protein.
 
 The science and the project model are the ``quenching_estimator`` plugin's
-(``chisurf.plugins.quenching_estimator.gui.form_model.ProjectFormModel`` is Qt-free: the project dict *is* the state,
+(``chisurf.plugins.quenching_estimator.gui.form_model.ProjectFormModel``: the project dict *is* the state,
 so what the window saves is what the plugin's CLI and RPC methods run). This file draws it: the Project panel of the
 plugin's ``quest.view.json`` (read from the plugin, not copied), the quenching table as a ``data_table``, the three
 result plots, a 3D trace of the structure with the attachment sites, and the project JSON.

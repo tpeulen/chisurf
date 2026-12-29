@@ -24,12 +24,6 @@ def test_view_model_sample_and_json():
     assert "sample" in m.source_summary.lower()
 
 
-def test_view_spec_loads():
-    from chisurf.plugins.tttr.tttr_header_edit.gui.view_model import HeaderEditorViewModel
-
-    assert HeaderEditorViewModel().view_spec() is not None
-
-
 @pytest.mark.parametrize(
     "path, container",
     [

@@ -1,89 +1,124 @@
 ---
 type: Development Note
-title: History, Project Persistence, and MCP Action Routing
-description: This note documents the current action-routing path used for operation history, project save/load metadata, and MCP-style external control.
-tags: [development, history, project]
+title: Actions and the history
+description: How a change of the session is made through a named action, how it is written to the history, and how the history is saved with a project.
+tags: [development, actions, history, project]
 audience: developer
 ---
 
-# History, Project Persistence, and MCP Action Routing
+# Actions and the history
 
-This note documents the current action-routing path used for operation history,
-project save/load metadata, and MCP-style external control.
+A change of the session that a user can make (load a dataset, add a fit, set
+a parameter, save a project) is a **named action**. A window, a macro, the
+console and an outside program all call the same action. The action does the
+work and writes one event to the **history**. The history is saved with the
+project.
 
-## Current Routing Model
+## Where the code is
 
-- State-change and observability events are emitted through `record_action(...)`
-  in `chisurf.core.actions._infra`.
-- `record_action(...)` first routes through `chisurf.action_dispatcher`
-  (`ActionDispatcher.execute`).
-- If dispatcher execution fails (for example, unknown legacy action name),
-  `record_action(...)` falls back to direct history recording so events are not
-  silently dropped.
+| Part | File |
+|---|---|
+| `@action`, `dispatch`, `is_dispatching` | `chisurf/core/actions/_decorator.py` |
+| `ActionSpec`, `ActionRegistry`, `ActionDispatcher`, the catalogue | `chisurf/core/actions/_infra.py` |
+| The actions | `chisurf/core/actions/dataset_actions.py`, `fit_actions.py`, `model_actions.py`, `parameter_actions.py`, `project_actions.py` |
+| `OperationHistory` | `chisurf/history/core.py` |
+| The science stored with each step, for Undo and Redo | `chisurf/history/science.py` |
+| History in a project file | `chisurf/core/project/history.py` |
 
-## Action Names and MCP Aliases
+## Write an action
 
-- Canonical internal action IDs use underscore style, for example:
-  - `project_save`
-  - `project_load`
-  - `fit_run_start`
-- MCP-style dotted aliases are accepted by dispatcher execution:
-  - `project.save` resolves to `project_save`
-  - `fit.run.start` resolves to `fit_run_start`
-- Emitted history events use canonical action IDs.
+```python
+import typing
 
-## Runtime Accessors
+from chisurf.core.actions._decorator import action
 
-- `chisurf.action_catalog()`
-  - Returns discoverable action metadata for adapters/tools.
-  - Includes `name`, `mcp_name`, payload `schema`, replay/dedupe metadata.
-- `chisurf.action_execute(name, payload, summary, source_uid, target_uid)`
-  - Executes actions through the shared dispatcher path.
-  - Accepts canonical or MCP-style action names.
-- `chisurf.core.api.ChiSurfAPI`
-  - Facade entrypoint for dataset, fit, parameter, project, session, model, and graph operations.
-  - Supports `local`, `hybrid`, and `server` modes.
 
-## Command Export (JSON/YAML)
+@action("dataset.remove", schema={"dataset_indices": list})
+def remove_datasets(dataset_indices: typing.List[int]):
+    """Remove datasets by index."""
+    ...
+```
 
-- Action catalog export is available as a macro command:
-  - `chisurf.macros.export_action_catalog(target_path="action_catalog.yaml", file_type="yaml")`
-  - `chisurf.macros.export_action_catalog(target_path="action_catalog.json", file_type="json")`
-- Action execution supports the same operation where the action is registered:
-  - `chisurf.action_execute("action.catalog.export", {"target_path": "action_catalog.yaml", "file_type": "yaml"})`
-- Format can be selected by `file_type` (`yaml`/`json`) or inferred from file
-  suffix when possible.
+The decorator puts the function into the registry under its name. Its
+arguments:
 
-## Macro Entry Alignment
+| Argument | Meaning |
+|---|---|
+| `name` | the name, words joined by dots: `"parameter.value"` |
+| `schema` | the keys the payload must have, each with its type (`None`: any type) |
+| `replayable` | the action can be run again from the history |
+| `debounce_ms`, `debounce_keys` | equal calls within this time (ms) count as one; the keys say which payload values make two calls equal |
+| `side_effect_class` | `"state"`, `"execution"` or `"diagnostic"` |
 
-- Dataset macros now delegate to controller actions by default and use internal
-  `_from_controller` guards to avoid recursive dispatch.
-- This keeps direct macro/script calls aligned with the same routed action path
-  used by GUI entrypoints.
-- Additional experiment/plugin callsites now use controller routing for dataset
-  and fit creation intents, reducing residual string-command macro entry paths.
+Rules:
 
-## MCP Experiment Loading Control
+* One action for one thing the user does. A second way to do the same thing
+  calls the same action.
+* An action takes plain values (numbers, text, lists, dictionaries), so that it
+  can be written to the history and sent from another program.
+* A dataset, fit or parameter is named by its UID where the action has one. A
+  list index changes when the list is sorted.
 
-- Registered actions can set experiment and setup before loading data where those
-  actions are present in the action registry.
-- Use `chisurf.action_catalog()` to inspect the current action surface before
-  calling an action from automation.
-- Nested setup attributes are supported with dotted keys (for example
-  `"noise_model.weight_type"`), which helps configure FCS noise settings,
-  PDA time-window settings (`minimum_time_window_length`), and similar setup
-  controls before dataset load.
+## Call an action
 
-## Project Save/Load Metadata
+```python
+import chisurf.core.actions
 
-- Project and fit save flows embed an action-catalog snapshot into
-  `proj.extra["action_catalog"]`.
-- Project and fit load events include `history_loaded` payload flags to make
-  persisted-history restore status explicit in the operation log.
+chisurf.core.actions.dispatch("dataset.remove", {"dataset_indices": [0]})
+chisurf.core.actions.dispatch("fit.run", {"fit_index": 0})
+```
 
-## Scope Status
+The call goes through the `ActionDispatcher`. It checks the payload against the
+schema, joins equal calls within the debounce time, runs the function and
+writes the event. A name may be written with dots or with underscores
+(`dataset.remove`, `dataset_remove`); the registry finds the same action.
 
-- Direct `history.record(...)` usage is centralized through
-  `chisurf.core.actions._infra`.
-- Remaining work is event-coverage completion: ensuring all state mutations
-  emit routed actions (Phase 9 remains `[PARTIAL]`).
+A call of the decorated function itself (`remove_datasets([0])`) takes the
+same way: the decorator sends it through the dispatcher.
+
+## The catalogue
+
+`chisurf.core.actions.get_action_catalog()` returns every action as a dictionary with the keys
+`name`, `schema`, `replayable`, `debounce_ms`, `debounce_keys` and
+`side_effect_class`. The action `action.catalog.export` and the macro
+`chisurf.macros.export_action_catalog` write it to a JSON or a YAML file. A program that
+steers ChiSurf from outside reads the catalogue to learn what it can call.
+
+A name begins with the thing the action changes: `dataset.`, `fit.`, `model.`,
+`parameter.`, `project.`, `action.`.
+
+## The history
+
+`chisurf.history` is the `OperationHistory` of the session. An event is a
+dictionary with `event_id`, `timestamp`, `action_type`, `summary`, `payload`,
+`source_uid` and `target_uid`.
+
+| Call | What it does |
+|---|---|
+| `record(action_type, summary, payload, ...)` | add an event |
+| `list_events()` | read the events |
+| `subscribe(callback)` | be called with every new event |
+| `step_target(direction)`, `navigate(index)` | go one step back or forward, or to an event |
+| `export_state()`, `import_state(state)` | take out and put back the whole history |
+
+The window shows the events in its log and steps through them with Undo and
+Redo.
+
+Undo and Redo do not run the events again. An event holds the session as it
+was after the step, and `navigate` puts that session back.
+
+## The history in a project
+
+Saving a project writes the history with it. The project carries the entries
+`history_state` (the whole history) and `history_events` (the events alone).
+Loading checks both against each other before anything in the session
+changes; a project whose history does not fit is refused. The events of the
+history and the action catalogue do not count for the fingerprint that says
+whether a project has unsaved changes (`chisurf/core/project/lifecycle.py`):
+saving and loading change them.
+
+## Tests
+
+`test/history/` tests the history, how it is saved and how actions write to
+it. An action is tested without a window: call `dispatch`, then read the
+session and the last event of `chisurf.history`.

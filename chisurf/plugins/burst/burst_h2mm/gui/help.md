@@ -8,11 +8,11 @@ A burst run of the Datasets with bursts of at least about 50 photons, and a dete
 
 ## Steps
 
-1. Pick the [burst run](chisurf:tool/burst_h2mm#workspace_input_rows) and press **Use selected**.
+1. Click the [burst run](chisurf:tool/burst_h2mm#workspace_input_rows) in **Input**.
 2. Check the [detectors](chisurf:tool/burst_h2mm#donor). With PIE or ALEX, add the acceptor excitation: it separates blinking from FRET.
 3. Set the smallest and largest number of [states](chisurf:tool/burst_h2mm#min_states), for example 1 to 4, and the number of [Restarts](chisurf:tool/burst_h2mm#restarts).
 4. Choose the [Decoder](chisurf:tool/burst_h2mm#decoder).
-5. Press [Run](chisurf:tool/burst_h2mm#toolAction_run).
+5. Press [Run H2MM](chisurf:tool/burst_h2mm#toolAction_run).
 6. Read the [results](chisurf:tool/burst_h2mm#results): number of states, efficiencies, rates.
 
 ## Why there is no bin
@@ -138,7 +138,7 @@ the kinetic scheme on *Dwell FRET* draws no arrow for them.
 **A flat likelihood profile means an unidentifiable state.** The **LL scan**
 button profiles the log-likelihood in each state's E and S; a flat curve or a
 window-wide confidence interval says the data do not determine that state, and no
-amount of restarting will change it. The bootstrap (**±**) answers the same
+amount of restarting will change it. **Bootstrap** answers the same
 question a different way, and the two diverge exactly on the poorly identified
 states.
 

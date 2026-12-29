@@ -17,7 +17,7 @@ bug that reached the running GUI during the Lifetime model/UI split:
 
 Run headless in the arm64 env, in its own process:
 
-    QT_QPA_PLATFORM=offscreen python -m pytest \
+    python -m pytest \
         test/gui/test_model_editor_integration.py -p no:cov -o addopts=""
 
 If you change a model, its ``view.json``, the renderer, or the add-fit wiring,

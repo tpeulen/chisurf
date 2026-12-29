@@ -56,6 +56,7 @@ settings
 The symbols and units of the whole documentation are in one table:
 {ref}`symbols-and-units`.
 
+(getting-started-main-window)=
 ## The main window
 
 The window opens with a tabbed column on the left — the **Tools** tree,
@@ -122,10 +123,12 @@ with the manifest's icon. In a narrow window the rightmost groups fold into one
 button each (▾) that lists their tools, and what still does not fit goes behind
 **»**, so every tool stays one click away. In the ribbon's corner,
 **Search…** lists the matching tools of every tab, ▴ folds the ribbon down to
-its tabs (a tab click then shows its buttons until you pick one), **❓ Help**
-opens the documentation and 🌍 switches the language. The menu bar and the
-**Tools** dock list the same tools under the same groups; the dock is a tree
-with a filter.
+its tabs (a tab click then shows its buttons until you pick one), and the pin
+beside it keeps the ribbon as you left it, also at the next start. **Agent**
+opens the AI agent, **❓ Help** the documentation, and 🌍 switches the language.
+The menu bar and the **Tools** dock list the same tools under the same groups;
+the dock is a tree with a filter. A ⚠ after a name marks a tool that is still
+experimental.
 
 ### Colours tell the kind of task
 
@@ -198,6 +201,10 @@ guides:
 — from raw photons to FRET-efficiency populations.
 - {doc}`Computing an FCS correlation curve </guides/09_diffusion_fcs>`
 — correlate a photon stream and fit a diffusion model.
+- {doc}`Confocal scan images </guides/24_scan_images>`
+— open a scanned image and make maps of intensity and lifetime.
+- {doc}`Accessible volumes </guides/23_accessible_volume>`
+— where a dye can be on a structure, and the distances that follow.
 
 Each guide links back to the matching {doc}`concept </concepts/index>` page that
 explains the underlying theory.

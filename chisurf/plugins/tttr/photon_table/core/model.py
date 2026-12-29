@@ -1,11 +1,11 @@
-"""Qt-free model of the photon table.
+"""Model of the photon table.
 
 Loads every record of a TTTR object -- photons and the scanner's marker records
 alike -- into plain numpy arrays and serves paged, channel- and kind-filtered
 slices of them. What each record is (photon, pixel / line / frame marker, other
 marker) is tttrlib's answer (:meth:`tttrlib.CLSMImage.get_record_kinds`, from the
 file header and the scanner's reading routine); the kinds' names and colours are
-declared in ``record_kinds.yaml`` beside this module. No Qt, no GUI: the same
+declared in ``record_kinds.yaml`` beside this module. No GUI: the same
 object drives the EMTK app and a script.
 """
 

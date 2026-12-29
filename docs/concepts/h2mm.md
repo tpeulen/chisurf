@@ -46,11 +46,13 @@ $$
 
 with $\boldsymbol\pi$ the length-$K$ **initial-state** vector, $\mathbf{A}$ the
 $K\times K$ **transition** matrix (rows sum to 1), and $\mathbf{B}$ the
-$K\times C$ **emission** matrix over $C$ channels (rows sum to 1). The per-state
-apparent FRET efficiency is read straight off $\mathbf{B}$,
+$K\times C$ **emission** matrix over $C$ channels (rows sum to 1). The
+proximity ratio of state $i$ ($E_\mathrm{PR}$ of the
+{ref}`conventions <symbols-and-units>`, written $E_i$ on this page) is read
+straight off $\mathbf{B}$,
 
 $$
-E_i^{\text{app}} = \frac{B_{i,DA}}{B_{i,DD} + B_{i,DA}},
+E_i = \frac{B_{i,DA}}{B_{i,DD} + B_{i,DA}},
 $$
 
 and with the $AA$ channel the per-state stoichiometry $S_i$ follows too, so
@@ -162,7 +164,7 @@ plot**.
 
 ### Decoding: "most likely path" is not "how the photons distribute"
 
-Viterbi maximises $P(\mathbf{s}\mid\mathbf{y},\lambda)$ over *whole sequences*.
+Viterbi maximises $P(\mathbf{s}\mid\mathbf{o},\lambda)$ over *whole sequences*.
 That is the right answer for a single trajectory, and the wrong one for the
 question most downstream products actually ask — an occupancy, a per-state
 decay, a per-state spectrum all want *how many photons belong to each state*,
@@ -173,7 +175,7 @@ ambiguous or short-lived ones can vanish entirely.
 
 The unbiased quantity is the **per-photon posterior**
 
-$$\gamma_t(i) = P(s_t = i \mid \mathbf{y}, \lambda)
+$$\gamma_t(i) = P(s_t = i \mid \mathbf{o}, \lambda)
              = \frac{\alpha_t(i)\,\beta_t(i)}{\sum_j \alpha_t(j)\,\beta_t(j)},$$
 
 already formed inside the forward-backward E-step. Its column means are the
@@ -199,7 +201,7 @@ for dwell times — ChiSurf enforces this by deriving dwells and transitions fro
 a Viterbi path even when `jitter` is selected, and recording that it did.
 
 `ffbs` (forward filtering, backward sampling) draws a whole trajectory from
-$P(\mathbf{s}\mid\mathbf{y})$ via $s_N \sim \alpha_N$ and
+$P(\mathbf{s}\mid\mathbf{o})$ via $s_T \sim \alpha_T$ and
 $s_t \sim \alpha_t(i)\,A^{\Delta t}[i, s_{t+1}]$, so it reproduces the marginal
 *and* keeps the dwell structure. Averaging over several draws is multiple
 imputation: the spread across draws is the decoding uncertainty a single Viterbi
@@ -256,17 +258,17 @@ and the molecule looks static. Raising the excitation power widens the upper
 edge but costs photobleaching — which shortens bursts and closes the lower edge.
 
 **Model selection gets conservative fast, because the parameter count grows
-quadratically.** ChiSurf counts free parameters as $k = K^2 + (P-1)K - 1$ for
+quadratically.** ChiSurf counts free parameters as $p = K^2 + (P-1)K - 1$ for
 $K$ states and $P$ photon streams:
 
-| $K$ | $k$ ($P=2$, DD/DA) | $k$ ($P=3$, with AA) |
+| $K$ | $p$ ($P=2$, DD/DA) | $p$ ($P=3$, with AA) |
 |---|---|---|
 | 2 | 5 | 7 |
 | 3 | 11 | 14 |
 | 4 | 19 | 23 |
 | 5 | 29 | 34 |
 
-With $N = 10^5$ photons, $\ln N \approx 11.5$, so going from 3 to 4 states adds
+With $n = 10^5$ photons, $\ln n \approx 11.5$, so going from 3 to 4 states adds
 8 parameters and $8 \times 11.5 \approx 92$ to the BIC penalty. The 4-state
 model must therefore improve the log-likelihood by more than ~46 just to break
 even. This is why state counts above 3–4 need genuinely large photon budgets,
@@ -329,7 +331,7 @@ sum over the bursts.
 | **Restarts**, **Max iterations** | | 1 | random starts per $K$; limit of the iteration, 500 at first |
 | **Min photons / burst** | | photons | smaller bursts are left out; 5 at first |
 | **Decoder** | | | `viterbi` (at first), `jitter` or `ffbs` |
-| table **State**, **E**, **Occupancy** | $E_i^\text{app}$ | 1 | from $\mathbf{B}$; mean of $\gamma_t(i)$ over the photons |
+| table **State**, **E**, **Occupancy** | $E_i$ | 1 | from $\mathbf{B}$; mean of $\gamma_t(i)$ over the photons |
 | table **Transition**, **k (1/s)**, **1/k (ms)** | $k_{ij}$ | s⁻¹, ms | $A_{ij}$ divided by the length of a clock tick |
 
 **Objective.** $\ln\mathcal{L}$ is maximised by Baum-Welch from several random
@@ -350,12 +352,12 @@ With a detector setup that has no donor detector or no FRET acceptor detector
 and `R|R` is not enough.
 
 **Checked.** 1500 simulated bursts (150 297 photons, 50 kHz, clock tick 1 µs)
-of a model with $E^\text{app}$ = 0.25 and 0.75 and rates of 1000 and 600 s⁻¹.
+of a model with proximity ratios of 0.25 and 0.75 and rates of 1000 and 600 s⁻¹.
 $\ln\mathcal{L}$ of the program equals the equation above, evaluated with numpy,
 for $K$ = 1, 2 and 3 (difference below $10^{-5}$ in $-9 \times 10^{4}$); BIC
 and ICL equal their definitions; the Viterbi path is the same for every photon
 and $\gamma$ agrees within $3 \times 10^{-8}$. The fit with $K$ = 2 returns
-$E^\text{app}$ = 0.2506 and 0.7486 and rates of 1031 and 631 s⁻¹; about 1100
+$E_i$ = 0.2506 and 0.7486 and rates of 1031 and 631 s⁻¹; about 1100
 transitions of each kind lie in the data, which is 3 % of statistical error.
 The bootstrap intervals are 0.2489 to 0.2519 and 0.7462 to 0.7503. BIC
 (182 014 against 182 082 for $K$ = 3) and ICL (186 011 against 188 261) pick

@@ -3,7 +3,7 @@
 The wizard edits two spectra — a fluorescence *lifetime* spectrum and a
 *rotation* (anisotropy) spectrum — each a list of ``[amplitude, value]`` pairs.
 They are stored as ``*.spk.json`` files in the plugin's user-settings folder.
-This module owns the (Qt-free) file layout, defaults and (de)serialisation so the
+This module owns the file layout, defaults and (de)serialisation so the
 GUI and CLI share one implementation and it can be unit-tested without a GUI.
 """
 
@@ -76,7 +76,7 @@ def save_spectra(
         The spectra to write.
     mirror_to_default : bool, optional
         When *path* differs from the canonical user default, also copy it there
-        (backing up the previous default). Mirrors the legacy wizard behaviour.
+        (backing up the previous default).
     """
     path = pathlib.Path(path)
     payload = {

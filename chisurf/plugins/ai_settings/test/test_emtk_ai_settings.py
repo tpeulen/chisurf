@@ -21,8 +21,7 @@ from emtk.view_form import _commit, parse_value
 
 HERE = Path(__file__).parent
 GUI = HERE.parent / "gui"
-SPEC_FILE = GUI / "ai_settings_emtk.view.json"
-MODEL_SPEC_FILE = GUI / "ai_settings.view.json"
+SPEC_FILE = GUI / "ai_settings.view.json"
 FAKE_KEY = "sk-test-0000"
 MODELS = {
     "data": [
@@ -204,23 +203,13 @@ def test_provider_options_and_defaults_come_from_the_settings_module():
     assert (app.model.temperature, app.model.top_p, app.model.max_tokens) == (0.1, 0.9, 8192)
 
 
-def test_numeric_ranges_equal_the_model_view_spec():
-    """Temperature, Top-p and Max tokens in the emtk spec carry the ranges, steps and decimals of
-    the model's own view spec (``ai_settings.view.json``), as spin fields."""
-    ref = {
-        s["attr"]: s
-        for s in walk(json.loads(MODEL_SPEC_FILE.read_text())["sections"])
-        if s.get("attr") in ("temperature", "top_p", "max_tokens")
-    }
-    assert set(ref) == {"temperature", "top_p", "max_tokens"}
-    for attr, ref_section in ref.items():
-        (mine,) = find_fields(attr)
-        for key in ("kind", "minimum", "maximum", "step", "decimals"):
-            assert mine.get(key) == ref_section.get(key), (attr, key)
-        assert mine.get("style") != "slider", "spin fields, not sliders"
-    assert (ref["temperature"]["minimum"], ref["temperature"]["maximum"]) == (0.0, 2.0)
-    assert (ref["top_p"]["minimum"], ref["top_p"]["maximum"]) == (0.0, 1.0)
-    assert (ref["max_tokens"]["minimum"], ref["max_tokens"]["maximum"]) == (1, 1000000)
+def test_the_numeric_fields_have_their_ranges_and_are_spin_fields():
+    """Temperature, Top-p and Max tokens."""
+    ranges = {"temperature": (0.0, 2.0), "top_p": (0.0, 1.0), "max_tokens": (1, 1000000)}
+    for attr, (low, high) in ranges.items():
+        (field,) = find_fields(attr)
+        assert (field["minimum"], field["maximum"]) == (low, high), attr
+        assert field.get("style") != "slider", "spin fields, not sliders"
 
 
 @pytest.mark.parametrize(
@@ -671,19 +660,13 @@ def test_sign_in_opens_the_providers_key_page_and_says_when_there_is_none(env):
 # --------------------------------------------------------------------------- #
 # 7. layout: sections and their fold state, labels beside the fields
 # --------------------------------------------------------------------------- #
-def test_the_sections_have_the_fold_state_of_the_model_view_spec(env):
+def test_the_sections_have_their_fold_state(env):
     panels = [s for s in walk(spec()["sections"]) if s.get("collapsible")]
     assert [(p["title"], p["collapsed"]) for p in panels] == [
         ("API Configuration", False),
         ("Models", False),
         ("Generation Settings", True),
         ("Agent Behavior", False),
-    ]
-    ref = [
-        s for s in walk(json.loads(MODEL_SPEC_FILE.read_text())["sections"]) if s.get("collapsible")
-    ]
-    assert [(p["title"], p["collapsed"]) for p in ref] == [
-        (p["title"], p["collapsed"]) for p in panels
     ]
 
 

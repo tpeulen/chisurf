@@ -89,7 +89,7 @@ This is the clearest use of all three roles at once. Detection and fit are two
 steps of Image Tools: **Spot Finder** finds the molecules and writes them into
 each measurement's container, **Region MLE** fits one lifetime per region it
 finds there (see {doc}`84_spot_finder`). In Spot Finder add the CLSM file(s)
-and — optionally — an **Analysis region**.
+and, optionally, a region under **Analysis regions**.
 
 ```{figure} figures/regions.png
 :name: fig-regions
@@ -148,11 +148,11 @@ the same object works wherever there are two of them:
 * the **phasor cursor** is an ellipse — or a polygon, for a cluster that is
   neither round nor elliptical — drawn on $(g,s)$. Because the phasor plane and
   the image are two views of the same pixels, a cursor answers *which pixels have
-  that lifetime*; the **Selected** dock is the intensity map gated by it.
+  that lifetime*; the **Selected** tab is the intensity map gated by it.
 * the **colocalization gate** is drawn on the joint intensity histogram, whose
   axes carry the intensities themselves. The typed box, a painted population and
   any shape you draw are entries in one list, so "this cloud **and** above that
-  threshold" is expressible — previously a painted gate simply overrode the box.
+  threshold" is expressible.
 * **ndX's** gates are the same thing under another name. Its selections
   carry per-row *enabled* and *invert* and combine by AND, which is exactly a
   region collection; `chisurf.core.roi.selections` converts between them:
@@ -168,13 +168,11 @@ the same object works wherever there are two of them:
   Note the two conventions: `contains` answers where a point is *inside*, ndX's
   `get_mask` answers where it is *excluded*. `excluded()` names the second so it
   is not re-derived — and re-derived wrongly — at each call site. Saving through
-  a collection also fixes a real loss: ndX's own loader rebuilds only
-  rectangles, so a saved ellipse or painted population silently disappeared on
-  reload.
+  a collection keeps every shape, an ellipse and a painted population included.
 
 ## Getting a region in
 
-The **Analysis region** list accepts, and tells them apart by content:
+**Load regions** in the **Analysis regions** list accepts, and tells them apart by content:
 
 * a **ROI JSON** saved by any ChiSurf tool — geometry, name and nested boolean
   combinations, so a union of three polygons reloads as one;
@@ -184,7 +182,7 @@ The **Analysis region** list accepts, and tells them apart by content:
 
 ## From the command line
 
-The GUI's **Analysis region** panel and `--roi` are the same setting; the
+The **Analysis regions** panel of the window and `--roi` are the same setting; the
 editor's **Save regions** writes a file the CLI reads.
 
 ```bash
@@ -290,17 +288,26 @@ Settings cross an RPC boundary as plain data, so `roi=` (the analysis region)
 also accepts the serialised form a region takes in a project file — a region set in the GUI
 survives a save, a reload and the transfer to a calculation that runs without a window.
 
-## Region MLE: the demo's fit assumptions
+## Region MLE: check with the example
 
-**Load example** in Region MLE simulates a four-object field, detects it with
-the standard Spot Finder workflow and fills the panel in. It is a lifetime exercise using the **2I\* (P+2S)**
-objective. Its individual simulated molecules have frozen dipole orientations. Their
-parallel/perpendicular intensity ratios therefore differ from the orientationally
-averaged anisotropy assumed by the fixed r0 and rho settings. Inspect **Decay**:
-the split-channel residuals can be strongly systematic even when the lifetime
-matches the explicit reference. This example does not validate anisotropy or a
-good polarized fit. A photon emitted after the end of the 8.192 ns laser period is counted in
-the next one, in the simulated stream and in the fit ({ref}`concept-tcspc-synthetic-decays`).
+**Load example** in Region MLE simulates a scan of 48 × 48 pixels with four
+objects, detects them with the standard Spot Finder workflow and fills the
+settings in. Each object has one lifetime and about 60 000 photons. Its dyes
+rotate with ρ = 1 ns at r0 = 0.38, the values the fit holds fixed. Press
+**▶ Run**:
+
+| Region | Simulated τ (ns) | Fitted τ (ns) | Photons | 2I\* |
+|---|---|---|---|---|
+| 1 | 1.0 | 1.01 | 60 555 | 1.23 |
+| 2 | 3.6 | 3.62 | 59 971 | 0.92 |
+| 3 | 2.2 | 2.21 | 60 397 | 1.22 |
+| 4 | 0.6 | 0.60 | 60 294 | 0.97 |
+
+VV and VH are fitted together with the objective **2I\* (P+2S)**; a 2I\* near
+1 means that the model describes the region. **Decay** shows the decay and the
+fit of the selected region. A photon emitted after the end of the 8.192 ns
+laser period is counted in the next one, in the simulated stream and in the
+fit ({ref}`concept-tcspc-synthetic-decays`).
 
 ```{figure} figures/region_mle_native_wide_counts.png
 :name: fig-region-mle-demo

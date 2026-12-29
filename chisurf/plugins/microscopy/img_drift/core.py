@@ -1,4 +1,4 @@
-"""Qt-free compute for the drift-correction plugin.
+"""Compute for the drift-correction plugin.
 
 Loads a TIFF stack or a photon stream through the shared image-source seam,
 measures the inter-frame drift, and removes it. The GUI, the CLI and the tests

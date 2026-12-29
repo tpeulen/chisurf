@@ -9,7 +9,7 @@ and **Show islands on the map** is switched on. Writes ``ndxplorer_find_projecti
 The data folder is taken from ``TTTRLIB_DATA`` (or ``CHISURF_TTTR_DATA``). Run from the repository root with
 ``CHISURF_SETTINGS_DIR`` pointing at a scratch folder::
 
-    QT_QPA_PLATFORM=offscreen PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_projections_shot.py
+    PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_projections_shot.py
 """
 
 from __future__ import annotations

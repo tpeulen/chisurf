@@ -16,11 +16,11 @@ written because the viewer this project needed did not exist:
   target is a Pyodide-capable stack: no C extension to build, no native
   toolkit to ship, no per-platform wheel. That single constraint is the reason
   the interface is drawn as quads through a six-operation painter rather than
-  built from Qt widgets, and the reason the renderer talks WebGPU.
+  built from widgets of a desktop toolkit, and the reason the renderer talks WebGPU.
 - **It has to be embeddable — in a web app and in Python.** A viewer that can
   only be a window is not much use inside an analysis tool. Chimol is a
-  renderer with hosts around it: a Qt widget, a toolkit-free desktop window,
-  and a browser canvas, all driving the same code.
+  renderer with hosts around it: a dock of an emtk program such as ChiSurf, a
+  desktop window and a browser canvas, all driving the same code.
 - **It has to scale to large integrative models.** Not one protein — nuclear
   pores, bead models, assemblies with millions of copies of a handful of
   shapes. That is a different engineering problem from drawing a single PDB
@@ -46,7 +46,7 @@ Use PyMOL or ChimeraX for what they are good at. Chimol is here so that the
   when optional dependencies are installed.
 - Secondary-structure assignment using a lightweight DSSP-like algorithm
   (no external DSSP binary required).
-- Runs inside ChiSurf or as a standalone Qt app (`python -m chisurf.plugins.chimol`).
+- Runs inside ChiSurf or in a window of its own (`python -m chisurf.plugins.chimol`).
 
 ## Quickstart (ChiSurf)
 
@@ -64,10 +64,9 @@ python -m chisurf.plugins.chimol
 
 ## Dependencies
 
-- Required: Python 3.9+, Qt (via `qtpy`), NumPy.
+- Required: Python 3.10+, emtk, wgpu, NumPy.
 - Optional:
   - `mdtraj` for trajectory loading and DSSP comparison tests.
-  - `PyOpenGL` for explicit GL entry points (QtGL renderer).
   - `IMP` (via `chisurf.fio.structure.coordinates`) for structure IO when available.
 
 ## Configuration
@@ -89,10 +88,9 @@ python -m chisurf.plugins.chimol
 - The engine is the `chimol` package (`~/dev/chimol`): `core/` (object model,
   `viewer.py::Viewer`), `render/` (WebGPU backend, WGSL), `chrome/` (in-viewport
   UI on `emtk/`), `viewport/`, `commands/`, `io/`, `plugins/` (the plugin API and
-  the in-tree plugins), `hosts/{qt,native,web}`. See chimol's `AGENTS.md` for
-  the layering and the plugin API; this ChiSurf package is the Qt dock wrapper
-  (`chimol.hosts.qt`) and the test suite.
-- For standalone development, ensure `QT_API` is set (e.g., `PySide6` or `PyQt5`).
+  the in-tree plugins), `hosts/{native,web}`. See chimol's `AGENTS.md` for
+  the layering and the plugin API; this ChiSurf package is the dock
+  window (`app.py`) and the test suite.
 - Keep user-visible strings using the Chimol name.
 
 ## Credits — what chimol was built by reading
@@ -154,8 +152,7 @@ It extracts them, emits the module skeleton with the four required docstring
 sections, writes the recording-painter test, registers the module in
 `CONTROL_MODULES`, and prints the public methods still to implement in source
 order. `emtk/control.py` supplies the contract the skeleton
-subclasses, and `emtk/qt_host.py` is what makes any of them
-usable in a Qt form without a second implementation.
+subclasses.
 
 ### Licences
 

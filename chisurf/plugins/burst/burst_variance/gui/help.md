@@ -8,9 +8,9 @@ A burst run of the Datasets, with PIE or ALEX data for the stoichiometry and sep
 
 ## Steps
 
-1. Pick the [burst run](chisurf:tool/burst_variance#workspace_input_rows) and press **Use selected**.
+1. Click the [burst run](chisurf:tool/burst_variance#workspace_input_rows) in the **Input** section.
 2. Set the [photons per slice](chisurf:tool/burst_variance#bva__photons_per_slice).
-3. Press [Run](chisurf:tool/burst_variance#run).
+3. Press [Run variance analysis](chisurf:tool/burst_variance#run).
 4. Read the [FRET plot](chisurf:tool/burst_variance#bva_plot) first, then the [combined map](chisurf:tool/burst_variance#tab_3), which separates a change of distance from bleaching.
 
 ## How it works
@@ -79,8 +79,8 @@ operations, not as columns. In ndX the *static BVA* and *static SVA* cut templat
 - **Stoichiometry variance (SVA)**: SD(Sapp) against S, with the shot-noise curve and √φ₀ times it.
 - **Anisotropy variance (AVA)**: SD(r) against the burst's anisotropy, one colour per detector;
   the dynamic bursts highlighted.
-- **Combined map**: SD(Sapp) against SD(Proximity Ratio). Bursts dynamic in E only, in green, are
-  conformational dynamics; bursts dynamic in S (purple, red) are photophysics or coincidences.
+- **Combined map**: SD(Sapp) against SD(Proximity Ratio). Static bursts are blue. Bursts dynamic in E only (orange) are
+  conformational dynamics; bursts dynamic in S (purple; brown when E changes too) are photophysics or coincidences.
 
 ## Problems
 

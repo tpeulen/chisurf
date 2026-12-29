@@ -1,12 +1,6 @@
-"""Qt-free binning of a TTTR file into intensity traces.
+"""Binning of a TTTR file into intensity traces, one per detector or routing channel.
 
-This reproduces ``IntensityTrace.process_ptu`` / ``_process_routing_channels`` of the legacy
-Qt tool (``chisurf.plugins.tttr.intensity_trace``) with vectorised numpy and with the detector
-mapping (or channel list) passed as an argument instead of read from the global saved-setups
-store. Imports are numpy, tttrlib (guarded) and the standard library only.
-
-Binning rule (tttrlib ``compute_intensity_trace``, which the legacy engine calls on a sub-TTTR
-of the selected photons): ``clocks_per_bin = max(1, floor(window / macro_time_resolution))``,
+Binning rule (that of tttrlib's ``compute_intensity_trace`` for the selected photons): ``clocks_per_bin = max(1, floor(window / macro_time_resolution))``,
 photon *t* falls into bin ``t // clocks_per_bin``, and a trace has
 ``last_macro_time // clocks_per_bin + 1`` bins, so each trace is as long as *its own* last
 photon. The traces are then zero-padded to the longest one.
@@ -98,7 +92,7 @@ def bin_trace(
         detector without any photon after gating gives an all-zero column. Series are in mapping order.
     channels
         Used only when *detectors* is empty or ``None``: routing channels, one series each,
-        labelled ``"Ch<n>"`` (the legacy engine's label). A channel without photons gives an
+        labelled ``"Ch<n>"``. A channel without photons gives an
         all-zero column. With neither *detectors* nor *channels*, every routing channel used
         in the file is binned (ascending).
     selected
@@ -111,15 +105,6 @@ def bin_trace(
         ``(time_axis, counts, labels)``: *time_axis* is ``arange(bins) * time_window_s``,
         *counts* is ``(bins, series)`` float64, *labels* a list of ``str``. When nothing can
         be binned: ``(array([]), zeros((0, 0)), [])``.
-
-    Notes
-    -----
-    Differences from the legacy engine, all in cases where it fails: the legacy fallback
-    (no detector mapping) raised ``KeyError``/returned an empty trace when called with a
-    channel list, because it indexed a dict with ``0``; here an empty or absent mapping uses
-    *channels*, and with neither, all used routing channels. Series shapes are identical to the
-    legacy engine; its gates were inclusive, here they are the setup's half-open ranges (one
-    channel less at the upper edge of each gate).
     """
     window_s = float(time_window_s)
     obj = _open(tttr)

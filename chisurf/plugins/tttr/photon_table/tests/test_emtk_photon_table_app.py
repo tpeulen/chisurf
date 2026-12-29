@@ -31,7 +31,7 @@ from chisurf.plugins.tttr.photon_table.gui.model import PhotonTableViewModel
 
 HERE = Path(__file__).parent
 GUI = HERE.parent / "gui"
-SPEC_FILE = GUI / "photon_table_emtk.view.json"
+SPEC_FILE = GUI / "photon_table.view.json"
 REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
 SAMPLE = REPO / "test" / "data" / "tttr" / "BH" / "132" / "BH_SPC132.spc"
 TABLE = "rows"

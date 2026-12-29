@@ -1,6 +1,6 @@
-"""Native FCS confocal calculator: the form, Guide and ? over a Qt-free model.
+"""Native FCS confocal calculator: the form, Guide and ? over a model.
 
-The form is ``fcs_calculator_emtk.view.json`` drawn by :func:`emtk.view_form.draw_form` over
+The form is ``fcs_calculator.view.json`` drawn by :func:`emtk.view_form.draw_form` over
 :class:`.model.ConfocalModel`; this app adds the Guide / Help row, the settings-file dialogs and a
 scroll region, so a narrow window keeps every panel reachable.
 """
@@ -43,7 +43,7 @@ TOUR_KEYS = {
 class ConfocalApp(ImApp):
     def __init__(self, model=None):
         self.model = model or ConfocalModel()
-        self.spec = json.loads((HERE / "fcs_calculator_emtk.view.json").read_text(encoding="utf-8"))
+        self.spec = json.loads((HERE / "fcs_calculator.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (640, 480))
         self.item_rects = {}
         self.dialog = None
@@ -71,36 +71,6 @@ class ConfocalApp(ImApp):
         )
         self.form.on_used = self.tour.notify_used
         super().__init__(self.render, continuous=False)
-
-    # -- compatibility with the stream's API (and the capture script) --------------------
-    @property
-    def dye(self):
-        return self.model.dye
-
-    @dye.setter
-    def dye(self, value):
-        self.model.dye = value
-
-    @property
-    def shape(self):
-        return ("Sphere", "Ellipsoid", "Cylinder").index(self.model.shape_type)
-
-    @shape.setter
-    def shape(self, index):
-        self.model.shape_type = ("Sphere", "Ellipsoid", "Cylinder")[int(index)]
-
-    def edited(self, attr):
-        {
-            "conc_nM": self.model.conc_edited,
-            "num_mols": self.model.N_edited,
-            "invN": self.model.invN_edited,
-        }.get(attr, self.model.recompute)()
-
-    def apply_dye(self):
-        return self.model.apply_dye()
-
-    def settings(self):
-        return self.model.settings()
 
     # -- actions -----------------------------------------------------------------------
     def target_rect(self, key):

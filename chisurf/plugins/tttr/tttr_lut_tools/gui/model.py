@@ -1,6 +1,6 @@
-"""Qt-free model behind the native LUT Tools window.
+"""Model behind the native LUT Tools window.
 
-:class:`LutToolModel` is the one object the ``lut_tools_emtk.view.json`` spec
+:class:`LutToolModel` is the one object the ``lut_tools.view.json`` spec
 reads and writes. It wraps :class:`~.controller.LutWorkspace` (which holds the
 compute view-model of tab 1 and the assign/preview state of tab 2) and adds what
 a form needs: flat parameter attributes, the three table sources, action methods

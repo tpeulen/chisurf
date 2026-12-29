@@ -1036,7 +1036,7 @@ def test_no_qt_is_imported_by_the_app_or_the_model_sources():
 
 
 def test_the_model_methods_run_headless_without_a_host(work, tmp_path):
-    """Export, CSV and Delete are model methods: they need neither the app nor Qt."""
+    """Export, CSV and Delete are model methods: they do not need the app."""
     from chisurf.plugins.tttr.trace_browser.gui.model import TraceBrowserModel
 
     model = TraceBrowserModel()

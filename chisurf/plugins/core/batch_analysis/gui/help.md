@@ -42,7 +42,7 @@ free parameters. Look at **Chi2r** first: a much larger value than for the other
 ## Problems
 
 - The fit of one sample is poor although the model should fit: its values are far from those of the template, and the search stopped at another minimum. Fit this sample by hand from other start values.
-- The errors of a parameter are not in the table. Get them for single fits with **Sample…** in the Analysis panel.
+- The errors of a parameter are not in the table. Get them for single fits with **Sample…** in the **Analysis** dock.
 
 ## Learn more
 

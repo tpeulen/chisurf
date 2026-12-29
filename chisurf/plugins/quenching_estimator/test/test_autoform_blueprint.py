@@ -1,12 +1,11 @@
 """Tests for the autoform view-spec generation that makes QuEst a plugin blueprint.
 
-The Qt form is *generated* from the parameter catalog (``quest.view.json``),
+The form is *generated* from the parameter catalog (``quest.view.json``),
 not hand-built. This file tests the generation path, the form model's
 binding contract, and the properties that make the same spec reusable by
 the web UI and a host like ChiSurf or Electron.
 
-These tests run **without** Qt or ChiSurf (they test the data, not the widget).
-The widget-level tests live in ``test_gui_widget.py`` and ``test_gui_simulation.py``.
+These tests check the data, not the drawing.
 
 The blueprint invariant: one catalog → one generated spec per language →
 rendered by any toolkit. If the spec drifts from the catalog, these fail.
@@ -124,7 +123,7 @@ class TestFormModelContract:
         from chisurf.plugins.quenching_estimator.gui.form_model import ProjectFormModel
 
         model = ProjectFormModel()
-        # The model must not be a QWidget — it is the headless state.
+        # The model is the headless state, not a widget.
         assert not hasattr(model, "show")
         assert not hasattr(model, "close")
 
@@ -197,7 +196,7 @@ class TestCrossSurfaceConsistency:
 class TestWebAutoformRenderer:
     """The web frontend ships its own React autoform renderer. The spec the
     backend serves must be structurally compatible with what the renderer
-    expects — the same section vocabulary as the Qt side.
+    expects — the same section vocabulary as the window.
     """
 
     def test_the_backend_serves_the_spec(self) -> None:

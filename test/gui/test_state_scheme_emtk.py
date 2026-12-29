@@ -2,12 +2,8 @@
 
 from __future__ import annotations
 
-import os
-
 import numpy as np
 import pytest
-
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from chisurf.emtk.fit_pages.pages.state_scheme_emtk import (  # noqa: E402
     SchemeBinding,

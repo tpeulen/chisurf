@@ -4,7 +4,7 @@ The native emtk FRET window (Docking & Screening selected), driven headlessly: *
 Runs 3, Iterations 60, **Run**, wait for the three runs, write ``figures/88_docking_results.png``.
 Run from the repository root with ``CHISURF_SETTINGS_DIR`` pointing at a scratch folder::
 
-    QT_QPA_PLATFORM=offscreen PYTHONPATH=docs/guides:. python docs/guides/screenshots/fret_docking_emtk.py
+    PYTHONPATH=docs/guides:. python docs/guides/screenshots/fret_docking_emtk.py
 
 It needs an IMP.bff that links IMP: the build without IMP (``IMP.bff.get_build() == "core"``) has no
 docking, and the picture would show that message in place of results.

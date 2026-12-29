@@ -50,10 +50,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "chisurf" / "test-resources" / "gate"
 MARKERS = "not slow and not e2e and not gui and not widget"
-#: The environment the gate runs with: offscreen, one thread per numeric library, the
+#: The environment the gate runs with: one thread per numeric library, the
 #: resource guard's limits (see okf/workflows/testing.md).
 ENV = {
-    "QT_QPA_PLATFORM": "offscreen",
     "PYTHONUNBUFFERED": "1",
     "PYTHONUTF8": "1",
     "LC_NUMERIC": "C",

@@ -11,8 +11,6 @@ METHOD_LOAD_IMAGE = "tttr_image_browser.images.load"
 METHOD_EXPORT_TIFF = "tttr_image_browser.export.tiff"
 METHOD_CONTRACT = "tttr_image_browser.contract.describe"
 
-LEGACY_METHODS: dict[str, str] = {}
-
 
 def service_success(result: Any) -> dict[str, Any]:
     """Return a successful RPC envelope.
@@ -83,5 +81,4 @@ def contract_descriptor() -> dict[str, Any]:
             METHOD_EXPORT_TIFF,
             METHOD_CONTRACT,
         ],
-        "legacy_aliases": LEGACY_METHODS,
     }

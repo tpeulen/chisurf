@@ -49,5 +49,3 @@ width they need, the tail is compressed.
 analysis record (*Analysis*), free-form *Metadata*, *External data* references
 (drop files on the dock to add them) and the mmCIF *Export*.
 ```
-
-The figures are made by `docs/guides/screenshots/fit_window_emtk.py`.

@@ -8,7 +8,7 @@ the guide's caption says that the failing row is a demonstration.
 Writes ``plugin_check.png`` and ``plugin_check_failure.png``. Run from the repository root with
 ``CHISURF_SETTINGS_DIR`` pointing at a scratch folder::
 
-    QT_QPA_PLATFORM=offscreen PYTHONPATH=docs/guides:. python docs/guides/screenshots/plugin_check_shot.py
+    PYTHONPATH=docs/guides:. python docs/guides/screenshots/plugin_check_shot.py
 """
 
 from __future__ import annotations

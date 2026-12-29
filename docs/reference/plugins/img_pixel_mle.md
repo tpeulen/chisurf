@@ -25,7 +25,7 @@ Fit a fluorescence decay in every pixel of a scan and show the lifetime as a map
 
 ## Steps
 
-1. Add the [scans](chisurf:tool/img_pixel_mle#files) and the **IRF file**.
+1. On the **Data** tab select the [scans](chisurf:tool/img_pixel_mle#files) and press **Use selected**; do the same for the **IRF file**.
 2. Enter the [VV and VH channels](chisurf:tool/img_pixel_mle#channels_parallel_text) and the range **Fit start** to **Fit stop**, in channels after the binning.
 3. Set [Min photons](chisurf:tool/img_pixel_mle#min_photons). Pixels with fewer photons are not fitted. A scan of several frames is fitted frame by frame; tick **Sum frames** to add the frames up and fit one image.
 4. Choose the [Fit model](chisurf:tool/img_pixel_mle#fit_model): **fit23** has one lifetime and the anisotropy, **fit24** two lifetimes, **fit25** picks the best of four given lifetimes.
@@ -64,50 +64,6 @@ The error of a lifetime from N photons is about τ/√N at best: 100 photons giv
 ## Parameters
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
-
-### Analysis
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| CLSM imaging files | `sel_files` | path_list |  | Confocal (CLSM) TTTR image file(s) to analyse. Drag-drop to add. |
-| IRF file | `sel_irf_files` | path_list |  | IRF TTTR measurement (the first file is used). |
-| VV channels | `channels_parallel_text` | str |  | Space-separated routing channels forming the VV detection. |
-| VH channels | `channels_perpendicular_text` | str |  | Space-separated routing channels forming the VH detection. |
-| Fit start | `micro_time_start` | int | 0 … 1000000 | Fit-window start on the binned micro-time axis. |
-| Fit stop | `micro_time_stop` | int | 1 … 1000000 | Fit-window stop on the binned micro-time axis. |
-| Micro-time binning | `micro_time_binning` | int | 1 … 100000 | Integer down-binning of the micro-time axis before fitting. |
-| Min photons | `min_photons` | int | 1 … 10000000 | Pixels with fewer photons in the fit window are not fitted. |
-| Region | `roi_path` | file |  | Optional region confining the fit to part of the frame — regions saved in CLSM Draw (.json), a Cellpose segmentation (_seg.npy), a label image or a binary mask. Leave empty to fit the whole frame. |
-
-### IRF preparation
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| Threshold | `irf_threshold` | float | 0.0 … 1.0 | Fraction of the IRF maximum below which bins are zeroed. |
-| Shift VV | `shift_sp` | float | -1000.0 … 1000.0 | Parallel-channel sub-bin IRF shift. |
-| Shift VH | `shift_ss` | float | -1000.0 … 1000.0 | Perpendicular-channel sub-bin IRF shift. |
-
-### Fit flags
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| 2I* (P+2S) | `twoi_star` | bool |  | Optimise P+2S instead of P and S separately. |
-| BIFL scatter | `bifl_scatter` | bool |  | Reduce Istar by the background contribution. |
-
-### Background
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| Subtract | `use_bg` | bool |  | Subtract a flat background from the fit window. |
-| bg VV | `bg_p` | float | 0.0 … 1000000.0 | Parallel background counts spread over the fit window. |
-| bg VH | `bg_s` | float | 0.0 … 1000000.0 | Perpendicular background counts spread over the fit window. |
-
-### Performance
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| Engine | `engine` | choice | choices: auto, fast, loop | How the photons are sorted into pixels. auto and fast: all at once; loop: pixel by pixel, slow, for comparison. The result is the same. |
-| Threads | `n_workers` | int | 0 … 256 | Fit worker threads. 0 = auto (cpu − 1); 1 = serial. |
 
 ### Settings
 
@@ -167,6 +123,36 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | γ | `p4_value` | float | 0.0 … 1.0 | Starting dimensionless scatter/background fraction (0–1); the remainder is assigned to the fluorescence decay. |
 | fix | `p4_fix` | bool |  | Hold gamma fixed during the fit. |
 
+### IRF preparation
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Threshold | `irf_threshold` | float | 0.0 … 1.0 | Fraction of the IRF maximum below which bins are zeroed. |
+| Shift VV | `shift_sp` | float | -1000.0 … 1000.0 | Parallel-channel sub-bin IRF shift. |
+| Shift VH | `shift_ss` | float | -1000.0 … 1000.0 | Perpendicular-channel sub-bin IRF shift. |
+
+### Fit flags
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| 2I* (P+2S) | `twoi_star` | bool |  | Optimise P+2S instead of P and S separately. |
+| BIFL scatter | `bifl_scatter` | bool |  | Reduce Istar by the background contribution. |
+
+### Background
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Subtract | `use_bg` | bool |  | Subtract a flat background from the fit window. |
+| bg VV | `bg_p` | float | 0.0 … 1000000.0 | Parallel background counts spread over the fit window. |
+| bg VH | `bg_s` | float | 0.0 … 1000000.0 | Perpendicular background counts spread over the fit window. |
+
+### Performance
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Engine | `engine` | choice | choices: auto, fast, loop | How the photons are sorted into pixels. auto and fast: all at once; loop: pixel by pixel, slow, for comparison. The result is the same. |
+| Threads | `n_workers` | int | 0 … 256 | Fit worker threads. 0 = auto (cpu − 1); 1 = serial. |
+
 ### Lifetime map
 
 | Parameter | Attribute | Type | Range / options | Meaning |
@@ -185,4 +171,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_pixel_mle/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_pixel_mle/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_pixel_mle/gui/pixel_mle.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_mle/gui/pixel_mle_emtk.view.json`

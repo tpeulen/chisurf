@@ -11,6 +11,13 @@ tags: [guides, sampling, fret, plugins, structure]
 command and a Python runner. **What you get:** an RMF3 trajectory of conformations, and per frame the total
 energy, the restraint $\chi^2$ and the RMSD to the start. Theory: [Protein Monte Carlo](../concepts/protein_monte_carlo.md).
 
+:::{important}
+The run writes its frames as RMF and needs an `IMP.bff` with IMP and RMF. The ChiSurf installers contain an
+`IMP.bff` without them (build `core`): there `csc proteinmc` stops before the first trial with *this IMP.bff
+(build 'core') has no RmfStructureWriter* and writes no file. `python -c "import IMP.bff; print(IMP.bff.get_build())"`
+prints the build of your installation.
+:::
+
 ## 1. What you need
 
 - A structure: a local PDB or PQR file, or a four-character PDB id (fetched from the RCSB).
@@ -77,8 +84,7 @@ Figure script: `docs/guides/screenshots/proteinmc_run.py`.
 Check that the restraint $\chi^2$ reaches about the number of distances and stays there; a plateau far above
 means the restraint cannot be met with the moves allowed (a restricted move map, a step too small, too few
 trials). The RMSD shows how far the walk went; it keeps rising while the walk is still exploring. Open the RMF3
-in the [molecular viewer](44_molecular_viewer.md) to look at the frames. Writing RMF needs an RMF-enabled
-`IMP.bff` build; where it is missing the run fails when it opens the output.
+in the [molecular viewer](44_molecular_viewer.md) to look at the frames.
 
 ## Theory
 

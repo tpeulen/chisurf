@@ -106,17 +106,17 @@ gui:
       # Opacity of the selected fit's curves and of the other fits of a group
       # (0-1); 0 is invisible.
       active_transparency: 1
-      auto_corr: "#ff00ff"
-      data: "#ffa629"
+      auto_corr: "#b07be0"
+      data: "#f2a33a"
       inactive_transparency: 0.4
-      irf: "#4284f5"
-      model: "#d400cd"
+      irf: "#4f8fe8"
+      model: "#e070c4"
       region_selector: "#26a298"
       # Opacity of the fit-range band, 0-255. It covers the whole selected
       # range, so anything much above this reads as a fill rather than as a
       # highlight and the data underneath is hard to follow.
-      region_selector_alpha: 50
-      residuals: "#df0101"
+      region_selector_alpha: 28
+      residuals: "#e2574c"
     enable_grid: true
     # Grid strength, 0-1: 0 none, 0.3 the theme's own grid, 1 solid lines. A
     # strong grid buries an eighty-pixel residual strip; "Grid strength" writes it.

@@ -44,6 +44,9 @@ distance $\delta$ apart in time. For the single-point analogue, see
 | directed flow $v$ | $\tau_\mathrm{max} = \delta/v$ | $\delta$ |
 | anomalous, exponent $\alpha$ | $\tau_\mathrm{max}\propto \delta^{2/\alpha}$ | — |
 
+Here $D$ is the diffusion coefficient and $w$ the lateral $1/e^2$ radius of the
+focus ($w_{xy}$ of the {ref}`table of symbols <symbols-and-units>`).
+
 The scaling is the measurement. Doubling $\delta$ and watching whether the peak
 doubles or quadruples separates flow from diffusion without fitting anything,
 and it does so per position.
@@ -166,9 +169,10 @@ $$
 \mathrm{Pe} = \frac{v\,\delta}{D} \gtrsim 20,
 $$
 
-which is the pair-correlation counterpart of the FCS visibility threshold
-$v \gtrsim 4D/w_0$ ({ref}`concept-fcs-correlation`). Below it there is nothing
-to find and no amount of acquisition will produce it.
+that is, once the flow crosses $\delta$ five times faster than diffusion does.
+The counterpart in FCS ({ref}`concept-fcs-correlation`) is $v \gtrsim 4D/w$: the
+flow time $w/v$ through the focus is shorter than the diffusion time $w^2/(4D)$.
+Below it there is nothing to find and no amount of acquisition will produce it.
 
 ## Practical conventions
 

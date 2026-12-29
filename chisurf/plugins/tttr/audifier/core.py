@@ -401,7 +401,7 @@ def _normalize_rms(y: np.ndarray, target_rms: float = 0.06) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------
-# Old ping-train synthesis (kept for backward compatibility)
+# Ping-train synthesis
 # ---------------------------------------------------------------------------
 
 
@@ -413,7 +413,7 @@ def _synthesize_ping(
     channel_cfg: dict[int, ChannelConfig],
     master_gain: float = 0.8,
 ) -> np.ndarray:
-    """Original per-frame ping-train synthesis.  See `synthesize_audio_from_envelopes`."""
+    """Per-frame ping-train synthesis.  See `synthesize_audio_from_envelopes`."""
     envelopes = np.asarray(envelopes, dtype=np.float64)
     n_frames = envelopes.shape[0]
     frame_samps = int(round(frame_width_s * sample_rate))
@@ -567,7 +567,7 @@ def synthesize_audio_from_envelopes(
     ----------
     continuous : bool
         If True  → smooth legato synthesis with reverb (warmer, less clicky).
-        If False → original per-frame ping-train (more percussive, faithful to
+        If False → per-frame ping-train (more percussive, faithful to
                    photon arrival granularity).
     """
     if continuous:

@@ -10,9 +10,10 @@ anchor: concept-pda3c
 # Three-colour PDA (PDA3c)
 
 :::{note}
-Formerly **tcPDA**. The name is now `PDA3c`, pairing with `PDA2c` for the
-two-colour method, so the colour count reads the same way in every spelling —
-module (`pda3c`), class (`Pda3cModel`) and prose.
+The literature calls the method **tcPDA** {cite}`barth2019`. ChiSurf names it
+`PDA3c`, as it names the two-colour method `PDA2c`, so the colour count reads
+the same way in every spelling — module (`pda3c`), class (`Pda3cModel`) and
+prose.
 :::
 
 Two-colour FRET measures one distance per molecule. Label three sites and you
@@ -75,15 +76,16 @@ other.
 
 ## What a burst looks like
 
-A burst under alternating excitation carries five photon counts:
+A burst under alternating excitation carries five photon counts (the counted
+photons, background included):
 
 | symbol | excitation → detection |
 | --- | --- |
-| $F_{BB}$ | blue → blue |
-| $F_{BG}$ | blue → green |
-| $F_{BR}$ | blue → red |
-| $F_{GG}$ | green → green |
-| $F_{GR}$ | green → red |
+| $S_{BB}$ | blue → blue |
+| $S_{BG}$ | blue → green |
+| $S_{BR}$ | blue → red |
+| $S_{GG}$ | green → green |
+| $S_{GR}$ | green → red |
 
 Under blue excitation a photon lands in one of three channels, so the counts
 follow a **trinomial** distribution; under green excitation only two channels
@@ -93,10 +95,13 @@ two partitions, marginalised over how many of the observed counts were
 background:
 
 $$
-L(F \mid p, B) = \sum_{b \le F}
+L(S \mid p, B) = \sum_{b \le S}
    \Big[\prod_c \mathrm{Pois}(b_c; B_c)\Big]\,
-   \mathrm{Multinom}(F - b;\, p).
+   \mathrm{Multinom}(S - b;\, p).
 $$
+
+Here $S$ stands for the counts of the channels $c$, $b_c$ for the background
+photons among them and $B_c$ for the mean background of a channel per burst.
 
 This is where PDA3c departs from two-colour PDA in kind, not degree. Two-colour
 PDA builds an **S1S2 count matrix** and fits a one-dimensional projection of it;
@@ -257,8 +262,7 @@ how the data was segmented.
 **Two exchanging states give rates within their error bars.** On bursts of 60 and
 50 photons simulated by an independent route (distances of every state drawn for
 each burst, occupation times sampled, photons split multinomially), rates of 200
-and 300 s⁻¹ in a window of 2 ms come back as 204 ± 11 and 304 ± 17 s⁻¹. Before
-version 26.1 the same data gave 285 and 380 s⁻¹.
+and 300 s⁻¹ in a window of 2 ms come back as 204 ± 11 and 304 ± 17 s⁻¹.
 
 **With three or more states a fitted rate is an exchange timescale, not a rate
 measurement.** Each state is reduced to its distance-averaged probability vector
@@ -295,8 +299,8 @@ functions of `chisurf/core/fluorescence/pda3c/`.
 
 **Assumptions.**
 
-1. A burst has $N_B = F_{BB}+F_{BG}+F_{BR}$ photons after blue excitation and
-   $N_G = F_{GG}+F_{GR}$ after green excitation. Both numbers are taken as
+1. A burst has $N_B = S_{BB}+S_{BG}+S_{BR}$ photons after blue excitation and
+   $N_G = S_{GG}+S_{GR}$ after green excitation. Both numbers are taken as
    given; only the split over the channels is modelled.
 2. Every photon chooses its channel independently with probabilities that
    depend on the three distances of the molecule during the burst.

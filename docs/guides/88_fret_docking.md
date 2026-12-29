@@ -57,6 +57,29 @@ red status line *this IMP.bff has no docking engine (build core); it needs a bui
 Command line: `csc fret imp dock-project --project docking_project.json`, or the RPC methods `fret.dock`, `fret.refine`,
 `fret.score`, `fret.screen`.
 
+### Comparing models with distances without the docking engine
+
+Three commands need no IMP and work with the build `core`. They compute the accessible volume of every position of
+the plan on each model and compare the distances of the model with the measured ones of the plan:
+
+```bash
+csc fret info --fps plan.fps.json
+csc fret evaluate --fps plan.fps.json --pdb model.pdb --output distances.csv
+csc fret screen --fps plan.fps.json --pdb-dir models/ --output screening.csv
+```
+
+- `info` lists the positions and distances of the plan.
+- `evaluate` writes one row per model with the model's value of every distance of the plan, in Å and of the type the
+  plan names. `--pdb-dir` takes a folder of models, `--top` with `--traj` a trajectory.
+- `screen` writes one row per model: `chi2`, the sum of the squared deviations in units of the plan's errors;
+  `chi2_red`; the number of distances (`n_distances`) and of those with a value (`n_valid`); how many are off by more
+  than one, two and three errors (`n_viol_1sigma`, `n_viol_2sigma`, `n_viol_3sigma`); and `n_nan`, the distances
+  without a value because a position has no accessible volume on this model. Sort the table by `chi2`.
+
+With the shipped plan `chisurf/plugins/modelling/fret/examples/olga_t4l/screening_tutorial.fps.json` and the model
+`3GUN_NMSim_cl-rep-001.pdb` beside it, `evaluate` gives 40.1 Å for the distance `36_132` (measured 37.6 ± 5.8 Å) and
+52.9 Å for `60_132` (measured 49.2 ± 5.3 Å), and `screen` a `chi2` of 0.67 for the two distances.
+
 ## 2. Pair selection
 
 Pick the trajectory (and a topology for a DCD), optionally an fps.json whose positions are the candidate sites, in

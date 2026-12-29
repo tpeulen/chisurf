@@ -164,14 +164,11 @@ def test_an_irf_file_smears_the_prompt_and_a_missing_one_is_an_error(app, tmp_pa
     assert m.decay_series() == [] and m.aniso_series() == []  # no stale curve survives an error
 
 
-def test_the_native_app_and_the_standalone_model_generate_the_same_numbers(app):
-    """The standalone ``SyntheticDecayViewModel`` and the app's model generate the same numbers."""
-    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.view_model import (
-        SyntheticDecayViewModel,
-    )
+def test_two_models_with_the_same_seed_generate_the_same_numbers(app):
+    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.model import SyntheticDecayModel
 
-    standalone = SyntheticDecayViewModel()
-    for model in (standalone, app.model):
+    other = SyntheticDecayModel()
+    for model in (other, app.model):
         model.update_spectrum(0, "tau", 0.5)
         model.add_row()
         model.update_spectrum(2, "amp", 0.25)
@@ -180,10 +177,10 @@ def test_the_native_app_and_the_standalone_model_generate_the_same_numbers(app):
         model.set_polarization("vv/vh")
         model.g_factor, model.l1, model.l2 = 1.3, 0.02, 0.05
         model.generate()
-    assert standalone._vv == app.model._vv and standalone._vh == app.model._vh
-    assert standalone._r == app.model._r
-    assert standalone.status_text() == app.model.status_text()
-    assert standalone.aniso_metadata() == app.model.aniso_metadata()
+    assert other._vv == app.model._vv and other._vh == app.model._vh
+    assert other._r == app.model._r
+    assert other.status_text() == app.model.status_text()
+    assert other.aniso_metadata() == app.model.aniso_metadata()
     # the spectrum table holds the three (amp, tau) rows the edits made
     assert [[row["amp"], row["tau"]] for row in app.model.spectrum_rows] == [
         [1.0, 0.5],

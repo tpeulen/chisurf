@@ -2,10 +2,6 @@
 
 from __future__ import annotations
 
-import os
-
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-
 
 def test_model_overlays_track_toggles():
     from chisurf.plugins.calculator.phasor_calculator.gui.model import _PhasorCalcModel

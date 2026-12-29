@@ -14,13 +14,13 @@ the calculators (`chisurf/plugins/calculator/`, `chisurf/plugins/fret_line/`, `c
 
 ## 1. Menu bar or ribbon
 
-*Setup → Menu Switch* shows or hides the ribbon of the open main window and opens no window of its own;
+*File → Setup → Menu Switch* shows or hides the ribbon of the open main window and opens no window of its own;
 the menu bar stays either way. The choice is saved and restored at
 the next start. Without a main window it reports that nothing changed and why.
 
 ## 2. Another account
 
-*Setup → Switch User* is the login form of the MMFDB.
+*File → Setup → Switch User* is the login form of the MMFDB.
 
 1. Enter **Server** and **Port** (for a remote MMFDB its http or https **MMFDB URL**), pick **User**, type **Password**.
 2. Press **Login**. A refusal shows **Login Failed** and changes nothing.

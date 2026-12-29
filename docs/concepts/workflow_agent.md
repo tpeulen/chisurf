@@ -13,8 +13,8 @@ The agent is a language model given ChiSurf's analysis functions as **tools**. T
 model reads the request, picks a tool, gets the result back as JSON, and repeats
 until it can answer. It never computes a number itself: every burst count, fit
 parameter and χ²ᵣ in its answer comes from a tool that ran ChiSurf's own code on
-the session the user sees. The **Agent** plugin (`chisurf/plugins/core/agent/`,
-Tools menu) opens the same assistant panel the code editor hosts
+the session the user sees. The **AI Agent** plugin (`chisurf/plugins/core/agent/`,
+**Help → AI Agent**) opens the same assistant panel the code editor hosts
 (`chisurf/plugins/core/code_editor/gui/chat_app.py`); the runtime is
 `chisurf/core/agent/`. Workflow: {doc}`../guides/40_ai_assistant`.
 
@@ -74,7 +74,7 @@ between messages).
 The interview may take **three** rounds per request — a later round asks only
 what an answer opened up — and an `ask_user` past that is refused: the refusal
 tells the model to proceed with the best-supported choice and state it. With
-grilling off the old behaviour returns: one round, and only when the model judges
+grilling off there is one round, and only when the model judges
 the request ambiguous (`AgentConfig.clarification_rounds`). An agent that keeps
 asking is as useless as one that guesses. The rule is in the runtime, so the
 panel, the command line and the ACP server behave alike.
@@ -123,8 +123,8 @@ response.
 **Validated on.** Simulated cw and PIE measurements (`fret_check.sim`). On PIE the
 S gate removes acceptor-only molecules an E-only gate keeps, and the chain recovers
 40.8 Å against a 43.3 Å truth: the ~6 % is the donor micro-time window truncating
-the decay under the un-convolved model. A window-aware or IRF-convolved fit would
-close it; until then, read PIE distances with that bias in mind.
+the decay under the un-convolved model. A fit that knows the window or convolves the model with the instrument response
+does not have it; read PIE distances with that bias in mind.
 
 ## Providers and keys
 
@@ -147,7 +147,7 @@ them.
 
 | Surface | Start | Serves |
 | --- | --- | --- |
-| Panel | Tools → **Agent**, or the code editor's 🤖 panel | the live session, mode-capped |
+| Panel | **Help → AI Agent**, or the code editor's 🤖 panel | the live session, mode-capped |
 | Command line | `python -m chisurf.core.agent "…"`, `-i` for a conversation | the full registry up to `--safety` |
 | ACP server | `python -m chisurf.core.agent --acp` (`acp_server.py`) | Agent Client Protocol over stdio for editors (Zed, JetBrains, VS Code, ChiSurf's code editor); modes `chat_only` / `chisurf_tools` / `full_control` |
 | MCP server | `python -m chisurf.core.agent.mcp_server` | every `read`/`write` tool as an MCP tool for an external chat client; the client's own model drives ChiSurf |

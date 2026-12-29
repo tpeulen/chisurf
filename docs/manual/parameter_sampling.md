@@ -21,19 +21,19 @@ uncertainty is — and, unlike the curvature at the optimum, it shows the
 correlations between parameters and survives a posterior that is not a
 paraboloid.
 
-Sampling is started with the **Sample…** button beside **▶ Fit** in the Fit box
-of the Analysis dock; **Settings…** beside it holds the sampler, the chain
-length and format.
+Sampling is started with the **Sample…** button beside **Fit** in the **Fit**
+section of the **Analysis** dock; **Settings…** beside it holds the sampler, the
+chain length and format.
 
 ```{figure} figures/manual_sampling.png
 :width: 100%
 
-**A sampled lifetime fit.** **Sample…** (Fit box, left) samples the free
+**A sampled lifetime fit.** **Sample…** (**Fit** section, left) samples the free
 parameters and writes the chains to an output folder. The fit window then shows
 them: here the *Chain diagnostics* page, whose rank plot of the lifetime `t0`
 compares the four runs (flat = converged) and says whether the chains cover the
 same distribution; *Posterior graph* and *What-if* show the correlations. The
-chains can also be opened in nDXplorer, which ships with ChiSurf, to look at the
+chains can also be opened in ndX (*Tools → Views → ndX*) to look at the
 distributions and their correlations.
 ```
 
@@ -78,7 +78,7 @@ Other useful arguments: `steps` and `thin` (chain length and thinning),
 `n_runs` (independent runs, which is what makes the R-hat diagnostic
 meaningful), `chi2max` (reject moves above a score), and `chain_format` —
 `er4`, tab-separated text that any tool reads, or `hdf5`, about a quarter of
-the size, which is what a long run needs. Both open in nDXplorer.
+the size, which is what a long run needs. Both open in ndX.
 
 ```{note}
 For a trustworthy analysis the sampling has to be *complete*. A

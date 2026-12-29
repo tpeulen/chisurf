@@ -189,8 +189,8 @@ def test_picked_streams_and_their_setup_row_are_used(ui, tmp_path):
     assert ui.shown("1 photon stream(s) queued. Press Compute.")
 
 
-def test_handed_photon_streams_land_in_the_queue_and_legacy_bursts_do_not(ui, tmp_path):
-    """Photon streams only: the legacy .bst/.bur layouts are not inputs any more."""
+def test_handed_photon_streams_land_in_the_queue_and_burst_files_do_not(ui, tmp_path):
+    """Photon streams only: .bst/.bur files are not inputs."""
     bur = tmp_path / "BH_SPC132.bur"
     bur.write_text("First File\tLast File\tFirst Photon\tLast Photon\nunits\n0\t0\t10\t500\n")
     ui.feed(SPC, bur)
@@ -388,9 +388,7 @@ def test_compute_reads_the_photons_and_draws_the_decay(loaded):
     loaded.settle()
     m = loaded.app.model
     assert m.message.startswith("Computed 1 file(s).") and m.cumulative_ps is not None
-    assert (
-        int(m.cumulative_ps.sum()) == 135967
-    )  # the Qt wizard's sum for the same file and detector
+    assert int(m.cumulative_ps.sum()) == 135967  # the photons of this file and detector
     assert (
         loaded.shown("FWHM (VV + 2G VH): ")
         and loaded.shown("VV + 2G VH")

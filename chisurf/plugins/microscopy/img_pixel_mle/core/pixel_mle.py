@@ -1,4 +1,4 @@
-"""Pixel-wise FLIM maximum-likelihood lifetime fitting (Qt-free).
+"""Pixel-wise FLIM maximum-likelihood lifetime fitting.
 
 Reads a confocal TTTR image (`tttrlib.CLSMImage`), builds a per-pixel
 polarisation-resolved micro-time histogram in the "VV/VH" layout, and fits a
@@ -17,10 +17,10 @@ Two throughput optimisations over the naive per-pixel Python loop:
   are run through tttrlib's batch entry point, which fits a whole chunk of
   pixels in one call with the GIL released, distributed across a thread pool
   (``fluorescence/mle/parallel.py``). No multiprocessing, so no fork/spawn
-  fragility and safe inside the Qt GUI.
+  fragility and safe inside a window.
 
 Both are controlled by :class:`PixelMleSettings` (``engine`` and ``n_workers``)
-and default to the fast path.  The module contains no Qt: it is the single
+and default to the fast path.  The module is the single
 computational core shared by the `img_pixel_mle` GUI wizard, its RPC backend
 service, and its CLI, and it is directly testable headlessly from a FLIM file.
 """
@@ -58,7 +58,7 @@ def result_column_schemas() -> dict:
 
     Models without an entry take the generic registry route -- their schema
     *is* the tttrlib parameter registry and needs no file. The declared
-    ones exist for byte-compatible legacy layouts; the file's own header
+    ones exist for fixed file layouts other programs read; the file's own header
     documents the source vocabulary.
 
     Returns
@@ -149,7 +149,7 @@ class PixelMleSettings:
     fit_model: str = "fit23"
     #: Model-generic start vector / fixed mask, ordered as the estimator's free
     #: parameters (:func:`parameter_names_of`). When ``None`` the fit23 ``tau``/``gamma``/
-    #: ``r0``/``rho`` fields below are used (back-compat for fit23 callers).
+    #: ``r0``/``rho`` fields below are the start values.
     initial_values: Sequence[float] | None = None
     fixed_flags: Sequence[int] | None = None
     tau: float = 4.0
@@ -235,8 +235,7 @@ def _initial_and_fixed(s: PixelMleSettings) -> tuple[np.ndarray, np.ndarray]:
     """Start vector + fixed mask for the selected model.
 
     Uses the model-generic ``initial_values``/``fixed_flags`` when given;
-    otherwise falls back to the fit23 ``tau``/``gamma``/``r0``/``rho`` fields so
-    existing fit23 callers keep working unchanged.
+    otherwise the fit23 fields ``tau``/``gamma``/``r0``/``rho``.
     """
     names = parameter_names_of(DecayMLEModel(s.fit_model))
     if s.initial_values is not None:
@@ -460,8 +459,7 @@ def fit_pixel_lifetimes(
 
     schema = result_column_schemas().get(model.name.lower())
     if schema is not None:
-        # A declared legacy layout (fit23: byte-for-byte with the
-        # historical export). The schema file decides names, order and
+        # A declared fixed layout (fit23). The schema file decides names, order and
         # sources; this walk only knows the source vocabulary.
         columns = dict(base)
         result_cols = []

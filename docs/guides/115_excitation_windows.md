@@ -7,7 +7,7 @@ tags: [guides, bursts, headless, python, api]
 
 # Detecting and checking excitation windows
 
-**Setup → Excitation Windows** (`chisurf/plugins/core/excitation_windows/`), the setup editor's
+**File → Setup → Excitation Windows** (`chisurf/plugins/core/excitation_windows/`), the setup editor's
 **Auto-detect**, Record's live check and *From a measurement…*, and burst selection's pre-flight.
 Theory: {doc}`../concepts/excitation_windows`.
 
@@ -32,9 +32,10 @@ setup. The numbers of the example are in [Check your result](#check-your-result)
 
 ## 1. Check a setup against a measurement (Excitation Windows)
 
-Open **Setup → Excitation Windows**. Pick the measurement in the workspace list (drop a TTTR file
+Open **File → Setup → Excitation Windows**. Pick the measurement in the workspace list (drop a TTTR file
 on ChiSurf to add it) — or press **Load example** for a simulated PIE measurement whose answer is
-known — and, above it, the detector setup to check.
+known — and, above it, the detector setup to check. The windows are detected at once;
+**Detect** repeats it, for example after another setup was picked.
 
 ```{figure} figures/115_excitation_windows_check.png
 :width: 90%
@@ -60,8 +61,9 @@ findings about the setup's windows are still listed.
 
 ## 2. In the setup editor: Auto-detect
 
-In **Setup: Channel Definition** read a measurement (**Read**), open **PIE Windows** and press
-**Auto-detect**. The same panel opens over the editor; *Use detected windows* writes the windows
+In the setup editor (*File → Setup → Settings → Channel Definition*, step **0. Setup Selection** of
+Burst Analysis in Advanced mode, or the tab **Detector setup** of a burst tool) read a measurement
+(**Read**), open **PIE Windows** and press **Auto-detect**. The same panel opens over the editor; *Use detected windows* writes the windows
 into the table and sets *Microtime res. (ps)* to the channel width they are in.
 
 ```{figure} figures/115_excitation_windows_setup_editor.png

@@ -42,7 +42,7 @@ def cli(ctx: click.Context, version: bool) -> None:
 @click.option(
     "--output-dir",
     type=click.Path(file_okay=False),
-    help="Kept for compatibility; the windows go into each measurement's .pto container.",
+    help="Folder for the .pto container of a measurement that has none yet (default: beside the file).",
 )
 def analyze(
     files: list[str],
@@ -55,8 +55,7 @@ def analyze(
         return
 
     time_window_s = time_window_ms / 1000.0
-    # The windows land in each measurement's own container beside the input;
-    # an explicit --output-dir is honoured, the old <stem>_TW_<window>ms tree is not grown.
+    # The windows land in each measurement's own container.
     out_dir: Path | None = Path(output_dir) if output_dir else None
     if out_dir is not None:
         out_dir.mkdir(parents=True, exist_ok=True)

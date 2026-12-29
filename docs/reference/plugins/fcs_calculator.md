@@ -17,11 +17,10 @@ Convert the results of an FCS fit, diffusion time and amplitude, into the diffus
 
 ## Steps
 
-1. Calibrate the focus: choose the [reference dye](chisurf:tool/fcs_calculator#Reference%20dye%20%28D%20%40%2025%20%C2%B0C%2C%20water%29) and enter the diffusion time that you measured with it.
-2. Choose under [Constraint](chisurf:tool/fcs_calculator#Constraint%20%28choose%20one%29) which quantity stays fixed.
-3. Enter [τ](chisurf:tool/fcs_calculator#tau_us) (µs) and [S](chisurf:tool/fcs_calculator#S) of your fit, and the [temperature](chisurf:tool/fcs_calculator#temp_C).
-4. Enter N or 1/N to get the concentration (nM).
-5. Read D (µm²/s), rₕ (nm), V_eff (fL) and the concentration.
+1. Calibrate the focus: choose the [reference dye](chisurf:tool/fcs_calculator#Reference%20dye%20%28D%20%40%2025%20%C2%B0C%2C%20water%29) and press **Apply Dref**, or choose **Fix D** and type D of your dye. Enter [τ](chisurf:tool/fcs_calculator#tau_us) (µs) and [S](chisurf:tool/fcs_calculator#S) of the fit of the dye, and the [temperature](chisurf:tool/fcs_calculator#temp_C). **Veff (fL)** is the detection volume.
+2. For your sample choose **Fix Veff** under [Constraint](chisurf:tool/fcs_calculator#Constraint%20%28choose%20one%29) and enter τ of its fit.
+3. Enter N or 1/N to get the concentration (nM). N is the number of a model whose amplitude is 1/N (*3D Gauss* and the general FCS model). Multiply the N of a model with the amplitude 1/(√8·N) by √8 first.
+4. Read D (µm²/s), rₕ (nm), V_eff (fL) and the concentration.
 
 ## The relations
 
@@ -135,6 +134,12 @@ Export the state to JSON when a number goes into a figure. The file keeps the as
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
+### Constraint (choose one)
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| constraint | `constraint` | choice | choices: ['D', 'Fix D'], ['rh', 'Fix rₕ'], ['V', 'Fix Veff'] | Fix D, rₕ or Veff: that field is the input, the other two are computed and read-only. |
+
 ### Diffusion / volume
 
 | Parameter | Attribute | Type | Range / options | Meaning |
@@ -155,12 +160,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | 1/N | `invN` | float | 0.0 … 1000000000.0 | Inverse occupancy G(0) = 1/N; exceeds 1 for sub-single-molecule occupancy. |
 | N | `num_mols` | float | 0.0 … 1000000000000.0 (step 0.1) | Average number of molecules in Veff. |
 | Conc (nM) | `conc_nM` | float | 0.0 … 1000000000.0 (step 0.01) | Concentration; N = 0.602214 × c_nM × Veff_fL. |
-
-### Constraint (choose one)
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| constraint | `constraint` | choice | choices: ['D', 'Fix D'], ['rh', 'Fix rₕ'], ['V', 'Fix Veff'] | Fix D, rₕ or Veff: that field is the input, the other two are computed and read-only. |
 
 ### Reference dye (D @ 25 °C, water)
 
@@ -189,5 +188,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/fcs/fcs_calculator/`
 - Manifest: {src}`chisurf/plugins/fcs/fcs_calculator/manifest.json`
-- UI spec: {src}`chisurf/plugins/fcs/fcs_calculator/fcs_calculator.view.json`
-- UI spec: {src}`chisurf/plugins/fcs/fcs_calculator/gui/fcs_calculator_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/fcs/fcs_calculator/gui/fcs_calculator.view.json`

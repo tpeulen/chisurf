@@ -1,0 +1,26 @@
+{
+ "_comment": "Guided tour of Settings > Theme. 'name' is 'theme.<name>' for a card, a field's attr or a button's action. Steps with 'await' wait for the user to use the control.",
+ "steps": [
+  {
+   "title": "See a theme before you use it",
+   "text": "Each card is a small window drawn in its own theme: title bar, buttons, a check box, a field, a chosen row and a curve. The card with the frame is the theme in use.",
+   "target": {"name": "theme.dark"}
+  },
+  {
+   "title": "Use another one",
+   "text": "Click a card, for example <b>Light</b>. Every window changes at once, and the next start opens in that theme.",
+   "target": {"name": "theme.light"},
+   "await": {"hint": "Click the Light card."}
+  },
+  {
+   "title": "A theme of your own",
+   "text": "<b>Edit style sheets…</b> opens the Styles page. A sheet you save there under a new name gets a card here.",
+   "target": {"name": "edit_style_sheets"}
+  },
+  {
+   "title": "Back to the shipped theme",
+   "text": "<b>Reset to defaults</b> returns to Dark and saves it. Your own style sheets stay.",
+   "target": {"name": "reset_defaults"}
+  }
+ ]
+}

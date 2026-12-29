@@ -69666,7 +69666,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Blur behind dialogs</source>
-            <translation type="unfinished" />
+            <translation>Flouter derrière les boîtes de dialogue</translation>
         </message>
         <message>
             <source>Browse the editable style sheets copied to your user settings directory</source>
@@ -70807,7 +70807,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>While a dialog is open, everything behind it is blurred, so the dialog is the only thing in focus. Kept for the next start.</source>
-            <translation type="unfinished" />
+            <translation>Tant qu'une boîte de dialogue est ouverte, tout ce qui est derrière est flou ; elle seule reste nette. Conservé pour le prochain démarrage.</translation>
         </message>
         <message>
             <source>Why Upload draft is grey, if it is.</source>
@@ -83322,7 +83322,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Themes</source>
-            <translation type="unfinished" />
+            <translation>Thèmes</translation>
         </message>
         <message>
             <source>These analyses were computed from it and are removed with it:
@@ -90156,6 +90156,70 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>One button for the laser: red &lt;b&gt;Laser off&lt;/b&gt; while it emits blocks all emission at once (always there, never fails); grey &lt;b&gt;Laser on&lt;/b&gt; switches emission on once a program is applied. The end of a run closes the excitation shutter; the laser itself is not touched.</source>
             <translation>Un seul bouton pour le laser : le rouge &lt;b&gt;Laser éteint&lt;/b&gt;, pendant l’émission, bloque aussitôt toute émission (toujours là, n’échoue jamais) ; le gris &lt;b&gt;Laser allumé&lt;/b&gt; active l’émission dès qu’un programme est appliqué. La fin d’une mesure ferme l’obturateur d’excitation ; le laser lui-même n’est pas touché.</translation>
+        </message>
+        <message>
+            <source>Theme</source>
+            <translation>Thème</translation>
+        </message>
+        <message>
+            <source>Dialogs</source>
+            <translation>Boîtes de dialogue</translation>
+        </message>
+        <message>
+            <source>{theme}: applied.</source>
+            <translation>{theme} : appliqué.</translation>
+        </message>
+        <message>
+            <source>{theme}: applied and saved.</source>
+            <translation>{theme} : appliqué et enregistré.</translation>
+        </message>
+        <message>
+            <source>{theme}: applied; the settings file could not be written.</source>
+            <translation>{theme} : appliqué ; le fichier de réglages n'a pas pu être écrit.</translation>
+        </message>
+        <message>
+            <source>{theme} is in use.</source>
+            <translation>{theme} est utilisé.</translation>
+        </message>
+        <message>
+            <source>Draw every window in {theme} and keep it for the next start.</source>
+            <translation>Dessiner toutes les fenêtres en {theme} et le garder pour le prochain démarrage.</translation>
+        </message>
+        <message>
+            <source>From your own style sheet.</source>
+            <translation>Depuis votre propre feuille de style.</translation>
+        </message>
+        <message>
+            <source>Edit style sheets…</source>
+            <translation>Modifier les feuilles de style…</translation>
+        </message>
+        <message>
+            <source>Colours, spacing, corners and face of every window. Each card shows its theme; a click uses it.</source>
+            <translation>Couleurs, espacements, coins et police de toutes les fenêtres. Chaque carte montre son thème ; un clic l'utilise.</translation>
+        </message>
+        <message>
+            <source>One card for every theme and for every style sheet of your own.</source>
+            <translation>Une carte pour chaque thème et pour chacune de vos feuilles de style.</translation>
+        </message>
+        <message>
+            <source>How the window looks while a dialog is open.</source>
+            <translation>L'aspect de la fenêtre tant qu'une boîte de dialogue est ouverte.</translation>
+        </message>
+        <message>
+            <source>The shipped theme, Dark, applied at once and saved.</source>
+            <translation>Le thème fourni, Sombre, appliqué tout de suite et enregistré.</translation>
+        </message>
+        <message>
+            <source>Open the Styles page, where a copy of a theme can be changed line by line and saved under a name of its own.</source>
+            <translation>Ouvrir la page Styles, où une copie d'un thème peut être modifiée ligne par ligne et enregistrée sous son propre nom.</translation>
+        </message>
+        <message>
+            <source>Colours, spacing, corners and face of every window; a preview of each theme.</source>
+            <translation>Couleurs, espacements, coins et police de toutes les fenêtres ; un aperçu de chaque thème.</translation>
+        </message>
+        <message>
+            <source>Width of the model curve. The noisy curves (data, IRF, residuals, autocorrelation) are drawn at half of it, so the model stands out.</source>
+            <translation>Épaisseur de la courbe du modèle. Les courbes bruitées (données, FRI, résidus, autocorrélation) sont tracées à la moitié, pour que le modèle ressorte.</translation>
         </message>
     </context>
     <context>

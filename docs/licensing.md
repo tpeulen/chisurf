@@ -94,8 +94,8 @@ Attribution is per page, not per project — a blanket note in this file does no
 discharge it. If you cannot name the source, do not add the text.
 
 **Prefer writing to importing.** The documentation has a voice: terse, symbols
-matching the code, no glossaries, every claim tied to something ChiSurf actually
-computes. Imported prose rarely has that, and a page assembled from other
+matching the code, one word for one thing, every claim tied to something ChiSurf
+actually computes. Imported prose rarely has that, and a page assembled from other
 people's paragraphs reads like one. Licence compatibility makes importing
 *allowed*; it does not make it the better option, and the usual right answer is
 still to read the source, follow its citations to the primary literature, and

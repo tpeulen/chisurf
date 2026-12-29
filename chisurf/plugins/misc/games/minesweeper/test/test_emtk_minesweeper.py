@@ -16,10 +16,11 @@ from emtk.testing import RecordingPainter
 from chisurf.plugins.emtk_layout import SOUND_OFF_ICON, action_caption
 from chisurf.plugins.misc.games.minesweeper.core.game import DIFFICULTIES, MinesweeperGame
 from chisurf.plugins.misc.games.minesweeper.gui.app import make_app
-from chisurf.plugins.misc.games.minesweeper.test.capture_native import MINES
 
 HERE = Path(__file__).parent
 REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
+#: A fixed board: the mines by row and column.
+MINES = {(0, 0), (0, 3), (1, 7), (2, 4), (3, 2), (4, 8), (5, 5), (6, 1), (7, 7), (8, 3)}
 #: (action, row, col) presses: scan, flag, scan a mine, then input after the loss.
 SCRIPT = [("confirm", 8, 5), ("menu", 0, 1), ("confirm", 2, 4), ("confirm", 7, 0), ("menu", 6, 6)]
 

@@ -107,7 +107,6 @@ def test_importing_chisurf_survives_a_foreign_environment_on_pythonpath(tmp_path
             "HOME": str(tmp_path),
             "USERPROFILE": str(tmp_path),  # the home folder on Windows
             "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),  # no Python starts without it there
-            "QT_QPA_PLATFORM": "offscreen",
         },
     )
     assert proc.returncode == 0, proc.stderr

@@ -2,7 +2,7 @@
 
 Detection and linking are the heavy part and run on the backend; a client sends
 a path (or simulation settings) and receives tracks and transport parameters as
-plain JSON-able values. No Qt and no image handling on the client side.
+plain JSON-able values. No image handling on the client side.
 """
 
 from __future__ import annotations

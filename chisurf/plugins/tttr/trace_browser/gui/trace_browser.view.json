@@ -1,0 +1,139 @@
+{
+  "window": {"width": 1200, "height": 800},
+  "_comment": "Trace Browser, Browser page (cards T2, T3b). Drawn by emtk.view_form over TraceBrowserModel (gui/model.py); the trace plot and the annotation box are drawn by gui/app.py (a plot cannot be a spec); the Export, CSV, DOCX, Delete and hand-off buttons (card T4) act on the table's selection (one row, or all rows after Select all); Delete asks for a confirmation that gui/app.py draws.",
+  "title": "Trace browser",
+  "sections": [
+    {
+      "type": "button_row",
+      "description": "Go back to the detector setup, or clear what the browser holds (the files are picked in the Input section).",
+      "buttons": [
+        {"action": "back_to_setup", "label": "← Select setup",
+         "description": "Go back to the detector setup page. The accepted setup, the folder and the file list stay as they are."},
+        {"action": "clear", "label": "Clear",
+         "role": "danger",
+         "description": "Clear the file list, the selection and the shown trace. No file and no rating or note is changed."},
+        {"action": "clear_caches", "label": "Clear caches",
+         "role": "danger",
+         "description": "Delete the cached traces and the cached image probes of this folder, in memory and on disk. Traces are computed again when needed."}
+      ]
+    },
+    {
+      "type": "button_row",
+      "description": "Select files, copy them or their traces out of the folder, write a report, or move them to the .trash folder.",
+      "buttons": [
+        {"action": "select_all_files", "label": "Select all",
+         "description": "Select every listed file, so that Export, CSV, DOCX, Delete and the hand-offs work on all of them. Click a row to go back to one file."},
+        {"action": "export_selected", "label": "Export…",
+         "icon": "📤",
+         "description": "Copy the selected files, unchanged, into a folder you choose. Click a row, or Select all, first."},
+        {"action": "export_csv", "label": "CSV",
+         "description": "Write the binned trace of each selected file as a CSV file (time and one column per series, at the current bin window) into a folder you choose."},
+        {"action": "export_docx", "label": "DOCX",
+         "description": "Write a Word report of the selected files (name, folder, rating, annotation, trace picture) into the opened folder. Needs the python-docx package: greyed when it is not installed."},
+        {"action": "delete_selected", "label": "Delete",
+         "role": "danger",
+         "description": "Move the selected files, and the files that share their name, to the .trash folder of the opened folder after you confirm. Nothing is deleted for good. The Delete key does the same."}
+      ]
+    },
+    {
+      "type": "button_row",
+      "description": "Open the selected trace in another ChiSurf tool. These need the ChiSurf main window.",
+      "buttons": [
+        {"action": "open_intensity_trace", "label": "Intensity trace",
+         "description": "Open the first selected file in Intensity Trace Analysis with the current bin window and setup. Needs the ChiSurf main window: greyed when this app runs on its own."},
+        {"action": "open_time_window", "label": "Time windows",
+         "description": "Open the first selected file in TTTR Time Window with the current bin window. Needs the ChiSurf main window: greyed when this app runs on its own."},
+        {"action": "open_ndxplorer", "label": "Open in ndX",
+         "description": "Cut the first selected file into windows of the current bin window, write the burst table beside the data and open it in ndX. Needs the ChiSurf main window: greyed when this app runs on its own."}
+      ]
+    },
+    {
+      "type": "button_row",
+      "description": "Compute the traces of all listed files in the background, so that selecting a file shows its trace at once.",
+      "buttons": [
+        {"action": "precompute_traces", "label": "Precompute",
+         "description": "Compute and cache the trace of every listed file in the background, with the current bin window. Selecting a file afterwards shows its trace at once."},
+        {"action": "stop_precompute", "label": "Stop",
+         "role": "danger",
+         "description": "Stop the running precompute after the file it is working on. The traces computed so far stay cached."}
+      ]
+    },
+    {
+      "type": "toggle", "attr": "precompute_after_scan", "label": "Precompute after scan",
+      "description": "Run the precompute automatically after every scan of a folder. Switch it off for big folders if you only look at a few files."
+    },
+    {
+      "type": "value", "attr": "folder_text", "label": "Folder", "kind": "str",
+      "read_only": true, "elide": "start",
+      "description": "The folder whose files are listed. Use Open, or drop a folder on the window."
+    },
+    {
+      "type": "toggle", "attr": "include_subfolders", "label": "Include subfolders",
+      "call": "set_include_subfolders",
+      "description": "Also list the files in the sub-folders of the opened folder (the .trash folder is never listed). Switching it rescans the folder."
+    },
+    {
+      "type": "choice", "attr": "rating_filter", "label": "Filter",
+      "options_source": "filter_label_list", "call": "set_rating_filter",
+      "description": "Show only the files whose rating passes: all, at least 1, 2 or 3 stars, or only unrated files."
+    },
+    {
+      "type": "value", "attr": "window_ms", "label": "Bin window (ms)", "kind": "float",
+      "minimum": 0.001, "maximum": 10000.0, "decimals": 3, "step": 0.1,
+      "description": "Width of the time bins of the intensity trace in milliseconds. Changing it loads the trace of the selected file again."
+    },
+    {
+      "type": "panel", "n_col": 2,
+      "description": "The y axis range of the trace plot.",
+      "sections": [
+        {"type": "value", "attr": "y_min", "label": "Y min", "kind": "float",
+         "minimum": -1000000000.0, "maximum": 1000000000000.0, "decimals": 0, "step": 100.0,
+         "description": "Lower limit of the trace plot's y axis (counts per bin). Entered the wrong way round with Y max, the two are swapped."},
+        {"type": "value", "attr": "y_max", "label": "Y max", "kind": "float",
+         "minimum": -1000000000.0, "maximum": 1000000000000.0, "decimals": 0, "step": 100.0,
+         "description": "Upper limit of the trace plot's y axis (counts per bin)."}
+      ]
+    },
+    {
+      "type": "info", "source": "status_line", "wrap": true,
+      "description": "How many files were found in the folder and how many pass the filter, or what went wrong."
+    },
+    {
+      "type": "info", "source": "windows_check_text", "wrap": true,
+      "hidden_when": {"attr": "windows_check_quiet", "equals": true},
+      "description": "The excitation-window check of the file shown: the setup's detector gates (micro-time ranges) do not hold the measurement's excitation pulses (another TAC range or PIE delay), so a gated detector counts the wrong excitation or nothing. The windows and gates detected in the data are named."
+    },
+    {
+      "type": "button_row",
+      "hidden_when": {"attr": "windows_check_offer", "equals": false},
+      "description": "Take the gates detected in the data.",
+      "buttons": [
+        {"action": "use_detected_windows", "label": "Use detected windows",
+         "description": "Bin the traces through the gates detected in this measurement (a broken gate is opened to the whole micro-time range): the trace is loaded again and the setup page shows the gates. The saved setup is not changed until you save it there."}
+      ]
+    },
+    {
+      "type": "custom", "key": "data_table", "title": "Files",
+      "description": "One row per listed file. Click a row to select it (Select all selects every row); double click a rating or a note to edit it. Ratings and notes are saved beside the data in the folder's .trace_browser_meta.json.",
+      "options": {
+        "source": "rows",
+        "row_key": "path",
+        "selected_call": "select_row",
+        "edited_call": "edit_cell",
+        "delete_call": "delete_from_table",
+        "expand": true,
+        "min_column_width": 40,
+        "columns": [
+          {"key": "name", "title": "File", "width": 140,
+           "description": "File name, relative to the opened folder. Click the header to sort."},
+          {"key": "rating", "title": "Rating", "width": 58, "editable": true,
+           "description": "Rating from 0 (unrated) to 3 stars. Double click, type a whole number and press Enter. Sorting by this column orders by the number."},
+          {"key": "size_mb", "title": "Size (MB)", "width": 82, "format": "%.3f",
+           "description": "File size in megabytes."},
+          {"key": "notes", "title": "Notes", "editable": true,
+           "description": "Free text about the file. Double click, type and press Enter; it is saved with the rating."}
+        ]
+      }
+    }
+  ]
+}

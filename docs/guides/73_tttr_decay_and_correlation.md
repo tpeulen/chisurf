@@ -28,9 +28,6 @@ Both read any container tttrlib reads: `.pto`, PTU, HT3, Becker & Hickl SPC,
 Photon-HDF5 ({doc}`12_handling_tttr_files`). A headerless SPC file needs its
 subtype (**TTTR format**, e.g. `SPC-130`).
 
-These two tools replace the retired *TTTR: Generate Decay* and *TTTR:
-Correlate* windows; every setting those had is here.
-
 ## Generate a decay
 
 ```{figure} figures/decay_gap_filter.png
@@ -38,7 +35,7 @@ Correlate* windows; every setting those had is here.
 :width: 100%
 
 **Histogram-Microtime** on a Becker & Hickl SPC-132 single-molecule DNA
-measurement, detectors 0 (parallel) and 8 (perpendicular), with the
+measurement, detectors 0 (VV) and 8 (VH), with the
 inter-photon filter on (max gap 20 000 ticks, 0.27 ms at the 13.5 ns clock):
 only the photons of bursts went into the decays.
 ```

@@ -27,7 +27,7 @@ A TIFF stack or a photon file (TTTR) of a scan with several frames. [Load exampl
 4. Look at the [Drift trace](chisurf:tool/img_drift#Drift%20trace): it must be smooth. Then compare the images [before and after](chisurf:tool/img_drift#Projection).
 5. **Export stack** writes the corrected images, **Export shifts** the numbers.
 
-It is its own tool (**Spectroscopy › Imaging › Drift Correction**), not a step
+It is its own tool (**Spectroscopy → Imaging → Drift Correction**), not a step
 of the Image Tools pipeline: it reads its own stack and takes neither the shared
 detector setup nor the pipeline's source. Use it *before* the per-pixel maps,
 because every map is built from frames that must already be aligned: correct the
@@ -142,7 +142,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Image | `filename` | data_source |  | The stack to correct: a TIFF stack, or a photon-stream file (PTU/HT3/…) reconstructed into a confocal-scan image. Photon streams are corrected photon by photon, so the result stays usable for lifetime and correlation analysis. |
+| Image | `filename` | str |  | The stack to correct: a TIFF stack, or a photon-stream file (PTU/HT3/…) reconstructed into a confocal-scan image. Photon streams are corrected photon by photon, so the result stays usable for lifetime and correlation analysis. |
 | Measure on | `channel` | choice | choices: `channel_names` | Channel the drift is measured on. The sample moves as a whole, so one channel drives the estimate and the correction is applied to all of them. Pick the brightest, most structured channel — a flat, empty channel gives a soft correlation peak and an unreliable shift. |
 | Reference | `reference` | choice | choices: First frame (`first`), Previous frame (`previous`), Stack mean (`mean`) | Which frame each frame is compared with. 'First frame' is right for slow monotonic drift and never accumulates error. 'Previous frame' follows non-monotonic wander but lets small per-frame errors add up over a long series. 'Stack mean' is a compromise for noisy data. |
 | Apply by | `mode` | choice | choices: Wrapping (keep all signal) (`wrap`), Blanking (drop what leaves) (`constant`) | Wrapping rolls the content that leaves one edge back in at the other, conserving every photon but making the wrapped strip meaningless. Blanking discards it and leaves the vacated strip empty — honest, but the edges then carry no signal. Wrapping matches the reference implementation. |
@@ -151,7 +151,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Smoothing (σ px) | `smooth` | float | 0.0 … 20.0 | Gaussian blur applied to the correlation before the peak is located. Guards against a noise-driven tie between two neighbouring pixels flipping the answer by one pixel. Zero disables it. |
+| Smoothing (σ px) | `smooth` | float | 0.0 … 20.0 (step 1.0) | Gaussian blur applied to the correlation before the peak is located. Guards against a noise-driven tie between two neighbouring pixels flipping the answer by one pixel. Zero disables it. |
 | Sub-pixel refinement | `subpixel` | bool |  | Refine each integer peak by fitting a parabola through its neighbours. Useful for slow drift measured over many frames; the correction itself is still applied in whole pixels. |
 
 ## Source
@@ -159,4 +159,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_drift/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_drift/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_drift/gui/drift.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_drift/gui/drift_emtk.view.json`

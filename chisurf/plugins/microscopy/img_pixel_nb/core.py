@@ -1,4 +1,4 @@
-"""Qt-free compute for the N&B imaging plugin (delegates to the shared core)."""
+"""Compute for the N&B imaging plugin (delegates to the shared core)."""
 
 from __future__ import annotations
 

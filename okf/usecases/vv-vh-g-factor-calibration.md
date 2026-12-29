@@ -64,8 +64,7 @@ whose steady-state anisotropy is predicted by the Perrin equation
 
 **Where it lives:** *Spectroscopy → Decay → VV/VH G-Factor
 Calculator* (`vv_vh_g_factor`). Headless: `csc vv-vh-g-factor
-calculate`. Distinct from the neighbouring `vv_vh_anisotropy` plugin, which is
-marked deprecated.
+calculate`.
 
 **Data (repo paths):**
 

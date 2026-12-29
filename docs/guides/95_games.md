@@ -108,6 +108,6 @@ print(app.tau, app.game.attempts_remaining)
 app.close()
 ```
 
-The standalone launcher is `pixi run -e test python -m chisurf.emtk --plugin number_quest`.
+The standalone launcher is `python -m chisurf.emtk --plugin number_quest`.
 
 Tools: Number Quest (`chisurf/plugins/misc/games/number_quest/`), Minesweeper (`chisurf/plugins/misc/games/minesweeper/`), Tetris (`chisurf/plugins/misc/games/tetris/`), Pong (`chisurf/plugins/misc/games/pong/`), Breakout (`chisurf/plugins/misc/games/breakout/`).

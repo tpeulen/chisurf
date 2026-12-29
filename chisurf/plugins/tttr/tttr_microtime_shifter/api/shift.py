@@ -11,6 +11,8 @@ from typing import Any
 import numpy as np
 import tttrlib
 
+from chisurf.plugins.core.formats.tttr_shift import apply_shifts
+
 
 def _load_tttr(path: str, filetype: str | None = None) -> tttrlib.TTTR:
     """Load a TTTR file: an object of the caller's own, which the shift rewrites in place.
@@ -31,17 +33,6 @@ def _load_tttr(path: str, filetype: str | None = None) -> tttrlib.TTTR:
     from chisurf.plugins.core.formats.staging import open_tttr
 
     return open_tttr(path, filetype, cache=False, apply_lut=False)
-
-
-# The pure shift logic now lives in the core module so that both this plugin and
-# the core reading seam (chisurf.plugins.core.formats.staging.open_tttr) share one code path.
-# Re-exported here under the historic private names for backward compatibility.
-from chisurf.plugins.core.formats.tttr_shift import (  # noqa: E402
-    apply_shifts as _apply_shifts,
-)
-from chisurf.plugins.core.formats.tttr_shift import (
-    compute_effective_shifts as _compute_effective_shifts,
-)
 
 
 def shift_file(
@@ -79,7 +70,7 @@ def shift_file(
 
     channel_shifts = channel_shifts or {}
     tt = _load_tttr(path, filetype=filetype)
-    applied = _apply_shifts(tt, global_shift, channel_shifts)
+    applied = apply_shifts(tt, global_shift, channel_shifts)
 
     stem = Path(path).stem
     ext = Path(path).suffix

@@ -4,7 +4,7 @@ Browse the PTU/TTTR point measurements of a folder: list them, rate (0-3) and an
 intensity trace of the selected file (one line per detector and their sum, plus the count histogram), and export,
 report on, delete or hand off the selection.
 
-* **Window**: an emtk app (`gui/app.py`, state and work in `gui/model.py`, form in `gui/trace_browser_emtk.view.json`);
+* **Window**: an emtk app (`gui/app.py`, state and work in `gui/model.py`, form in `gui/trace_browser.view.json`);
   it is the only window. Help: `gui/help.md`, tour: `gui/guide.json`.
 * **Input**: a detector setup (setup page) and a folder of TTTR files. Ratings and notes are stored beside the data in
   `.trace_browser_meta.json`; traces are cached in `.tttr_trace_cache`.

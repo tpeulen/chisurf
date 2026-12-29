@@ -1,9 +1,7 @@
 """Chimol plugin -- molecular structure viewer for ChiSurf.
 
-Importing this package costs **no GUI toolkit**, and the plugin has no Qt
-window: both ChiSurf shells open the emtk app (``app.make_app``), the
-``--qt`` shell by hosting its surface. This file only places chimol's settings
-and hands it ChiSurf's structure reader.
+Importing this package costs **no GUI toolkit**: ChiSurf opens the emtk app
+(``app.make_app``). This file only places chimol's settings and hands it ChiSurf's structure reader.
 
 The manifest, the display name and the version stay eager: the plugin loader
 reads them, and none of them touches a toolkit.
@@ -118,9 +116,7 @@ __all__ = ["main", "name"]
 def main() -> None:
     """Launch chimol's own toolkit-free window (:func:`chimol.hosts.native.app.main`).
 
-    Inside ChiSurf the plugin is the emtk app (``app.make_app``): the emtk shell
-    docks it and the ``--qt`` shell only hosts that surface. There is no Qt
-    window of the plugin's own any more.
+    Inside ChiSurf the plugin is the emtk app (``app.make_app``), a dock of the main window.
     """
     from chimol.hosts.native.app import main as native_main
 

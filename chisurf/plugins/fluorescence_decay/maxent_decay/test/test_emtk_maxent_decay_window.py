@@ -698,7 +698,7 @@ def test_every_spec_field_exists_on_the_form_object_and_is_described():
     form = __import__(
         "chisurf.plugins.fluorescence_decay.maxent_decay.gui.model", fromlist=["x"]
     ).MEMForm(MEMModel())
-    spec = json.loads((PLUGIN / "gui" / "maxent_emtk.view.json").read_text())["panels"]
+    spec = json.loads((PLUGIN / "gui" / "maxent.view.json").read_text())["panels"]
 
     def walk(sections):
         for s in sections:

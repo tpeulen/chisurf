@@ -8,7 +8,7 @@ A burst run of the Datasets; for ALEX-2CDE from PIE or ALEX data. [Load example]
 
 ## Steps
 
-1. Pick the [burst run](chisurf:tool/burst_2cde#workspace_input_rows) and press **Use selected**.
+1. Click the [burst run](chisurf:tool/burst_2cde#workspace_input_rows) in the **Input** section.
 2. Choose the [variant](chisurf:tool/burst_2cde#twocde_variant). Start with ALEX-2CDE if you can.
 3. Set the time constant [τ](chisurf:tool/burst_2cde#tau_us) (µs) and the [kernel](chisurf:tool/burst_2cde#twocde_kernel).
 4. Press [Run](chisurf:tool/burst_2cde#run).

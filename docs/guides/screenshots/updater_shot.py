@@ -10,7 +10,7 @@ closed with **OK**, **Package Manager** is pressed, the pages of the package man
 ``updater_checked.png``, ``updater_pm_installed.png``, ``updater_pm_search_results.png`` and ``updater_pm_envs.png``.
 Run from the repository root with ``CHISURF_SETTINGS_DIR`` pointing at a scratch folder::
 
-    QT_QPA_PLATFORM=offscreen PYTHONPATH=docs/guides:. python docs/guides/screenshots/updater_shot.py
+    PYTHONPATH=docs/guides:. python docs/guides/screenshots/updater_shot.py
 """
 
 from __future__ import annotations

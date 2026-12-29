@@ -6,7 +6,7 @@ export fluorescence-decay histograms for analysis in ChiSurf.
 
 Architecture (mirrors the other ``microscopy`` plugins):
 
-- ``core/``    — Qt-free algorithms (image representations, decay
+- ``core/``    — Algorithms (image representations, decay
   extraction, setup presets). Safe to import headlessly.
 - ``api/``     — dataclasses, RPC contract, and orchestration functions.
 - ``backend/`` — ``register_services`` wiring ``clsm.*`` RPC methods.
@@ -15,7 +15,7 @@ Architecture (mirrors the other ``microscopy`` plugins):
 - ``gui/``     — the native emtk app: view-spec panels plus the interactive
   image/brush/decay canvas.
 
-Importing this package is intentionally light: nothing here pulls in Qt or
+Importing this package is intentionally light: nothing here pulls in
 ``tttrlib`` so the CLI and headless services stay fast. The GUI is the native
 emtk app (``gui/app.py``), loaded through the manifest ``emtk`` entrypoint.
 """

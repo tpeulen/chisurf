@@ -38,8 +38,9 @@ bursts below 4–10.
 2CDE is step **2.3 Burst 2CDE** of **Spectroscopy → Single-Molecule → Burst Analysis** and
 **4.3 Burst 2CDE** of the ALEX Suite. In *Simple* mode it runs by itself once the bursts are
 there; tick *Advanced* to see the step. On its own the window opens with
-`python -m chisurf.emtk --plugin burst_2cde`. **Folder** takes a burst-analysis
-folder (the `.bur` tables and their photon files). The result keeps one row
+`python -m chisurf.emtk --plugin burst_2cde`: drop the measurement container (`.pto`)
+with its bursts on the ChiSurf window and pick the burst run in the **Input** section, or
+press **Load example**. The result keeps one row
 per burst, in order: a burst whose photon file is missing gets a missing-value
 row (zero in the legacy numeric companion), so later bursts do not shift.
 
@@ -80,7 +81,7 @@ eng.compute(burst_bounds, 40e-6, tttrlib.TwoCDE.FRET_2CDE, tttrlib.TwoCDE.LAPLAC
 fret_2cde = eng.two_cde          # one value per burst; NaN if a stream is empty
 ```
 
-The **FRET-2CDE tool** computes the score over a burst folder and plots it
+The **FRET-2CDE tool** computes the score of a burst run and plots it
 against the proximity ratio; the controls set the KDE variant, kernel and time
 constant $\tau$ and the routing channels of `G|G` and `R|G`:
 
@@ -88,7 +89,7 @@ constant $\tau$ and the routing channels of `G|G` and `R|G`:
 :name: fig-2cde-tool
 :width: 90%
 
-The FRET-2CDE tool on the plugin's demo folder (60 simulated bursts: static ones
+The FRET-2CDE tool on the plugin's demo data (60 simulated bursts: static ones
 at a constant acceptor fraction of 0.15 or 0.8, every fourth burst switching
 half-way). The controls select the variant **FRET-2CDE**, the kernel **Laplace**,
 $\tau=100\,\mu s$, and name the routing channels of the detectors (donor 0 and 8,

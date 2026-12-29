@@ -1,8 +1,8 @@
-"""Native emtk AI Settings tool (Qt-free).
+"""Native emtk AI Settings tool.
 
 The form -- three collapsible sections (API Configuration,
 Models, Generation Settings), the Test connection / Save / Reset row and the
-result line -- is the view spec ``ai_settings_emtk.view.json`` drawn by
+result line -- is the view spec ``ai_settings.view.json`` drawn by
 :func:`emtk.view_form.draw_sections`. Only the Help / Guide buttons are drawn
 here. All state and work is in :class:`~.model.AISettingsModel`; Fetch models,
 Test connection and a pasted key's check run on a
@@ -41,7 +41,7 @@ class AISettingsApp(RestsWhenIdle, ImApp):
         self.call = BackgroundCall()
         self.job = SnapshotJob(self.call)
         self.model.async_runner = self.start_request
-        spec = json.loads((HERE / "ai_settings_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "ai_settings.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1100, 720))
         self.panels = {p["name"]: p for p in spec["sections"]}
         self.form = FormState()
@@ -95,10 +95,6 @@ class AISettingsApp(RestsWhenIdle, ImApp):
     def busy(self) -> bool:
         """A connection test or model listing is running."""
         return bool(self.job.busy)
-
-    def select_provider(self, provider: str) -> None:
-        """Show the saved settings of *provider*."""
-        self.model.set_provider(provider)
 
     def process_events(self) -> None:
         """Collect a finished request and report its failure (once per frame)."""

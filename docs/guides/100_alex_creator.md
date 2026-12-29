@@ -21,8 +21,9 @@ plateaus; choosing $T$ and $s$ well means the border between them contains no ph
 
 ## 1. Load a file
 
-Open **Tools → Photon data → ALEX Creator**. Press **Open…** and choose a TTTR file (`.sm`, `.ptu`, `.ht3`, ...), or
-type or paste its path into **File** and press Enter, or drop the file on the window. The photon count appears under
+Open **Tools → Photon data → ALEX Creator**. Drop a TTTR file (`.sm`, `.ptu`, `.ht3`, ...) on the ChiSurf window
+(or use *File → Add data…*) and click its row in the **Input** table; **File** shows the path of the picked file.
+**Load example** opens a simulated µs-ALEX measurement. The photon count appears under
 the modulation fields and the folded histogram on the right; excitation regions are inferred at once (section 5).
 
 ```{figure} figures/alex_creator.png
@@ -60,8 +61,8 @@ overwritten. The written path is shown above the histogram.
 
 ## 4. Batch: convert each or merge
 
-1. Fill the queue with **Add files…**, **Folder…** (recursive) or **Database**, or drop several files or a folder on
-   the queue. Duplicates are ignored. Select a row and press **Remove** (or Delete) to drop one, **Clear** empties it;
+1. Fill the queue: select the files in the **Input** table of the batch and press **Use selected**.
+   Duplicates are ignored. Select a row and press **Remove** (or Delete) to drop one, **Clear** empties it;
    the mouse wheel scrolls a long queue.
 2. Choose **Convert each** (one output per input, needs an **Output folder**) or **Merge into one** (the streams are
    joined with continuing macro-time before folding; the default folder is that of the first input).

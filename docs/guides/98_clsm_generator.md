@@ -20,9 +20,9 @@ simulated photons (129,201), in the Maps window.
 ```
 
 ## 1. Inputs
-**Intensity image** loads the relative brightness (TIFF, NPY or NPZ). **Add lifetime maps** adds the lifetime map (in ns) of
-each detector in detector order; **Database lifetime maps** picks registered datasets; **Remove selected** and **Clear maps**
-edit the list (dropping files on the window does the same: the first drop is the intensity image, later ones lifetime maps).
+The maps are TIFF, NPY or NPZ files of the Datasets workspace: drop them on the ChiSurf window. Under *Intensity image*
+select the relative brightness and press **Use selected**. Under *Lifetime maps (detector order)* select the lifetime map
+(in ns) of each detector, in detector order, and press **Use selected**; **Remove selected** and **Clear maps** edit the list.
 All maps must have the same shape. **Load example** puts two maps of 32 × 32 pixels in place of the loaded ones: a disc
 with a lifetime of 3.5 ns and, inside it, a brighter spot with 1.5 ns.
 
@@ -36,8 +36,8 @@ shape are loaded; its tooltip says what is missing.
 ## 3. Look and save
 The **Map** choice in the Maps window browses the input brightness, each detector's lifetime and the reconstructed intensity;
 the colormap, gamma and levels are the image canvas's. **Save photon stream** writes the photons as `.pto` (with the embedded
-intensity), `.npz`, `.ptu`, `.spc` or `.ht3` (the **Output format** choice) and the reconstructed intensity as a TIFF; **Save /
-Load settings** keep the inputs and parameters as JSON. A `.pto` or `.ptu` carries the scan grid and marker channels in
+intensity), `.npz`, `.ptu`, `.spc` or `.ht3` (the **Output format** choice) and the reconstructed intensity as a TIFF; **Save settings**
+writes the inputs and parameters as JSON; pick such a file under **Load settings** to restore them. A `.pto` or `.ptu` carries the scan grid and marker channels in
 its header and its macro clock is the laser period (`n_micro · dt`), so the saved file opens in every Image Tools step
 as it is (drop it on *1. Intensity*); a `<stem>.json` beside it declares the scanner for the `.spc` and `.ht3` formats,
 which only CLSM Draw, the Spot Finder and Region MLE read. **Guide** walks through the whole sequence, **Help** is the reference.

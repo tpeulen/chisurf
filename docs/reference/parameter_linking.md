@@ -57,13 +57,14 @@ around a cycle.
 
 ## From a script
 
-At the object level, assign the master to the follower's `link`. Here the donor fit follows the FRET fit:
+At the object level, assign the master to the follower's `link`. Here the first lifetime (`t0`) of the
+donor fit follows that of the FRET fit:
 
 ```python
 import chisurf
 
 donor, fret = chisurf.fits[0], chisurf.fits[1]
-donor.model.parameters_all_dict["t1"].link = fret.model.parameters_all_dict["t1"]
+donor.model.parameters_all_dict["t0"].link = fret.model.parameters_all_dict["t0"]
 ```
 
 Through the action layer, which records the operation in the
@@ -74,9 +75,9 @@ chisurf.core.actions.dispatch(
     name="parameter.link",
     payload={
         "source_fit_index": 0,         # the follower
-        "source_parameter": "t1",
+        "source_parameter": "t0",
         "target_fit_index": 1,         # the master
-        "target_parameter": "t1",
+        "target_parameter": "t0",
     },
 )
 ```

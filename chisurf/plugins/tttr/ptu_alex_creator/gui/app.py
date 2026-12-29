@@ -1,12 +1,12 @@
 """Native ALEX Creator: convert ALEX macro-time modulation into micro-time, single, batch or merged.
 
-The left window is the controls as a spec form (``alex_emtk.view.json``, drawn by ``emtk.view_form`` with
+The left window is the controls as a spec form (``alex.view.json``, drawn by ``emtk.view_form`` with
 this app as the model): the file row, the input / output formats, the Period and Shift spin fields, and the batch
 queue (a ``data_table``) with its output folder. The right window shows the live histogram and editable neutral
 excitation-phase candidates at the configured period (typed, or measured from the data with Detect period), including transition warnings and wrapped range overlays.
 Candidates never filter the converted photon stream. Loading,
 the preview, saving and the batch run are workers (one at a time) published on the UI thread; the conversion itself
-is the plugin's Qt-free :mod:`core` / :mod:`api`, shared with the CLI and the RPC backend.
+is the plugin's :mod:`core` / :mod:`api`, shared with the CLI and the RPC backend.
 """
 
 from __future__ import annotations
@@ -134,7 +134,7 @@ class AlexApp(TourTarget, ImApp):
             Path(state_path) if state_path else get_path("settings") / "alex-emtk.json"
         )
         self.form = FormState(on_used=self.used)
-        self.spec_source = json.loads((HERE / "alex_emtk.view.json").read_text(encoding="utf-8"))
+        self.spec_source = json.loads((HERE / "alex.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec_source, (1100, 720))
         self.spec, self.spec_locale = None, None
         self.help = EmTkHelpWindow(

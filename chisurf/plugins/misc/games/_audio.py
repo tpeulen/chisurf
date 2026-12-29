@@ -1,7 +1,7 @@
 """The one audio backend of the emtk games: chigame's synthesis played through ``emtk.audio``.
 
-The Qt games played through ``QtMultimedia``; the emtk games take an object with ``sfx``,
-``set_enabled`` and ``close`` and run without Qt.  :class:`GameAudio` is that object.  Samples come from
+The games take an object with ``sfx``, ``set_enabled`` and ``close``; :class:`GameAudio` is that
+object.  Samples come from
 :mod:`chisurf.core.audio` (band-limited oscillators, eight-bar pieces, the shipped CC0 clips), output
 from :class:`emtk.audio.AudioOutput`.  It starts silent: music and effects begin when ``set_enabled(True)``
 arrives from the shared Sound toggle, and stop on ``set_enabled(False)``, which is also what a game does

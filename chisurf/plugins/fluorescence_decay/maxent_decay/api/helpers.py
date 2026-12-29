@@ -28,7 +28,6 @@ def build_tau_grid(
     tau_min: float = 0.01,
     tau_max: float = 6.0,
     tau_bins: int = 192,
-    tau_step: float | None = None,
 ) -> np.ndarray:
     """Build a lifetime grid ``tau`` in nanoseconds.
 
@@ -38,20 +37,11 @@ def build_tau_grid(
         Minimum and maximum lifetime.
     tau_bins : int
         Number of points in the grid.
-    tau_step : float, optional
-        Legacy grid spacing. If provided, takes precedence over ``tau_bins``
-        for backwards compatibility.
     """
     tmin = float(tau_min)
     tmax = float(tau_max)
     if not np.isfinite(tmin) or not np.isfinite(tmax) or tmax <= tmin:
         raise ValueError("Invalid tau grid bounds")
-
-    if tau_step is not None:
-        step = float(tau_step)
-        if step <= 0.0:
-            raise ValueError("tau_step must be positive")
-        return np.arange(tmin, tmax + 0.5 * step, step, dtype=float)
 
     n = int(tau_bins)
     if n < 2:

@@ -7,11 +7,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import NativeAnisotropyModel
+from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import AnisotropyWindowModel
 
 
 def configured_model(tmp_path):
-    model = NativeAnisotropyModel()
+    model = AnisotropyWindowModel()
     model.bin_width = 0.1
     model.first_column_is_time = True
     x = np.arange(128) * 0.1
@@ -56,7 +56,7 @@ def test_native_load_normalize_export_and_component_order(tmp_path):
 
 def test_native_real_fit_parameters_links_and_global_references(tmp_path, monkeypatch):
     import chisurf
-    from chisurf.plugins.fluorescence_decay.tr_anisotropy.core.native_fits import LocalLinkClient
+    from chisurf.plugins.fluorescence_decay.tr_anisotropy.core.linked_fits import LocalLinkClient
 
     monkeypatch.setattr(chisurf, "fits", [])
     monkeypatch.setattr(chisurf, "imported_datasets", [])
@@ -95,7 +95,7 @@ def test_native_preferences_roundtrip_and_stale_inputs_require_reload(tmp_path, 
     model = configured_model(tmp_path)
     model.g_factor = 1.4
     state = model.export_preferences()
-    restored = NativeAnisotropyModel()
+    restored = AnisotropyWindowModel()
     restored.restore_preferences(state)
     assert restored.g_factor == pytest.approx(1.4)
     assert restored.data_vv_path == model.data_vv_path
@@ -151,7 +151,7 @@ def test_native_stacked_files_select_both_channels_and_preserve_header_dt(tmp_pa
     data = tmp_path / "data.dat"
     write_vv_vh(irf, vv=irf_vv, vh=irf_vh, metadata={"dt": 0.1})
     write_vv_vh(data, vv=data_vv, vh=data_vh, metadata={"dt": 0.1})
-    model = NativeAnisotropyModel()
+    model = AnisotropyWindowModel()
     model.stacked_files = True
     model.bin_width = 0.2
     model.irf_vv_path = str(irf)
@@ -170,7 +170,7 @@ def test_example_global_fit_recovers_the_simulated_lifetime_and_rotation(tmp_pat
 
     monkeypatch.setattr(chisurf, "fits", [])
     monkeypatch.setattr(chisurf, "imported_datasets", [])
-    model = NativeAnisotropyModel()
+    model = AnisotropyWindowModel()
     model.example_folder = tmp_path
     model.load_example()
     assert model.files_ready()
@@ -205,7 +205,7 @@ def test_example_fit_with_the_readers_range_is_a_good_fit_and_recovers_the_truth
 
     monkeypatch.setattr(chisurf, "fits", [])
     monkeypatch.setattr(chisurf, "imported_datasets", [])
-    model = NativeAnisotropyModel()
+    model = AnisotropyWindowModel()
     model.example_folder = tmp_path
     model.load_example()
     assert model.load_data()
@@ -230,7 +230,7 @@ def test_load_example_is_cached_and_releases_the_tour_step(tmp_path):
     first = make_demo(tmp_path)
     stamp = first.stat().st_mtime_ns
     assert make_demo(tmp_path) == first and first.stat().st_mtime_ns == stamp
-    app = AnisotropyApp(NativeAnisotropyModel())
+    app = AnisotropyApp(AnisotropyWindowModel())
     app.model.example_folder = tmp_path
     app.tour.start(1)
     assert app.tour.awaiting
@@ -248,7 +248,7 @@ def test_created_fits_can_be_run_as_created(tmp_path, monkeypatch):
 
     monkeypatch.setattr(chisurf, "fits", [])
     monkeypatch.setattr(chisurf, "imported_datasets", [])
-    model = NativeAnisotropyModel()
+    model = AnisotropyWindowModel()
     model.example_folder = tmp_path
     model.load_example()
     assert model.load_data()
@@ -279,7 +279,7 @@ def test_bundled_vv_vh_recording_global_fit_does_not_stall_and_is_good(rotation,
 
     monkeypatch.setattr(chisurf, "fits", [])
     monkeypatch.setattr(chisurf, "imported_datasets", [])
-    model = NativeAnisotropyModel()
+    model = AnisotropyWindowModel()
     model.stacked_files, model.first_column_is_time, model.use_header = True, False, False
     model.bin_width, model.rep_rate = 0.008, 80.0
     model.irf_vv_path = str(JORDI / "H2O_8-0 ps_2048 ch.dat")
@@ -310,7 +310,7 @@ def _bundled(tmp_path, res, rate, lifetimes=None, rotation=None):
     """The bundled VV/VH recording through the wizard; its laser rate comes from the file footer."""
     names = {"8": ("H2O_8-0 ps_2048 ch.dat", 0.008), "9": ("H2O_9-1 ps_2048 ch.dat", 0.009)}
     irf, width = names[res]
-    model = NativeAnisotropyModel()
+    model = AnisotropyWindowModel()
     model.stacked_files, model.first_column_is_time, model.use_header = True, False, False
     model.bin_width = width
     model.irf_vv_path = str(_recorded(tmp_path, irf, rate))

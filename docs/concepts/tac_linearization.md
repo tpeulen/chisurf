@@ -20,7 +20,7 @@ equal-width axis; photons are spread inside the mapped interval by a seeded dith
 ## From flat light
 
 Uncorrelated light (room light, a lamp, scatter of a CW source) has a flat arrival-time density, so the expected count
-of a code is $\bar n\,w_c$ and $w_c = n_c/\bar n$ directly (Felekyan et al., Rev. Sci. Instrum. 76 (2005) 083104).
+of a code is $\bar n\,w_c$ and $w_c = n_c/\bar n$ directly {cite}`felekyan2005`.
 The region the mean is taken over is the flat plateau of the
 histogram; codes under the low-count threshold get width zero. This is the reference method: one parameter per code,
 fixed by counts alone.

@@ -85,7 +85,7 @@ fractions = gm.weights_
 ```
 
 On the same ten files this returns the numbers in the figure (centres 0.031 / 0.428 /
-0.405, weights 0.35 / 0.46 / 0.19). The name of the run encodes the
+0.405, weights 0.35 / 0.47 / 0.19). The name of the run encodes the
 filter settings; a repeated search adds a run with a `_0`, `_1`, … suffix, so read one run, not all
 of them.
 

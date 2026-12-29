@@ -1,26 +1,19 @@
 # MaxEnt TCSPC lifetime / FRET plugin
 
-This development plugin implements maximum-entropy (MaxEnt) analysis for
-TCSPC decays in two modes:
+Maximum-entropy (MaxEnt) analysis of TCSPC decays in two modes:
 
 - **Lifetime mode**: distribution of lifetimes `p(τ)`.
 - **FRET distance mode**: distribution of donor–acceptor distances `p(R)`
   with an explicit donor lifetime spectrum (me\_vin4\_E and
   me\_vin4\_E\_do analogues).
 
-The implementation is self-contained in this folder and does **not** modify
-core `chisurf` models.
-
 ## Modules
 
-- `__init__.py`
-  - Plugin metadata and `load()` function returning the emtk app.
-- `fmem/`
-  - `core.py`: numerical MaxEnt solvers (`solve_lifetime_mem`, `solve_fret_mem`).
-  - `api.py`: convenience helpers for scripts/notebooks (grid builders and `run_*` helpers).
-  - `gui/app.py`: native emtk front-end (`make_app`).
-  - `settings.py`: JSON-based user defaults.
-  - `uncertainty.py`: errors of the distribution and of its mean, width and peaks.
+- `core/solver.py`: the MaxEnt solvers (`solve_lifetime_mem`, `solve_fret_mem`).
+- `core/uncertainty.py`: errors of the distribution and of its mean, width and peaks.
+- `api/helpers.py`: functions for scripts and notebooks (grids and `run_*`).
+- `gui/app.py`: the window (`make_app`).
+- `cli/`: `csc maxent-decay`; `backend/`: the RPC methods.
 
 ## In the program
 

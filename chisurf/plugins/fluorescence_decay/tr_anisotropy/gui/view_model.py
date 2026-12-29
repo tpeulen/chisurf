@@ -31,7 +31,6 @@ from ..core import spectra as core_spectra
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent.parent / "anisotropy.view.json"
 
 #: The introduction and the closing explanation, one marked piece each: translated where they are built.
 _WELCOME_PIECES = (
@@ -71,12 +70,6 @@ def _built(pieces) -> str:
 
 class AnisotropyViewModel:
     """State + view wiring for the anisotropy wizard (numerics live in ``core``)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from ``anisotropy.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self, *, persist: bool = True) -> None:
         self.persist_preferences = persist

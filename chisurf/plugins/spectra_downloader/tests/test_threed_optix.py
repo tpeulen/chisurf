@@ -109,15 +109,21 @@ def test_download_threed_optix_to_db(db):
         assert counts.get("longpass") == 1
 
         # Check DB entry — the canonical ingestion contract sets category + source.
-        probes = db.get_standardized_items(include_uncurated=True)
+        probes = [dict(row) for row in db.conn.execute("SELECT * FROM probes")]
         assert len(probes) == 1
         assert probes[0]["chromophore_name"] == "RSF-25C-325RU"
         assert probes[0]["category"] == "filter"
         assert probes[0]["source"] == "3doptix"
 
         # Check optical properties
-        props = db.get_optical_properties(probes[0]["probe_id"])
-        # Every component now carries an Origin + granular component_kind.
+        props = dict(
+            tuple(row)
+            for row in db.conn.execute(
+                "SELECT property_name, property_value FROM optical_properties WHERE probe_id = ?",
+                (probes[0]["probe_id"],),
+            )
+        )
+        # Every component carries an Origin + granular component_kind.
         assert props.get("Origin") == "OptoSigma Longpass Filter"
         assert props.get("component_kind") == "longpass"
         assert props.get("Brand") == "OptoSigma"

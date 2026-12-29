@@ -221,7 +221,7 @@ with the flexible dye-linker cloud handled by accessible volumes
 (concept-fret-summary)=
 ## Model summary
 
-These relations are what the **FRET-Calculator**
+These relations are what the **FRET Calculator**
 ([guide](../guides/107_fret_calculator.md)), the box **FRET parameters** of the
 decay models ({ref}`concept-distance-distributions-summary`) and the calculation
 of $R_0$ from spectra ([guide](../guides/83_spectra_and_r0.md)) compute.
@@ -265,7 +265,7 @@ follows from the first form; {cite}`lakowicz2006` gives it as 0.211 Å.
 
 | Where | Name | Symbol | Unit |
 |---|---|---|---|
-| FRET-Calculator | **Lifetime D0**, **Förster R0**, **Distance DA** | $\tau_0$, $R_0$, $R_{DA}$ | ns, Å, Å |
+| FRET Calculator | **Lifetime D0**, **Förster R0**, **Distance DA** | $\tau_0$, $R_0$, $R_{DA}$ | ns, Å, Å |
 | | **Lifetime DA**, **Efficiency**, **kFRET** | $\tau_{DA}$, $E$, $k_\mathrm{FRET}$ | ns, 1, ns⁻¹ |
 | box **FRET parameters** of a decay model | `τ_0`, `R_0`, `κ^2` | $\tau_0$, $R_0$, $\kappa^2$ | ns, Å, 1 |
 | `forster_radius()` | `donor_quantum_yield`, `kappa2`, `refractive_index` | $Q_D$, $\kappa^2$, $n$ (1.33 unless given) | 1 |
@@ -314,7 +314,7 @@ functions and agree.
 - Key literature: {cite}`foerster1948` is the mechanism itself;
   {cite}`clegg1995` a compact review of it; {cite}`lakowicz2006` the textbook
   treatment, FRET chapters.
-- Tools in ChiSurf: the **FRET-Calculator** (`chisurf/plugins/calculator/fret_calculator/`) converts between $E$, $R$ and $R_0$; the **Spectra Downloader** (`chisurf/plugins/spectra_downloader/`) fetches the spectra the overlap integral needs, and {doc}`/guides/83_spectra_and_r0` computes $J$ and $R_0$ from them and checks the result against tabulated values.
+- Tools in ChiSurf: the **FRET Calculator** (`chisurf/plugins/calculator/fret_calculator/`) converts between $E$, $R$ and $R_0$; the **Spectra Downloader** (`chisurf/plugins/spectra_downloader/`) fetches the spectra the overlap integral needs, and {doc}`/guides/83_spectra_and_r0` computes $J$ and $R_0$ from them and checks the result against tabulated values.
 
 ### Pair inputs in the FRET-line workflow
 

@@ -19,7 +19,7 @@ fluctuations of an image stack (Digman et al. 2008).
 
 ## What goes in
 
-At least 50, better 100 or more, frames of the same field: a photon file (TTTR) of a scan or a TIFF stack. [Load example](chisurf:example/img_pixel_nb) brings one with a known answer. The pixel dwell must be short compared with the time a molecule stays
+At least 50, better 100 or more, frames of the same field, as a photon file (TTTR) of a scan. [Load example](chisurf:example/img_pixel_nb) brings one with a known answer. The pixel dwell must be short compared with the time a molecule stays
 in the focus, so that the fluctuation is not averaged out within one dwell. The
 frame time must be long compared with it, so that the molecules have exchanged when
 the same pixel is measured again.
@@ -46,7 +46,7 @@ between detectors — and N_cross = ⟨a⟩⟨b⟩/C.
 
 ## Steps
 
-1. Pick the scan and press **Use selected**. The detector windows come from the detector setup, inside [Image Tools](chisurf:tool/imaging_tools) from its step **Setup**.
+1. Click the row of the scan in the table at the top. The detector windows come from the detector setup, inside [Image Tools](chisurf:tool/imaging_tools) from its step **Setup**.
 2. **Correct the stack.** Bleaching and immobile structure add variance that is
    not number fluctuation: use *Detrend segments* for bleaching, *Subtract* /
    *Add back* for immobile structure and drifts. Always add a mean back after
@@ -112,7 +112,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| TTTR file | `filename` | file |  | Confocal photon-stream file (PTU/HT3/…) with line and frame markers; N&B needs many frames of the same field. The step-0 detector setup decides which windows are analysed. |
+| TTTR file | `filename` | str |  | Confocal photon-stream file (PTU/HT3/...) with line and frame markers; N&B needs many frames of the same field. The detector windows decide which windows are analysed. Press Enter to select a typed path. |
 | View | `view_tab` | choice | choices: `tab_titles` | Bring any map or plot tab forward, also when the row of tabs is wider than the window. |
 | Detector window | `display_window` | choice | choices: `window_names` | The detector window shown in the maps. Every window is computed and written; this only chooses which one is drawn. The windows come from the Detectors tab (or the Imaging Tools setup step); without any, the channel-0 window is used. |
 
@@ -167,4 +167,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_pixel_nb/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_pixel_nb/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_pixel_nb/gui/nb.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_nb/gui/nb_emtk.view.json`

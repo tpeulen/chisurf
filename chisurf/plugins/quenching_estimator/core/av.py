@@ -14,34 +14,12 @@ from chisurf.core.support.insertion_code import (
 )
 from chisurf.plugins.quenching_estimator.core.io import write_xyz
 from chisurf.plugins.quenching_estimator.core.structure import Structure
-
-# Qt-free: the accessible-volume widget that used to live here was unused, and
-# it was the only reason this module imported a GUI toolkit.
 from chisurf.plugins.quenching_estimator.core.structure import reader as PDB
 
-# ---------------------------------------------------------------------------
-# `IMP.bff` is a hard dependency
-#
-# It used to be optional, reached through a development path shim
-# (`quest.hosts.imp_tricks`) that spliced `~/dev/imp-tricks/src` onto
-# `IMP.__path__`, with LabelLib as a fallback backend and a three-way selector
-# in front of both. All of that is gone:
-#
-#   * **the shim was already dead** — `IMP.bff` moved out of imp-tricks to its
-#     own checkout on 2026-08-10, so `~/dev/imp-tricks/src/IMP/bff` no longer
-#     exists and the splice found nothing;
-#   * **the `arm64` environment is the only one** — the two-environment split
-#     and the base interpreter that motivated an optional dependency are
-#     retired, so there is no interpreter left that has QuEst but not IMP.bff;
-#   * **the selector was a fourth copy** of a choice `IMP.bff` already makes
-#     internally, and its own OKF had it down as a deletion candidate.
-#
-# What remains: `import IMP` is still **lazy**, everywhere in this module.
-# `import quest.core` must not pull IMP in — not merely for speed, but because
-# a child of a process that has already loaded IMP resolves `libimp_kernel`
-# against the wrong `libboost_filesystem`
-# (okf/references/known-issues.md).
-# ---------------------------------------------------------------------------
+# `import IMP` is lazy everywhere in this module: `import quest.core` must not
+# pull IMP in — not merely for speed, but because a child of a process that has
+# already loaded IMP resolves `libimp_kernel` against the wrong
+# `libboost_filesystem` (okf/references/known-issues.md).
 
 
 def av_defaults() -> dict:
@@ -157,46 +135,6 @@ def _density2points_kernel():
     return _UPSTREAM_DENSITY2POINTS
 
 
-#: The one accessible-volume backend. LabelLib was dropped when the quenching model moved into IMP.bff.
-#:
-#: The two never agreed exactly and the difference was never small: on 148l E36
-#: they returned 136 707 (IMP.bff) against 151 869 (LabelLib) points — the same
-#: place, ~10 % less of it, with centroids within 0.5 A — so contact fractions
-#: and quenching rates were never bit-comparable across them. Keeping a second
-#: answer reachable by an environment variable meant a number could change
-#: without anything in the project saying so.
-AV_BACKEND = "imp_bff"
-
-#: Kept as a one-element tuple: the shape of the public constant, one backend.
-AV_BACKENDS = (AV_BACKEND,)
-
-
-def available_av_backends():
-    """The accessible-volume backends this interpreter can reach.
-
-    One, always — `IMP.bff` is a hard dependency. Kept so callers and
-    the RPC contract that asked this question still get an answer.
-    """
-    return [AV_BACKEND]
-
-
-def resolve_av_backend(preference=None):
-    """Validate a requested backend name.
-
-    ``None`` and ``"auto"`` mean :data:`AV_BACKEND`. Anything else must name it
-    exactly; ``"labellib"`` now raises rather than silently selecting a backend
-    that no longer exists.
-    """
-    choice = str(preference or "auto").strip().lower()
-    if choice in ("auto", AV_BACKEND):
-        return AV_BACKEND
-    raise ValueError(
-        f"Unknown accessible-volume backend {choice!r}; `IMP.bff` "
-        f"({AV_BACKEND!r}) is the only one. The LabelLib backend was removed "
-        "when the quenching model moved into IMP.bff."
-    )
-
-
 #: The allowed sphere, A: around the attachment atom the linker ignores
 #: obstacles, so it can leave the atom it is tied to.
 #:
@@ -225,17 +163,15 @@ DEFAULT_RADIUS_SCALE = 0.84
 
 #: Smallest `allowed_sphere_radius` that IMP.bff's path search can start from.
 #: Only reachable now by asking for less than the default explicitly; the clamp
-#: warns rather than silently substituting, because a quietly changed parameter
-#: is how the backends drifted apart in the first place. LabelLib has no such
-#: cliff -- it zeroes the attachment atom's radius instead.
+#: warns rather than silently substituting.
 MIN_IMP_ALLOWED_SPHERE_RADIUS = 2.0
 
 
 def _clamped_allowed_sphere_radius(value):
     """Keep IMP's path search above the cliff, and say so when it has to.
 
-    The old code clamped silently. That is how a caller asking for 0.5 got 2.0
-    and never learned the number it reasoned about was not the number that ran.
+    Silently, a caller asking for 0.5 would get 2.0 and never learn that the
+    number it reasoned about is not the number that ran.
     """
     radius = float(value)
     if radius >= MIN_IMP_ALLOWED_SPHERE_RADIUS:
@@ -255,8 +191,7 @@ def _clamped_allowed_sphere_radius(value):
 def _points_from_centred_grid(density, ng, dg, centre):
     """Point cloud of a cubic grid described by its *centre* rather than a corner.
 
-    QuEst's AV carries ``x0`` (the grid anchor, at the middle voxel); LabelLib
-    reported a corner. One kernel, two conventions, one shift.
+    QuEst's AV carries ``x0`` (the grid anchor, at the middle voxel).
 
     The offset is the **integer** ``(ng - 1) // 2``, matching every grid stamp
     here. For an odd edge the two agree; for an even one — which is what IMP
@@ -770,7 +705,6 @@ class AV:
         simulation_type="AV1",
         position_name=None,
         residue_name=None,
-        av_backend=None,
         link_search=None,
         radius_scale=None,
         insertion_code=None,
@@ -893,17 +827,12 @@ class AV:
         if not self.radius_scale > 0.0:
             raise ValueError("radius_scale must be positive, got %r" % (radius_scale,))
         # Rejected first, before the structure is even read. `simulation_type` is
-        # a project field a scan can set, and "AV3" used to reach a `calculate3R`
-        # deleted back in 7ecf209 -- so it raised `NameError: name 'calculate3R'
-        # is not defined`, from eight frames inside a simulation, naming nothing
-        # a caller could act on. Neither backend has ever implemented AV3 here:
-        # the IMP.bff path ignores `simulation_type` outright, and `calculate1R`
-        # drives `ll.dyeDensityAV1`. Say so, and say it before doing any work.
+        # a project field a scan can set, and only AV1 is implemented here: say so
+        # before doing any work.
         if str(simulation_type).upper() != "AV1":
             raise ValueError(
                 "simulation_type=%r is not supported; QuEst computes AV1 only. "
-                "The three-radius model (AV3) reached a function that no longer "
-                "exists and has never worked in this tree." % (simulation_type,)
+                "The three-radius model (AV3) is not implemented here." % (simulation_type,)
             )
         self.verbose = verbose
         self.points_slow = None
@@ -1000,10 +929,6 @@ class AV:
             print("Linker-radius  : %.2f" % radius1)
             print("Attachment-atom: %i" % attachment_atom_index)
             print("AV-resolution  : %.2f" % simulation_grid_resolution)
-        backend = resolve_av_backend(av_backend)
-        self.av_backend = backend
-        if verbose:
-            print("AV backend    : %s" % backend)
         # `IMP.bff.get_av`, the array door: the obstacles as one (N, 4) x/y/z/radius
         # array (the attachment atom among them -- IMP.bff drops it from the
         # obstacles, as FPS does) and the attachment point.
@@ -1043,21 +968,12 @@ class AV:
         density = np.ascontiguousarray((flat_density.reshape(ng, ng, ng) > 0.0).astype(np.uint8))
         grid_origin = np.asarray(av_result.get_grid_origin(), dtype=np.float64).reshape(3)
 
-        # **Both backends anchor the same way, since 2026-07-28.** `x0` is the
-        # position of voxel `grid_center_index(ng)` -- the map's own origin
-        # advanced by that many voxels -- so voxel `i` sits at
-        # `x0 + (i - grid_center_index(ng)) * dg` on either path, which is the
-        # map `_center_grid_indices` inverts when it stamps a quenching or
-        # stickiness grid.
-        #
-        # The LabelLib branch used the **attachment atom's coordinate** instead.
-        # IMP and LabelLib both size the grid themselves and the atom lands on a
-        # voxel node only when the edge length is odd -- it is 86 and 92 on the
-        # two reference sites, both even -- so on that path every grid the
-        # kernels indexed was registered half a voxel from the density it was
-        # built against. `points` is unchanged by this: it is derived from
-        # `grid_origin` either way, and `_points_from_centred_grid(…, x0)` is
-        # `density2points(…, grid_origin)` by construction.
+        # `x0` is the position of voxel `grid_center_index(ng)` -- the map's own
+        # origin advanced by that many voxels -- so voxel `i` sits at
+        # `x0 + (i - grid_center_index(ng)) * dg`, which is the map
+        # `_center_grid_indices` inverts when it stamps a quenching or stickiness
+        # grid. Not the attachment atom's coordinate: the atom lands on a voxel
+        # node only when the edge length is odd.
         npm = grid_center_index(ng)
         x0 = grid_origin + npm * float(simulation_grid_resolution)
         points = _points_from_centred_grid(density, ng, simulation_grid_resolution, x0)

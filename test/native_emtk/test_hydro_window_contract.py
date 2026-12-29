@@ -11,11 +11,11 @@ from chisurf.plugins.modelling.hydropro.gui.model import HydroProModel, format_d
 
 
 def test_primary_dimensions_reach_the_host():
-    """The native-only primary, rather than Qt parameter metadata, owns the size."""
+    """The window size is the one the view spec declares."""
     app = owner.make_app()
     try:
         assert app.window_size == (1100, 720)
-        spec = json.loads((owner.GUI / "hydropro_emtk.view.json").read_text())
+        spec = json.loads((owner.GUI / "hydropro.view.json").read_text())
         assert spec["window"] == {"width": 1100, "height": 720}
     finally:
         app.close()

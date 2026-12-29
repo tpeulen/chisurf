@@ -33,7 +33,7 @@ from emtk.widgets.text_editor import TextEditor
 
 from chisurf.core.support.weak_registry import WeakOrderedRegistry
 from chisurf.emtk.help_guide import EmTkGuidedTour, literal_asterisks
-from chisurf.emtk.plot_ink import readable_text
+from chisurf.emtk.plot_ink import LEAST_FOR_TEXT, readable, readable_text
 from chisurf.plugins.core.help.api import io as help_io
 from chisurf.plugins.core.help.api import review as help_review
 from chisurf.plugins.core.help.api import search as help_search
@@ -1828,7 +1828,11 @@ class HelpGui:
                 help_review.STATUS_UNREVIEWED: (225, 125, 125, 255),
             }
             if status in colors:
-                im.push_style_color(Col.TEXT, readable_text(colors[status]))
+                colour = readable_text(colors[status])
+                if is_active:  # the open page's row has a ground of its own
+                    ground = [255.0 * part for part in im.get_style_color_vec4(Col.HEADER)[:3]]
+                    colour = readable(colour, LEAST_FOR_TEXT, ground)
+                im.push_style_color(Col.TEXT, colour)
             if im.selectable(label, is_active):
                 if node.path:
                     self.model.open_page(node.path)

@@ -1,4 +1,4 @@
-"""The Qt-free trace binner (``core.binning``) and uncached ``core.trace.load_trace``.
+"""The trace binner (``core.binning``) and uncached ``core.trace.load_trace``.
 
 On the real sample the trace is checked against its definition, computed here from the file
 (``conftest.expected_trace``): per detector, its gated photons counted per window of

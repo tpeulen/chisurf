@@ -7,7 +7,7 @@ tags: [guides, combining, repeats]
 
 # Combining measurements / technical repeats
 
-**No data at hand?** The FCS curve merger's **Load example** writes four simulated single-diffusion curves into the settings folder (`demos/fcs_merger`) and lists them; the guided tour starts from it. `chisurf.plugins.fcs.fcs_merger.demo.make_demo()` returns the folder.
+**No data at hand?** **Load example** of the FCS-Merger writes four simulated single-diffusion curves into the settings folder (`demos/fcs_merger`) and lists them; the guided tour starts from it. `chisurf.plugins.fcs.fcs_merger.demo.make_demo()` returns the folder.
 
 :::{admonition} Theory
 :class: seealso
@@ -27,8 +27,8 @@ quality control. Each file should be background-corrected on its **own** rate
 ## In ChiSurf
 
 **Burst Selection** (and step 2 of **Burst Analysis**) takes any number of
-files: drop a folder on the window or use **Add files** / **Add folder**, and
-**▶ Run** searches every file with the same settings. Each file keeps a run of its own
+files: drop them on the ChiSurf window, select them in the **Input** section and
+press **Use selected**. **Run** searches every file with the same settings. Each file keeps a run of its own
 (in the project; from the command line in its `.pto`), and each burst row its `First File`, so
 per-file provenance survives pooling. Background is a separate step
 ([background rates](15_background_rates.md)) and is estimated per file there.

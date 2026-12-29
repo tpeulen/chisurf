@@ -1,4 +1,4 @@
-"""Qt-free tests of the native HYDROPRO app (rewritten for the upgraded app; the earlier stream's checks that still hold are kept)."""
+"""Tests of the HYDROPRO app."""
 
 from __future__ import annotations
 

@@ -67,39 +67,6 @@ class AccessibleVolume:
 # ---------------------------------------------------------------------------
 
 
-def _active_backend_name() -> str:
-    """Name of the accessible-volume backend in use.
-
-    Returns
-    -------
-    str
-        Always ``"imp.bff"``. There used to be two -- LabelLib on Windows,
-        IMP.bff elsewhere -- and there is one now, because ``IMP.bff.labellib``
-        *is* LabelLib's interface: the same names, the same argument order, the
-        same grids. Keeping a switch between a library and its own API was
-        keeping two ways to be wrong.
-    """
-    return "imp.bff"
-
-
-def select_backend(name: str) -> None:
-    """Choose the accessible-volume backend.
-
-    Parameters
-    ----------
-    name : str
-        ``"auto"`` or ``"imp-bff"``; ``"labellib"`` is accepted and means the
-        same thing (see :func:`_active_backend_name`).
-
-    Raises
-    ------
-    ValueError
-        For any other name.
-    """
-    if name not in ("auto", "imp-bff", "imp.bff", "labellib"):
-        raise ValueError(f"Unknown backend name: '{name}'")
-
-
 def _volume(result, position_name: str = "", params: dict | None = None) -> AccessibleVolume:
     """An ``IMP.bff.ProbeAccessibleVolume`` as this plugin's record."""
     ng = int(result.ng)

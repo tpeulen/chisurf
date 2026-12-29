@@ -1,231 +1,195 @@
 ---
 type: Development Note
 title: ChiSurf Software Architecture
-description: This document describes the current source layout and runtime architecture of ChiSurf.
+description: The source layout of ChiSurf, the layers of the running program and the names of the server methods.
 tags: [development, architecture]
 audience: developer
 ---
 
 # ChiSurf Software Architecture
 
-This document describes the current source layout and runtime architecture of
-ChiSurf. It is intentionally implementation-oriented: if this file disagrees
-with `chisurf/`, the source tree wins and this document should be fixed.
+This page says where the parts of ChiSurf are and how they work together in
+the running program. If the page and `chisurf/` disagree, the source is right
+and the page has a fault.
 
-## Source Layout
+## Source layout
 
-| Path | Role |
+| Path | What is there |
 |------|------|
-| {src}`chisurf/__init__.py` | Runtime globals, lazy accessors, logging setup, compatibility shims |
-| {src}`chisurf/__main__.py` | GUI application entry point for `python -m chisurf` |
-| `chisurf/core/` | Domain objects, fitting, data, models, math, settings, actions, API facade |
-| `chisurf/core/actions/` | Action registry, dispatcher, and state-change action implementations |
-| `chisurf/core/api/` | Hybrid API facade, plugin context, remote client wrapper, optional proxies |
-| `chisurf/gui/` | Qt application, widgets, plots, resources, and GUI startup helpers |
-| `chisurf/history/` | Operation-history recording and replay support |
-| `chisurf/macros/` | Scriptable convenience entry points used by GUI, console, and plugins |
-| `chisurf/plugins/` | Built-in plugin packages and plugin utilities |
-| `chisurf/server/` | Headless ZMQ/JSON-RPC server, session state, dispatcher, services, transport |
+| {src}`chisurf/__init__.py` | the names of the running session (`chisurf.fits`, `chisurf.history`, ...), logging |
+| {src}`chisurf/__main__.py` | start of the program: `python -m chisurf` |
+| `chisurf/core/` | data, curves, models, fitting, mathematics, file readers, settings |
+| `chisurf/core/actions/` | the named actions and their dispatcher ([Actions and the history](history_project_mcp.md)) |
+| `chisurf/core/api/` | `ChiSurfAPI`, the client of the server, the proxy objects |
+| `chisurf/core/cli/` | the command `csc` |
+| `chisurf/core/dataspec/` | the schemes of `view.json` and `guide.json` ([UI data scheme](ui_data_scheme.md)) |
+| `chisurf/core/plugin/` | manifest, discovery, dependencies and hand-off of plugins ([Plugins](plugin_architecture.md)) |
+| `chisurf/core/project/` | saving and loading a project |
+| `chisurf/emtk/` | the window: the shell, its docks, the fit pages, help and guided tours |
+| `chisurf/gui/` | translations (`i18n/`) and pictures (`resources/`) |
+| `chisurf/history/` | the history of the session |
+| `chisurf/macros/` | functions for scripts and the console |
+| `chisurf/plugins/` | the tools that ship with ChiSurf |
+| `chisurf/server/` | the JSON-RPC server ([The server and the Python interface](architecture_client_server.md)) |
+| `chisurf/startup/` | the stages of the start and the self-test |
+| `chisurf/web/` | the version that runs in a browser |
+| `build_tools/` | installers, the documentation tools, tools for developers |
+| `test/` | the tests |
 
-## Runtime Layers
+## The window
 
-```text
-Presentation
-  chisurf.gui, chisurf.plugins, chisurf.macros, scripts/CLI
-      |
-      v
-Facade and Action Routing
-  chisurf.core.api.ChiSurfAPI
-  chisurf.core.api.PluginContext
-  chisurf.core.actions.ActionDispatcher / ActionRegistry
-      |
-      v
-Service and Transport
-  chisurf.server.app.ChiSurfServer
-  chisurf.server.dispatcher.ServiceDispatcher
-  chisurf.server.transport.zmq.ZmqServer / ZmqClient
-      |
-      v
-Domain and Session State
-  chisurf.core data/model/fitting objects
-  chisurf.server.session.SessionState
-  runtime globals: chisurf.fits, chisurf.imported_datasets, chisurf.cs
+Every window is drawn by [emtk](https://github.com/tpeulen/emtk), a toolkit in
+a package of its own. A form is an AutoForm `view.json` specification that
+emtk draws (`emtk/widgets/view_spec.py`). Hand-written draw code is for what a
+specification cannot say: plots, images, canvases.
+
+```bash
+python -m chisurf                       # the window
+python -m chisurf --size 1400x900       # with this size (px)
+python -m chisurf --app acq             # one tool alone in the window
+python -m chisurf --screenshot out.png  # draw one frame without a window, then stop
+python -m chisurf --self-test           # check the installation without a window
+python -m chisurf.emtk --plugin <id>    # one plugin in its own window
+python -m chisurf.emtk --list           # the plugins that have a window
 ```
 
-## Important Runtime Globals
+## Layers of the running program
 
-{src}`chisurf/__init__.py` still exposes several process-local globals. These are
-part of the current hybrid architecture and remain important for GUI and legacy
-macro compatibility.
+```text
+What the user sees
+  chisurf.emtk (shell, docks), chisurf.plugins, chisurf.macros, csc
+      |
+      v
+Interface and actions
+  chisurf.core.api.ChiSurfAPI
+  chisurf.core.api.context.PluginContext
+  chisurf.core.actions (ActionRegistry, ActionDispatcher)
+      |
+      v
+Server
+  chisurf.server.app.ChiSurfServer
+  chisurf.server.dispatcher.ServiceDispatcher
+  chisurf.server.transport (zmq, in_process)
+      |
+      v
+Session and science
+  chisurf.server.session.SessionState
+  chisurf.core data, models, fitting
+```
 
-| Global | Meaning |
+The shell starts a server on a thread of its own process and talks to it only
+through `ChiSurfAPI` in `"server"` mode. A window redraws when the server
+sends an event.
+
+## Names of the session
+
+| Name | Meaning |
 |--------|---------|
-| `chisurf.fits` | Process-local list of current fit groups |
-| `chisurf.imported_datasets` | Process-local list of imported datasets |
-| `chisurf.cs` | Current main window (the emtk shell) in the GUI process |
-| `chisurf.experiment` | Registered experiment objects keyed by name |
-| `chisurf.working_path` | Current working path used by GUI and macros |
-| `chisurf.action_dispatcher` | Lazily created `ActionDispatcher` |
-| `chisurf.action_registry` | Dispatcher registry for action metadata |
-| `chisurf.action_catalog` | Callable returning action catalogue metadata |
-| `chisurf.action_execute` | Callable for action execution by canonical or dotted name |
+| `chisurf.fits` | the fits of this process |
+| `chisurf.imported_datasets` | the datasets of this process |
+| `chisurf.experiment` | the experiments by name |
+| `chisurf.working_path` | the folder file dialogs start in |
+| `chisurf.history` | the history of the session |
+| `chisurf.settings` | the settings |
+| `chisurf.action_dispatcher`, `chisurf.action_registry` | the dispatcher and the registry of the actions |
 
-These globals are not the target architecture for server-owned state. New code
-that needs datasets, fits, parameters, project state, or server communication
-should prefer `chisurf.core.api.ChiSurfAPI` or `chisurf.core.api.PluginContext`.
+Code that needs datasets, fits, parameters or the project uses
+`chisurf.core.api.ChiSurfAPI` or the `PluginContext` it is given, so that it
+works the same with a server in another process.
 
-## Action Layer
+## Server
 
-The action layer lives under `chisurf/core/actions/`.
+The server answers JSON-RPC 2.0 requests over ZMQ, or in the same process
+without a socket. It imports no window code. Its files are under
+`chisurf/server/`:
 
-| File | Role |
+| Path | What is there |
 |------|------|
-| `_infra.py` | `ActionSpec`, `ActionRegistry`, `ActionDispatcher`, default dispatcher helpers |
-| `_decorator.py` | Action registration decorator support |
-| `dataset_actions.py` | Dataset state-change actions |
-| `fit_actions.py` | Fit state-change actions |
-| `model_actions.py` | Model actions |
-| `parameter_actions.py` | Parameter actions |
-| `project_actions.py` | Project actions |
+| `app.py` | `ChiSurfServer` |
+| `__main__.py` | `python -m chisurf.server` |
+| `startup.py` | whether a server answers; the session of the running program |
+| `dispatcher.py` | `ServiceDispatcher`: method name to service function |
+| `server_methods.json` | every core method, its service function and its events |
+| `client_methods.json` | the methods the client offers by name |
+| `burst_consumers.json` | the analyses a selection of bursts can be sent to (`bursts.consumers`) |
+| `protocol.py` | JSON-RPC messages, `METHOD_SCHEMAS` |
+| `session.py` | `SessionState` |
+| `eventbus.py` | `EventBus`, `InProcessEventBus` |
+| `jobs.py` | `JobManager` for long work |
+| `services/` | the service functions: `datasets`, `fits`, `parameters`, `models`, `model_svc`, `model_sections`, `projects`, `session_svc`, `graph`, `plot_svc`, `bursts`, `pda`, `detector_setups`, `flr`, `code_editor`, `log_svc` |
+| `transport/zmq.py` | sockets: REP and PUB in the server, REQ and SUB in the client |
+| `transport/in_process.py` | the same calls without a socket |
 
-`chisurf.__getattr__` lazily exposes `action_dispatcher`, `action_registry`,
-`action_catalog`, and `action_execute`. Action names may be canonical internal
-names or dotted aliases, depending on the registered action spec.
+A service function gets the `SessionState` and plain values and returns a
+dictionary with `"ok"`. A failure is made with
+`chisurf.server.services.service_error()`. The codes are `NOT_FOUND` -32004,
+`INVALID_INPUT` -32005, `INVALID_STATE` -32006, `OPERATION_FAILED` -32007.
+JSON-RPC's own codes keep their meaning: method not found -32601, invalid
+params -32602, internal error -32603.
 
-## API Facade
+A result holds plain values only: no Python object of the session, no array
+object. A dataset, a fit and a parameter carry a `uid`; a caller compares by
+`uid`. Each service module makes the dictionaries it returns
+(`services/fits.py::_fit_dto` for a fit); `METHOD_SCHEMAS` of
+`chisurf/server/protocol.py` names the parameters and the result of a method.
 
-`chisurf.core.api.ChiSurfAPI` is the stable facade for GUI, macros, plugins, and
-the console.
+## Server methods
 
-Modes:
-
-| Mode | Behavior |
-|------|----------|
-| `local` | Read and mutate current in-process objects for legacy workflows |
-| `hybrid` | Preserve local behavior while allowing migrated server paths |
-| `server` | Route operations through `ChisurfClient` RPC calls |
-
-Related classes and modules:
-
-| Symbol | Path | Role |
-|--------|------|------|
-| `ChiSurfAPI` | `chisurf.core.api` | Dataset, fit, parameter, project, session facade |
-| `PluginContext` | `chisurf.core.api.context` | API/client/main-window context passed to migrated plugins |
-| `ChisurfClient` | `chisurf.core.api._client` | High-level client over ZMQ JSON-RPC transport |
-| `RemoteError` | `chisurf.core.api._client` | Client-side structured RPC error exception |
-
-## Server Architecture
-
-ChiSurf includes a headless server based on ZMQ and JSON-RPC 2.0. The server is
-Qt-free and lives under `chisurf/server/`.
-
-| Path | Role |
-|------|------|
-| `app.py` | `ChiSurfServer`, server wiring and lifecycle |
-| `__main__.py` | `python -m chisurf.server` entry point |
-| `startup.py` | Whether a server answers, the shared event bus, the session of the running program |
-| `dispatcher.py` | `ServiceDispatcher`, method registration and invocation |
-| `server_methods.json` | Declarative server RPC registry |
-| `client_methods.json` | Declarative client wrapper method registry |
-| `protocol.py` | Error codes and protocol metadata (catalogue, parameter schemas) |
-| `session.py` | `SessionState`, server-side runtime state container |
-| `eventbus.py` | In-process event bus feeding ZMQ PUB/SUB events |
-| `jobs.py` | Job lifecycle helpers for long-running work |
-| `services/` | Handler modules: datasets, fits, parameters, models, model_svc, projects, session_svc, graph, plot_svc, detector_setups, flr, code_editor, log_svc |
-| `transport/zmq.py` | ZMQ REP/PUB server and REQ/SUB client transport |
-
-Services receive a `SessionState` and return `ServiceResult` dictionaries with
-`{"ok": bool, ...}`. Failures should use `chisurf.server.services.service_error()`
-so callers can inspect `error_code`, `jsonrpc_code`, and optional
-`exception_type` fields.
-
-Each `error_code` has its own JSON-RPC `code` in the server range, so the code
-alone names the error: `NOT_FOUND` -32004, `INVALID_INPUT` -32005,
-`INVALID_STATE` -32006, `OPERATION_FAILED` -32007 (the same codes as the
-labelizer API). The protocol's own errors keep JSON-RPC's codes: method not
-found -32601, invalid params -32602, internal error -32603.
-
-## RPC Namespaces
-
-The authoritative method registry is {src}`chisurf/server/server_methods.json`.
-`meta.protocol` returns the namespace catalogue from `chisurf.server.protocol`.
+{src}`chisurf/server/server_methods.json` is the list the server works from;
+the table is a copy of its names. `meta.methods` returns the methods of a
+running server, `meta.protocol` their namespaces.
 
 | Namespace | Methods |
 |-----------|---------|
-| `meta` | `meta.ping`, `meta.methods`, `meta.protocol` |
-| `dataset` | `dataset.list`, `dataset.get`, `dataset.curve_data`, `dataset.load`, `dataset.rename`, `dataset.group`, `dataset.ungroup`, `dataset.remove`, `dataset.clear` |
-| `fit` | `fit.list`, `fit.get`, `fit.create`, `fit.add`, `fit.run`, `fit.update`, `fit.save`, `fit.curve_data`, `fit.select`, `fit.reorder`, `fit.set_dataset`, `fit.set_result_idx`, `fit.set_fit_range`, `fit.range.auto`, `fit.mask.set`, `fit.remove`, `fit.clear`, `fit.diagnostics`, `fit.posterior`, `fit.reweight_prior`, `fit.parameter_snapshot`, `fit.restore_parameters`, `fit.sample.start`, `fit.sample.cancel`, `fit.sample.status`, `fit.parameter_scan.start`, `fit.parameter_scan.cancel`, `fit.parameter_scan.result`, `fit.group.select_member`, `fit.group.add_member`, `fit.group.remove_member`, `fit.group.link_parameters_by_name` |
-| `parameter` | `parameter.get`, `parameter.set_value`, `parameter.set_fixed`, `parameter.set_bounds`, `parameter.set_bounds_on`, `parameter.set_prior`, `parameter.link`, `parameter.unlink` |
-| `model` | `model.finalize`, `model.set_parse_function`, `model.component.add`, `model.component.remove`, `model.state.get`, `model.state.set` |
-| `project` | `project.info`, `project.save`, `project.load` |
-| `session` | `session.describe`, `session.clear`, `session.snapshot`, `session.restore` |
+| `meta` | `meta.methods`, `meta.ping`, `meta.protocol` |
+| `dataset` | `dataset.clear`, `dataset.curve_data`, `dataset.get`, `dataset.group`, `dataset.list`, `dataset.load`, `dataset.remove`, `dataset.rename`, `dataset.tag`, `dataset.ungroup` |
+| `fit` | `fit.add`, `fit.clear`, `fit.create`, `fit.curve_data`, `fit.derived`, `fit.diagnostics`, `fit.export`, `fit.export_all`, `fit.export_existing`, `fit.get`, `fit.group.add_member`, `fit.group.link_parameters_by_name`, `fit.group.remove_member`, `fit.group.select_member`, `fit.import`, `fit.list`, `fit.mask.set`, `fit.model_search`, `fit.model_search.available`, `fit.parameter_scan.cancel`, `fit.parameter_scan.result`, `fit.parameter_scan.start`, `fit.parameter_snapshot`, `fit.posterior`, `fit.range.auto`, `fit.remove`, `fit.reorder`, `fit.restore_parameters`, `fit.reweight_prior`, `fit.run`, `fit.sample.cancel`, `fit.sample.start`, `fit.sample.status`, `fit.save`, `fit.select`, `fit.set_dataset`, `fit.set_fit_range`, `fit.set_grid_range`, `fit.set_result_idx`, `fit.update` |
+| `parameter` | `parameter.get`, `parameter.link`, `parameter.set_bounds`, `parameter.set_bounds_on`, `parameter.set_fixed`, `parameter.set_prior`, `parameter.set_value`, `parameter.unlink` |
+| `model` | `model.action`, `model.code.apply`, `model.code.files`, `model.component.add`, `model.component.remove`, `model.curve.set`, `model.curve.unload`, `model.editor`, `model.finalize`, `model.section.call`, `model.set_parse_function`, `model.state.get`, `model.state.set` |
+| `project` | `project.info`, `project.load`, `project.save` |
+| `session` | `session.clear`, `session.describe`, `session.restore`, `session.snapshot` |
 | `graph` | `graph.build`, `graph.build_fits` |
 | `plot` | `plot.fit_data` |
-| `detector_setups` | `detector_setups.list`, `detector_setups.get`, `detector_setups.save`, `detector_setups.current`, `detector_setups.set_current` |
-| `flr` | `flr.metadata.get`, `flr.metadata.set`, `flr.metadata.add`, `flr.metadata.delete`, `flr.analysis.update`, `flr.photon_stream.add`, `flr.photon_stream.list`, `flr.export`, `flr.probe_types`, `flr.probes` |
-| `editor` | `editor.document.list`, `editor.document.get`, `editor.document.set`, `editor.document.apply_edits`, `editor.document.ruff_check`, `editor.document.ruff_fix` |
+| `detector_setups` | `detector_setups.current`, `detector_setups.get`, `detector_setups.list`, `detector_setups.save`, `detector_setups.set_current` |
+| `bursts` | `bursts.consumers` |
+| `tcspc` | `tcspc.from_bursts` |
+| `pda` | `pda.from_bursts` |
+| `pch` | `pch.from_bursts` |
+| `flr` | `flr.analysis.update`, `flr.export`, `flr.metadata.add`, `flr.metadata.delete`, `flr.metadata.get`, `flr.metadata.set`, `flr.photon_stream.add`, `flr.photon_stream.list`, `flr.probe_types`, `flr.probes` |
+| `editor` | `editor.document.apply_edits`, `editor.document.get`, `editor.document.list`, `editor.document.ruff_check`, `editor.document.ruff_fix`, `editor.document.set` |
 | `log` | `log.write` |
+| (no namespace) | `list_methods` |
 
-Plugins add further namespaces at runtime: `PluginRegistry.register_services()`
-calls each plugin's `services` entrypoint with the dispatcher, and the methods it
-registers are declared in the `rpc_methods` block of the plugin's
-`manifest.json`. Those are not part of the core registry above.
+A method has one name. `list_methods` has no namespace, so that a client of
+any protocol version can ask a server what it offers.
 
-Every method is registered under exactly one, namespaced name. The former flat
-aliases (`list_datasets`, `get_fit_info`, `run_fit`, `save_project`, `ping`, …)
-were removed; call `dataset.list`, `fit.get`, `fit.run`, `project.save` and
-`meta.ping` instead. `list_methods` is the single deliberate exception, kept as
-a protocol-version-independent health probe.
+A plugin adds methods of its own: its manifest names a function under
+`entrypoints.services` and lists the methods under `rpc_methods`. The server
+calls the function with the dispatcher when it starts. These methods are not
+in the table.
 
-## DTO Policy
+## Plugins
 
-Service handlers return plain JSON-safe dictionaries; there is no dataclass
-layer. The former `chisurf/server/dto.py` (`DatasetSummary`, `FitSummary`,
-`FitDetail`, `ParameterDTO`, `SetupDTO`, `ProjectInfoDTO`, `ActionResultDTO`) was
-removed because nothing constructed it — it documented shapes the handlers built
-by hand. Each handler module owns the shape it returns (`services/fits.py::_fit_dto`
-for fits, for example); `chisurf/server/protocol.py::METHOD_SCHEMAS` names the
-expected params and result type per method, and the long-term intent is to make a
-JSON Schema the single contract authority.
+A tool is a plugin: a folder under `chisurf/plugins/` (or
+`~/.chisurf/plugins/` for a user's own) with a `manifest.json`. The manifest
+names the window (`entrypoints.emtk`), the command line (`entrypoints.cli`)
+and the server methods (`entrypoints.services`). See
+[Plugins](plugin_architecture.md).
 
-Payloads must not contain Qt objects or arbitrary Python domain objects. Stable IDs
-should be exposed as `uid` strings where possible. GUI code should compare DTOs
-by `uid`, not by Python object identity.
+## Projects
 
-## Plugin System
+A project is saved and loaded by `chisurf/core/project/` and reached through
+the methods `project.save`, `project.load` and `project.info`. A project file
+(`.cs.pto`) holds the datasets or their links, the fits with their models and
+parameters, and the history.
 
-Built-in plugins live under `chisurf/plugins/`. User plugins live under
-`~/.chisurf/plugins/`.
+## Rules
 
-A plugin package normally contains an `__init__.py` with a `name` variable:
-
-```python
-name = "Category:Plugin Name"
-```
-
-The category before `:` controls the plugin-menu grouping. Plugin entry code is
-usually guarded by `if __name__ == "plugin":` so regular imports do not launch
-widgets.
-
-Migrated plugins should use `PluginContext` or `ChiSurfAPI` for datasets, fits,
-parameters, project state, and server-owned state. They may continue to use Qt
-objects locally for UI work.
-
-## Project Persistence
-
-Project save/load is implemented in the core project/fitting code and exposed
-through `project.save`, `project.load`, and `project.info` RPC methods. Project
-files bundle fit configurations, model parameters, data references, history
-metadata, and plugin/action catalogue extras where supported.
-
-## Design Constraints
-
-| Constraint | Rationale |
+| Rule | Why |
 |------------|-----------|
-| Curve sample arrays are write-locked; edit in place only inside `with curve.unlocked(...)` | A curve is shared by a fit, a plot and any number of plugins at once, so an in-place write changes everyone else's result silently |
-| `chisurf.server` must not import Qt or `chisurf.gui` | Server must run headless and in subprocesses |
-| Use ZMQ plus JSON-RPC 2.0 only for server communication | Keeps one transport/protocol contract |
-| Do not install transparent object proxies in normal GUI startup | The GUI still expects real Python objects in many paths |
-| Use explicit DTOs and commands for server-owned state | JSON cannot preserve Python identity, `isinstance`, or deep mutation semantics |
-| Prefer additive migration steps | The GUI and plugins must keep working during the hybrid period |
-| Keep documentation source-aligned | Wrong docs are worse than missing docs |
+| The sample arrays of a curve are write-locked. Change them in place only inside `with curve.unlocked(...)` | a curve is used by a fit, a plot and several tools at once; a write in place changes the result of all of them |
+| `chisurf.server` imports no window code | the server runs without a screen and in other processes |
+| One protocol to the server: JSON-RPC 2.0 | one contract for the window, scripts and other programs |
+| A result of the server holds plain values and `uid`s | JSON keeps no Python identity and no object behaviour |
+| A new window is an emtk app with an AutoForm `view.json` | one look, one way to test, the same form in the browser |
+| This page follows the source | a wrong page is worse than none |

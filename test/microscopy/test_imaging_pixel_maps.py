@@ -199,23 +199,6 @@ def test_mean_micro_time_window_kind_is_positive_ns():
 
 
 # --- AutoForm view-models render + run (data-gated for run) ---------------
-def test_view_models_declare_their_view_spec():
-    """All imaging tools declare a view spec (view.json resolves)."""
-    from chisurf.plugins.microscopy.img_pixel_intensity.gui.view_model import (
-        IntensityViewModel,
-    )
-    from chisurf.plugins.microscopy.img_pixel_micro_time.gui.view_model import (
-        MicroTimeViewModel,
-    )
-    from chisurf.plugins.microscopy.img_pixel_nb.gui.view_model import NBViewModel
-    from chisurf.plugins.microscopy.img_pixel_phasor.gui.view_model import (
-        PhasorImgViewModel,
-    )
-
-    for vm in (IntensityViewModel(), NBViewModel(), MicroTimeViewModel(), PhasorImgViewModel()):
-        assert vm.view_spec().sections
-
-
 @_needs_data
 def test_phasor_frames_movie_is_a_gs_stack():
     """The phasor movie source is unstacked per-frame ``g``/``s`` (n,y,x) stacks."""

@@ -1,4 +1,4 @@
-"""Qt-free orchestration behind the particle-tracking plugin.
+"""Orchestration behind the particle-tracking plugin.
 
 Loads an image stack, runs detection → linking → transport analysis from
 :mod:`chisurf.core.fluorescence.imaging.tracking`, and packages the result for

@@ -53,6 +53,15 @@ PANELS = [
         icon="🛠️",
     ),
     Panel(
+        "theme",
+        "Theme",
+        None,
+        "settings_chisurf.yaml",
+        "Colours, spacing, corners and face of every window; a preview of each theme.",
+        entry="chisurf.plugins.core.setup.gui.theme_app:make_app",
+        icon="🌗",
+    ),
+    Panel(
         "fonts",
         "Fonts",
         None,

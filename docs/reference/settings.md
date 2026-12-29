@@ -109,9 +109,8 @@ Used by: `chisurf.core.base.Data` for embedding raw files into YAML/JSON save fi
   missing ones. An `env` object in `~/.chisurf/settings.json` is merged over the
   YAML one.
 
-> **Removed:** `n_threads` governed the `numexpr` thread pool and went with
-> `numexpr`; thread counts come from the {ref}`threads <settings-threads>`
-> section.
+> There is no key `n_threads`: thread counts come from the
+> {ref}`threads <settings-threads>` section.
 
 ---
 
@@ -191,7 +190,8 @@ plot defaults. Many of these are read via `chisurf.settings.gui`.
   `classic_dark` or `classic_light`.
 
 - **`fonts`**  
-  Faces, sizes and magnification of the window, edited under **Settings → Fonts**; every key is described in
+  Faces, sizes and magnification of the window, edited on the **Fonts** page of the Settings window
+  (**File → Setup → Settings**); every key is described in
   {doc}`/getting_started/settings`.
 
 - **`acquisition.output_path`**  
@@ -246,8 +246,8 @@ distribution plots, protein MC plots, the photon-filter wizard).
     The names are historical; the values are opacities.
 
 - **`line_width`**  
-  Width of the model, IRF, residual and autocorrelation curves; the data trace
-  is drawn at half of it.
+  Width of the model curve; the data, the IRF, the residuals and their
+  autocorrelation are drawn at half of it.
 
 - **`font_size`**  
   Point size of the axis text (ticks, axis names, legend); `0` follows the
@@ -369,8 +369,8 @@ Sub‑sections:
 - **`sampling`** (MCMC / error‑estimation sampling)  
   Used by the fit controls' error estimate and
   `chisurf.core.fitting.fit.sample_fit`:
-  - **`method`** – the sampler (shipped `blocked`). The list is not maintained here: the samplers advertise themselves in `chisurf.core.fitting.sample.SAMPLERS`, and the settings dialog is populated from it (`emcee` is accepted as the old name of `ensemble`)
-  - **`chain_format`** – how the chains are stored: `er4` (tab-separated text) or `hdf5` (compressed table, ~4x smaller). Both open in nDXplorer. Editable from the fit controls (**Settings…**), which writes it back here
+  - **`method`** – the sampler (shipped `blocked`). The list is not maintained here: the samplers advertise themselves in `chisurf.core.fitting.sample.SAMPLERS`, and the settings dialog is populated from it (`emcee` is accepted as another name of `ensemble`)
+  - **`chain_format`** – how the chains are stored: `er4` (tab-separated text) or `hdf5` (compressed table, ~4x smaller). Both open in ndX. Editable from the fit controls (**Settings…**), which writes it back here
   - **`steps`** – number of steps per walker / chain
   - **`substeps`** – sampler steps between two recorded steps
   - **`n_runs`** – number of independent chains or restarts

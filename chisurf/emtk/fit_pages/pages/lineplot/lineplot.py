@@ -119,7 +119,7 @@ class LinePlotSettings:
                 "auto_downsample": True,
             },
             "IRF": {
-                "lw": width(),
+                "lw": width("irf"),
                 "color": color("irf"),
                 "target": "main_plot",
                 "allow_reference_transform": False,
@@ -137,7 +137,7 @@ class LinePlotSettings:
                 "plot_only_region": True,
             },
             "weighted residuals": {
-                "lw": width(),
+                "lw": width("residuals"),
                 "target": "top_left_plot",
                 "label": "w.res.",
                 "color": color("residuals"),
@@ -148,7 +148,7 @@ class LinePlotSettings:
                 "auto_downsample": True,
             },
             "autocorrelation": {
-                "lw": width(),
+                "lw": width("auto_corr"),
                 "target": "top_right_plot",
                 "color": color("auto_corr"),
                 "label": "a.cor.",

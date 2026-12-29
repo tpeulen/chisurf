@@ -8,7 +8,7 @@ One photon file or one photon stream of a container, from the **Input** table. [
 
 ## Steps
 
-1. Pick a file in the [Input table](chisurf:tool/tttr_header_edit#workspace_input_rows) and press **Use selected**.
+1. Click a file in the [Input table](chisurf:tool/tttr_header_edit#workspace_input_rows).
 2. **Photons** lists the first events: routing channel, macro time, micro time.
 3. **Header tags** lists the entries of the header. Edit name, type, value or index in the table, remove a row, or press [Add](chisurf:tool/tttr_header_edit#add).
 4. Press [Save as PTU](chisurf:tool/tttr_header_edit#save) and choose a new file name.

@@ -21,45 +21,44 @@ A measurement with constant light (daylight or a lamp, no laser), at least some 
 
 ## Steps
 
-Real TCSPC / TAC hardware has differential non-linearity: the micro-time bins are not exactly
-equal in width, so a uniform-illumination (flat-light) histogram, which should be flat,
-is not. The Felekyan et al. (Rev. Sci. Instrum. 2005) construction turns that histogram into a
-cumulative table that remaps every photon's raw micro-time onto an equal-width axis. The
-non-linearity is per routing channel, so one LUT is computed per channel.
+The micro-time channels of a TAC are not equally wide, so the histogram of constant light is
+not flat. From that histogram the tool computes a cumulative table that maps the raw micro
+time of every photon onto an axis of equal widths (Felekyan et al., Rev. Sci. Instrum. 2005),
+one table per routing channel.
 
-1. Pick the flat-light photon stream(s) in the **Input** table: the TTTR files and container
-   streams of the Datasets workspace (files enter ChiSurf by dropping them on the ChiSurf window).
-2. The upper plot is the raw TAC histogram of the Preview channel. Drag the orange region
+1. Pick the photon streams of the flat-light measurement in the **Input** table: the TTTR
+   files and container streams of the Datasets workspace (drop the files on the ChiSurf window).
+2. The upper plot is the raw TAC histogram of the **Preview channel**. Drag the orange region
    (its edges, or the small square in its middle) to the flat plateau. The red line is the
-   offset (Noffset), the green line the low-count threshold. Auto-detect region finds
-   a plateau by itself; it can fail on a histogram that is not flat, and says so in the status line.
+   offset (**Noffset**), the green line the **Low-count threshold**. **Auto-detect region**
+   finds a plateau; when the histogram is not flat it can fail, and the status line says so.
 3. The lower plot is the corrected preview: the same photons after linearization. It should
-   be flat. It uses at most Preview photons photons.
-4. Add all channels to setup computes a LUT for every routing channel (each channel's own
-   plateau, except the shown one, which keeps your region) and assigns them all.
+   be flat. It uses at most the number of photons in **Preview photons**.
+4. **Add all channels to setup** computes a LUT for every routing channel (each channel with
+   its own plateau, except the shown one, which keeps your region) and assigns them all.
 
-Save LUT file... and Export corrected... are optional: they write the LUT of the shown
-channel, or the corrected micro-times of its photons, to a file.
+**Save LUT file...** and **Export corrected...** are optional: they write the LUT of the shown
+channel, or the corrected micro times of its photons, to a file.
 
 ## Without flat light: a reference-dye decay
 
-Set LUT from to Reference-dye decay when no flat light was recorded but a reference dye
+Set **LUT from** to *Reference-dye decay* when no flat light was recorded but a reference dye
 (Rh110, fluorescein) was, with the same TAC settings. The code widths are estimated from the
 dye's tail and from the pre-pulse block before the peak (the previous pulse's tail, one laser
 period later); all channels share the dye's lifetime.
 
-* Code width and Laser period: from the header for PicoQuant T3 data; for Becker & Hickl SPC
-  files enter the period (1 / sync rate).
-* Linear start / stop are the range the LUT covers (default: every counted code).
-* Free end (1.4 ns): a TAC end that widens (the decay curves up without a LUT) is fitted
-  code by code from the decay the rest predicts, outside the lifetime fit.
-* Known lifetime: give the dye's lifetime when it is known (Rh110 in water 4.0 ns). On real
-  SPC-130 data a fitted lifetime traded against the slow trend; a given one did not.
-* INL order 1 (default) needs the pre-pulse block; 0 corrects code-to-code widths only.
-* Tail delay (default 1.5 ns) must clear the detector response. The info line repeats the
-  lifetime with the tail starting 0.5 and 1 ns later; if it still moves, start later.
+* **Code width (ns)** and **Laser period (ns)**: from the header for PicoQuant T3 data; for
+  Becker & Hickl SPC files enter the period (1 / sync rate).
+* **Linear start** and **Linear stop** are the range the LUT covers (default: every counted code).
+* **Free end (ns)** (1.4 ns): a TAC end that widens (the decay curves up without a LUT) is
+  fitted code by code from the decay the rest predicts, outside the lifetime fit.
+* **Known lifetime (ns)**: give the dye's lifetime when it is known (Rh110 in water 4.0 ns).
+  A fitted lifetime can trade against the slow trend; a given one cannot.
+* **INL order** 1 (default) needs the pre-pulse block; 0 corrects code-to-code widths only.
+* **Tail delay (ns)** (default 1.5 ns) must clear the detector response. The info line repeats
+  the lifetime with the tail starting 0.5 and 1 ns later; if it still moves, start later.
 * The info line shows the lifetime at order 1 and at order 0: a large difference is a slow
-  non-linearity that would otherwise have gone into the lifetime. Split repeats adds a
+  non-linearity that would otherwise have gone into the lifetime. **Split repeats** adds a
   statistical error. A lifetime far from the dye's known value means the windows or the range
   need attention.
 
@@ -68,14 +67,15 @@ period later); all channels share the dye's lifetime.
 Only needed to share a correction between setups, or to import a LUT you already have as a
 file. Pick preview streams, pick a LUT file (or a settings.tttr.json) in the setup **Input**
 table, select a LUT and assign it to the active channel
-(Selected) or to all channels (All), set a photon-level Shift, then Save JSON.
-The channel table's Show column chooses which channels the plot draws.
+(**Selected**) or to all channels (**All**), set a **Shift**, then press **Save JSON**.
+The column **Show** of the channel table chooses which channels the plot draws.
 
 ## Results
 
-Opened from the detector setup, Apply to detector setup hands the assigned LUTs and shifts
-to the setup. From then on every reader that selects that setup (with Apply TAC linearization
-ticked) linearizes photons at read time, so previews here and production reads match.
+Opened from the detector setup, **Apply to detector setup** hands the assigned LUTs and shifts
+to the setup. Every reader that selects that setup (with **Apply TAC linearization (LUT) when
+reading** ticked) then linearizes the photons when it reads them, so the previews here and the
+analyses use the same photons.
 
 ## Problems
 
@@ -104,33 +104,6 @@ ticked) linearizes photons at read time, so previews here and production reads m
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-### General
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| files | `files` | path_list |  | Flat-illumination files used to compute the lookup table. |
-| Preview channel | `channel` | choice | choices: `channels_options` | Preview / tune THIS routing channel's histogram + region. ‘Add to Detector setup’ computes and assigns a LUT for ALL channels. |
-
-### Parameters
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| Linear start | `linear_start` | int | 0 … 1000000 | First bin of the flat linear region (or drag the orange region). |
-| Linear stop | `linear_stop` | int | 1 … 1000000 | First bin after the flat linear region. |
-| TAC channels required | `ntac_required` | int | 2 … 1000000 | Target number of corrected NTAC bins (defaults to the input bin count). |
-| Noffset | `noffset` | int | 0 … 1000000 | Offset subtracted from corrected NTAC indices (or drag the red line). |
-| Preview photons | `preview_photons` | int | 1000 … 100000000 | How many photons to use for the corrected-preview histogram. |
-| Normalize by region mean | `normalize` | bool |  | Divide histogram counts by the selected region mean before comparing them with the low-count threshold. Bins below that normalized threshold are masked from LUT construction, so this setting can change the LUT and corrected preview. |
-
-### Advanced
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| RNG seed | `seed` | int | 0 … 2147483647 | Seed for the stochastic rebinning (reproducible previews). |
-| Low-count threshold | `threshold` | float | 0.0 … 1000000000.0 | Bins at or below this count are zeroed before building the LUT (or drag the green line). |
-| Mitigate wrap spike (floor + ε) | `mitigate_wrap` | bool |  | Use floor rounding + a small ε to avoid a spike at the wrap boundary. |
-| ε (wrap) | `eps` | float | 0.0 … 0.01 | Epsilon used when 'Mitigate wrap spike' is on. |
-
 ### LUT flow
 
 | Parameter | Attribute | Type | Range / options | Meaning |
@@ -157,6 +130,26 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Free end (ns) | `free_end_ns` | float | 0.0 … 10.0 | ns at the end of the TAC whose widths are fitted code by code, outside the lifetime fit. The end of a TAC often widens steeply (the decay curves up without a LUT); 1.4 ns covers the ~350 codes of an SPC-130. Too short, and the widening pulls the lifetime and the trend. |
 | Split repeats | `split_repeats` | int | 0 … 20 | Halve the photons this many times and fit each half: the scatter gives a statistical error of the lifetime (0: skip; each repeat fits twice). |
 
+### Parameters
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Linear start | `linear_start` | int | 0 … 1000000 | First bin of the flat linear region (or drag the orange region in the plot). For a reference decay: first code the LUT covers (default: the first counted code). |
+| Linear stop | `linear_stop` | int | 1 … 1000000 | First bin after the flat linear region. For a reference decay: end of the range the LUT covers (default: the last counted code; a widening end is fitted in the free end zone). |
+| TAC channels required | `ntac_required` | int | 2 … 1000000 | Target number of corrected NTAC bins (defaults to the input bin count). |
+| Noffset | `noffset` | int | 0 … 1000000 | Offset subtracted from corrected NTAC indices (or drag the red line). |
+| Preview photons | `preview_photons` | int | 1000 … 100000000 | How many photons to use for the corrected-preview histogram. |
+| Normalize | `normalize` | bool |  | Divide histogram counts by the selected region mean before comparing them with the low-count threshold. Bins below that normalized threshold are masked from LUT construction, so this setting can change the LUT and corrected preview. |
+
+### Advanced
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| RNG seed | `seed` | int | 0 … 2147483647 | Seed for the stochastic rebinning (reproducible previews). |
+| Low-count threshold | `threshold` | float | 0.0 … 1000000000.0 | Bins at or below this count are zeroed before building the LUT (or drag the green line). |
+| Mitigate wrap spike (floor + ε) | `mitigate_wrap` | bool |  | Use floor rounding + a small epsilon to avoid a spike at the wrap boundary. |
+| ε (wrap) | `eps` | float | 0.0 … 0.01 | Epsilon used when 'Mitigate wrap spike' is on. |
+
 ### settings.tttr.json
 
 | Parameter | Attribute | Type | Range / options | Meaning |
@@ -180,5 +173,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/tttr/tttr_lut_tools/`
 - Manifest: {src}`chisurf/plugins/tttr/tttr_lut_tools/manifest.json`
-- UI spec: {src}`chisurf/plugins/tttr/tttr_lut_tools/gui/lut_compute.view.json`
-- UI spec: {src}`chisurf/plugins/tttr/tttr_lut_tools/gui/lut_tools_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/tttr/tttr_lut_tools/gui/lut_tools.view.json`

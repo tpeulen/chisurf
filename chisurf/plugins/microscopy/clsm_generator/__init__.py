@@ -3,7 +3,7 @@
 Load an intensity image and one lifetime map per detector (TIFF or numpy) and
 simulate a raster-scanned CLSM photon stream whose per-pixel intensity and
 fluorescence lifetime match the inputs — ground-truth test data for the imaging
-analysis tools.  The Qt-free computation lives in
+analysis tools.  The computation lives in
 :func:`chisurf.core.fluorescence.imaging.simulate.simulate_clsm_from_maps`; the
 native emtk app is in :mod:`.gui.app`.
 """

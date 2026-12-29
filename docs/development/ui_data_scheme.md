@@ -8,185 +8,139 @@ audience: developer
 
 # The UI data scheme: view specs and guided tours
 
-Two of ChiSurf's file formats are written by hand, by everyone, in every plugin:
+Two file formats of ChiSurf are written by hand in every plugin:
 
-- the **view spec** (`*.view.json`) — a tool's panel, declared as data and built
-  by AutoForm;
-- the **guided tour** (`gui/guide.json`) — the steps that point at that panel's
-  controls and wait for the user to press them.
+- the **view spec** (`*.view.json`): the form of a tool, written as data and
+  drawn by emtk;
+- the **guided tour** (`gui/guide.json`): the steps that point at the controls
+  of that form and wait for the user to press them.
 
-Both are validated against a declared scheme, and a test asserts every shipped
-file follows it.
+Both have a scheme, and a test checks every shipped file against it.
 
-## Why a scheme, when both already load
+## Why a scheme
 
-Because both loaders are forgiving in the same expensive way.
-`chisurf.core.dataspec.load_view_spec` keeps only the keys its section
-dataclasses declare and **silently drops the rest**; the tour loader returns an
-empty tour rather than raising. So a misspelled key is not an error. It is a
-control that never appears, or a step that points at nothing — found by a user,
-months later, with nothing in a log to explain it.
+A reader of a form takes the keys it knows and leaves the rest. A key with a
+spelling fault is therefore no error: it is a control that is not shown, or a
+step of a tour that points at nothing. The scheme turns such a key into a
+message that names the file and the place.
 
-Writing the scheme found nine such defects already shipped:
-
-| What was written | What happened |
-| --- | --- |
-| `rebuild_on_change` on three `value` sections | dropped — only `choice` implements it, {ref}`deliberately <rebuild-on-change>` |
-| `kind: "combo"` on a `choice` | dropped — the key is `style` |
-| `kind: "path"` on two `value` sections | not an implemented kind, so both rendered as a plain string field with **no browse button** |
-| `n_col` on an `info`, `key` on an `info`, `hide_label` on a `value` | dropped |
-| `target.widget` on **nine tour steps** | the loader reads `target.name`; nine steps resolved to nothing and rendered as a centred bubble pointing at no control — in a guided tour |
-
-None of them raised anything, anywhere.
-
-## Where it lives
+## Where it is
 
 ```text
-chisurf/core/dataspec/schema.py             the generator + validators
-chisurf/core/dataspec/schemas/view.schema.json    generated artifacts
-chisurf/core/dataspec/schemas/guide.schema.json
-test/test_ui_schemas.py                     every shipped file, validated
+chisurf/core/dataspec/schema.py                   makes and checks the schemes
+chisurf/core/dataspec/schemas/view.schema.json    the scheme of a view spec
+chisurf/core/dataspec/schemas/guide.schema.json   the scheme of a guided tour
+test/test_ui_schemas.py                           checks every shipped file
 ```
 
 ```python
-from chisurf.core.dataspec.schema import validate_view_spec, validate_guide
+import json
+import pathlib
 
-problems = validate_view_spec(json.loads(path.read_text()))   # list[str], empty = fine
+from chisurf.core.dataspec.schema import validate_guide, validate_view_spec
+
+path = pathlib.Path("my_tool.view.json")
+problems = validate_view_spec(json.loads(path.read_text()))  # empty list: no fault
 ```
 
-The messages name the path into the document — `sections/0/sections/2:
-Additional properties are not allowed ('rebuild_on_change' was unexpected)` —
-because "does not validate" tells a plugin author nothing about *where*.
+`validate_guide` does the same for a tour. A message names the place in the
+document: `sections/0/sections/2: Additional properties are not allowed
+('rebuild_on_change' was unexpected)`.
 
-## It is generated, not transcribed
+## The scheme is made from the code
 
-`build_view_schema()` derives the scheme from `_SECTION_TYPES`: every registered
-section type contributes one branch whose properties are exactly the fields its
-dataclass declares. A field added to the loader is legal the moment it exists,
-and a key the loader would drop is not. A transcription would be a second source
-of truth that drifts; this one cannot.
+`build_view_schema()` makes the scheme of a view spec from two sources: the
+section types of `chisurf.core.dataspec` (each type gives the keys its
+dataclass declares) and the keys emtk reads (`COMMON_KEYS`, `SECTION_KEYS`,
+`TABLE_KEYS` and `VIEW_KEYS` of `emtk.view_form`). A key that a reader takes
+is allowed as soon as the reader has it; a key no reader takes is refused.
 
-The written `.schema.json` files are the artifacts editors and CI consume, and a
-test fails when they no longer match the generator. Regenerate with:
+The `.schema.json` files are what editors and the tests use. A test fails when
+they differ from what the code makes. Write them again with:
 
 ```bash
-python -m chisurf.core.dataspec.schema
+pixi run -e test python -m chisurf.core.dataspec.schema
 ```
 
-The tour scheme is written out rather than derived, because the tour loader
-reads a plain dict by hand instead of declaring dataclasses — there is nothing
-to derive from. The test that walks all 38 shipped tours is what keeps it
-honest.
+`build_guide_schema()` holds the scheme of a tour as written text, because a
+tour is read as a plain dictionary.
 
-## Strictness, and the two carve-outs
+## What is allowed beyond the declared keys
 
-`additionalProperties` is **false** everywhere. That is the entire point:
-permitting unknown keys would validate exactly the files that are broken. Two
-exceptions are deliberate and named:
+`additionalProperties` is **false** at every level. Two things are let through
+on purpose:
 
-- `_comment`, at any level — the established convention for saying what a file
-  is and what reads it. 99 of the 128 view specs carry one;
-- `options` on a `custom` section — free-form by design, forwarded verbatim to a
-  registered factory whose signature is Python, not JSON.
+- `_comment` at any level: the place to say what a file is and what reads it;
+- `options` of a `custom` section: passed as they are to the factory that is
+  registered for the section.
 
-For the eight **documented** custom-section keys (`help`, `embed`,
-`scalar_table`, `background_run`, `rate_matrix`, `path_list`, `lcurve`,
-`fitting_parameter`), the option names are validated against the factory's
-declared set. A typo in one of these — `"tite"` instead of `"title"` on a
-`help` section — is caught by the scheme. Unknown custom keys stay opaque.
+For the custom sections `help`, `embed`, `scalar_table`, `background_run`,
+`rate_matrix`, `path_list`, `lcurve` and `fitting_parameter` the names of the
+options are checked too.
 
-## Editor support
+A form may hold several named parts (toolbar, files, results) in place of one
+list of sections. Each part is checked as a form.
 
-Any view spec, guide, or manifest may carry a `$schema` key pointing at the
-schema's `$id` (`https://chisurf.org/schemas/view.schema.json` etc.).  This is
-the standard JSON Schema convention — editors that understand it (VS Code,
-JetBrains, neovim/lspconfig) pick it up without project-specific config.
+Two keys at the top of a form are for the window: `title` (its name) and
+`model` (which object the form edits). `window` gives the first size
+([Rules](ui_contracts.md)).
 
-## The manifest scheme
+## Support in an editor
 
-The same treatment applies to `manifest.json`: a schema generated from
-`PluginManifest` dataclasses by `build_manifest_schema()` in
-`chisurf/core/plugin/manifest.py`, with a test that asserts every shipped
-manifest follows it. Regenerate with:
+A view spec, a tour and a manifest may carry a `$schema` key with the `$id` of
+its scheme (`https://chisurf.org/schemas/view.schema.json`,
+`https://chisurf.org/schemas/guide.schema.json`). Editors that know JSON
+Schema then mark a wrong key while you type.
+
+## The scheme of a manifest
+
+`manifest.json` has a scheme of the same kind. `build_manifest_schema()` in
+`chisurf/core/plugin/manifest.py` makes it from the `PluginManifest`
+dataclasses, and a test checks every shipped manifest. Write it again with:
 
 ```python
 from chisurf.core.plugin.manifest import write_manifest_schema
+
 write_manifest_schema()
 ```
 
-## Generating a starter view spec
+## A first view spec for a model
 
-`generate_starter_view_spec(model)` walks a model's parameter-group attributes
-and produces a valid `view.json` — one `parameter_group_table` per group plus
-the standard plots — so the common case never has to be spelled from memory:
+`generate_starter_view_spec(model)` reads the parameter groups of a model and
+returns a valid view spec: one `parameter_group_table` for each group and the
+usual plots.
 
 ```python
 from chisurf.core.dataspec.schema import generate_starter_view_spec
+
 spec = generate_starter_view_spec(my_model)
 ```
 
-The result passes `validate_view_spec` unchanged; edit it into the final spec.
+The result passes `validate_view_spec`. Change it into the form you want.
 
 (rebuild-on-change)=
-## `rebuild_on_change` is a `choice` key on purpose
+## `rebuild_on_change` is a key of `choice` only
 
-`ChoiceSection` explains it in its own docstring: a full rebuild is safe for a
-discrete mode selector and not for a spin box or a slider, where it would fire
-mid-drag. The three specs that set it on a count were asking for something the
-framework declines to do, and the scheme now says so at the file rather than
-leaving the key to be dropped in silence. If a count really must change which
-parameters exist, `call` plus the host refresh is the mechanism.
+A form is built again when a `choice` with `rebuild_on_change` gets a new
+value. That is safe for a choice between a few modes. A number field or a
+slider does not have the key: the form would be built again in the middle of a
+drag. When a number decides which parameters exist, use `call` and let the
+host refresh the form.
 
-## One dialect, two renderers
+## Height: tables and editors take what is left
 
-ChiMOL reads the same files. Its chrome is painted into the 3-D viewport rather
-than built from Qt widgets — so the desktop app and the browser run one code
-path — and a view spec becomes rows in the painted settings editor instead of
-widgets:
+A table or a `code_editor` with `"stretch": <weight>` takes the height its
+dock or window has left. `"expand": true` is weight 1. Several stretching
+items share the height by their weights. The rows after such an item (fields,
+a row of buttons, a status line) keep their own height. `"min_height"`
+(default 60) is the least height (px) a stretching item gets. Hand-written
+emtk code says the same with `im.stretch_height(id, weight, minimum)`.
 
-```text
-form modules/chimol/chimol/gui/appearance.view.json
+Give the height to what the panel is for: a list of datasets, a plot. A
+status line needs one line of text.
+
+## Test
+
+```bash
+pixi run -e test python -m pytest test/test_ui_schemas.py -q
 ```
-
-That is an adapter (`chimol/emtk/view_spec.py`), not a second renderer,
-and the shared scheme is what keeps it one dialect: ChiMOL's own spec is
-validated by the same test as every other, so it cannot quietly grow a
-convenient spelling of its own. Sections a painted panel cannot draw — a
-`parameter_group_table`, a `plot`, an embedded widget — are **reported** through
-`unsupported_sections()` rather than dropped, because a form quietly missing
-half its controls looks like a tool that has none.
-
-Two top-level keys exist for that reader and are ignored by AutoForm: `title`
-(the window's name) and `model` (which object the spec edits — ChiMOL
-understands `settings` and `viewer`). They are in the scheme because a key one
-reader honours and another ignores is still part of the format.
-
-## Native reader contracts (release-readiness update)
-
-The shared schema combines the legacy dataclass fields with emtk's exported
-`COMMON_KEYS`, `SECTION_KEYS`, `TABLE_KEYS` and `VIEW_KEYS`. Native declarations
-stay dictionaries, preserving docking/layout metadata and native-only containers.
-The owning ndX preprocessor declares parameter-table and curve-kind tags; it
-expands table declarations before the form renderer sees them. Dynamic table
-columns and array-map results remain supported.
-
-**Vertical space is shared, not reserved.** A table (or a `code_editor`) with
-`"stretch": <weight>` — `"expand": true` is weight 1 — takes the height its
-dock or window has left, shared with the other stretching items by weight; the
-rows drawn after it (fields, a button row, a status line) keep their measured
-height, and `"min_height"` (default 60) is the least it gets. Nothing after it is
-declared: there is no `reserve` any more. Hand-drawn emtk code says the same
-with `im.stretch_height(id, weight, minimum)`. Give the space to what the panel
-is for — a dataset list, a plot — and let a status line take one text line.
-
-Some apps store named forms (toolbar, files, results) or nested form maps rather
-than a single section list. Their values are validated recursively; unknown
-scalar keys, empty unknown objects and misspelled section fields still fail.
-Native tour string targets and tab/page/window routing are also part of the
-shared guide dialect. The guard tests exercise the appropriate native loader
-and preprocessing contract, rather than rejecting native controls through
-a dataclass parser.
-
-Run the focused guard with `pixi run -e test python -m pytest
-test/test_ui_schemas.py -q`; regenerate schema artifacts using
-`pixi run -e test python -m chisurf.core.dataspec.schema`.

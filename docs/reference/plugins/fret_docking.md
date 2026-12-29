@@ -83,7 +83,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Refinement cycles | `refine_av_cycles` | int | 0 … 20 | FPS-style refinement cycles after docking: re-compute the accessible volumes on the docked structure (real AV calc, accounting for inter-body occlusion) and re-minimise. 0 = none. |
 | Fixed body | `fixed_body` | int | 0 … 100 | body_id kept fixed as the reference; the others are mobile. |
 | Distance width σ_DA | `sigma_da` | float | 0.0 … 30.0 (step 0.5) | Width of the mean-position transfer function (FPS distance distribution width). |
-| AV backend | `av_backend` | choice | choices: auto, labellib, imp-bff | Accessible-volume backend for distance distributions / screening. |
 | Save P(R_DA) | `save_distributions` | bool |  | After docking, compute and export the full P(R_DA) distance distributions (real AV convolution) to distance_distributions.csv. |
 | Save movie | `save_trajectory` | bool |  | Save the docking trajectory (minimize) so the 3D preview can animate the docking path with the movie slider. |
 | Start from last poses | `continue_from_poses` | bool |  | Continue from the docked poses of the last run or the loaded project (skip the random shuffle) instead of starting fresh. Enabled automatically when a project with saved poses is loaded. |

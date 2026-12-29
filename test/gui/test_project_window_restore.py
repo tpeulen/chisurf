@@ -26,9 +26,7 @@ PROBE = Path(__file__).with_name("restore_probe") / "session_probe.py"
 def _run(stage: str, out: Path, variant: str = "") -> None:
     env = os.environ.copy()
     env["CHISURF_RESTORE_VARIANT"] = variant
-    env.update(
-        QT_QPA_PLATFORM="offscreen", MPLBACKEND="Agg", CHISURF_SETTINGS_DIR=str(out / "settings")
-    )
+    env.update(MPLBACKEND="Agg", CHISURF_SETTINGS_DIR=str(out / "settings"))
     result = subprocess.run(
         [sys.executable, str(PROBE), str(out), stage],
         cwd=ROOT,

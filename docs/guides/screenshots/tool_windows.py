@@ -49,13 +49,35 @@ SPC_SETUP = {
 DETECTOR_SETUP = {
     "windows": {"prompt": [0, 2048], "delayed": [2048, 4095]},
     "detectors": {
-        "G|G": {"chs": [8, 0, 3], "micro_time_ranges": [[0, 4095]], "g_factor": 1.0, "l1": 0.0,
-                "l2": 0.0, "g_factor_channels": [850, 1850]},
-        "R|G": {"chs": [9, 1, 2], "micro_time_ranges": [[0, 2048]], "g_factor": 1.0, "l1": 0.0, "l2": 0.0},
-        "R|R": {"chs": [9, 1, 2], "micro_time_ranges": [[2048, 4095]], "g_factor": 1.0, "l1": 0.0, "l2": 0.0},
+        "G|G": {
+            "chs": [8, 0, 3],
+            "micro_time_ranges": [[0, 4095]],
+            "g_factor": 1.0,
+            "l1": 0.0,
+            "l2": 0.0,
+            "g_factor_channels": [850, 1850],
+        },
+        "R|G": {
+            "chs": [9, 1, 2],
+            "micro_time_ranges": [[0, 2048]],
+            "g_factor": 1.0,
+            "l1": 0.0,
+            "l2": 0.0,
+        },
+        "R|R": {
+            "chs": [9, 1, 2],
+            "micro_time_ranges": [[2048, 4095]],
+            "g_factor": 1.0,
+            "l1": 0.0,
+            "l2": 0.0,
+        },
     },
-    "tttr_reading": {"file_type": "SPC-130", "macro_time_resolution": 13.5, "micro_time_resolution": 3.3,
-                     "micro_time_binning": 2},
+    "tttr_reading": {
+        "file_type": "SPC-130",
+        "macro_time_resolution": 13.5,
+        "micro_time_resolution": 3.3,
+        "micro_time_binning": 2,
+    },
     "channel_shifts": {"0": 2},
 }
 
@@ -358,17 +380,6 @@ def microtime_shifter() -> None:
     app.close()
 
 
-def vv_vh_native_primary_window() -> None:
-    """Guide 10: the example decays of the anisotropy tool."""
-    app = app_from("vv_vh_anisotropy")
-    driver = _driver(app, (1100, 720))
-    app.action(app.model.load_example)
-    driver.frame(3)
-    print(app.model.message)
-    render(app, "vv_vh_native_primary_window.png", driver=driver)
-    app.close()
-
-
 def _lltf_fit(app, driver) -> None:
     driver.frame(3)
     app.start()
@@ -557,8 +568,18 @@ def survey_running() -> None:
     from chisurf.plugins.core.acq.live.scanner import ScanSettings
 
     app, model, driver = _record(scan_done=False)
-    model.set_scan(ScanSettings(pixels_x=48, pixels_y=48, area_x_um=6.4, area_y_um=6.4,
-                                x0_um=30.0, y0_um=30.0, dwell_ms=0.1, frames=2))
+    model.set_scan(
+        ScanSettings(
+            pixels_x=48,
+            pixels_y=48,
+            area_x_um=6.4,
+            area_y_um=6.4,
+            x0_um=30.0,
+            y0_um=30.0,
+            dwell_ms=0.1,
+            frames=2,
+        )
+    )
     model.img_beads = 4
     model.survey_area_kind = "custom"
     model.survey_x0_um = model.survey_y0_um = 20.0
@@ -649,20 +670,28 @@ def _rh110_decay(path, photons=2.4e7, tau=4.0, seed=11) -> None:
     width_ns, period = 4.069e-3, 13.596
     codes = np.arange(int(period / width_ns))
     widths = (1 + 0.05 * rng.standard_normal(codes.size)) * (codes % 16 != 7)
-    widths *= np.exp(-0.04 * codes * width_ns) * (1 + 0.6 * np.exp((codes - codes[-1]) * width_ns / 0.35))
+    widths *= np.exp(-0.04 * codes * width_ns) * (
+        1 + 0.6 * np.exp((codes - codes[-1]) * width_ns / 0.35)
+    )
     edges = np.concatenate([[0.0], np.cumsum(widths)]) * period / widths.sum()
     time = np.linspace(0.0, period, 200000, endpoint=False)
     step = time[1]
     decay = np.exp(-((time - 3.0) % period) / tau)
     response = np.exp(-0.5 * (np.arange(-1200, 1201) * step / 0.08) ** 2)
-    decay = np.convolve(np.concatenate([decay[-1200:], decay, decay[:1200]]), response / response.sum(), "valid")
+    decay = np.convolve(
+        np.concatenate([decay[-1200:], decay, decay[:1200]]), response / response.sum(), "valid"
+    )
     decay = 0.99 * decay / decay.sum() + 0.01 / time.size
     recorded = np.diff(np.interp(edges, np.append(time, period), np.append(0.0, np.cumsum(decay))))
     micro = np.repeat(codes, rng.poisson(recorded * photons)).astype(np.uint16)
     rng.shuffle(micro)
     stream = tttrlib.TTTR()
-    stream.append_events(np.arange(micro.size, dtype=np.uint64) * 60, micro,
-                         np.zeros(micro.size, np.int8), np.zeros(micro.size, np.int8))
+    stream.append_events(
+        np.arange(micro.size, dtype=np.uint64) * 60,
+        micro,
+        np.zeros(micro.size, np.int8),
+        np.zeros(micro.size, np.int8),
+    )
     stream.header.set_macro_time_resolution(13.596e-9)
     stream.header.set_micro_time_resolution(width_ns * 1e-9)
     stream.header.set_number_of_micro_time_channels(4096)
@@ -695,8 +724,10 @@ def fcs_merger() -> None:
     from chisurf.plugins.fcs.fcs_merger.test.make_chunks import build
 
     folder = build(_folder() / "BH_SPC132")
-    for name, size, selected in (("fcs_merger_primary_window.png", (1100, 720), 2),
-                                 ("fcs_native_bh132_merger.png", (1200, 800), 0)):
+    for name, size, selected in (
+        ("fcs_merger_primary_window.png", (1100, 720), 2),
+        ("fcs_native_bh132_merger.png", (1200, 800), 0),
+    ):
         app = app_from("fcs_merger")
         driver = _driver(app, size)
         app.load_folder(str(folder))
@@ -733,7 +764,9 @@ def fcs_filter() -> None:
     app, driver = _correlator_hub()
     app.select("files")
     driver.settle()
-    app.files_step.add_paths([str(shutil.copy(REPO / "test/data/tttr/BH/132/BH_SPC132.spc", _folder()))])
+    app.files_step.add_paths(
+        [str(shutil.copy(REPO / "test/data/tttr/BH/132/BH_SPC132.spc", _folder()))]
+    )
     driver.frame(3)
     app.files_step.use_filter = True
     app.select("filter")
@@ -772,14 +805,22 @@ def _inspected_container() -> str:
     counts = counts[:, -1] if counts.ndim == 2 else counts
     with Measurement.create(raw) as measurement:
         measurement.put_table(
-            "bursts", table, artifact_kind="burst_table", operation_type="burst_selection",
-            row_grain="burst", parameters={"M": 10, "T": 0.0005, "N": 20},
+            "bursts",
+            table,
+            artifact_kind="burst_table",
+            operation_type="burst_selection",
+            row_grain="burst",
+            parameters={"M": 10, "T": 0.0005, "N": 20},
             derived_from=measurement.instrument_uid,
         )
         measurement.put_curve(
-            "measured_decay", np.arange(len(counts)) * 0.0141, counts.astype(float),
-            artifact_kind="analysis_result", operation_type="import",
-            x_units="nanoseconds", y_units="counts",
+            "measured_decay",
+            np.arange(len(counts)) * 0.0141,
+            counts.astype(float),
+            artifact_kind="analysis_result",
+            operation_type="import",
+            x_units="nanoseconds",
+            y_units="counts",
         )
     return str(raw.with_suffix(".pto"))
 
@@ -813,8 +854,12 @@ def mmfdb_admin() -> None:
     seeded_admin.seed(folder, seeded_admin.admin_client())
     with sqlite3.connect(os.environ["MMFDB_DATABASE_PATH"]) as database:
         # the samples of the demo carry its author's login: a neutral one for the manual
-        for (table,) in database.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall():
-            for column in (c[1] for c in database.execute(f'PRAGMA table_info("{table}")').fetchall()):
+        for (table,) in database.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall():
+            for column in (
+                c[1] for c in database.execute(f'PRAGMA table_info("{table}")').fetchall()
+            ):
                 if column == "measured_by_user_id":
                     database.execute(f'UPDATE "{table}" SET {column} = ?', ("operator_demo",))
     app = MMFDBAdminApp(client=seeded_admin.admin_client(), runner=InlineRunner())
@@ -876,36 +921,69 @@ def _reader(experiment: str, setup: str, path, name: str, height: int, change=No
         change(read.reader())
     shell.load(path, experiment, setup)
     shell.app.docks.focus(READ_KEY)
-    shell.crop_dock(READ_KEY, f"../../reference/file_formats/figures/{name}", (10, 125, 620, height))
+    shell.crop_dock(
+        READ_KEY, f"../../reference/file_formats/figures/{name}", (10, 125, 620, height)
+    )
     shell.close()
 
 
 def reader_structure() -> None:
     """Structure files: the reader after 148L was read."""
-    _reader("Modelling", "StructureReader", REPO / "test/data/atomic_coordinates/pdb_files/148l.pdb",
-            "structure_reader_native.png", 460)
+    _reader(
+        "Modelling",
+        "StructureReader",
+        REPO / "test/data/atomic_coordinates/pdb_files/148l.pdb",
+        "structure_reader_native.png",
+        460,
+    )
 
 
 def reader_csv() -> None:
     """Decay files: the TXT/CSV reader on the IBH sample decay."""
+
     def change(reader) -> None:
         reader.skiprows, reader.dt = 10, 0.0141
 
-    _reader("TCSPC", "TXT/CSV", REPO / "test/data/tcspc/ibh_sample/Decay_577D.txt",
-            "tcspc_csv_native.png", 680, change)
+    _reader(
+        "TCSPC",
+        "TXT/CSV",
+        REPO / "test/data/tcspc/ibh_sample/Decay_577D.txt",
+        "tcspc_csv_native.png",
+        680,
+        change,
+    )
 
 
 def reader_sdt() -> None:
     """Decay files: the Becker-SDT reader, the second curve in the preview."""
+
     def change(reader) -> None:
         reader.filename = str(REPO / "test/data/tcspc/BH_SDT/140507p.sdt")
         reader.curve_nbr = 2
 
-    _reader("TCSPC", "Becker-SDT", REPO / "test/data/tcspc/BH_SDT/140507p.sdt",
-            "tcspc_sdt_native.png", 500, change)
+    _reader(
+        "TCSPC",
+        "Becker-SDT",
+        REPO / "test/data/tcspc/BH_SDT/140507p.sdt",
+        "tcspc_sdt_native.png",
+        500,
+        change,
+    )
 
 
 # -- the program's own windows ----------------------------------------------------------------------
+
+
+def settings_theme() -> None:
+    """The manual's Settings -> Theme page."""
+    from chisurf.plugins.core.setup.gui.app import make_app
+
+    hub = make_app(settings_dir=os.environ["CHISURF_SETTINGS_DIR"])
+    driver = _driver(hub, (1048, 560))
+    hub.select("theme")
+    driver.settle()
+    render(hub, "../../images/settings_theme.png", driver=driver)
+    hub.close()
 
 
 def settings_fonts() -> None:
@@ -928,17 +1006,28 @@ def trace_browser_handoff() -> None:
     files = [str(shutil.copy(SM_DNA / f"m00{index}.spc", folder)) for index in range(4)]
     shell = ManualShell(size=(1600, 1000))
     shell.app.open_plugin("trace_browser")
-    shell.settle(lambda: all(h.build is None for h in shell.app.hosted.values()), "the Trace Browser")
+    shell.settle(
+        lambda: all(h.build is None for h in shell.app.hosted.values()), "the Trace Browser"
+    )
     browser = shell.app.hosted["trace_browser"].app
-    browser.model.accept_setup({"detectors": SPC_SETUP["detectors"], "windows": {},
-                                "tttr_reading": {"file_type": "SPC-130"}})
+    browser.model.accept_setup(
+        {
+            "detectors": SPC_SETUP["detectors"],
+            "windows": {},
+            "tttr_reading": {"file_type": "SPC-130"},
+        }
+    )
     hand_over(browser, "trace_browser", *files)
     shell.settle(lambda: browser.model.trace is not None and not browser.job.busy, "the traces")
     browser.model.open_intensity_trace()
     shell.frames(10)
     print(list(shell.app.hosted))
-    shell.settle(lambda: len(shell.app.hosted) > 1
-                 and all(h.build is None for h in shell.app.hosted.values()), "Intensity trace")
+    shell.settle(
+        lambda: (
+            len(shell.app.hosted) > 1 and all(h.build is None for h in shell.app.hosted.values())
+        ),
+        "Intensity trace",
+    )
     shell.frames(60)
     picture(shell.app, FIG / "22_trace_browser_handoff.png", (1600, 1000), frames=4)
     shell.close()
@@ -952,8 +1041,13 @@ def img_calibration() -> None:
     source, irf = flim_ptu(folder / "scan.ptu", n_channels=2), irf_ptu(folder / "irf.ptu")
     app = app_from("img_calibration")
     driver = _driver(app, (1200, 800))
-    app.apply_setup_settings({"detectors": {"G|G": {"chs": [0, 1], "micro_time_ranges": [[0, 255]]}},
-                              "windows": {}, "tttr_reading": {"file_type": "PTU"}})
+    app.apply_setup_settings(
+        {
+            "detectors": {"G|G": {"chs": [0, 1], "micro_time_ranges": [[0, 255]]}},
+            "windows": {},
+            "tttr_reading": {"file_type": "PTU"},
+        }
+    )
     model = app.model
     model.apply_pipeline_context({"source": source})
     app.add_irfs([irf])
@@ -968,14 +1062,26 @@ def img_calibration() -> None:
 
 #: the cells of the notebook in guide 64
 NOTEBOOK = (
-    ("markdown", "# Photon-stream demo\n\nThis notebook shows a decay: a few numbers, a printed table and a plot."),
-    ("code", "import numpy as np\n\nt = np.linspace(0, 10, 512)\ndecay = np.exp(-t / 2.4)\ndecay[:4]"),
-    ("code", "for name, value in (('tau', 2.4), ('n', decay.size), ('peak', decay.max())):\n"
-             "    print(f'{name} = {value}')"),
+    (
+        "markdown",
+        "# Photon-stream demo\n\nThis notebook shows a decay: a few numbers, a printed table and a plot.",
+    ),
+    (
+        "code",
+        "import numpy as np\n\nt = np.linspace(0, 10, 512)\ndecay = np.exp(-t / 2.4)\ndecay[:4]",
+    ),
+    (
+        "code",
+        "for name, value in (('tau', 2.4), ('n', decay.size), ('peak', decay.max())):\n"
+        "    print(f'{name} = {value}')",
+    ),
     ("markdown", "## The figure\n\nA plot stays directly under the cell that made it."),
-    ("code", "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(4.2, 2.6))\n"
-             "ax.semilogy(t, decay, lw=2)\nax.set_xlabel('time / ns')\nax.set_ylabel('intensity')\n"
-             "fig.tight_layout()\nfig"),
+    (
+        "code",
+        "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(4.2, 2.6))\n"
+        "ax.semilogy(t, decay, lw=2)\nax.set_xlabel('time / ns')\nax.set_ylabel('intensity')\n"
+        "fig.tight_layout()\nfig",
+    ),
 )
 
 
@@ -983,11 +1089,15 @@ def notebook_editor() -> None:
     """Guide 64: a notebook run in the Code Editor."""
     folder = _folder() / "notebooks"
     folder.mkdir()
-    cells = [{"cell_type": kind, "metadata": {}, "source": source}
-             | ({"outputs": [], "execution_count": None} if kind == "code" else {})
-             for kind, source in NOTEBOOK]
+    cells = [
+        {"cell_type": kind, "metadata": {}, "source": source}
+        | ({"outputs": [], "execution_count": None} if kind == "code" else {})
+        for kind, source in NOTEBOOK
+    ]
     path = folder / "demo.ipynb"
-    path.write_text(json.dumps({"cells": cells, "metadata": {}, "nbformat": 4, "nbformat_minor": 5}))
+    path.write_text(
+        json.dumps({"cells": cells, "metadata": {}, "nbformat": 4, "nbformat_minor": 5})
+    )
     os.chdir(folder)
     app = app_from("code_editor")
     driver = _driver(app, (1180, 1480))
@@ -995,8 +1105,14 @@ def notebook_editor() -> None:
     driver.frame(4)
     notebook = document.notebook
     notebook.run_all()
-    wait(driver, lambda: not app.animating() and all(
-        cell.execution_count for cell in notebook.cells if cell.cell_type == "code"), timeout=120)
+    wait(
+        driver,
+        lambda: (
+            not app.animating()
+            and all(cell.execution_count for cell in notebook.cells if cell.cell_type == "code")
+        ),
+        timeout=120,
+    )
     render(app, "notebook_editor.png", driver=driver)
     app.close()
 
@@ -1026,7 +1142,7 @@ def fret_pair_entry() -> None:
     images = [shot(size, example=False), shot((420, 480), example=False)]
     images += [shot(size, tab) for tab in ("components", "sweep", "lines", "editor")]
     gap, columns = 24, 3
-    rows = [images[i:i + columns] for i in range(0, len(images), columns)]
+    rows = [images[i : i + columns] for i in range(0, len(images), columns)]
     width = max(sum(i.width for i in row) + gap * (len(row) - 1) for row in rows)
     height = sum(max(i.height for i in row) for row in rows) + gap * (len(rows) - 1)
     sheet = Image.new("RGB", (width, height), (24, 24, 24))

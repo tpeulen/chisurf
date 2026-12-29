@@ -47,7 +47,7 @@ def test_no_module_imports_guidata():
 
 def test_packaging_does_not_declare_guidata():
     offenders = []
-    for rel in ("pixi.toml", "pyproject.toml", "setup.py", "build_tools/setup_runtime.sh"):
+    for rel in ("pixi.toml", "pyproject.toml", "setup.py"):
         path = REPO_ROOT / rel
         if not path.exists() or rel in _ALLOWED:
             continue

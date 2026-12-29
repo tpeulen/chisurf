@@ -299,7 +299,7 @@ def fret_line_overlays(
     name : str
         Label for the returned line.
     style : dict, optional
-        pyqtgraph-style hints (``color``, ``width``, ``dash``); defaults to a solid line.
+        drawing hints (``color``, ``width``, ``dash``); defaults to a solid line.
     """
     res = compute_fret_line(
         components, sweep, param_min, param_max, n_points, fractions, tau_d0, log_scale

@@ -1,6 +1,6 @@
 """Pure k² distribution computation functions.
 
-No Qt, no ZMQ, no GUI dependencies — pure math only.
+No ZMQ, no GUI dependencies — pure math only.
 Returns JSON-safe dicts (lists instead of NumPy arrays).
 """
 

@@ -81,7 +81,7 @@ cloud — every allowed grid point, initially with equal weight — describing w
 the dye can be.
 
 In ChiSurf this is `chisurf/core/structure/av/` and the FRET plugin's
-`core/av.py`, backed by either the LabelLib kernel or `IMP.bff` (`AV`,
+`core/av.py`, computed by `IMP.bff` (`AV`,
 `PM_TILE_ACCESSIBLE_DENSITY`); the returned `AccessibleVolume` carries the points
 $(x, y, z, w)$ and derived quantities.
 

@@ -16,10 +16,42 @@ as evidence, and what must never be done. A human maintainer can follow it too,
 but the wording assumes an automated reader because that is who will run it most
 often.
 
-The documentation is large — 340 pages, 202 figures, 464 tables, 383 code
-blocks — and it goes stale silently. Nothing fails when a screenshot shows last
-year's toolbar; the reader simply loses trust. Everything below exists to make
-staleness *detectable*.
+The documentation is large and it goes stale silently. Nothing fails when a
+screenshot shows a toolbar the program does not have; the reader simply loses
+trust. Everything below exists to make staleness *detectable*.
+
+## Build and check
+
+The tasks are in the `docs` environment of `pixi.toml`:
+
+| Task | What it does |
+| --- | --- |
+| `pixi run -e docs docs-plugins` | writes the reference pages of the plugins and the parameter glossary (`build_tools/docs/generate_plugin_docs.py`) |
+| `pixi run -e docs docs-bibliography` | writes the Literature page from `docs/references/bibliography.yaml` |
+| `pixi run -e docs docs-registers` | writes the registers of figures, tables and code blocks (`docs/reference/figures.md`, `tables.md`, `code.md`) |
+| `pixi run -e docs docs-frontmatter` | writes the page headers that are missing |
+| `pixi run -e docs docs-html` | all of the above, then `sphinx-build -E -b html docs docs/_build` |
+| `pixi run -e docs docs-check-frontmatter` | fails on a page without a header |
+| `pixi run -e docs docs-check-reviewed` | fails on a page that nobody has read since its last change (`csc help review-check`) |
+| `pixi run -e docs docs-release` | the two checks and the build; the gate before a release |
+
+The rules of the pages are tests, and they run with the other tests:
+
+| Test | Rule |
+| --- | --- |
+| `test/test_docs_okf.py` | every page has a header with `type`, a title that is the first heading, and a description |
+| `test/test_docs_links.py` | every citation and every `ref` and `doc` role leads to something that exists; every row of a table has the columns of its header |
+| `test/test_docs_commands_and_menus.py` | every `csc` command and every ribbon path on a page exists |
+| `test/test_docs_sources.py` | a page that uses material of others names it in `sources:` |
+| `test/test_nomenclature.py` | the names of detectors, channels, ranges and containers are the ones of the program |
+| `chisurf/plugins/core/help/test/` | the help browser draws every page; code blocks parse and their `chisurf` names exist; the registers are current; the table of contents follows the `toctree` blocks |
+
+`python build_tools/docs/check_captions.py` lists the names of buttons, panels
+and fields that a page writes in bold and the program does not show.
+
+A page is **recorded as read** in the file `review_status.json` of its folder
+(`csc help review-set`, see [Review](#review)). The record of a page ends when
+the page is edited.
 
 ---
 
@@ -44,7 +76,8 @@ Copy this verbatim into a new session when the documentation needs a refresh.
 >    `python docs/guides/make_figures.py`, GUI screenshots with
 >    the command of their `recipe` in {src}`docs/references/figures.yaml`, run through
 >    `build_tools/docs/picture_run.sh` (no path or name of your computer can get into a
->    picture there) and made small with `python build_tools/docs/shrink_pictures.py`,
+>    picture there; the scripts draw a window without a screen and store it with
+>    `Driver.screenshot`) and made small with `python build_tools/docs/shrink_pictures.py`,
 >    the plugin catalogue with `python build_tools/docs/generate_plugin_docs.py`,
 >    then the registers, the Literature page and
 >    `python build_tools/docs/okf_frontmatter.py`.
@@ -145,20 +178,22 @@ guides/figures/fcs_model_editor.png:
   figure**. Name the tool, the data, the state, the size. "Screenshot of the
   model editor" is not a recipe; the block above is.
 * `kind` is `plot`, `screenshot`, `diagram` or `legacy screenshot`. A *legacy*
-  screenshot came out of the old Word manual and shows an interface that no
-  longer exists — those are the ones worth replacing first.
+  screenshot comes from the Word manual and shows another interface than the
+  program has — those are the ones worth replacing first.
 
 **When a page talks about the interface, it shows the interface.** Describing a
 panel in words when a picture would do is a defect. Take the screenshot
 headlessly with a function in `docs/guides/screenshots/` (`emtk_shot.py` and
 `program_window.py` build the tool as the program shows it, at twice the size), drive the
 app into a *realistic* state — real data loaded, the analysis actually run —
-and register it.
+and register it. The functions draw the app without a window through
+`emtk.testing.Driver` and write the picture with `Driver.screenshot`
+([Testing a window without a screen](emtk_interaction_testing.md)).
 
 **A figure fills the reading column, and clicking it opens it full size.** The
 browser scales a block figure *up* as well as down, so a plot saved at 470
-pixels no longer sits as a thumbnail in an 860-pixel measure — but that also
-means a figure saved too small is now visibly soft. Save plots at a width of
+pixels does not sit as a thumbnail in an 860-pixel measure — but that also
+means a figure saved too small is visibly soft. Save plots at a width of
 about 900–1200 px. Whatever the column cannot show, the reader gets by
 clicking: the figure opens in a window sized to the screen, with zoom and
 actual-size.
@@ -180,7 +215,7 @@ memory.
 
 **Every Python block is verified** (`test_doc_code.py`): it must parse, and
 every `chisurf.…` name it uses must exist. That check is what catches a module
-that moved — it has already caught two.
+that moved.
 
 Mark a self-contained block ```` ```python run ```` and it is **executed** in a
 temporary directory as part of the suite. Do that whenever the snippet can stand
@@ -240,8 +275,8 @@ checkout has no such copy — `docs/` stays the single place a page is edited.
 
 The selection lives in {src}`_shipped_docs.py#iter_shipped_docs`: pages,
 figures and the data files the renderer resolves against (the bibliography, the
-figure register, review status). Left out are Sphinx build output, the retired
-Word manual, the Sphinx extensions, and the manual's `.emf` figures — a vector
+figure register, review status). Left out are Sphinx build output, the Word
+manual (`docs/_old_manual`), the Sphinx extensions, and the manual's `.emf` figures — a vector
 format no browser draws, which is why `docs-manual` converts them to PNG.
 
 Practical consequence when adding documentation: **a page in a format the

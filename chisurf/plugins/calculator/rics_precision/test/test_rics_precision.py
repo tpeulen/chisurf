@@ -213,65 +213,28 @@ def test_view_model_reports_a_bad_setting_without_raising():
     assert "failed" in vm.status.lower()
 
 
-def test_view_spec_loads_and_names_real_sources():
-    """Every source and attribute the view spec names exists on the model."""
-    vm = _view_model()
-    spec = vm.view_spec()
-    assert spec is not None
-    for attr in (
-        "sweep_series",
-        "sweep_rows",
-        "diffusion_coefficient",
-        "n_particles",
-        "brightness_khz",
-        "w_r",
-        "w_z",
-        "pixel_size_nm",
-        "two_d",
-        "pixel_time_us",
-        "line_overhead",
-        "nx",
-        "ny",
-        "n_images",
-        "n_lags",
-        "n_repeats",
-        "seed",
-    ):
-        assert hasattr(vm, attr), f"view spec references missing {attr!r}"
-
-
-def test_the_plot_is_logarithmic_on_both_axes():
+def test_the_plot_is_logarithmic_on_both_axes(monkeypatch):
     """A linear axis would flatten the usable range into a line.
 
     A badly-matched dwell time is wrong by orders of magnitude, so one such
     point on a linear axis crushes the 2-10 % region the user is choosing
-    between. This was a real defect caught by looking at the rendered plot.
+    between.
     """
-    import json
-    import pathlib
+    from emtk.testing import Driver
 
-    spec = json.loads(
-        (pathlib.Path(core.__file__).parent / "gui" / "precision.view.json").read_text()
+    from chisurf.plugins.calculator.rics_precision.gui import app as window
+
+    scales = {}
+    real = window.implot.setup_axis_scale
+    monkeypatch.setattr(
+        window.implot,
+        "setup_axis_scale",
+        lambda axis, scale: (scales.__setitem__(axis, scale), real(axis, scale))[1],
     )
-
-    def _find(node):
-        if isinstance(node, dict):
-            if node.get("type") == "plot":
-                return node
-            for value in node.values():
-                found = _find(value)
-                if found:
-                    return found
-        elif isinstance(node, list):
-            for item in node:
-                found = _find(item)
-                if found:
-                    return found
-        return None
-
-    plot = _find(spec)
-    assert plot is not None and plot["source"] == "sweep_series"
-    assert plot["log_x"] and plot["log_y"]
+    app = window.make_app()
+    Driver(app, (1000, 700)).draw(2)
+    log10 = window.implot.SCALE_LOG10
+    assert scales == {window.implot.AXIS_X1: log10, window.implot.AXIS_Y1: log10}
 
 
 # --- CLI -------------------------------------------------------------------

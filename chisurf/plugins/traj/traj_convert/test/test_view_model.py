@@ -1,4 +1,4 @@
-"""Headless (Qt-free) tests for the MD-Converter view-model."""
+"""Headless tests for the MD-Converter view-model."""
 
 import glob
 import os
@@ -139,11 +139,3 @@ def test_convert_split_per_frame(tmp_path):
     files = sorted(glob.glob(os.path.join(str(tmp_path), "frame_*.pdb")))
     assert len(files) == 4
     assert files[0].endswith("frame_00000000.pdb")
-
-
-def test_view_spec_loads():
-    from chisurf.plugins.traj.traj_convert.view_model import MDConverterViewModel
-
-    spec = MDConverterViewModel().view_spec()
-    assert spec is not None
-    assert getattr(spec, "sections", None)

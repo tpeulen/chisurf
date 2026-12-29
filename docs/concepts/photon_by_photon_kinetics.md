@@ -58,9 +58,9 @@ populations. Read right to left: start at equilibrium, emit the first photon, pr
 for the real gap to the next photon, emit that one, and so on; finally sum over
 whichever state the molecule ended in. This form assumes that every state has the same
 total (donor + acceptor) count rate, for a pure distance change $\gamma = 1$. If the
-states differ in brightness, the propagator is $e^{(K-N)\Delta t}$ with $N$ the diagonal
-matrix of the total count rates {cite}`gopich2009`; ChiSurf implements the
-equal-brightness form.
+states differ in brightness, the propagator is $e^{(K-N_\mathrm{tot})\Delta t}$ with
+$N_\mathrm{tot}$ the diagonal matrix of the total count rates of the states
+{cite}`gopich2009`; ChiSurf implements the equal-brightness form.
 
 Everything the method knows is in $e^{K \Delta t}$. Because $\Delta t$ is the
 *actual* gap between two photons — a real number, not a bin index — there is no
@@ -236,7 +236,7 @@ Two failure modes deserve naming:
 
 ## References
 
-- {cite}`gopich2006` — the theory of photon-by-photon likelihood for a kinetic scheme.
+- {cite}`gopich2006` — the statistics of the counted transitions of a kinetic scheme, written with the rate matrix as the likelihood above.
 - {cite}`gopich2009` — the colour-pattern likelihood that photon-by-photon FRET analysis maximises.
 - {cite}`chung2012` — the same likelihood used to measure a transition path time.
 - {cite}`pirchi2016` — H2MM - the algorithm that makes that likelihood tractable on real burst data.

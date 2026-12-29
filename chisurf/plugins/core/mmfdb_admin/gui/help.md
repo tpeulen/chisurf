@@ -41,7 +41,7 @@ the open one.
 
 ## Results
 
-A change is stored in the database at once and is seen by everybody who uses it. Before a large change, use **File > Backup database**.
+A change is stored in the database at once and is seen by everybody who uses it. Before a large change, use **File → Backup database**.
 
 ## Problems
 
@@ -77,7 +77,7 @@ Some entities have their own actions:
 | Users | **Change password** (administrators need a medium-strength password and cannot be cleared), **Jump to branch** (start a branch at a recorded operation and make it the user's active branch) |
 | Branches | **Set head** |
 | Raw Data, Processed Products | **Copy ID**, **Reveal** (open the file or URL), **Use as provenance seed**, **Validate** (set the validation status), **Delete** (soft delete, asks) |
-| Processed Products | **Open in ndX** (the product's file or folder; *Save > Burst IDs* there records the selection against the product) |
+| Processed Products | **Open in ndX** (the product's file or folder; *Save → Burst IDs* there records the selection against the product) |
 | Analyses | **Copy ID**, **Details** (parameters and input / output products), **Use as provenance seed** |
 | Objects | **Copy UUID**, **Reveal** (a downloaded copy; the server path is never shown), **Delete object** (drops one reference while others remain) |
 | Experiments | **Experiment data / links** sub-table under the form: **Add data**, **Save data**, **Delete data** (asks), **Open data**; click a cell to edit it |

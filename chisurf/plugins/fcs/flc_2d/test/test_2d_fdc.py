@@ -1,4 +1,4 @@
-"""Correctness of the numba 2D-FDC builder (core.py) against a brute-force reference.
+"""Correctness of the 2D-FDC builder (core.py) against a brute-force reference.
 
 The 2D fluorescence-decay correlation counts photon pairs separated by a macro-time lag
 window ``dT +/- ddT/2`` and histograms them by the two photons' micro-times. These tests
@@ -86,9 +86,7 @@ def test_the_scan_result_does_not_depend_on_the_chunk_count():
     ``two_d_fdc_scan`` splits the photon stream into ``n_chunks`` pieces, counts
     pairs in each and sums the counts. The counts are integers, so the total is
     exactly independent of how the stream was cut — which is what lets the
-    default be chosen for parallelism alone. It was previously taken from
-    numba's thread count; nothing about the answer depended on that, and this
-    pins it so nothing starts to.
+    default be chosen for parallelism alone.
     """
     from chisurf.plugins.fcs.flc_2d.api import two_d_fdc_scan
 
@@ -141,11 +139,7 @@ def test_the_log_matrix_alone_is_the_same_and_builds_no_linear_one():
 
 
 def test_the_builder_parallelises_when_no_chunk_count_is_given():
-    """``_pick_n_chunks`` called numba's ``get_num_threads`` after numba left the module.
-
-    The ``NameError`` sat inside ``try/except Exception`` and every 2D-FDC build ran
-    as a single chunk without saying so.
-    """
+    """Without a count every build uses one chunk per CPU."""
     from chisurf.plugins.fcs.flc_2d.core import TwoDFDCreator, default_chunk_count
 
     params = {

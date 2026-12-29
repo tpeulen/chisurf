@@ -288,9 +288,7 @@ def test_view_model_load_spectrum(tmp_path):
     """load_spectrum accepts interleaved and 2-column files and fills the table."""
     import numpy as np
 
-    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.view_model import (
-        SyntheticDecayViewModel,
-    )
+    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.model import SyntheticDecayModel
 
     inter = tmp_path / "inter.txt"
     twocol = tmp_path / "twocol.txt"
@@ -299,6 +297,6 @@ def test_view_model_load_spectrum(tmp_path):
     expected = [{"amp": 0.3, "tau": 1.2}, {"amp": 0.7, "tau": 4.0}]
 
     for f in (inter, twocol):
-        vm = SyntheticDecayViewModel()
+        vm = SyntheticDecayModel()
         vm.load_spectrum(str(f))  # the API reads a path; the GUI takes a workspace curve
         assert vm.spectrum_rows == expected

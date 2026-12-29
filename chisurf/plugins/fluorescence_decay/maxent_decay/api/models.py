@@ -73,17 +73,3 @@ class LCurveResult:
     chi2r: list[float]
     sol_norm: list[float]
     corner_index: int | None
-
-
-@dataclass(slots=True)
-class ContractDescriptor:
-    """Workflow contract descriptor."""
-
-    plugin_id: str = "maxent_decay"
-    contract_version: str = "1.0.0"
-    methods: tuple[str, ...] = (
-        "maxent_decay.jobs.run_lifetime_mem",
-        "maxent_decay.jobs.run_fret_mem",
-        "maxent_decay.jobs.run_lcurve",
-        "maxent_decay.contract.describe",
-    )

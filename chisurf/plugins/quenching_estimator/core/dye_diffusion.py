@@ -32,10 +32,8 @@ from chisurf.plugins.quenching_estimator.core.ensembles import (
 )
 from chisurf.plugins.quenching_estimator.core.io import write_xyz
 
-# No Qt in this module: the desktop form lives in `quest.gui`, and a headless
-# run must not pay for a GUI toolkit it never uses. Progress is reported through
-# a callback (see DonorDecay.update_all), not by driving a dialog from inside
-# the simulation (okf/specs/plugin-integration.md).
+# Progress is reported through a callback (see DonorDecay.update_all): this
+# module knows nothing of a window (okf/specs/plugin-integration.md).
 from chisurf.plugins.quenching_estimator.core.photon import simulate_photon_trace_rate
 from chisurf.plugins.quenching_estimator.core.structure import Structure
 from chisurf.plugins.quenching_estimator.core.structure.reader import read as _read_pdb
@@ -97,28 +95,6 @@ def __getattr__(name):
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-def default_quencher_table():
-    """Reference PET chemistry in the legacy ``quencher`` shape the GUI edits.
-
-    ``{residue: {"atoms": [...], "kQ": float}}`` — no per-residue contact radius
-    and no per-residue stickiness; those stay global on the legacy path. Derived
-    from the same upstream reference chemistry as
-    :func:`default_amino_acid_interactions`, so the GUI cannot simulate
-    something different from the CLI.
-    """
-    pet = _pet()
-    return OrderedDict(
-        (
-            residue,
-            {
-                "atoms": list(pet.QUENCHER_ATOMS[residue]),
-                "kQ": float(reference["kQ"]),
-            },
-        )
-        for residue, reference in pet.PET_QUENCHING_REFERENCE.items()
-    )
-
-
 def _interaction_to_dict(params):
     """One residue's C++ ``ResidueQuenching`` as the plain mapping a project document holds.
 
@@ -147,7 +123,7 @@ def _interaction_table_from_dict(value):
     """The inverse: a (partial) mapping of plain mappings as the C++ ``ResidueQuenchingMap`` its normaliser takes.
 
     A residue's entry may be a mapping with any of ``kQ``, ``slow_factor``, ``quench_radius`` (None: inherit),
-    ``quench_atoms``; a bare number is a slow factor (the legacy spelling saved dyes still use).
+    ``quench_atoms``; a bare number is a slow factor (saved dyes hold it so).
     """
     import IMP.bff as bff
 
@@ -213,47 +189,7 @@ def _normalize_residue_name(value):
     return str(value).strip().upper()
 
 
-DEFAULT_AMINO_ACID_SLOW_FACTS = None  # built on first use by the accessor below
-
-
-def normalize_amino_acid_slow_facts(value=None):
-    """The per-residue stickiness table, defaults filled in."""
-    normalized = OrderedDict((res, 1.0) for res in _pet().STANDARD_AMINO_ACID_RESIDUES)
-    if not value:
-        return normalized
-    for residue, factor in value.items():
-        normalized[_normalize_residue_name(residue)] = _clamp_slow_factor(factor)
-    return normalized
-
-
 MAX_PARALLEL_TRAJECTORIES = 8
-
-
-def selection2atom_idx(pdb, res_types, verbose=False):
-    """
-    Lookup atom-idx using residues:
-     a = {'TRP': 'CA'}
-     selection2atom_idx(pdb, a, all_atoms=False)
-    returns all CA atoms of TRP in the PDB
-
-    selection2atom_idx(pdb, a, all_atoms=True)
-    returns all atoms of TRP in the PDB
-
-    """
-    if verbose:
-        print("selection2atom_idx")
-    atom_idx = OrderedDict()
-    for residue_key in res_types:
-        atoms = []
-        for atom_name in res_types[residue_key]:
-            atoms.append(
-                np.where((pdb["res_name"] == residue_key) & (pdb["atom_name"] == atom_name))[0]
-            )
-        if len(atoms) > 0:
-            atom_idx[residue_key] = np.array(np.hstack(atoms), dtype=np.uint32)
-        else:
-            atom_idx[residue_key] = np.array([], dtype=np.uint32)
-    return atom_idx
 
 
 def save_hist(filename, x, y, verbose=False):
@@ -274,40 +210,6 @@ def save_hist(filename, x, y, verbose=False):
     fp.close()
 
 
-def is_quenched(distance2, critical_distance, verbose=False):
-    """
-    square of distance to quencher
-    """
-    critical_distance2 = critical_distance**2
-    collided = np.less(distance2, critical_distance2)
-    re = collided.sum(axis=0).T
-    if verbose:
-        print("Determine if frame is quenched")
-        nq = re.sum()
-        nt = re.shape[0]
-        print("Quenched frames: %s/%s, %.2f%%" % (nq, nt, float(nq) / nt * 100.0))
-    return np.asarray(re, dtype=np.uint8)
-
-
-def get_quencher_coordinates(pdb, quencher, verbose=True, all_atoms=True):
-    """
-    returns coordinates and indices of all atoms of certain
-    residue type.
-    pdb: is a numpy-pdb array as returned by _read_pdb
-    """
-    if verbose:
-        print("Finding quenchers")
-        print(quencher)
-    atom_idx = selection2atom_idx(pdb, quencher)
-    coordinates = OrderedDict()
-    for res_key in quencher:
-        coordinates[res_key] = pdb["coord"][atom_idx[res_key]]
-    if verbose:
-        print("Quencher atom-indeces: \n %s" % atom_idx)
-        print("Quencher coordinates: \n %s" % coordinates)
-    return coordinates
-
-
 class SimulateDiffusion:
     @property
     def mean(self):
@@ -323,42 +225,14 @@ class SimulateDiffusion:
 
     @property
     def traj(self):
-        if self.quencher is None:
-            raise ValueError("Set quenching residues")
         if self._traj is None:
             raise ValueError("Run simulation first.")
-        if self._critical_distance is None:
-            raise ValueError("Set critical quenching distance")
         return self._traj, self._is_quenched
-
-    @property
-    def quencher_distances(self):
-        if self._quencher_distances is None:
-            raise ValueError("Set quencher first.")
-        return self._quencher_distances
-
-    @property
-    def critical_distance(self):
-        return self._critical_distance
-
-    @critical_distance.setter
-    def critical_distance(self, v):
-        self._critical_distance = v
-        if self._k_quench_grid_trace is not None:
-            self._is_quenched = self._k_quench_grid_trace > 0.0
-            return
-        if not self.quencher:
-            if self._traj is not None:
-                self._is_quenched = np.zeros(self._traj.shape[0], dtype=bool)
-            return
-        self._is_quenched = is_quenched(
-            self.quencher_distances, self._critical_distance, self.verbose
-        )
 
     @property
     def quenched(self):
         if self._is_quenched is None:
-            raise ValueError("Run simulation first and set critical distance")
+            raise ValueError("Run simulation first.")
         return self._is_quenched
 
     def save_trajectory(self, filename, skip):
@@ -367,30 +241,22 @@ class SimulateDiffusion:
     def __init__(
         self,
         av,
-        quencher,
         output_file="out",
         verbose=False,
-        critical_distance=None,
         trajectory_suffix="_traj.xyz",
-        all_quencher_atoms=True,
     ):
         """
 
-        :param av:
-        :param quencher:
+        :param av: the dye's accessible volume; its ``k_quench_grid`` holds the quenching rates
         :param output_file:
         :param verbose:
-        :param critical_distance:
         :param trajectory_suffix:
-        :param all_quencher_atoms:
-        pdb_file: pdb-file of the structure
         """
         if verbose:
             print("")
             print("Simulate Diffusion")
             print("-----------------")
         self.av = av
-        self.all_quencher_atoms = all_quencher_atoms
         #: Walkers and frames per walker of the last run (see :meth:`run`).
         self.n_walkers = 0
         self.frames_per_walker = 0
@@ -405,130 +271,21 @@ class SimulateDiffusion:
         self.av_slow = av_slow
         self.t_step = None
         self._traj = None
-        self._critical_distance = critical_distance
 
-        self._quencher = None
-        self._quencher_coordinates = None
-        self._quencher_distances = None
         self._is_quenched = None
         self._k_quench_grid_trace = None
-        self._kQ = None
-        self._quencher_row_ranges = {}
-        if self._has_k_quench_grid():
-            self._quencher = OrderedDict()
-            self._quencher_atom_indices = OrderedDict()
-            self._quencher_coordinates = OrderedDict()
-        elif not quencher:
-            self._quencher = OrderedDict()
-            self._quencher_atom_indices = OrderedDict()
-            self._quencher_coordinates = OrderedDict()
-            self._is_quenched = np.zeros(0, dtype=bool)
-        else:
-            self.quencher = quencher
-
         self.trajectory_suffix = trajectory_suffix
 
     def _has_k_quench_grid(self):
         k_quench_grid = getattr(self.av, "k_quench_grid", None)
         return k_quench_grid is not None and np.any(np.asarray(k_quench_grid) > 0.0)
 
-    def get_quencher_distance2(self, quencher_coordinates, verbose=False):
-        """Return squared atom-to-trajectory distances in Angstrom squared.
-
-        Parameters
-        ----------
-        quencher_coordinates : numpy.ndarray
-            Quencher atom positions, shaped ``(n_quenchers, 3)``.
-        verbose : bool, optional
-            Report the number of quenchers being evaluated.
-
-        Returns
-        -------
-        numpy.ndarray
-            ``(n_quenchers, n_frames)`` squared distances stored as float16,
-            retaining the precision used by the contact-threshold calculation.
-        """
-        verbose = self.verbose or verbose
-        m, n = self._traj.shape[0], quencher_coordinates.shape[0]
-        dist = np.zeros((n, m), dtype=np.float16)
-        traj = self._traj
-        if verbose:
-            print("")
-            print("Calculating quencher distances")
-            print("Total quenching atoms: %s" % n)
-        for i, quencher_position in enumerate(quencher_coordinates):
-            dist[i] = np.sum((traj - quencher_position) ** 2, axis=1)
-        return dist
-
-    @property
-    def quencher(self):
-        return self._quencher
-
-    @quencher.setter
-    def quencher(self, quencher):
-        normalized_quencher = OrderedDict()
-        for res_key, val in quencher.items():
-            if isinstance(val, dict):
-                normalized_quencher[res_key] = {
-                    "atoms": list(val.get("atoms", [])),
-                    "kQ": float(val.get("kQ", 2.0)),
-                }
-            else:
-                # Legacy format: list of atoms
-                normalized_quencher[res_key] = {"atoms": list(val), "kQ": 2.0}
-
-        if self.all_quencher_atoms:
-            pdb = self.pdb
-            for residue_key in normalized_quencher:
-                atoms_idx = np.where(pdb["res_name"] == residue_key)[0]
-                all_atoms = list(set(pdb[atoms_idx]["atom_name"]))
-                normalized_quencher[residue_key]["atoms"] = all_atoms
-
-        self._quencher = normalized_quencher
-
-        # helper dict mapping residue_key to list of atoms
-        atom_mapping = OrderedDict()
-        for res_key, val in self._quencher.items():
-            atom_mapping[res_key] = val["atoms"]
-
-        self._quencher_atom_indices = selection2atom_idx(self.pdb, atom_mapping)
-        if self.verbose:
-            print("_quencher_atom_indices")
-            print(self._quencher_atom_indices)
-
-        self._quencher_coordinates = get_quencher_coordinates(
-            self.pdb, atom_mapping, verbose=self.verbose
-        )
-        if self.verbose:
-            print("Quencher coordinates:")
-            print(self._quencher_coordinates)
-
-        start_row = 0
-        self._quencher_row_ranges = {}
-        for res_key, coords in self._quencher_coordinates.items():
-            n_rows = coords.shape[0]
-            self._quencher_row_ranges[res_key] = (start_row, start_row + n_rows)
-            start_row += n_rows
-
     @property
     def k_quench(self):
-        if self._k_quench_grid_trace is not None:
-            return self._k_quench_grid_trace
-        if not self.quencher and self._traj is not None:
-            return np.zeros(self._traj.shape[0], dtype=np.float32)
-        if self._is_quenched is None or self._quencher_distances is None:
-            raise ValueError("Run simulation first and set critical distance")
-        critical_distance2 = self._critical_distance**2
-        collided = np.less(self._quencher_distances, critical_distance2)
-        n_frames = collided.shape[1]
-        k_quench = np.zeros(n_frames, dtype=np.float32)
-        for res_key, (start, end) in self._quencher_row_ranges.items():
-            if start == end:
-                continue
-            res_collided = np.any(collided[start:end, :], axis=0)
-            res_kQ = self._quencher[res_key]["kQ"]
-            k_quench += np.where(res_collided, res_kQ, 0.0).astype(np.float32)
-        return k_quench
+        """The quenching rate of every frame (1/ns)."""
+        if self._k_quench_grid_trace is None:
+            raise ValueError("Run simulation first.")
+        return self._k_quench_grid_trace
 
     def _sample_grid_at_trajectory(self, grid):
         if self._traj is None:
@@ -556,31 +313,12 @@ class SimulateDiffusion:
             out[inside] = values[tuple(indices[inside].T)]
         return out
 
-    @property
-    def kQ(self):
-        return self._kQ
-
     @staticmethod
     def _resolve_parallel_trajectories(parallel_trajectories):
         requested = -1 if parallel_trajectories is None else int(parallel_trajectories)
         if requested == -1:
             return max(1, min(os.cpu_count() or 1, MAX_PARALLEL_TRAJECTORIES))
         return max(1, min(requested, MAX_PARALLEL_TRAJECTORIES))
-
-    @property
-    def quencher_coordinates(self):
-        return np.vstack(list(self._quencher_coordinates.values()))
-
-    @property
-    def quencher_atom_indices(self):
-        return self._quencher_atom_indeces
-
-    @quencher_atom_indices.setter
-    def quencher_atom_indices(self, atom_indices):
-        if not isinstance(atom_indices, list):
-            raise ValueError("Quencher indeces have to be a list of integers")
-        atom_indices = np.array(self._quencher_atom_indices, dtype=np.uint32)
-        self._quencher_atom_indeces = atom_indices
 
     def run(
         self,
@@ -659,10 +397,11 @@ class SimulateDiffusion:
         self.frames_per_walker = int(n_steps)
         traj += self.x0
         self._traj = traj
-        k_quench_grid = getattr(self.av, "k_quench_grid", None)
         if self._has_k_quench_grid():
-            self._k_quench_grid_trace = self._sample_grid_at_trajectory(k_quench_grid)
-            self._is_quenched = self._k_quench_grid_trace > 0.0
+            self._k_quench_grid_trace = self._sample_grid_at_trajectory(self.av.k_quench_grid)
+        else:
+            self._k_quench_grid_trace = np.zeros(traj.shape[0], dtype=np.float32)
+        self._is_quenched = self._k_quench_grid_trace > 0.0
 
         if verbose:
             print("Accepted steps: %i" % n_accepted)
@@ -677,25 +416,12 @@ class SimulateDiffusion:
 
         if save_traj:
             self.save_trajectory(self.output_file + self.trajectory_suffix, save_j)
-        if not self._has_k_quench_grid():
-            if self.quencher:
-                self._quencher_distances = self.get_quencher_distance2(
-                    self.quencher_coordinates, verbose
-                )
-            else:
-                self._is_quenched = np.zeros(self._traj.shape[0], dtype=bool)
-        if verbose:
-            print("Quencher distances:")
-            if self._quencher_distances is not None:
-                print("Quencher distances shape: %s, %s" % self._quencher_distances.shape)
-                print(self._quencher_distances)
 
 
 class DonorDecay:
     def __init__(
         self,
         tau0=None,
-        kQ=1.0,
         nph=0,
         verbose=False,
         auto_update=False,
@@ -705,20 +431,15 @@ class DonorDecay:
         attachment_chain=None,
         attachment_insertion_code=None,
         dg=None,
-        sticky_mode="quencher",
         save_avs=True,
         D=None,
         slow_fact=0.05,
         critical_distance=None,
         output_file="out",
         av_parameter=None,
-        quencher={"TRP": ["CB"], "TYR": ["CB"], "HIS": ["CB"]},
         t_max=10000.0,
         t_step=0.004,
         slow_radius=10.0,
-        all_quencher_atoms=True,
-        stickiness_mode="global",
-        amino_acid_slow_facts=None,
         amino_acid_interactions=None,
         random_seed=None,
         parallel_trajectories=-1,
@@ -733,7 +454,6 @@ class DonorDecay:
         """
         quenching trajectory as calculated by SimulateDiffusion.quenched
         :param tau0: float
-        :param kQ: float
         :param nph:
         :param verbose: bool
         :param auto_update:
@@ -744,20 +464,15 @@ class DonorDecay:
         :param attachment_insertion_code: PDB insertion code of the attachment
             residue (52A); None/"" for none
         :param dg: float
-        :param sticky_mode:
         :param save_avs: bool
         :param D: float
         :param slow_fact: float
         :param critical_distance: float
         :param output_file: string
         :param av_parameter:
-        :param quencher:
         :param t_max: float
         :param t_step: float
         :param slow_radius: float
-        :param all_quencher_atoms:
-        :param stickiness_mode:
-        :param amino_acid_slow_facts:
         :param amino_acid_interactions:
         :param random_seed:
             Optional seed for deterministic trajectory diagnostics.
@@ -786,7 +501,6 @@ class DonorDecay:
         self._diffusion = None
         self.tau0 = tau0
         self.n_photons = nph
-        self.kQ = kQ
         self.auto_update = auto_update
         self._photon_trace = None
         self._pdb = pdb
@@ -810,14 +524,9 @@ class DonorDecay:
         self.critical_distance = critical_distance
         self.output_file = output_file
         self.av_parameter = av_parameter
-        self.quencher = quencher
         self.t_max = t_max
         self.t_step = t_step
-        self.sticky_mode = sticky_mode
         self.slow_radius = slow_radius
-        self.all_quencher_atoms = all_quencher_atoms
-        self.stickiness_mode = stickiness_mode
-        self.amino_acid_slow_facts = normalize_amino_acid_slow_facts(amino_acid_slow_facts)
 
         # The acceptor is a *different dye*: its own diffusion coefficient, its
         # own stickiness radius and its own per-residue interaction table. A
@@ -893,10 +602,9 @@ class DonorDecay:
 
     def _walk_mobility(self, av, slow_fact):
         """The mobility field the walk runs on (and the ensembles read its inverse from)."""
-        if self.stickiness_mode == "amino_acid":
-            grid = getattr(av, "slow_factor_grid", None)
-            if grid is not None:
-                slow_fact = grid
+        grid = getattr(av, "slow_factor_grid", None)
+        if grid is not None:
+            slow_fact = grid
         return walk_mobility(av.density_fast, av.density_slow, slow_fact)
 
     @property
@@ -1209,14 +917,11 @@ class DonorDecay:
         self._av = av
 
     def simulate_diffusion(self, verbose=False, plot_traj=False):
-        all_quencher_atoms = self.all_quencher_atoms
         verbose = verbose or self.verbose
         av = self.av
         D = self.diffusion_coefficient
         slow_fact = self._walk_mobility(av, self.slow_fact)
-        diffusion = SimulateDiffusion(
-            av, quencher=self.quencher, verbose=verbose, all_quencher_atoms=all_quencher_atoms
-        )
+        diffusion = SimulateDiffusion(av, verbose=verbose)
         diffusion.run(
             D=D,
             verbose=verbose,
@@ -1242,11 +947,8 @@ class DonorDecay:
             return None
         return int((int(self.random_seed) + 7919) % ((2**31) - 1))
 
-    def calc_photons(self, verbose=False, donor_traj=None, kQ=None):
-        """
-        `n_ph`: number of generated photons
-        `pq`: quenching probability if distance of fluorphore is below the `critical_distance`
-        """
+    def calc_photons(self, verbose=False, donor_traj=None):
+        """Draw ``n_photons`` photons along the walk, each frame with its own quenching rate."""
         verbose = verbose or self.verbose
         n_photons = self.n_photons
         tau0 = self.tau0
@@ -1261,7 +963,6 @@ class DonorDecay:
             print("----------------")
             print("Number of excitation photons: %s" % n_photons)
             print("Number of frames    : %s" % k_quench.shape[0])
-            print("Quencher-wise kQ rates used.")
 
         t_step = donor_traj.t_step
         dts, phs = simulate_photon_trace_rate(
@@ -1345,8 +1046,6 @@ class DonorDecay:
             # like it is about the site being scanned.
             raise ValueError("Acceptor dye: %s" % error) from error
         # Stickiness from the *acceptor's* table and radius, not the donor's.
-        # This used to pass `self.slow_center` / `self.slow_radius`, so the
-        # acceptor inherited the donor's adhesion whatever dye it was.
         slow_centers, _quench_centers, residue_names = self.residue_site_data
         av.calc_slow_av(
             save=self.save_avs,
@@ -1399,9 +1098,7 @@ class DonorDecay:
         if seed is not None:
             seed = int((int(seed) + 104729) % ((2**31) - 1))
 
-        diffusion = SimulateDiffusion(
-            av, quencher={}, verbose=verbose, all_quencher_atoms=self.all_quencher_atoms
-        )
+        diffusion = SimulateDiffusion(av, verbose=verbose)
         diffusion.run(
             D=self.acceptor_diffusion_coefficient_value,
             verbose=verbose,
@@ -1669,11 +1366,8 @@ class DonorDecay:
     def fret_efficiency(self):
         """Transfer efficiency from the two simulated decays: 1 - QY_DA/QY_D.
 
-        One definition, deliberately. There used to be a second -- analytic,
-        from <R_DA>_E over the static clouds -- which ignored quenching and
-        silently took precedence over this one whenever it had been computed.
-        The two disagreed, and only this one reflects what the simulation
-        actually produced.
+        One definition, deliberately: an analytic value from <R_DA>_E over the
+        static clouds would ignore quenching.
         """
         qy_d = self.quantum_yield
         qy_da = self.quantum_yield_fret
@@ -1722,9 +1416,7 @@ class DonorDecay:
         progress : callable, optional
             ``progress(fraction, message)`` called as each stage starts, with
             *fraction* in [0, 1]. This is how a UI shows progress **without the
-            model knowing what a UI is** -- it used to drive a
-            ``QProgressDialog`` directly, which put Qt in the middle of the
-            simulation.
+            model knowing what a UI is**.
 
         Returns
         -------
@@ -1769,10 +1461,7 @@ class DonorDecay:
                 print("Trajectory calculation failed.")
             return False
 
-        report(0.8, "Calculating quencher distances...")
-        self.diffusion.critical_distance = self.critical_distance
-
-        report(1.0, "Simulating photon decay trace...")
+        report(0.8, "Simulating photon decay trace...")
         self.calc_photons(verbose=verbose)
         return True
 

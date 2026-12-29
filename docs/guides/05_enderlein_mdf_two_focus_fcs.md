@@ -38,9 +38,9 @@ known `d` this gives an **absolute** diffusion coefficient, without a separate v
 
 ### In the GUI: the FCS model
 
-Load a correlation curve into an **FCS** fit (Kristine `.cor`, FCS-CSV,
-Confocor3, …) and pick the model **FCS MDF (Gauss-Lorentz)**
-(`MdfFCSModel`). Its editor has four panels:
+Read a correlation curve with **Experiment** FCS (Kristine `.cor`, FCS-CSV,
+Confocor3, …), select it in **Datasets** and add a fit with the model
+**FCS MDF (Gauss-Lorentz)** (`MdfFCSModel`). Its editor has four panels:
 
 - **Physical** — `N`, `D` [µm²/s], `w0` and `wem` [nm] (the excitation and
   emission/pinhole widths; `R0` in the core functions below), the offset `b`,
@@ -68,8 +68,9 @@ separate `D` from the focus size; fixing `w0` = `wem` = 250 nm gives
 two-focus `d_foci`.
 ```
 
-The general composable model **GeneralFCSModel** offers MDF or the classic
-3-D Gaussian as its diffusion term, with bunching/anticorrelation terms added.
+The general model `FCS (general: diffusion + bunching/anticorr)` offers MDF or the classic
+3-D Gaussian as its diffusion term, with bunching/anticorrelation terms added
+({doc}`09_diffusion_fcs`).
 
 ### From a script
 
@@ -84,7 +85,7 @@ cross = en.g_diff(tau, 0.25, 0.25, diffusion=300.0, separation=0.5)          # 0
 veff = en.effective_volume(0.25, 0.25)       # µm^3 = fL  ->  absolute concentration
 ```
 
-This runs in 0.4 s; `veff` = 2.727 fL (the same value the model's
+`veff` = 2.850 fL (the same value the model's
 **Outputs** panel shows for its default 250 nm widths), and the cross-correlation
 peaks at τ ≈ 0.10 ms.
 

@@ -1,4 +1,4 @@
-"""Native emtk mean micro-time tool (settings form and maps from ``micro_time_emtk.view.json``) on the shared pixel shell."""
+"""Native emtk mean micro-time tool (settings form and maps from ``micro_time.view.json``) on the shared pixel shell."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ class MicroTimeApp(PixelToolApp):
     """Mean micro-time (photon-weighted arrival time, ns) of every detector window."""
 
     GUI_DIR = HERE
-    SPEC = "micro_time_emtk.view.json"
+    SPEC = "micro_time.view.json"
     TITLE = "Mean micro-time"
     HELP_TITLE = "Mean micro-time - Help"
     ROLE = "pixel_micro_time"

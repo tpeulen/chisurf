@@ -453,7 +453,11 @@ def test_named_native_regions_validate_their_content_without_allowing_scalar_typ
         assert validate_view_spec(bad)
 
 
-EMTK_VIEWS = [path for path in VIEW_SPECS if path.name.endswith("_emtk.view.json")]
+#: The windows of the plugins: `emtk.view_form` draws them.
+#: `project_data` gives a button a ``tooltip_source``, which emtk reads for fields only.
+PLUGIN_VIEWS = [
+    path for path in VIEW_SPECS if "plugins" in path.parts and path.name != "project_data.view.json"
+]
 
 
 def _entries(node):
@@ -467,7 +471,7 @@ def _entries(node):
             yield from _entries(value)
 
 
-@pytest.mark.parametrize("path", EMTK_VIEWS, ids=_label)
+@pytest.mark.parametrize("path", PLUGIN_VIEWS, ids=_label)
 def test_every_key_of_a_button_a_column_and_a_menu_is_read(path):
     """The scheme knows the keys of a section; a misspelt key in its lists did nothing and said nothing."""
     from emtk.view_form import ITEM_KEYS

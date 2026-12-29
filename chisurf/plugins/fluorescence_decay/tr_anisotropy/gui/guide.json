@@ -1,5 +1,5 @@
 {
-  "_comment": "Guided tour for the time-resolved anisotropy wizard. The UI is a declarative AutoForm *wizard* (anisotropy.view.json), so steps target the bound attributes of individual wizard steps; the tour follows the same order the wizard does. Read by chisurf.gui.widgets.tools.guided_tour.",
+  "_comment": "Guided tour for the time-resolved anisotropy wizard. Its steps point at the controls of anisotropy.view.json, in the order of the wizard.",
   "steps": [
     {
       "title": "How fast does the molecule rotate?",

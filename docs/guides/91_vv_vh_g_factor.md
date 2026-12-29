@@ -50,7 +50,7 @@ one under **Slow reference**, and press **Use selected** each time.
 :name: fig-vv-vh-g-factor
 :width: 100%
 
-After **Load example**. $G$ = 1.202 ± 0.004 (SE; simulated 1.2). Yellow lines: the tail; blue
+After **Load example**. $G$ = 1.201 ± 0.004 (SE; simulated 1.2). Yellow lines: the tail; blue
 lines: the background. The corrected anisotropy of the fast dye lies on zero in the tail.
 ```
 
@@ -85,7 +85,7 @@ aperture.
 
 ```{warning}
 The example solves $l_1$ and $l_2$ separately from three slow references. That does not work
-well: the table shows $l_1$ = 0.026 ± 0.028 and $l_2$ = 0.038 ± 0.012, simulated were 0.020
+well: the table shows $l_1$ = 0.024 ± 0.028 and $l_2$ = 0.039 ± 0.012, simulated were 0.020
 and 0.045. One common value is determined much better: 0.034 ± 0.002, where the true mean is 0.033.
 When a separate solution falls outside 0 to 0.5, the common value is used. The errors include the counts
 and the error of $G$, not those of the lifetimes, rotation times and $r_0$ you enter.
@@ -110,11 +110,17 @@ chosen region, and the calibration used. Set the region of the selected sample w
 anisotropy only if $r(t)$ has become flat there. In the example it has not: the decays
 still rotate.
 
+If you know the backgrounds of the samples, tick **Typed background** and enter **BG VV** and
+**BG VH** in counts per channel; the region between the blue lines then applies to the
+references only. With a known $G$ you need no reference: type it in *Instrumental parameters*.
+
 ## 5. Save
 
 **Export…** writes the calibration as JSON, **Archive** stores it with the reference decay in
-MMFDB. In the batch tab, **Save table...** writes the results, the other buttons the decays,
-$r(t)$ and the VV/VH ratio as CSV.
+MMFDB. In the batch tab, **Save table...** writes the results, the **Export** buttons the decays,
+$r(t)$ and the VV/VH ratio as CSV. **Save sample...** writes three files of the selected sample: the
+background-corrected VV decay with the shifted VH decay (a VV/VH file), $r(t)$, and $r_\infty$ with
+the settings.
 
 ## From the channel definition
 
@@ -144,7 +150,7 @@ print(m.g_factor, m.result["g_factor_stddev_corrected"], m.fp_result.get("l1"))
 ```
 
 `fast.dat` and `slow.dat` are your VV/VH files; `m.load_example()` loads the simulated ones,
-which the numbers belong to: $G$ = 1.202, $l_1 = l_2$ = 0.035. A missing mixing estimate is `None`.
+which the numbers belong to: $G$ = 1.201, $l_1 = l_2$ = 0.034. A missing mixing estimate is `None`.
 
 On the command line:
 

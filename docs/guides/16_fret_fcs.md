@@ -71,23 +71,22 @@ separately, using only the photons of that burst ± **Padding**. The window has
 the left and the plots on the right. Both entry points open the same window;
 on its own it is `python -m chisurf.emtk --plugin burst_fcs_correlator`.
 
-- **Inputs** — the **Burst folders or BUR/BST files** table (**Files...**,
-  **Folder...**, **Database...**, **All**, **None**, **Remove**, **Clear**; files
-  and folders can be dropped on the window), the **Runs** table and the
-  **FCS channel pairs** table
+- **Inputs** — the **Input** section lists the burst searches of the
+  measurement containers (`.pto`) in the Datasets workspace; drop a container
+  on the ChiSurf window to list its searches. Select the runs and press **Use
+  selected**: they appear under *Burst runs in this analysis* (**All**,
+  **None**, **Remove**, **Clear**). Below is the *FCS channel pairs* table
   (tick the pairs to compute — GG, RR and the GR cross term for FRET-FCS; double-click
   a cell to edit the channels or the micro-time gates; **Add pair**, **Remove
   pair**, **Save pairs...**, **Show JSON**; saved pairs and detector setups come back
-  as *setup* rows of the workspace);
-  A measurement's `.pto` can be added instead of a `.bur`/`.bst` (drop it, or
-  **Files...**): its burst searches are listed in **Runs**, and the run you click
-  is the burst table that is correlated, over the photons stored in the same
+  as *setup* rows of the workspace).
+  A run is the burst table that is correlated, over the photons stored in the same
   file. The diffusion times are written back into that container as the
   `burst fcs` object, one row per burst keyed by `Burst Index`; no `td4` folder
   is made (**Export legacy...** in the PTO inspector writes one on request);
 - **Settings** — **Correlator**: **FCS bins (B)** (linear bins per cascade, 3),
-  **Cascades** (20), **Fine grid** (micro-time-resolved lags), **Padding
-  (±ms)** (100); **Fitting**: **Mode** *None* / *Simple* (one diffusion component)
+  **Cascades** (20), **Fine grid** (micro-time-resolved lags), **Padding +-
+  (ms)** (100); **Fitting**: **Mode** *None* / *Simple* (one diffusion component)
   / *MaxEnt* (a diffusion-time distribution, regularised by **MaxEnt reg
   (log10)** over **τ_D min/max (ms)**, GUI presets **0.001 / 20 ms**, with 0
   explicitly requesting a data-dependent automatic bound) and the fit window **t_min /
@@ -126,17 +125,15 @@ marker at the fitted diffusion time; it is not a probability distribution.
 detectors) and adds it, so the **Guide** can be walked without data. It waits
 for your **Load example** click; correlation starts only when you press **Run FCS**.
 `make_demo()` from `chisurf.plugins.burst.burst_fcs_correlator.demo` returns
-the primary BST path; the photon file is alongside it as `SPC_FILENAME`. The
+the container (`.pto`) with the photon stream and one burst search. The
 files and JSON parameters live in `demos/burst_fcs_correlator` under the
 ChiSurf settings folder (`overwrite=True` regenerates them).
 
-**Run FCS** also writes `<stem>.pto`, `td4/<stem>.td4` and
-`td4/td4_settings.json` beside the measurement/analysis inputs. The TD4
-companion keeps one row per input burst, including NaN sentinel values where a
-burst or channel pair produced no estimate, with zero-interleaved numeric
-columns. The PTO stores produced rows keyed by **Burst Index**, with per-pair
+**Run FCS** also writes the diffusion times into the container of the
+measurement: rows keyed by **Burst Index**, with per-pair
 diffusion-time columns in milliseconds, settings and lineage derived from the
-bursts. Extending an existing PTO preserves its earlier scientific lineage.
+bursts. A burst without an estimate has no row. Extending an existing PTO
+preserves its earlier scientific lineage.
 **Stop** or closing the window cancels the run; a cancelled or failed run
 leaves earlier outputs as they were.
 
@@ -172,7 +169,7 @@ curves = correlate_burst_file(
 )
 ```
 
-This core call returns curves; it writes no TD4/PTO files — that is what
+This core call returns curves; it writes nothing into a container — that is what
 **Run FCS** adds.
 
 ## Result

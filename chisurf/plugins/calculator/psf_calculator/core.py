@@ -10,8 +10,6 @@ import pathlib
 
 import numpy as np
 
-_VIEW_JSON = pathlib.Path(__file__).with_name("psf_calculator.view.json")
-
 
 class PSFModel:
     """Parameters of a point-spread function, and the volume they produce."""
@@ -19,12 +17,6 @@ class PSFModel:
     #: aperture quadrature per quality setting. The vectorial integral is the
     #: expensive part, so the preview trades accuracy for interactivity.
     N_THETA = {"preview": 60, "full": 300}
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self):
         self.na = 1.4

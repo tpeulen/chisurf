@@ -13,9 +13,7 @@ MANIFEST = json.loads((PLUGIN_DIR / "manifest.json").read_text(encoding="utf8"))
 
 
 class TestTheManifest:
-    """`LAY-05`'s ChiSurf half: the plugin had no manifest at all and loaded
-    through the host's legacy AST discovery.
-    """
+    """The manifest names the window, the command and the services."""
 
     def test_it_declares_the_three_entry_points(self) -> None:
         entrypoints = MANIFEST["entrypoints"]

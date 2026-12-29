@@ -4,7 +4,7 @@ Every manifest declaring an ``entrypoints.emtk`` must import its factory in a
 process where Qt cannot load. A single violation (an eager ``from qtpy import
 ...`` anywhere in the factory's import chain) breaks the plugin on hosts
 without Qt and silently pulls a GUI toolkit into headless tooling. The
-authoritative scan lives in ``build_tools/dev_utils/emtk_migration/check_native.py``; this test
+scan that also draws each window is ``build_tools/dev_utils/check_tool_windows.py``; this test
 runs the same import gate over all declared factories in one batched
 subprocess so it stays in regular CI.
 """

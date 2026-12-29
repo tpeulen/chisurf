@@ -62,7 +62,7 @@ reads match.
 
 ## Layers (first-class plugin)
 
-- **`api/`** — pure, Qt-free logic: `lut` (Felekyan math), `io` (file/tttrlib IO),
+- **`api/`** — pure, logic: `lut` (Felekyan math), `io` (file/tttrlib IO),
   `compute` (orchestration), `settings` (`settings.tttr.json` + apply), `contract`.
 - **`backend/services.py`** — RPC handlers (`lut.compute`, `lut.apply_preview`,
   `lut.settings_build`, `lut.settings_load`, `lut.autodetect_region`).

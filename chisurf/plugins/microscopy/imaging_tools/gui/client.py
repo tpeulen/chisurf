@@ -6,7 +6,7 @@ Wraps a :class:`~chisurf.core.plugin.client.InProcessClient` bound to a
 wizard (Imaging Tools, Burst Analysis, …) talks to the shared setup store only
 through this client — never by importing the service module directly.
 
-The client is Qt-free; it is co-located with the detector-setup wizard purely
+The client is co-located with the detector-setup wizard purely
 because that is the natural shared dependency for its callers.
 """
 

@@ -45,9 +45,9 @@ def _idle(shell):
 
 def _wizard_fits(tmp_path):
     """The wizard's own path: demo files, load, create the three fits."""
-    from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import NativeAnisotropyModel
+    from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import AnisotropyWindowModel
 
-    model = NativeAnisotropyModel()
+    model = AnisotropyWindowModel()
     model.example_folder = tmp_path / "demo"
     model.load_example()
     assert model.load_data(), model.status

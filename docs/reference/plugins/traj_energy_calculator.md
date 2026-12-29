@@ -62,7 +62,7 @@ the numbers of two different molecules.
 
 ## Problems
 
-- **Add** says why a potential is not available: the part of the program that computes them (IMP) is missing in this installation.
+- **Add** shows a message when a potential cannot be made, for example when IMP.bff, which computes the potentials, is missing in the installation.
 - One frame has an extreme clash value: remove such frames first with [Remove Clashed](chisurf:tool/traj_remove_clashes).
 
 ## The other trajectory tools

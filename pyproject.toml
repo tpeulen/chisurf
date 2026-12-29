@@ -44,24 +44,16 @@ classifiers = [
 dependencies = [
     "numpy",
     # Mandatory: structure I/O, AV backend and kappa-squared correction import
-    # IMP.bff unguarded. Bare `imp` (the full IMP suite) is no longer needed --
-    # see pixi.toml and okf/references/imp-ecosystem.md.
+    # IMP.bff unguarded. The full IMP suite is not needed: see
+    # okf/references/imp-ecosystem.md.
     "imp-bff",
-    # pandas, scikit-learn and scikit-image are deliberately NOT here:
-    # chisurf.core.datastore (tttrlib.DataStore) is the storage model everywhere
-    # in the tree, every estimator the tree uses is in chisurf.core.ml, and the
-    # region measurements and segmentation primitives are in chisurf.core.roi.
     # WebGPU, which emtk draws with. wgpu is the graphics API; rendercanvas is the
     # per-platform surface and the offscreen backend the headless render tests
     # depend on.
     "wgpu",
     "rendercanvas",
-    # The window backend for chimol's Qt-free default run mode; without it that
-    # path falls back to rendercanvas's offscreen canvas.
+    # The window backend; without it rendercanvas falls back to its offscreen canvas.
     "glfw",
-    # labellib is deliberately NOT here: the accessible-volume backend is
-    # IMP.bff.labellib -- LabelLib's own interface, carried inside imp-bff --
-    # so the standalone labellib distribution is no longer imported anywhere.
     # The UI toolkit: the ChiSurf window, every plugin, the node editor and
     # chimol draw with it, so it is not optional.
     # emtk is on PyPI (source: github.com/tpeulen/emtk). The bound is
@@ -86,12 +78,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# The `full` extra (Pygments) was removed: nothing imports Pygments. The
-# external notebook server and its `notebook` dependency were removed in
-# 2026-08; scikit-learn and hdbscan in the same way, once chisurf.core.ml (and
-# tttrlib, for HDBSCAN) held every estimator the tree reaches for. llama.cpp,
-# the agent's optional on-device model server, has no PyPI package: install it
-# with conda (`conda install -c conda-forge llama.cpp`) or `pixi run -e agent`.
+# llama.cpp, the agent's optional on-device model server, has no PyPI package:
+# install it with conda (`conda install -c conda-forge llama.cpp`) or `pixi run -e agent`.
 dev = [
     "python-lsp-server>=1.14",
     "pytest",
@@ -132,12 +120,8 @@ csc = "chisurf.core.cli:cli"
 chisurf-agent = "chisurf.core.agent.cli:main"
 chimol-cli = "chimol.cli:main"
 
-# Six of these named a plugin's pre-reorganisation location and had done so for
-# long enough to ship: the module moved under plugins/calculator, plugins/core
-# or plugins/tttr and the launcher was left pointing at the old dotted path, so
-# the installed command raised ModuleNotFoundError. test/test_rattler_recipe.py
-# resolves every entry point in the conda recipe against the tree to keep this
-# from recurring -- the recipe list is generated from this table.
+# The list of the conda recipe is generated from this table; test/test_rattler_recipe.py
+# resolves every entry point against the tree.
 [project.gui-scripts]
 chisurf = "chisurf.__main__:main"
 csg_kappa2distribution = "chisurf.plugins.calculator.kappa2_dist.__main__:main"
@@ -180,12 +164,12 @@ namespaces = true
     "*.json", "*.yaml", "*.yml",
     # The games' audio: two archives of ADPCM clips beside the engine.
     "*.zip",
-    "*.css", "*.qss",
+    "*.css",
     "*.png", "*.svg", "*.ico", "*.icns",
     "*.csv", "*.npy", "*.dat",
     "*.dll", "*.so", "*.dylib", "*.pyd", "*.ipynb",
     "*.db", "*.txt", "*.dic",
-    "*.qm", "*.ts",
+    "*.ts",
     # chigame's shaders are read from disk at pipeline build time, so an
     # installed copy without them raises where a source checkout works.
     "*.wgsl",
@@ -199,7 +183,6 @@ namespaces = true
 ]
 # A folder with a dot in its name is no package, so the patterns above do not reach into it.
 "chisurf.startup" = ["services.d/*.json"]
-"chisurf.settings.constants" = ["*.json"]
 
 [tool.setuptools.exclude-package-data]
 # include-package-data can otherwise reattach excluded descendants to a parent.

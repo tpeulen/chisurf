@@ -1,9 +1,8 @@
-"""Qt-free view-model backing the TTTR Split / Convert tool.
+"""View-model backing the TTTR Split / Convert tool.
 
 :class:`SplitterViewModel` holds the interactive state (loaded TTTR object, the
 split/convert options that AutoForm binds its controls to, and the batch file
-list) and performs the split/transcode through :mod:`tttrlib`. It is deliberately
-free of Qt so the logic can be unit-tested headlessly; the native app
+list) and performs the split/transcode through :mod:`tttrlib`. The window
 (``gui.app``) draws and drives this model.
 
 Mirrors :class:`chisurf.plugins.microscopy.psf_determination.gui.view_model.PsfViewModel`.
@@ -22,8 +21,6 @@ from chisurf.plugins.core.formats.micro_time import largest_storable_micro_time
 from chisurf.plugins.core.formats.photon_views import MARKER, photon_mask
 
 logger = logging.getLogger(__name__)
-
-_VIEW_JSON = pathlib.Path(__file__).parent / "splitter.view.json"
 
 
 def read_tttr(path: str, tttr_type: str | None = None):
@@ -68,13 +65,7 @@ _WITHOUT_MARKERS = {
 
 
 class SplitterViewModel:
-    """State + logic for the TTTR Split / Convert tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``splitter.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
+    """State + logic for the TTTR Split / Convert tool."""
 
     def __init__(self) -> None:
         #: The files the last split wrote, and ``{input: files}`` of the last batch run.

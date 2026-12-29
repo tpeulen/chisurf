@@ -4,7 +4,7 @@ Page *Image browser* (what the window opens on) holds three windows, laid out si
 gets most of the area:
 
 * ``toolbar`` -- the toolbar (Open folder, Clear, Clear caches, Copy raw files, TIFF, DOCX, Next, Include
-  subfolders, Help, Guide), drawn from ``browser_emtk.view.json``;
+  subfolders, Help, Guide), drawn from ``browser.view.json``;
 * ``files`` -- the left column: folder, rating filter, the file list as a ``data_table`` (with its filter box,
   sortable, one row selected or several), rating, info line and annotation;
 * ``image`` -- the display controls (colormap, gamma, levels, tile labels, reset view), the
@@ -132,7 +132,7 @@ class TTTRImageBrowserApp(ImApp):
         self.load_job = SnapshotJob(self.loader)
         self._queue: deque[tuple[str, tuple]] = deque()
         self._reported_error = ""
-        self.spec = json.loads((HERE / "browser_emtk.view.json").read_text(encoding="utf-8"))
+        self.spec = json.loads((HERE / "browser.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (1200, 800))
         # capped widths everywhere; the Files column also gets one grid per kind of field (the spec file stays as the
         # AutoForm dialect reads it). The toolbar and the display strip keep their rows of mixed fields.

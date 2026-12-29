@@ -82,7 +82,7 @@ it.
   same photon files that the installed program reads.
 - **Burst analysis**: search, selection, background, lifetimes of the single
   bursts and the burst table.
-- **ndXplorer** for burst tables: in ChiSurf, or alone at
+- **ndX** for burst tables: in ChiSurf, or alone at
   <https://peulen.xyz/chisurf/?app=ndx>.
 - **Projects**, scripts in the **Console**, the **Documentation**, all
   themes and languages.
@@ -106,7 +106,7 @@ tools are therefore not in its menus:
 |---|---|
 | Acquisition | needs the instruments |
 | Terminal, HydroPro | start other programs |
-| FRET Docking & Screening | its library does not run in a browser |
+| Docking & Screening | its library does not run in a browser |
 | MMFDB (measurement database), Switch User, User Editor, Spectra Downloader, Light Path Simulator | need the database |
 | Microtime Shifter | not yet adapted |
 | Updates & Packages | the page is always the current version |

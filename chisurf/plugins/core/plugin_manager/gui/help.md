@@ -100,4 +100,4 @@ appear the next time ChiSurf starts.
 - Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)
 - Guide: [Checking that every plugin starts (Plugin Check)](docs/guides/96_plugin_check.md)
 - Guide: [The Settings window: one list, every settings panel](docs/guides/97_settings_hub.md)
-- Manual: [ChiSurf Plugin Architecture & Migration Plan](docs/development/plugin_architecture.md)
+- Manual: [Plugins (for developers)](docs/development/plugin_architecture.md)

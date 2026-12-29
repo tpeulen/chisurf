@@ -30,16 +30,15 @@ properties and dynamics.
 
 - Python packages:
   - numpy
-  - matplotlib
   - tttrlib (for TTTR file handling)
-  - PyQt5 (for GUI components)
+  - emtk (the window)
 
 ## Usage
 
 ### GUI Usage
 
 1. Launch the plugin from the ChiSurf menu: Tools > Histogram-Microtime
-2. The plugin now has two tabs:
+2. The plugin has two tabs:
    - **Detector Setup**: Configure detector channels and PIE-windows
    - **Histogram**: Generate and visualize microtime histograms
 

@@ -33,7 +33,7 @@ tool also runs as its own window from the command line
 coordinates (Å), so every tool that reads one also needs a **topology**: a
 PDB or mmCIF of the same molecule with the same atoms in the same order. A PDB
 or mmCIF on its own is read as a one-frame trajectory. HDF5 and XTC
-trajectories are no longer read.
+trajectories are not read.
 
 **Example data.** The T4 lysozyme worked examples use the
 normal-mode ensemble in
@@ -102,8 +102,8 @@ reads it back as a trajectory; a DCD is smaller and faster to read.
 Concatenates two trajectories.
 
 * **Trajectory 1**, **Trajectory 2**, **Topology** (shared).
-* **Join mode**: *time* appends the frames of trajectory 2 after those of
-  trajectory 1 (same atoms). *atoms* places the two side by side as one system
+* **Join mode**: *By time (append frames)* appends the frames of trajectory 2 after those of
+  trajectory 1 (same atoms). *By atoms (stack)* places the two side by side as one system
   (same number of frames). In atoms mode the output has twice the atoms
   (2586 for the example), so a topology for the combined system must be
   supplied separately when the file is read back.
@@ -144,7 +144,7 @@ for such a protein stay below 2.9 Å, as the default of 2.85 Å does. On the exa
 2.0 Å flags every frame because of the covalent bonds. The log says how many
 frames were kept (*Kept N of M frames*).
 
-## Rot Translate
+## Rotate/Translate
 
 Applies one rigid-body transform to every frame,
 **x′ = R x + t**: rotate first, then translate (Å). **Rotation matrix** is a
@@ -167,7 +167,7 @@ of the DCD to within 2×10⁻⁶ Å. The topology is still needed to read a DCD,
 in practice this tool gives you the starting structure of a run. Most other
 programs expect that structure next to the trajectory.
 
-## Energy Calc
+## Energy Calculator
 
 Scores every frame with one or more structure potentials and writes a
 tab-separated table: `FrameNbr` followed by one column per potential.
@@ -176,7 +176,7 @@ tab-separated table: `FrameNbr` followed by one column per potential.
 :name: fig-traj-tools-energy
 :width: 100%
 
-Energy Calc with the radius of gyration and the clash potential, every tenth
+Energy Calculator with the radius of gyration and the clash potential, every tenth
 frame (90 frames). The combo and parameter box below the files configure the
 next potential to add.
 ```
@@ -269,8 +269,8 @@ accessible volume ({doc}`23_accessible_volume`).
 
 ## Where results go next
 
-* An aligned, clash-free DCD goes into the **FRET-modelling** screening and
-  evaluation tools (AV per frame), and into the molecular viewer
+* An aligned, clash-free DCD goes into `csc fret evaluate --top … --traj …`
+  (an accessible volume per frame, {doc}`88_fret_docking`), and into the molecular viewer
   ({doc}`44_molecular_viewer`).
 * The FRET table is a plain TSV. Average it according to the regime your
   timescales imply, or histogram `RDA[Ang]` against a distance distribution

@@ -1,7 +1,7 @@
 """Native mixture FRET-line generator: spec forms for the mixture and the sweep, a live model editor and two plots.
 
 The three left tabs (components, sweep, lines), the action bar and the notice are the view spec
-``fret_line_emtk.view.json`` drawn by :func:`emtk.view_form.draw_sections` over :class:`~.model.FretLineModel`. Drawn here
+``fret_line.view.json`` drawn by :func:`emtk.view_form.draw_sections` over :class:`~.model.FretLineModel`. Drawn here
 because a spec cannot express them: the live model editor of the selected component (its parameters are the model's own),
 the two plots, the Help / Guide buttons and the file chooser for Save CSV and measured input curves.
 """
@@ -32,7 +32,7 @@ COMPONENTS_TABLE, LINES_TABLE = "component_rows", "line_rows"
 
 
 class FRETLineApp(ImApp):
-    """Build a mixture, sweep one parameter or fraction, overlay the lines, without a Qt host."""
+    """Build a mixture, sweep one parameter or fraction, overlay the lines."""
 
     window_title = "ChiSurf FRET Line Generator"
 
@@ -40,7 +40,7 @@ class FRETLineApp(ImApp):
         self.window_title = tr("ChiSurf FRET Line Generator")
         self.model = model or FretLineModel(push_callback)
         self.model.on_open_advanced = self.show_advanced
-        spec = json.loads((HERE / "fret_line_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "fret_line.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (640, 480))
         cap_widths(spec["sections"])
         self.panels = {p["name"]: p for p in spec["sections"]}

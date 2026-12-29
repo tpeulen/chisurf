@@ -521,7 +521,7 @@ def test_the_app_remembers_through_the_host_hooks(photon_folder):
 
 
 # 10. spec, tooltips, drawing, Qt-free -------------------------------------------------------------------------------
-SPEC = HERE.parent / "gui" / "browser_emtk.view.json"
+SPEC = HERE.parent / "gui" / "browser.view.json"
 
 
 def spec_sections():

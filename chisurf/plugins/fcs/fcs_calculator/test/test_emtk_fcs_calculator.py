@@ -24,9 +24,7 @@ from chisurf.plugins.fcs.fcs_calculator.gui.model import ConfocalModel
 
 HERE = Path(__file__).parent
 REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
-SPEC = json.loads(
-    (HERE.parent / "gui" / "fcs_calculator_emtk.view.json").read_text(encoding="utf-8")
-)
+SPEC = json.loads((HERE.parent / "gui" / "fcs_calculator.view.json").read_text(encoding="utf-8"))
 DYE = "ATTO 655 (COOH)"
 # (step, field or action, value); "fix" picks a constraint, "water" toggles the water model.
 STEPS = [

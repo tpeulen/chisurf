@@ -21,7 +21,7 @@ A photon file (TTTR) of a scan with line and frame markers, from the **Input** s
 
 ## Steps
 
-1. Pick the scan in the [Input section](chisurf:tool/img_pixel_phasor#workspace_input_rows) and press **Use selected**.
+1. Click the row of the scan in the [Input section](chisurf:tool/img_pixel_phasor#workspace_input_rows).
 2. Set **Min photons**. Pixels with fewer photons get no phasor: they are empty in the maps and in the table and do not count in a mean.
 3. Set the [Frequency](chisurf:tool/img_pixel_phasor#frequency) in MHz; −1 takes the repetition rate from the file.
 4. Choose the **IRF reference** of each detector window.
@@ -68,15 +68,6 @@ The more photons a pixel has, the smaller the cloud: its width falls with the sq
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-### Controls
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| TTTR file | `filename` | file |  | PTU/HT3 imaging file; CLSM markers auto-detected. |
-| Min photons | `n_ph_min` | int | 1 … 10000 | Minimum photons per pixel for a valid phasor. |
-| Frequency (MHz, -1=auto) | `frequency` | float | -1.0 … 1000.0 (step 1.0) | Modulation frequency; -1 auto-derives from the TTTR header. |
-| Phasor cursors | `cursors` | region_list |  | Cursors on the (g, s) plane. Draw an ellipse round a lifetime cluster, a polygon round one that is neither round nor elliptical, or several combined; ~ selects everything outside. The Selected dock shows the pixels they pick out. |
-
 ### Settings
 
 | Parameter | Attribute | Type | Range / options | Meaning |
@@ -112,4 +103,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_pixel_phasor/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_pixel_phasor/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_pixel_phasor/gui/phasor.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_phasor/gui/phasor_emtk.view.json`

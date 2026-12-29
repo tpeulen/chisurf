@@ -52,7 +52,7 @@ simpler to model but also lower in time resolution.
 ## Variational Bayes instead of Baum-Welch point estimates
 
 Classic HMM fitting (Baum-Welch / maximum likelihood, as vbFRET's predecessor
-HaMMy used) returns a single best $(\boldsymbol\pi, \mathbf{A}, \mu, \lambda)$
+HaMMy used, {cite}`mckinney2006`) returns a single best $(\boldsymbol\pi, \mathbf{A}, \mu, \lambda)$
 and then needs an external criterion to decide $K$. It also **over-fits** short
 noisy traces: with enough states it can carve one molecule's noise into spurious
 sub-levels. vbFRET ({cite}`bronson2009`) replaced point estimates with
@@ -118,7 +118,8 @@ the model that best trades fit against parsimony wins the scan directly.
 Once a model is chosen, each trace is decoded to its most-probable state path by
 the **Viterbi** algorithm, and the path is segmented into **dwells** (maximal
 same-state runs, each with a dwell time and the FRET level it sat at). The
-canonical summary is the **transition-density plot** ({cite}`blanco2010`): a
+canonical summary is the **transition-density plot**
+({cite}`mckinney2006,blanco2010`): a
 2-D histogram of FRET-before ($E_{\text{initial}}$) against FRET-after
 ($E_{\text{final}}$) at every transition, pooled over all molecules. Each
 off-diagonal peak is one interconversion $i \to j$; its position reads off the
@@ -220,8 +221,9 @@ a fit returns them depends on its settings (see the restarts above).
   {src}`chisurf/plugins/burst/burst_ebfret/core/analysis.py#analyse`.
 - Key literature: {cite}`vandemeent2014` is ebFRET — the empirical-Bayes
   variational HMM this implements; {cite}`bronson2009` is vbFRET, the per-trace
-  variational method it builds on; {cite}`blanco2010` on reading
-  transition-density plots.
+  variational method it builds on; {cite}`mckinney2006` is HaMMy, the
+  maximum-likelihood analysis in which the transition-density plot first appears;
+  {cite}`blanco2010` on reading transition-density plots.
 
 ### Export
 

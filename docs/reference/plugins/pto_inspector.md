@@ -29,7 +29,7 @@ A .pto is one measurement in one file. The instrument file goes in byte for byte
 
 ## Open a container
 
-Pick a photon stream or a burst run in the **Input** section: the Datasets workspace, where files dropped on the ChiSurf window land; a stream or run of a .pto opens that container. A vendor photon file (.ptu, .spc, .ht3, ...) picked here is offered for packing into a new container in a folder you choose; the source file is kept and an existing container is never overwritten. Reload reads the file again, picking up anything written since.
+Select a photon stream or a burst run in the **Input** section and press **Use selected**. The section lists the Datasets workspace, where files dropped on the ChiSurf window land; a stream or run of a .pto opens that container. A vendor photon file (.ptu, .spc, .ht3, ...) picked here is offered for packing into a new container in a folder you choose; the source file is kept and an existing container is never overwritten. Reload reads the file again, picking up anything written since.
 
 ## Results
 

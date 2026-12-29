@@ -3582,17 +3582,6 @@ guides/figures/vv_vh_g_factor_native_reference.png:
   pages:
   - docs/guides/91_vv_vh_g_factor.md
 
-guides/figures/vv_vh_native_primary_window.png:
-  kind: screenshot
-  origin: docs/guides/screenshots/tool_windows.py::vv_vh_native_primary_window
-  recipe: >-
-    From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
-    -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
-    vv_vh_native_primary_window. Guide 10: the example decays of the anisotropy tool.
-  pages:
-  - docs/guides/10_lifetime_anisotropy_fitting.md
-
 guides/figures/104_lightpath_simulator.png:
   kind: screenshot
   origin: docs/guides/screenshots/lightpath_simulator_emtk.py::main
@@ -4269,6 +4258,17 @@ guides/figures/fcs_toolbox_regions.png:
     75: the example with two regions drawn on its count rate.
   pages:
   - docs/guides/75_fcs_toolbox.md
+
+images/settings_theme.png:
+  kind: screenshot
+  origin: docs/guides/screenshots/tool_windows.py::settings_theme
+  recipe: >-
+    From the repository root, with a scratch settings folder and no display
+    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py settings_theme. The
+    manual's Settings -> Theme page.
+  pages:
+  - docs/getting_started/settings.md
 
 images/settings_theme_light.png:
   caption: The light theme, with a TCSPC lifetime fit open.

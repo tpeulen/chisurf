@@ -1,8 +1,0 @@
-# Modules in chimol that still import Qt. SHRINKING -- never add a line.
-# Guarded by test_qt_seam.py.
-#
-# Empty since chimol's Qt host (hosts/qt/) was retired on 2026-10-13: chimol
-# runs on a GLFW window, ChiSurf's emtk surface, a notebook and a browser
-# canvas, none of which has Qt, and a module that imports it is a module no
-# host can use. emtk is its own project and keeps its own Qt files under its
-# own rules.

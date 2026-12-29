@@ -21,7 +21,7 @@ A photon file (TTTR) of a scan with line and frame markers, from the **Input** s
 
 ## Steps
 
-1. Pick the scan in the [Input section](chisurf:tool/img_pixel_micro_time#workspace_input_rows) and press **Use selected**.
+1. Click the row of the scan in the [Input section](chisurf:tool/img_pixel_micro_time#workspace_input_rows).
 2. Set [Min. photons](chisurf:tool/img_pixel_micro_time#n_ph_min). Pixels with fewer photons are set to 0.
 3. Check the windows in **Detectors**.
 4. Press [Run](chisurf:tool/img_pixel_micro_time#run). **Cancel** drops an unfinished result.
@@ -59,15 +59,6 @@ The map is in ns: the mean of the micro times of all photons of a pixel. It is n
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-### Controls
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| TTTR file | `filename` | file |  | PTU/HT3 imaging file; CLSM markers are auto-detected from the header. |
-| Min. photons | `n_ph_min` | int |  | Pixels with fewer photons than this are discriminated (set to 0); press Run to apply. |
-
-### Settings
-
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | TTTR file | `filename` | str |  | PTU/HT3 imaging file with line and frame markers (or drop one onto the window: it is loaded and run). Press Enter to select a typed path. |
@@ -79,4 +70,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_pixel_micro_time/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_pixel_micro_time/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_pixel_micro_time/gui/micro_time.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_micro_time/gui/micro_time_emtk.view.json`

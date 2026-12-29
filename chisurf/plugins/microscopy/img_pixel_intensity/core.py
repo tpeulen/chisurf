@@ -1,4 +1,4 @@
-"""Qt-free compute for the Intensity imaging plugin (delegates to shared core)."""
+"""Compute for the Intensity imaging plugin (delegates to shared core)."""
 
 from __future__ import annotations
 

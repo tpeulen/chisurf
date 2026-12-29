@@ -5,7 +5,7 @@ them in a global fit and then wiring a specific set of parameter *links* and
 *constraints* between them (the VH channel borrows VV's photon count, rotation
 components, lifetimes and instrument-correction factors). That wiring is long,
 order-sensitive and easy to get wrong, so it is expressed here as an ordered,
-Qt-free list of operations that :func:`apply_link_plan` replays against a fitting
+List of operations that :func:`apply_link_plan` replays against a fitting
 client. Encoding it as data makes it unit-testable without a live fit.
 """
 

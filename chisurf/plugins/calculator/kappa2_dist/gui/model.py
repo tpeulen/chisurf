@@ -6,7 +6,6 @@ import pathlib
 
 import numpy as np
 
-from chisurf.core.dataspec import load_view_spec
 from chisurf.core.fluorescence.anisotropy.kappa2 import order_parameters, s2delta
 
 from .client import Kappa2DistClient
@@ -42,9 +41,6 @@ class _Kappa2DistModel:
         self._k2scale: np.ndarray | None = None
         self._k2hist: np.ndarray | None = None
         self._k2_values: np.ndarray | None = None
-
-    def view_spec(self):
-        return load_view_spec(_GUI_DIR / ".." / "k2dist.view.json")
 
     def kappa2_plot_series(self) -> list[dict]:
         if self._k2scale is None or self._k2hist is None:

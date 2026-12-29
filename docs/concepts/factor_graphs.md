@@ -105,9 +105,9 @@ the query. Two things about the form are worth knowing:
 
 ### Relevance: the objective costs what moved
 
-Before the graph, the global model flattened every local model's free parameters
-into one vector and recomputed **all** local models on **every** objective
-evaluation. A proposal touching one parameter of one dataset therefore cost $N$
+Without the graph a global model flattens every local model's free parameters
+into one vector and recomputes **all** local models on **every** objective
+evaluation. A proposal touching one parameter of one dataset then costs $N$
 model evaluations instead of one.
 
 {src}`chisurf/core/fitting/factorgraph.py#FactorGraph.affected_fits` answers

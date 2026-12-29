@@ -46,8 +46,7 @@ def pump(app, seconds=60.0):
 def test_model_produces_the_reference_result():
     # Reference numbers: channels 0,8, bin time 50 us, starting values eps=2 and
     # N=3 per species, region 0-24, Poisson-weighted over the populated bins
-    # (2026-10-11). The retired Qt tool's unweighted fit gave eps=0.332, N=1.83
-    # and chi2_r ~1e20; its numbers are no longer the reference.
+    # (2026-10-11). An unweighted fit gives eps=0.332, N=1.83 and chi2_r ~1e20.
     model = make_model()
     assert model.load_path(str(DATA))
     model.compute_now()
@@ -135,7 +134,7 @@ def test_actions_change_state_and_report_errors(tmp_path):
     assert model.species[2]["epsilon"] == 2.0 and model.species[2]["n_mean"] == 3.0
     model.set_n_components(1)
     assert len(model.species) == 1
-    # a typed cell is clamped like the Qt spin box
+    # a typed cell is clamped
     model.edit_species(model.species[0], "epsilon", -4.0)
     assert model.species[0]["epsilon"] == 0.0
 

@@ -18,7 +18,6 @@ TOOLS = {
     "fluorescence_decay/lltf": "Lazy Lifetime Analysis",
     "tttr/microtime_histogram": "Histogram-Microtime",
     "vv_vh_g_factor": "VV/VH G-Factor Calculator",
-    "vv_vh_anisotropy": "VV/VH Anisotropy Decay",
     "fluorescence_decay/synthetic_decay": "Synthetic Decay Generator",
 }
 

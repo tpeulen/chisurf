@@ -37,7 +37,7 @@ Correlate only the photons of single-molecule bursts, to get the diffusion time 
 - **MaxEnt** gives a distribution of diffusion times instead of one value.
 - **None** shows the curve only.
 
-Diffusion times are written to the container of the measurement. They are times, not diffusion coefficients: convert them with the size of your focus in the [FCS Calculator](chisurf:tool/fcs_calculator).
+Diffusion times are written to the container of the measurement. They are times, not diffusion coefficients: convert them with the size of your focus in the [Diffusion/Volume Calculator](chisurf:tool/fcs_calculator).
 
 ## Problems
 

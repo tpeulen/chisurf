@@ -1,4 +1,4 @@
-"""Breakout physics shared by Qt and EMTK, with no toolkit imports."""
+"""Breakout physics; no toolkit imports."""
 
 from __future__ import annotations
 

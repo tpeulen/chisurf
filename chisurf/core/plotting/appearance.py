@@ -22,13 +22,13 @@ logger = logging.getLogger(__name__)
 #: The shipped values, for a settings dictionary that lacks a key.
 DEFAULTS: dict[str, Any] = {
     "colors": {
-        "data": "#ffa629",
-        "model": "#d400cd",
-        "irf": "#4284f5",
-        "residuals": "#df0101",
-        "auto_corr": "#ff00ff",
+        "data": "#f2a33a",
+        "model": "#e070c4",
+        "irf": "#4f8fe8",
+        "residuals": "#e2574c",
+        "auto_corr": "#b07be0",
         "region_selector": "#26a298",
-        "region_selector_alpha": 50,
+        "region_selector_alpha": 28,
         "active_transparency": 1.0,
         "inactive_transparency": 0.4,
     },
@@ -54,9 +54,9 @@ GRID_PANELS = {
     "acorr": "show_acorr_grid",
 }
 
-#: The data trace is drawn at this fraction of the line width: it is noisy, and at
-#: full width the noise thickens into a band that hides the model running through it.
-DATA_WIDTH_FACTOR = 0.5
+#: What is measured (or computed point by point from it) is drawn at this fraction of the line
+#: width: it is noisy, and at full width the noise thickens into a band that hides the model.
+NOISY_WIDTH_FACTOR = 0.5
 
 #: The grid opacity (0..1) at which a plot shows the theme's own grid; the
 #: grid-opacity setting is drawn relative to it.
@@ -168,14 +168,15 @@ def hex_rgb(value: Any, default: tuple[int, int, int] = (180, 180, 190)) -> tupl
 
 
 def curve_color(role: str, settings: dict | None = None) -> str:
-    """The colour of a curve role (one of :data:`CURVE_ROLES`) as stored, e.g. ``"#ffa629"``."""
+    """The colour of a curve role (one of :data:`CURVE_ROLES`) as stored, e.g. ``"#f2a33a"``."""
     return str(_color_value(role, settings))
 
 
 def line_width(role: str = "model", settings: dict | None = None) -> float:
-    """The width a curve of *role* is drawn at: the line width, half of it for data."""
+    """The width a curve of *role* is drawn at: the line width for the model, half of it for the
+    noisy curves (data, IRF, residuals, autocorrelation)."""
     width = float(_value("line_width", settings))
-    return width * DATA_WIDTH_FACTOR if role == "data" else width
+    return width if role == "model" else width * NOISY_WIDTH_FACTOR
 
 
 def region_rgba(settings: dict | None = None) -> tuple[int, int, int, int] | None:
@@ -246,7 +247,7 @@ def font_size(settings: dict | None = None) -> int:
 
 __all__ = [
     "CURVE_ROLES",
-    "DATA_WIDTH_FACTOR",
+    "NOISY_WIDTH_FACTOR",
     "DEFAULTS",
     "GRID_FULL_STRENGTH",
     "GRID_PANELS",

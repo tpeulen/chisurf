@@ -1,4 +1,4 @@
-"""HYDROPRO / HYDRO++ calculation settings (pure data, no Qt)."""
+"""HYDROPRO / HYDRO++ calculation settings (pure data)."""
 
 from __future__ import annotations
 

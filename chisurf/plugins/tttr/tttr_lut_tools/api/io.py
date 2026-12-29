@@ -1,4 +1,4 @@
-"""File / tttrlib IO for the LUT tools (no Qt, no CLI framework).
+"""File / tttrlib IO for the LUT tools (no CLI framework).
 
 Separated from the pure math in :mod:`.lut` so that layer stays dependency-free
 and unit-testable. Progress/logging is returned or raised, never printed.

@@ -1,7 +1,7 @@
-"""Qt-free state and actions of the FCS confocal calculator.
+"""State and actions of the FCS confocal calculator.
 
 The fields, the constraint, the reference dye and the shape estimator are plain attributes the
-view spec (``fcs_calculator_emtk.view.json``) reads and writes; every edit recomputes the linked
+view spec (``fcs_calculator.view.json``) reads and writes; every edit recomputes the linked
 quantities through :func:`..core.algorithms.compute_confocal`.
 """
 
@@ -207,7 +207,7 @@ class ConfocalModel:
         if data.get("fix_mode") in CONSTRAINED:
             self.constraint = data["fix_mode"]
         if data.get("dye"):
-            # Sessions saved before the table moved into MMFDB may name a species by an alias.
+            # A saved session may name a species by an alias of the table.
             entry = self.known_dye(data["dye"])
             name = entry["name"] if entry else data["dye"]
             if name in self.dye_names():

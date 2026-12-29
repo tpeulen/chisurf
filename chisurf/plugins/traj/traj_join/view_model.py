@@ -1,13 +1,11 @@
-"""Qt-free view-model backing the Join-Trajectories tool.
+"""View-model backing the Join-Trajectories tool.
 
 :class:`JoinTrajectoriesViewModel` holds the interactive state (the two source
 trajectory paths, the join mode, the per-trajectory time-reversal flags, the
 read chunk size, and a running log) and performs the actual work — joining two
 trajectories either along the time axis (append frames, ``traj_1.join(traj_2)``)
-or along the atom axis (stack, ``traj_1.stack(traj_2)``) through :mod:`mdtraj`
-and streaming the result to a new HDF5 trajectory. It is deliberately free of Qt
-so the logic can be unit-tested headlessly; the GUI (``sections`` + ``widget``)
-owns all Qt concerns and drives this model.
+or along the atom axis (stack, ``traj_1.stack(traj_2)``)
+and streaming the result to a new DCD trajectory. The window (``app.py``) draws and drives this model.
 
 Mirrors :class:`chisurf.plugins.traj.traj_align.view_model.AlignTrajectoryViewModel`.
 """
@@ -16,7 +14,6 @@ from __future__ import annotations
 
 import html
 import logging
-import pathlib
 import time
 from collections.abc import Callable
 
@@ -24,17 +21,9 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "join_trajectories.view.json"
-
 
 class JoinTrajectoriesViewModel:
-    """State + logic for the Join-Trajectories tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``join_trajectories.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
+    """State + logic for the Join-Trajectories tool."""
 
     def __init__(self) -> None:
         self.trajectory_filename_1: str = ""

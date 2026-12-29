@@ -1,4 +1,4 @@
-"""Qt-free checks for the native drift-correction surface."""
+"""Checks for the drift-correction surface."""
 
 from chisurf.plugins.microscopy.img_drift.gui.app import ImgDriftApp, make_app
 

@@ -1,7 +1,6 @@
 # ndX Plugin
 
-The tool is called **ndX** (package `ndxplorer`; it was formerly written out as
-*ndXplorer*). This plugin provides a powerful interface for analyzing and visualizing multidimensional fluorescence data within 
+The tool is called **ndX** (package `ndxplorer`). This plugin provides a powerful interface for analyzing and visualizing multidimensional fluorescence data within 
 ChiSurf.
 
 ## Features
@@ -29,10 +28,8 @@ information, enabling spatial correlation of spectroscopic properties.
 ## Requirements
 
 - Python packages:
-  - PyQt5
+  - emtk (the window)
   - numpy
-  - scipy
-  - matplotlib
   - ndxplorer (core functionality)
   - tttrlib (for TTTR file handling)
 

@@ -315,7 +315,7 @@ class PlotSettingsModel:
                 "x": x,
                 "y": y,
                 "color": color[role],
-                "width": appearance.line_width(role if role == "data" else "model", settings),
+                "width": appearance.line_width(role, settings),
                 "opacity": opacity,
             }
 

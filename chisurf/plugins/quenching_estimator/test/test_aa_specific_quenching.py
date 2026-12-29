@@ -68,7 +68,7 @@ class TestInteractionTable:
         # The imidazole ring for histidine.
         assert set(table["HIS"]["quench_atoms"]) == {"CG", "ND1", "CD2", "CE1", "NE2"}
 
-    def test_legacy_scalar_entry_is_read_as_slow_factor(self) -> None:
+    def test_a_bare_number_is_read_as_slow_factor(self) -> None:
         table = normalize_amino_acid_interactions({"TRP": 0.25})
         assert table["TRP"]["slow_factor"] == 0.25
         assert table["TRP"]["kQ"] == 0.0

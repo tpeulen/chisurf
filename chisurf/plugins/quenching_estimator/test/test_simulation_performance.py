@@ -195,7 +195,7 @@ class TestSaveOutputs:
         """Two questions, two flags.
 
         The thinned clouds exist for a plot or a 3D viewer; the job directory
-        exists for the filesystem. Gating both on `save_outputs` cost the Qt
+        exists for the filesystem. Gating both on `save_outputs` would cost the
         form its trajectory and AV plots, because it passes `save_outputs=False`
         to keep a GUI run from writing `jobs/` into the working directory.
         """

@@ -24,13 +24,6 @@ def test_view_model_defaults_and_options():
     assert m.can_split() is not None
 
 
-def test_view_spec_loads():
-    from chisurf.plugins.tttr.tttr_splitter.gui.view_model import SplitterViewModel
-
-    spec = SplitterViewModel().view_spec()
-    assert spec is not None
-
-
 @pytest.mark.skipif(not _PTU.exists(), reason="sample PTU not available")
 def test_split_preserves_photons(tmp_path):
     import tttrlib

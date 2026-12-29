@@ -1,4 +1,4 @@
-"""Qt-free view model of the Photon Table emtk app.
+"""View model of the Photon Table emtk app.
 
 Wraps :class:`~..core.model.PhotonTableModel` (every record of one TTTR file --
 photons and marker records -- paged, channel- and kind-filtered) with what the

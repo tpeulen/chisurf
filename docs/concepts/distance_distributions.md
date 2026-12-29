@@ -155,14 +155,9 @@ the weights are those of $p(R_{DA})/R_{DA}$
 another method needs **Linear distance axis**.
 
 ```{note}
-Versions before release 26.1 used $c_{-1,2} = -23/64$ and weighted the
-distances by $q$ without the factor $R_{DA}^2$. Short distances weighed too
-much, and a fitted persistence length came out two to three times too long on
-a linear axis and up to nearly five times on the logarithmic axis. For
-$l$ = 100 Å and $R_0$ = 52 Å those versions reached $E$ = 0.678 at
-$l_p$ = 37 Å, where the chain has 12 Å. The factor depends on the chain, so an
-old value cannot be converted. Fit such data again. The numbers are in the
-changelog of release 26.1 under *Results that change*.
+A persistence length fitted with a version before 26.1 cannot be compared with
+one of this version, and it cannot be converted: fit the data again. The
+release notes (*Results that change*) give the size of the difference.
 ```
 
 **SAW-ν** (`FRET: self-avoiding chain (SAW-ν)`). A self-avoiding walk parameterized by the RMS
@@ -185,13 +180,10 @@ distance distribution that changes shape with the field rather than merely
 shifting.
 
 ```{note}
-Versions before release 26.1 did not normalise the weights of the SAW-ν chain
-and of the Ising chain. With the start values of the models on the logarithmic
-axis the weights summed to 0.46 (SAW-ν) and 0.72 (Ising chain), so the molecules
-with acceptor counted less than those without. A fitted `x_D,0` of 0.30 stood
-for a real fraction of 0.48 (SAW-ν) and 0.37 (Ising chain); a real fraction of
-0.30 came out as 0.16 and 0.24. The sum depends on the parameters of the chain,
-so an old value cannot be converted. Fit such data again.
+A donor-only fraction `x_D,0` fitted with the SAW-ν chain or the Ising chain in
+a version before 26.1 cannot be compared with one of this version, and it
+cannot be converted: fit the data again. The release notes (*Results that
+change*) give the size of the difference.
 ```
 
 **Discrete distances** (`FRET: discrete distances`) is the degenerate case: a
@@ -205,7 +197,7 @@ For the workflow and worked parameter sweeps, see
 ## The weights on the distance axis
 
 The models are evaluated on a grid of distances, by default 96 points from 1 to 130 Å spaced
-**logarithmically**. The rows `Rmin [Å]`, `Rmax [Å]` and `Points` of the distance box of the model
+**logarithmically**. The rows `R_min [Å]`, `R_max [Å]` and `Points` of the distance box of the model
 set the grid. The value of $p(R)$ at each grid point is used as the weight of that point, and
 the weights are normalised to sum 1. Points on a logarithmic axis lie closer together at short
 distances, so the distribution actually used is
@@ -344,13 +336,16 @@ lifetimes. $R_0$ is given for $\kappa^2 = 2/3$; another `κ^2` scales the rate.
 | | `R_0` | $R_0$ | Å | Förster radius for $\kappa^2 = 2/3$; fixed, 52 Å at first |
 | | `κ^2` | $\kappa^2$ | 1 | orientation factor; fixed, 2/3 at first ({ref}`concept-kappa2-orientation`) |
 | | `x_D,0` | $x_{D(0)}$ | 1 | fraction of molecules without acceptor, 0…1; free at first |
+| | `d_donor`, `d_acceptor` | | ns⁻¹ | rotational diffusion coefficient of each dye; fixed, 1/3 at first. They act only with **time-resolved κ²** ({ref}`concept-kappa2-orientation`) |
+| | `s_donor`, `s_acceptor` | $S^{(2)}$ | 1 | order parameter of each dye, 0…0.9; fixed, 0 at first. They act only with **time-resolved κ²** |
+| | **dynamic κ²**, **static κ²**, **time-resolved κ²** | | | how the orientations are averaged: one `κ^2` for all molecules, a distribution of fixed orientations, or the motion of the dyes ({ref}`concept-kappa2-orientation`) |
 | | `E_FRET` | $E$ | 1 | computed, not fitted: $1 - \langle\tau\rangle_x / \langle\tau_{D(0)}\rangle_x$ of the whole sample, the molecules without acceptor included |
 | **Gaussian distances** | `R_DA,c` | $R_{DA,c}$ | Å | centre of component $c$, inside the distance axis |
 | | `w_c` | $w_c$ | Å | standard deviation; fixed, 6 Å at first |
 | | `k_c` | $k_c$ | 1 | skew, −10…10; fixed, 0 at first |
 | | `x_c` | $x_c$ | 1 | fraction of the component; the program normalises the sum to 1 |
 | | **Linear distance axis** | | | off: grid points evenly spaced in $\ln R$, which weights $p(R)$ by $1/R$; on: evenly spaced in $R$. Also in the boxes **Chain**, **SAW chain** and **Ising chain** |
-| | `Rmin [Å]`, `Rmax [Å]`, `Points` | | Å, Å, 1 | the distance axis: 1 Å, 130 Å, 96 points at first. Also in the three chain boxes |
+| | `R_min [Å]`, `R_max [Å]`, `Points` | | Å, Å, 1 | the distance axis: 1 Å, 130 Å, 96 points at first. Also in the three chain boxes |
 | **Discrete distances** | `R_DA,c`, `x_c` | $R_{DA,c}$, $x_c$ | Å, 1 | distance and its fraction |
 | **Chain** | `l`, `lp`, `w` | | Å | contour length, persistence length, width of the dye linker; `w` acts only with **Use dye linker** |
 | **SAW chain** | `Rrms`, `nu` | $\langle R^2\rangle^{1/2}$, $\nu$ | Å, 1 | root-mean-square end-to-end distance, scaling exponent (0.3…0.95) |

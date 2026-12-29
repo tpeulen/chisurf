@@ -69,7 +69,7 @@ class RecordingPainter:
 
 @pytest.fixture
 def tool():
-    from chisurf.plugins.tttr.tttr_header_edit.gui.native import create_app
+    from chisurf.plugins.tttr.tttr_header_edit.gui.editor import create_app
 
     native = create_app()
     yield native

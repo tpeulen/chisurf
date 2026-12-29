@@ -1,76 +1,58 @@
 ---
 type: Development Note
-title: AutoForm live rate-matrix contract
-description: AutoForm's existing rate_matrix section is a scientific editor, not a table of independent display values.
+title: The rate matrix in a form
+description: How the rate_matrix section of a model form reads and writes the rates of a kinetic model, and what an edit of one cell must and must not do.
 tags: [development, autoform, matrix, contract]
 audience: developer
 ---
 
-# AutoForm live rate-matrix contract
+# The rate matrix in a form
 
-AutoForm's existing `rate_matrix` section is a scientific editor, not a table of
-independent display values. Its plain configuration declares a `target` dotted
-attribute path and optional `size_attr`; the scientific model owns the matrix,
-state count, fitting parameters and links. `RateMatrixBinding` in
-`chisurf/core/dataspec/rate_binding.py` supplies toolkit-neutral live reads,
-addressed-cell commits, parameter lookup and owner-scoped change notification.
-The binding is a runtime handle and is **not** a project-state record.
+The `rate_matrix` section of a model form shows the rates of a kinetic model
+as a table: the row is the state a rate leaves, the column the state it
+enters. The table is an editor of the model. The model owns the matrix, the
+number of states, the fitting parameters and their links.
 
-## Editing and scientific identity
+## The parts
 
-- A cell edit reads the current scientific vector, replaces the addressed
-  source→target entry and writes through its declared model property. Never
-  reconstruct the vector from displayed spin-box values: another parameter or
-  dependency may have changed since the last refresh, and display rounding or
-  clamping is not a scientific edit.
-- Reject a non-finite value, an out-of-range address or a mismatched matrix size
-  before writing. Scientific constraints remain the model's responsibility.
-- Resolve the actual fitting parameter from the declared rate group. Keep its
-  existing object, UID, bounds, fixed flag and link; do not manufacture a
-  display-only parameter or persist a Qt controller.
-- Notify the addressed model/fit, not whichever fit is globally selected. After
-  a commit or detail action, reload values and metadata with signals blocked so
-  repainting does not create additional edits.
+| Part | File | What it does |
+|---|---|---|
+| The declaration | the model's `view.json` | `target`: dotted path of the matrix in the model; `size_attr`: where the number of states is read |
+| `RateMatrixBinding` | `chisurf/core/dataspec/rate_binding.py` | reads the matrix, writes one cell, finds the fitting parameter of a cell |
+| The service | `chisurf/server/services/model_sections.py` | gives the table to the window and takes an edit (`model.section.call` with `set_cell`) |
+| The window | `chisurf/emtk/model_sections.py` | draws the table; **Fixed** and the link menu are on the context menu of a cell |
 
-In the Qt AutoForm renderer, checked means fixed and unchecked means free. A
-linked parameter uses the partial state and retains the shared parameter-detail
-controller. Its blue/link display is refreshed from the live parameter, just as
-its value is. A value outside the display range remains scientific state until
-that particular cell is edited; rendering another cell is not permission to
-clamp it.
+The binding is made for one request. It is not saved with a project.
 
-## Larger matrices and constrained windows
+## What an edit does
 
-Columns retain the minimum width needed by their embedded controls. A narrow
-viewport uses horizontal scrolling instead of squeezing values, checkboxes or
-step controls into overlapping cells. Row-height calculation accounts for the
-actual header and scrollbar chrome. A six-state constrained-view regression
-scrolls to and checks the complete final row/column control.
+- An edit of a cell reads the matrix of the model as it is at that moment,
+  puts the new value at (source, target) and writes the matrix back through
+  the property of the model. The matrix is never built from the numbers the
+  table shows: another parameter may have changed since the last draw, and a
+  shown number is rounded.
+- A value that is not finite, a cell outside the matrix and a matrix of the
+  wrong size are refused before anything is written. The limits of the science
+  stay with the model.
+- The fitting parameter of a cell is the one of the model (`k1_2` of the rate
+  group for the rate from state 1 to state 2). It keeps its object, UID,
+  bounds, fixed flag and link. No parameter is made for the table.
+- The fit the model belongs to is told about the change, not the fit that is
+  selected in the window.
+- Only the edited cell changes. Every other cell keeps the value the model
+  has.
 
-## Persistence and verification
+## What is saved
 
-Use the shared canonical scientific project snapshot and ordinary `.cs.pto`
-save/load path. Neither a widget nor a binding, controller, Qt item/index,
-connection or callback belongs in the archive. A later renderer can consume the
-same model state, plain declaration and binding semantics.
+The matrix and its parameters are saved with the model in the project
+(`.cs.pto`). The binding, the table and the selection of the window are not.
 
-Focused tests:
+## Tests
 
-- `test/core/test_rate_matrix_binding.py`: live-value preservation, real nested
-  parameter identity, addressed-owner notification, rejected edits, and an
-  ordinary fresh interpreter with all Qt imports blocked.
-- `test/gui/test_rate_matrix_live_binding.py`: externally changed and linked
-  rates, fixed/free controls, detail refresh, constrained six-state access, and
-  real keyboard editing of measured FCS kinetics. The scientific case verifies
-  changed prediction/relaxation modes, exact canonical recapture and a fresh
-  interpreter that blocks optional MMFDB and original input-file access.
-- `test/gui/test_rate_matrix.py`: existing section behavior and resizing.
-
-Set `CHISURF_RATE_CAPTURE_DIR` to a dedicated evidence directory to capture
-matching 620×900 and 360×600 views. Compare retained pre-change images with the
-same state and scroll position; a screenshot of the rightmost column separately
-proves scrolling access, not pixel parity with the initial leftmost view.
-
-This shared-editor enhancement is not acceptance of all configured models,
-actual Main publication, complete history or authenticated backend lifecycles.
-Those retain their separate catalogue/application gates.
+- `test/core/test_rate_matrix_binding.py`: an edit uses the matrix of the
+  model, the parameter of a cell is the model's own, the right fit is told
+  once, refused edits change nothing.
+- `test/server/test_model_sections_service.py`: the service gives and takes
+  the sections of a model form.
+- `test/native_emtk/test_emtk_shell_model_sections.py`: the sections in the
+  window.

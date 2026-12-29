@@ -38,8 +38,8 @@ shortens the decay.
 
 The size of $k_q$ says whether the quenching is diffusion-limited. The
 Smoluchowski expression for the diffusion-controlled encounter rate,
-$k_0 = 4\pi N_A R D$ with $R$ the sum of the molecular radii and $D$ the sum of
-the diffusion coefficients, gives about $10^{10}\ \mathrm{M^{-1}s^{-1}}$ in
+$k_0 = 4\pi N_A R D/1000$ with $R$ the sum of the molecular radii (cm) and $D$ the sum of
+the diffusion coefficients (cm² s⁻¹), gives about $10^{10}\ \mathrm{M^{-1}s^{-1}}$ in
 water for small molecules. Interpret a measured $k_q$ against that number:
 
 - $k_q \approx k_0$ — essentially every encounter quenches. Oxygen, acrylamide

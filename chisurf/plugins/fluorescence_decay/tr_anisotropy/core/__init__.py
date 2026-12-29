@@ -1,4 +1,4 @@
-"""Qt-free core for the anisotropy wizard.
+"""Core for the anisotropy wizard.
 
 Groups the plugin's pure logic:
 

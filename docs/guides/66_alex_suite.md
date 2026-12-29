@@ -88,7 +88,7 @@ of 0.65 kHz in each of the three streams. The **Results** list shows on every co
 | Alternation | period 8000 macro-time units (100 µs); donor on channel 0, acceptor on channel 1; donor-excitation gate 235:3685, acceptor-excitation gate 4235:7685 |
 | Burst search | 491 bursts; background 3.06 kHz from the inter-photon tail |
 | Background | `G\|G` 0.66 kHz, `R\|G` 0.66 kHz, `R\|R` 0.67 kHz |
-| Accurate FRET | α 0.000, β 1.089, γ 0.944, δ 0.059 |
+| Accurate FRET | α 0.000, β 1.091, γ 0.944, δ 0.061 |
 | FRET variance (BVA) | 36 of 451 tested bursts dynamic at the 95 % static bound |
 | Stoichiometry variance (SVA) | 8 of 17 tested bursts dynamic at the 95 % static bound |
 | Cleanup | 363 bursts with 0.3 ≤ S ≤ 0.75, of which 327 (90.1 %) are kept |
@@ -107,8 +107,8 @@ After a Simple run, Advanced opens every step on what Simple produced.
 3. **Alternation (optional)** — µs-ALEX data is detected and converted *on arrival*; PIE data
    is left alone. Next never runs an optional step.
 4. **Burst search** — Next runs the search and waits for it; the background is then estimated
-   by itself. Sub-steps (as in Burst Analysis): 4.1 Fusion (optional), 4.2 **Burst variance**
-   (BVA, SVA, anisotropy; [guide 119](119_burst_variance.md)), 4.3 2CDE.
+   by itself. Sub-steps (as in Burst Analysis): **4.1 Burst Fusion (optional)**, **4.2 Burst variance**
+   (BVA, SVA, anisotropy; [guide 119](119_burst_variance.md)), **4.3 Burst 2CDE**.
 5. **Accurate FRET** — Next calibrates α, β, γ, δ (once the background is in) and stores them.
 6. **E–S histogram** — ndX opens the bursts with E against S.
 7. **Burst cleanup** — Next removes the photophysics and multi-molecule outliers of the S selection.
@@ -138,7 +138,7 @@ bursts and are not part of the Next walk.
 | *Burst Properties* | **Burst properties** |
 | *Titration* | **Titration** |
 | *BVA* | **4.2 Burst variance**, tab *FRET variance (BVA)* |
-| — (new) | the SVA and AVA tabs of 4.2, **4.3 2CDE**, **7. Burst cleanup** |
+| — (not in ALEX-Suite) | the SVA and AVA tabs of 4.2, **4.3 Burst 2CDE**, **7. Burst cleanup** |
 
 *Export* (the five CSVs) is gone from the pipeline on purpose: the analysis
 lives in the `.pto` container, and the old files are the converter's job
@@ -199,7 +199,7 @@ gates into the boxes below the plot, and the shaded bands *are* those numbers:
 drag a band or type an edge, and the other follows. Changing a gate republishes
 the detector setup for the whole pipeline and converts nothing again — the fold
 into the micro-time depends on the period alone, so a gate is free to move
-afterwards. (Changing the period is not: press **Detect** again for that.)
+afterwards. (Changing the period is not: press **Detect alternation and convert** again for that.)
 
 **That crossover is the check.** If the two curves track each other instead, the
 period is wrong or the channels are swapped. Contrast below about 50× means the

@@ -1,5 +1,5 @@
 {
-  "_comment": "Declarative native AutoForm layout for the Trajectory-to-FRET tool. Trajectory/topology sources and read stride (Reference), twelve cascading donor/acceptor chain/residue/atom choices (Dipole atoms), dye parameters (R0, tau0, dipole averaging, frame time-step), and Process with its live log.",
+  "_comment": "AutoForm layout for the Trajectory-to-FRET tool. Trajectory/topology sources and read stride (Reference), twelve cascading donor/acceptor chain/residue/atom choices (Dipole atoms), dye parameters (R0, tau0, dipole averaging, frame time-step), and Process with its live log.",
   "window": {"width": 1100, "height": 720},
   "sections": [
     {

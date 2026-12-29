@@ -34,7 +34,7 @@ from chisurf.plugins.fret_line.gui.model import NO_NDX_WINDOW, PALETTE, FretLine
 
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
-SPEC = PLUGIN / "gui/fret_line_emtk.view.json"
+SPEC = PLUGIN / "gui/fret_line.view.json"
 BIG, SMALL = (1200, 800), (800, 600)
 #: The distance grid of the Gaussian FRET model's lifetime spectrum (Å).
 R_GRID = np.geomspace(1.0, 130.0, 96)

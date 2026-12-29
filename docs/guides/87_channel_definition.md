@@ -44,7 +44,7 @@ One page, four folding sections (click a header to fold it; which are open is re
 | | **Read** | Take the macro and micro-time from a measurement and the decay of every routing channel. |
 | | **Macrotime res. (ns)**, **Microtime res. (ps)**, **Microtime binning**, **Eff. microtime (ps)** | Type numbers; the effective tick is read-only. |
 | | **Plot** | The decay of each routing channel with the PIE windows and detector gates; drag a line to move a range. |
-| PIE Windows | table, **Add** | Window name, start, end; **Delete** removes a row. |
+| PIE Windows | table, **Add**, **Auto-detect** | Window name, start, end; **Delete** removes a row. **Auto-detect** finds the windows in a measurement ({doc}`115_excitation_windows`). |
 | Detectors | table, **Add detector ...**, **Polarization resolved** | **Add detector ...** is a list: pick an unused default name (`G\|G`, `R\|G`, `R\|R`, ...) or **Custom name** (see [Detector names](#detector-names)). Table: name, routing channels, micro-time ranges, G-factor, l1, l2, G-factor channels; **Calc G** opens calibration from an independent TTTR reference, **Delete** removes the detector. |
 | bottom actions | **Preview G** | Estimate G from the already loaded preview for the selected detector (the first detector if none is selected). This updates the working G without archival and clears its old calibration identifiers. |
 | LUT handling | **Apply TAC linearization (LUT) when reading** | Switch the linearization on for every read (adding a LUT switches it on). |

@@ -8,9 +8,15 @@ audience: developer
 
 # Benchmarks
 
-Performance numbers for the compute cores ChiSurf owns. Every table here is
-produced by a script under `test/benchmarks/`, so the numbers can be
-regenerated on any machine rather than trusted on faith.
+Performance numbers for the compute cores ChiSurf owns.
+
+**What the numbers are from.** Each table is the record of one run on one
+machine. The section names the script, and the environment line names the
+machine and the day. The scripts are in `test/benchmarks/`; the frame times of
+the plugins come from `build_tools/dev_utils/plugin_frame_times.py`. Two
+tables have no script in the tree and say so: the repaint of the burst plot
+and the start of the shell. A number is a measurement of that day, not a
+promise for another machine: run the script before you compare.
 
 The point of this page is not to advertise speed. It is to make regressions
 visible and to record *why* a component is written the way it is: each section
@@ -39,7 +45,7 @@ pixi run pytest test/benchmarks -q -m slow
 
 **Re-run the affected section and update its table in the same change that
 touches the component.** A benchmark page nobody refreshes is worse than none:
-it turns into a claim about code that no longer exists. When a number moves,
+it turns into a claim about code that is not there. When a number moves,
 say why in the notes under the table, and append the change to `okf/log.md`
 like any other material change.
 
@@ -108,7 +114,7 @@ large input rather than in development.
 ## ADPCM decode: numpy against a compute kernel
 
 **Work unit:** one decoded sample of block-aligned IMA ADPCM
-(`chisurf/gui/chigame/adpcm.py`), the codec the games' audio ships in.
+(`chisurf/core/audio/adpcm.py`), the codec the games' audio ships in.
 
 The codec is sequential by construction -- every sample needs the predictor the
 one before it left -- which looks like the worst possible fit for a GPU. It is
@@ -466,8 +472,8 @@ per-process on large ones, and only the first kind is worth acting on.
 ## ChiMOL ray tracing
 
 **Work unit:** one `ray` render — the call a user waits on after typing the
-command. The scene build is excluded (its timing script was retired with the Qt window);
-what is timed here is turning an already built scene into pixels.
+command. The scene build is excluded; what is timed here is turning an
+already built scene into pixels.
 
 The model is T4 lysozyme (**148L**, 1 314 atoms), which ships in the test data.
 It is small as structures go, and that is the point: a molecule this ordinary
@@ -546,44 +552,13 @@ remain the right answer for the models they were added for, where the count is
 in the hundreds of thousands. The remaining ~3.9 ms floor is the 2-D sequence
 strip's text, not the molecule.
 
-## ChiMOL chrome: the panel that was a picture
+## ChiMOL chrome: building one frame of quads
 
-**Work unit:** building one frame of in-viewport chrome — the object panel, the
-sequence strip, the mouse-mode block — ready for the GPU. Median of 20, same
-panel contents at every size, so the only variable is the viewport.
-
-The old path rasterised the whole thing into a viewport-sized premultiplied RGBA
-image with `QPainter` and uploaded it as a texture. The new one appends quads
-that `wgsl/ui.wgsl` draws.
-
-| Viewport | `QPainter` + image | Bytes uploaded | Quads | Bytes uploaded | Speed-up |
-| --- | --- | --- | --- | --- | --- |
-| 1280×860 | 2.94 ms | 4.4 MB | 1.31 ms | 107 KB | 2.3× |
-| 1920×1080 | 4.10 ms | 8.3 MB | 1.40 ms | 107 KB | 2.9× |
-| 2560×1720 | 6.71 ms | 17.6 MB | 1.37 ms | 107 KB | 4.9× |
-| 3840×2160 | 10.06 ms | 33.2 MB | 1.42 ms | 107 KB | 7.1× |
-
-**The speed-up column is the least interesting one.** What the table actually
-says is that the two paths scale differently: the old cost tracks *viewport
-area* — it is rasterising every pixel of a mostly-empty image — while the new
-one tracks *content*, and the content does not change when the window does. At
-4K that is 7× less CPU and **318× fewer bytes** across the bus per repaint.
-
-That difference is why the old path could not simply be made faster. Painting it
-cost 9.6 ms of a 21 ms frame on a quarter-million beads, so the panel was
-repainted on a **timer** and allowed to lag rather than redrawn when it changed
-— and the timer was bypassed entirely for any scene carrying labels, because
-labels move with the camera and forced a repaint every frame. Once a frame of
-chrome is a couple of milliseconds and ~588 KB, the *timer* is gone and the
-panel is never allowed to lag: it is rebuilt when it changes and reused when it
-does not, keyed on a fingerprint of everything the paint reads rather than on a
-clock. (An earlier revision of this page said the cache had gone entirely. It
-came back, deliberately, once the fingerprint could be taken cheaply enough --
-see the rebuild-versus-unchanged split below.)
-
-A whole frame of chrome is 313–608 quads across the four captured states, and
-~2,100 for a forty-object integrative model with three sequence strips. What
-that costs to build is the table below.
+The chrome in the viewport (the object panel, the sequence strip, the
+mouse-mode block) is drawn as quads by `wgsl/ui.wgsl`. A whole frame of
+chrome is 313–608 quads across the four captured states, and ~2,100 for a
+forty-object integrative model with three sequence strips. What that costs to
+build is the table below.
 
 ### Building one frame of quads
 
@@ -617,9 +592,9 @@ does the copying. The expansion computes nothing, so the vertex stream handed
 to the GPU is bit-identical — asserted over a whole frame at two device scales.
 
 Everything in the table is flat in the viewport, which is the property to
-watch: the old chrome rasterised itself into a viewport-sized image and so
-tracked *area*, while this tracks *content*. A row that starts growing with the
-window means something has begun scaling with pixels again.
+watch: the cost follows the *content* of the panel, not the *area* of the
+window. A row that starts growing with the window means something has begun
+scaling with pixels.
 
 Not in the table, because a Python clock cannot see it: a repeated frame used
 to allocate a 588 KB vertex buffer, two uniform buffers, two bind groups and a
@@ -656,7 +631,7 @@ The **cached re-ask** column is what a colour or opacity edit, a surface/mesh
 toggle and every redraw of an unchanged level now cost. **histogram, again**
 is the density panel's per-paint cost — the panel redraws every frame, and
 92 ms per paint on a 180³ map was most of why it felt slow. On top of the
-table, a level change no longer rebuilds the rest of the scene: dragging a
+table, a level change does not rebuild the rest of the scene: dragging a
 threshold beside a loaded structure used to re-mesh cartoon, sticks and
 surface per release, and now swaps only the map's own scene objects.
 
@@ -705,19 +680,15 @@ second run of the application pays nothing for them; the eighth,
 
 ## Burst diagnostics: what a repaint costs
 
-The window a burst-selection session lives in was taking **0.29 s per repaint**
-while the burst search behind it took 0.04 s — so the analysis was never the
-thing anyone was waiting for. The work unit here is one repaint of one plot
-widget (1500x400) holding a raw per-photon series, because that is what the
-window pays on every settings change, tab switch and resize.
+**Work unit:** one repaint of one plot (1500x400 px) that holds a raw
+per-photon series. That is what the burst window pays on every change of a
+setting, every switch of a tab and every resize.
 
-The timing script hosted the plot in a Qt widget and was retired with the Qt window; the
-table is the record.
-
-**Since 2026-10-10 the table is chiplot's emtk backend**, the only backend left.
-emtk draws the samples it is given, so viewport decimation, antialiasing and pen
-width (the pyqtgraph knobs below) no longer exist and the caller thins the data.
-Same machine, Python 3.12.13:
+emtk draws the samples it is given, so the caller thins the data before it
+plots (`chisurf.plugins.core.formats.decimate.thin_for_plot`: minimum and
+maximum of each bin, so that bursts are not lost as they are with a stride).
+No script in the tree makes this table; it is the record of a run on
+2026-10-10, same machine, Python 3.12.13:
 
 | points | log y | s/repaint |
 |---:|:---:|---:|
@@ -726,54 +697,8 @@ Same machine, Python 3.12.13:
 | 660,000 | no | 0.181 |
 | 660,000 | yes | 0.223 |
 
-The table and the three paragraphs after it are the **history of the retired
-pyqtgraph backend**: they explain why the burst window thins its traces before
-plotting, which is still the lever.
-
-**Environment** (history table) — Apple M1 Pro, macOS 26.5.1 (arm64), Python 3.12.13,
-pyqtgraph on Qt5. Measured 2026-08-07.
-
-| points | pen width | antialias | viewport decimation | log y | s/repaint |
-|---:|---:|:---:|:---:|:---:|---:|
-| 66,000 | 1 | no | no | no | 0.014 |
-| 66,000 | 2 | no | no | no | 0.062 |
-| 66,000 | 1 | yes | no | no | 0.023 |
-| 66,000 | 1 | no | yes | no | 0.007 |
-| 66,000 | 2 | no | yes | no | 0.024 |
-| 66,000 | 1 | no | yes | yes | 0.006 |
-| 660,000 | 1 | no | no | no | 0.136 |
-| 660,000 | 1 | no | yes | no | 0.010 |
-| 660,000 | 2 | no | yes | no | 0.044 |
-
-Three things the table says, in order of how much they matter:
-
-**Viewport decimation is the whole game.** `setDownsampling(auto=True,
-mode="peak")` with `setClipToView(True)` takes 660k points from 0.136 s to
-0.010 s — **13x** — and, more usefully, makes the cost nearly independent of the
-array: 66k and 660k differ by 40% once it is on, and by 10x when it is off. Qt
-then lays out what is *visible* rather than everything, which is also what makes
-zooming into 1% of a trace stop costing what drawing all of it costs. `peak`
-keeps each bin's extremes, for the same reason
-`chisurf.plugins.core.formats.decimate.thin_for_plot` is min/max-per-bin rather than a
-stride: a stride aliases the bursts away, which is worse than slow.
-
-**A pen one pixel wider costs 3-4x.** 0.014 -> 0.062 s undecimated, 0.010 ->
-0.044 s decimated. A Qt pen wider than a pixel is not cosmetic — it strokes an
-outline around the polyline — so a "selected photons" layer drawn at width 2 was
-paying more than the layer beneath it. Colour already distinguishes the layers.
-
-**Thinning the data is the smallest of the three**, which is the trap: it is the
-obvious lever and it moves 0.136 -> 0.014 s (10x) only when the viewport
-decimation is *off*. With it on there is almost nothing left to win. Both are
-still worth having — `thin_for_plot` bounds what is handed to Qt at all (memory,
-and the JSON that crosses an RPC boundary), the viewport bounds what Qt lays out
-— but a session that decimates the arrays and leaves the viewport alone has
-fixed the wrong half.
-
-End to end on the bundled ten-file `.spc` measurement (1.79 M photons, 1099
-bursts), with all three applied: a whole-window repaint went **0.293 s -> 0.023
-s**, five repaints 1.75 s -> 0.11 s, and "analyze then display" 2.23 s ->
-0.77 s.
+The cost grows with the number of points: ten times the points cost about ten
+times the time. That is why the burst window thins its traces.
 
 ## Shell startup: the splash window
 
@@ -790,13 +715,12 @@ load average 20-40, so absolute numbers are inflated):
 
 The splash's first frame does not wait for the shell's construction or the
 session; the main window opens about one frame after the session worker ends.
-Re-derive: item 13 of the OKF concept `okf/subsystems/qt-retirement.md`
-describes the launcher.
+No script in the tree makes this table.
 
 ## UI frame times (emtk plugins)
 
 `python -m build_tools.dev_utils.plugin_frame_times` loads every plugin with an
-`emtk` entrypoint in its own hermetic subprocess (scratch settings, offscreen Qt),
+`emtk` entrypoint in its own hermetic subprocess (scratch settings, no window),
 draws it at 1100x720 through `emtk.testing.Driver` and times the **first frame**,
 the slowest of the **next five** frames, the slowest frame drawn while worker-thread
 results land (**settle**, up to 8 s while the app reports `animating()`), then the
@@ -813,7 +737,7 @@ settings).
 **All 122 meet both targets**: first frame <= 85 ms (`ndxplorer`), next five frames
 <= 31 ms, settle <= 42 ms, steady <= 13.8 ms (`games`).
 
-### First frames (PRD-154 W11)
+### First frames
 
 Before: 26 plugins drew a first frame over 100 ms. Every one was import and construction
 done lazily on the first draw, never drawing itself. What moved, and where:
@@ -907,18 +831,9 @@ The ten slowest steady frames:
   chimol asks for a repaint: 315 -> 7 ms steady, and rotating a 64^3 volume costs about 15 ms
   a frame (about 65 fps; chimol itself renders in 3.4 ms).
 
-### Still open
+### Import gate
 
-* `games` (14 ms, a field of circles filled as Python triangle fans) is under budget but
-  close; `fcs_filter_calculator` (11 ms) and `calculators` (8 ms) are forms plus plots.
-* Heatmaps cost a Python loop per cell (`emtk.implot_items._render_heatmap`): about 6 ms for a
-  64 x 64 slice, which is what remains of the PSF window's idle frame.
-* The first-frame list above: prefetch the embedded sub-app and database imports after the
-  window is shown, instead of on the first draw.
-
-### Import gate (2026-10-13)
-
-`chisurf._import_gate` lets one thread at a time import a module for the first time,
+Measured 2026-10-13. `chisurf._import_gate` lets one thread at a time import a module for the first time,
 which stops worker threads and the frame loop deadlocking on CPython's module locks (the
 emtk shell's startup deadlock). The cost is a wait: a frame that first-imports a module
 while a worker is importing waits for that worker's whole import. The **gate wait** column
@@ -927,7 +842,7 @@ of `plugin_frame_times` adds up those waits per plugin, and it should be 0.
 With the gate alone, frames waited up to 640 ms. Most of it was spent on emtk's font, glyph,
 tooltip and table modules and on PIL, which every first frame imports lazily. Those modules
 are now imported on the UI thread before any worker starts
-(`chisurf/emtk/frame_modules.py`), and `fcs_saturation` imports `native_form` at module
+(`chisurf/emtk/frame_modules.py`), and `fcs_saturation` imports `calculator.form` at module
 level. After that, the gate wait is **0 for all 119 plugins measured**, and also for the
 emtk shell's frames while its session starts and when it opens `setup`, `wizards` or
 `alex_suite`.
@@ -965,7 +880,7 @@ anything into those numbers.
 
 A benchmark belongs here when a component is (a) on a path a user waits for, and
 (b) something ChiSurf implements rather than calls. Write the script under
-`test/benchmarks/benchmark_<component>.py` following the two above:
+`test/benchmarks/benchmark_<component>.py` like the ones named above:
 
 * a `run(...)` returning records **and** printing a markdown table,
 * a fixed, seeded synthetic input so the numbers are reproducible,
