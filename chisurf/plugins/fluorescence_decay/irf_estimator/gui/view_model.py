@@ -646,7 +646,6 @@ class IRFViewModel:
             g_factor=1.0,
             polarization="V",
             use_header=False,
-            matrix_columns=(),
             rebin=(1, 1),
         )
         metadata = {

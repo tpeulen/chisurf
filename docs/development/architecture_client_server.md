@@ -74,8 +74,8 @@ from chisurf.core.api._client import ChisurfClient, RemoteError
 client = ChisurfClient(cmd_port=8765, pub_port=8766)
 client.connect()
 try:
-    print(client.ping())
-    for row in client.list_datasets():
+    print(client.meta__ping())
+    for row in client.dataset__list():
         print(row)
     client.call("fit.run", {"fit_index": 0})
 except RemoteError as error:
@@ -89,10 +89,6 @@ finally:
   of the client. The dots of the RPC name are two underscores:
   `dataset.load` is `client.dataset__load(...)`, `fit.run` is
   `client.fit__run(...)`.
-* Short names exist for the common calls: `list_datasets`, `get_dataset_info`,
-  `remove_datasets`, `clear_datasets`, `list_fits`, `get_fit_info`, `run_fit`,
-  `remove_fits`, `clear_fits`, `save_project`, `load_project`,
-  `get_project_info`, `list_methods`, `ping`.
 * `client.subscribe(topic, callback)` calls `callback` for every event whose
   topic starts with `topic`.
 
