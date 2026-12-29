@@ -70,9 +70,6 @@ class ProjectPanel:
         lambda s, v: setattr(s.app, "show_status", bool(v)),
     )
 
-    def columns_changed(self, *_value) -> None:
-        """The Show ID / Show status toggles: the table re-reads :meth:`browser_columns` on the next frame."""
-
     def browser_columns(self) -> list[dict]:
         """The columns of the project table; ID and Status only while their toggles are on."""
         from .app import SPEC
