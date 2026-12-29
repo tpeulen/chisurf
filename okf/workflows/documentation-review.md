@@ -962,8 +962,8 @@ for this tool." (`imaging_tools/gui/app.py` 267, 754); "Qt class is remaining mi
 `tcspc_csv.view.json`, `tcspc_tttr.view.json`, `burst_mle_analysis/state_split.py` 181–182); units
 in square brackets (`classic_editor.py` 667–668, `tcspc.layout.json` 175, 195, 196, `deer/deer.py`
 179–273); two names for one parameter (editor `τ_L,1`/`ts`/`bg`, Parameter scan `t0`/`timeshift`/
-`background`); "Add … to HDF5" (`img_pixel_nb/gui/nb.view.json` 25 and the micro-time and phasor
-steps); "Olga" as the name of a method in Pair Selection; "legacy" in tooltips
+`background`); the file format in the captions of three buttons that add maps to the imaging file
+(`img_pixel_nb/gui/nb.view.json` 25 and the micro-time and phasor steps); "Olga" as the name of a method in Pair Selection; "legacy" in tooltips
 (`core/formats/burst_folders/gui/app.py` 160, 343); `boarding/app.py` 1 says eight steps, there
 are seven.
 
