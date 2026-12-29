@@ -58754,7 +58754,7 @@ so a run started here can be finished anywhere.
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2077" />
-            <source>Contact radius used by residue types that do not define their own quench_radius. It is measured from the dye centre to the residue's quenching centre, so it must exceed the dye radius plus van der Waals contact (typically 7-9 A for a 3.5 A dye).</source>
+            <source>Contact radius used by residue types that do not define their own quench_radius. It is measured from the dye centre to the residue's quenching centre, so it must exceed the dye radius plus van der Waals contact (typically 7-9 Å for a 3.5 Å dye).</source>
             <translation type="unfinished" />
         </message>
         <message>

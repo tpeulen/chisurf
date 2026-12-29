@@ -132,7 +132,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Fallback contact radius (Å) | `critical_distance` | float | 0.0 … 50.0 | Contact radius used by residue types that do not define their own quench_radius. It is measured from the dye centre to the residue's quenching centre, so it must exceed the dye radius plus van der Waals contact (typically 7-9 A for a 3.5 A dye). |
+| Fallback contact radius (Å) | `critical_distance` | float | 0.0 … 50.0 | Contact radius used by residue types that do not define their own quench_radius. It is measured from the dye centre to the residue's quenching centre, so it must exceed the dye radius plus van der Waals contact (typically 7-9 Å for a 3.5 Å dye). |
 
 ### FRET
 

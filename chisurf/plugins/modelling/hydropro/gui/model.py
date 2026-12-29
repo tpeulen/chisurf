@@ -178,7 +178,7 @@ class HydroProModel:
         self.exe_path = str(standin_path(pdb.parent))
         self.files_chosen([pdb])
         self.indmode, self.t, self.eta = "1", 20.0, 0.01
-        self.status = "Example loaded: a sphere of radius 17 A and its stand-in solver. Press Run."
+        self.status = "Example loaded: a sphere of radius 17 Å and its stand-in solver. Press Run."
 
     def exe_chosen(self, path) -> None:
         if path:
