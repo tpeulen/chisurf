@@ -54,16 +54,20 @@ def close(app):
 
 def test_declared_default_preserves_real_controls_and_preferences(host):
     """The existing 1200×800 host still paints its real UI and round-trips preferences."""
-    _, create, path = host
+    key, create, path = host
     assert json.loads(path.read_text())["window"] == {"width": 1200, "height": 800}
     app = create()
     try:
         assert app.window_size == (1200, 800)
         painter = Driver(app, size=app.window_size).draw(2)
         assert painter.strings
-        state = copy.deepcopy(app.export_settings())
-        app.restore_settings(state)
-        assert app.export_settings() == state
+        if key == "switch_user":
+            # Keeps nothing: the account and the server are in the mmfdb settings.
+            assert not hasattr(app, "export_settings") and not hasattr(app, "restore_settings")
+        else:
+            state = copy.deepcopy(app.export_settings())
+            app.restore_settings(state)
+            assert app.export_settings() == state
         assert app.window_size == (1200, 800)
     finally:
         close(app)
