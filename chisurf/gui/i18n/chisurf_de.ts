@@ -90103,6 +90103,362 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Semi-bold</source>
             <translation>Halbfett</translation>
         </message>
+        <message>
+            <source>1/µs</source>
+            <translation>1/µs</translation>
+        </message>
+        <message>
+            <source>A grid with logarithmic or linear spacing. Every FRET model of the session uses it.</source>
+            <translation>Ein Raster mit logarithmischem oder linearem Abstand. Jedes FRET-Modell der Sitzung verwendet es.</translation>
+        </message>
+        <message>
+            <source>A pixel counts as 'channel A present' above this background-subtracted intensity. The Costes search writes it here; to type one, switch Costes thresholds off.</source>
+            <translation>Ein Pixel zählt oberhalb dieser Intensität (nach Abzug des Hintergrunds) als „Kanal A vorhanden“. Die Costes-Suche schreibt den Wert hierher; um einen einzugeben, Costes-Schwellenwerte ausschalten.</translation>
+        </message>
+        <message>
+            <source>A pixel counts as 'channel B present' above this background-subtracted intensity. The Costes search writes it here; to type one, switch Costes thresholds off.</source>
+            <translation>Ein Pixel zählt oberhalb dieser Intensität (nach Abzug des Hintergrunds) als „Kanal B vorhanden“. Die Costes-Suche schreibt den Wert hierher; um einen einzugeben, Costes-Schwellenwerte ausschalten.</translation>
+        </message>
+        <message>
+            <source>Anisotropic Gaussian ACF: widths sigma_x, sigma_y (µm) and rotation angle of the principal axes.</source>
+            <translation>Anisotrope Gauß-ACF: Breiten sigma_x, sigma_y (µm) und Drehwinkel der Hauptachsen.</translation>
+        </message>
+        <message>
+            <source>Atom selection, for example name CA. The listed atoms' pairwise distances are tested; a frame is dropped when any pair is closer than the minimum distance.</source>
+            <translation>Atomauswahl, zum Beispiel name CA. Geprüft werden die paarweisen Abstände dieser Atome; ein Frame wird verworfen, wenn ein Paar näher ist als der Mindestabstand.</translation>
+        </message>
+        <message>
+            <source>Axial box size (µm).</source>
+            <translation>Axiale Boxgröße (µm).</translation>
+        </message>
+        <message>
+            <source>Axial focus extent (µm).</source>
+            <translation>Axiale Ausdehnung des Fokus (µm).</translation>
+        </message>
+        <message>
+            <source>BG VH (counts)</source>
+            <translation>UG VH (Counts)</translation>
+        </message>
+        <message>
+            <source>BG VV (counts)</source>
+            <translation>UG VV (Counts)</translation>
+        </message>
+        <message>
+            <source>Background: {share:.1%} fitted, {expected:.1%} expected.</source>
+            <translation>Hintergrund: {share:.1%} angepasst, {expected:.1%} erwartet.</translation>
+        </message>
+        <message>
+            <source>Candidate pairs from an fps.json (optional)</source>
+            <translation>Kandidatenpaare aus einer fps.json (optional)</translation>
+        </message>
+        <message>
+            <source>Choose one structure file (PDB or mmCIF) to import. A folder is not a structure file.</source>
+            <translation>Eine Strukturdatei (PDB oder mmCIF) zum Importieren wählen. Ein Ordner ist keine Strukturdatei.</translation>
+        </message>
+        <message>
+            <source>Choose your photon files next: a setup is proposed from the first file, to check here. Without data, load the example.</source>
+            <translation>Als Nächstes die Photonendateien wählen: Aus der ersten Datei wird ein Setup vorgeschlagen, das hier geprüft wird. Ohne eigene Daten das Beispiel laden.</translation>
+        </message>
+        <message>
+            <source>Compute the traces ahead, and which folders are listed.</source>
+            <translation>Zeitspuren im Voraus berechnen, und welche Ordner aufgelistet werden.</translation>
+        </message>
+        <message>
+            <source>Counts per channel subtracted from the VH decay of the samples.</source>
+            <translation>Counts pro Kanal, die vom VH-Zerfall der Proben abgezogen werden.</translation>
+        </message>
+        <message>
+            <source>Counts per channel subtracted from the VV decay of the samples.</source>
+            <translation>Counts pro Kanal, die vom VV-Zerfall der Proben abgezogen werden.</translation>
+        </message>
+        <message>
+            <source>Drop the fit selected in the list below from the global fit.</source>
+            <translation>Den in der Liste darunter gewählten Fit aus dem globalen Fit entfernen.</translation>
+        </message>
+        <message>
+            <source>Every entry is a fitting parameter: zero the transitions the scheme does not have, free the others, link rates that share a value. Rates are absolute: T_window must match how the data was segmented. Rates of two states are right within their errors.</source>
+            <translation>Jeder Eintrag ist ein Fitparameter: Übergänge, die das Schema nicht hat, auf null setzen, die anderen freigeben, gleiche Raten verknüpfen. Die Raten sind absolut: T_window muss zur Segmentierung der Daten passen. Die Raten zweier Zustände stimmen innerhalb ihrer Fehler.</translation>
+        </message>
+        <message>
+            <source>FPS JSON (optional)</source>
+            <translation>FPS-JSON (optional)</translation>
+        </message>
+        <message>
+            <source>File, detector channels and bin time (µs) from which the photon counting histogram is built.</source>
+            <translation>Datei, Detektorkanäle und Binzeit (µs), aus denen das Photonenzählhistogramm entsteht.</translation>
+        </message>
+        <message>
+            <source>Five columns: three photon counts after blue excitation and two after green excitation, one row per burst.</source>
+            <translation>Fünf Spalten: drei Photonenzahlen nach blauer und zwei nach grüner Anregung, eine Zeile pro Burst.</translation>
+        </message>
+        <message>
+            <source>Fix the rates the scheme does not have (a linear chain is the cycle with k13 and k31 at zero), free the others, link rates that share a value. The observation time comes from the dataset, so the rates are absolute and a global fit over several time-bin widths shares them.</source>
+            <translation>Raten, die das Schema nicht hat, festhalten (eine lineare Kette ist der Zyklus mit k13 und k31 gleich null), die anderen freigeben, gleiche Raten verknüpfen. Die Beobachtungszeit kommt aus dem Datensatz: Die Raten sind deshalb absolut, und ein globaler Fit über mehrere Binbreiten teilt sie.</translation>
+        </message>
+        <message>
+            <source>Image sampling: pixel size (µm) that converts pixel lags to physical lengths.</source>
+            <translation>Bildabtastung: Pixelgröße (µm), die Pixelabstände in Längen umrechnet.</translation>
+        </message>
+        <message>
+            <source>Include the chosen fit in the global fit.</source>
+            <translation>Den gewählten Fit in den globalen Fit aufnehmen.</translation>
+        </message>
+        <message>
+            <source>Intensity subtracted from channel A before anything else. The estimate writes it here; to type a measured dark level, switch Auto background off.</source>
+            <translation>Intensität, die zuerst von Kanal A abgezogen wird. Die Schätzung schreibt sie hierher; um einen gemessenen Dunkelwert einzugeben, Auto-Hintergrund ausschalten.</translation>
+        </message>
+        <message>
+            <source>Intensity subtracted from channel B before anything else. The estimate writes it here; to type a measured dark level, switch Auto background off.</source>
+            <translation>Intensität, die zuerst von Kanal B abgezogen wird. Die Schätzung schreibt sie hierher; um einen gemessenen Dunkelwert einzugeben, Auto-Hintergrund ausschalten.</translation>
+        </message>
+        <message>
+            <source>Labelling positions and distances: when given they are the candidate sites and pairs (the residue fields are then not used).</source>
+            <translation>Markierungspositionen und Abstände: Sind sie angegeben, sind sie die möglichen Positionen und Paare (die Felder für Reste werden dann nicht verwendet).</translation>
+        </message>
+        <message>
+            <source>Lateral box size (µm).</source>
+            <translation>Laterale Boxgröße (µm).</translation>
+        </message>
+        <message>
+            <source>Lateral focus waist (µm).</source>
+            <translation>Laterale Fokustaille (µm).</translation>
+        </message>
+        <message>
+            <source>Lifetime tau (ns) and diffusion coefficient D (µm²/ms) of the two simulated species.</source>
+            <translation>Lebensdauer tau (ns) und Diffusionskoeffizient D (µm²/ms) der beiden simulierten Spezies.</translation>
+        </message>
+        <message>
+            <source>Lower limit of the trace plot's y axis (counts per bin). Equal limits (0 and 0) show the range of the data. Entered the wrong way round with Y max, the two are swapped.</source>
+            <translation>Untere Grenze der y-Achse der Zeitspur (Counts pro Bin). Gleiche Grenzen (0 und 0) zeigen den Bereich der Daten. Sind Y min und Y max vertauscht eingegeben, werden sie getauscht.</translation>
+        </message>
+        <message>
+            <source>Molar extinction coefficient (M⁻¹ cm⁻¹).</source>
+            <translation>Molarer Extinktionskoeffizient (M⁻¹ cm⁻¹).</translation>
+        </message>
+        <message>
+            <source>N exchanging states with Gaussian distances (R, s) and a free n×n rate scheme k_ij (state i to j, Hz).</source>
+            <translation>N austauschende Zustände mit gaußverteilten Abständen (R, s) und freiem n×n-Ratenschema k_ij (Zustand i nach j, Hz).</translation>
+        </message>
+        <message>
+            <source>Not fitted yet  ·  {n} data points  ·  {free} free parameters</source>
+            <translation>Noch nicht angepasst  ·  {n} Datenpunkte  ·  {free} freie Parameter</translation>
+        </message>
+        <message>
+            <source>One burst file per ligand concentration, fitted **together**: only the amounts of the populations differ.</source>
+            <translation>Eine Burstdatei pro Ligandenkonzentration, **gemeinsam** angepasst: Nur die Mengen der Populationen unterscheiden sich.</translation>
+        </message>
+        <message>
+            <source>One dataset fixes only k_ex×T, the time bin in units of the relaxation time 1/k_ex: fit several bin widths together to pin the rate.</source>
+            <translation>Ein Datensatz legt nur k_ex×T fest, die Binbreite in Einheiten der Relaxationszeit 1/k_ex: Mehrere Binbreiten gemeinsam anpassen, um die Rate festzulegen.</translation>
+        </message>
+        <message>
+            <source>PDB naming the atoms (needed for a DCD)</source>
+            <translation>PDB mit den Atomnamen (für eine DCD nötig)</translation>
+        </message>
+        <message>
+            <source>Paint an analysis region on the Channel A map with the brush; releasing the pointer recomputes with that region.</source>
+            <translation>Mit dem Pinsel einen Analysebereich auf die Karte von Kanal A malen; beim Loslassen wird mit diesem Bereich neu berechnet.</translation>
+        </message>
+        <message>
+            <source>Photophysical bunching terms (triplet, blinking): amplitude and relaxation time (µs) each.</source>
+            <translation>Photophysikalische Bunching-Terme (Triplett, Blinken): je Amplitude und Relaxationszeit (µs).</translation>
+        </message>
+        <message>
+            <source>Pick a trajectory in the Input section</source>
+            <translation>Im Abschnitt Eingabe eine Trajektorie wählen</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt; to read an example: two detectors under constant light, simulated — no file of your own needed. Your own flat-light measurement is picked in the &lt;b&gt;Input&lt;/b&gt; table below -- the workspace's photon streams, where files dropped on the ChiSurf window land. The raw TAC histogram appears in the upper plot.</source>
+            <translation>&lt;b&gt;Beispiel laden&lt;/b&gt; drücken, um ein Beispiel zu lesen: zwei Detektoren unter konstantem Licht, simuliert – ohne eigene Datei. Eine eigene Messung mit konstantem Licht wird in der Tabelle &lt;b&gt;Eingabe&lt;/b&gt; darunter gewählt: Dort stehen die Photonenströme des Arbeitsbereichs, auch Dateien, die auf das ChiSurf-Fenster gezogen wurden. Das rohe TAC-Histogramm erscheint im oberen Diagramm.</translation>
+        </message>
+        <message>
+            <source>Rate constants (1/µs) of transitions between states that do not depend on excitation power (relaxation, ISC, blinking).</source>
+            <translation>Ratenkonstanten (1/µs) der Übergänge, die nicht von der Anregungsleistung abhängen (Relaxation, ISC, Blinken).</translation>
+        </message>
+        <message>
+            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population; all zero means no scheme. Fitted rates of three or more states are too fast by some tens of percent.</source>
+            <translation>Ratenschema k_ij (Zustand i nach j, Hz), ein Zustand pro Abstandspopulation; alles null heißt kein Schema. Angepasste Raten von drei oder mehr Zuständen sind um einige zehn Prozent zu schnell.</translation>
+        </message>
+        <message>
+            <source>Reference dye with known diffusion coefficient, used to calibrate the focal volume (D in µm²/s).</source>
+            <translation>Referenzfarbstoff mit bekanntem Diffusionskoeffizienten, mit dem das Fokusvolumen kalibriert wird (D in µm²/s).</translation>
+        </message>
+        <message>
+            <source>Rotation matrix</source>
+            <translation>Rotationsmatrix</translation>
+        </message>
+        <message>
+            <source>Run the precompute automatically after every scan of a folder. Switch it off for big folders if you only look at a few files.</source>
+            <translation>Die Vorausberechnung nach jedem Einlesen eines Ordners automatisch starten. Bei großen Ordnern ausschalten, wenn nur wenige Dateien angesehen werden.</translation>
+        </message>
+        <message>
+            <source>Save or transfer the estimated IRF; Simple or Advanced.</source>
+            <translation>Die geschätzte IRF speichern oder übergeben; Einfach oder Erweitert.</translation>
+        </message>
+        <message>
+            <source>Save the named setup separately. The derived channel and timing fields are written anew on Apply.</source>
+            <translation>Das benannte Setup getrennt speichern. Die abgeleiteten Kanal- und Zeitfelder werden bei Übernehmen neu geschrieben.</translation>
+        </message>
+        <message>
+            <source>Subtract the two typed backgrounds from every sample instead of the mean of the background region.</source>
+            <translation>Von jeder Probe die beiden eingegebenen Hintergründe abziehen statt des Mittelwerts des Hintergrundbereichs.</translation>
+        </message>
+        <message>
+            <source>The PDB that names the atoms; a DCD stores coordinates only, so it needs one.</source>
+            <translation>Die PDB, die die Atome benennt; eine DCD enthält nur Koordinaten und braucht deshalb eine.</translation>
+        </message>
+        <message>
+            <source>The bin width, and the traces as a file.</source>
+            <translation>Die Binbreite, und die Zeitspuren als Datei.</translation>
+        </message>
+        <message>
+            <source>The complete working definition. Apply checks it and takes it over; Cancel keeps the previous one.</source>
+            <translation>Die vollständige Arbeitsdefinition. Übernehmen prüft und übernimmt sie; Abbrechen behält die bisherige.</translation>
+        </message>
+        <message>
+            <source>The curves of the plot. Untick Show to hide a curve; the fit is unchanged.</source>
+            <translation>Die Kurven des Diagramms. Ohne Haken bei Anzeigen ist eine Kurve ausgeblendet; der Fit bleibt gleich.</translation>
+        </message>
+        <message>
+            <source>The detector setup, and its editor.</source>
+            <translation>Das Detektor-Setup und sein Editor.</translation>
+        </message>
+        <message>
+            <source>The donor-acceptor distances at which FRET models evaluate their distributions.</source>
+            <translation>Die Donor-Akzeptor-Abstände, an denen FRET-Modelle ihre Verteilungen berechnen.</translation>
+        </message>
+        <message>
+            <source>The excitation windows of the setup do not hold the pulses of this run. The details are in the Settings, under Experiment setup.</source>
+            <translation>Die Anregungsfenster des Setups enthalten die Pulse dieser Messung nicht. Einzelheiten stehen in den Einstellungen unter Experiment-Setup.</translation>
+        </message>
+        <message>
+            <source>The fit found that share; the rate outside the bursts gives {share:.1%}.</source>
+            <translation>Der Fit hat diesen Anteil gefunden; aus der Rate außerhalb der Bursts folgen {share:.1%}.</translation>
+        </message>
+        <message>
+            <source>The folder of the curves, and Clear to remove them.</source>
+            <translation>Der Ordner der Kurven, und Leeren, um sie zu entfernen.</translation>
+        </message>
+        <message>
+            <source>The list holds the potential types. The fields below it are that type's parameters.</source>
+            <translation>Die Liste enthält die Potentialtypen. Die Felder darunter sind die Parameter dieses Typs.</translation>
+        </message>
+        <message>
+            <source>The micro-time decays of each detector over the micro-time channels, with the excitation windows marked. During the run Record finds the excitation pulses in these decays: when the windows do not hold them, the detected edges are drawn in orange and the Run panel on the left offers &lt;b&gt;Update windows&lt;/b&gt; or &lt;b&gt;Keep&lt;/b&gt; -- you decide; the run goes on.</source>
+            <translation>Die Mikrozeit-Zerfälle jedes Detektors über den Mikrozeitkanälen, mit markierten Anregungsfenstern. Während der Messung findet Aufnehmen die Anregungspulse in diesen Zerfällen: Liegen sie nicht in den Fenstern, werden die erkannten Kanten orange gezeichnet, und das Messfeld links bietet &lt;b&gt;Fenster aktualisieren&lt;/b&gt; oder &lt;b&gt;Behalten&lt;/b&gt; an – die Entscheidung liegt bei Ihnen; die Messung läuft weiter.</translation>
+        </message>
+        <message>
+            <source>The part of the frame that is fitted.</source>
+            <translation>Der Teil des Bildes, der angepasst wird.</translation>
+        </message>
+        <message>
+            <source>The populations keep one shared position and width; that makes the amounts comparable between concentrations.</source>
+            <translation>Die Populationen behalten eine gemeinsame Lage und Breite; dadurch sind die Mengen zwischen den Konzentrationen vergleichbar.</translation>
+        </message>
+        <message>
+            <source>The selected burst's correlation curve and its fit (red). Drag the two vertical lines to set the fit window t_min and t_max; the wheel zooms.</source>
+            <translation>Die Korrelationskurve des gewählten Bursts und ihr Fit (rot). Die beiden senkrechten Linien ziehen, um den Fitbereich t_min und t_max zu setzen; das Mausrad zoomt.</translation>
+        </message>
+        <message>
+            <source>The trajectory to select pairs from, picked in the Input section above.</source>
+            <translation>Die Trajektorie, aus der Paare gewählt werden, oben im Abschnitt Eingabe gewählt.</translation>
+        </message>
+        <message>
+            <source>Their detector setup is loaded.</source>
+            <translation>Ihr Detektor-Setup ist geladen.</translation>
+        </message>
+        <message>
+            <source>They record no detector setup: choose one on Detector definition.</source>
+            <translation>Sie enthalten kein Detektor-Setup: eines unter Detektordefinition wählen.</translation>
+        </message>
+        <message>
+            <source>Three-colour burst tables (CSV or NPZ) of the File field. No settings of their own.</source>
+            <translation>Dreifarben-Bursttabellen (CSV oder NPZ) aus dem Feld Datei. Keine eigenen Einstellungen.</translation>
+        </message>
+        <message>
+            <source>Topology (optional)</source>
+            <translation>Topologie (optional)</translation>
+        </message>
+        <message>
+            <source>Two exchanging states with Gaussian distances (R, s). x1 is the occupancy of state 1, k_ex = k1+k2 in Hz.</source>
+            <translation>Zwei austauschende Zustände mit gaußverteilten Abständen (R, s). x1 ist die Besetzung von Zustand 1, k_ex = k1+k2 in Hz.</translation>
+        </message>
+        <message>
+            <source>Typed background</source>
+            <translation>Eingegebener Hintergrund</translation>
+        </message>
+        <message>
+            <source>Upper limit of the trace plot's y axis (counts per bin). Equal limits show the range of the data.</source>
+            <translation>Obere Grenze der y-Achse der Zeitspur (Counts pro Bin). Gleiche Grenzen zeigen den Bereich der Daten.</translation>
+        </message>
+        <message>
+            <source>VM (VV + 2G VH)</source>
+            <translation>VM (VV + 2G VH)</translation>
+        </message>
+        <message>
+            <source>Vendor files (.ptu, .spc, .ht3, …) are packed into one .pto beside the first; a stream of a .pto is unpacked to its vendor files.</source>
+            <translation>Herstellerdateien (.ptu, .spc, .ht3, …) werden in eine .pto neben der ersten gepackt; ein Strom einer .pto wird in seine Herstellerdateien entpackt.</translation>
+        </message>
+        <message>
+            <source>What you pick in the Input section decides the direction. The source is kept untouched, and what is written appears in the workspace under it.</source>
+            <translation>Die Auswahl im Abschnitt Eingabe bestimmt die Richtung. Die Quelle bleibt unberührt, und was geschrieben wird, erscheint im Arbeitsbereich darunter.</translation>
+        </message>
+        <message>
+            <source>Width of the counting time bin (µs); counts per bin are histogrammed.</source>
+            <translation>Breite des Zählintervalls (µs); die Counts pro Bin bilden das Histogramm.</translation>
+        </message>
+        <message>
+            <source>background {rate:.4g} kHz (buffer)</source>
+            <translation>Hintergrund {rate:.4g} kHz (Puffer)</translation>
+        </message>
+        <message>
+            <source>background {rate:.4g} kHz outside the bursts</source>
+            <translation>Hintergrund {rate:.4g} kHz außerhalb der Bursts</translation>
+        </message>
+        <message>
+            <source>displacement (px)</source>
+            <translation>Verschiebung (px)</translation>
+        </message>
+        <message>
+            <source>dx (px)</source>
+            <translation>dx (px)</translation>
+        </message>
+        <message>
+            <source>dy (px)</source>
+            <translation>dy (px)</translation>
+        </message>
+        <message>
+            <source>nearest-neighbour distance (px)</source>
+            <translation>Abstand zum nächsten Nachbarn (px)</translation>
+        </message>
+        <message>
+            <source>not fitted yet</source>
+            <translation>noch nicht angepasst</translation>
+        </message>
+        <message>
+            <source>pixel dwell (µs)</source>
+            <translation>Pixelverweilzeit (µs)</translation>
+        </message>
+        <message>
+            <source>predicted error (%)</source>
+            <translation>vorhergesagter Fehler (%)</translation>
+        </message>
+        <message>
+            <source>shift (px)</source>
+            <translation>Verschiebung (px)</translation>
+        </message>
+        <message>
+            <source>transition time (µs)</source>
+            <translation>Übergangszeit (µs)</translation>
+        </message>
+        <message>
+            <source>{n} photon stream(s) queued, with the detector setup stored in {file}. Press Compute.</source>
+            <translation>{n} Photonenströme eingereiht, mit dem in {file} gespeicherten Detektor-Setup. Berechnen drücken.</translation>
+        </message>
+        <message>
+            <source>|d| (px)</source>
+            <translation>|d| (px)</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
