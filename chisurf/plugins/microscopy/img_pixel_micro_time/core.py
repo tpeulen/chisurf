@@ -1,4 +1,4 @@
-"""Qt-free compute for the mean-micro-time imaging plugin."""
+"""Compute for the mean-micro-time imaging plugin."""
 
 from __future__ import annotations
 

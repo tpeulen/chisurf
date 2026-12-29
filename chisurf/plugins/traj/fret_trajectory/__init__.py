@@ -19,7 +19,7 @@ __all__ = ["FretTrajectoryApp", "make_app"]
 
 
 def __getattr__(attribute):
-    """Resolve the native surface lazily without loading an optional Qt host."""
+    """Import the window when it is asked for."""
     if attribute in __all__:
         from chisurf.plugins.traj.fret_trajectory import app
 

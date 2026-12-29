@@ -164,12 +164,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Plot from photon | `range_lo` | int | 0 … 1000000000 | The dT plot starts at this photon (counted from 0). It changes the plot only: the filter always uses every photon. |
 | Plot up to photon (0 = all) | `range_hi` | int | 0 … 1000000000 | The dT plot ends before this photon (counted from 0; 0 = all). It changes the plot only: the filter always uses every photon. |
 
-### General
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| Folder | `folder_path` | str |  | Folder containing .cor or .json.gz correlation chunk files. |
-
 ## Source
 
 - Plugin package: `chisurf/plugins/fcs/fcs_correlator/`
@@ -177,4 +171,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - UI spec: {src}`chisurf/plugins/fcs/fcs_correlator/correlator.view.json`
 - UI spec: {src}`chisurf/plugins/fcs/fcs_correlator/files.view.json`
 - UI spec: {src}`chisurf/plugins/fcs/fcs_correlator/filter.view.json`
-- UI spec: {src}`chisurf/plugins/fcs/fcs_correlator/merger.view.json`

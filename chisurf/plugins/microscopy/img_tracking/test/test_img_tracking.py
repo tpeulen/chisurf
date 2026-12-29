@@ -236,9 +236,9 @@ def test_every_view_source_is_a_callable_method():
     shows an empty panel with no error anywhere, so callability is the property
     worth asserting — see the blank plots this caught on another plugin.
     """
-    from chisurf.plugins.microscopy.img_tracking.gui.view_model import ImgTrackingViewModel
+    from chisurf.plugins.microscopy.img_tracking.gui.model import TrackingModel
 
-    model = ImgTrackingViewModel()
+    model = TrackingModel()
     model.use_simulation = True
     model.sim_n_frames = 25
     model.sim_size = 128
@@ -268,6 +268,8 @@ def test_every_view_source_is_a_callable_method():
     assert sources
     for source in sources:
         assert hasattr(model, source), f"the view spec reads '{source}', the model has none"
+        if source == "report_text":  # the report section shows a string
+            continue
         assert not isinstance(getattr(type(model), source, None), property), (
             f"'{source}' must be a method, not a property"
         )

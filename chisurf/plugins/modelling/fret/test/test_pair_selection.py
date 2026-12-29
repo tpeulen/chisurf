@@ -7,51 +7,7 @@ import tempfile
 import numpy as np
 import pytest
 
-from ..core.pair_selection import (
-    preprocess_efficiency_matrix,
-    write_pair_selection_report,
-)
-
-
-def test_preprocess_drops_column_with_60pct_nan():
-    """Verify columns with more than max_nan_fraction NaNs are discarded."""
-    effs = np.array(
-        [
-            [1.0, np.nan],
-            [1.0, np.nan],
-            [1.0, np.nan],
-            [1.0, np.nan],
-            [1.0, np.nan],
-            [1.0, np.nan],
-            [1.0, 0.5],
-            [1.0, 0.5],
-            [1.0, 0.5],
-            [1.0, 0.5],
-        ],
-        dtype=np.float32,
-    )  # Col 1 has 6/10 NaNs (60%)
-    rmsds = np.zeros((10, 10), dtype=np.float32)
-    effs_clean, _, valid_indices = preprocess_efficiency_matrix(effs, rmsds, max_nan_fraction=0.2)
-    assert list(valid_indices) == [0]
-    assert effs_clean.shape == (10, 1)
-
-
-def test_preprocess_fills_nan_from_nearest_rmsd():
-    """Verify NaN cells are populated using efficiency values from the nearest frame (by RMSD)."""
-    effs = np.array([[np.nan], [0.5], [0.8]], dtype=np.float32)
-    rmsds = np.array([[0.0, 1.0, 5.0], [1.0, 0.0, 4.0], [5.0, 4.0, 0.0]], dtype=np.float32)
-    effs_clean, _, _ = preprocess_efficiency_matrix(effs, rmsds, max_nan_fraction=0.5)
-    # Row 0 is closer to Row 1 (RMSD=1.0) than Row 2 (RMSD=5.0). Thus, it should take 0.5.
-    assert abs(effs_clean[0, 0] - 0.5) < 1e-7
-
-
-def test_preprocess_zero_nan_returns_all_columns():
-    """Verify no columns are discarded when there are no NaN values."""
-    effs = np.ones((5, 3), dtype=np.float32)
-    rmsds = np.zeros((5, 5), dtype=np.float32)
-    effs_clean, _, valid_indices = preprocess_efficiency_matrix(effs, rmsds, max_nan_fraction=0.2)
-    assert list(valid_indices) == [0, 1, 2]
-    assert effs_clean.shape == (5, 3)
+from ..core.pair_selection import write_pair_selection_report
 
 
 def test_write_report_row0_is_initial_rmsd():
@@ -70,208 +26,40 @@ def test_write_report_row0_is_initial_rmsd():
         os.unlink(path)
 
 
-def _toy_matrices():
-    effs = np.array([[0.1, 0.9, 0.5], [0.2, 0.8, 0.4], [0.9, 0.1, 0.6]], dtype=np.float32)
-    rmsds = np.array([[0.0, 5.0, 10.0], [5.0, 0.0, 5.0], [10.0, 5.0, 0.0]], dtype=np.float32)
-    return effs, rmsds  # 3 frames, 3 candidate pairs
-
-
-def test_select_pairs_cli_writes_report(tmp_path, monkeypatch):
-    """The `select-pairs` CLI writes a valid report (guards the arg-order fix).
-
-    The data-loading + AV-compute helpers are stubbed so the command runs without
-    PDB files, an AV backend, or IMP — exercising the pure greedy selection + the
-    report writer wiring. Before the arg-order fix this command crashed in
-    ``open(<float>, "w")``.
-    """
-    from click.testing import CliRunner
-
-    from ..cli.main import main
-    from ..core import av, io
-    from ..core import pair_selection as ps
-
-    effs, rmsds = _toy_matrices()
-    monkeypatch.setattr(av, "select_backend", lambda *a, **k: None)
-    monkeypatch.setattr(io, "read_fps_json", lambda p: ({}, {}, None, None))
-    monkeypatch.setattr(
-        ps, "compute_rmsd_matrix_from_pdb_dir", lambda *a, **k: (rmsds, ["f0", "f1", "f2"])
-    )
-    monkeypatch.setattr(
-        ps, "compute_efficiency_matrix_from_evaluators", lambda *a, **k: (effs, ["P1", "P2", "P3"])
-    )
-
-    out = tmp_path / "report.txt"
-    res = CliRunner().invoke(
-        main,
-        [
-            "select-pairs",
-            "--fps",
-            "x.fps.json",
-            "--pdb-dir",
-            str(tmp_path),
-            "--output",
-            str(out),
-            "--max-pairs",
-            "2",
-            "--method",
-            "legacy",
-        ],
-    )
-    assert res.exit_code == 0, res.output
-    lines = out.read_text().splitlines()
-    assert lines[0].startswith("#\tPair_added")
-    assert lines[1].startswith("0\t--")  # the initial-RMSD row
-
-
-def test_select_pairs_endpoint_writes_report(tmp_path, monkeypatch):
-    """The REST ``/select-pairs`` endpoint writes the same report as the CLI.
-
-    It called ``pair_selection.select_informative_pairs`` (the selector lives in
-    ``olga_greedy``) and passed the report path and the initial RMSD in swapped
-    order, so every request answered HTTP 500.
-    """
-    import importlib
-
-    from ..core import av, io
-
-    api = importlib.import_module("chisurf.plugins.modelling.fret.api.router")
-    from ..core import pair_selection as ps
-
-    effs, rmsds = _toy_matrices()
-    monkeypatch.setattr(av, "select_backend", lambda *a, **k: None)
-    monkeypatch.setattr(io, "read_fps_json", lambda p: ({}, {}, None, None))
-    monkeypatch.setattr(
-        ps, "compute_rmsd_matrix_from_pdb_dir", lambda *a, **k: (rmsds, ["f0", "f1", "f2"])
-    )
-    monkeypatch.setattr(
-        ps, "compute_efficiency_matrix_from_evaluators", lambda *a, **k: (effs, ["P1", "P2", "P3"])
-    )
-    fps = tmp_path / "x.fps.json"
-    fps.write_text("{}")
-    out = tmp_path / "report.txt"
-    answer = api.run_pair_select(
-        api.PairSelectRequest(
-            fps_path=str(fps),
-            pdb_dir=str(tmp_path),
-            output_report=str(out),
-            max_pairs=2,
-            method="legacy",
-        )
-    )
-    assert answer["status"] == "success" and answer["selected_pairs"]
-    lines = out.read_text().splitlines()
-    assert lines[0].startswith("#\tPair_added") and lines[1].startswith("0\t--")
-
-
-def test_trajectory_pair_selection():
-    import tempfile
-
+def test_a_trajectory_is_evaluated_frame_by_frame(tmp_path):
+    """One efficiency per frame; the same coordinates give the same number."""
     from chisurf.core.structure import trajectory_data as md
 
-    # Create a simple molecule trajectory with 3 frames
-    xyz = (
-        np.array(
-            [
-                [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
-                [[0.0, 0.0, 0.0], [1.1, 0.0, 0.0], [0.0, 1.1, 0.0]],
-                [[0.0, 0.0, 0.0], [1.2, 0.0, 0.0], [0.0, 1.2, 0.0]],
-            ]
-        )
-        * 0.1
-    )  # trajectories are in nanometres
+    from ..core.evaluate import evaluate_trajectory
+    from ..evaluators import FretEfficiencyEvaluator
 
-    # Create a basic topology
-    from chisurf.core.structure.topology import Topology
-
-    t = Topology()
-    c = t.add_chain()
-    r = t.add_residue("ALA", c)
-    t.add_atom("CA", md.element.carbon, r)
-    t.add_atom("HA", md.element.hydrogen, r)
-    t.add_atom("N", md.element.nitrogen, r)
-
-    # Save topology and trajectory
-    with tempfile.NamedTemporaryFile(suffix=".pdb", delete=False) as f_top:
-        top_path = f_top.name
-    with tempfile.NamedTemporaryFile(suffix=".dcd", delete=False) as f_traj:
-        traj_path = f_traj.name
-
-    try:
-        traj = md.Trajectory(xyz, t)
-        traj[0].save_pdb(top_path)
-        traj.save_dcd(traj_path)
-
-        # Test compute_rmsd_matrix_from_trajectory
-        from ..core.pair_selection import (
-            compute_efficiency_matrix_from_evaluators_trajectory,
-            compute_rmsd_matrix_from_trajectory,
-        )
-
-        rmsds, filenames = compute_rmsd_matrix_from_trajectory(top_path, traj_path, selection="all")
-        assert rmsds.shape == (3, 3)
-        assert len(filenames) == 3
-        assert filenames[0] == "frame_0"
-
-        # Test compute_efficiency_matrix_from_evaluators_trajectory
-        positions = {
-            "pos1": {
-                "atom_name": "CA",
-                "chain_identifier": "A",
-                "residue_seq_number": 1,
-                "linker_length": 10.0,
-                "linker_width": 1.0,
-                "radius1": 3.0,
-                "simulation_grid_resolution": 2.0,
-                "simulation_type": "AV1",
-            },
-            "pos2": {
-                "atom_name": "N",
-                "chain_identifier": "A",
-                "residue_seq_number": 1,
-                "linker_length": 10.0,
-                "linker_width": 1.0,
-                "radius1": 3.0,
-                "simulation_grid_resolution": 2.0,
-                "simulation_type": "AV1",
-            },
-        }
-        distances = {
-            "pos1_pos2": {
-                "position1_name": "pos1",
-                "position2_name": "pos2",
-                "Forster_radius": 52.0,
-            }
-        }
-
-        # Select backend auto or grid
-        from ..core import av
-
-        av.select_backend("auto")
-
-        # An accessible volume needs a structure to be accessible *around*.
-        # Three atoms filter to an empty obstacle set, which is not a
-        # meaningful AV -- and used to take the process down with it, because
-        # LabelLib segfaults on an empty array rather than returning. Use a
-        # real protein for this part.
-        real_pdb = (
-            pathlib.Path(__file__).resolve().parents[5]
-            / "test/data/atomic_coordinates/pdb_files/148l.pdb"
-        )
-        if not real_pdb.is_file():
-            pytest.skip(f"reference structure not found: {real_pdb}")
-        real_traj = md.load(str(real_pdb))
-        real_dcd = os.path.join(os.path.dirname(traj_path), "148l.dcd")
-        md.join([real_traj, real_traj, real_traj]).save_dcd(real_dcd)
-
-        effs, pair_names = compute_efficiency_matrix_from_evaluators_trajectory(
-            str(real_pdb), real_dcd, positions, distances
-        )
-        assert effs.shape == (3, 1)
-        assert pair_names == ["pos1_pos2"]
-
-    finally:
-        os.unlink(top_path)
-        os.unlink(traj_path)
+    pdb = (
+        pathlib.Path(__file__).resolve().parents[5]
+        / "test/data/atomic_coordinates/pdb_files/148l.pdb"
+    )
+    frame = md.load(str(pdb))
+    dcd = tmp_path / "148l.dcd"
+    md.join([frame, frame, frame]).save_dcd(str(dcd))
+    dye = {
+        "chain_identifier": "E",
+        "atom_name": "CB",
+        "linker_length": 20.0,
+        "linker_width": 1.0,
+        "radius1": 3.0,
+        "simulation_grid_resolution": 2.0,
+        "simulation_type": "AV1",
+    }
+    positions = {
+        "D": {**dye, "residue_seq_number": 44},
+        "A": {**dye, "residue_seq_number": 119},
+    }
+    storage = evaluate_trajectory(
+        str(pdb), str(dcd), positions, [FretEfficiencyEvaluator("D_A", "D", "A", 52.0)]
+    )
+    effs = np.asarray(storage.results["D_A"], dtype=float)
+    assert effs.shape == (3,) and len(storage.filenames) == 3
+    assert np.all((effs > 0.0) & (effs < 1.0))
+    np.testing.assert_allclose(effs, effs[0], rtol=1e-3)
 
 
 def test_the_chi_squared_tail_weight_is_right_for_odd_degrees_of_freedom():

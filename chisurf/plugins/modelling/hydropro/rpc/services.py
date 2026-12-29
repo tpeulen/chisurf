@@ -1,4 +1,4 @@
-"""ServiceDispatcher-compatible RPC handlers for HydroPro (Qt-free)."""
+"""ServiceDispatcher-compatible RPC handlers for HydroPro."""
 
 from __future__ import annotations
 

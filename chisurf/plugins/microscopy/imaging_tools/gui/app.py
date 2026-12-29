@@ -251,7 +251,7 @@ class ImagingToolsApp(ImApp):
         return json.loads(manifest.read_text(encoding="utf-8")).get("entrypoints", {}).get("emtk")
 
     def goto_role(self, role):
-        """Select a tool, building its native app on first use with the shared context applied."""
+        """Select a tool, building its window on first use with the shared context applied."""
         if role not in {row[0] for row in PANELS}:
             return False
         note = self._leave_step() if role != self.selected else ""
@@ -264,7 +264,7 @@ class ImagingToolsApp(ImApp):
         try:
             child = self._build_child(role)
             if child is None:
-                self.error = label("Native migration pending for this tool.")
+                self.error = label("not available")
                 return False
             if role == "setup":
                 self.set_setup(child.get_settings())
@@ -280,7 +280,7 @@ class ImagingToolsApp(ImApp):
             return False
 
     def _construct_child(self, role):
-        """Import and construct the native app of *role* (``None`` without one); may run on the build thread."""
+        """Import and construct the window of *role* (``None`` without one); may run on the build thread."""
         factory = self.factory(role)
         if factory is None:
             return None
@@ -295,7 +295,7 @@ class ImagingToolsApp(ImApp):
         return factory(**kwargs)
 
     def _build_child(self, role):
-        """Build the native app of *role* (once), wired to the hub; ``None`` when it has no native app."""
+        """Build the window of *role* (once), wired to the hub; ``None`` when it has none."""
         if role in self.children:
             return self.children[role]
         if role in self._prebuilt:
@@ -746,13 +746,10 @@ class ImagingToolsApp(ImApp):
                 if entry.id == SEPARATOR_BEFORE and first is not None:
                     im.separator()
                 available = bool(self.factory(entry.id))
-                title = label(entry.label) + ("" if available else " - " + label("pending"))
+                title = label(entry.label) + ("" if available else " - " + label("not available"))
                 if im.selectable(title, self.selected == entry.id, icon=entry.icon):
                     self.goto_role(entry.id)
-                im.set_item_tooltip(
-                    label(entry.description)
-                    + ("" if available else " " + label("Native migration pending for this tool."))
-                )
+                im.set_item_tooltip(label(entry.description))
                 rect = im.get_item_rect()
                 self.item_rects["entry:" + entry.id] = rect
                 first, last = first or rect, rect

@@ -43,7 +43,7 @@ _IMPORT_ROOTS = (
 
 #: Toolchain packages that must not reappear in the recipe. ChiSurf compiles
 #: nothing (see ``test_recipe_needs_no_toolchain``); what does compile --
-#: tttrlib, labellib, the local modules -- is built by build_tools/, not here.
+#: tttrlib, the local modules -- is built by build_tools/, not here.
 _TOOLCHAIN = frozenset(
     {
         "cmake",

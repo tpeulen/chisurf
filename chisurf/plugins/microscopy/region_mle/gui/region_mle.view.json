@@ -1,5 +1,6 @@
 {
-  "_comment": "Region MLE tool. AutoForm over RegionMleViewModel: an Analysis dock (CLSM + IRF file lists, detector/window, region source and Fit23 settings, Run button) plus result docks (the region image with markers, and a per-region fit table). Fits the regions the Spot Finder found by single-lifetime Poisson MLE (Fit23); it does not segment.",
+  "window": {"width": 1100, "height": 720},
+  "_comment": "Region MLE, drawn by emtk.view_form over RegionMleModel (gui/model.py). The three top-level sections are the three dock windows of gui/app.py; the custom sections path_list, region_list, image_browser and decay_panel are drawn by callbacks registered in app.py (FormState.custom).",
   "sections": [
     {
       "type": "dock_area",
@@ -11,19 +12,19 @@
           "description": "Input data, regions and fit settings.",
           "title": "Analysis",
           "n_col": 1,
-          "collapsed": false,
           "sections": [
             {"type": "info", "wrap": true, "source": "info_html", "height": 60},
             {"type": "custom", "key": "path_list", "target": "sel_files", "title": "CLSM imaging files",
-             "options": {"add_folders": false, "dialog_filter": "Photon data (*.pto *.ptu *.ht3 *.spc *.pt3);;All files (*)"},
-             "description": "Confocal (CLSM) TTTR image file(s) to analyse. Drag-drop to add."},
+             "options": {"add": "add_files"},
+             "description": "Confocal (CLSM) TTTR image file(s) to analyse, picked from the Datasets workspace (drop the files on the ChiSurf window to add them there)."},
             {"type": "custom", "key": "path_list", "target": "sel_irf_files", "title": "IRF file",
-             "options": {"add_folders": false, "dialog_filter": "Photon data (*.pto *.ptu *.ht3 *.spc *.pt3);;All files (*)"},
-             "description": "IRF TTTR measurement (the first file is used)."},
+             "options": {"add": "add_irf"},
+             "description": "IRF TTTR measurement (the first file is used), picked from the Datasets workspace."},
             {"type": "custom", "key": "region_list", "target": "regions", "title": "Analysis region",
-             "options": {"image_attr": "segmentation_image", "extent_attr": "analysis_extent",
-                         "intensity_unit": "ph", "refresh_on": ["region", "done", "preview"]},
              "description": "Restricts which of the detected regions are fitted — one cell, one illuminated patch, a field with the bright edge cropped off. Draw one, or load a saved region, a mask or a segmentation; several combine by the rule below. Empty = the whole frame."},
+            {"type": "choice", "attr": "detector", "label": "Detector", "options_source": "detector_names", "call": "select_detector",
+             "hidden_when": {"attr": "one_detector", "equals": true},
+             "description": "The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF."},
             {"type": "value", "attr": "detector_chs_text", "kind": "str", "label": "Detector channels",
              "description": "Space-separated routing channels, VV and VH in turn (0 1: VV on channel 0, VH on channel 1)."},
             {"type": "value", "attr": "mtr_start", "kind": "int", "label": "Fit start", "minimum": 0, "maximum": 1000000,
@@ -32,13 +33,17 @@
              "description": "Fit-window stop on the binned micro-time axis."},
             {"type": "value", "attr": "micro_time_binning", "kind": "int", "label": "Micro-time binning", "minimum": 1, "maximum": 100000,
              "description": "Integer down-binning of the micro-time axis before fitting."},
-            {"type": "panel", "description": "How regions are defined: from saved masks or detected spots.", "title": "Regions", "n_col": 2, "collapsed": true, "sections": [
+            {"type": "panel", "title": "Regions", "n_col": 2, "collapsible": true,
+             "description": "Which detection to fit and how many photons a region needs.",
+             "sections": [
               {"type": "value", "attr": "region_set", "kind": "str", "label": "Detection",
                "description": "Which detection in the measurement's container to fit, when it holds more than one. Regions are found by the Spot Finder; this tool fits the ones it is given."},
               {"type": "value", "attr": "min_photons", "kind": "int", "label": "Min photons", "minimum": 1, "maximum": 10000000,
                "description": "Regions with fewer photons in the fit window are not fitted; they keep a row, with NaN parameters."}
             ]},
-            {"type": "panel", "description": "Fit23 maximum-likelihood decay model and its fixed and free parameters.", "title": "Fit (Fit23)", "n_col": 2, "collapsed": true, "sections": [
+            {"type": "panel", "title": "Fit (Fit23)", "n_col": 2, "collapsible": true,
+             "description": "Start values of the single-lifetime Poisson MLE and which of them are held fixed.",
+             "sections": [
               {"type": "value", "attr": "tau", "kind": "float", "label": "τ (ns)", "decimals": 3, "minimum": 0.0, "maximum": 1000.0,
                "description": "Initial fluorescence lifetime."},
               {"type": "toggle", "attr": "fix_tau", "label": "fix τ", "description": "Hold the lifetime fixed."},
@@ -58,14 +63,15 @@
               {"type": "toggle", "attr": "p2s_twoIstar", "label": "2I* (P+2S)", "description": "Optimise P+2S instead of P and S separately."},
               {"type": "toggle", "attr": "soft_bifl_scatter", "label": "BIFL scatter", "description": "Reduce Istar by the background contribution."}
             ]},
-            {"type": "button_row", "buttons": [
-              {"label": "Load example", "icon": "🧪", "action": "load_example", "description": "Simulate a field whose regions have known lifetimes, detect them with the standard workflow, and fill this panel in — so a fitted lifetime can be checked against an answer."},
-              {"label": "👁️ Preview", "action": "request_preview", "description": "Measure the regions about to be fitted, without fitting them — the same regions the run uses."},
+            {"type": "button_row", "description": "Load the demo, preview the regions, run the fit or export the table.", "buttons": [
+              {"label": "Preview", "action": "request_preview", "description": "Measure the regions about to be fitted, without fitting them — the same regions the run uses."},
               {"label": "Run", "role": "primary", "icon": "▶️", "action": "request_run", "description": "Fit every detected region in every selected file; writes molecule_data.tsv + joint_output.tsv."},
               {"label": "Export…", "icon": "📤", "action": "request_export", "description": "Export the combined per-molecule table (all files) to a TSV/CSV."}
             ]},
-            {"type": "value", "attr": "results_tsv", "kind": "file", "label": "Open results",
-             "description": "Reopen a saved molecule_data.tsv (or joint_output.tsv) from a previous analysis to browse its molecules."}
+            {"type": "button_row", "description": "Reopen a saved analysis.", "buttons": [
+              {"label": "Open results…", "action": "request_open_results",
+               "description": "Reopen a saved molecule_data.tsv (or joint_output.tsv) from a previous analysis to browse its molecules."}
+            ]}
           ]
         },
         {"type": "custom", "key": "image_browser", "target": "segmentation_image", "title": "Regions",
@@ -78,8 +84,7 @@
          "description": "Browse the detected regions; the canvas marks the selected one and the panel shows its Fit23 result."},
         {"type": "custom", "key": "decay_panel", "target": "current_region_curves",
          "title": "Decay",
-         "options": {"x_label": "micro-time channel (VV | VH)",
-                     "refresh_on": ["results", "done", "preview"]},
+         "options": {"x_label": "micro-time channel (VV | VH)"},
          "description": "VV/VH decay of the selected region with the fitted Fit23 model, the IRF and the background overlaid, and the weighted residuals above sharing the time axis — the same panel the burst-wise MLE draws."}
       ]
     }

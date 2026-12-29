@@ -1,18 +1,16 @@
 """The toolkit-free chimol window the suite drives, in-process.
 
-What this replaces
-------------------
-The suite used to build ``chimol.hosts.qt.window.MolViewPluginWindow`` -- a
-``QMainWindow`` around a ``QWidget`` viewer -- and pump a ``QApplication``
-between steps. That window is the legacy host: ChiSurf shows chimol through
+What it is
+----------
+ChiSurf shows chimol through
 :class:`chimol.hosts.native.app.ChimolApp` (an offscreen ``rendercanvas``
 blitted onto an emtk surface by ``chisurf.plugins.chimol.app``), and the
 browser and ``python -m chimol`` build the same thing. So the window a test
 drives is that one: the same ``HeadlessViewer``, the same ``Cmd`` wired to the
 in-viewport prompt, the same chrome, with no toolkit in the process.
 
-Why in-process works now
-------------------------
+Why in-process works
+--------------------
 ``ChimolApp`` builds a ``HeadlessViewer`` whatever was imported first (chimol
 ``36d8739``), so a test module here no longer needs the child process that
 :mod:`.toolkit_free` uses for the "Qt must be unimportable" proofs.

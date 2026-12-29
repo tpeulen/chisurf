@@ -2,7 +2,7 @@
 
 This directory contains small, maintenance-oriented scripts that help keep
 `chisurf`'s global **parameter registry**
-(`chisurf/settings/constants/parameter_registry.json`) in sync with the
+(`chisurf/core/settings/constants/parameter_registry.json`) in sync with the
 codebase and with the FCS/TCSPC model definitions, as well as with the
 flrCIF standard dictionary used by MMFDB export.
 
@@ -33,18 +33,18 @@ interface (e.g. `python -m build_tools.dev_utils.export_fitting_parameters`).
   # From the repository root
   python -m build_tools.dev_utils.export_fitting_parameters \
       --root chisurf \
-      --output chisurf/settings/constants/parameter_registry.json
+      --output chisurf/core/settings/constants/parameter_registry.json
 
   # Optionally include tests in the scan
   python -m build_tools.dev_utils.export_fitting_parameters --include-tests
   ```
 
 - **`export_fcs_parameters.py`**  
-  Parses the FCS model definitions from `models/fcs/models.yaml` and injects
+  Parses the FCS model definitions from `chisurf/core/models/fcs/models.yaml` and injects
   the discovered parameter names into the registry, under the `fcs.*`
   namespace.
 
-  - Reads the FCS models YAML (`models/fcs/models.yaml` by default).
+  - Reads the FCS models YAML (`chisurf/core/models/fcs/models.yaml` by default).
   - Builds a mapping `parameter -> set of model names` based on the
   `initial` sections.
   - For each parameter `p`, ensures there is a registry entry `fcs.p` with
@@ -61,8 +61,8 @@ interface (e.g. `python -m build_tools.dev_utils.export_fitting_parameters`).
   ```bash
   python -m build_tools.dev_utils.export_fcs_parameters \
       --root chisurf \
-      --yaml chisurf/models/fcs/models.yaml \
-      --output chisurf/settings/constants/parameter_registry.json
+      --yaml chisurf/core/models/fcs/models.yaml \
+      --output chisurf/core/settings/constants/parameter_registry.json
   ```
 
 - **`fill_fcs_descriptions.py`**  
@@ -81,7 +81,7 @@ interface (e.g. `python -m build_tools.dev_utils.export_fitting_parameters`).
   ```bash
   python -m build_tools.dev_utils.fill_fcs_descriptions \
       --root chisurf \
-      --output chisurf/settings/constants/parameter_registry.json
+      --output chisurf/core/settings/constants/parameter_registry.json
   ```
 
 ## Typical workflow

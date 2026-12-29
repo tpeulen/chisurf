@@ -1,6 +1,7 @@
-# FRET Modeling FastAPI Web API Reference
+# FRET modelling over HTTP
 
-The FRET modeling plugin provides a FastAPI web service in `api/router.py`. It can be run standalone or included in larger web applications.
+`api/router.py` is a FastAPI application. It runs alone or as a part of a larger one. Docking has no route here: use
+`csc fret imp` or the RPC methods `fret.*`.
 
 ## Launching the Web Service
 Start the API locally using `uvicorn`:
@@ -11,30 +12,10 @@ You can view the interactive documentation at `http://127.0.0.1:8000/docs`.
 
 ## Endpoints
 
-### `GET /fret/info-backends`
-Get information about available and active AV backends.
-- **Response**: `BackendInfoResponse`
-
 ### `POST /fret/info`
 Parse and summarize an `fps.json` file.
 - **Request Body**: `InfoRequest`
 - **Response**: `InfoResponse`
-
-### `POST /fret/dock`
-Run rigid-body docking.
-- **Request Body**: `DockRequest`
-
-### `POST /fret/refine`
-Run iterative structure refinement.
-- **Request Body**: `RefineRequest`
-
-### `POST /fret/bootstrap`
-Run parametric bootstrap error analysis.
-- **Request Body**: `BootstrapRequest`
-
-### `POST /fret/sample`
-Run Metropolis MC trajectory sampling.
-- **Request Body**: `SampleRequest`
 
 ### `POST /fret/screen`
 Screen structure library files.

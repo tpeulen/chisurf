@@ -21,8 +21,7 @@ Ideal for comparing experimental FRET data with structural models from molecular
 
 ## Requirements
 
-- ChiSurf's trajectory readers (`chisurf.core.structure.trajectory_data`) and κ² code; no Qt for the emtk window
-  (`app.py`), Qt only for the legacy AutoForm widget (`gui.py`).
+- ChiSurf's trajectory readers (`chisurf.core.structure.trajectory_data`) and κ² code; emtk for the window (`app.py`).
 
 ## Usage
 

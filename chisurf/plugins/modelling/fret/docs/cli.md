@@ -1,86 +1,63 @@
-# FRET Modeling CLI Reference
+# FRET modelling on the command line
 
-The FRET modeling CLI is built using the `click` library and provides command-line interfaces for all modeling tasks.
+`csc fret <command> --help` lists the options of a command.
 
-## Subcommands
+## `info`
 
-### `info-backends`
-Prints available and active Accessible Volume (AV) simulation backends.
+Prints the positions and distances of an `fps.json`.
+
 ```bash
-python -m chisurf.plugins.modelling.fret info-backends
+csc fret info --fps labeling.fps.json
 ```
 
-### `info`
-Prints a summary of positions and distances configured in an `fps.json` file.
+## `convert-fps`
+
+Turns the labelling-position table of FPS (`LPs.txt`, with the `Distances.txt` beside it) into an `fps.json`.
+
 ```bash
-python -m chisurf.plugins.modelling.fret info --fps labeling.fps.json
+csc fret convert-fps --lps LPs.txt --pdb protein.pdb,dna.pdb --out labeling.fps.json
 ```
 
-### `dock`
-Runs rigid-body docking using FRET-restraints.
+## `imp`: docking
+
+| Command | What it does |
+|---|---|
+| `csc fret imp info` | Says whether IMP and IMP.bff are available |
+| `csc fret imp score` | Scores a structure against the FRET restraints |
+| `csc fret imp dock` | Docks rigid bodies, by minimization or by Monte Carlo |
+| `csc fret imp dock-project` | Docks what a saved docking project describes |
+| `csc fret imp refine` | Refines a pose locally |
+| `csc fret imp screen` | Scores and ranks a structure library |
+| `csc fret imp errors` | Repeats the docking from random starts and reports the spread |
+| `csc fret imp distributions` | Writes the distance distributions of a structure |
+
 ```bash
-python -m chisurf.plugins.modelling.fret dock \
-    --fps labeling.fps.json \
-    --pdb structure.pdb \
-    --output dock_out/ \
-    --n-trials 3 \
-    --max-iterations 50000
+csc fret imp dock --pdb protein.pdb,dna.pdb --fps labeling.fps.json --out dock_out/
 ```
 
-### `refine`
-Runs iterative docking and AV recalculation cycles.
-```bash
-python -m chisurf.plugins.modelling.fret refine \
-    --fps labeling.fps.json \
-    --pdb structure.pdb \
-    --output refined_out/ \
-    --n-cycles 3
-```
-
-### `bootstrap`
-Runs parametric bootstrap error estimation.
-```bash
-python -m chisurf.plugins.modelling.fret bootstrap \
-    --fps labeling.fps.json \
-    --pdb structure.pdb \
-    --output boot_out/ \
-    --n-bootstrap 100
-```
-
-### `sample`
-Generates Metropolis Monte Carlo coordinates trajectory.
-```bash
-python -m chisurf.plugins.modelling.fret sample \
-    --fps labeling.fps.json \
-    --pdb structure.pdb \
-    --output sample_out/ \
-    --n-samples 1000
-```
-
-### `screen`
+## `screen`
 Screens a directory of structure files.
 ```bash
-python -m chisurf.plugins.modelling.fret screen \
+csc fret screen \
     --fps labeling.fps.json \
     --pdb-dir structures/ \
     --output screening.csv \
     --n-threads 4
 ```
 
-### `evaluate`
-Performs OLGA-style structure evaluations.
+## `evaluate`
+Evaluates one structure (`--pdb`), a folder (`--pdb-dir`) or a trajectory (`--top` and `--traj`) with Olga's evaluators.
 ```bash
-python -m chisurf.plugins.modelling.fret evaluate \
+csc fret evaluate \
     --fps labeling.fps.json \
-    --pdb structures_dir/ \
-    --input-type "PDB Directory" \
+    --pdb-dir structures/ \
     --output evaluation.csv
 ```
 
-### `select-pairs`
+## `select-pairs`
 Selects optimal informative label pairs from ensemble.
 ```bash
-python -m chisurf.plugins.modelling.fret select-pairs \
+csc fret select-pairs \
     --fps labeling.fps.json \
     --pdb-dir ensemble/ \
     --output select_report.txt \
@@ -91,8 +68,7 @@ The selection is IMP.bff's `design_probe_network`. `--method network` (the
 default) is `ProbeNetworkSelection`: Olga's expected RMSD plus the terms given
 in `--options` (labelling scores, model confidence, pair benefit, kinetics).
 `--method olga` is Olga's pair greedy (Dimura et al.), `--method sites` the
-greedy over labelling sites (homo-oligomers), `--method legacy` chisurf's
-earlier evaluator pipeline. `--measure` is `E` (default), `Emp`, or a distance
+greedy over labelling sites (homo-oligomers). `--measure` is `E` (default), `Emp`, or a distance
 (`RDAMean`, `RDAMeanE`, `Rmp`; EPR/DEER); `--err` is in its units (default
 0.05 for E, 2 A for distances). `--plan network.fps.json` writes the chosen
 network, ready to measure and screen.

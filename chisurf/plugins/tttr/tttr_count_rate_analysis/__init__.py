@@ -2,7 +2,7 @@
 
 Drop TTTR files and compute the count rate per detector channel in each file,
 then plot the count rate vs file and report the mean and standard deviation over
-all files. Ported to the new-style AutoForm + JSON view (``gui/``): a Qt-free
+all files. The window (``gui/``):
 :class:`~.gui.view_model.CountRateViewModel` drives the detector channel-
 definition page, the file list, the count-rate plot and the results table laid
 out from ``count_rate.view.json``.

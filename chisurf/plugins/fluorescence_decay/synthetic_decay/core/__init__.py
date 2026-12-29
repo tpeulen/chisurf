@@ -1,4 +1,4 @@
-"""Qt-free core for the synthetic decay generator plugin."""
+"""Core for the synthetic decay generator plugin."""
 
 from .algorithms import compute_component_decay, compute_decay
 

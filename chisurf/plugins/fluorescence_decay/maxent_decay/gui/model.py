@@ -22,24 +22,6 @@ def open_fits():
     return [fit for group in fit_objects() for fit in getattr(group, "grouped_fits", [group])]
 
 
-def open_datasets():
-    from chisurf.core.api import dataset_objects
-    from chisurf.core.data import DataGroup
-
-    result = []
-
-    def collect(data):
-        if isinstance(data, (list, tuple, DataGroup)):
-            for member in data:
-                collect(member)
-        elif hasattr(data, "x") and hasattr(data, "y"):
-            result.append(data)
-
-    for data in dataset_objects():
-        collect(data)
-    return result
-
-
 def solve_snapshot(snapshot, nu=None, errors=True):
     p = snapshot["parameters"]
     s = p["settings"]
@@ -268,19 +250,6 @@ class MEMModel:
             build_tau_grid(s.tau_min, s.tau_max, s.tau_bins)
             if s.mode == "lifetime"
             else build_distance_grid(s.R0, s.r_min_frac, s.r_max_frac, s.r_bins)
-        )
-
-    def load_prior(self, path):
-        try:
-            values = np.loadtxt(path, ndmin=1)
-        except ValueError:
-            values = np.loadtxt(path, ndmin=1, delimiter=",")
-        if not np.isfinite(values).all() or not values.size:
-            raise ValueError("Prior must contain finite values.")
-        self.priors[self.settings.mode] = (
-            (values[:, 0], values[:, 1])
-            if values.ndim == 2 and values.shape[1] >= 2
-            else values.ravel()
         )
 
     def prior(self):

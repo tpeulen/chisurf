@@ -15,8 +15,8 @@ from chisurf.plugins.misc.games._audio import AUTO, resolve_audio
 from chisurf.plugins.misc.games._base import GameApp
 from chisurf.plugins.misc.games._keys import blocked
 
+from ..._pixel_font import pixel_text, text_width
 from ..core.game import GuessStatus, NumberQuestGame
-from .drawing import pixel_text, text_width
 
 NS_PER_UNIT = 0.1
 VIEW_W, VIEW_H = 420, 340

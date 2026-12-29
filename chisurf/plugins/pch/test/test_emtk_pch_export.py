@@ -1,4 +1,4 @@
-"""Save Results pressed with the pointer: the two PNGs of the Qt tool are written again."""
+"""Save Results pressed with the pointer: two PNGs are written."""
 
 import time
 from pathlib import Path

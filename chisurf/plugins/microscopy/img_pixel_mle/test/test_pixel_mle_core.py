@@ -1,4 +1,4 @@
-"""Headless tests for the Qt-free pixel-wise FLIM MLE core.
+"""Headless tests for the pixel-wise FLIM MLE core.
 
 Driven by a real confocal FLIM TTTR image from the ``tttr-data`` collection.
 Skips cleanly when tttrlib or the external test image is unavailable.

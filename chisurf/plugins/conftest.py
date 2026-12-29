@@ -13,5 +13,3 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 _topdir = pathlib.Path(__file__).resolve().parents[2]
 if str(_topdir) not in sys.path:
     sys.path.insert(0, str(_topdir))
-
-# No Qt here: plugins are emtk apps and import no Qt binding.

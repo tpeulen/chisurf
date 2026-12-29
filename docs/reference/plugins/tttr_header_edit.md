@@ -61,14 +61,9 @@ The index -1 marks an entry that is not part of a list. Entries of an unknown ty
 
 ## Parameters
 
-Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| json_text | `json_text` | text |  | Live JSON view of the full TTTR header with the edited tags. |
+This plugin's window is an EMTK app without declarative parameter sections: its controls are described in the plugin's guide. Any fit/model parameter it edits is defined in the [parameter glossary](../parameters.md).
 
 ## Source
 
 - Plugin package: `chisurf/plugins/tttr/tttr_header_edit/`
 - Manifest: {src}`chisurf/plugins/tttr/tttr_header_edit/manifest.json`
-- UI spec: {src}`chisurf/plugins/tttr/tttr_header_edit/gui/header.view.json`

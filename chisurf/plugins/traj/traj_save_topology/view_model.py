@@ -1,11 +1,9 @@
-"""Qt-free view-model backing the Save-Topology tool.
+"""View-model backing the Save-Topology tool.
 
 :class:`SaveTopologyViewModel` holds the interactive state (the loaded
 trajectory path and a running log) and performs the actual work — loading the
 first frame of a trajectory through ChiSurf's trajectory readers and writing it out as a
-topology/structure file. It is deliberately free of Qt so the logic can be
-unit-tested headlessly; the GUI (``sections`` + ``widget``) owns all Qt concerns
-and drives this model.
+topology/structure file. The window (``app.py``) draws and drives this model.
 
 Mirrors :class:`chisurf.plugins.tttr.tttr_splitter.gui.view_model.SplitterViewModel`.
 """
@@ -14,23 +12,14 @@ from __future__ import annotations
 
 import html
 import logging
-import pathlib
 import time
 from collections.abc import Callable
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "save_topology.view.json"
-
 
 class SaveTopologyViewModel:
-    """State + logic for the Save-Topology tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``save_topology.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
+    """State + logic for the Save-Topology tool."""
 
     def __init__(self) -> None:
         self.trajectory_filename: str = ""

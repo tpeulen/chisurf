@@ -485,7 +485,7 @@ def open_tttr(
         which answers an unknown type with an empty object rather than an error.
     channel_luts : dict, optional
         Mapping ``{routing_channel: NTAC_fract}`` of cumulative TAC-linearization
-        LUTs (see :mod:`chisurf.plugins.tttr.tttr_lut_tools.core.tac_lut`). Only
+        LUTs (see :mod:`chisurf.plugins.tttr.tttr_lut_tools.api.lut`). Only
         applied when *apply_lut* is true.
     channel_shifts : dict, optional
         Mapping ``{routing_channel: int}`` of photon-level micro-time shifts

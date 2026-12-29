@@ -1,9 +1,9 @@
 """Time-resolved anisotropy wizard plugin.
 
 Guided construction of a linked VV/VH global anisotropy fit. The plugin follows
-the new standard: a Qt-free :mod:`.core` (IRF correction, spectrum I/O, the VV/VH
-link plan) reused by both the GUI and CLI, a native emtk :mod:`.gui` (steps from
-``anisotropy.view.json``, forms from ``gui/anisotropy_emtk.view.json``) and a :mod:`.cli`.
+the new standard: a :mod:`.core` (IRF correction, spectrum I/O, the VV/VH
+link plan) reused by both the GUI and CLI, a :mod:`.gui` (steps and forms from
+``gui/anisotropy.view.json``) and a :mod:`.cli`.
 """
 
 from pathlib import Path

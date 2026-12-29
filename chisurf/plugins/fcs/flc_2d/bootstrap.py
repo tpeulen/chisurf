@@ -301,7 +301,7 @@ def separate_data_2d_fdc(
         )
     }
     counts, spans = [], []
-    trim = slice(1, lint_imax)  # see core.create_2d_fdc_numba_int
+    trim = slice(1, lint_imax)  # see core.create_2d_fdc_ticks
 
     def run(macro, micro, lag, cap, forward_only):
         lin, log = _pairs(

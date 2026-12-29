@@ -16,11 +16,9 @@ def test_tool_builds_and_generates():
 
 
 def test_spectrum_edit_add_remove():
-    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.view_model import (
-        SyntheticDecayViewModel,
-    )
+    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.model import SyntheticDecayModel
 
-    m = SyntheticDecayViewModel()
+    m = SyntheticDecayModel()
     n0 = len(m.spectrum_rows)
     m.add_row()
     assert len(m.spectrum_rows) == n0 + 1
@@ -32,11 +30,9 @@ def test_spectrum_edit_add_remove():
 
 
 def test_shot_noise_path_changes_output():
-    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.view_model import (
-        SyntheticDecayViewModel,
-    )
+    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.model import SyntheticDecayModel
 
-    m = SyntheticDecayViewModel()
+    m = SyntheticDecayModel()
     m.generate()
     ideal = list(m._y)
     m.shot_noise = True
@@ -51,11 +47,9 @@ def test_shot_noise_path_changes_output():
 
 
 def test_vm_mode_plots_decay_and_r():
-    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.view_model import (
-        SyntheticDecayViewModel,
-    )
+    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.model import SyntheticDecayModel
 
-    m = SyntheticDecayViewModel()
+    m = SyntheticDecayModel()
     assert m.polarization == "vm"
     m.generate()
     series = m.decay_series()
@@ -68,11 +62,9 @@ def test_vm_mode_plots_decay_and_r():
 
 
 def test_vvvh_mode_plots_pair():
-    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.view_model import (
-        SyntheticDecayViewModel,
-    )
+    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.model import SyntheticDecayModel
 
-    m = SyntheticDecayViewModel()
+    m = SyntheticDecayModel()
     m.set_polarization("vv/vh")
     assert m.is_vv_vh() and m.polarization == "vv/vh"
     m.g_factor = 1.6
@@ -85,11 +77,9 @@ def test_vvvh_mode_plots_pair():
 
 
 def test_vvvh_dataset_group_carries_calibration():
-    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.view_model import (
-        SyntheticDecayViewModel,
-    )
+    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.model import SyntheticDecayModel
 
-    m = SyntheticDecayViewModel()
+    m = SyntheticDecayModel()
     m.set_polarization("vv/vh")
     m.g_factor = 1.6
     m.l1, m.l2 = 0.04, 0.07
@@ -109,11 +99,9 @@ def test_vvvh_dataset_group_carries_calibration():
 
 
 def test_vm_dataset_group_is_single_curve():
-    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.view_model import (
-        SyntheticDecayViewModel,
-    )
+    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.model import SyntheticDecayModel
 
-    m = SyntheticDecayViewModel()
+    m = SyntheticDecayModel()
     m.generate()
     group = m.build_dataset_group()
     assert group is not None and len(group) == 1
@@ -131,11 +119,9 @@ def test_send_to_fit_creates_polarized_group():
     import chisurf as cs
     from chisurf.core.models.description import for_family
     from chisurf.macros import core_data, core_fit
-    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.view_model import (
-        SyntheticDecayViewModel,
-    )
+    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.model import SyntheticDecayModel
 
-    m = SyntheticDecayViewModel()
+    m = SyntheticDecayModel()
     m.set_polarization("vv/vh")
     m.g_factor = 1.5
     m.l1, m.l2 = 0.05, 0.08
@@ -173,11 +159,9 @@ def test_vvvh_save_writes_vv_vh_file(tmp_path):
     import numpy as np
 
     from chisurf.plugins.core.formats.vv_vh import read_vv_vh
-    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.view_model import (
-        SyntheticDecayViewModel,
-    )
+    from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.model import SyntheticDecayModel
 
-    m = SyntheticDecayViewModel()
+    m = SyntheticDecayModel()
     m.set_polarization("vv/vh")
     m.g_factor = 1.4
     m.l1, m.l2 = 0.03, 0.05

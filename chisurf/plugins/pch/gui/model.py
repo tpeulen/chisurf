@@ -1,8 +1,8 @@
-"""Qt-free state and actions of the PCH tool.
+"""State and actions of the PCH tool.
 
 The emtk app (:mod:`.app`) draws this model; the photon counting itself and the
 model fit stay in the plugin's backend services, reached through
-:class:`~.client.PCHClient` exactly as the Qt tool reached them.  Every action
+:class:`~.client.PCHClient`.  Every action
 that does real work (``load_path``, ``compute_now``, ``fit_now``) is a plain
 method, so it runs headless and inside :class:`chisurf.emtk.jobs.SnapshotJob`.
 """
@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 #: Photon-stream files this tool opens (lower-case, with the dot).
 TTTR_SUFFIXES = (".ptu", ".ht3", ".t2r", ".t3r", ".pto", ".spc")
 
-#: Qt-style file-dialog filter built from :data:`TTTR_SUFFIXES`.
+#: File-dialog filter built from :data:`TTTR_SUFFIXES`.
 TTTR_FILE_FILTER = "TTTR (" + " ".join(f"*{s}" for s in TTTR_SUFFIXES) + ");;All files (*)"
 
 #: Points kept per plotted trace; a trace of a million bins is reduced to the
@@ -199,7 +199,7 @@ class PchModel:
         )
 
     def edit_species(self, record: dict, key: str, value: Any) -> None:
-        """A table cell was typed: keep the number non-negative, as the Qt spin box did."""
+        """A table cell was typed: keep the number non-negative."""
         try:
             record[key] = min(max(float(value), 0.0), 1e6)
         except (TypeError, ValueError):
@@ -473,7 +473,7 @@ class PchModel:
 
     # ── file output ────────────────────────────────────────────────────
     def save_outputs(self, base: str) -> None:
-        """Write ``<base>.npz`` / ``.csv`` / ``.txt`` (the data outputs of the Qt tool)."""
+        """Write ``<base>.npz`` / ``.csv`` / ``.txt``."""
         if self.result is None:
             raise RuntimeError("Compute the histogram first.")
         p_fit_arr = np.array(self.fit_result.p_fit) if self.fit_result is not None else np.array([])
@@ -509,7 +509,7 @@ class PchModel:
         ax.legend()
 
     def save_pictures(self, base: str) -> None:
-        """Write ``<base>_histogram.png`` and ``<base>_window.png`` (CPU-rasterised, no Qt).
+        """Write ``<base>_histogram.png`` and ``<base>_window.png`` (drawn without a window).
 
         The histogram picture is the P(k) plot with its fit; the window picture stacks the
         intensity trace above it.

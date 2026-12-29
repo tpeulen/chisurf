@@ -826,10 +826,5 @@ def _write_json(path: Path, result: api.DecaySimulationResult) -> None:
     path.write_text(json.dumps(payload, indent=2), encoding="utf8")
 
 
-#: Kept as a module-level alias so existing callers keep working; the template
-#: itself is domain logic and lives in :mod:`quest.project`.
-_template_project = template_project
-
-
 if __name__ == "__main__":
     cli()

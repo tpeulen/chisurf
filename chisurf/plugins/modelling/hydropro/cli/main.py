@@ -1,4 +1,4 @@
-"""Click-based CLI for HYDROPRO / HYDRO++ runs (Qt-free)."""
+"""Click-based CLI for HYDROPRO / HYDRO++ runs."""
 
 from __future__ import annotations
 

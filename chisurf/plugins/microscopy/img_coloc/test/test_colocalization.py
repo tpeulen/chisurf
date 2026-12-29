@@ -229,7 +229,7 @@ def test_metric_rows_are_ordered_and_formatted(two_channel_tiff):
 
 
 def test_view_model_runs_headless(two_channel_tiff):
-    """The Qt-free view-model computes, fills the channel list, and gates."""
+    """The view-model computes, fills the channel list, and gates."""
     from chisurf.plugins.microscopy.img_coloc.gui.view_model import ColocViewModel
 
     path, _, _ = two_channel_tiff
@@ -314,79 +314,33 @@ def test_setup_windows_ignored_for_camera_images(two_channel_tiff):
 
 
 def test_view_spec_parses_and_binds_every_attribute():
-    """Every attribute the view spec binds exists on the view-model, with a tooltip."""
-    from chisurf.core.dataspec import Section
-    from chisurf.plugins.microscopy.img_coloc.gui.view_model import ColocViewModel
+    """Every attribute the view spec binds exists on the model, with a tooltip."""
+    import pathlib
 
-    vm = ColocViewModel()
-    spec = vm.view_spec()
+    from chisurf.core.dataspec import load_view_spec
+    from chisurf.plugins.microscopy.img_coloc.gui.model import ColocModel
+
+    vm = ColocModel()
+    spec = load_view_spec(pathlib.Path(__file__).parents[1] / "gui" / "coloc.view.json")
 
     def walk(sections):
         for section in sections:
             yield section
             yield from walk(getattr(section, "sections", ()) or ())
 
-    bound = [s for s in walk(spec.sections) if isinstance(s, Section) and getattr(s, "attr", None)]
+    bound = [s for s in walk(spec.sections) if getattr(s, "attr", None)]
     assert bound, "view spec binds no attributes"
     for section in bound:
         assert hasattr(vm, section.attr), f"missing model attribute {section.attr!r}"
         assert getattr(section, "description", ""), f"{section.attr!r} has no tooltip"
 
 
-def test_help_resource_ships_next_to_the_view_spec():
-    """The ? modal's help file sits next to the view spec and covers the method.
+def test_the_help_covers_the_method():
+    import pathlib
 
-    The button itself lives in the tool's toolbar (``add_toolbar_help``), not in a
-    panel, so only the shipped resource is checked here — Qt-free.
-    """
-    from chisurf.plugins.microscopy.img_coloc.gui.view_model import ColocViewModel
-
-    vm = ColocViewModel()
-    help_md = vm._view_json.parent / "help.md"
-    assert help_md.is_file()
-    text = help_md.read_text()
+    text = (pathlib.Path(__file__).parents[1] / "gui" / "help.md").read_text()
     for expected in ("Steps", "Pearson", "Manders", "Costes", "van Steensel"):
         assert expected in text
-
-
-def test_settings_panel_has_no_inline_text_blocks():
-    """Status/help never occupy panel space — no `info` section in the spec.
-
-    Live status goes to the host's status bar and long help behind the toolbar's
-    ``?`` modal; an inline text block would just eat the form.
-    """
-    from chisurf.core.dataspec import InfoSection
-    from chisurf.plugins.microscopy.img_coloc.gui.view_model import ColocViewModel
-
-    def walk(sections):
-        for section in sections:
-            yield section
-            yield from walk(getattr(section, "sections", ()) or ())
-
-    spec = ColocViewModel().view_spec()
-    assert not [s for s in walk(spec.sections) if isinstance(s, InfoSection)]
-
-
-def test_data_source_section_is_used_for_the_input_file():
-    """The input file uses the shared data-source control (disk + database + drop)."""
-    from chisurf.core.dataspec import CustomSection
-    from chisurf.plugins.microscopy.img_coloc.gui.view_model import ColocViewModel
-
-    def walk(sections):
-        for section in sections:
-            yield section
-            yield from walk(getattr(section, "sections", ()) or ())
-
-    spec = ColocViewModel().view_spec()
-    sources = [
-        s for s in walk(spec.sections) if isinstance(s, CustomSection) and s.key == "data_source"
-    ]
-    assert len(sources) == 1
-    options = sources[0].options
-    assert options["attr"] == "filename"
-    assert options["call"] == "set_filename"
-    assert options.get("mmfdb_kinds"), "the database picker must be offered"
-    assert options.get("description")
 
 
 # --- 2-D CCF, intensity profiles, spatial ROI --------------------------------

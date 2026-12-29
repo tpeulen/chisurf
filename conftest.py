@@ -64,10 +64,9 @@ if sys.platform != "darwin":
 # macOS is ``macosx``, a native GUI backend, so any test that draws a figure
 # pops a real window onto the user's screen — and a run that is meant to be
 # headless becomes interactive, can block on a window manager, and scatters
-# windows over whatever else is happening. Qt is already muzzled by
-# ``QT_QPA_PLATFORM=offscreen``; that setting does nothing for matplotlib, which
-# picks its own backend. Set before any import pulls matplotlib in, because the
-# backend is resolved at first import and cannot be changed afterwards.
+# windows over whatever else is happening. Set before any import pulls matplotlib
+# in, because the backend is resolved at first import and cannot be changed
+# afterwards.
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 # Windows finds the home folder (``Path.home()``, ``~``) through USERPROFILE and does not look at

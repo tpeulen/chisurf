@@ -1,7 +1,7 @@
-"""Qt-free view-model backing the ALEX Creator tool.
+"""View-model backing the ALEX Creator tool.
 
 Thin state holder that binds AutoForm controls and delegates every computation to
-the plugin's Qt-free :mod:`..core` / :mod:`..api` layers (shared with the CLI and
+the plugin's :mod:`..core` / :mod:`..api` layers (shared with the CLI and
 RPC backend). Owns no conversion logic itself.
 
 Mirrors :class:`chisurf.plugins.tttr.tttr_splitter.gui.view_model.SplitterViewModel`.
@@ -10,7 +10,6 @@ Mirrors :class:`chisurf.plugins.tttr.tttr_splitter.gui.view_model.SplitterViewMo
 from __future__ import annotations
 
 import logging
-import pathlib
 from collections.abc import Callable
 
 from .. import core
@@ -18,17 +17,9 @@ from ..api import AlexRequest, run
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "alex.view.json"
-
 
 class AlexViewModel:
     """State + view wiring for the ALEX Creator tool (logic lives in ``core``)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``alex.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         # ── AutoForm-bound settings ─────────────────────────────────────

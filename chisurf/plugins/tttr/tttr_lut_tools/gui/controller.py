@@ -1,4 +1,4 @@
-"""Qt-free LUT workspace state and correction pipeline."""
+"""LUT workspace state and correction pipeline."""
 
 from __future__ import annotations
 

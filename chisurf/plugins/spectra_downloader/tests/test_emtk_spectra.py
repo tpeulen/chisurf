@@ -23,7 +23,7 @@ from emtk import i18n
 from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.emtk_layout import help_close_caption
 from chisurf.plugins.emtk_test_input import CTRL, Driver, assert_tour_card_clear
-from chisurf.plugins.spectra_downloader.gui import native
+from chisurf.plugins.spectra_downloader.gui import state
 from chisurf.plugins.spectra_downloader.gui.app import PANELS, create_app, translated
 from chisurf.plugins.spectra_downloader.gui.translations import LOCALES, tr
 from chisurf.plugins.spectra_downloader.mmfdb_adapter import FluorophoreDatabase
@@ -431,7 +431,7 @@ def fake_popen(monkeypatch, lines="downloaded 2 spectra\n", code=0):
             return code
 
     monkeypatch.setattr(
-        native.subprocess, "Popen", lambda command, **kw: calls.append((command, kw)) or Process()
+        state.subprocess, "Popen", lambda command, **kw: calls.append((command, kw)) or Process()
     )
     return calls
 
@@ -524,8 +524,8 @@ def test_a_server_import_uses_the_stubbed_client_and_a_non_admin_is_refused(ui, 
             return {"probes": 5}
 
     monkeypatch.setattr("chisurf.plugins.core.mmfdb_admin.gui.client.MMFDBClient", Client)
-    monkeypatch.setattr(native, "cached_token", lambda *a: "tok")
-    monkeypatch.setattr(native, "client_is_admin", lambda *a: True)
+    monkeypatch.setattr(state, "cached_token", lambda *a: "tok")
+    monkeypatch.setattr(state, "client_is_admin", lambda *a: True)
     goto(ui, "Add to MMFDB")
     ui.click_name("mode.1")
     assert ui.app.model.endpoint.mode == "server"
@@ -534,7 +534,7 @@ def test_a_server_import_uses_the_stubbed_client_and_a_non_admin_is_refused(ui, 
         calls[-1][0] == "fluorophores.import_reference_set"
         and "Done: {'probes': 5}" in ui.app.model.mmfdb_log
     )
-    monkeypatch.setattr(native, "client_is_admin", lambda *a: False)
+    monkeypatch.setattr(state, "client_is_admin", lambda *a: False)
     ui.click_name("add_all")
     assert (
         "not an MMFDB administrator" in ui.app.model.mmfdb_log
@@ -690,7 +690,7 @@ def test_every_spec_and_dialog_text_is_translated_in_all_locales(ui):
             for item in node:
                 collect(item)
 
-    for name in ("spectra_emtk", "overview", "endpoint_auth"):
+    for name in ("spectra", "overview", "endpoint_auth"):
         collect(json.loads((HERE / "gui" / f"{name}.view.json").read_text()))
     from chisurf.plugins.spectra_downloader.gui.translations import SOURCES
 

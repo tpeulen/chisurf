@@ -22,7 +22,7 @@ def test_real_factory_declares_viewer_geometry(tmp_path, monkeypatch):
 
     app = make_app(on_request=lambda *_: None)
     try:
-        path = HERE / "trace_browser_emtk.view.json"
+        path = HERE / "trace_browser.view.json"
         original = path.read_bytes()
         spec = json.loads(original)
         assert spec["window"] == {"width": 1200, "height": 800}

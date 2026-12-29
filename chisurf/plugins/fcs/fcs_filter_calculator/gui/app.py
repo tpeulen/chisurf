@@ -1,9 +1,8 @@
-"""Native EMTK lifetime/FRET filter calculator, independent of Qt widgets."""
+"""Window of the lifetime/FRET filter calculator."""
 
 from __future__ import annotations
 
 import functools
-import hashlib
 import json
 from pathlib import Path
 
@@ -28,7 +27,7 @@ from .model import FilterModel
 from .panel import ComponentPanel, FilterPanel, component_spec
 
 HERE = Path(__file__).parent
-SPEC = json.loads((HERE / "filter_emtk.view.json").read_text(encoding="utf-8"))
+SPEC = json.loads((HERE / "filter.view.json").read_text(encoding="utf-8"))
 #: The guide's and the tests' names for the tables (a form records a table under its source).
 #: The names the shared guide.json gives the toolbar actions.
 TOUR_NAMES = {
@@ -151,7 +150,7 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
         self.submit(lambda model: model.compute())
 
     def _used(self, name):
-        """A named control was used: tell the guide, which knows the Qt toolbar's names too."""
+        """A named control was used: tell the guide, under its toolbar name too."""
         self.tour.notify_used(name)
         if name in TOUR_NAMES:
             self.tour.notify_used(TOUR_NAMES[name])
@@ -514,9 +513,6 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
         for key in (*TOUR_NAMES.values(), *ALIASES.values(), "Decay sources"):
             self._window_of.setdefault(key, "sources")
 
-    def refresh_saved_setups(self):
-        self.setup.model.refresh_setups()
-
     def draw_setup(self, box):
         self.setup.draw()
 
@@ -594,18 +590,6 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
     def component_color(index):
         """One colour per component, in order (a hash of the name gave two components the same one)."""
         return COMPONENT_COLOURS[index % len(COMPONENT_COLOURS)]
-
-    @staticmethod
-    def stable_color(label):
-        palette = [
-            (56, 189, 248, 255),
-            (251, 113, 133, 255),
-            (74, 222, 128, 255),
-            (250, 204, 21, 255),
-            (192, 132, 252, 255),
-            (251, 146, 60, 255),
-        ]
-        return palette[int(hashlib.sha1(label.encode()).hexdigest()[:8], 16) % len(palette)]
 
     def curve_names(self, detector, role, what, suffix=""):
         """``(caption, identity)`` of a curve: short for the legend, complete for its tooltip.

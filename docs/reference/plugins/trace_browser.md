@@ -73,7 +73,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Precompute after scan | `precompute_after_scan` | bool |  | Run the precompute automatically after every scan of a folder, as the Qt browser did. Switch it off for big folders if you only look at a few files. |
+| Precompute after scan | `precompute_after_scan` | bool |  | Run the precompute automatically after every scan of a folder. Switch it off for big folders if you only look at a few files. |
 | Folder | `folder_text` | str |  | The folder whose files are listed. Use Open, or drop a folder on the window. |
 | Include subfolders | `include_subfolders` | bool |  | Also list the files in the sub-folders of the opened folder (the .trash folder is never listed). Switching it rescans the folder. |
 | Filter | `rating_filter` | choice | choices: `filter_label_list` | Show only the files whose rating passes: all, at least 1, 2 or 3 stars, or only unrated files. |
@@ -96,4 +96,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/tttr/trace_browser/`
 - Manifest: {src}`chisurf/plugins/tttr/trace_browser/manifest.json`
-- UI spec: {src}`chisurf/plugins/tttr/trace_browser/gui/trace_browser_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/tttr/trace_browser/gui/trace_browser.view.json`

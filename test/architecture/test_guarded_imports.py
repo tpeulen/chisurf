@@ -65,7 +65,6 @@ OPTIONAL = {
     # anything runs without it, and they fail loudly at first use instead.
     "IMP": "IMP.bff port runtime; separate build, deliberately optional",
     "RMF": "optional RMF structure format (IMP submodule)",
-    "LabelLib": "optional alternative accessible-volume backend",
     "ihm": "optional python-ihm mmCIF export",
     "docutils": "optional docutils parser for in-app help viewer",
 }

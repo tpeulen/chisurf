@@ -1,4 +1,4 @@
-"""ndX's slot in ChiSurf's Global View, without Qt.
+"""ndX's slot in ChiSurf's Global View.
 
 The ndX app registers its constants group under :data:`GLOBAL_VIEW_OWNER`; the
 app withdraws it when it closes (``gui.app.make_app``: its host's window closing

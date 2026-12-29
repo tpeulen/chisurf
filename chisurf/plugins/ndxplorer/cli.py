@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Qt-free ndX workflows with explicit MMFDB provenance boundaries."""
+"""NdX workflows with explicit MMFDB provenance boundaries."""
 
 from __future__ import annotations
 
@@ -302,7 +302,7 @@ def run_image_workflow(
     principal: Any,
     subprocess_runner: SubprocessRunner = subprocess.run,
 ) -> dict[str, Any]:
-    """Render an image map and optional ROI selection without importing Qt."""
+    """Render an image map and optional ROI selection without a window."""
     if not map_parameter.strip():
         raise ValueError("map_parameter is required")
     if skip_nth_row < 1:

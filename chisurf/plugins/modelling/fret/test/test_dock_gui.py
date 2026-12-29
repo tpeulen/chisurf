@@ -1,4 +1,4 @@
-"""Headless test of the FRET docking model: the form fields map to the right api.operations request."""
+"""Headless test of the FRET docking session: the form fields map to the right api.operations request."""
 
 from __future__ import annotations
 
@@ -6,10 +6,10 @@ import pytest
 
 
 def test_build_params_dock():
-    from chisurf.plugins.modelling.fret.gui.docking_model import DockingModel as _DockingModel
+    from chisurf.plugins.modelling.fret.gui.docking_session import DockingSession
 
-    m = _DockingModel()
-    m.pdb_paths = "a.pdb, b.pdb"
+    m = DockingSession()
+    m.add_pdbs(["a.pdb", "b.pdb"])
     m.fps_json = "x.fps.json"
     m.output_dir = "out"
     m.operation = "dock"
@@ -22,10 +22,10 @@ def test_build_params_dock():
 
 
 def test_build_params_screen():
-    from chisurf.plugins.modelling.fret.gui.docking_model import DockingModel as _DockingModel
+    from chisurf.plugins.modelling.fret.gui.docking_session import DockingSession
 
-    m = _DockingModel()
-    m.pdb_paths = "lib/"
+    m = DockingSession()
+    m.add_pdbs(["lib/"])
     m.fps_json = "x.fps.json"
     m.operation = "screen"
     op, params = m.build_params()
@@ -35,10 +35,10 @@ def test_build_params_screen():
 
 def test_repeats_route_to_errors():
     """Dock + n_repeats>1 becomes an 'errors' (repeated-docking) request."""
-    from chisurf.plugins.modelling.fret.gui.docking_model import DockingModel as _DockingModel
+    from chisurf.plugins.modelling.fret.gui.docking_session import DockingSession
 
-    m = _DockingModel()
-    m.pdb_paths = "a.pdb"
+    m = DockingSession()
+    m.add_pdbs(["a.pdb"])
     m.fps_json = "x.fps.json"
     m.output_dir = "out"
     m.operation = "dock"

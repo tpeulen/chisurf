@@ -8,8 +8,7 @@ import sys
 
 import click
 
-from ..core import av, evaluate, io, pair_selection, results, screening
-from ..core.olga_greedy import select_informative_pairs
+from ..core import evaluate, io, pair_selection, results, screening
 
 
 def _parse_pdb_paths(pdb_arg: str) -> list[str]:
@@ -28,34 +27,12 @@ def main():
     pass
 
 
-@main.command("info-backends")
-def info_backends():
-    """Print information about available and active AV backends."""
-    try:
-        import LabelLib as _ll
-
-        ll_ver = "unknown"
-        if hasattr(_ll, "__version__"):
-            ll_ver = _ll.__version__
-        elif hasattr(_ll, "version"):
-            ll_ver = _ll.version
-        ll_avail = f"AVAILABLE  (version: {ll_ver})"
-    except ImportError:
-        ll_avail = "not available"
-    imp_avail = "AVAILABLE"  # IMP is a mandatory dependency
-
-    click.echo("AV backends:")
-    click.echo(f"  LabelLib : {ll_avail}")
-    click.echo(f"  IMP.bff  : {imp_avail}")
-    click.echo(f"\nActive backend: {av._active_backend_name()}")
-
-
 @main.command("convert-fps")
 @click.option("--lps", required=True, help="FPS/C# labelling positions .txt (LPs).")
 @click.option("--pdb", required=True, help="PDB file(s), comma-separated (for residue resolution).")
 @click.option("--out", "output", required=True, help="Output fps.json path.")
 def convert_fps(lps: str, pdb: str, output: str):
-    """Convert legacy FPS / C# LPs+Distances .txt files to a standard fps.json."""
+    """Convert the LPs and Distances .txt files of FPS to an fps.json."""
     positions, distances, score_sets, extra = io.read_fps_json(lps, pdb_paths=_parse_pdb_paths(pdb))
     io.write_fps_json(output, positions, distances, score_sets or None, extra or None)
     click.echo(f"Wrote {output}: {len(positions)} positions, {len(distances)} distances")
@@ -102,15 +79,8 @@ def info(fps: str):
 @click.option(
     "--n-threads", default=4, show_default=True, type=int, help="Number of worker threads."
 )
-@click.option(
-    "--av-backend",
-    default="auto",
-    type=click.Choice(["auto", "labellib", "imp-bff"]),
-    help="Accessible Volume backend.",
-)
-def screen_cmd(fps: str, pdb_dir: str, output: str, n_threads: int, av_backend: str):
+def screen_cmd(fps: str, pdb_dir: str, output: str, n_threads: int):
     """Screen a structure library against FRET restraints."""
-    av.select_backend(av_backend)
     positions, distances, _score_sets, _extra = io.read_fps_json(fps)
     scr_results = screening.screen_structure_library(
         pdb_dir,
@@ -122,24 +92,21 @@ def screen_cmd(fps: str, pdb_dir: str, output: str, n_threads: int, av_backend: 
     click.echo(f"Screening complete. Saved results to {output}")
 
 
-def _resolve_evaluate_mode(pdb, pdb_dir, top, traj, input_type):
+def _resolve_evaluate_mode(pdb, pdb_dir, top, traj):
     """Resolve ``(mode, structure_path, traj_path)`` from the ``evaluate`` flags.
 
-    Explicit ``--pdb-dir`` and ``--top`` + ``--traj`` take precedence; otherwise
-    this falls back to the legacy ``--pdb`` (+ optional ``--input-type``) selection.
+    ``--pdb-dir`` and ``--top`` + ``--traj`` take precedence over a single ``--pdb``.
 
     Parameters
     ----------
     pdb : str or None
-        Single PDB file (or, with ``input_type='PDB Directory'``, a directory).
+        Single PDB file, or the topology of ``traj``.
     pdb_dir : str or None
         Directory of PDB structures — selects directory mode.
     top : str or None
         Topology file for a trajectory (paired with ``traj``).
     traj : str or None
         Trajectory file — selects trajectory mode (topology is ``top`` or ``pdb``).
-    input_type : str or None
-        Optional legacy mode override.
 
     Returns
     -------
@@ -159,12 +126,6 @@ def _resolve_evaluate_mode(pdb, pdb_dir, top, traj, input_type):
         if not topology:
             raise ValueError("--traj requires a topology (--top or --pdb).")
         return "MDTraj Trajectory", topology, traj
-    if input_type == "PDB Directory":
-        if not pdb:
-            raise ValueError("--input-type 'PDB Directory' requires --pdb (the directory).")
-        return "PDB Directory", pdb, None
-    if input_type == "MDTraj Trajectory":
-        raise ValueError("--input-type 'MDTraj Trajectory' requires --traj.")
     if pdb:
         return "Single PDB File", pdb, None
     raise ValueError("Provide one of --pdb, --pdb-dir, or --top + --traj.")
@@ -172,30 +133,15 @@ def _resolve_evaluate_mode(pdb, pdb_dir, top, traj, input_type):
 
 @main.command("evaluate")
 @click.option("--fps", required=True, help="Path to labeling.fps.json.")
-@click.option(
-    "--pdb", default=None, help="Single PDB file (or directory with --input-type 'PDB Directory')."
-)
+@click.option("--pdb", default=None, help="Single PDB file.")
 @click.option(
     "--pdb-dir", default=None, help="Directory of PDB structures (selects directory mode)."
 )
 @click.option("--top", default=None, help="Topology file for a trajectory (paired with --traj).")
 @click.option("--traj", default=None, help="Trajectory file (DCD); topology is --top or --pdb.")
 @click.option("--output", required=True, help="Output CSV file path.")
-@click.option(
-    "--input-type",
-    default=None,
-    type=click.Choice(["Single PDB File", "PDB Directory", "MDTraj Trajectory"]),
-    help="Legacy mode override (prefer --pdb-dir / --top+--traj).",
-)
-@click.option(
-    "--av-backend",
-    default="auto",
-    type=click.Choice(["auto", "labellib", "imp-bff"]),
-    help="Accessible Volume backend.",
-)
-def evaluate_cmd(fps, pdb, pdb_dir, top, traj, output, input_type, av_backend):
+def evaluate_cmd(fps, pdb, pdb_dir, top, traj, output):
     """Run OLGA-style structure evaluations."""
-    av.select_backend(av_backend)
     positions, distances, _, _ = io.read_fps_json(fps)
     evaluators = io.read_evaluators_json(fps)
     if not evaluators:
@@ -213,7 +159,7 @@ def evaluate_cmd(fps, pdb, pdb_dir, top, traj, output, input_type, av_backend):
         ]
 
     try:
-        mode, structure, traj_path = _resolve_evaluate_mode(pdb, pdb_dir, top, traj, input_type)
+        mode, structure, traj_path = _resolve_evaluate_mode(pdb, pdb_dir, top, traj)
     except ValueError as exc:
         click.echo(f"Error: {exc}", err=True)
         sys.exit(1)
@@ -242,89 +188,55 @@ def evaluate_cmd(fps, pdb, pdb_dir, top, traj, output, input_type, av_backend):
     "--err",
     default=None,
     type=float,
-    help="Measurement error in the measure's units (default 0.05 for E, 2 A for distances; "
-    "--method legacy: 5.0, a distance error).",
-)
-@click.option(
-    "--av-backend",
-    default="auto",
-    type=click.Choice(["auto", "labellib", "imp-bff"]),
-    help="Accessible Volume backend.",
+    help="Measurement error in the measure's units (default 0.05 for E, 2 A for distances).",
 )
 @click.option(
     "--method",
     default="network",
     show_default=True,
-    type=click.Choice(["network", "olga", "sites", "legacy"]),
+    type=click.Choice(["network", "olga", "sites"]),
     help="IMP.bff's design_probe_network: network (ProbeNetworkSelection's weighted terms), "
-    "olga (pair greedy) or sites (site greedy, homo-oligomers); legacy: chisurf's evaluator "
-    "pipeline (Olga).",
+    "olga (pair greedy) or sites (site greedy, homo-oligomers).",
 )
 @click.option(
     "--measure",
     default="E",
     type=click.Choice(["E", "Emp", "RDAMean", "RDAMeanE", "Rmp"]),
-    help="With --method: what is predicted per frame (err is in its units).",
+    help="What is predicted per frame (err is in its units).",
 )
-@click.option(
-    "--options", "options_json", default="", help="With --method: further options as JSON."
-)
-@click.option("--plan", default="", help="With --method: write the chosen network as an fps.json.")
+@click.option("--options", "options_json", default="", help="Further options as JSON.")
+@click.option("--plan", default="", help="Write the chosen network as an fps.json.")
 def select_pairs_cmd(
     fps: str,
     pdb_dir: str,
     output: str,
     max_pairs: int,
     err: float | None,
-    av_backend: str,
     method: str,
     measure: str,
     options_json: str,
     plan: str,
 ):
     """Run informative pair selection on ensemble."""
-    if method != "legacy":
-        import json
-
-        options = {"method": method, "measure": measure, "max_pairs": max_pairs}
-        if err is not None:
-            options["error"] = err
-        if options_json:
-            options.update(json.loads(options_json))
-        names, decay, initial, design = pair_selection.design_from_pdb_dir(fps, pdb_dir, options)
-        if method == "sites":
-            names = [design.get_position_names()[s] for s in design.get_selected_sites()]
-        pair_selection.write_pair_selection_report(names, decay, initial, output)
-        if plan:
-            with open(plan, "w", encoding="utf-8") as fh:
-                fh.write(design.get_fps_json())
-        for note in design.get_notes():
-            click.echo(note)
-        click.echo(f"Pair selection complete ({method}). Saved decay report to {output}")
-        return
-    err = 5.0 if err is None else err
-    av.select_backend(av_backend)
-    positions, distances, _, _ = io.read_fps_json(fps)
-
-    rmsds, filenames = pair_selection.compute_rmsd_matrix_from_pdb_dir(pdb_dir)
-    effs, pair_names = pair_selection.compute_efficiency_matrix_from_evaluators(
-        pdb_dir, positions, distances
-    )
-    effs_clean, rmsds_clean, valid_indices = pair_selection.preprocess_efficiency_matrix(
-        effs, rmsds
-    )
-    clean_pair_names = [pair_names[i] for i in valid_indices]
-
-    selected_indices, decay = select_informative_pairs(
-        effs_clean, rmsds_clean, err=err, max_pairs=max_pairs
-    )
-    selected_pair_names = [clean_pair_names[i] for i in selected_indices]
-    pair_selection.write_pair_selection_report(selected_pair_names, decay, rmsds.mean(), output)
-    click.echo(f"Pair selection complete. Saved decay report to {output}")
+    options = {"method": method, "measure": measure, "max_pairs": max_pairs}
+    if err is not None:
+        options["error"] = err
+    if options_json:
+        options.update(json.loads(options_json))
+    names, decay, initial, design = pair_selection.design_from_pdb_dir(fps, pdb_dir, options)
+    if method == "sites":
+        names = [design.get_position_names()[s] for s in design.get_selected_sites()]
+    pair_selection.write_pair_selection_report(names, decay, initial, output)
+    if plan:
+        with open(plan, "w", encoding="utf-8") as fh:
+            fh.write(design.get_fps_json())
+    for note in design.get_notes():
+        click.echo(note)
+    click.echo(f"Pair selection complete ({method}). Saved decay report to {output}")
 
 
 # ---------------------------------------------------------------------------
-# IMP + IMP.bff engine (the maintained backend; thin shim around IMP.pmi)
+# IMP + IMP.bff engine (thin shim around IMP.pmi)
 # ---------------------------------------------------------------------------
 
 
@@ -404,12 +316,6 @@ def imp_score(pdb, fps_json, score_set, output_csv, mean_position):
     default=False,
     help="Export full P(R_DA) distance distributions to distance_distributions.csv.",
 )
-@click.option(
-    "--av-backend",
-    default="auto",
-    type=click.Choice(["auto", "labellib", "imp-bff"]),
-    help="Accessible Volume backend.",
-)
 def imp_dock(
     pdb,
     fps_json,
@@ -424,7 +330,6 @@ def imp_dock(
     method,
     refine_av_cycles,
     save_distributions,
-    av_backend,
 ):
     """Run FRET-restrained rigid-body docking (minimisation or Monte-Carlo)."""
     from ..api import operations as ops
@@ -444,7 +349,6 @@ def imp_dock(
             "method": method,
             "refine_av_cycles": refine_av_cycles,
             "save_distributions": save_distributions,
-            "av_backend": av_backend,
         }
     )
     click.echo(json.dumps(res, indent=2))
@@ -454,13 +358,10 @@ def imp_dock(
 @click.option("--pdb", required=True, help="Structure (e.g. a docked PDB).")
 @click.option("--fps", "fps_json", required=True)
 @click.option("--out", "output_csv", required=True, help="Output distance_distributions.csv.")
-@click.option("--av-backend", default="auto", type=click.Choice(["auto", "labellib", "imp-bff"]))
-def imp_distributions(pdb, fps_json, output_csv, av_backend):
+def imp_distributions(pdb, fps_json, output_csv):
     """Compute full P(R_DA) distance distributions for a structure."""
-    from ..core import av as _av
     from ..core import distributions as _distr
 
-    _av.select_backend(av_backend)
     positions, distances, _ss, _extra = io.read_fps_json(fps_json, pdb_paths=_split_pdbs(pdb))
     res = _distr.compute_distance_distributions(pdb, positions, distances, out_csv=output_csv)
     click.echo(f"Wrote {output_csv}: {len(res['pairs'])} distributions")

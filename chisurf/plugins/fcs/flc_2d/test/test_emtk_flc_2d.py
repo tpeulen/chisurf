@@ -217,7 +217,7 @@ def test_actions_change_state_and_report_errors(tmp_path):
 def test_every_spec_key_exists_on_the_model():
     from chisurf.plugins.fcs.flc_2d.gui.model import FlcModel
 
-    spec = json.loads((GUI / "flc_2d_emtk.view.json").read_text())
+    spec = json.loads((GUI / "flc_2d.view.json").read_text())
     model = FlcModel()
 
     def walk(sections):
@@ -238,7 +238,7 @@ def test_custom_sections_are_all_drawn_by_the_app():
     from chisurf.plugins.fcs.flc_2d.gui.app import make_app
 
     app = make_app()
-    spec = json.loads((GUI / "flc_2d_emtk.view.json").read_text())
+    spec = json.loads((GUI / "flc_2d.view.json").read_text())
     keys = set()
 
     def walk(sections):
@@ -252,25 +252,21 @@ def test_custom_sections_are_all_drawn_by_the_app():
     assert keys <= set(app.form.custom)
 
 
-def test_the_two_specs_carry_the_same_fields():
-    """The model's ``view_spec`` (flc_2d.view.json) and the drawn spec have the same attributes and ranges."""
-    model_spec = json.loads((GUI / "flc_2d.view.json").read_text())
-    native = json.loads((GUI / "flc_2d_emtk.view.json").read_text())
+def test_every_field_of_the_spec_is_on_the_model():
+    from chisurf.plugins.fcs.flc_2d.gui.model import FlcModel
 
-    def fields(node, out):
+    attrs = set()
+
+    def walk(node):
         for s in node:
             if s.get("attr"):
-                out[s["attr"]] = (
-                    s.get("kind"),
-                    s.get("minimum"),
-                    s.get("maximum"),
-                    s.get("options"),
-                )
-            fields(s.get("sections", []), out)
-        return out
+                attrs.add(s["attr"])
+            walk(s.get("sections", []))
 
-    assert fields(model_spec["sections"], {}) == fields(native["sections"], {})
-    assert len(fields(model_spec["sections"], {})) == 29
+    walk(json.loads((GUI / "flc_2d.view.json").read_text())["sections"])
+    assert len(attrs) == 29
+    model = FlcModel()
+    assert not {a for a in attrs if not hasattr(model, a)}
 
 
 # 4. the app draws, empty and populated, at both sizes
@@ -373,7 +369,7 @@ def test_every_control_has_a_tooltip():
 
     inv = emtk_inventory(build_emtk_app("flc-2d"))
     assert inv["controls_without_tooltip"] == []
-    spec = json.loads((GUI / "flc_2d_emtk.view.json").read_text())
+    spec = json.loads((GUI / "flc_2d.view.json").read_text())
 
     def walk(sections):
         for s in sections:

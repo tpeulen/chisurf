@@ -1,12 +1,10 @@
-"""Qt-free view-model backing the Rotate/Translate-Trajectory tool.
+"""View-model backing the Rotate/Translate-Trajectory tool.
 
 :class:`RotateTranslateViewModel` holds the interactive state (the source
 trajectory path, a 3x3 rotation matrix, a 3-vector translation, the read stride,
 and a running log) and performs the actual work — applying a rigid-body rotation
-and translation to every frame of a trajectory through :mod:`mdtraj` and
-streaming the result to a new HDF5 trajectory. It is deliberately free of Qt so
-the logic can be unit-tested headlessly; the GUI (``sections`` + ``widget``) owns
-all Qt concerns and drives this model.
+and translation to every frame of a trajectory and
+streaming the result to a new DCD trajectory. The window (``app.py``) draws and drives this model.
 
 Mirrors :class:`chisurf.plugins.traj.traj_align.view_model.AlignTrajectoryViewModel`.
 """
@@ -15,7 +13,6 @@ from __future__ import annotations
 
 import html
 import logging
-import pathlib
 import time
 from collections.abc import Callable
 
@@ -23,17 +20,9 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "rotate_translate.view.json"
-
 
 class RotateTranslateViewModel:
-    """State + logic for the Rotate/Translate-Trajectory tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``rotate_translate.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
+    """State + logic for the Rotate/Translate-Trajectory tool."""
 
     def __init__(self) -> None:
         self.trajectory_filename: str = ""

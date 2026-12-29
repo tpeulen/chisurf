@@ -242,7 +242,7 @@ __all__ = ["FretCalcApp"]
 
 
 def make_app(**kwargs) -> FretCalcApp:
-    """Construct the standalone calculator without any Qt host."""
+    """Construct the calculator window."""
     from chisurf.emtk.i18n import install
 
     install()

@@ -7,7 +7,7 @@ call too (:mod:`..core.extraction`). Burst MLE opens it here with what its IRF c
 
 The decay comes from the Datasets workspace: the Input section (the manifest's
 ``accepts[].from_workspace``) hands it to :func:`receive_decay`; nothing asks for an input file.
-The form is ``irf_estimator_emtk.view.json`` drawn by :func:`emtk.view_form.draw_form` over
+The form is ``irf_estimator.view.json`` drawn by :func:`emtk.view_form.draw_form` over
 :class:`_Form` (the view model's fields, this app's actions). The estimate runs on a worker
 thread; the plot and the results are their own dock windows (parameters left, plot right,
 results under the plot).
@@ -78,7 +78,7 @@ ESTIMATION_INPUTS = {
 
 
 def _spec():
-    return json.loads((HERE / "irf_estimator_emtk.view.json").read_text(encoding="utf-8"))
+    return json.loads((HERE / "irf_estimator.view.json").read_text(encoding="utf-8"))
 
 
 class _Form:

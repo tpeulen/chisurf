@@ -1,10 +1,10 @@
-"""Qt-free view-model for the molecule-wise MLE tool.
+"""View-model for the molecule-wise MLE tool.
 
 Holds the CLSM/IRF file lists and analysis settings edited through the AutoForm
-view (``region_mle.view.json``), runs the Qt-free core
+view (``region_mle.view.json``), runs the core
 (:func:`...core.region_mle.fit_regions_from_files`) over the selected files,
 and exposes the segmentation image, molecule markers and per-molecule table for
-display.  No Qt imports — the heavy ``run`` is driven from a background thread by
+display.  The heavy ``run`` is driven from a background thread by
 the tool.
 """
 
@@ -38,11 +38,9 @@ from ..core.region_mle import (
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "region_mle.view.json"
-
 
 class RegionMleViewModel(SetupDetectorMixin, MleObserverMixin):
-    """State + logic for the molecule-wise MLE tool (no Qt)."""
+    """State + logic for the molecule-wise MLE tool."""
 
     def __init__(self) -> None:
         self.files: list[str] = []
@@ -57,12 +55,6 @@ class RegionMleViewModel(SetupDetectorMixin, MleObserverMixin):
         #: Flat index of the molecule shown in the browser.
         self.current_molecule: int = 0
         self._observers: list[Callable[[str], None]] = []
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── observer hook ──
 

@@ -1,4 +1,4 @@
-"""Headless (Qt-free) tests for the Potential-Energy view-model."""
+"""Headless tests for the Potential-Energy view-model."""
 
 import numpy as np
 
@@ -36,7 +36,7 @@ def _peptide_trajectory(path: str, n_res: int = 3, n_frames: int = 4) -> str:
 
 
 class _RadiusGyrationPotential:
-    """Minimal Qt-free radius-of-gyration potential for the headless tests."""
+    """Minimal radius-of-gyration potential for the headless tests."""
 
     name = "Radius-Gyration"
 
@@ -162,11 +162,3 @@ def test_process_without_trajectory_is_noop(tmp_path):
     assert model.process(str(csv_path)) == 0
     assert "No trajectory selected" in model.log_html()
     assert not csv_path.exists()
-
-
-def test_view_spec_loads():
-    from chisurf.plugins.traj.potential_energy.view_model import PotentialEnergyViewModel
-
-    spec = PotentialEnergyViewModel().view_spec()
-    assert spec is not None
-    assert getattr(spec, "sections", None)

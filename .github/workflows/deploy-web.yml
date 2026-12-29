@@ -43,7 +43,6 @@ concurrency:
 env:
   PYTHONUNBUFFERED: "1"
   PYTHONUTF8: "1"
-  QT_QPA_PLATFORM: offscreen
   WHEELS_TAG: web-wheels-v2
   MMFDB_REF: release-prep
   CHIMOL_REF: release-prep

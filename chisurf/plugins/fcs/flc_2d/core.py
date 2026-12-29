@@ -32,10 +32,7 @@ import numpy as np
 def default_chunk_count() -> int:
     """Chunks to split the photon stream into for the 2D-FDC pass.
 
-    One per CPU. The kernels are the photon library's now and parallelise with
-    OpenMP, so this is no longer tied to numba's pool -- which it had to be while
-    they were numba kernels, because handing a ``prange`` a count its launched
-    pool disagreed with made the runtime object rather than over-subscribe.
+    One per CPU; the photon library runs the chunks in parallel (OpenMP).
 
     The count never changes the result: per-chunk pair counts are integers and
     are summed afterwards, so this is a parallelism and memory decision only.
@@ -84,13 +81,11 @@ def earlier_same_time_pairs(macro: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return np.asarray(q_all, int), np.asarray(p_all, int)
 
 
-def create_2d_fdc_numba_int(
+def create_2d_fdc_ticks(
     macro_times: np.ndarray,
     micro_times: np.ndarray,
     dT_ticks: int,
     ddT_ticks: int,
-    Tstart_ticks: int,
-    Tend_ticks: int,
     tMin_over_tStep: int,
     tMax_over_tStep: int,
     lint_bin_factor: int = 2,
@@ -108,10 +103,8 @@ def create_2d_fdc_numba_int(
     rounded **up** to a whole number of linear bins, it bounds the micro-time
     gate (so photons above ``tMax`` are admitted, lines 38-40 and 66), and the
     linear matrix is trimmed by one bin on return (lines 170-172, MATLAB being
-    1-based over ``1..lint_Imax``).
-
-    ``Tstart_ticks`` and ``Tend_ticks`` are accepted for signature compatibility
-    and unused: the library bounds the window by the photon stream itself.
+    1-based over ``1..lint_Imax``). The photon stream itself bounds the
+    correlation window.
     """
     import tttrlib
 
@@ -217,47 +210,6 @@ def _fdc_scan_log_kernel(
     return out.reshape(lags.size, int(logt_imax_in), int(logt_imax_in))
 
 
-class TwoDFDCreatorNumbaInt:
-    """Thin wrapper around numba kernel to enforce int64 inputs."""
-
-    def create_2d_fdc(
-        self,
-        macro_times: np.ndarray,
-        micro_times: np.ndarray,
-        dT_ticks: int,
-        ddT_ticks: int,
-        Tstart_ticks: int = 0,
-        Tend_ticks: int = 2**63 - 1,
-        tMin_over_tStep: int = 0,
-        tMax_over_tStep: int = 4096,
-        lint_bin_factor: int = 2,
-        logt_imax: int = 100,
-        build_lin: bool = True,
-        n_chunks: int = 1,
-    ):
-        """Build the linear and log 2D-FDC matrices via the numba kernel."""
-        macro_times = np.ascontiguousarray(macro_times, dtype=np.int64)
-        micro_times = np.ascontiguousarray(micro_times, dtype=np.int64)
-
-        if macro_times.shape[0] >= 2 and np.any(macro_times[1:] < macro_times[:-1]):
-            raise ValueError("macro_times must be sorted ascending for numba implementation")
-
-        return create_2d_fdc_numba_int(
-            macro_times=macro_times,
-            micro_times=micro_times,
-            dT_ticks=int(dT_ticks),
-            ddT_ticks=int(ddT_ticks),
-            Tstart_ticks=int(Tstart_ticks),
-            Tend_ticks=int(Tend_ticks),
-            tMin_over_tStep=int(tMin_over_tStep),
-            tMax_over_tStep=int(tMax_over_tStep),
-            lint_bin_factor=int(lint_bin_factor),
-            logt_imax_in=int(logt_imax),
-            build_lin=bool(build_lin),
-            n_chunks=int(n_chunks),
-        )
-
-
 class TwoDFDCreator:
     """
     Creates 2D-Fluorescence Decay Correlation (FDC) matrices from TTTR data.
@@ -265,19 +217,10 @@ class TwoDFDCreator:
     This class provides a high-level interface for generating 2D-FDC matrices,
     which represent the correlation between photon microtimes (arrival times within
     a laser cycle) separated by a specific macro-time delay (dT).
-
-    The implementation uses Numba for high-performance correlation calculation.
     """
 
-    def __init__(self, prefer_numba: bool = True):
-        """
-        Initialize the 2D-FDC creator.
-
-        Args:
-            prefer_numba: Whether to use the Numba-accelerated backend (default: True).
-        """
+    def __init__(self):
         self.logger = logging.getLogger(__name__)
-        self._numba_creator = TwoDFDCreatorNumbaInt()
 
     def create_2d_fdc(
         self,
@@ -337,7 +280,7 @@ class TwoDFDCreator:
         params["n_chunks"] = self._pick_n_chunks(params, n_chunks)
 
         self.logger.info(
-            "2D-FDC create_2d_fdc called | backend=numba photons=%d dT=%d ddT=%d "
+            "2D-FDC create_2d_fdc called | photons=%d dT=%d ddT=%d "
             "tMin=%d tMax=%d logt_imax=%d bin=%d chunks=%d",
             params["n_photons"],
             params["dT_ticks"],
@@ -348,14 +291,12 @@ class TwoDFDCreator:
             params["lint_bin_factor"],
             params["n_chunks"],
         )
-        return self._create_with_numba(params, progress_callback)
+        return self._create(params, progress_callback)
 
     def _pick_n_chunks(self, params: dict, n_chunks: int | None) -> int:
         """Choose a parallel chunk count, capping accumulator memory to ~512 MB."""
         if n_chunks is not None:
             return max(1, int(n_chunks))
-        # This called numba's get_num_threads() after numba had left the module; the
-        # NameError was swallowed and every build ran single-chunk.
         threads = default_chunk_count()
         span = max(1, params["tMax_over_tStep"] - params["tMin_over_tStep"])
         llin = (span // params["lint_bin_factor"] + 2) if params["build_lin"] else 1
@@ -364,21 +305,19 @@ class TwoDFDCreator:
         max_chunks = max(1, int(512 * 1024 * 1024 / max(1, bytes_per_chunk)))
         return max(1, min(threads, max_chunks))
 
-    def _create_with_numba(self, params: dict, progress_callback: Callable[..., Any] | None):
+    def _create(self, params: dict, progress_callback: Callable[..., Any] | None):
         if progress_callback:
             progress_callback(0.0)
 
-        mat_lin, mat_lin_t, mat_log, mat_log_t = self._numba_creator.create_2d_fdc(
+        mat_lin, mat_lin_t, mat_log, mat_log_t = create_2d_fdc_ticks(
             macro_times=params["macro_times"],
             micro_times=params["micro_times"],
             dT_ticks=params["dT_ticks"],
             ddT_ticks=params["ddT_ticks"],
-            Tstart_ticks=params["Tstart_ticks"],
-            Tend_ticks=params["Tend_ticks"],
             tMin_over_tStep=params["tMin_over_tStep"],
             tMax_over_tStep=params["tMax_over_tStep"],
             lint_bin_factor=params["lint_bin_factor"],
-            logt_imax=params["logt_imax"],
+            logt_imax_in=params["logt_imax"],
             build_lin=params["build_lin"],
             n_chunks=params["n_chunks"],
         )
@@ -390,9 +329,7 @@ class TwoDFDCreator:
         if progress_callback:
             progress_callback(1.0)
 
-        self.logger.info(
-            "2D-FDC creation complete via Numba. Processed %d photons.", params["n_photons"]
-        )
+        self.logger.info("2D-FDC creation complete. Processed %d photons.", params["n_photons"])
         return mat_lin, mat_lin_t, mat_log, mat_log_t
 
     def _normalize_inputs(
@@ -430,8 +367,6 @@ class TwoDFDCreator:
             "n_photons": macro_times_int.shape[0],
             "dT_ticks": self._ensure_int_value(dT, "dT", positive=True),
             "ddT_ticks": self._ensure_int_value(ddT, "ddT", positive=True),
-            "Tstart_ticks": int(macro_times_int[0]),
-            "Tend_ticks": int(macro_times_int[-1]),
             "tMin_ticks": tMin_ticks,
             "tMax_ticks": tMax_ticks,
             "logt_imax": int(max(2, logt_imax)),
@@ -476,22 +411,3 @@ class TwoDFDCreator:
             value = 1 if positive else 0
 
         return value
-
-    def create_short_delay_fdc(
-        self,
-        macro_times: np.ndarray,
-        micro_times: np.ndarray,
-        tMin: float = 1.0,
-        tMax: float = 12.0,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Create a short-delay 2D-FDC matrix (dT = minimum macro difference)."""
-        macro_arr = self._ensure_int_array(macro_times, "macro_times")
-        min_delay = np.min(np.diff(macro_arr))
-        return self.create_2d_fdc(
-            macro_arr,
-            self._ensure_int_array(micro_times, "micro_times"),
-            dT=min_delay,
-            ddT=max(1, min_delay // 2),
-            tMin=tMin,
-            tMax=tMax,
-        )[:2]

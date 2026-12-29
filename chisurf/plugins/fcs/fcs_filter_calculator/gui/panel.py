@@ -1,4 +1,4 @@
-"""The Qt-free view model behind the filter calculator window: what ``filter_emtk.view.json`` reads and calls.
+"""The view model behind the filter calculator window: what ``filter.view.json`` reads and calls.
 
 The app owns the worker, the dialogs and the plots; this panel gives the spec forms the model's fields, the tables
 (components, detectors, instrument, per-detector ranges, auto-fit parameters) as records, and the actions.
@@ -32,7 +32,7 @@ def _number(text):
 
 
 def describe(component) -> str:
-    """One line per component, as the Qt list shows it: kind, main parameters and the IRF note."""
+    """One line per component: kind, main parameters and the IRF note."""
     source = component.source
     if isinstance(source, list):
         return f"measured, {len(source)} file(s)"
@@ -383,7 +383,7 @@ class FilterPanel:
         return key != "detector" and not self.app.editing_blocked
 
     def info_text(self) -> str:
-        """The Qt Information box: the mixed decay, the fit range, the components and what each result holds."""
+        """The Information box: the mixed decay, the fit range, the components and what each result holds."""
         m = self.m
         lo, hi = m._fit_bounds
         lines = [
@@ -566,10 +566,6 @@ class FilterPanel:
         pass
 
 
-def _spectrum_names(prefix, count):
-    return [(f"{prefix}amp_{i}", f"{prefix}life_{i}") for i in range(count)]
-
-
 class ComponentPanel:
     """A component definition (the source dict) as attributes, for a form built by :func:`component_spec`."""
 
@@ -681,7 +677,7 @@ def _val(attr, label, kind, tip, **kw):
 
 
 def component_spec(source: dict) -> dict:
-    """The form of a component definition: the fields of its model, as the Qt component dialog offers them."""
+    """The form of a component definition: the fields of its model."""
     s = [
         _val(
             "name",

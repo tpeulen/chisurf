@@ -4,7 +4,7 @@ The native emtk app, driven headlessly the way a person does (folder dropped, ro
 rating, an annotation typed, wheel notches over the image) and written to ``figures/``. Run from
 the repository root with ``CHISURF_SETTINGS_DIR`` pointing at a scratch folder::
 
-    QT_QPA_PLATFORM=offscreen PYTHONPATH=docs/guides:. python docs/guides/screenshots/image_browser_emtk.py
+    PYTHONPATH=docs/guides:. python docs/guides/screenshots/image_browser_emtk.py
 """
 
 from __future__ import annotations

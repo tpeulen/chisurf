@@ -22,9 +22,7 @@ PROBE = Path(__file__).with_name("restore_probe") / "history_probe.py"
 
 def _run(stage: str, out: Path) -> dict:
     env = os.environ.copy()
-    env.update(
-        QT_QPA_PLATFORM="offscreen", MPLBACKEND="Agg", CHISURF_SETTINGS_DIR=str(out / "settings")
-    )
+    env.update(MPLBACKEND="Agg", CHISURF_SETTINGS_DIR=str(out / "settings"))
     result = subprocess.run(
         [sys.executable, str(PROBE), str(out), stage],
         cwd=ROOT,

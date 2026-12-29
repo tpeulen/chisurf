@@ -1,6 +1,11 @@
-"""Smoke tests for the pixel-wise MLE AutoForm GUI."""
+"""Tests of the model behind the pixel-wise MLE window."""
+
+import json
+from pathlib import Path
 
 import pytest
+
+PLUGIN = Path(__file__).parents[1]
 
 
 def test_view_model_is_qt_free_and_binds_settings():
@@ -94,14 +99,6 @@ def test_apply_setup_settings_carries_polarisation_corrections():
     assert vm.settings.l2 == pytest.approx(0.05)
 
 
-def test_view_spec_loads():
-    from chisurf.plugins.microscopy.img_pixel_mle.gui.view_model import PixelMleViewModel
-
-    spec = PixelMleViewModel().view_spec()
-    assert spec is not None
-    assert spec.sections
-
-
 def test_a_region_file_confines_the_fit(tmp_path):
     """A region saved elsewhere (CLSM Draw, Cellpose) restricts this fit.
 
@@ -130,27 +127,25 @@ def test_a_region_file_confines_the_fit(tmp_path):
     assert "Could not read region" in vm.status_text
 
 
-def _param_value_attrs(spec):
-    """Return the ``attr`` of every value row inside the injected fit-parameter panel."""
+def _param_value_attrs(model):
+    """The value fields of the parameter panel the window shows for *model*."""
+    spec = json.loads((PLUGIN / "gui" / "pixel_mle.view.json").read_text(encoding="utf-8"))
     attrs = []
 
     def walk(sections):
         for s in sections:
-            if getattr(s, "title", "") and str(s.title).startswith("Fit parameters"):
-                for row in getattr(s, "sections", []) or []:
-                    a = getattr(row, "attr", "")
-                    if getattr(row, "type", "") == "value" or a.endswith("_value"):
-                        attrs.append(a)
-            walk(getattr(s, "sections", []) or [])
+            if s.get("title") == f"Fit parameters ({model})":
+                assert s["hidden_when"] == {"attr": "fit_model", "not_equals": model}
+                attrs.extend(r["attr"] for r in s["sections"] if r["type"] == "value")
+            walk(s.get("sections", []))
 
-    walk(spec.sections)
+    walk(spec["sections"])
     return attrs
 
 
 def test_fit_model_selector_rebuilds_parameter_rows():
-    # The registry-driven selector: switching the fit model re-emits the
-    # parameter editor with exactly that model's free parameters, and editing a
-    # slot writes into the active model's start vector.
+    # Switching the fit model shows exactly that model's free parameters, and
+    # editing a slot writes into the active model's start vector.
     from chisurf.core.fluorescence.mle.decay_mle import DecayMLEModel, parameter_names_of
     from chisurf.plugins.microscopy.img_pixel_mle.gui.view_model import (
         PixelMleViewModel,
@@ -162,13 +157,13 @@ def test_fit_model_selector_rebuilds_parameter_rows():
 
     # default fit23 → four parameter rows (tau, gamma, r0, rho)
     assert vm.fit_model == "fit23"
-    assert len(_param_value_attrs(vm.view_spec())) == len(parameter_names_of(DecayMLEModel.FIT23))
+    assert len(_param_value_attrs(vm.fit_model)) == len(parameter_names_of(DecayMLEModel.FIT23))
 
-    # selecting fit25 asks the host to rebuild and re-emits five rows
+    # selecting fit25 shows five rows
     vm.set_fit_model("fit25")
     assert "rebuild" in events
     assert vm.fit_model == "fit25"
-    assert len(_param_value_attrs(vm.view_spec())) == len(parameter_names_of(DecayMLEModel.FIT25))
+    assert len(_param_value_attrs(vm.fit_model)) == len(parameter_names_of(DecayMLEModel.FIT25))
 
     # editing slot 3 (tau4) writes into the fit25 start vector, and each model
     # keeps its own edits independently
@@ -184,8 +179,7 @@ def test_fit_model_selector_rebuilds_parameter_rows():
 
 def test_run_settings_carry_the_selected_model(monkeypatch):
     # The run path must forward the chosen model + its start vector/fixed mask to
-    # the core (not the legacy fit23 tau/gamma/r0/rho fields).
-    from chisurf.plugins.microscopy.img_pixel_mle.gui import view_model as vm_mod
+    # the core (not the fit23 tau/gamma/r0/rho fields).
     from chisurf.plugins.microscopy.img_pixel_mle.gui.view_model import (
         PixelMleViewModel,
     )
@@ -196,7 +190,6 @@ def test_run_settings_carry_the_selected_model(monkeypatch):
         captured["settings"] = core_settings
         raise RuntimeError("stop after capture")  # skip the real (file-less) fit
 
-    monkeypatch.setattr(vm_mod, "_VIEW_JSON", vm_mod._VIEW_JSON)  # no-op, keep import
     vm = PixelMleViewModel()
     vm.files = ["/does/not/matter.ptu"]
     vm.irf_files = ["/does/not/matter.ptu"]

@@ -12,7 +12,7 @@ single root cause that the whole container migration had missed.
 
 Run it::
 
-    QT_QPA_PLATFORM=offscreen python -m build_tools.dev_utils.lineage_audit
+    python -m build_tools.dev_utils.lineage_audit
 
 A writer with no fixture to drive it is reported as *not exercised* rather than
 skipped quietly: a cell nothing covers is a finding.
@@ -185,9 +185,6 @@ def burst_background(results):
 
 @case
 def imaging_maps(results):
-    import os
-
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from chisurf.plugins.microscopy.img_pixel_nb.gui.view_model import NBViewModel
 
     tmp, src = fresh("Leica_SP5.ptu")

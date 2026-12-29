@@ -1,4 +1,4 @@
-"""Native emtk FRC resolution tool (form and views from ``frc_emtk.view.json``).
+"""Native emtk FRC resolution tool (form and views from ``frc.view.json``).
 
 The settings form is the spec; the resolution, the FRC curve, the two halves and the ring table are the spec's views, drawn from what
 :class:`~.model.FrcModel` measured. The shell (dock windows, file dialogs, worker, help, guide) is
@@ -21,7 +21,7 @@ class ImgFrcApp(ImagingToolApp):
     """Fourier ring correlation: the resolution an acquisition actually achieved."""
 
     GUI_DIR = HERE
-    SPEC = "frc_emtk.view.json"
+    SPEC = "frc.view.json"
     TITLE = "FRC resolution"
     HELP_TITLE = "FRC resolution - Help"
     LAYOUT = Split(

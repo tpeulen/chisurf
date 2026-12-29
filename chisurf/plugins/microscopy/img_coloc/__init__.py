@@ -1,6 +1,6 @@
 """Two-channel image colocalization plugin (TIFF stacks and photon-stream images).
 
-Importing this package stays light: nothing here pulls in Qt, image readers or
+Importing this package stays light: nothing here pulls in image readers or
 ``tttrlib``, so the CLI and headless use stay fast. The window is the native emtk
 app in :mod:`.gui.app`, resolved through the manifest ``emtk`` entrypoint.
 """

@@ -75,7 +75,7 @@ the real name then.
 
 ## Where to pick this up
 
-1. Measure: Use the recorded `test_emtk_host.py` resize and playback regressions to check the real embedded host: `test_native_resize_rerenders_at_the_window_size`, `test_native_playback_advances_without_input`, and `test_native_mplay_from_a_command_wakes_the_host`.
+1. Measure: Use the recorded `test_emtk_host.py` resize and playback regressions to check the real embedded host: `test_native_resize_rerenders_at_the_window_size`, `test_playback_advances_without_input`, and `test_native_mplay_from_a_command_wakes_the_host`.
 2. Open: For another embedded app with a background clock, check both `animating()` and the wake event that starts frame delivery. The recorded movie fix separates those obligations; pointer-generated frames alone do not prove playback scheduling.
 3. Tried and reverted: The navigation gizmo was explicitly removed after the recorded visual iterations. Do not restore it from the earlier design notes; recover the separately reusable orientation math from history only if a new consumer needs it.
 4. Measure: Reproduce the recorded camera-framing recursion and chrome/wheel baseline discrepancies before treating them as current failures. The historical test names, commands, qualification and rejected approaches remain intact below.
@@ -99,7 +99,7 @@ hosts were already right:
   `ChimolHostApp.animating()` now reports the viewer's `playback.running`,
   and a `command.executed` bus subscription wakes the host when a command
   (mplay, or any other) starts something that needs frames.
-  Regression: `test_emtk_host.py::test_native_playback_advances_without_input`,
+  Regression: `test_emtk_host.py::test_playback_advances_without_input`,
   `test_emtk_host.py::test_native_mplay_from_a_command_wakes_the_host`.
 
 Both reproduced headlessly, fixed, and each test verified to fail against the

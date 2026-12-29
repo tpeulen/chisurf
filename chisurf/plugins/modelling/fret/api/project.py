@@ -37,7 +37,6 @@ _PARAM_KEYS = (
     "sigma_da",
     "simulated_annealing",
     "save_distributions",
-    "av_backend",
     "save_trajectory",
     "score_set",
 )

@@ -1,9 +1,8 @@
-"""Qt-free view model for the flow-map tool.
+"""View model for the flow-map tool.
 
-Holds the settings the AutoForm binds to, drives the Qt-free compute through the
+Holds the settings the AutoForm binds to, drives the compute through the
 plugin client (so the GUI takes the same RPC path as the CLI), and exposes the
-results as the quiver/plot/table/info sources the view spec names. No Qt import
-here, so the whole thing is testable headlessly.
+results as the quiver/plot/table/info sources the view spec names.
 """
 
 from __future__ import annotations
@@ -23,7 +22,6 @@ from .. import core as _core
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "flow.view.json"
 
 #: The scan times a file without times starts with: a time of 0 is derived from the one before.
 START_TIMES = {"pixel_duration_us": 20.0, "line_duration_ms": 0.0, "frame_duration_ms": 0.0}
@@ -47,7 +45,6 @@ class FlowViewModel:
             A :class:`~...client.FlowClient`-like object. Constructed lazily on
             first use when omitted, so building the widget costs nothing.
         """
-        self._view_json = _VIEW_JSON
         self._observers: list[Callable[[str], None]] = []
         self._client = client
 
@@ -96,12 +93,6 @@ class FlowViewModel:
                 cb(event)
             except Exception:
                 logger.debug("flow observer failed", exc_info=True)
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(self._view_json)
 
     @property
     def client(self):

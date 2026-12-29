@@ -1,4 +1,4 @@
-"""Native emtk colocalization tool (settings form, coefficient table, channel maps, intensity scatter and profiles from ``coloc_emtk.view.json``)."""
+"""Native emtk colocalization tool (settings form, coefficient table, channel maps, intensity scatter and profiles from ``coloc.view.json``)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ class ColocApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
     """Pearson, Manders, Li, Spearman, Costes and object coincidence of a pair of channels of one image."""
 
     GUI_DIR = HERE
-    SPEC = "coloc_emtk.view.json"
+    SPEC = "coloc.view.json"
     TITLE = "Colocalization"
     HELP_TITLE = "Colocalization - Help"
     ROLE = "img_coloc"

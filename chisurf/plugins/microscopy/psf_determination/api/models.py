@@ -1,4 +1,4 @@
-"""Pure dataclasses for PSF determination — no Qt at import time."""
+"""Pure dataclasses for PSF determination."""
 
 from __future__ import annotations
 

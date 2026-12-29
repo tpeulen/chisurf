@@ -1,4 +1,4 @@
-"""Pure dataclasses for the CLSM plugin — no Qt, no tttrlib at import time."""
+"""Pure dataclasses for the CLSM plugin — no tttrlib at import time."""
 
 from __future__ import annotations
 

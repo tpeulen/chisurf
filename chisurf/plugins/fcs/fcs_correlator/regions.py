@@ -1,4 +1,4 @@
-"""Per-file time regions: which stretches of each measurement enter the correlator, Qt-free.
+"""Per-file time regions: which stretches of each measurement enter the correlator.
 
 The user draws regions on a file's count-rate trace (Files & Steps); a photon is used when its macro time falls in one
 of its file's regions. A file without regions is used whole, so drawing nothing changes nothing. Times are seconds

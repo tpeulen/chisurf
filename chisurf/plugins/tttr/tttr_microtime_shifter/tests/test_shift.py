@@ -12,11 +12,8 @@ import numpy as np
 import pytest
 import tttrlib
 
-from chisurf.plugins.tttr.tttr_microtime_shifter.api.shift import (
-    _compute_effective_shifts,
-    load_file_metadata,
-    shift_file,
-)
+from chisurf.plugins.core.formats.tttr_shift import compute_effective_shifts
+from chisurf.plugins.tttr.tttr_microtime_shifter.api.shift import load_file_metadata, shift_file
 
 DATA = Path(__file__).resolve().parents[5] / "test" / "data"
 
@@ -79,21 +76,21 @@ def test_shift_file_roundtrip() -> None:
 def test_compute_effective_shifts() -> None:
     """Effective shifts are computed correctly."""
     routing = np.array([0, 0, 1, 1, 2, 2], dtype=np.int32)
-    effective = _compute_effective_shifts(2, {0: 1, 1: -1}, routing, 10)
+    effective = compute_effective_shifts(2, {0: 1, 1: -1}, routing, 10)
     assert effective == {0: 3, 1: 1, 2: 2}
 
 
 def test_compute_effective_shifts_no_per_channel() -> None:
     """Without per-channel shifts, only global shift is applied."""
     routing = np.array([0, 1], dtype=np.int32)
-    effective = _compute_effective_shifts(5, {}, routing, 10)
+    effective = compute_effective_shifts(5, {}, routing, 10)
     assert effective == {0: 5, 1: 5}
 
 
 def test_compute_effective_shifts_modulo() -> None:
     """Shifts wrap around at n_mt."""
     routing = np.array([0], dtype=np.int32)
-    effective = _compute_effective_shifts(10, {}, routing, 8)
+    effective = compute_effective_shifts(10, {}, routing, 8)
     assert effective == {0: 2}
 
 

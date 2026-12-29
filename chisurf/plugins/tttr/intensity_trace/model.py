@@ -1,4 +1,4 @@
-"""The intensity-trace tool's state and computation, Qt-free: what the app draws and runs.
+"""The intensity-trace tool's state and computation: what the app draws and runs.
 
 A TTTR file binned per detector (or per routing channel) into counts per time window; the count histograms; a hidden
 Markov model of the binned trace (the shared HMM core: dimmest state first); the BIC of 1..N states; dwell times per

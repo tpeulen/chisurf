@@ -31,9 +31,8 @@ Where R0 is the Förster radius, the distance at which the FRET efficiency is 50
 ## Requirements
 
 - Python packages:
-  - qtpy (for GUI components)
+  - emtk (the window)
   - numpy
-  - matplotlib (for plotting)
 
 ## Usage
 

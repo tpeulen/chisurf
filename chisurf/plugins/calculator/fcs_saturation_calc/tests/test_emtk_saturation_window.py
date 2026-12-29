@@ -428,21 +428,7 @@ def test_the_physical_anchors_of_the_guide_hold(app):
     assert 2.3 < ratio < 2.45
 
 
-# -- the AutoForm spec (view.json) and the emtk spec declare the same controls ------------------------------------------------------------------------ #
-
-
-def autoform_fields():
-    spec = json.loads((Path(__file__).parents[1] / "gui" / "view.json").read_text())
-    out = {}
-
-    def walk(sections):
-        for s in sections:
-            if s.get("attr"):
-                out[s["attr"]] = s
-            walk(s.get("sections", []))
-
-    walk(spec["sections"])
-    return out
+# -- the fields and plots of the spec ------------------------------------------------------------------------ #
 
 
 def our_fields():
@@ -462,42 +448,20 @@ def our_fields():
     return out
 
 
-def test_every_field_of_the_autoform_spec_is_in_the_emtk_spec_with_its_range_and_choices():
-    declared, ours = autoform_fields(), our_fields()
-    for attr, section in declared.items():
-        if section.get("type") not in ("value", "choice", "toggle"):
-            continue
-        assert attr in ours, f"{attr} of view.json is not in the emtk spec"
-        for key in ("kind", "maximum", "decimals"):
-            if key in section and attr != "power_mW":
-                assert ours[attr].get(key) == section[key], (attr, key)
-        if "options" in section:
-            assert ours[attr]["options"] == section["options"]
-        if "options_source" in section:
-            assert ours[attr].get("options_source") in (section["options_source"], "dye_options")
+def test_the_fields_have_a_value_behind_them_and_their_ranges(app):
+    ours = our_fields()
+    for attr in ours:
+        assert hasattr(app.panel, attr), attr
     assert ours["power_mW"]["minimum"] == 0.0  # zero power is allowed (the slider starts at 0.001)
     assert (
         ours["power_log"]["minimum"] == -3.0 and ours["power_log"]["maximum"] == 2.0
     )  # 0.001 .. 100 mW
 
 
-def test_the_plot_tabs_draw_every_plot_of_the_spec():
-    declared_plots = {
-        s["source"]
-        for s in json.loads((Path(__file__).parents[1] / "gui" / "view.json").read_text())[
-            "sections"
-        ][0]["sections"]
-        for s in _plots(s)
-    }
-    shown = {source for sources in PLOT_TABS.values() for source in sources}
-    assert declared_plots == shown
-
-
-def _plots(section):
-    if section.get("type") == "plot":
-        yield section
-    for child in section.get("sections", []):
-        yield from _plots(child)
+def test_every_plot_tab_has_curves(app):
+    for sources in PLOT_TABS.values():
+        for source in sources:
+            assert getattr(app.model, source), source
 
 
 def test_the_tabs_are_in_order():

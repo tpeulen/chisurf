@@ -633,15 +633,23 @@ names development versions, no released version had the error.
 
 ### Removed
 
+- **VV/VH Anisotropy Decay is gone.** *VV/VH G-Factor Calculator* does its work: G from the tails, typed backgrounds, a
+  table of many files, and **Save sample...** writes VV and VH as a decay that the anisotropy fits read.
+- **FRET docking and screening compute accessible volumes with IMP.bff only.** The field *AV backend* is gone, and with it
+  `--av-backend` and `csc fret info-backends`. LabelLib gave about 10 % more points for the same dye. Also gone from
+  `csc fret`: `select-pairs --method legacy` (use `network`, `olga` or `sites`) and `evaluate --input-type` (use `--pdb`,
+  `--pdb-dir`, or `--top` with `--traj`).
+- **Trace Browser: second names of the server's methods.** `trace_browser.list_files`, `get_metadata`, `set_metadata`,
+  `load_trace` and `export_csv` answer under the names that `trace_browser.contract.describe` lists.
+- **Modules that only forwarded to others, or that no tool used,** are gone from the plugins. A script that stops with an
+  import error finds the function in the module that defines it: `tttr_lut_tools.api.lut` for the linearisation tables,
+  `spectra_downloader.gui.app.SpectraApp` for the spectra window, `tttr_header_edit.gui.editor.HeaderEditor` for the header
+  editor.
 - **GROMACS XTC trajectories are not read.** ChiSurf reads and writes DCD; a trajectory that exists only as
   `.xtc` has to be converted by the program that wrote it.
 - **pdb2pqr is not needed:** ProteinMC builds the amide hydrogen of the backbone itself.
 - **Fit files `.fit.json`** (a fit saved before October 2026, with two screenshots beside it) are not loaded.
   Save the project, or save the fit again with *File → Fits → Save Current Fit…*.
-
-### Deprecated
-
-- **Deprecated plugin**: `chisurf/plugins/vv_vh_anisotropy/__init__.py` (`VV/VH Anisotropy Decay`) is now marked obsolete.
 
 ### Fixed
 

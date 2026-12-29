@@ -22,7 +22,7 @@ def test_primary_default_reaches_factory_and_host(tmp_path, monkeypatch):
     isolate(tmp_path, monkeypatch)
     from chisurf.plugins.fcs.fcs_merger.gui import app as owner
 
-    path = Path(owner.__file__).with_name("fcs_merger_emtk.view.json")
+    path = Path(owner.__file__).with_name("fcs_merger.view.json")
     original = path.read_bytes()
     app = attach_native_state("merger_primary", owner.create_app())
     try:
@@ -40,9 +40,9 @@ def test_authored_dimensions_are_read_instead_of_repeated_constants(tmp_path, mo
     isolate(tmp_path, monkeypatch)
     from chisurf.plugins.fcs.fcs_merger.gui import app as owner
 
-    spec = json.loads((owner.HERE / "fcs_merger_emtk.view.json").read_text())
+    spec = json.loads((owner.HERE / "fcs_merger.view.json").read_text())
     spec["window"] = {"width": 960, "height": 640}
-    (tmp_path / "fcs_merger_emtk.view.json").write_text(json.dumps(spec))
+    (tmp_path / "fcs_merger.view.json").write_text(json.dumps(spec))
     monkeypatch.setattr(owner, "HERE", tmp_path)
     app = owner.create_app()
     try:
@@ -57,9 +57,9 @@ def test_absent_primary_declaration_uses_family_fallback(tmp_path, monkeypatch):
     isolate(tmp_path, monkeypatch)
     from chisurf.plugins.fcs.fcs_merger.gui import app as owner
 
-    spec = json.loads((owner.HERE / "fcs_merger_emtk.view.json").read_text())
+    spec = json.loads((owner.HERE / "fcs_merger.view.json").read_text())
     spec.pop("window")
-    (tmp_path / "fcs_merger_emtk.view.json").write_text(json.dumps(spec))
+    (tmp_path / "fcs_merger.view.json").write_text(json.dumps(spec))
     monkeypatch.setattr(owner, "HERE", tmp_path)
     app = owner.create_app()
     try:

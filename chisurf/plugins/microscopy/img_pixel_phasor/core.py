@@ -1,4 +1,4 @@
-"""Qt-free compute for the phasor imaging plugin (delegates to the shared core)."""
+"""Compute for the phasor imaging plugin (delegates to the shared core)."""
 
 from __future__ import annotations
 

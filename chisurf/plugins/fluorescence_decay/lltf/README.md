@@ -33,7 +33,7 @@ in fluorescence spectroscopy.
 ## Requirements
 
 - numpy, scipy and PyYAML; the fit writes `<decay>_fit.png` with `emtk.figure` (no figure is shown on screen).
-- The window (`gui/app.py`) is an emtk app and needs no Qt; Spectroscopy ▸ Decay ▸ Lazy Lifetime Analysis opens it.
+- The window (`gui/app.py`) is an emtk app; Spectroscopy ▸ Decay ▸ Lazy Lifetime Analysis opens it.
 
 ## Usage
 

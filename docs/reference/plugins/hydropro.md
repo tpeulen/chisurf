@@ -142,12 +142,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | NTRIALS | `ntrials` | int | 0 … 100000000 | Monte-Carlo trials for the covolume calculation (0 to omit; very time-consuming). |
 | Full diffusion tensor | `idif` | bool |  | IDIF=1: output the full 6×6 diffusion tensor and diffusion centre. |
 
-### Results
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| Status | `status` | str |  | Outcome of the last run. |
-
 ### General
 
 | Parameter | Attribute | Type | Range / options | Meaning |
@@ -166,4 +160,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/modelling/hydropro/`
 - Manifest: {src}`chisurf/plugins/modelling/hydropro/manifest.json`
 - UI spec: {src}`chisurf/plugins/modelling/hydropro/gui/hydropro.view.json`
-- UI spec: {src}`chisurf/plugins/modelling/hydropro/gui/hydropro_emtk.view.json`

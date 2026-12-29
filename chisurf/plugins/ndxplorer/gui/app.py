@@ -479,9 +479,8 @@ def _load_ndx_app_factory():
 def make_app(session_autosave: bool = True, chisurf_rpc=None):
     """Construct ChiSurf's ndX window (the manifest's ``entrypoints.emtk``) and share its source.
 
-    The one construction every route uses: the emtk shell docks the app, the
-    ``--qt`` shell hosts it in a ``ControlHost``, and :func:`open_in_ndx` /
-    :func:`show_table_in_ndx` reach it through either.
+    The one construction every route uses: the main window docks the app, and
+    :func:`open_in_ndx` / :func:`show_table_in_ndx` reach it there.
 
     Parameters
     ----------
@@ -548,8 +547,7 @@ def make_app(session_autosave: bool = True, chisurf_rpc=None):
     guide_feature = _add_guide(app)
 
     def set_frame_request_callback(callback):
-        # emtk's Qt host (what the --qt shell wraps the app in) never calls the
-        # app's close(); it only detaches this callback when its window closes
+        # A host that embeds the app may never call the app's close(); it only detaches this callback when its window closes
         # or is destroyed (also when it was embedded in another window). A
         # callback removed after one was set therefore means "the window is
         # gone": close (session kept, layout saved, Global View slot emptied).
@@ -605,8 +603,7 @@ def _ndx_app():
     """The newest open ndX app; ChiSurf's window opens one when there is none.
 
     The window opens the plugin the way its menu does: the manifest's emtk
-    entry point, docked in the emtk shell and hosted in a ``ControlHost`` by
-    the ``--qt`` shell -- so a tool reaches the same app whichever shell runs.
+    entry point, docked in the main window.
 
     Raises
     ------

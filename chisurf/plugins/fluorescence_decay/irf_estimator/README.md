@@ -42,5 +42,5 @@ VV/VH text files: the first half is VV, the second half VH. A saved IRF holds th
 | `core/estimation.py` | `estimate_irf`: the blind estimate with the window's settings |
 | `core/extraction.py` | every source, `best_irf`, the fit of the reference dye |
 | `api/`, `backend/`, `cli/` | settings and result, JSON-RPC services, `csc irf-estimator` |
-| `gui/app.py`, `gui/view_model.py`, `gui/irf_estimator_emtk.view.json` | the window |
+| `gui/app.py`, `gui/view_model.py`, `gui/irf_estimator.view.json` | the window |
 | `demo.py` | the decay of known answer behind **Load example** |

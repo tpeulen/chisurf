@@ -1,4 +1,4 @@
-"""Qt-free model of the emtk flow-map window.
+"""Model of the emtk flow-map window.
 
 The measurement is :class:`~.view_model.FlowViewModel` ; this adds the action methods the spec's buttons call, a
 status line, the file-dialog requests, the worker hand-off (the demo scan and the map run off the draw thread) and the imaging hub's adapters.

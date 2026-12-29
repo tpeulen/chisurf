@@ -134,6 +134,12 @@ Export the state to JSON when a number goes into a figure. The file keeps the as
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
+### Constraint (choose one)
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| constraint | `constraint` | choice | choices: ['D', 'Fix D'], ['rh', 'Fix rₕ'], ['V', 'Fix Veff'] | Fix D, rₕ or Veff: that field is the input, the other two are computed and read-only. |
+
 ### Diffusion / volume
 
 | Parameter | Attribute | Type | Range / options | Meaning |
@@ -154,12 +160,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | 1/N | `invN` | float | 0.0 … 1000000000.0 | Inverse occupancy G(0) = 1/N; exceeds 1 for sub-single-molecule occupancy. |
 | N | `num_mols` | float | 0.0 … 1000000000000.0 (step 0.1) | Average number of molecules in Veff. |
 | Conc (nM) | `conc_nM` | float | 0.0 … 1000000000.0 (step 0.01) | Concentration; N = 0.602214 × c_nM × Veff_fL. |
-
-### Constraint (choose one)
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| constraint | `constraint` | choice | choices: ['D', 'Fix D'], ['rh', 'Fix rₕ'], ['V', 'Fix Veff'] | Fix D, rₕ or Veff: that field is the input, the other two are computed and read-only. |
 
 ### Reference dye (D @ 25 °C, water)
 
@@ -188,5 +188,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/fcs/fcs_calculator/`
 - Manifest: {src}`chisurf/plugins/fcs/fcs_calculator/manifest.json`
-- UI spec: {src}`chisurf/plugins/fcs/fcs_calculator/fcs_calculator.view.json`
-- UI spec: {src}`chisurf/plugins/fcs/fcs_calculator/gui/fcs_calculator_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/fcs/fcs_calculator/gui/fcs_calculator.view.json`

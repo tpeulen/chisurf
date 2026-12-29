@@ -25,7 +25,7 @@ from chisurf.plugins.fcs.fcs_merger.test.make_chunks import build
 HERE = Path(__file__).parent
 REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
 
-SPEC = json.loads((HERE.parent / "gui" / "fcs_merger_emtk.view.json").read_text(encoding="utf-8"))
+SPEC = json.loads((HERE.parent / "gui" / "fcs_merger.view.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture
@@ -91,7 +91,7 @@ def _cell(app, row, key):
 
 
 def _curve_files(folder):
-    """The folder's curves as the workspace lists them (legacy .json.gz first, then .cor)."""
+    """The folder's curves as the workspace lists them (.json.gz first, then .cor)."""
     folder = Path(folder)
     return [str(p) for p in sorted(folder.glob("*.json.gz")) + sorted(folder.glob("*.cor"))]
 

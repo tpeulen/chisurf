@@ -211,4 +211,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/fluorescence_decay/irf_estimator/`
 - Manifest: {src}`chisurf/plugins/fluorescence_decay/irf_estimator/manifest.json`
-- UI spec: {src}`chisurf/plugins/fluorescence_decay/irf_estimator/gui/irf_estimator_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/fluorescence_decay/irf_estimator/gui/irf_estimator.view.json`

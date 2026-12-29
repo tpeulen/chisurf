@@ -1,9 +1,8 @@
 """Toolkit-free microtime histograms, burst gates and polarization exports.
 
 Bursts arrive as ``.pto`` provenance: the burst runs a search wrote into the
-measurement's container (``first photon``/``last photon``, inclusive). The
-legacy ``.bst``/``.bur`` index files are reached only through the dedicated
-legacy import/export plugins.
+measurement's container (``first photon``/``last photon``, inclusive).
+Folders of ``.bst``/``.bur`` files are brought into a container by *BID to Analysis* first.
 """
 
 from __future__ import annotations

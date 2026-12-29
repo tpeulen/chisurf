@@ -1,10 +1,10 @@
-"""Qt-free view-model for the TTTR Image Browser.
+"""View-model for the TTTR Image Browser.
 
 Drives the reusable ``image_browser`` AutoForm section: browsable file entries
 (with star ratings + size badges), the per-file intensity **mosaic** as the image
 canvas, per-tile channel/micro-time labels, and an editable annotation note.  All
-data flows through the existing Qt-free core via the RPC client
-(:class:`TTTRImageBrowserClient`) — this module holds no Qt.
+data flows through the existing core via the RPC client
+(:class:`TTTRImageBrowserClient`).
 """
 
 from __future__ import annotations
@@ -19,14 +19,13 @@ from ..gui.client import TTTRImageBrowserClient
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "browser.view.json"
 
 #: Rating-filter choices (label → minimum/exact rating predicate).
 RATING_FILTERS = ["All", "≥ 1★", "≥ 2★★", "≥ 3★★★", "Only 0★"]
 
 
 class ImageBrowserViewModel:
-    """State + logic for the TTTR image browser (no Qt)."""
+    """State + logic for the TTTR image browser."""
 
     def __init__(self, client: TTTRImageBrowserClient | None = None) -> None:
         self._client = client or TTTRImageBrowserClient()
@@ -40,12 +39,6 @@ class ImageBrowserViewModel:
         self._files: list[dict] = []
         self._mosaic_cache: dict[str, dict] = {}
         self._observers: list[Callable[[str], None]] = []
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── observers ──
     def add_observer(self, cb: Callable[[str], None]) -> None:

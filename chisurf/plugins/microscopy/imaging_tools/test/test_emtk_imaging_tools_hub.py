@@ -205,10 +205,10 @@ def test_next_hands_on_what_the_step_has_and_shows_why_it_could_not():
     app.close()
 
 
-def test_an_unknown_role_and_a_pending_tool_are_refused_with_a_reason():
+def test_an_unknown_role_and_a_tool_without_a_window_are_refused_with_a_reason():
     app = ImagingToolsApp(client=Client(), factories={"browser": Child})
     assert not app.goto_role("nonsense")
-    assert not app.goto_role("pixel_mle") and "pending" in app.error
+    assert not app.goto_role("pixel_mle") and "not available" in app.error
     assert app.goto_role("browser") and app.error == ""
     app.close()
 

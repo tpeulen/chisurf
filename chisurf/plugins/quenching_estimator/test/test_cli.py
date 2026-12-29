@@ -152,7 +152,7 @@ def test_simulate_set_and_grid(monkeypatch, tmp_path):
     reason="1anf CLI residence diagnostic is opt-in because it is slow and may need PDB cache/network.",
 )
 def test_1anf_cli_aa_sticking_increases_event_residence(tmp_path):
-    project = cli._template_project(with_fret=False)
+    project = cli.template_project(with_fret=False)
     project.update(
         {
             "pdb": "1anf",

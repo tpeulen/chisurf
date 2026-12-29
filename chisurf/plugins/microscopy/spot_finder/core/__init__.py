@@ -1,4 +1,4 @@
-"""Qt-free detection core for the spot finder."""
+"""Detection core for the spot finder."""
 
 from __future__ import annotations
 

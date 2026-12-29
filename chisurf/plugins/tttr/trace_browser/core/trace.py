@@ -152,7 +152,6 @@ def load_trace(
     if cached is not None:
         time_axis, counts, labels = cached
     else:
-        # Qt-free binner (same numbers as the legacy IntensityTrace engine).
         from chisurf.plugins.tttr.trace_browser.core.binning import bin_trace
 
         time_window_s = window_ms / 1000.0

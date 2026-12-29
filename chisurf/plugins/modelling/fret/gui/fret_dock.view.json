@@ -1,5 +1,5 @@
 {
-  "_comment": "AutoForm view scheme for the FRET docking tool (IMP + IMP.bff). Short labels; detail lives in tooltips (description). The request is built by docking_model.py for api.operations.",
+  "_comment": "AutoForm view scheme for the FRET docking tool (IMP + IMP.bff). Short labels; detail lives in tooltips (description). The request is built by docking_session.py for api.operations.",
   "sections": [
     {
       "type": "panel",
@@ -45,9 +45,6 @@
         {"type": "value", "attr": "sigma_da", "label": "Distance width σ_DA", "kind": "float",
          "decimals": 1, "minimum": 0.0, "maximum": 30.0, "step": 0.5, "suffix": " Å",
          "description": "Width of the mean-position transfer function (FPS distance distribution width)."},
-        {"type": "choice", "attr": "av_backend", "label": "AV backend",
-         "options": ["auto", "labellib", "imp-bff"], "style": "combo",
-         "description": "Accessible-volume backend for distance distributions / screening."},
         {"type": "toggle", "attr": "save_distributions", "label": "Save P(R_DA)",
          "description": "After docking, compute and export the full P(R_DA) distance distributions (real AV convolution) to distance_distributions.csv."},
         {"type": "toggle", "attr": "save_trajectory", "label": "Save movie",

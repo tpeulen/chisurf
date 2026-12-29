@@ -109,6 +109,5 @@ def grab_view_menu_rank(fig: pathlib.Path) -> None:
 if __name__ == "__main__":
     import os
 
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     grab_view_menu_rank(pathlib.Path(__file__).resolve().parents[1] / "figures")
     os._exit(0)

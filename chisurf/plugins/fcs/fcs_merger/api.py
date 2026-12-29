@@ -1,4 +1,4 @@
-"""Programmatic API for the FCS-Merger plugin (Qt-free).
+"""Programmatic API for the FCS-Merger plugin.
 
 Thin facade over the shared core merge primitives in
 ``chisurf.core.fluorescence.fcs.merge``.

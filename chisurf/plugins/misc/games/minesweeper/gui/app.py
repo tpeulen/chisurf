@@ -1,8 +1,4 @@
-"""Standalone EMTK detector-array Minesweeper; the existing rules own the round.
-
-The glyph JSON is the ASCII string art of the chigame pixel font, kept here as
-plugin data so the app imports no GUI package for it.
-"""
+"""The window of Minesweeper; the rules are in :mod:`..core.game`."""
 
 from __future__ import annotations
 
@@ -18,6 +14,7 @@ from chisurf.plugins.misc.games._audio import AUTO, resolve_audio
 from chisurf.plugins.misc.games._base import GameApp
 from chisurf.plugins.misc.games._keys import blocked
 
+from ..._pixel_font import GLYPHS
 from ..core.game import DIFFICULTIES, GameStatus, MinesweeperGame
 from .translations import install_translations
 
@@ -25,7 +22,6 @@ from .translations import install_translations
 REPEAT_DELAY = 0.30
 REPEAT_RATE = 0.07
 
-GLYPHS = json.loads(Path(__file__).with_name("glyphs.json").read_text(encoding="utf-8"))
 CELL = 26.0
 COLOURS = [
     (255, 32, 30, 255),
@@ -44,7 +40,7 @@ def tr(text):
 
 
 def pixel_text(draw, text, pos, height, colour, align="left", max_width=None):
-    """Draw the original proportional pixel face, with Unicode fallback."""
+    """Draw *text* in the pixel font, at most *max_width* wide; other characters take the interface's font."""
     if any(char not in GLYPHS for char in text):
         font_scale = max(1.0, height / 12)
         im.push_font_scale(font_scale)

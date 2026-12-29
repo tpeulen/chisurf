@@ -38,7 +38,7 @@ from test.gui.emtk_layout_checks import (
 
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
-EMTK_SPEC = json.loads((PLUGIN / "gui" / "pixel_mle_emtk.view.json").read_text(encoding="utf-8"))
+EMTK_SPEC = json.loads((PLUGIN / "gui" / "pixel_mle.view.json").read_text(encoding="utf-8"))
 BIG = (1200, 800)
 _REAL_BEFORE = snapshot()
 

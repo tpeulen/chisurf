@@ -107,15 +107,14 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| CLSM imaging files | `sel_files` | path_list |  | Confocal (CLSM) TTTR image file(s) to analyse. Drag-drop to add. |
-| IRF file | `sel_irf_files` | path_list |  | IRF TTTR measurement (the first file is used). |
+| CLSM imaging files | `sel_files` | path_list |  | Confocal (CLSM) TTTR image file(s) to analyse, picked from the Datasets workspace (drop the files on the ChiSurf window to add them there). |
+| IRF file | `sel_irf_files` | path_list |  | IRF TTTR measurement (the first file is used), picked from the Datasets workspace. |
 | Analysis region | `regions` | region_list |  | Restricts which of the detected regions are fitted — one cell, one illuminated patch, a field with the bright edge cropped off. Draw one, or load a saved region, a mask or a segmentation; several combine by the rule below. Empty = the whole frame. |
+| Detector | `detector` | choice | choices: `detector_names` | The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF. |
 | Detector channels | `detector_chs_text` | str |  | Space-separated routing channels, VV and VH in turn (0 1: VV on channel 0, VH on channel 1). |
 | Fit start | `mtr_start` | int | 0 … 1000000 | Fit-window start on the binned micro-time axis. |
 | Fit stop | `mtr_stop` | int | 1 … 1000000 | Fit-window stop on the binned micro-time axis. |
 | Micro-time binning | `micro_time_binning` | int | 1 … 100000 | Integer down-binning of the micro-time axis before fitting. |
-| Open results | `results_tsv` | file |  | Reopen a saved molecule_data.tsv (or joint_output.tsv) from a previous analysis to browse its molecules. |
-| Detector | `detector` | choice | choices: `detector_names` | The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF. |
 
 ### Regions
 
@@ -153,4 +152,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/region_mle/`
 - Manifest: {src}`chisurf/plugins/microscopy/region_mle/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/region_mle/gui/region_mle.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/region_mle/gui/region_mle_emtk.view.json`

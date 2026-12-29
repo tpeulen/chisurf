@@ -1,6 +1,6 @@
 """Figures of the detector setup / channel definition editor (the one-page emtk editor) for the guides.
 
-Usage (repository root, ``QT_QPA_PLATFORM=offscreen``, ``PYTHONPATH`` with the repository and emtk)::
+Usage (repository root, ``PYTHONPATH`` with the repository and emtk)::
 
     python docs/guides/screenshots/channel_editor_emtk.py
 

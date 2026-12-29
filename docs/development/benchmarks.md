@@ -842,7 +842,7 @@ of `plugin_frame_times` adds up those waits per plugin, and it should be 0.
 With the gate alone, frames waited up to 640 ms. Most of it was spent on emtk's font, glyph,
 tooltip and table modules and on PIL, which every first frame imports lazily. Those modules
 are now imported on the UI thread before any worker starts
-(`chisurf/emtk/frame_modules.py`), and `fcs_saturation` imports `native_form` at module
+(`chisurf/emtk/frame_modules.py`), and `fcs_saturation` imports `calculator.form` at module
 level. After that, the gate wait is **0 for all 119 plugins measured**, and also for the
 emtk shell's frames while its session starts and when it opens `setup`, `wizards` or
 `alex_suite`.

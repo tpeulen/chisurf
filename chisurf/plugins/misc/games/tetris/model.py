@@ -1,4 +1,4 @@
-"""Tetris rules shared by Qt and EMTK, with no GUI or GPU imports."""
+"""Tetris rules; no GUI or GPU imports."""
 
 from __future__ import annotations
 

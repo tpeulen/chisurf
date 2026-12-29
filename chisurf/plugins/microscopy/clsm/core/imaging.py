@@ -1,4 +1,4 @@
-"""CLSM image construction, representations and decay extraction (Qt-free).
+"""CLSM image construction, representations and decay extraction.
 
 ``tttrlib`` is imported lazily inside the functions so this module stays
 importable (and unit-testable) even where the compiled extension is absent.

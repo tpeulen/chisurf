@@ -14,7 +14,7 @@ import pytest
 from emtk.keys import KEY_END
 from emtk.testing import Driver
 
-from chisurf.plugins.tttr.tttr_header_edit.gui.native import create_app
+from chisurf.plugins.tttr.tttr_header_edit.gui.editor import create_app
 
 SOURCE = Path(__file__).resolve().parents[5] / "test/data/clsm/Leica_SP5.ptu"
 pytestmark = pytest.mark.skipif(not SOURCE.exists(), reason="Real PTU fixture unavailable")

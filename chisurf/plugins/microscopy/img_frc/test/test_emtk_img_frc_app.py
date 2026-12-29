@@ -35,8 +35,7 @@ HERE = Path(__file__).parent
 PLUGIN = HERE.parent
 REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
 DATA = HERE / "data"
-BASE_SPEC = json.loads((PLUGIN / "gui" / "frc.view.json").read_text(encoding="utf-8"))
-EMTK_SPEC = json.loads((PLUGIN / "gui" / "frc_emtk.view.json").read_text(encoding="utf-8"))
+SPEC = json.loads((PLUGIN / "gui" / "frc.view.json").read_text(encoding="utf-8"))
 HT3 = REPO / "test/data/clsm/PQ_Olympus_MFIS.ht3"
 BIG = (1200, 800)
 
@@ -296,7 +295,7 @@ def test_the_hub_setup_payload_names_the_detector_windows(app, drv):
 @pytest.mark.parametrize("attr", ["pixel_size_nm", "bin_width", "smooth"])
 def test_typed_extremes_are_clamped_to_the_spec_range(app, drv, attr):
     drv.click("Estimator.fold") if attr != "pixel_size_nm" else None
-    spec = next(s for s in walk(EMTK_SPEC["sections"]) if s.get("attr") == attr)
+    spec = next(s for s in walk(SPEC["sections"]) if s.get("attr") == attr)
     for typed, clamped in (("1000000", spec["maximum"]), ("-5", spec["minimum"])):
         drv.type_into(attr, typed)
         assert getattr(app.model, attr) == pytest.approx(clamped), (attr, typed)
@@ -933,7 +932,7 @@ def options_of(section):
 
 def test_every_spec_key_exists_on_the_model():
     model = make_app().model
-    for section in walk(EMTK_SPEC["sections"]):
+    for section in walk(SPEC["sections"]):
         options = options_of(section)
         for name in (
             section.get("attr"),
@@ -957,28 +956,14 @@ def test_every_spec_key_exists_on_the_model():
             assert column["key"] in ("frequency", "period", "correlation", "threshold", "pixels")
 
 
-def test_every_setting_of_the_base_spec_is_in_the_emtk_spec_with_the_same_range_and_choices():
-    """``frc.view.json`` (read by the view model) and ``frc_emtk.view.json`` declare the same settings."""
+def test_every_setting_of_the_spec_is_on_the_model():
+    """Each field of the view spec edits an attribute the model has."""
+    from chisurf.plugins.microscopy.img_frc.gui.model import FrcModel
 
-    def values(sections):
-        return {
-            s["attr"]: s
-            for s in walk(sections)
-            if s.get("type") in ("value", "toggle", "choice") and s.get("attr")
-        }
-
-    base, emtk = values(BASE_SPEC["sections"]), values(EMTK_SPEC["sections"])
-    assert set(base) ^ set(emtk) == {
-        "filename",
-        "second_filename",
-    }  # the base spec declares its data sources by options.attr
-    for attr, spec in base.items():
-        if attr not in emtk:
-            continue
-        for key in ("minimum", "maximum", "decimals", "label", "options", "labels", "description"):
-            if attr == "channel_2" and key == "options_source":
-                continue
-            assert spec.get(key) == emtk[attr].get(key), (attr, key)
+    model = FrcModel()
+    attrs = {s["attr"] for s in walk(SPEC["sections"]) if s.get("attr")}
+    assert attrs
+    assert not {a for a in attrs if not hasattr(model, a)}
 
 
 def test_every_control_has_a_tooltip():
@@ -986,7 +971,7 @@ def test_every_control_has_a_tooltip():
 
     inventory = emtk_inventory(build_emtk_app("img_frc"))
     assert inventory["controls_without_tooltip"] == []
-    for section in walk(EMTK_SPEC["sections"]):
+    for section in walk(SPEC["sections"]):
         if section.get("type") in (
             "value",
             "choice",

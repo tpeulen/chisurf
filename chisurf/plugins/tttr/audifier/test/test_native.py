@@ -11,11 +11,11 @@ from threading import Event
 import numpy as np
 import pytest
 
-from chisurf.plugins.tttr.audifier import native_playback
+from chisurf.plugins.tttr.audifier import playback
 from chisurf.plugins.tttr.audifier.core import TTTRData, compute_microtime_waterfall
 from chisurf.plugins.tttr.audifier.gui.app import create_app
 from chisurf.plugins.tttr.audifier.gui.view_model import AudifierViewModel
-from chisurf.plugins.tttr.audifier.native_playback import NativeSoundPlayer
+from chisurf.plugins.tttr.audifier.playback import SoundPlayer
 
 
 def data():
@@ -149,12 +149,12 @@ def test_a_player_is_held_and_goes_on(tmp_path):
     process = subprocess.Popen([sys.executable, "-I", "-S", "-c", code, str(ticks)])
     try:
         assert grows(0)
-        native_playback.suspend(process)
+        playback.suspend(process)
         time.sleep(0.2)  # a write under way ends
         held = size()
         time.sleep(0.3)
         assert size() == held and process.poll() is None
-        native_playback.resume(process)
+        playback.resume(process)
         assert grows(held)
     finally:
         process.kill()
@@ -162,8 +162,8 @@ def test_a_player_is_held_and_goes_on(tmp_path):
 
 
 def test_native_true_pause_resume_revert_stop_cleanup(monkeypatch):
-    monkeypatch.setattr(native_playback, "suspend", lambda process: process.signals.append("hold"))
-    monkeypatch.setattr(native_playback, "resume", lambda process: process.signals.append("go on"))
+    monkeypatch.setattr(playback, "suspend", lambda process: process.signals.append("hold"))
+    monkeypatch.setattr(playback, "resume", lambda process: process.signals.append("go on"))
     now = [0.0]
     processes = []
 
@@ -172,7 +172,7 @@ def test_native_true_pause_resume_revert_stop_cleanup(monkeypatch):
         processes.append(process)
         return process
 
-    player = NativeSoundPlayer(command=["player"], clock=lambda: now[0], spawn=spawn)
+    player = SoundPlayer(command=["player"], clock=lambda: now[0], spawn=spawn)
     player.load_audio(np.zeros(8000), 8000)
     path = Path(player.path)
     player.play()

@@ -1,6 +1,6 @@
 """CLI for the anisotropy tools.
 
-Both commands are backed by the Qt-free :mod:`...core`:
+Both commands are backed by the :mod:`...core`:
 
 * ``irf-correct`` — background-subtract and intensity-match a VV/VH IRF pair
   (single-column intensities, or two-column ``x y``). Fully headless.

@@ -273,7 +273,7 @@ def scan_positions(
 
         A plain predicate rather than a job or a manager, so `quest.core` knows
         nothing about job bookkeeping and a caller with its own cancellation
-        source -- a host, a Qt dialog -- can pass its own
+        source -- a host, a dialog -- can pass its own
         (okf/subsystems/tasks.md).
     report_progress : callable, optional
         Called as ``report_progress(percent, message)`` after each site.

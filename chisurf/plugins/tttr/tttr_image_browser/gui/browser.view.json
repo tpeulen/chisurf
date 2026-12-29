@@ -1,32 +1,295 @@
 {
-  "_comment": "TTTR Image Browser (page 1). AutoForm over ImageBrowserViewModel: a rating-filter choice above the reusable `image_browser` section — a file list (name + size + ★ rating badge), the per-file intensity mosaic as the image canvas with per-tile channel/micro-time labels, an editable annotation note, and a text filter. Ratings and annotations persist to .image_browser_meta.json; drop a folder to open it. Toolbar (Open/Clear/Caches/Export/TIFF/DOCX/Next) lives in the tool shell.",
+  "window": {"width": 1200, "height": 800},
+  "_comment": "TTTR Image Browser. The windows of gui/app.py: 'toolbar' (Clear, Caches, Export, TIFF, DOCX, Next, Subfolders; Help, Guide and Load example are drawn above it by the shared header), 'files' (the left column: rating filter, file list with filter box, rating, info, annotation), 'display' (the image's display controls: colormap, levels) and 'check' (the detector gates held against the file shown, drawn under 'display' above the mosaic). The image, its level histogram and the annotation box are drawn by gui/app.py (a plot and a text editor cannot be a spec). Every attr / call / action is a method or attribute of gui/model.py.",
+  "title": "TTTR Image Browser",
   "sections": [
     {
-      "type": "dock_area",
-      "title": "Images",
-      "description": "Browser of the images in the loaded folder.",
+      "type": "panel",
+      "title": "Toolbar",
+      "window": "toolbar",
+      "wrap_indent": false,
+      "description": "Clear the list, export the selected files or a report, hand the image on (the images are picked in the Input section).",
       "sections": [
         {
           "type": "panel",
-          "title": "Files",
-          "description": "Files of the folder with the rating filter.",
-          "n_col": 1,
-          "collapsed": false,
+          "n_col": 2,
+          "description": "The actions of the toolbar and its Include subfolders check box.",
           "sections": [
-            {"type": "choice", "attr": "rating_filter", "label": "Rating filter",
-             "options_source": "rating_filter_options", "call": "set_rating_filter",
-             "description": "Show only files at/above (or exactly at) a star rating."},
-            {"type": "custom", "key": "image_browser", "target": "current_image", "title": "Browser",
-             "options": {
-               "entries_source": "file_entries", "entry_attr": "current_file",
-               "selected_ids_attr": "selected_files", "select_call": "select_file",
-               "info_source": "info_html", "filter": true,
-               "note_source": "current_note", "note_call": "set_note", "note_placeholder": "Annotation…",
-               "rating_call": "set_rating", "max_rating": 3,
-               "labels_source": "image_labels",
-               "colormap": true, "default_colormap": "magma", "list_width": 320
-             },
-             "description": "Pick a file to preview its detector-window intensity mosaic; rate ★ and annotate. Drop a folder to open it."}
+            {
+              "type": "button_row",
+              "weight": 0,
+              "description": "The toolbar actions.",
+              "buttons": [
+                {
+                  "action": "clear",
+                  "label": "Clear",
+                  "role": "danger",
+                  "description": "Clear the file list and the preview. No file, rating or annotation is changed or deleted."
+                },
+                {
+                  "action": "clear_caches",
+                  "label": "Clear caches",
+                  "role": "danger",
+                  "description": "Delete the cached mosaics of the opened folder (the .tttr_image_cache folders, in memory and on disk). They are rebuilt when a file is selected."
+                },
+                {
+                  "action": "copy_files",
+                  "label": "Copy raw files",
+                  "description": "Copy the selected raw photon files into a folder you choose, keeping their paths relative to the opened folder. Select files first."
+                },
+                {
+                  "action": "export_tiff",
+                  "label": "TIFF",
+                  "description": "Write the intensity stack of every detector window of the selected files as a TIFF into a folder you choose. Select files first."
+                },
+                {
+                  "action": "export_docx",
+                  "label": "DOCX",
+                  "description": "Write a Word report of every listed file (name, rating, annotation and the mosaic) to the file you choose; it starts in the opened folder."
+                }
+              ]
+            },
+            {
+              "type": "toggle",
+              "attr": "recursive",
+              "label": "Include subfolders",
+              "call": "set_recursive",
+              "weight": 0,
+              "description": "Also list the files of the sub-folders of the opened folder. Switching it lists the folder again."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "title": "Files",
+      "window": "files",
+      "description": "The file list with its filters, rating and annotation.",
+      "sections": [
+        {
+          "type": "value",
+          "attr": "folder_text",
+          "label": "Folder",
+          "kind": "str",
+          "read_only": true,
+          "elide": "start",
+          "description": "The opened folder. Use Open folder, or drop a folder on the window."
+        },
+        {
+          "type": "choice",
+          "attr": "rating_filter",
+          "label": "Rating filter",
+          "call": "set_rating_filter",
+          "width": 130,
+          "description": "Show all files, the files with at least 1, 2 or 3 stars, or only the unrated files.",
+          "options": [
+            "All",
+            "≥ 1★",
+            "≥ 2★★",
+            "≥ 3★★★",
+            "Only 0★"
+          ],
+          "labels": [
+            "All",
+            "≥ 1  ★",
+            "≥ 2  ★★",
+            "≥ 3  ★★★",
+            "Only 0  ★"
+          ]
+        },
+        {
+          "type": "panel",
+          "n_col": 2,
+          "description": "Select several files for the exports.",
+          "sections": [
+            {
+              "type": "toggle",
+              "attr": "multi_select",
+              "label": "Multiple selection",
+              "call": "set_multi_select",
+              "description": "A click on a row adds it to the selection or removes it. Copy raw files and TIFF act on the selection."
+            },
+            {
+              "type": "button_row",
+              "description": "Select all rows the filters show.",
+              "buttons": [
+                {
+                  "action": "select_all_files",
+                  "label": "Select all",
+                  "description": "Select every row the filters show, so that Copy raw files and TIFF act on all of them."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "custom",
+          "key": "data_table",
+          "title": "Files",
+          "description": "One row per photon file: relative name, size and rating. Click a row to show its mosaic; the filter box above narrows the rows by any text in them; click a header to sort.",
+          "options": {
+            "source": "rows",
+            "row_key": "path",
+            "selected_call": "select_row",
+            "filter": true,
+            "expand": true,
+            "min_column_width": 40,
+            "columns": [
+              {
+                "key": "name",
+                "title": "File",
+                "description": "File name relative to the opened folder. Click the header to sort."
+              },
+              {
+                "key": "size_mb",
+                "title": "MB",
+                "format": "%.1f",
+                "description": "File size in megabytes."
+              },
+              {
+                "key": "rating",
+                "title": "Rating",
+                "description": "Stars given to the file (0 to 3). Set them with the Rating buttons under the list."
+              }
+            ],
+            "fit_columns": true
+          }
+        },
+        {
+          "type": "choice",
+          "attr": "current_rating",
+          "label": "Rating",
+          "style": "radio",
+          "options": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "labels": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "description": "Stars for the file shown (0 clears the rating). Saved at once beside the data in .image_browser_meta.json; the filter above uses it.",
+          "descriptions": ["No rating; clears the stored rating.", "One star.", "Two stars.", "Three stars."]
+        },
+        {
+          "type": "info",
+          "wrap": true,
+          "source": "info_text",
+          "description": "How many files are listed in the opened folder and how many are selected."
+        },
+        {
+          "type": "custom",
+          "key": "annotation",
+          "title": "Annotation",
+          "description": "A note for the file shown. It is saved at once beside the data in .image_browser_meta.json."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "title": "Gate check",
+      "window": "check",
+      "description": "The detector setup's micro-time gates held against the excitation pulses of the file shown, above its mosaic.",
+      "sections": [
+        {"type": "info", "source": "windows_check_text", "wrap": true, "hidden_when": {"attr": "windows_check_quiet", "equals": true}, "description": "The detector setup's micro-time gates held against the excitation pulses of the file shown (the check every PIE analysis runs): a warning when a gate, taken as channels of the data as the tiles take it, lies outside the data, hides a pulse its detector sees or holds almost none of its photons. The setup's PIE windows do not shape a tile and are not checked here."},
+        {"type": "button_row", "hidden_when": {"attr": "windows_check_offer", "equals": false}, "description": "The offer of the detected gates, shown when the setup's gates do not match the file.", "buttons": [{"label": "Use detected windows", "action": "use_detected_windows", "description": "Make the tiles with the gates (and windows, in the data's channel width) detected from this file's micro-time decays instead of the setup's; the mosaics are made again and the Detector setup tab shows the new values. The saved setup file is not changed."}]}
+      ]
+    },
+    {
+      "type": "panel",
+      "title": "Display",
+      "window": "display",
+      "wrap_indent": false,
+      "description": "How the mosaic is drawn; the pixel values and every export are unchanged.",
+      "sections": [
+        {
+          "type": "panel",
+          "n_col": 3,
+          "description": "Colour scale of the mosaic.",
+          "sections": [
+            {
+              "type": "choice",
+              "attr": "colormap",
+              "label": "Colormap",
+              "options_source": "colormap_options",
+              "width": 110,
+              "description": "Colour scale of the mosaic."
+            },
+            {
+              "type": "value",
+              "attr": "gamma",
+              "label": "Gamma",
+              "kind": "float",
+              "style": "spin",
+              "minimum": 0.1,
+              "maximum": 5.0,
+              "decimals": 2,
+              "step": 0.1,
+              "width": 90,
+              "description": "Lift dim structures with a gamma above one. Display only: the pixel values and the exports are unchanged."
+            },
+            {
+              "type": "toggle",
+              "attr": "auto_levels",
+              "label": "Auto levels",
+              "description": "Map the lowest and the highest pixel value of the mosaic to the ends of the colour scale. Switch it off to set the levels, or drag the two lines in the histogram."
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "n_col": 4,
+          "description": "Display levels (0 to 255, the 8-bit mosaic), tile labels and the view.",
+          "sections": [
+            {
+              "type": "value",
+              "attr": "level_low",
+              "label": "Min",
+              "kind": "float",
+              "style": "spin",
+              "minimum": 0.0,
+              "maximum": 254.0,
+              "decimals": 0,
+              "step": 1.0,
+              "width": 90,
+              "description": "Lower display level (0 to 254). Needs Auto levels off."
+            },
+            {
+              "type": "value",
+              "attr": "level_high",
+              "label": "Max",
+              "kind": "float",
+              "style": "spin",
+              "minimum": 1.0,
+              "maximum": 255.0,
+              "decimals": 0,
+              "step": 1.0,
+              "width": 90,
+              "description": "Upper display level (1 to 255). Needs Auto levels off."
+            },
+            {
+              "type": "toggle",
+              "attr": "show_labels",
+              "label": "Tile labels",
+              "description": "Write each tile's detector, micro-time range and routing channels on the mosaic."
+            },
+            {
+              "type": "button_row",
+              "description": "Restore the full-mosaic view.",
+              "buttons": [
+                {
+                  "action": "reset_view",
+                  "label": "Reset view",
+                  "description": "Show the whole mosaic again after zooming (mouse wheel) or panning (drag)."
+                }
+              ],
+              "weight": 0
+            }
           ]
         }
       ]

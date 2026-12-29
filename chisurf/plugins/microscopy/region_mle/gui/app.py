@@ -1,4 +1,4 @@
-"""Native emtk Region MLE tool (form from ``region_mle_emtk.view.json``).
+"""Native emtk Region MLE tool (form from ``region_mle.view.json``).
 
 The spec is drawn by :func:`emtk.view_form.draw_form`; the file lists, the
 analysis-region editor, the region image and the decay plot are the spec's
@@ -71,7 +71,7 @@ class RegionMleApp(ImApp):
         self.model = model or RegionMleModel()
         self.job = SnapshotJob(self.model, stoppable=("run", "preview_regions", "load_demo"))
         self.model.add_observer(self._on_event)
-        self.spec = json.loads((HERE / "region_mle_emtk.view.json").read_text(encoding="utf-8"))
+        self.spec = json.loads((HERE / "region_mle.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (1100, 720))
         self.windows = self.spec["sections"][0]["sections"]
         self.form = FormState()

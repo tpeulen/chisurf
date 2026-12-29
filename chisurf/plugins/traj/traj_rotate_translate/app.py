@@ -2,8 +2,7 @@
 
 Drawn from ``rotate_translate.view.json`` by the shared trajectory-tool app; the
 spec's ``traj_rotate_translate_io`` section is the trajectory and topology rows,
-the 3x3 rotation matrix, the translation and the save button, as the Qt section
-draws them, followed by the stride.
+the 3x3 rotation matrix, the translation and the save button, followed by the stride.
 """
 
 from __future__ import annotations
@@ -68,8 +67,7 @@ class RotateTranslateApp(TrajToolApp):
     def _cell(self, name: str, value: float, width: float, tooltip: str) -> float | None:
         """One typed number cell; the new value on Enter or when the click goes elsewhere, else ``None``.
 
-        The Qt editors are line edits: a number is typed, not dragged (emtk's ``input_float`` is a drag
-        field). A text that is no number leaves the value.
+        A number is typed, not dragged (emtk's ``input_float`` is a drag field). A text that is no number leaves the value.
         """
         shown = self._typed.get(name, f"{value:.6g}")
         im.set_next_item_width(width)

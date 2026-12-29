@@ -20,14 +20,14 @@ def test_primary_geometry_survives_window_section_slicing(tmp_path, monkeypatch)
     isolate(tmp_path, monkeypatch)
     from chisurf.plugins.microscopy.region_mle.gui.app import HERE, make_app
 
-    source = (HERE / "region_mle_emtk.view.json").read_bytes()
+    source = (HERE / "region_mle.view.json").read_bytes()
     app = make_app()
     try:
         assert json.loads(source)["window"] == {"width": 1100, "height": 720}
         assert app.window_size == (1100, 720)
         assert len(app.windows) == 3
         Driver(app, size=(1100, 720)).draw()
-        assert (HERE / "region_mle_emtk.view.json").read_bytes() == source
+        assert (HERE / "region_mle.view.json").read_bytes() == source
     finally:
         app.close()
 

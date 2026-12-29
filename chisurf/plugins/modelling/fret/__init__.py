@@ -2,11 +2,9 @@
 FRET Docking & Screening Plugin
 ================================
 
-Consolidates functionality from FPS (FRET Positioning System) and
-OLGA (Oligonucleotide Library Generation and Analysis) as a
-self-contained ChiSurf plugin using LabelLib (Windows) or IMP.bff
-(macOS/Linux) for accessible-volume calculations and IMP for
-structure I/O and RMF output.
+What FPS (FRET Positioning System) and Olga do: rigid-body docking,
+screening and the choice of label pairs. IMP.bff computes the accessible
+volumes, IMP reads and writes structures and RMF files.
 
 Reference
 ---------
@@ -25,8 +23,6 @@ description = (
 cli_entrypoint = "fret=chisurf.plugins.modelling.fret.cli.main:main"
 
 # Expose core modules and actions.
-# IMP + IMP.bff PMI-based docking engine — the maintained backend (replaces the
-# removed hand-rolled spring/Verlet engine).
 from .core import (
     av,
     distance,

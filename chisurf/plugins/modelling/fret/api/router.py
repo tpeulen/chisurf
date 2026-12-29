@@ -8,17 +8,9 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from ..core import av, evaluate, io, olga_greedy, pair_selection, results, screening
+from ..core import evaluate, io, pair_selection, results, screening
 
 router = APIRouter(prefix="/fret", tags=["fret"])
-
-
-class BackendInfoResponse(BaseModel):
-    """Response model for AV backends information."""
-
-    has_labellib: bool
-    has_imp_bff: bool
-    active_backend: str
 
 
 class InfoRequest(BaseModel):
@@ -36,56 +28,6 @@ class InfoResponse(BaseModel):
     distances: list[dict[str, Any]]
 
 
-class DockRequest(BaseModel):
-    """Request model for running FRET-restrained docking."""
-
-    fps_path: str
-    pdb_path: str
-    output_dir: str
-    n_trials: int = 3
-    max_iterations: int = 50000
-    max_force: float = 100.0
-    k_clash: float = 10.0
-    f_tol: float = 0.1
-    t_tol: float = 0.01
-    av_backend: str = "auto"
-
-
-class RefineRequest(BaseModel):
-    """Request model for running FRET refinement."""
-
-    fps_path: str
-    pdb_path: str
-    output_dir: str
-    n_cycles: int = 3
-    max_iterations: int = 10000
-    k_clash: float = 10.0
-    av_backend: str = "auto"
-
-
-class BootstrapRequest(BaseModel):
-    """Request model for running parametric bootstrap error estimation."""
-
-    fps_path: str
-    pdb_path: str
-    output_dir: str
-    n_bootstrap: int = 100
-    max_iterations: int = 10000
-    k_clash: float = 10.0
-    av_backend: str = "auto"
-
-
-class SampleRequest(BaseModel):
-    """Request model for running Metropolis MC sampling."""
-
-    fps_path: str
-    pdb_path: str
-    output_dir: str
-    n_samples: int = 1000
-    step_size: float = 0.5
-    av_backend: str = "auto"
-
-
 class ScreenRequest(BaseModel):
     """Request model for screening structure library."""
 
@@ -93,7 +35,6 @@ class ScreenRequest(BaseModel):
     pdb_dir: str
     output_csv: str
     n_threads: int = 4
-    av_backend: str = "auto"
 
 
 class EvaluateRequest(BaseModel):
@@ -106,7 +47,6 @@ class EvaluateRequest(BaseModel):
     input_path: str
     traj_path: str | None = None
     output_csv: str
-    av_backend: str = "auto"
 
 
 class PairSelectRequest(BaseModel):
@@ -116,36 +56,13 @@ class PairSelectRequest(BaseModel):
     pdb_dir: str
     output_report: str
     max_pairs: int = 3
-    #: In the measure's units; None: 0.05 for E, 2 A for distances (legacy: 5.0).
+    #: In the measure's units; None: 0.05 for E, 2 A for distances.
     err: float | None = None
-    av_backend: str = "auto"
-    #: IMP.bff's design_probe_network -- "network" (default), "olga" or "sites";
-    #: "legacy": chisurf's evaluator pipeline (Olga).
+    #: IMP.bff's design_probe_network -- "network" (default), "olga" or "sites".
     method: str = "network"
     measure: str = "E"
     options: dict[str, Any] = {}
     output_plan: str = ""
-
-
-@router.get("/info-backends", response_model=BackendInfoResponse)
-def get_info_backends() -> BackendInfoResponse:
-    """Get information about available and active AV backends.
-
-    Returns
-    -------
-    BackendInfoResponse
-    """
-    try:
-        import LabelLib  # noqa: F401
-
-        has_labellib = True
-    except ImportError:
-        has_labellib = False
-    return BackendInfoResponse(
-        has_labellib=has_labellib,
-        has_imp_bff=True,  # IMP is a mandatory dependency
-        active_backend=av._active_backend_name(),
-    )
 
 
 @router.post("/info", response_model=InfoResponse)
@@ -218,7 +135,6 @@ def run_screen(req: ScreenRequest) -> dict[str, Any]:
     -------
     dict
     """
-    av.select_backend(req.av_backend)
     if not os.path.exists(req.pdb_dir):
         raise HTTPException(status_code=404, detail=f"PDB directory not found: {req.pdb_dir}")
     if not os.path.exists(req.fps_path):
@@ -257,7 +173,6 @@ def run_eval(req: EvaluateRequest) -> dict[str, Any]:
     -------
     dict
     """
-    av.select_backend(req.av_backend)
     if not os.path.exists(req.input_path):
         raise HTTPException(status_code=404, detail=f"Input path not found: {req.input_path}")
     if not os.path.exists(req.fps_path):
@@ -325,82 +240,40 @@ def run_pair_select(req: PairSelectRequest) -> dict[str, Any]:
     -------
     dict
     """
-    av.select_backend(req.av_backend)
     if not os.path.exists(req.pdb_dir):
         raise HTTPException(status_code=404, detail=f"PDB directory not found: {req.pdb_dir}")
     if not os.path.exists(req.fps_path):
         raise HTTPException(status_code=404, detail=f"labeling.fps.json not found: {req.fps_path}")
 
-    if req.method != "legacy":
-        try:
-            options = {"method": req.method, "measure": req.measure, "max_pairs": req.max_pairs}
-            if req.err is not None:
-                options["error"] = req.err
-            options.update(req.options)
-            names, decay, initial, design = pair_selection.design_from_pdb_dir(
-                req.fps_path, req.pdb_dir, options
-            )
-            sites = [design.get_position_names()[s] for s in design.get_selected_sites()]
-            pair_selection.write_pair_selection_report(
-                sites if req.method == "sites" else names, decay, initial, req.output_report
-            )
-            if req.output_plan:
-                with open(req.output_plan, "w", encoding="utf-8") as fh:
-                    fh.write(design.get_fps_json())
-            return {
-                "status": "success",
-                "method": req.method,
-                "selected_pairs": names,
-                "selected_sites": sites,
-                "expected_rmsd": [float(v) for v in decay],
-                "initial_rmsd": initial,
-                "term_names": list(design.get_term_names()),
-                "notes": list(design.get_notes()),
-                "output_report": req.output_report,
-                "output_plan": req.output_plan,
-            }
-        except Exception as e:
-            raise HTTPException(status_code=400, detail=str(e))
-
     try:
-        positions, distances, _, _ = io.read_fps_json(req.fps_path)
-
-        # 1. Compute RMSD matrix
-        rmsds, filenames = pair_selection.compute_rmsd_matrix_from_pdb_dir(req.pdb_dir)
-
-        # 2. Compute FRET efficiencies
-        effs, pair_names = pair_selection.compute_efficiency_matrix_from_evaluators(
-            req.pdb_dir, positions, distances
+        options = {"method": req.method, "measure": req.measure, "max_pairs": req.max_pairs}
+        if req.err is not None:
+            options["error"] = req.err
+        options.update(req.options)
+        names, decay, initial, design = pair_selection.design_from_pdb_dir(
+            req.fps_path, req.pdb_dir, options
         )
-
-        # 3. Pre-process NaN values
-        effs_clean, rmsds_clean, valid_indices = pair_selection.preprocess_efficiency_matrix(
-            effs, rmsds
-        )
-        clean_pair_names = [pair_names[i] for i in valid_indices]
-
-        # 4. Run greedy selection
-        # (the selector lives in olga_greedy; pair_selection never had it)
-        selected_indices, decay = olga_greedy.select_informative_pairs(
-            effs_clean,
-            rmsds_clean,
-            err=5.0 if req.err is None else req.err,
-            max_pairs=req.max_pairs,
-        )
-        selected_pair_names = [clean_pair_names[i] for i in selected_indices]
-
-        # 5. Write decay report (initial RMSD before the path: the order was swapped)
+        sites = [design.get_position_names()[s] for s in design.get_selected_sites()]
         pair_selection.write_pair_selection_report(
-            selected_pair_names, decay, float(rmsds.mean()), req.output_report
+            sites if req.method == "sites" else names, decay, initial, req.output_report
         )
-
+        if req.output_plan:
+            with open(req.output_plan, "w", encoding="utf-8") as fh:
+                fh.write(design.get_fps_json())
         return {
             "status": "success",
-            "selected_pairs": selected_pair_names,
+            "method": req.method,
+            "selected_pairs": names,
+            "selected_sites": sites,
+            "expected_rmsd": [float(v) for v in decay],
+            "initial_rmsd": initial,
+            "term_names": list(design.get_term_names()),
+            "notes": list(design.get_notes()),
             "output_report": req.output_report,
+            "output_plan": req.output_plan,
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 from fastapi import FastAPI

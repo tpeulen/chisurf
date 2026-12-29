@@ -1,6 +1,6 @@
-"""Transport dataclasses for spot detection (no Qt).
+"""Transport dataclasses for spot detection.
 
-The detection settings live in the Qt-free core
+The detection settings live in the core
 (:class:`~..core.spots.SpotFinderSettings`); this module re-exports them and
 adds the request/result envelopes the CLI and the RPC backend share.
 """
