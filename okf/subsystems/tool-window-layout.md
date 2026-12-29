@@ -119,7 +119,7 @@ Corner radii, gaps, paddings and the weight of the text belong to emtk's themes 
 `im.get_style()`); a number of pixels in a tool is wrong in the next theme.
 
 - A form lays its fields out itself: numbers and short choices stand side by side in even columns, all panels share
-  one caption column. A spec gives a number or a choice no `width`; `test/test_ui_vocabulary.py` has the helpers a tool
+  one caption column. A spec gives a number or a choice no `width`; `chisurf/plugins/emtk_layout.py` has the helpers a tool
   draws beside its form with (`captioned`, `field_beside`, `number_width`).
 - The height of a bar is `im.get_frame_height()` and the window's padding, never a constant.
 - A table is as high as its rows (`"fit_rows": true`, `height` is its largest height). Two lists in one dock

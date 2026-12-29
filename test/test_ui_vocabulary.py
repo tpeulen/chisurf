@@ -518,3 +518,29 @@ def test_units_of_the_specs_stand_in_round_brackets_with_their_own_sign():
         or (key not in ("description", "text") and elsewhere.search(text))
     ]
     assert not wrong, "\n".join(wrong)
+
+
+def test_a_number_in_a_form_takes_its_width_from_the_theme():
+    """Forty specs gave their number fields 40 different widths; the form sets them in even columns.
+
+    A bar (several fields in one row, ``n_col``) may still fix one.
+    """
+
+    def widths(node, columns=1):
+        if isinstance(node, dict):
+            if node.get("type") == "value" and node.get("kind") in ("int", "float"):
+                if node.get("width") and columns == 1:
+                    yield node.get("attr")
+            columns = node.get("n_col", 1) if "sections" in node else columns
+            for value in node.values():
+                yield from widths(value, columns)
+        elif isinstance(node, list):
+            for value in node:
+                yield from widths(value, columns)
+
+    wrong = [
+        f"{path.relative_to(_ROOT)}: {attr}"
+        for path in sorted(_SOURCE.rglob("*.view.json"))
+        for attr in widths(json.loads(path.read_text(encoding="utf-8")))
+    ]
+    assert not wrong, "\n".join(wrong)

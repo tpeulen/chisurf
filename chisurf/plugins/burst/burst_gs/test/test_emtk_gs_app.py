@@ -69,7 +69,7 @@ def test_a_fit_recovers_the_simulated_rates_and_reports_them():
         assert report.startswith(f"{n} bursts, {n * m.sim_photons_per_burst:,} photons, 2 states")
         assert f"k(1 -> 2) = {k12:12,.1f}" in report and f"k(2 -> 1) = {k21:12,.1f}" in report
         relaxation_us = 1e6 / (k12 + k21)
-        assert f"Relaxation time(s): {relaxation_us:.1f} us" in report
+        assert f"Relaxation time(s): {relaxation_us:.1f} µs" in report
     finally:
         app.close()
 
