@@ -175,7 +175,7 @@ Before you fit:
 - **Set `τ_D(0) [ns]`.** It is not tied to the lifetimes in **Lifetimes**. For
   an $R_0$ that was calculated with the quantum yield of this donor, it is the
   donor's lifetime. Left at 4 ns for a donor of 2.5 ns, `C/C₀` comes out too
-  large by $(4/2.5)^{d/6}$: 1.27, 1.17 and 1.09 times in three, two and one
+  large by $(4/2.5)^{d/6}$: 1.26, 1.17 and 1.08 times in three, two and one
   dimensions (fits of simulated decays gave 1.268, 1.173 and 1.085).
 - **`R₀ [Å]` does not change the fit.** It converts `C/C₀` into the density.
 
