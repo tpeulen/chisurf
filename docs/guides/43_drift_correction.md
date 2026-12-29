@@ -21,7 +21,7 @@ shared setup or source. Use it before the per-pixel maps, because every map is
 built from frames that must already be aligned: correct the stack, **Export stack**,
 and continue on the corrected file.
 
-You can drop a file onto the window. It accepts
+It accepts
 
 * **TIFF stacks** (and anything else the image reader handles), and
 * **photon streams** — PTU, HT3, SPC — reconstructed into a confocal-scan image.
@@ -33,7 +33,10 @@ afterwards.
 
 ## Measure
 
-1. **Image** — **Browse…**, pick a **Database** entry, or drop a file.
+1. **Image** — click the image or the photon stream in the table below the
+   field. A file dropped on the ChiSurf window, or added with
+   **File → Add data…**, is listed there; **Load example** writes a simulated
+   stack.
 2. **Measure on** — the channel that drives the estimate. Pick the brightest,
    most structured one. The sample moves as a whole, so this single estimate is
    applied to every channel.

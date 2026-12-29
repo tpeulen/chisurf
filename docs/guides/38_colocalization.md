@@ -41,17 +41,14 @@ file (`ch0`, `ch1`, …).
 
 ### 2. Load an image
 
-Type a path into **Image** and press Enter, press **Browse…** for the disk, or **Database** to load a dataset registered
-in the database (the database resolves it to a local file, wherever its object
-store keeps the data — local disk or an S3-compatible endpoint), and a file
-dropped on the window works too. Choosing a file loads and runs it. Photon streams are
+Click the image in the table below **Image**. A file dropped on the ChiSurf
+window, or added with **File → Add data…**, is listed there. Choosing a file
+loads and runs it. Photon streams are
 reconstructed into a confocal-scan image (frame/line/pixel markers are read from
 the header); TIFFs are read with the axis order the file declares — ImageJ
 hyperstack and OME metadata are honoured, so a `TCYX` stack loads correctly. For
 a stack whose axes are unlabelled, the **Axis order** selector decides whether the
 leading axis is channels or frames.
-
-Loading a file runs the analysis immediately.
 
 ### 3. Choose the channel pair
 
