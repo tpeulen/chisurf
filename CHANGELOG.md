@@ -607,6 +607,11 @@ names development versions, no released version had the error.
   and MaxEnt among others.
 - **Image correlation theory** says which lags are fitted, where the errors of the parameters come from and
   where they are still too small.
+- **Guides, manual and help name what the windows show.** Every guide, manual chapter and help page of a tool
+  was compared with the program: menu paths, captions of buttons and fields, commands, and the numbers of the
+  examples from runs. Each introduction says how your own file gets into the tools: drop it on the ChiSurf
+  window and pick it in the **Input** section of the tool. The guides index has a table of where each guide
+  starts in the menus.
 
 #### Command line
 
@@ -922,6 +927,13 @@ names development versions, no released version had the error.
 - Documentation: three sentences that lost text on the built pages are whole again.
 - Documentation: one word for one thing (micro-time, macro-time, G-factor, ndX) and no words of the developers
   on user pages; the PCH guide names the right menu; the background in the PDA theory is a mean count.
+- Documentation: statements set right after a comparison with the literature and with runs. Static
+  orientations of the dyes keep ⟨κ²⟩ at 2/3 but lower the mean efficiency (0.38 instead of 0.50 at R0); the
+  DEER range is 15 to 80 Å; the mean count of a PCH bin is 0.157·ε·⟨N⟩; the PSF calculator gives 251, 182
+  and 184 nm at its defaults; 41 of the 151 sites of the QuEst example have no accessible volume; the
+  reference dyes include Alexa 488 (435 µm²/s at 22.5 °C). The FCS calibration chapter says that its example
+  uses the diffusion coefficient of Rhodamine 6G.
+- Documentation: the developer pages describe the present program; plans of finished work are removed.
 
 ### For developers
 
