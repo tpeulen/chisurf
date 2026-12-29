@@ -17,7 +17,7 @@
           "description": "Shown until a file is loaded."
         },
         {
-          "type": "info", "key": "file_name", "source": "file_name",
+          "type": "info", "key": "file_name", "source": "file_name", "tooltip_source": "file_path",
           "hidden_when": {"attr": "not_loaded", "equals": "true"},
           "description": "The file whose photons are listed."
         },

@@ -78,6 +78,11 @@ class PhotonTableViewModel(WorkspaceInputMixin):
 
     @property
     def file_name(self) -> str:
+        return short_address(self.table.filename)
+
+    @property
+    def file_path(self) -> str:
+        """The whole path of the file, the tooltip of its name."""
         return self.table.filename
 
     @property

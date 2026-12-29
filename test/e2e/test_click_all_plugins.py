@@ -2562,6 +2562,12 @@ def _native(plugin_id, result, png_path):
             checkpoint(result)
             driver.hover((-1, -1))
             result["errors"].extend(f"cannot be read: {line}" for line in unreadable(driver))
+        if isinstance(driver, Driver) and phase_on("clipped"):
+            from test.e2e.clipped import clipped
+
+            result["phase"] = "clipped"
+            checkpoint(result)
+            result["errors"].extend(f"cut text: {line}" for line in clipped(driver))
     finally:
         try:
             # Hover help is useful during interaction, but hides review controls.
