@@ -23,30 +23,28 @@ executing plugin or parent `__init__.py` code. Hidden/template exclusions are
 relative to each search root, so `~/.chisurf/plugins` itself is legitimate.
 Conflicting IDs keep the first discovered ID and log both sources. Importable
 module identity is checked through Python's actual regular/namespace package
-search precedence, including shadowed parent subtrees; an earlier package with
-legacy or missing metadata still affects what Python can import. To contribute
+search precedence, including shadowed parent subtrees; an earlier package
+without a manifest still affects what Python can import. To contribute
 children across roots, use namespace packages rather than assume children can
 extend an unrelated regular parent package.
 
-Each registry rescan replaces its old manifest/legacy snapshot. Public
+Each registry rescan replaces its old manifest snapshot. Public
 `invalidate_plugin_cache()` clears application metadata and refreshes Python
 import finders; fresh scans refresh those finders too. This makes newly installed
 packages visible even within filesystem timestamp granularity. It does **not**
 reload modules already in `sys.modules`; restart after replacing imported code.
 
-A manifest is GUI-capable when it declares `gui`, `emtk`, `script` or `action`
-(subject to explicit visibility/CLI-only metadata). Native-only tools therefore do
-not vanish from GUI discovery.
+A plugin is offered in the menus when its manifest declares `emtk` (a window) or
+`action` (a command) and does not set `menu_hidden`.
 
 An `action` entrypoint is a contextual operation on the host, not a window. It
 declares `target` (`module:callable`), a `description` (the menu tooltip) and an
-explicit `requires_main_window` boolean, and may not be combined with `gui`,
-`emtk` or `script`. The callable receives the caller's `PluginContext` and
+explicit `requires_main_window` boolean, and may not be combined with
+`emtk`. The callable receives the caller's `PluginContext` and
 returns a dict with a boolean `ok`; `execute_plugin_action()` runs it through
 the non-replayable action dispatcher, refuses before importing the target when a
 required main window is absent (`available: False`), and turns a raised handler
-into a reported failure. Menu, ribbon and registry entries all reach it, and none
-falls back to executing `__init__.py`. Menu Switch is the shipped example: it
+into a reported failure. Menu, ribbon and registry entries all reach it. Menu Switch is the shipped example: it
 toggles the owning window between menu bar and ribbon and saves the preference.
 
 Detector setups live in one store, `chisurf.core.data_io.detector_setups`:
@@ -129,14 +127,14 @@ Verification evidence and unresolved declaration debt are recorded in
 | Burst Selection `gui/tool.py` | Migrated GUI that uses `api/` layer (though still imports it directly) |
 | ZMQ JSON-RPC server | Working transport, `ServiceDispatcher`, session state, event bus |
 | Core "namespace" RPC methods | `dataset.*`, `fit.*`, `parameter.*`, `project.*`, `session.*`, `model.*`, `graph.*` |
-| Plugin discovery | Import-free manifest-first discovery, AST legacy fallback, checked module/parent-package identity and fresh cached snapshots |
-| CLI registration | `chisurf/core/cli.py` (since removed) reads `manifest.json` `entrypoints.cli` first and falls back to the AST `cli_entrypoint`; both are scanned without importing plugin code |
+| Plugin discovery | Discovery from `manifest.json` without importing a plugin, checked module/parent-package identity and fresh cached snapshots |
+| CLI registration | `chisurf/core/cli/__init__.py` reads `entrypoints.cli` of `manifest.json` without importing plugin code |
 
 ### What needs to change
 
 | Problem | Detail |
 |---|---|
-| **Manifest completeness and ownership** | A manifest schema and safe loading boundary now exist. Cross-plugin dependency declarations and RPC namespace ownership still have audited inconsistencies; legacy AST metadata remains a compatibility fallback. |
+| **Manifest completeness and ownership** | A manifest schema and safe loading boundary now exist. Cross-plugin dependency declarations and RPC namespace ownership still have audited inconsistencies. |
 | **Manual RPC registration** | `server/app.py` hardcodes `register_burst_selection_services(dispatcher)`. Every new plugin would need the same treatment. Methods are not auto-discoverable. |
 | **`SessionState` is not JSON-safe** | Stores real Python objects (`datasets`, `fits` lists). `to_dict()` only returns counts/names, not full state. No plugin namespacing. |
 | **GUI imports core directly** | `gui/tool.py` calls `analyze_file()` directly from `api/selection.py`. No client/server boundary. Even with `--no-deps`, this prevents web frontend. |
@@ -265,7 +263,7 @@ GUI receives response
 
 ### 3.1 `manifest.json` (source of truth)
 
-Every plugin MUST have a `manifest.json` in its root package directory. This replaces the current pattern of declaring `name`, `cli_entrypoint` etc. as Python variables parsed via AST.
+Every plugin MUST have a `manifest.json` in its root package directory. A package without one is not offered as a plugin; the log names a folder of the plugin directory that holds none.
 
 ```text
 {
@@ -607,11 +605,9 @@ burst_selection/
     common.json             # shared types (reusable across plugins)
 ```
 
-### 3.3 Backward compatibility
+### 3.3 Maturity flags
 
-`PluginRegistry` reads `manifest.json` first and falls back to AST parsing of `__init__.py` only if no manifest exists. That fallback reads exactly four module-level variables — `name`, `cli_entrypoint`, `cli_only`, `menu_hidden` — plus the module docstring as the description; no deprecation warning is emitted for using them.
-
-The maturity flags (`experimental` / `deprecated`) are **manifest-only**: a module-level `deprecated` / `deprecation_message` in `__init__.py` is read by nothing and surfaced nowhere, so a manifest-less plugin cannot declare itself deprecated. Declare the flag in `manifest.json`, and let the module read the wording back from the manifest (`load_manifest`) rather than restating it.
+The maturity flags (`experimental` / `deprecated`) and their messages are declared in `manifest.json`; a module that needs the wording reads it back from the manifest (`load_manifest`) rather than restating it.
 
 ---
 
@@ -675,7 +671,7 @@ chisurf/plugins/<plugin_id>/
 
 ### `help.md` and `guide.json` are not optional
 
-A modern plugin ships both, beside the module its `entrypoints.gui` names. They
+A modern plugin ships both, beside the module its `entrypoints.emtk` names. They
 answer different questions — `?` says what a control *means*, **Guide** says
 which control to touch **first** — and a dense panel of well-documented settings
 is unusable without the second.
@@ -984,7 +980,7 @@ client.call("burst_selection.jobs.analyze_files", {"files": [...], "settings": .
 
 ## 8. PluginRegistry
 
-A new `PluginRegistry` replaces the ad-hoc AST-parsing discovery:
+`PluginRegistry` finds the plugins and registers what they offer:
 
 ```python
 class PluginRegistry:
@@ -1003,7 +999,7 @@ class PluginRegistry:
         """Build plugin menu from manifests."""
 ```
 
-The registry lives at {src}`chisurf/core/plugin/registry.py`. It reads manifest.json (preferred) or falls back to AST parsing of `__init__.py` for backward compatibility.
+The registry lives at {src}`chisurf/core/plugin/registry.py`. It reads the `manifest.json` files.
 
 ---
 
@@ -1038,13 +1034,12 @@ The registry lives at {src}`chisurf/core/plugin/registry.py`. It reads manifest.
 3. [x] CLI discovery reads `manifest.json` — **but not via `registry.register_cli`**
    (see below)
 4. [ ] GUI menu builds from `registry.register_gui(menu)`
-5. [x] Manifest is the primary discovery path for the CLI; AST parsing of
-   `__init__.py` remains the documented fallback
+5. [x] The manifest is the only discovery path for the CLI
 
 **Why the CLI does not call `registry.register_cli`.** That method imports every
 plugin's CLI object to attach it to the Click group, which would make `csc --help`
 import the whole plugin tree — Qt, tttrlib and all. `chisurf/core/cli.py` (since removed) instead
-reads `entrypoints.cli` during the same filesystem+AST scan it already performs,
+reads `entrypoints.cli` during the scan for manifests,
 registers a thin forwarding command per plugin, and imports the target module only
 when that command is actually invoked. `PluginRegistry.register_cli` remains for
 in-process callers that have already paid the import cost (it is what the registry

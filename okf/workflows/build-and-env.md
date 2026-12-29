@@ -29,8 +29,8 @@ A dependency has to earn its place in those three lists. When the whole of what 
 package provides is a few lines — a decorator, a `difflib` call, a terminal
 progress bar — it is **reimplemented in the tree** and the dependency dropped;
 what stays is code we could not sensibly write ourselves (the numerical, Qt and
-file-format stacks). Retired so far: the deprecation-decorator package
-(`chisurf.core.decorators.deprecated`), the click *did-you-mean* extension
+file-format stacks). Retired so far: the deprecation-decorator package,
+the click *did-you-mean* extension
 (`chisurf.core.cli_support.DidYouMeanGroup`), the terminal progress bar
 (`chisurf.core.progress`), the HTTP client (`chisurf.core.http`, a
 ``urllib.request`` wrapper for the JSON round trips the model providers and the

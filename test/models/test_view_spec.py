@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from chisurf.core.models import view_spec as vs
+from chisurf.core import dataspec as vs
 
 
 def test_view_spec_vocabulary_is_pure_data():

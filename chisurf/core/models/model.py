@@ -104,7 +104,7 @@ class Model(FittingParameterGroup, metaclass=abc.ABCMeta):
         """
         return self.get_wres(self.fit, xmin=self.fit.xmin, xmax=self.fit.xmax)
 
-    def view_spec(self) -> chisurf.core.models.view_spec.ModelView:
+    def view_spec(self) -> chisurf.core.dataspec.ModelView:
         """Return a UI-agnostic description of this model's editor.
 
         Resolution order:
@@ -112,7 +112,7 @@ class Model(FittingParameterGroup, metaclass=abc.ABCMeta):
         1. If :attr:`view_spec_file` is set, load that user-editable
            ``.view.json`` (resolved next to the module defining the class).
         2. Otherwise auto-derive one
-           :class:`~chisurf.core.models.view_spec.ParameterGroupTableSection` per
+           :class:`~chisurf.core.dataspec.ParameterGroupTableSection` per
            nested :class:`~chisurf.core.fitting.parameter.FittingParameterGroup`
            attribute plus a standard plot set. The *table* rendering is the
            derived default because it is what every authored spec in the tree
@@ -124,14 +124,14 @@ class Model(FittingParameterGroup, metaclass=abc.ABCMeta):
 
         Returns
         -------
-        chisurf.core.models.view_spec.ModelView
+        chisurf.core.dataspec.ModelView
             Ordered sections and plot specifications. Pure data; no Qt.
         """
         import inspect
         import pathlib
 
+        from chisurf.core import dataspec as _vs
         from chisurf.core.fitting.parameter import FittingParameterGroup, parameter_table
-        from chisurf.core.models import view_spec as _vs
 
         # Resolve ``view_spec_file`` relative to the module of the class that
         # *declares* it, not ``type(self)``. Legacy model-widgets (e.g. the

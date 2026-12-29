@@ -18,9 +18,7 @@ asserted in a headless test with no GUI toolkit::
     spec = model.view_spec()
     assert any(s.target == "lifetimes" for s in spec.sections)
 
-It was lifted out of ``chisurf.core.models.view_spec`` so editors for
-models, settings, metadata and tool panels can all be declared the same way;
-``chisurf.core.models.view_spec`` remains as a backwards-compatible shim. The
+Editors for models, settings, metadata and tool panels are all declared this way. The
 model editor (:mod:`chisurf.emtk.model_editor`) is the renderer that consumes
 these descriptors.
 """

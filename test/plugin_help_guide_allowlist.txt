@@ -1,7 +1,7 @@
 # Plugins whose GUI has no `?` help page and/or no **Guide** tour yet.
 #
 # A modern ChiSurf plugin has both. Neither needs any code: ship `help.md` and
-# `guide.json` beside the module `entrypoints.emtk` (else `entrypoints.gui`)
+# `guide.json` beside the module `entrypoints.emtk`
 # names, and the shared HelpGuideMixin builds the buttons. See test/test_plugin_help_guide_seam.py.
 #
 # This list only SHRINKS. Strike a line when the plugin ships both files;

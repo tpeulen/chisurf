@@ -19,7 +19,6 @@ def test_manifest_is_a_listed_games_button_and_loads():
     assert manifest is not None
     assert manifest.id == "pong"
     assert manifest.entrypoints.emtk == "chisurf.plugins.misc.games.pong.app:make_app"
-    assert not manifest.entrypoints.gui
     assert manifest.menu_hidden is False
     assert manifest.demo is False
     assert manifest.display_name.startswith("Tools:Games:")

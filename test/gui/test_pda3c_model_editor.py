@@ -103,7 +103,7 @@ def test_a_text_burst_table_loads(tmp_path):
 
 
 def test_the_spec_resolves_with_real_parameter_rows():
-    from chisurf.core.models import view_spec as vs
+    from chisurf.core import dataspec as vs
     from chisurf.emtk.fit_pages.plots import model_plot_specs
 
     fit = _simulated_fit(n_bursts=400)

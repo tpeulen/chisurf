@@ -196,7 +196,6 @@ def _archive_package_name(tree: pathlib.Path, candidate: str) -> str:
         return candidate
     names: set[str] = set()
     for entrypoint in (
-        manifest.entrypoints.gui,
         manifest.entrypoints.cli,
         manifest.entrypoints.services,
         manifest.entrypoints.emtk,

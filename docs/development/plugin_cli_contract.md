@@ -25,7 +25,7 @@ audience: developer
 
 The public name is `example`, regardless of the Click object's implementation name. Without an explicit `alias=`, the public name is the manifest ID with underscores changed to hyphens. A target without `:attribute` uses the `cli` attribute in the production lazy CLI.
 
-The shared manifest loader validates the complete consumed metadata, not just the CLI string. A **valid manifest is authoritative**: an absent or null `entrypoints.cli` means no command, even when `__init__.py` contains an older `cli_entrypoint` assignment. A missing or invalid manifest may fall back to literal legacy metadata; malformed metadata is diagnosed with its source path. Legacy fallback does not accept the invalid manifest's unchecked CLI string or ID.
+The shared manifest loader validates the complete consumed metadata, not just the CLI string. The manifest is the only source: an absent or null `entrypoints.cli` means no command, and a package without a manifest is not a plugin. An invalid manifest is named in the log with its path, and its plugin has no command.
 
 ## Import identity and collisions
 
@@ -33,7 +33,7 @@ The built-in root is searched before `~/.chisurf/plugins`, with stable lexicogra
 
 - A regular package can shadow a later package or an entire later subtree.
 - Namespace parents can merge across roots; a later regular parent takes precedence over namespace portions.
-- An unnamed or legacy package still owns its Python import identity.
+- A package without a manifest still owns its Python import identity.
 - The first valid manifest ID owns that identity; a later package with the same ID is ignored even if it declares another alias.
 - Existing command aliases remain owned by the first registered command.
 

@@ -52,11 +52,10 @@ def test_action_round_trip_and_explicit_host_requirement():
         assert validate_manifest(incomplete) and validate_manifest_schema(incomplete)
 
 
-@pytest.mark.parametrize("kind", ["gui", "emtk", "script"])
-def test_actions_cannot_silently_shadow_a_window_or_script(kind):
+def test_actions_cannot_silently_shadow_a_window():
     """A manifest has one unambiguous menu launch contract."""
     data = declaration()
-    data["entrypoints"][kind] = "example.window:create" if kind != "script" else "__init__.py"
+    data["entrypoints"]["emtk"] = "example.window:create"
     assert validate_manifest(data) and validate_manifest_schema(data)
 
 

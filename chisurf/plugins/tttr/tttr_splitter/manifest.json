@@ -17,7 +17,6 @@
     {"name": "batch", "summary": "Queue PTU photon streams for the batch run with the current options.", "receive": "chisurf.plugins.tttr.tttr_splitter.gui.controller:receive_batch", "required": ["files"], "from_workspace": {"kinds": ["photons"], "many": true, "key": "files"}}
   ],
   "entrypoints": {
-    "script": "__init__.py",
     "emtk": "chisurf.plugins.tttr.tttr_splitter.gui.controller:create_app"
   }
 }

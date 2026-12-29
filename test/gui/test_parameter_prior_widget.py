@@ -6,7 +6,7 @@ fitting tests); the spec loader keeps the ``priors`` mapping of a parameter grou
 
 
 def test_view_spec_loader_round_trips_priors():
-    from chisurf.core.models import view_spec as vs
+    from chisurf.core import dataspec as vs
 
     view = vs.load_view_spec(
         {

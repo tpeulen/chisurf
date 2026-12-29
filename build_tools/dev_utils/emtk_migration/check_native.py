@@ -55,13 +55,7 @@ def main() -> int:
         spec = data.get("entrypoints", {}).get("emtk")
         record = {"id": data["id"], "manifest": str(manifest.relative_to(ROOT))}
         if not spec:
-            record.update(
-                status="pending"
-                if data.get("entrypoints", {}).get("gui")
-                or data.get("entrypoints", {}).get("script")
-                else "non_gui",
-                reason="No declared native factory",
-            )
+            record.update(status="non_gui", reason="The plugin has no window")
             results.append(record)
             continue
         with tempfile.TemporaryDirectory(prefix="chisurf-native-check-") as temp:
@@ -93,7 +87,7 @@ def main() -> int:
     args.report.write_text(json.dumps({"checks": results}, indent=2) + "\n")
     counts = {
         status: sum(row["status"] == status for row in results)
-        for status in ("pass", "fail", "pending", "non_gui")
+        for status in ("pass", "fail", "non_gui")
     }
     print(json.dumps(counts))
     return int(bool(counts["fail"]))

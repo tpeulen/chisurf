@@ -1173,7 +1173,7 @@ class DescriptionModel(ModelCurve):
         """
         import pathlib
 
-        from chisurf.core.models import view_spec as vs
+        from chisurf.core import dataspec as vs
 
         authored = pathlib.Path(__file__).parent / "views" / f"{self.family}.view.json"
         if type(self).view_file:
@@ -1262,7 +1262,7 @@ class DescriptionModel(ModelCurve):
 
     def _regularization_and_source_sections(self) -> list:
         """The L-curve panel of a regularised family and the models a mixture reads."""
-        from chisurf.core.models import view_spec as vs
+        from chisurf.core import dataspec as vs
 
         sections = []
         if self.presentation.get("regularization"):
@@ -1303,7 +1303,7 @@ class DescriptionModel(ModelCurve):
 
     def _generic_sections(self) -> list:
         """The editor for a family with no ChiSurf layout: slots, settings, one table per group."""
-        from chisurf.core.models import view_spec as vs
+        from chisurf.core import dataspec as vs
 
         presentation = self.presentation
         slot_info = presentation.get("datasets", {})
@@ -1380,7 +1380,7 @@ class DescriptionModel(ModelCurve):
         group no other panel claims, and ``"values": "*"`` every scalar left.
         A group of components becomes an add/del table, one row per component.
         """
-        from chisurf.core.models import view_spec as vs
+        from chisurf.core import dataspec as vs
 
         presentation = self.presentation
         slot_info = presentation.get("datasets", {})

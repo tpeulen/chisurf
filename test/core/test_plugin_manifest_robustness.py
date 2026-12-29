@@ -27,7 +27,7 @@ MINIMAL = {"id": "example", "version": "1.0"}
         {"id": [], "version": "1.0"},
         {"id": "example", "version": []},
         {"id": "example", "version": "1.0", "entrypoints": []},
-        {"id": "example", "version": "1.0", "entrypoints": {"gui": []}},
+        {"id": "example", "version": "1.0", "entrypoints": {"emtk": []}},
         {"id": "example", "version": "1.0", "rpc_methods": None},
         {"id": "example", "version": "1.0", "rpc_methods": {}},
         {"id": "example", "version": "1.0", "rpc_methods": [[]]},
@@ -89,7 +89,7 @@ def test_validate_manifest_rejects_non_list_rpc_methods():
 
 @pytest.mark.parametrize(
     "field",
-    ["gui", "cli", "services", "script", "emtk"],
+    ["cli", "services", "drop", "emtk"],
 )
 def test_validate_manifest_rejects_malformed_entrypoint(field):
     """Every declared entrypoint is a nullable string."""
@@ -102,7 +102,7 @@ def test_validate_manifest_rejects_unknown_nested_keys():
     errors = validate_manifest(
         {
             **MINIMAL,
-            "entrypoints": {"gui": "pkg:Widget", "typo": "pkg:Other"},
+            "entrypoints": {"emtk": "pkg:make_app", "typo": "pkg:Other"},
             "rpc_methods": [{"name": "example.ping", "typo": True}],
         }
     )

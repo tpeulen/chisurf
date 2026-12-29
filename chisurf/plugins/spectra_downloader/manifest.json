@@ -10,7 +10,6 @@
   "categories": ["Tools", "Calculators", "Spectra"],
   "icon": "\ud83c\udf08",
   "entrypoints": {
-    "gui": "chisurf.plugins.spectra_downloader.gui.tool:SpectraTool",
     "cli": "spectra-download=chisurf.plugins.spectra_downloader.cli:cli",
     "emtk": "chisurf.plugins.spectra_downloader.gui.app:create_app"
   },

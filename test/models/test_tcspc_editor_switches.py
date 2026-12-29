@@ -14,10 +14,10 @@ import pytest
 
 pytest.importorskip("IMP.bff")
 
+from chisurf.core import dataspec as vs
 from chisurf.core.data import DataCurve
 from chisurf.core.fitting.fit import Fit
 from chisurf.core.models import description
-from chisurf.core.models import view_spec as vs
 from chisurf.core.models.tcspc.parse.tcspc_parse import ParseDecayModel
 
 _VIEWS = pathlib.Path(description.__file__).parent / "views"

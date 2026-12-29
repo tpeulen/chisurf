@@ -42,7 +42,7 @@ class TestPluginManifest:
             categories=["Spectroscopy"],
             state_namespace="burst_selection",
             entrypoints=PluginEntrypoints(
-                gui="pkg.mod:Widget",
+                emtk="pkg.mod:make_app",
                 cli="burst-sel=pkg.mod:cli",
                 services="pkg.mod:register",
             ),
@@ -57,7 +57,7 @@ class TestPluginManifest:
             ],
         )
         assert m.id == "burst_selection"
-        assert m.entrypoints.gui == "pkg.mod:Widget"
+        assert m.entrypoints.emtk == "pkg.mod:make_app"
         assert len(m.rpc_methods) == 1
         assert m.rpc_methods[0].name == "burst_selection.jobs.analyze_files"
         assert m.rpc_methods[0].long_running is True
@@ -137,13 +137,13 @@ class TestManifestFromDict:
             "id": "burst",
             "version": "2.0.0",
             "entrypoints": {
-                "gui": "pkg:Widget",
+                "emtk": "pkg:make_app",
                 "cli": "burst=pkg:cli",
                 "services": "pkg:register",
             },
         }
         m = PluginManifest.from_dict(data)
-        assert m.entrypoints.gui == "pkg:Widget"
+        assert m.entrypoints.emtk == "pkg:make_app"
         assert m.entrypoints.cli == "burst=pkg:cli"
         assert m.entrypoints.services == "pkg:register"
 

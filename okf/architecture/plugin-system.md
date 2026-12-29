@@ -262,8 +262,7 @@ sort, column-picking and CSV export come for free.
 
 # Discovery cost
 
-`iter_plugins()` walks the whole tree and parses every plugin `__init__.py` and
-`manifest.json`, so its result is memoized; mutating the plugin set requires
+`iter_plugins()` walks the whole tree and parses every `manifest.json`, so its result is memoized; mutating the plugin set requires
 `invalidate_plugin_cache()`. Menus are built from manifest metadata and on-disk
 icons **without importing plugin code** — see
 [GUI Startup](/architecture/gui-startup.md) for why both matter.
@@ -272,10 +271,9 @@ icons **without importing plugin code** — see
 
 Plugin CLIs reach the `csc` command line through the **manifest**:
 `entrypoints.cli` (`"alias=module:attr"`) is the authoritative declaration, read
-by `chisurf/core/cli.py` in the same filesystem+AST scan that finds plugin names —
-still without importing any plugin. The older module-level `cli_entrypoint`
-assignment remains a fallback for plugins without a manifest, and when a plugin
-carries both they must agree (a guardrail test enforces it).
+by `chisurf/core/cli/__init__.py` in the same scan that finds plugin names, without
+importing any plugin. A package without a manifest is not a plugin and has no
+command.
 
 Two consequences worth knowing: a manifest whose entry omits the `alias=` prefix
 registers under the plugin id instead of being dropped, and a plugin's command is

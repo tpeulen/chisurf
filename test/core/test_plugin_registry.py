@@ -10,7 +10,6 @@ from unittest.mock import MagicMock, patch
 from chisurf.core.plugin.manifest import PluginManifest, PluginStatefulness
 from chisurf.core.plugin.registry import (
     PluginRegistry,
-    _read_legacy_metadata,
     resolve_plugin_statefulness,
 )
 
@@ -410,35 +409,18 @@ class TestPluginRegistryState:
         assert not bad, "\n".join(bad)
 
 
-class TestLegacyMetadata:
-    """_read_legacy_metadata() fallback."""
+def test_a_plugin_folder_without_a_manifest_is_named_in_the_log(tmp_path, caplog):
+    """The author of a plugin learns why it is not offered; a group folder is not one."""
+    (tmp_path / "unfinished").mkdir()
+    (tmp_path / "unfinished" / "__init__.py").write_text('name = "Tools:Unfinished"\n')
+    group = tmp_path / "group"
+    group.mkdir()
+    (group / "__init__.py").write_text("")
+    _make_plugin_dir(group, "inner", {"id": "inner", "version": "1"})
 
-    def test_legacy_fallback(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            base = pathlib.Path(tmp)
-            plugin_dir = base / "legacy_plugin"
-            plugin_dir.mkdir()
-            init_py = plugin_dir / "__init__.py"
-            init_py.write_text(
-                'name = "Category:Legacy Plugin"\n'
-                'cli_entrypoint = "legacy=pkg:cli"\n'
-                "menu_hidden = True\n"
-            )
-            meta = _read_legacy_metadata(plugin_dir)
-            assert meta is not None
-            assert meta["id"] == "legacy_plugin"
-            assert meta["display_name"] == "Category:Legacy Plugin"
-            assert meta["cli_entrypoint"] == "legacy=pkg:cli"
-            assert meta["menu_hidden"] is True
-
-    def test_legacy_fallback_no_name(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            base = pathlib.Path(tmp)
-            plugin_dir = base / "no_name"
-            plugin_dir.mkdir()
-            (plugin_dir / "__init__.py").write_text("# no name variable")
-            meta = _read_legacy_metadata(plugin_dir)
-            assert meta is None
+    assert [m.id for m in PluginRegistry().discover([tmp_path])] == ["inner"]
+    named = [r.getMessage() for r in caplog.records if "no manifest.json" in r.getMessage()]
+    assert len(named) == 1 and str(tmp_path / "unfinished") in named[0]
 
 
 def test_package_scan_is_the_sorted_rglob(tmp_path):
