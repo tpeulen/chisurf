@@ -1,15 +1,11 @@
-"""The interactive shell: namespace, execution, and the whole Qt seam.
+"""The interactive shell: namespace, execution, and the seam to the view.
 
 :class:`Shell` is what ``get_ipython()`` returns inside the console. It duck-types
-enough of IPython's ``InteractiveShell`` that the spellings already sitting in
-ChiSurf's shipped ``console_init`` -- ``%matplotlib inline``,
-``%config Completer.use_jedi = False`` and ``get_ipython().cache_size = 0`` --
-keep working without anyone editing their settings file. That matters more than
-it looks: ChiSurf merges packaged defaults *underneath* the user's settings and
-never overwrites them, so those three lines are on every existing installation
-permanently.
+enough of IPython's ``InteractiveShell`` that the usual spellings of a start-up
+snippet -- ``%matplotlib inline``, ``%config Completer.use_jedi = False`` and
+``get_ipython().cache_size = 0`` -- work.
 
-The Qt seam is five optional callbacks. Pass none and the shell is a working
+The seam is five optional callbacks. Pass none and the shell is a working
 head-less REPL that writes to ``sys.stdout``.
 """
 
@@ -53,10 +49,8 @@ def running_shell() -> Shell | None:
 class Bunch(dict):
     """An attribute-addressable dict that grows children on demand.
 
-    This is what makes ``%config Completer.use_jedi = False`` succeed. The
-    setting names a class chinsole does not have, and the honest options are to
-    fail or to accept it; failing would mean every existing ChiSurf install
-    prints an error on startup forever, so it is accepted and recorded.
+    This is what makes ``%config Completer.use_jedi = False`` succeed: a class
+    the console does not have is accepted and recorded.
     """
 
     def __getattr__(self, name: str) -> typing.Any:
@@ -856,7 +850,7 @@ class Shell:
         Parameters
         ----------
         gui : str, optional
-            ``"inline"``, ``"qt"``, ``"agg"``, or ``None`` to report the
+            ``"inline"``, ``"agg"``, or ``None`` to report the
             current backend.
 
         Returns

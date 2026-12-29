@@ -1,11 +1,9 @@
-"""The Qt-free half of ChiSurf's console.
+"""The engine of ChiSurf's console.
 
 Everything needed to *run* Python interactively lives here: input
 transformation, completeness detection, compilation, execution, output capture,
 traceback formatting, magics, completion and history. Nothing in this package
-imports Qt, which is what lets the whole interpreter be tested without a
-``QApplication`` -- the thing the qtconsole-based console it replaces could
-never do, because execution lived inside an in-process Jupyter kernel.
+imports a GUI, so the whole interpreter is tested without one.
 
 The emtk console that draws it is :mod:`chisurf.emtk.console`. The seam between
 them is five callbacks passed to :class:`~chisurf.core.console.shell.Shell`
