@@ -179,7 +179,7 @@ selection and the "*kept / total*" line at once.
 
 The complete measured BH132 stream (183 657 photons) in the filter:
 burst mode, minimum ten photons, photon window five, maximum inter-photon time
-1.5 ms. The selection keeps 96 774 photons (52.7%). The upper plot shows
+1.5 ms. The selection keeps 100 163 photons (54.5%). The upper plot shows
 selected and removed photon intervals; the lower plot shows the count-rate
 traces. No photon-index truncation was used for this render.
 ```
