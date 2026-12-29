@@ -101,7 +101,7 @@ answer. Too narrow leaves the image blurred, too wide rings around every object.
 Three routes, in decreasing order of trust:
 
 1. **Measured from beads.** Image sub-resolution fluorescent beads under the
-   same optics and fit them {cite}`shaw1991`. ChiSurf's **PSF determination** tool does this and
+   same optics and fit them {cite}`shaw1991`. ChiSurf's **PSF Determination** tool does this and
    reports $\sigma$ per axis; that number is the input to the kernel builder.
 2. **Computed from the optics.** The Gaussian approximations of
    {cite}`zhang2007`:
@@ -164,9 +164,8 @@ sub-pixel information gets cashed in.
 
 ### Two things that quietly go wrong
 
-Both were real defects in this implementation, both left flux, centroid and
-non-negativity looking perfect, and both are properties of the *kernel* rather
-than of the iteration:
+Both leave flux, centroid and non-negativity looking perfect, and both are
+properties of the *kernel* rather than of the iteration:
 
 **The PSF is interpolated, and interpolation is a convolution.** Event-wise, the
 kernel has to be evaluated at each photon's fractional offset. Linear
@@ -174,9 +173,9 @@ interpolation between two samples has variance $t(1-t)$ — up to 0.25 px² — 
 reconstruction is broadened by an amount that *swings with each photon's
 sub-pixel position*, which is the exact quantity the whole approach exists to
 preserve. Sampling the kernel $K$ times finer divides it by $K^2$; ChiSurf
-refines to $K = 8$ automatically. (Before this was fixed the advantage above
-measured 74% rather than 69% — an over-wide forward model over-sharpens, so the
-defect flattered its own benchmark.)
+refines to $K = 8$ automatically. (Without the refinement the advantage above
+measures 74% rather than 69% — an over-wide forward model over-sharpens, so the
+defect flatters its own benchmark.)
 
 **Truncating the PSF moves the answer.** For a photon at a fractional position
 the kernel is sampled at offsets that are not symmetric about it, so cutting the
@@ -212,7 +211,7 @@ cost of $w^2/12$ in variance.
 
 ## See also
 
-- Tools in ChiSurf: **PSF determination** (`chisurf/plugins/microscopy/psf_determination/`)
+- Tools in ChiSurf: **PSF Determination** (`chisurf/plugins/microscopy/psf_determination/`)
   measures the PSF from beads; the deconvolution itself is
   `chisurf.core.fluorescence.imaging.restoration`, over the compiled engine in
   the photon library.
