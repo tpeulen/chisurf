@@ -33,6 +33,31 @@ def test_demo_writes_real_clocked_photons_and_exact_burst_rows(tmp_path):
     assert make_demo(tmp_path / "demo") == path
 
 
+def test_the_background_lines_of_the_example_agree(tmp_path):
+    """The detector line's rate, over the time in the bursts, is the expected share of the model line.
+
+    The photons outside the example's bursts come at 2 kHz, the level between two molecules, so that
+    under 1 % of a burst's photons are background."""
+    from chisurf.plugins.burst.burst_mle_analysis.demo import SETUP, make_demo
+    from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel
+
+    model = MleViewModel()
+    model.session.set_definition(SETUP)
+    model.session.add_burst_files([make_demo(tmp_path / "demo")])
+    session = model.session
+    session.extract_irf_background()
+    session.build_decay()
+    assert session.fit() is not None, session.status
+    info = session.background_info["synthetic"]
+    assert 1.0 < info["rate_khz"] <= 2.1
+    expected = info["rate_khz"] * 1e3 * info["seconds_inside"] / model.fit_curves.data.sum()
+    assert abs(model.expected_background_share() - expected) < 1e-3
+    assert model.expected_background_share() < 0.01
+    assert "outside the bursts" in model.calibration_summary()
+    summary = model.model_result_summary()
+    assert "fitted" in summary and f"{expected:.1%} expected" in summary
+
+
 def test_actual_native_demo_button_loads_and_syncs_definition(tmp_path, monkeypatch):
     """The declared button loads the demo while computation remains an explicit user action."""
     from emtk.testing import Driver

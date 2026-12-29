@@ -52,6 +52,8 @@ class DemoConfig(TypedDict):
     prompt_mean_channels: float
     prompt_sigma_channels: float
     macro_ticks_per_photon: int
+    #: Between the photons outside the bursts: 2 kHz, the level between two molecules.
+    macro_ticks_per_background_photon: int
     #: the Setup tool's settings document (detectors, windows, reading)
     setup: dict[str, Any]
 
@@ -69,6 +71,7 @@ DEMO: DemoConfig = {
     "prompt_mean_channels": 20.0,
     "prompt_sigma_channels": 2.0,
     "macro_ticks_per_photon": 100,
+    "macro_ticks_per_background_photon": 15259,
     "setup": SETUP,
 }
 
@@ -151,18 +154,18 @@ def make_demo(
         signal = np.clip(np.rint(prompt + decay), 0, settings["channels"] - 1)
         micro = np.concatenate((reference, background, signal)).astype(np.uint16)
         routing: np.ndarray = (np.arange(len(micro)) % 2).astype(np.int8)
-        macro = np.arange(len(micro), dtype=np.uint64) * np.uint64(
-            settings["macro_ticks_per_photon"]
-        )
+        outside = len(reference) + len(background)
+        steps = np.full(len(micro), settings["macro_ticks_per_photon"], dtype=np.uint64)
+        steps[: outside + 1] = settings["macro_ticks_per_background_photon"]
+        macro = np.cumsum(steps, dtype=np.uint64)
         stream = tttrlib.TTTR(macro, micro, routing, np.zeros(len(micro), dtype=np.int8))
         stream.header.set_macro_time_resolution(settings["macro_resolution_s"])
         stream.header.set_micro_time_resolution(settings["micro_resolution_s"])
         stream.header.set_number_of_micro_time_channels(settings["channels"])
         if not stream.write(str(generated_raw), "PTU"):
             raise OSError("Could not write synthetic Burst MLE photons.")
-        first = len(reference) + len(background)
         starts: np.ndarray = (
-            first + np.arange(settings["burst_count"]) * settings["photons_per_burst"]
+            outside + np.arange(settings["burst_count"]) * settings["photons_per_burst"]
         )
         intervals = np.column_stack((starts, starts + settings["photons_per_burst"] - 1))
         table = summarize_bursts(

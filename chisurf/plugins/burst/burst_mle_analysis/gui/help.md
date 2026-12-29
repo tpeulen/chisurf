@@ -85,6 +85,11 @@ curve is the exponential decay convolved with the IRF, plus the scaled backgroun
   its histogram is a background's; else a **flat + scatter model** (the flat level before the prompt, a scatter of
   the IRF's shape), never a decay. Its rate times the time in the bursts is what the plot draws; the fit text and
   the detector line say which it is, how much time the strict selection kept and its rate.
+* **Background: 0.2% fitted, 0.6% expected**: two shares of the photons in the fit window. *Fitted* is what the fit
+  found (its $\gamma$). *Expected* is the rate of the detector line (kHz, measured outside the bursts or in the buffer)
+  times the time inside the bursts. They differ a little in every measurement. An expected share far above the fitted
+  one means that the rate holds more than background: bursts that the search missed, or a buffer brighter than the
+  sample's.
 * The **fit window** is fitted as a window: the model is normalised over the window's bins, not over the period
   with the bins outside it scored as zeros (which bent every fit).
 * The **fit window** is given in micro-time bins after binning. Leave out the empty bins before the prompt and the

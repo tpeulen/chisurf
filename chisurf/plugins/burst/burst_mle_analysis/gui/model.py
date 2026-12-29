@@ -1239,6 +1239,11 @@ class MleViewModel(RunPickerMixin):
             text += " " + str(
                 tr("Background: {share:.1%} of the photons in the window ({what}).")
             ).format(share=share, what=self.background_text(detail=False))
+            expected = self.expected_background_share()
+            if expected is not None:
+                text += " " + str(
+                    tr("The fit found that share; the rate outside the bursts gives {share:.1%}.")
+                ).format(share=expected)
         for name in engine.fit_result_names(self.fit_model):
             text += str(tr(" {name}: {value:.0f} (0-based).")).format(
                 name=name, value=outcome.result.result(name)
@@ -1254,13 +1259,14 @@ class MleViewModel(RunPickerMixin):
         share = self.background_share()
         # Always two lines: one that wrapped with a digit more moved the parameter table below it
         # while its cells were being clicked.
-        background = (
-            tr("Background: not determined.")
-            if share is None
-            else str(tr("Background: {share:.1%} of the photons in the window.")).format(
-                share=share
-            )
-        )
+        expected = self.expected_background_share()
+        if share is None:
+            background = str(tr("Background: not determined."))
+        elif expected is None:
+            background = str(tr("Background: {share:.1%} of the photons in the window."))
+        else:
+            background = str(tr("Background: {share:.1%} fitted, {expected:.1%} expected."))
+        background = background.format(share=share, expected=expected)
         return f"τ {self.tau_result:.4g} ns · 2I* {outcome.two_istar:.4g}\n{background}"
 
     def background_text(self, det: str | None = None, detail: bool = True) -> str:
@@ -1301,8 +1307,27 @@ class MleViewModel(RunPickerMixin):
             )
         return str(tr("no background yet"))
 
+    def expected_background_share(self) -> float | None:
+        """The share of the photons in the fit window that the background's own rate over the time
+        inside the bursts gives. ``None``: no fit, or a model without a fitted share, whose
+        :meth:`background_share` is this one."""
+        outcome = self.session.outcome
+        if outcome is None or "gamma" not in outcome.names:
+            return None
+        pattern = np.asarray(self.session.background_in_bursts(), dtype=float)
+        data = np.asarray(outcome.data, dtype=float)
+        if pattern.size != data.size:
+            return None
+        n = data.size // 2
+        window = engine.fit_window(self.session.window_ranges(), n)
+        lo, hi = window if window is not None else (0, n)
+        photons = float(data[lo:hi].sum() + data[n + lo : n + hi].sum())
+        counts = float(pattern[lo:hi].sum() + pattern[n + lo : n + hi].sum())
+        return counts / photons if photons > 0 else None
+
     def background_share(self) -> float | None:
-        """The share of the photons in the fit window that the background's rate puts there."""
+        """The share of the photons in the fit window that the shown background holds: the one the
+        fit found where the model fits it, else :meth:`expected_background_share`'s."""
         curves = self.fit_curves
         if curves is None or curves.background is None:
             return None
@@ -1342,7 +1367,15 @@ class MleViewModel(RunPickerMixin):
         g, _l1, _l2 = self.session.polarisation()
         info = self.session.background_info.get(self.session.current_detector) or {}
         rate = info.get("rate_khz")
-        bg = "" if rate is None else f" · background {rate:.4g} kHz"
+        bg = ""
+        if rate is not None:
+            of_buffer = info.get("source") == "buffer"
+            text = (
+                tr("background {rate:.4g} kHz (buffer)")
+                if of_buffer
+                else tr("background {rate:.4g} kHz outside the bursts")
+            )
+            bg = " · " + str(text).format(rate=rate)
         return (f"G {g:.4f}" if self.session.polarization_resolved() else "Scalar detection") + bg
 
     def anisotropy_text(self) -> str:

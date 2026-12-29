@@ -721,7 +721,9 @@ def _workspace_inputs(app: Any) -> list[Any]:
             continue
         sections.append(owner)
         for value in vars(owner).values():  # a tool with several inputs keeps them by name
-            sections.extend(value.values() if isinstance(value, dict) else [value])
+            for held in value.values() if isinstance(value, dict) else [value]:
+                # the model alone, or (model, spec, form)
+                sections.append(held[0] if isinstance(held, tuple) and held else held)
     return [s for s in sections if s is not None and getattr(s, "workspace_input_plugin", "")]
 
 

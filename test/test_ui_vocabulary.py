@@ -478,12 +478,15 @@ def test_the_example_takes_the_used_line_from_every_input():
             workspace_input_selection=[{"uid": 1}],
         )
 
-    alone, named, of_model = section(), section(), section()
+    alone, named, with_form, of_model = section(), section(), section(), section()
     app = SimpleNamespace(
-        input=alone, inputs={"image": named}, model=SimpleNamespace(files=of_model), item_rects={}
+        input=alone,
+        inputs={"image": named, "bursts": (with_form, {}, None)},
+        model=SimpleNamespace(files=of_model),
+        item_rects={},
     )
     forget_workspace_input(app)
-    for used in (alone, named, of_model):
+    for used in (alone, named, with_form, of_model):
         assert (used.workspace_input_status, used.workspace_input_selection) == ("", [])
     example_in_use(app)
-    assert all(used.workspace_input_example_used for used in (alone, named, of_model))
+    assert all(used.workspace_input_example_used for used in (alone, named, with_form, of_model))

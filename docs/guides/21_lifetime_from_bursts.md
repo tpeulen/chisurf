@@ -687,7 +687,7 @@ estimated IRF and background leave over. Measure them before reading more into i
 **Load example** (16 synthetic bursts, 2 ns input lifetime), then **Auto
 IRF/background** and **Fit bursts** with the model the window starts with
 (PhotonMLE): the decay fit gives 2.014 ns, the lifetimes of the single bursts
-have a median of 2.07 ns. Finite counts, the fit
+have a median of 2.00 ns. Finite counts, the fit
 window and the estimated IRF keep the recovery from being exact. The photons of
 the example are not polarised: r0 is 0, and rho is held fixed.
 ```
