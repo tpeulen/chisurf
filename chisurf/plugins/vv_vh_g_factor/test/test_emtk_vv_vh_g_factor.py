@@ -22,7 +22,7 @@ import numpy as np
 import pytest
 from emtk import keys
 
-from chisurf.plugins.core.formats import write_vv_vh
+from chisurf.plugins.core.formats import read_vv_vh, write_vv_vh
 from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.emtk_layout import action_caption
 from chisurf.plugins.emtk_test_input import CTRL, SIZE, SMALL, Driver
@@ -270,7 +270,7 @@ def test_nothing_is_calculated_before_a_reference_is_loaded():
 
 def test_g_of_the_shipped_reference_file_follows_the_tail_formula():
     native = GFactorModel()
-    native.load(PLUGIN / "test_vv_vh_data.dat")
+    native.load(PLUGIN / "test/vv_vh_data.dat")
     g, _ = tail_g(*native.channels(), native.region)
     assert native.result["g_factor_uncorrected"] == pytest.approx(g, rel=1e-12)
     assert native.g_factor == pytest.approx(g, rel=1e-12)
@@ -436,7 +436,7 @@ def test_the_arrows_step_the_tail_fields_and_recalculate(ui, files, name, step):
 
 def test_the_background_toggle_enables_its_region_and_the_corrected_rows(ui, files):
     m = loaded(ui, files, slow=False)
-    assert "Background VV" not in [r["quantity"] for r in m.result_rows()]
+    assert not m.background and not m.enabled("background_start")
     ui.click_name("background")
     m = ui.settle()
     assert m.background and m.enabled("background_start")
@@ -464,7 +464,7 @@ def test_manual_g_overrides_the_calculated_value_and_is_clamped(ui, files):
     assert m.g_factor == pytest.approx(1.37)
     m.edit_parameter(g_row, "value", 0)
     assert m.g_override == pytest.approx(0.001)
-    assert "G used (manual)" in [r["quantity"] for r in m.result_rows()]
+    assert next(r for r in m.parameter_rows() if r["key"] == "g")["fixed"]
 
 
 @pytest.mark.parametrize(
@@ -1056,7 +1056,7 @@ def test_a_legend_that_would_cover_the_curves_is_left_out(ui):
 
 def test_every_spec_field_exists_on_the_model_and_is_described():
     model = GFactorModel()
-    spec = json.loads((PLUGIN / "gui" / "gfactor_emtk.view.json").read_text())["panels"]
+    spec = json.loads((PLUGIN / "gui" / "gfactor.view.json").read_text())["panels"]
 
     def walk(sections):
         for s in sections:
@@ -1089,3 +1089,48 @@ def test_the_port_is_qt_free():
 def test_zzz_the_real_chisurf_folder_was_not_touched():
     """Runs last: no file under the user's real ~/.chisurf appeared, vanished or changed during this module."""
     assert_untouched(REAL_BEFORE)
+
+
+# ───────────────────────────── typed backgrounds and the sample files ───────────────────────── #
+
+
+def test_typed_backgrounds_replace_the_region_for_samples_only(ui, files):
+    """r(inf) and r(t) of a sample with typed backgrounds, against the formula."""
+    m = GFactorModel()
+    m.load(files["batch1"], sample=True)
+    m.edit_parameter({"key": "g"}, "value", 1.2)
+    vv, vh = m.sample
+    m.manual_background, m.sample_bg_vv, m.sample_bg_vh = True, 8.0, 4.0
+    m.compute_sample()
+    p, s = np.maximum(vv - 8.0, 0.0), np.maximum(vh - 4.0, 0.0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        expected = (p - 1.2 * s) / (p + 2.4 * s)
+    good = np.isfinite(expected) & np.isfinite(m.sample_r_t)
+    assert good.sum() > 100
+    assert m.sample_r_t[good] == pytest.approx(expected[good])
+    m.batch_files = [files["batch1"]]
+    (row,) = m.compute_batch()
+    assert (row["bg_vv"], row["bg_vh"]) == (8.0, 4.0)
+    assert m.background_levels(vv, vh) == (0.0, 0.0)  # the references keep the region
+
+
+def test_the_sample_is_saved_as_decay_trace_and_summary(ui, files, tmp_path):
+    from chisurf.plugins.vv_vh_g_factor.gui.app import receive_batch
+
+    receive_batch(ui.app, {"files": [files["batch1"]]})
+    m = ui.settle()
+    m.edit_parameter({"key": "g"}, "value", 1.2)
+    ui.app.get_active_batch_file()
+    assert m.enabled("save_sample") and not m.enabled("sample_bg_vv")
+    ui.app.docks.focus("batch")
+    ui.draw(3)
+    ui.click_name("save_sample")
+    assert ui.app.dialog is not None
+    ui.app.dialog_callback([str(tmp_path / "result.dat")])
+    ui.settle()
+    vv, vh = read_vv_vh(str(tmp_path / "result_shifted.dat"), split=True)
+    assert len(vv) == len(vh) == len(m.sample[0])
+    assert np.loadtxt(tmp_path / "result_anisotropy.txt", skiprows=1).shape == (len(vv), 3)
+    with (tmp_path / "result_rinf.csv").open() as stream:
+        row = next(csv.DictReader(stream))
+    assert row["filename"] == "batch1.dat" and float(row["g_factor"]) == pytest.approx(1.2)

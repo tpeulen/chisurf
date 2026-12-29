@@ -158,28 +158,3 @@ def test_the_flagged_message_travels_with_the_record():
     assert "experimental" in lltf["experimental_message"].lower()
     assert lltf["deprecated"] is False
     assert lltf["deprecation_message"] == ""
-
-
-class TestVvVhAnisotropyDeprecation:
-    """The tree's one self-declared deprecated plugin (RF-518)."""
-
-    manifest_path = PLUGIN_ROOT / "vv_vh_anisotropy" / "manifest.json"
-
-    def test_manifest_validates(self):
-        data = json.loads(self.manifest_path.read_text(encoding="utf-8"))
-        assert validate_manifest(data) == []
-
-    def test_manifest_declares_the_deprecation_and_the_replacement(self):
-        manifest = load_manifest(self.manifest_path)
-        assert manifest is not None
-        assert manifest.deprecated is True
-        assert (
-            manifest.menu_hidden is False
-        )  # reachable from Spectroscopy > Decay, marked deprecated
-        assert "G-Factor" in manifest.deprecation_message
-
-    def test_the_module_does_not_restate_the_manifest_wording(self):
-        """The GUI banner reads the message back rather than keeping a copy to drift."""
-        source = (PLUGIN_ROOT / "vv_vh_anisotropy" / "__init__.py").read_text(encoding="utf-8")
-        assert "load_manifest" in source
-        assert source.count("Use the VV/VH G-Factor plugin") == 1

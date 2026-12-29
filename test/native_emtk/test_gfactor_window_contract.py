@@ -35,7 +35,7 @@ def test_raw_primary_dimensions_reach_actual_factory(tmp_path, monkeypatch):
     try:
         assert app.window_size == (1100, 720)
         Driver(app, app.window_size).draw(2)
-        assert app.panels["tail"]
+        assert app.panels["parameters"]
     finally:
         app.close()
 
@@ -43,9 +43,9 @@ def test_raw_primary_dimensions_reach_actual_factory(tmp_path, monkeypatch):
 def test_authored_size_is_consumed_not_hardcoded(tmp_path, monkeypatch):
     """A copied specification drives the real constructor's host dimensions."""
     _isolate(tmp_path, monkeypatch)
-    spec = json.loads((owner.HERE / "gfactor_emtk.view.json").read_text())
+    spec = json.loads((owner.HERE / "gfactor.view.json").read_text())
     spec["window"] = {"width": 980, "height": 680}
-    (tmp_path / "gfactor_emtk.view.json").write_text(json.dumps(spec))
+    (tmp_path / "gfactor.view.json").write_text(json.dumps(spec))
     for name in ["help.md", "guide.json"]:
         (tmp_path / name).write_bytes((owner.HERE / name).read_bytes())
     monkeypatch.setattr(owner, "HERE", tmp_path)

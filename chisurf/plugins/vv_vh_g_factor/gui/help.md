@@ -16,7 +16,7 @@ Determine from reference dyes how your setup treats the two polarizations: the r
 2. Set the range of the [tail](chisurf:tool/vv_vh_g_factor#parameter_rows) and of the background, in micro-time channels. The tail must start when the dye has lost its orientation, 5 to 10 times its rotation time after the pulse.
 3. Move VH with **VH shift** until both rising edges coincide.
 4. Pick the [slow reference](chisurf:tool/vv_vh_g_factor#slow.workspace_input_rows) and enter **rho** (ns), **tau** (ns) and **r0**.
-5. [Export](chisurf:tool/vv_vh_g_factor#export) the calibration, or apply it to a list of samples and save the table of anisotropies.
+5. [Export](chisurf:tool/vv_vh_g_factor#export) the calibration, or apply it to a list of samples and save the table of anisotropies. For samples with known backgrounds tick **Typed background** there and enter the counts per channel.
 
 ## Results
 

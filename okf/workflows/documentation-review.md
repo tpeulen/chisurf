@@ -200,7 +200,6 @@ there is no such page and none is planned (settings panels, file utilities, game
 | ⇄ .pto (`tttr_to_pto`) | File → Data → ⇄ .pto |  | file_tools | 12_handling_tttr_files |  |
 | Updates & Packages (`updater`) | hub: Setup → Updates & Packages |  | application_shell | 90_updater |  |
 | User Editor (`user_editor`) | hub: Setup → User Editor |  | measurement_database | 97_settings_hub |  |
-| VV/VH Anisotropy Decay (`vv_vh_anisotropy`) | Spectroscopy → Decay → VV/VH Anisotropy Decay | intro_decays | anisotropy | 76_decay_analysis_tools, 10_lifetime_anisotropy_fitting |  |
 | VV/VH G-Factor Calculator (`vv_vh_g_factor`) | Spectroscopy → Decay → VV/VH G-Factor Calculator | intro_decays | anisotropy | 91_vv_vh_g_factor | anisotropy_g_factor |
 | Zenodo deposit (`zenodo_deposit`) | File → Data → Zenodo deposit |  | data_deposition | 109_zenodo_deposit |  |
 
@@ -766,7 +765,7 @@ Each of these belongs to another area; the place is given so that it can be take
 | `README.md` lines 66 to 68 | installer names without the version; the build writes `ChiSurf-<version>-…` (as `getting_started/index.md` has them) |
 | `chisurf/plugins/core/help/api/bibliography.py` line 196, `build_tools/docs/make_bibliography.py` line 129 | title and note are wrapped in `*…*` without escaping an asterisk inside; two entries of the reference list lose their italics (see "The built site and the help viewer") |
 | `chisurf/plugins/burst/burst_cleanup/manifest.json` | `menu_hidden: true`: the tool has no entry of its own in the menu; `concepts/burst_cleanup.md` names it as the step **Burst cleanup** of Burst Analysis and of the ALEX Suite |
-| `chisurf/plugins/vv_vh_g_factor/gui/gfactor_emtk.view.json`, interface branch | the panel `mixing` (fields *Channel width (ns)*, *ρ (ns)*, *τ (ns)*, *Target rS*) is drawn by no call of `gui/app.py` (it draws `references`, `parameters`, `batch`, `sample`); the table of *Instrumental parameters* still has the row `dt`, the reference table the columns `rho (ns)`, `tau (ns)`. Read in the code, not seen in the window. `guides/91_vv_vh_g_factor.md` names the row `dt` |
+| `chisurf/plugins/vv_vh_g_factor/gui/gfactor.view.json`, interface branch | the panel `mixing` (fields *Channel width (ns)*, *ρ (ns)*, *τ (ns)*, *Target rS*) is drawn by no call of `gui/app.py` (it draws `references`, `parameters`, `batch`, `sample`); the table of *Instrumental parameters* still has the row `dt`, the reference table the columns `rho (ns)`, `tau (ns)`. Read in the code, not seen in the window. `guides/91_vv_vh_g_factor.md` names the row `dt` |
 | `chisurf/plugins/core/setup/gui/app.py`, interface branch | the button is **Step through**, the status line counts `Fast-forward n/m`: two words for one thing |
 | `chisurf/core/experiments/tcspc/tcspc_sdt.view.json`, `chisurf/core/experiments/pda3c/simulator.view.json`, interface branch | units still in square brackets (`Channel width [ns]`, `R₀ BG [Å]`) |
 | `docs/reference/plugins/*.md` (generated) | the column *Default* is empty in the parameter tables of the 93 pages that have one |

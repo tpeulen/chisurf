@@ -224,7 +224,7 @@ shape, which is the honest thing to do: the decay constrains the correlation
 times, and mapping those onto an axial ratio needs a model the data cannot
 supply on its own.
 
-The tool **VV/VH Anisotropy Decay** reports as $r_\infty$ the mean of $r(t)$
+The **VV/VH G-Factor Calculator** reports as $r_\infty$ of a sample the mean of $r(t)$
 over the channel range you select. It is a property of that range, not a fitted
 long-time limit: note the range and the channel width with the number.
 
@@ -428,4 +428,4 @@ equations outside a fit:
   rotors; {cite}`schaffer1999` is the $G = S_\parallel/S_\perp$ convention and
   the $l_1, l_2$ correction used throughout; {cite}`perrin1934` and
   {cite}`perrin1936` are the ellipsoid papers behind the non-spherical case.
-- Tools in ChiSurf: the **Anisotropy Wizard** (`chisurf/plugins/fluorescence_decay/tr_anisotropy/`) sets up the linked VV/VH fit, **VV/VH Anisotropy Decay** (`chisurf/plugins/vv_vh_anisotropy/`) computes $r(t)$ from a stacked file, and **VV/VH G-Factor** (`chisurf/plugins/vv_vh_g_factor/`) measures $G$ by tail matching.
+- Tools in ChiSurf: the **Anisotropy Wizard** (`chisurf/plugins/fluorescence_decay/tr_anisotropy/`) sets up the linked VV/VH fit, and the **VV/VH G-Factor Calculator** (`chisurf/plugins/vv_vh_g_factor/`) measures $G$ by tail matching and computes $r(t)$ from a stacked file.

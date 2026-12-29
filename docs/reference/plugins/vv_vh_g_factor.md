@@ -127,4 +127,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/vv_vh_g_factor/`
 - Manifest: {src}`chisurf/plugins/vv_vh_g_factor/manifest.json`
-- UI spec: {src}`chisurf/plugins/vv_vh_g_factor/gui/gfactor_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/vv_vh_g_factor/gui/gfactor.view.json`

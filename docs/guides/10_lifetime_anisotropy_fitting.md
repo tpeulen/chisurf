@@ -203,21 +203,10 @@ channels ({ref}`concept-tcspc-lifetime-summary`).
 - Lifetimes from single-molecule bursts: {doc}`21_lifetime_from_bursts`;
   ns-ALEX/PIE lifetimes: {doc}`32_nsalex_lifetime`.
 - Distance-distribution FRET models: [Polymer distance distributions](03_polymer_distance_distributions.md).
-- Tool: the **Anisotropy Wizard** (`chisurf/plugins/fluorescence_decay/tr_anisotropy/`), **VV/VH Anisotropy Decay** (`chisurf/plugins/vv_vh_anisotropy/`) and the **VV/VH G-Factor Calculator** (`chisurf/plugins/vv_vh_g_factor/`).
+- Tool: the **Anisotropy Wizard** (`chisurf/plugins/fluorescence_decay/tr_anisotropy/`) and the **VV/VH G-Factor Calculator** (`chisurf/plugins/vv_vh_g_factor/`).
 
-## VV/VH Anisotropy Decay (deprecated)
+## The curve r(t) without a fit
 
-*Spectroscopy → Decay → VV/VH Anisotropy Decay* still opens and shows a
-deprecation notice; prefer the Anisotropy Wizard above and the
-[VV/VH G-Factor Calculator](../reference/plugins/vv_vh_g_factor.md). It loads one VV/VH file, applies **G-factor**,
-backgrounds and a VH shift, and reports the mean $r_\infty$ over the shaded region.
-
-```{figure} figures/vv_vh_native_primary_window.png
-:width: 100%
-
-A rotational-anisotropy example with $G = 2$. The shaded region gives the mean
-$r_\infty$ over those bins — a finite-window average, not the true asymptote.
-```
-
-Its axis and shifts are in channel bins; do not read the bin axis as
-nanoseconds without the measurement's time calibration.
+The [VV/VH G-Factor Calculator](91_vv_vh_g_factor.md) computes $r(t)$ and the mean $r_\infty$ over a
+channel range from a VV/VH file, with your **G**, backgrounds and VH shift. Use it to look at a decay; a
+fit of VV and VH together includes the instrument response and the photon statistics, the curve does not.
