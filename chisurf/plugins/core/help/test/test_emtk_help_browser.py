@@ -212,6 +212,27 @@ def test_settings_round_trip(app):
         other.close()
 
 
+# 2b. in authoring mode the tree colours a page by its review status, also on the row of the open page
+def test_the_open_page_can_be_read_in_every_status_colour(app, monkeypatch):
+    from emtk.testing import Driver
+
+    from chisurf.plugins.core.help.api import review as help_review
+    from test.e2e.contrast import unreadable
+
+    app.model.authoring_mode = True
+    app.model.open_page(PAGE)
+    driver = Driver(app, (1100, 720))
+    driver.frame(3)
+    for status in (
+        help_review.STATUS_REVIEWED,
+        help_review.STATUS_AI_REVIEWED,
+        help_review.STATUS_STALE,
+        help_review.STATUS_UNREVIEWED,
+    ):
+        monkeypatch.setattr(app.model, "review_status_for", lambda _path, status=status: status)
+        assert unreadable(driver) == [], status
+
+
 # 2c. Developer docs (authoring mode) adds the development section to the tree
 def test_developer_docs_toggle_lists_development_pages(app):
     titles = [n.title for n in app.model.toc.children]

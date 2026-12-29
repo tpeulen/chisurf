@@ -44,7 +44,8 @@ Copy this verbatim into a new session when the documentation needs a refresh.
 >    `python docs/guides/make_figures.py`, GUI screenshots with
 >    the command of their `recipe` in {src}`docs/references/figures.yaml`, run through
 >    `build_tools/docs/picture_run.sh` (no path or name of your computer can get into a
->    picture there) and made small with `python build_tools/docs/shrink_pictures.py`,
+>    picture there; the scripts draw a window without a screen and store it with
+>    `Driver.screenshot`) and made small with `python build_tools/docs/shrink_pictures.py`,
 >    the plugin catalogue with `python build_tools/docs/generate_plugin_docs.py`,
 >    then the registers, the Literature page and
 >    `python build_tools/docs/okf_frontmatter.py`.
