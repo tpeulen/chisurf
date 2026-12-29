@@ -45,11 +45,11 @@ to reject hot pixels), **objects** (connected components, no splitting).
 The same workflows are available on the command line:
 
 ```
-spot-finder workflows                       # what is shipped
-spot-finder detect FILE …                   # the standard workflow
-spot-finder detect --workflow camera_spots FILE …
-spot-finder run recipe.json FILE …          # a recipe of your own
-spot-finder detect --save-workflow mine.json FILE …
+csc spot-finder workflows                       # what is shipped
+csc spot-finder detect FILE …                   # the standard workflow
+csc spot-finder detect --workflow camera_spots FILE …
+csc spot-finder run recipe.json FILE …          # a recipe of your own
+csc spot-finder detect --save-workflow mine.json FILE …
 ```
 
 An option you do not type does not override the workflow; an unknown setting in

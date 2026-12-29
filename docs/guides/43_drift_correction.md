@@ -129,12 +129,14 @@ csc img-drift movie.tif --channel 0 --reference first \
     --out-shifts drift.csv --out-stack corrected.tif
 ```
 
+For the stack of **Load example** it prints:
+
 ```
 source        : movie.tif (image)
-frames        : 12
+frames        : 6
 channels      : ch0
-max drift     : 24.19 px
-final offset  : dy=+22.00 dx=-11.00 px
+max drift     : 11.18 px
+final offset  : dy=+10.00 dx=-5.00 px
 wrote shifts  : drift.csv
 wrote stack   : corrected.tif
 ```
