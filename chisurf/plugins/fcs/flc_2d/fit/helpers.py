@@ -59,19 +59,17 @@ def create_1d_fdc(
     tMin_ticks, tMax_ticks
         Micro-time gate in TCSPC channel units.
     lint_bin_factor, logt_imax, n_chunks
-        As in :func:`chisurf.plugins.fcs.flc_2d.core.create_2d_fdc_numba_int`.
+        As in :func:`chisurf.plugins.fcs.flc_2d.core.create_2d_fdc_ticks`.
     """
-    from ..core import create_2d_fdc_numba_int, earlier_same_time_pairs, fdc_bin_index
+    from ..core import create_2d_fdc_ticks, earlier_same_time_pairs, fdc_bin_index
 
     macro = np.ascontiguousarray(macro_times, dtype=np.int64)
     micro = np.ascontiguousarray(micro_times, dtype=np.int64)
-    mat_lin, lin_t, mat_log, log_t = create_2d_fdc_numba_int(
+    mat_lin, lin_t, mat_log, log_t = create_2d_fdc_ticks(
         macro_times=macro,
         micro_times=micro,
         dT_ticks=0,
         ddT_ticks=1,
-        Tstart_ticks=int(macro[0]),
-        Tend_ticks=int(macro[-1]),
         tMin_over_tStep=int(tMin_ticks),
         tMax_over_tStep=int(tMax_ticks),
         lint_bin_factor=int(lint_bin_factor),

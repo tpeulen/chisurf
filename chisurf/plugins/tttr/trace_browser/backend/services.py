@@ -7,7 +7,6 @@ import pathlib
 from typing import Any
 
 from chisurf.plugins.tttr.trace_browser.api.contract import (
-    LEGACY_METHODS,
     METHOD_CONTRACT,
     METHOD_EXPORT_CSV,
     METHOD_GET_METADATA,
@@ -119,5 +118,3 @@ def register_services(dispatcher: Any) -> None:
     }
     for method, handler in handlers.items():
         dispatcher.register(method, handler)
-    for legacy, canonical in LEGACY_METHODS.items():
-        dispatcher.register(legacy, handlers[canonical])

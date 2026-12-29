@@ -53,7 +53,7 @@ stacked VV/VH files), and **Repetition rate (MHz)** is the repetition rate. For 
 0.0141 ns per channel.
 
 **Stacked VV/VH** reads a file holding VV and VH one after the other; **Polarization**
-selects *VM (magic angle)*, *VV (parallel)*, *VH (perpendicular)* or *VV/VH (both together)*. **g-factor**, the mixing fractions
+selects **VM** (magic angle), **VV** (parallel), **VH** (perpendicular) or **VV,VH** (both, stacked). **g-factor**, the mixing fractions
 **l1**/**l2** and the integer **VH shift (channels)** are applied to the anisotropy
 pair; **Link l1/l2** keeps l2 equal to l1. The **g-factor** button opens the
 G-factor calibration; closing it after a finished calculation applies the G

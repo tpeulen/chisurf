@@ -27,8 +27,7 @@ of multiparameter fluorescence information, enabling spatial correlation of
 spectroscopic properties.
 
 The window is ndX's emtk app (:func:`chisurf.plugins.ndxplorer.gui.app.make_app`,
-the manifest's ``entrypoints.emtk``): the emtk shell docks it and the ``--qt``
-shell hosts it in a ``ControlHost``. Importing this package costs no GUI toolkit
+the manifest's ``entrypoints.emtk``): the main window docks it. Importing this package costs no GUI toolkit
 and opens nothing. A tool that hands ndX a file or a table calls
 :func:`~chisurf.plugins.ndxplorer.gui.app.open_in_ndx` or
 :func:`~chisurf.plugins.ndxplorer.gui.app.show_table_in_ndx`.

@@ -113,7 +113,7 @@ def test_a_job_without_a_result_says_whether_it_was_stopped_or_why_it_failed():
         jobs.close()
 
 
-def test_legacy_and_native_preferences_preserve_user_choices():
+def test_restored_preferences_preserve_user_choices():
     m = MEMModel()
     m.restore_preferences(
         {

@@ -13,7 +13,7 @@ from chisurf.core.experiments.tcspc.reader import TCSPCReader
 from chisurf.core.support.messages import error_line
 
 from ..core import spectra
-from ..core.native_fits import create_linked_fits
+from ..core.linked_fits import create_linked_fits
 from .view_model import AnisotropyViewModel
 
 
@@ -95,7 +95,7 @@ class SpectrumTable:
         return bool(self.spectrum) if name == "delete" else True
 
 
-class NativeAnisotropyModel(AnisotropyViewModel):
+class AnisotropyWindowModel(AnisotropyViewModel):
     def __init__(self):
         super().__init__(persist=False)
         self.stacked_files = False

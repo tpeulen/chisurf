@@ -1,4 +1,4 @@
-"""Tests for the CLSM Generator GUI (Qt-free view-model + AutoForm tool)."""
+"""Tests for the CLSM Generator GUI (view-model + window)."""
 
 from __future__ import annotations
 
@@ -42,13 +42,6 @@ def test_shape_mismatch_is_reported(tmp_path):
     vm.sel_lifetime_files = [str(life)]
     ok, reason = vm.can_generate()
     assert not ok and "as many pixels" in reason.lower()
-
-
-def test_view_spec_loads():
-    from chisurf.plugins.microscopy.clsm_generator.gui.view_model import ClsmGeneratorViewModel
-
-    spec = ClsmGeneratorViewModel().view_spec()
-    assert spec is not None and spec.sections
 
 
 @pytest.mark.skipif(

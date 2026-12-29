@@ -21,7 +21,7 @@ It lives in **Spectroscopy → Imaging → Image Tools**, as the **Resolution** 
 named detector windows. Align first ({doc}`Drift Correction <43_drift_correction>`,
 a tool of its own): drift blurs the summed image, and the FRC faithfully reports
 the blur, so an uncorrected stack measures the stage rather than the microscope.
-Image Tools is its only menu entry; you can drop a file onto the window.
+Image Tools is its only menu entry.
 
 It accepts
 

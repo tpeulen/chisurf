@@ -205,7 +205,7 @@ def test_the_tools_list_finds_a_tool_by_the_words_a_user_types():
         driver.frame(3)
         rows = {key for key in app.item_rects if key.startswith("tools.")}
         assert "tools.fret_line" not in rows  # neither in its name nor in its words
-        assert "tools.vv_vh_anisotropy" in rows
+        assert "tools.vv_vh_g_factor" in rows
 
         app.filter = "background rate"
         driver.frame(3)

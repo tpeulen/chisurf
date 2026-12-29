@@ -4,7 +4,7 @@ A single-exponential decay of lifetime tau at angular frequency omega has the ph
 ``g = 1 / (1 + (omega tau)^2)``, ``s = omega tau / (1 + (omega tau)^2)``, on the universal semicircle.
 Every overlay drawn for the ``ON`` settings is checked against that geometry (iso-phase rays,
 iso-modulation arcs, polar grid, FRET trajectory, components, mixture and cursor); the form is
-``gui/phasor_emtk.view.json``.
+``gui/phasor.view.json``.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from chisurf.plugins.calculator.phasor_calculator.gui.app import make_app
 
 HERE = Path(__file__).parent
 REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
-#: The controls the window draws, as declared in ``gui/phasor_emtk.view.json``.
+#: The controls the window draws, as declared in ``gui/phasor.view.json``.
 SPEC = VIEW["controls"]
 
 ON = {

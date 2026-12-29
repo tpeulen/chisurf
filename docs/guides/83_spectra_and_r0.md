@@ -94,9 +94,8 @@ stored with its provenance (source, retrieval time, licence) in the spectrum's
 entries), its **excitation** spectrum stands in for the absorption band shape,
 the usual approximation; the absolute scale then comes from ε_max. A seed dye
 with no measured spectrum (2-aminopurine) carries none, so the calculator does
-not offer it. Databases installed from an older seed are upgraded on first open
-(schema 51 removes the former 3-point placeholder curves and attaches the
-measured ones).
+not offer it. A database with three-point placeholder curves from an earlier
+seed gets the measured ones when it is opened.
 
 ## 4. Compute R₀
 
@@ -163,7 +162,7 @@ pairs](https://www.thermofisher.com/us/en/home/references/molecular-probes-the-h
 
 | pair | spectra | $Q_D$ | ε_max (M⁻¹ cm⁻¹) | $J$ (M⁻¹ cm⁻¹ nm⁴) | $R_0$ ChiSurf | $R_0$ table |
 |---|---|---|---|---|---|---|
-| Alexa Fluor 488 → 594 | Chroma em. / exc. | 0.92 | 92 000 | 2.31×10¹⁵ | 58.4 Å | 60 Å |
+| Alexa Fluor 488 → 594 | Chroma em. / exc. | 0.92 | 92 000 | 2.30×10¹⁵ | 58.4 Å | 60 Å |
 | Alexa Fluor 488 → 594 | Chroma em. / exc. | 0.92 | 73 000 | 1.83×10¹⁵ | 56.2 Å | 60 Å |
 | Alexa Fluor 488 → 647 | Chroma em. / exc. | 0.92 | 270 000 | 1.57×10¹⁵ | 54.8 Å | 56 Å |
 | Alexa Fluor 488 → 647 | Chroma em. / exc. | 0.92 | 239 000 | 1.39×10¹⁵ | 53.7 Å | 56 Å |
@@ -191,11 +190,11 @@ The same computation without a window, reading the staging database read-only:
 ```python
 import sqlite3
 import numpy as np
-from chisurf.plugins.spectra_downloader import DEFAULT_DATABASE_PATH
+from chisurf.plugins.spectra_downloader import default_database_path
 from chisurf.core.fluorescence.fret.forster import forster_radius_from_spectra
 
 # immutable=1 reads the staging DB without migrating or locking it
-conn = sqlite3.connect(f"file:{DEFAULT_DATABASE_PATH}?immutable=1", uri=True)
+conn = sqlite3.connect(f"file:{default_database_path()}?immutable=1", uri=True)
 
 def spectrum(name, kind):
     row = conn.execute(
@@ -234,8 +233,8 @@ csc spectra-download push                  # staging → MMFDB
 ## Using it well
 
 * **Use an absorption spectrum for the acceptor.** Where the database has
-  only excitation, the calculator does not list the dye; computing it anyway,
-  as in the table above, is an approximation to be named, not hidden.
+  only an excitation spectrum, the calculator uses it and says so on the line
+  under the lists. State this approximation with the result.
 * **Take $Q_D$ from the labelled sample**, not the free dye. Conjugation to a
   protein changes the quantum yield more than anything else in the formula; the
   donor-only lifetime ratio $\tau_{D,\text{conj}}/\tau_{D,\text{free}}$ rescales
@@ -247,10 +246,10 @@ csc spectra-download push                  # staging → MMFDB
 
 ## Known defects
 
-* **164 of 543 dyes cannot be acceptors in the calculator.** The calculator
-  asks for `spectrum_type = 'absorption'`; Chroma dyes (Alexa Fluor, Cy3, Cy5,
-  …) carry `excitation` only. Measured on the staging database: 378 dyes have
-  an absorption spectrum, 164 have excitation only.
+* **164 of 543 dyes have no absorption spectrum.** Chroma dyes (Alexa Fluor,
+  Cy3, Cy5, …) carry `excitation` only; the calculator then takes the excitation
+  spectrum. Measured on the staging database: 378 dyes have an absorption
+  spectrum, 164 have excitation only.
 * **ATTO 488 lost its photophysics.** The ATTO-TEC record "ATTO488" (Q_D 0.80,
   ε 90 000) is soft-deleted in the staging database, and the surviving
   "Atto 488" (Chroma) carries neither value.

@@ -168,7 +168,6 @@ def test_rows_and_status_are_the_registry_and_the_disabled_list(fake_registry):
             exp.name,
             "disabled" if cls.name in disabled else "enabled",
             "none",
-            "spec-driven",
             ", ".join(e for e in experiments_of[cls.name] if e != exp.name),
         ]
         for exp in registry.values()

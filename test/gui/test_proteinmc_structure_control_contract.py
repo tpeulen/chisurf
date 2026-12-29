@@ -19,11 +19,8 @@ coordinates. This test pins that contract at the model level:
 - the trajectory is reset (sampling would restart from the new structure).
 """
 
-import os
 import pathlib
 import tempfile
-
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
 import pytest

@@ -25,9 +25,9 @@ def test_measured_chunk_lag_uses_raw_ticks_header_and_canonical_ms(tmp_path):
     import tttrlib
 
     folder = chunk_builder()(tmp_path / "physical", n_chunks=2)
-    legacy = chunk_builder()(tmp_path / "old-seconds", n_chunks=2, legacy_seconds=True)
+    in_seconds = chunk_builder()(tmp_path / "old-seconds", n_chunks=2, lag_in_seconds=True)
     curves, _, _ = read_folder(folder)
-    old, _, _ = read_folder(legacy)
+    old, _, _ = read_folder(in_seconds)
     stream = tttrlib.TTTR(str(REPO / "test/data/tttr/BH/132/BH_SPC132.spc"), "SPC-130")
     raw = tttrlib.Correlator(n_bins=7, n_casc=25)
     raw.set_macrotimes(stream.macro_times, stream.macro_times)
@@ -60,9 +60,9 @@ def test_writer_reader_and_fit_preserve_physical_milliseconds(tmp_path):
     assert fitted == pytest.approx(expected_td_ms, rel=0.12)
 
 
-def test_merger_axis_declares_canonical_ms_and_legacy_inputs_are_not_reinterpreted(tmp_path):
+def test_merger_axis_declares_canonical_ms_and_inputs_in_seconds_are_not_reinterpreted(tmp_path):
     # Existing files carry no unit tag; loader keeps their literal values.
-    folder = chunk_builder()(tmp_path / "old", n_chunks=2, legacy_seconds=True)
+    folder = chunk_builder()(tmp_path / "old", n_chunks=2, lag_in_seconds=True)
     app = create_app()
     try:
         app.load_folder(folder)

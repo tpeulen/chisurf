@@ -1,4 +1,4 @@
-"""Qt-free model of the emtk N&B window (the analysis is :class:`~.view_model.NBViewModel`)."""
+"""Model of the emtk N&B window (the analysis is :class:`~.view_model.NBViewModel`)."""
 
 from __future__ import annotations
 

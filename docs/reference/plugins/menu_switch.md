@@ -18,7 +18,7 @@ Switches the open ChiSurf main window between the traditional menu bar and the r
 | Field | Value |
 | --- | --- |
 | Plugin id | `menu_switch` |
-| Menu path | Setup → **Menu Switch** |
+| Menu path | File → Setup → **Menu Switch** |
 | Categories | Setup |
 | Version | 1.0.0 |
 | Surfaces | action |

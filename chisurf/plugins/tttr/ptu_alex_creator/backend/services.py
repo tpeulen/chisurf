@@ -1,7 +1,7 @@
 """ServiceDispatcher-compatible RPC handlers for ALEX Creator.
 
 Thin adapters that accept JSON-compatible params, delegate to the ``api`` layer
-(which drives the Qt-free ``core``) and return JSON-safe results.
+(which drives the ``core``) and return JSON-safe results.
 """
 
 from __future__ import annotations

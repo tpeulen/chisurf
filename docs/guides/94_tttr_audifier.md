@@ -19,9 +19,10 @@ the transport row.
 ```
 
 ## 1. Load a stream
-**Load TTTR** (or drop a file on the window). How a file is read is set in **Detector setup**, the shared
+Click the stream in the table of the **Photon stream** tab (drop a file on the ChiSurf window to add it to the
+Datasets). How a file is read is set in **Detector setup**, the shared
 [detector setup editor](87_channel_definition.md); a Becker & Hickl `.spc` file needs its subtype chosen there (File Type
-`SPC-130`, ...) before loading, otherwise the status line says so. **Update channels** rebuilds the detectors and channels
+`SPC-130`, ...) before it is read, otherwise the status line says so. **Update channels** rebuilds the detectors and channels
 from the setup.
 
 ## 2. Mix
@@ -46,7 +47,7 @@ lifetime waterfall.
 
 The window opens at 1100 × 720; saved dimensions and dock placement win. The detector table of **Detector setup**
 scrolls horizontally to reach the G-factor and remove columns. Reopening restores the setup and sound preferences, not
-the photon data: load the recording again.
+the photon data: click the stream again.
 
 ```{figure} figures/audifier_native_window.png
 :width: 100%

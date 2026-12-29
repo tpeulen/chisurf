@@ -21,14 +21,14 @@ from emtk.view_form import FormState, draw_form
 from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.plot_ink import rgba
-from chisurf.plugins.calculator.native_form import plain
+from chisurf.plugins.calculator.form import plain
 from chisurf.plugins.emtk_layout import button_row, tool_header, window_size
 
 from .model import SaturationModel
 from .panel import POWER_CEILING_MW, TABS, SaturationPanel
 
 HERE = Path(__file__).parent
-SPEC = json.loads((HERE / "saturation_emtk.view.json").read_text(encoding="utf-8"))
+SPEC = json.loads((HERE / "saturation.view.json").read_text(encoding="utf-8"))
 #: The state palette of the radial profile plot, reused for the diagram's nodes so a state keeps its colour.
 STATE_COLOURS = ("#42a5f5", "#66bb6a", "#ab47bc", "#ffa726", "#ef5350", "#26c6da")
 DARK_COLOUR = "#ffa726"
@@ -40,7 +40,7 @@ NOTE_H = 46.0
 #: Colours of the selected tab button (button, hovered, active), the tab bar's selected colour.
 MIN_CONTROLS = 400.0
 SELECTED_TAB = ((66, 133, 220, 255), (82, 148, 235, 255), (66, 133, 220, 255))
-#: The plot tabs: tab -> the sections of ``view.json`` it shows (source attribute order).
+#: The plot tabs: tab -> the plots it shows, by source attribute.
 PLOT_TABS = {
     "FCS curve": ("fcs_curves_series", "fcs_residual_series"),
     "Volume profile": ("volume_profile_series",),
@@ -56,21 +56,8 @@ def _colour(value) -> tuple:
     return tuple(float(c) for c in to_rgba(value))
 
 
-def _plot_sections() -> dict[str, dict]:
-    """The ``plot`` sections of ``view.json`` by source attribute (titles, axis labels, log axes, descriptions)."""
-    found: dict[str, dict] = {}
-
-    def walk(sections):
-        for section in sections:
-            if section.get("type") == "plot":
-                found[section["source"]] = section
-            walk(section.get("sections", []))
-
-    walk(json.loads((HERE / "view.json").read_text(encoding="utf-8"))["sections"])
-    return found
-
-
-PLOTS = _plot_sections()
+#: The plots by source attribute: titles, axis labels, log axes, descriptions.
+PLOTS = {section["source"]: section for section in SPEC["curves"]}
 #: The guide's names for the tables (the form records a table under its source).
 TABLE_ALIASES = {
     "dark_rows": "k_dark",

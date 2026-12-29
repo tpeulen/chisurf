@@ -37,11 +37,10 @@ def test_spectra_tool_navigation_panels_build():
     """The Spectra tool is an emtk app whose four panels all draw."""
     from emtk.testing import Driver
 
-    from chisurf.plugins.spectra_downloader.gui.app import PANELS
-    from chisurf.plugins.spectra_downloader.gui.tool import SpectraTool
+    from chisurf.plugins.spectra_downloader.gui.app import PANELS, SpectraApp
 
     db = _staging_db()
-    tool = SpectraTool(db)
+    tool = SpectraApp(db)
     assert list(PANELS) == ["Overview", "Browse", "Download", "Add to MMFDB"]
     driver = Driver(tool, tool.window_size)
     for name in PANELS:

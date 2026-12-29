@@ -432,9 +432,6 @@ class HmmApp(TourTarget, ImApp):
             self.model.sel_files = files
         self.last_dir = str(settings.get("last_dir", ""))
 
-    def close(self):
-        self.model._observers.clear()
-
 
 def receive_traces(app: HmmApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``traces``): binned traces to fit jointly."""

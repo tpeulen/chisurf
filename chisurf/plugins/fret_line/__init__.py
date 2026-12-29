@@ -3,7 +3,7 @@
 Computes FRET efficiency lines (E_FRET and τ_X against τ_F) over parameter ranges
 and overlays them on smFRET 2D histograms in ndxplorer. The window is the emtk app
 :func:`chisurf.plugins.fret_line.gui.app.make_app`, declared by
-``gui/fret_line_emtk.view.json`` over the Qt-free model ``gui/model.py``.
+``gui/fret_line.view.json`` over the model ``gui/model.py``.
 """
 
 from __future__ import annotations

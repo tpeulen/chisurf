@@ -154,7 +154,7 @@ def test_actions_change_state_and_report_errors(workdir, tmp_path):
 def test_every_spec_key_exists_on_the_model():
     from chisurf.plugins.microscopy.region_mle.gui.model import RegionMleModel
 
-    spec = json.loads((GUI / "region_mle_emtk.view.json").read_text())
+    spec = json.loads((GUI / "region_mle.view.json").read_text())
     model = RegionMleModel()
 
     def walk(sections):
@@ -178,7 +178,7 @@ def test_every_spec_key_exists_on_the_model():
 def test_custom_sections_are_all_drawn_by_the_app():
     from chisurf.plugins.microscopy.region_mle.gui.app import make_app
 
-    spec = json.loads((GUI / "region_mle_emtk.view.json").read_text())
+    spec = json.loads((GUI / "region_mle.view.json").read_text())
     keys = set()
 
     def walk(sections):
@@ -321,7 +321,7 @@ def test_every_control_has_a_tooltip():
 
     inv = emtk_inventory(build_emtk_app("region_mle"))
     assert inv["controls_without_tooltip"] == []
-    spec = json.loads((GUI / "region_mle_emtk.view.json").read_text())
+    spec = json.loads((GUI / "region_mle.view.json").read_text())
 
     def walk(sections):
         for s in sections:

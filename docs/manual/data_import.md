@@ -1,7 +1,7 @@
 ---
 type: Manual Page
 title: Data import
-description: Internally, all imported data is managed in a single list (chisurf.imported_datasets).
+description: Read files with the Read data dock or by dropping them on the window; VV/VH decays, the list of datasets, and the same from the console.
 tags: [manual, data, import]
 ---
 
@@ -50,11 +50,11 @@ without one.
 ### VV and VH decays
 
 Two layouts are common. Two files with two columns each (time in ns, counts), one per polarisation. Or
-one **VV/VH file** with a single column of counts: the parallel (VV) decay first, then the
-perpendicular (VH) one, without a separator and without a time axis. The shipped file
-`test/data/tcspc/Jordi/02_18-577+7.5uM(577)UP_8ps.dat` is of the second kind: rows 1–2048 are VV, rows
-2049–4096 VH, 8 ps per channel. Such a file does not tell its channel width; write it down, or put it
-in the file name.
+one **VV/VH file** with a single column of counts: the VV decay first, then the VH decay, without a
+separator and without a time axis. The file `02_18-577+7.5uM(577)UP_8ps.dat` of the source code (below
+`test/data/tcspc`; the installers do not contain the test data) is of the second kind: rows 1–2048 are
+VV, rows 2049–4096 VH, 8 ps per channel. Such a file does not tell its channel width; write it down, or
+put it in the file name.
 
 ```{figure} figures/main_read_data_vvvh.png
 :width: 60%

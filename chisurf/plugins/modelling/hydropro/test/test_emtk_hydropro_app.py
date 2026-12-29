@@ -5,7 +5,7 @@ which replies with the reports in ``data/recorded/`` and computes nothing, so th
 structure is known in advance (``support.EXPECTED``). What is checked is everything around ``core.run_hydro``: the
 table cells, the status, the output log, the CSV, the ``hydropro.dat`` written for each parameter set (read back by
 its ``!KEY`` tags, against the HYDROPRO 10 manual's rules), the spin fields, the persisted values. A module guard
-fails the run when the owner's real HydroPRO plist or ``~/.chisurf`` changed.
+fails the run when the owner's real ``~/.chisurf`` changed.
 """
 
 from __future__ import annotations
@@ -340,11 +340,10 @@ def test_every_numeric_field_is_a_spin_field_with_the_specs_limits_and_step():
             assert f["decimals"] == source["decimals"], f["attr"]
 
 
-def test_the_native_spec_is_the_view_spec_plus_the_actions():
+def test_the_window_shows_the_panels_of_the_view_spec():
     """Labels, descriptions and options come from ``hydropro.view.json`` itself: nothing is retyped."""
     view = json.loads((PLUGIN / "gui/hydropro.view.json").read_text())
-    native_titles = [p["title"] for p in build_spec()["params"]]
-    assert native_titles == [p["title"] for p in view["sections"] if p["title"] != "Results"]
+    assert [p["title"] for p in build_spec()["params"]] == [p["title"] for p in view["sections"]]
     declared = {s["attr"]: s for p in view["sections"] for s in p["sections"] if s.get("attr")}
     for panel in build_spec()["params"]:
         for s in panel["sections"]:

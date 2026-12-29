@@ -73,7 +73,7 @@ class ZenodoDepositApp(RestsWhenIdle, ImApp):
         self.tttr_window = DialogWindow(
             "TTTR Inspector", size=(1100.0, 760.0), key="tttr-inspector"
         )
-        self.inspector: Any = None  # NativeHeaderEditor of the open TTTR file
+        self.inspector: Any = None  # HeaderEditor of the open TTTR file
         self.inspector_path = None
         self.publish_window = DialogWindow(
             "Publish", size=(560.0, 190.0), key="zenodo-deposit-publish", fit_height=True
@@ -186,11 +186,11 @@ class ZenodoDepositApp(RestsWhenIdle, ImApp):
         if self.inspector_path != path:
             if self.inspector is not None:
                 self.inspector.close()
-            from chisurf.plugins.tttr.tttr_header_edit.gui.native import (
-                NativeHeaderEditor,
+            from chisurf.plugins.tttr.tttr_header_edit.gui.editor import (
+                HeaderEditor,
             )
 
-            self.inspector = NativeHeaderEditor()
+            self.inspector = HeaderEditor()
             self.inspector_path = path
             self.inspector.load(path)  # background job
         self.tttr_window.title = f"TTTR Inspector — {fv['title']}"

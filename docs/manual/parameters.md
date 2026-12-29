@@ -19,10 +19,10 @@ of a row, with the links.
 
 | Column | Meaning |
 | --- | --- |
-| *Value* | Click to edit. |
-| *Fixed* | Holds the value during fitting and sampling. |
-| *Lo*, *Hi*, *Bounds* | The allowed range; it applies while *Bounds* is ticked. |
-| *Error* | The uncertainty from the last fit. |
+| *Value* | Double-click to type a new value. |
+| *Fixed* | Click to toggle. A fixed parameter keeps its value during fitting and sampling. |
+| *Lo*, *Hi*, *Bounds* | The allowed range; it applies while *Bounds* is ticked. Double-click a bound to type it. |
+| *Error* | One standard deviation, from the curvature of χ² at the optimum of the last fit. After a **Smart scan** of the parameter: half the width of its 68 % interval ({doc}`parameter_scan`). *N/A* before the first fit and for a parameter that sits on a bound. |
 | *Prior* | What is known about the parameter besides its bounds. |
 
 The last column, *Prior*, says what the fit believes about the parameter besides
@@ -36,6 +36,10 @@ the family lists them, e.g. `Gaussian(4, 0.4)` (mean 4, standard deviation 0.4);
 clears it. A linked parameter follows its master: its row is drawn in blue, its
 tooltip says *linked to* the master's name, and its cells are read only until
 **Unlink**.
+
+Outside the model editor a parameter appears under a short name, for instance in the *Parameter scan*
+list and in **Global View**. For the `Lifetime` model: `t0` and `a0` are the first lifetime `τ_L,1` and its
+amplitude `x_L,1`, `timeshift` is `ts`, `background` is `bg`, `scatter` is `sc`.
 
 ## From the console
 

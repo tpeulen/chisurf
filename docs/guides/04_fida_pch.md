@@ -182,7 +182,7 @@ bin. Press **Compute PCH** (1,037,727 bins, counts 0 to 11 per bin), then
 | **Components** | Result | $\chi^2_r$ |
 |---|---|---|
 | 1 | ε = 2.87, ⟨N⟩ = 0.428 | 1.81 |
-| 2 | ε = 2.92 (92 %) and 2.09 (8 %), ⟨N⟩ = 0.397 and 0.034 | 2.22 |
+| 2 | ε = 2.92 (92 %) and 2.09 (8 %), ⟨N⟩ = 0.397 and 0.033 | 2.22 |
 
 One component returns 2.87 for the simulated 3.0, 4 % low. A second component
 does not improve the fit: $\chi^2$ falls from 18.1 to 17.8 for two more

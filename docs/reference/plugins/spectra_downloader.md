@@ -71,7 +71,7 @@ Only FPbase states an open data policy. Use the others for your own analysis and
 | Menu path | Tools → Calculators → **Spectra Downloader** |
 | Categories | Tools, Calculators, Spectra |
 | Version | 0.2.0 |
-| Surfaces | cli, emtk, gui |
+| Surfaces | cli, emtk |
 
 ## Parameters
 
@@ -116,4 +116,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Manifest: {src}`chisurf/plugins/spectra_downloader/manifest.json`
 - UI spec: {src}`chisurf/plugins/spectra_downloader/gui/endpoint_auth.view.json`
 - UI spec: {src}`chisurf/plugins/spectra_downloader/gui/overview.view.json`
-- UI spec: {src}`chisurf/plugins/spectra_downloader/gui/spectra_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/spectra_downloader/gui/spectra.view.json`

@@ -1,11 +1,11 @@
 ---
 type: Guide
-title: Aligning detectors in micro-time (Micro-time Shifter)
-description: Bringing the detectors of one TCSPC measurement onto a common micro-time axis with the Micro-time Shifter — queue files, align on the rising edge, fine-tune per-channel shifts, write shifted copies or archive them in MMFDB — in the window, from the command line and from Python.
+title: Aligning detectors in micro-time (Microtime Shifter)
+description: Bringing the detectors of one TCSPC measurement onto a common micro-time axis with the Microtime Shifter — queue files, align on the rising edge, fine-tune per-channel shifts, write shifted copies or archive them in MMFDB — in the window, from the command line and from Python.
 tags: [guides, tcspc, database, mmfdb, python]
 ---
 
-# Aligning detectors in micro-time (Micro-time Shifter)
+# Aligning detectors in micro-time (Microtime Shifter)
 
 **What you get:** shifted copies of your photon files in which every routing
 channel (detector) has its response on the same micro-time bin, ready for a
@@ -29,19 +29,19 @@ tooltip, **Help** explains the window and **Guide** walks through it.
 :name: fig-microtime-shifter
 :width: 100%
 
-The Micro-time Shifter on a demo file whose two detectors (routing channels 0
-and 8) carry the same sharp response, 400 bins apart. After **Auto align** the
-shifts are 3904 and 3504 bins (the edges, found at bins 601 and 1001, land on
-the target bin 409), the two histograms lie on top of each other, and the
-green (target bin) and yellow (trigger level) lines are the draggable
-settings.
+The Microtime Shifter on a file with two detectors whose responses lie 400
+bins apart. After **Auto align** the two histograms lie on top of each other;
+the green (target bin) and yellow (trigger level) lines are the draggable
+settings. With **Load example** (routing channels 0 and 1, 4096 bins) the
+edges are found at bins 400 and 900 for a trigger level of 38 counts, and the
+shifts are 9 and 3605 bins for the target bin 409.
 ```
 
 ## 2. Queue files
 
-- **Files…** picks photon files, **Folder…** queues every supported file of a
-  folder (recursively), **Database…** picks inputs from the MMFDB object
-  store. You can also drop files or a folder on the window.
+- Drop the photon files on the ChiSurf window. They are listed in the
+  **Input** section of the **Files** dock: pick them there and press **Use
+  selected**. **Load example** brings a file with two shifted detectors.
 - All queued files must have the **same number of micro-time bins**; the
   histograms of a file sum its photons by routing channel. A mixed queue is
   refused with a message in the Files dock.
@@ -83,6 +83,8 @@ immediately.
   definition*). It needs a verified MMFDB session.
 
 ## From a script and the command line
+
+With the shifts of two detectors on the routing channels 0 and 8:
 
 ```bash
 csc microtime-shift apply measurement.spc --global-shift 0 \

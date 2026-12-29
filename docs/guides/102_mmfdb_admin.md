@@ -22,8 +22,8 @@ Click command under `csc fluorophore`. Its commands operate on the configured
 local MMFDB, independently of the GUI server connection:
 
 ```bash
-pixi run -e test csc fluorophore --help
-pixi run -e test csc fluorophore list --json
+csc fluorophore --help
+csc fluorophore list --json
 ```
 
 Use `--help` on a subcommand for its options.

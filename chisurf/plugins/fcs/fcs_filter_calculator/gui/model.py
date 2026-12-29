@@ -217,7 +217,7 @@ class FilterModel(ScientificOperations):
 
     @staticmethod
     def default_fit_range(decay):
-        """The Qt tool's first fit range: just past the prompt (peak plus 1 % of the bins, at least 2) to 1 % short of the end."""
+        """The first fit range: just past the prompt (peak plus 1 % of the bins, at least 2) to 1 % short of the end."""
         d = np.asarray(decay, dtype=float).ravel()
         if d.size < 8:
             return (0, int(d.size))

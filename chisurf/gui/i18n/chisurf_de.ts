@@ -69528,7 +69528,7 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Blur behind dialogs</source>
-            <translation type="unfinished" />
+            <translation>Hinter Dialogen unscharf zeichnen</translation>
         </message>
         <message>
             <source>Browse the editable style sheets copied to your user settings directory</source>
@@ -70669,7 +70669,7 @@ fortgesetzt werden.
         </message>
         <message>
             <source>While a dialog is open, everything behind it is blurred, so the dialog is the only thing in focus. Kept for the next start.</source>
-            <translation type="unfinished" />
+            <translation>Solange ein Dialog offen ist, wird alles dahinter unscharf gezeichnet; nur der Dialog ist scharf. Bleibt für den nächsten Start erhalten.</translation>
         </message>
         <message>
             <source>Why Upload draft is grey, if it is.</source>
@@ -83184,7 +83184,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Themes</source>
-            <translation type="unfinished" />
+            <translation>Designs</translation>
         </message>
         <message>
             <source>These analyses were computed from it and are removed with it:
@@ -90206,6 +90206,70 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>pass: the native window opened and drew; fail: it raised, logged an error or timed out; skipped: blacklisted; no GUI: the plugin has no window; pending: no sweep has reached it.</source>
             <translation>bestanden: das native Fenster ist geöffnet und gezeichnet worden; fehlgeschlagen: es hat einen Fehler ausgelöst, einen Fehler protokolliert oder ist abgelaufen; übersprungen: auf der Sperrliste; kein Fenster: das Plugin hat keines; ausstehend: kein Durchlauf hat es erreicht.</translation>
+        </message>
+        <message>
+            <source>Theme</source>
+            <translation>Design</translation>
+        </message>
+        <message>
+            <source>Dialogs</source>
+            <translation>Dialoge</translation>
+        </message>
+        <message>
+            <source>{theme}: applied.</source>
+            <translation>{theme}: angewendet.</translation>
+        </message>
+        <message>
+            <source>{theme}: applied and saved.</source>
+            <translation>{theme}: angewendet und gespeichert.</translation>
+        </message>
+        <message>
+            <source>{theme}: applied; the settings file could not be written.</source>
+            <translation>{theme}: angewendet; die Einstellungsdatei konnte nicht geschrieben werden.</translation>
+        </message>
+        <message>
+            <source>{theme} is in use.</source>
+            <translation>{theme} wird verwendet.</translation>
+        </message>
+        <message>
+            <source>Draw every window in {theme} and keep it for the next start.</source>
+            <translation>Alle Fenster in {theme} zeichnen und für den nächsten Start behalten.</translation>
+        </message>
+        <message>
+            <source>From your own style sheet.</source>
+            <translation>Aus Ihrem eigenen Stylesheet.</translation>
+        </message>
+        <message>
+            <source>Edit style sheets…</source>
+            <translation>Stylesheets bearbeiten…</translation>
+        </message>
+        <message>
+            <source>Colours, spacing, corners and face of every window. Each card shows its theme; a click uses it.</source>
+            <translation>Farben, Abstände, Ecken und Schrift aller Fenster. Jede Karte zeigt ihr Design; ein Klick verwendet es.</translation>
+        </message>
+        <message>
+            <source>One card for every theme and for every style sheet of your own.</source>
+            <translation>Eine Karte für jedes Design und für jedes eigene Stylesheet.</translation>
+        </message>
+        <message>
+            <source>How the window looks while a dialog is open.</source>
+            <translation>Wie das Fenster aussieht, solange ein Dialog offen ist.</translation>
+        </message>
+        <message>
+            <source>The shipped theme, Dark, applied at once and saved.</source>
+            <translation>Das mitgelieferte Design Dunkel, sofort angewendet und gespeichert.</translation>
+        </message>
+        <message>
+            <source>Open the Styles page, where a copy of a theme can be changed line by line and saved under a name of its own.</source>
+            <translation>Die Seite Stile öffnen: dort lässt sich eine Kopie eines Designs Zeile für Zeile ändern und unter eigenem Namen speichern.</translation>
+        </message>
+        <message>
+            <source>Colours, spacing, corners and face of every window; a preview of each theme.</source>
+            <translation>Farben, Abstände, Ecken und Schrift aller Fenster; eine Vorschau jedes Designs.</translation>
+        </message>
+        <message>
+            <source>Width of the model curve. The noisy curves (data, IRF, residuals, autocorrelation) are drawn at half of it, so the model stands out.</source>
+            <translation>Breite der Modellkurve. Die verrauschten Kurven (Daten, IRF, Residuen, Autokorrelation) werden mit halber Breite gezeichnet, damit das Modell hervortritt.</translation>
         </message>
     </context>
     <context>

@@ -17,14 +17,11 @@ offscreen Qt platform defensively because importing the ndx core pulls pyqtgraph
 from __future__ import annotations
 
 import json
-import os
 import pathlib
 import sys
 
 import numpy as np
 import pytest
-
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 _NDX_MODULE = pathlib.Path(__file__).resolve().parents[2] / "modules" / "ndxplorer"
 if _NDX_MODULE.is_dir() and str(_NDX_MODULE) not in sys.path:

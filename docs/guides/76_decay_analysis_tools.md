@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: The decay tools, Lazy Lifetime Analysis and synthetic decays
-description: The seven tools of Spectroscopy > Decay; the Lazy Lifetime Analysis fit (automatic range, background, IRF shift and component count), what its component-count scan really tests, and its joint VV/VH fit of lifetimes and rotational correlation times; and the Synthetic Decay Generator for decays whose answer is known.
+description: The six tools of Spectroscopy > Decay; the Lazy Lifetime Analysis fit (automatic range, background, IRF shift and component count), what its component-count scan really tests, and its joint VV/VH fit of lifetimes and rotational correlation times; and the Synthetic Decay Generator for decays whose answer is known.
 tags: [guides, tcspc, decay, lifetime, fitting, corrections, correlation]
 ---
 
@@ -36,13 +36,12 @@ Tools tree). Each opens directly in its own window with its own **Help** and **G
 | MaxEnt MEM | **Spectroscopy → Decay → MaxEnt MEM** | lifetime or FRET-distance distribution without a component count | {doc}`62_maxent_decay` |
 | Lazy Lifetime Analysis | **Spectroscopy → Decay → Lazy Lifetime Analysis** (marked experimental). Command line: `csc lltf fit`, `csc lltf fit-vvvh` | discrete multi-exponential fit of one decay file, or a joint fit of a VV/VH pair with rotational correlation times (below) | this page |
 | Histogram-Microtime | **Spectroscopy → Decay → Histogram-Microtime** | builds the decay from a TTTR photon file | {doc}`89_microtime_histogram` |
-| VV/VH G-Factor Calculator | **Spectroscopy → Decay → VV/VH G-Factor Calculator** | $G$ from a pair of polarized decays | {doc}`91_vv_vh_g_factor` |
-| VV/VH Anisotropy Decay | **Spectroscopy → Decay → VV/VH Anisotropy Decay** (deprecated) | the anisotropy decay $r(t)$ of one VV/VH file, with $G$, backgrounds and a VH shift | {doc}`10_lifetime_anisotropy_fitting` |
+| VV/VH G-Factor Calculator | **Spectroscopy → Decay → VV/VH G-Factor Calculator** | $G$ from a pair of polarized decays, and $r(t)$ of samples | {doc}`91_vv_vh_g_factor` |
 | Synthetic Decay Generator | **Spectroscopy → Decay → Synthetic Decay Generator**. Command line: `csc synth-decay`, or the `synthetic_decay.compute*` RPC methods | decays whose lifetimes you chose, for checking a fit against a known answer | [below](#synthetic-decay-generator) |
 
-The tools take their curves from the Datasets workspace or from files. **Transfer to ChiSurf** in IRF
-Estimation puts the IRF there, ready for a fit. Lazy Lifetime Analysis reads files, so save the IRF first
-(**Save IRF**).
+The tools take their curves from the Datasets workspace: drop the files on the ChiSurf window and pick
+them in the **Input** section of the tool. **Transfer to ChiSurf** in IRF Estimation puts the IRF there,
+ready for a fit or for Lazy Lifetime Analysis.
 
 The same generator also drives the synthetic components of the FCS Filter
 Calculator ({doc}`17_filtered_fcs`) and the decay dialog of the simulated TCSPC
@@ -59,8 +58,8 @@ acquisition device, through a separate editor.
 
 ### What it fits
 
-One decay file and one IRF file, both text with a time column (ns) and a count
-column. The model is the reconvolved lifetime spectrum of
+One decay and one IRF: curves of the Datasets workspace in the window, text
+files with a time column (ns) and a count column on the command line. The model is the reconvolved lifetime spectrum of
 {ref}`concept-tcspc-lifetime`, with two offsets and a sub-channel shift:
 
 $$
@@ -97,7 +96,7 @@ hand, in this order:
 ### Settings
 
 ```{figure} figures/lltf_native_optimizer_warning.png
-:name: fig-lltf-results
+:name: fig-lltf-window
 :width: 100%
 
 Lazy Lifetime Analysis after **Fit** on the plugin's example donor decay
@@ -125,16 +124,23 @@ model fit.
 
 *Input Files*
 
-- **Decay File / IRF File — Load…** — one file each. Only the first two columns
-  are read (time, counts), whitespace-delimited, `#` lines skipped. The time
-  step is taken from the first two time values and must be in ns.
+- **Decay File**, **IRF File** — the curves picked in the **Input** section
+  above: select the decay and its IRF there and press **Use selected**. The
+  curve named *IRF* or *prompt* is the response, otherwise the second one
+  picked. A curve that was read from a file is read again from that file, with
+  the tool's own reader: the first two columns (time, counts),
+  whitespace-delimited, `#` lines skipped, no other header. The time step is
+  taken from the first two time values and must be in ns. A curve made in the
+  session (a decay of Histogram-Microtime, an estimated IRF) is taken as it
+  is.
 - **Config File — Edit…** — the YAML configuration holding every setting not
   on the panel (table below). Empty, it is the packaged `lifetime_settings.yml`.
   **Edit…** opens it in the **LLTF configuration** editor
   ({numref}`fig-lltf-settings`); the next **Fit** uses the edited text, saved or
   not, and **Save configuration** writes it to a file.
-- **Output Directory — Select…** — where the result files go; defaults to the
-  decay file's folder.
+- **Output Directory — Select…** — where the result files go. Empty: the folder
+  of the decay file; for a curve made in the session that is a temporary
+  folder, so choose one.
 
 *Fitting Options*
 
@@ -526,7 +532,8 @@ csc lltf fit bi.dat chisurf/plugins/fluorescence_decay/lltf/example/IRF_D0.dat \
 # Reduced chi-square: 1.02
 ```
 
-`bi.dat` holds 2 000 360 photons. `csc lltf fit` takes `-c` for a YAML
+`bi.dat` holds 2 000 360 photons. `csc lltf fit` takes `-sp` for the output
+folder (without it: a folder `lltf_output` beside the decay file), `-c` for a YAML
 configuration, `-n` for a fixed component count, `-pt`/`-sm` for the scan's
 threshold and mode, `--noise-model neyman` for a curve that is not counts
 (on `bi.dat` it returns 3.94 ns and 0.95 ns), `--skiprows`, `--delimiter`, `--time-column` and

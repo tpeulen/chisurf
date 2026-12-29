@@ -30,15 +30,6 @@ def _isolated_settings(tmp_path, monkeypatch):
 class TestAISettingsModel:
     """The GUI-free AISettingsModel: provider/network/persistence behaviour."""
 
-    def test_view_spec_has_collapsible_panels(self):
-        from chisurf.plugins.ai_settings.gui.model import AISettingsModel
-
-        view = AISettingsModel().view_spec()
-        titles = [getattr(s, "title", None) for s in view.sections]
-        assert "API Configuration" in titles
-        assert "Models" in titles
-        assert "Generation Settings" in titles
-
     def test_set_provider_loads_provider_defaults(self):
         from chisurf.plugins.ai_settings.gui.model import AISettingsModel
 

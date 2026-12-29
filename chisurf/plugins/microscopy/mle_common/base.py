@@ -1,4 +1,4 @@
-"""Shared Qt-free view-model plumbing for the MLE imaging tools.
+"""Shared view-model plumbing for the MLE imaging tools.
 
 Both MLE view-models proxy their AutoForm scalar fields onto a settings
 dataclass with an identical descriptor factory, carry an identical

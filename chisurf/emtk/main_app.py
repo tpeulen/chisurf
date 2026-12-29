@@ -1477,22 +1477,6 @@ class EmtkShellApp(ImApp):
             stored_theme.choose(name, styles=st_list)
             self.request_frame()
 
-        def style_display_label(name: str) -> str:
-            stem = pathlib.Path(name).stem
-            special = {
-                "dark_blue": tr("Dark Blue"),
-                "dark": tr("Dark"),
-                "light": tr("Light"),
-                "dark_green": tr("Dark Green"),
-                "dark_orange": tr("Dark Orange"),
-                "dark_violet": tr("Dark Violet"),
-                "classic_dark": tr("Classic Dark"),
-                "classic_light": tr("Classic Light"),
-            }
-            if stem in special:
-                return special[stem]
-            return stem.replace("_", " ").title()
-
         def is_checked(name: str) -> bool:
             stem = pathlib.Path(name).stem
             curr_theme = theme.current_theme()
@@ -1533,7 +1517,7 @@ class EmtkShellApp(ImApp):
         return [
             MenuAction(
                 f"style_{pathlib.Path(name).stem}",
-                style_display_label(name),
+                stored_theme.label(name),
                 partial(choose, name),
                 "",
                 "",

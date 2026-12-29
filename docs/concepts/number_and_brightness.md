@@ -50,12 +50,12 @@ has $B = 1$ and $\varepsilon = 0$ whatever its intensity. $\gamma$ is the shape
 factor of the observation volume; with $\gamma = 1$ the numbers are those of
 Digman et al., with $\gamma = 2^{-3/2} = 1/\sqrt{8}$ (3-D Gaussian) they are the
 $\gamma$-corrected values some packages report. For a Gaussian focus with the
-radii $w$ and $z_0$ (at $1/e^2$) the two choices mean:
+radii $w_{xy}$ and $w_z$ (at $1/e^2$) the two choices mean:
 
 | $\gamma$ | $\varepsilon$ is | $n$ is the number of molecules in |
 |---|---|---|
-| 1 | the brightness in the centre of the focus times $2^{-3/2}$ | $\pi^{3/2} w^2 z_0$, the volume of FCS |
-| $2^{-3/2}$ | the brightness in the centre of the focus | $(\pi/2)^{3/2} w^2 z_0$ |
+| 1 | the brightness in the centre of the focus times $2^{-3/2}$ | $\pi^{3/2} w_{xy}^2 w_z$, the effective volume $V_\mathrm{eff}$ of FCS |
+| $2^{-3/2}$ | the brightness in the centre of the focus | $(\pi/2)^{3/2} w_{xy}^2 w_z$ |
 
 The variance is the **unbiased** sample variance (divided by $K-1$ for $K$
 frames). The population variance underestimates $\sigma^2$, and therefore $B$, by
@@ -89,6 +89,7 @@ $\sigma_0$ = 4.
 
 Two detection channels $a$ and $b$ of the same field give the covariance
 $C = \langle k_a k_b\rangle - \langle k_a\rangle\langle k_b\rangle$ and
+{cite}`digman2009cross`
 
 $$
 B_\text{cross} = \frac{C}{\sqrt{\langle k_a\rangle\langle k_b\rangle}}, \qquad
@@ -195,6 +196,7 @@ count by count, is still there for a comparison and agrees with PAM.
 
 - {cite}`digman2008b` — the method: per-pixel $B$ and $N$, the $-1$, oligomer maps.
 - {cite}`dalal2008` — analog detectors and the gradient calibration of $S$ and the offset.
+- {cite}`digman2009cross` — cross N&B: the covariance of two channels and the complexes that carry both labels.
 - {cite}`schrimpf2018` — PAM, the reference implementation compared against.
 
 ## Synthetic demonstration

@@ -1,4 +1,4 @@
-"""Qt-free model of the emtk phasor window (the analysis is :class:`~.view_model.PhasorImgViewModel`)."""
+"""Model of the emtk phasor window (the analysis is :class:`~.view_model.PhasorImgViewModel`)."""
 
 from __future__ import annotations
 

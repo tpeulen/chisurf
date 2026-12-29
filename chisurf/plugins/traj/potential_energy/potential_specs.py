@@ -1,17 +1,9 @@
-"""Qt-free potential registry for the native Potential-Energy app.
+"""Potential registry of the Potential-Energy tool.
 
-This mirrors the potential set of the retired Qt tool over the Qt-free core classes in
-:mod:`chisurf.core.structure.potential.potentials`, together with the parameters each of
-its editors exposed.
+The potentials are the core classes in :mod:`chisurf.core.structure.potential.potentials`;
+each entry lists the parameters the window edits, with their defaults.
 
-The defaults are the *effective* values the Qt path computes with (which is not always
-what its spinboxes display — the Iso-UNRES CA-cutoff spinbox shows 20.0 while the
-constructor passes 25.0, and the ASA probe field shows 3.5 while the core constructor
-resets it to 1.0), so energies scored with untouched defaults match the retired Qt tool.
-
-There is no accessible-volume entry. The one that was here built a stub whose
-volumes were never computed and whose chi-squared was always 0; scoring frames
-against FRET distances with real accessible volumes is ``csc fret evaluate``
+There is no accessible-volume entry: scoring frames against FRET distances with real accessible volumes is ``csc fret evaluate``
 (``chisurf.plugins.modelling.fret.core.evaluate.evaluate_trajectory``).
 """
 
@@ -22,7 +14,7 @@ from dataclasses import dataclass
 
 
 def _database(name: str) -> str:
-    """The bundled potential table *name* -- the path the Qt editors show by default."""
+    """The bundled potential table *name* -- the path shown by default."""
     from chisurf.core.settings.path_utils import get_path
 
     return str(get_path("chisurf") / "core/structure/potential/database" / name)
@@ -44,7 +36,7 @@ class PotentialParam:
 
 @dataclass(frozen=True)
 class PotentialSpec:
-    """A potential type constructible without Qt."""
+    """A potential type and its editable parameters."""
 
     name: str
     cls_path: str

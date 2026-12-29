@@ -13,7 +13,7 @@ from chisurf.core.project.archive import (
 
 
 def convert_project_folder(input_path: pathlib.Path, output_path: pathlib.Path) -> pathlib.Path:
-    """Convert a legacy project folder into a ``.csp`` archive."""
+    """Convert a project folder into a ``.csp`` archive."""
     input_path = input_path.resolve()
     if input_path.is_dir():
         project_json = input_path / PROJECT_JSON
@@ -58,7 +58,7 @@ def convert_project_folder(input_path: pathlib.Path, output_path: pathlib.Path) 
 
 def main() -> int:
     """Run the project-folder to ``.csp`` converter."""
-    parser = argparse.ArgumentParser(description="Convert a legacy ChiSurf project folder to .csp")
+    parser = argparse.ArgumentParser(description="Convert a ChiSurf project folder to .csp")
     parser.add_argument("project_folder", type=pathlib.Path)
     parser.add_argument("output_csp", type=pathlib.Path)
     args = parser.parse_args()

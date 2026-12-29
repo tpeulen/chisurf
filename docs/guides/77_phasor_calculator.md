@@ -19,8 +19,7 @@ phasor of a real image is {doc}`24_scan_images`.
 
 ## Open the tool
 
-**Tools → Calculators → ◐ Phasor Calculator** (manifest address
-`Tools:Calculators:Phasor Calculator`). The window has three docks: **Controls**, **Reference
+**Tools → Calculators → Phasor Calculator**. The window has three docks: **Controls**, **Reference
 lifetimes** and **Phasor plot**. The plot follows every edit at once. **Guide**
 walks through the tool step by step; **Help** opens a short explanation of the
 plot.
@@ -113,7 +112,7 @@ lifetimes spread away from $(1, 0)$, long ones crowd towards the origin.
 ## Where the numbers go
 
 Nothing is written. The component phasors you set here are the inputs of the
-imaging tool's unmixing and cursor steps (**Pixel Phasor**,
+imaging tool's unmixing and cursor steps (**Phasor-FLIM**,
 `chisurf/plugins/microscopy/img_pixel_phasor/`), and the same overlay geometry
 is available to scripts through the `phasor.overlays` RPC method.
 

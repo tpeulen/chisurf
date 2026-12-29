@@ -1,13 +1,12 @@
-"""Qt-free view-model backing the TTTR Audifier tool.
+"""View-model backing the TTTR Audifier tool.
 
 :class:`AudifierViewModel` holds the audio- and waterfall-synthesis parameters
 that AutoForm binds its controls to, the loaded :class:`~..core.TTTRData`, and
-the detector/channel mixing state, and orchestrates the (Qt-free) synthesis and
+the detector/channel mixing state, and orchestrates the synthesis and
 waterfall computations in :mod:`..core` / :mod:`..lifetime_analysis`. Colors are
-kept as ``(r, g, b)`` float tuples (no ``QColor``) so the whole model is free of
-Qt and unit-testable headlessly. The detector page, per-channel/detector
-controls, the waterfall image and the audio transport are Qt custom sections that
-edit this model.
+kept as ``(r, g, b)`` float tuples. The window draws the detector
+page, the per-channel/detector controls, the waterfall image and the audio transport over
+this model.
 
 Mirrors the other TTTR view-models (ALEX, Count Rate).
 """
@@ -35,21 +34,14 @@ from ..core import (
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "audifier.view.json"
 
 from ..lifetime_analysis import compute_lifetime_waterfall
 
 
 class AudifierViewModel:
-    """State + logic for the TTTR Audifier tool (no Qt)."""
+    """State + logic for the TTTR Audifier tool."""
 
     CHORD_TYPES = list(CHORD_TYPE_NAMES)
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``audifier.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         # ── AutoForm-bound audio parameters ─────────────────────────────

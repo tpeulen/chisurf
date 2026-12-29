@@ -154,7 +154,7 @@ class BoardingApp(ImApp):
         self.docks.draw(box)
         if self.detector is not None:
             self.detector.page.draw_dialogs(box)
-            self.detector._draw_prompt(box)
+            self.detector.page.draw_prompt(box)
             self.detector.help_window.draw(box)
             self.detector.tour.draw(*vp.size)
         if self.fcs is not None:

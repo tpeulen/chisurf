@@ -1,6 +1,6 @@
 """Native FCS curve merger: the screening table, plots and save.
 
-The controls are ``fcs_merger_emtk.view.json`` drawn by :func:`emtk.view_form.draw_form` over
+The controls are ``fcs_merger.view.json`` drawn by :func:`emtk.view_form.draw_form` over
 :class:`_Form` (the :class:`.model.MergerModel`'s fields and table, this app's actions). Reading
 a folder and writing the merge run on a worker; the individual curves and the merge are plotted
 in their own dock windows (FCS and FCS Merged).
@@ -103,7 +103,7 @@ class MergerApp(ImApp):
         self.dialog_mode = ""
         self.item_rects = {}
         self.palette = _palette()
-        self.spec = json.loads((HERE / "fcs_merger_emtk.view.json").read_text(encoding="utf-8"))
+        self.spec = json.loads((HERE / "fcs_merger.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (1100, 720))
         self.form_model = _Form(self)
         self.form = FormState(on_used=self._used)
@@ -139,7 +139,7 @@ class MergerApp(ImApp):
         self.native_layouts = {"main": self.docks}
         super().__init__(gui=self.render, continuous=False)
 
-    # -- the stream's API, kept for its tests and the host ------------------------------
+    # -- the curves and the result, for scripts --------------------------------------
     @property
     def correlations(self):
         return self.model.correlations

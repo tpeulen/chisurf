@@ -266,7 +266,6 @@ def build_registry_dict() -> dict[str, dict[str, Any]]:
             "list_key": spec.list_key,
             "item_key": spec.item_key,
             "writable": spec.writable,
-            "schema_type": spec.schema_type,
         }
         for spec in ENTITY_REGISTRY
     }

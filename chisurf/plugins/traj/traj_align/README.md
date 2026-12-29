@@ -27,8 +27,7 @@ in a consistent reference frame.
 ## Requirements
 
 - ChiSurf's trajectory readers and DCD writer (`chisurf.core.structure.trajectory_data`,
-  `chisurf.plugins.core.formats.trajectory`); no Qt for the emtk window (`app.py`), Qt only for the legacy
-  AutoForm widget (`widget.py`).
+  `chisurf.plugins.core.formats.trajectory`); emtk for the window (`app.py`).
 
 ## Usage
 

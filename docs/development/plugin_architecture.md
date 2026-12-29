@@ -1,410 +1,350 @@
 ---
 type: Development Note
-title: ChiSurf Plugin Architecture & Migration Plan
-description: Every plugin MUST have a manifest.json in its root package directory.
-tags: [development, plugins, plugin, architecture]
+title: Plugins
+description: How a ChiSurf plugin is built and found - its folder, its manifest, its window from a view.json, its help page and guided tour, its command line, its server methods and its tests.
+tags: [development, plugins, manifest]
 audience: developer
 ---
 
-# ChiSurf Plugin Architecture & Migration Plan
+# Plugins
 
-## Discovery and launch guarantees (October 3, 2026)
+A tool of ChiSurf is a **plugin**: a Python package with a `manifest.json`.
+The manifest says what the plugin is called, where its window, its command
+line and its server methods are, and what it needs. ChiSurf reads the
+manifests and imports the code of a plugin only when the plugin is used.
 
-`load_manifest()` validates the fields the application consumes before constructing
-metadata. Malformed JSON, invalid field/container types, explicit null values in
-non-nullable fields, and read/encoding failures are diagnosed with their source
-path and do not abort discovery of healthy sibling packages. The startup path uses
-the lightweight validator, not a `jsonschema` import; full payload/schema validation
-is a separate responsibility. Direct `PluginManifest.from_dict()` retains its
-permissive handling of keys for in-process callers.
+## Where plugins are
 
-Both `PluginRegistry.discover()` and `iter_plugins()` scan metadata without
-executing plugin or parent `__init__.py` code. Hidden/template exclusions are
-relative to each search root, so `~/.chisurf/plugins` itself is legitimate.
-Conflicting IDs keep the first discovered ID and log both sources. Importable
-module identity is checked through Python's actual regular/namespace package
-search precedence, including shadowed parent subtrees; an earlier package with
-legacy or missing metadata still affects what Python can import. To contribute
-children across roots, use namespace packages rather than assume children can
-extend an unrelated regular parent package.
-
-Each registry rescan replaces its old manifest/legacy snapshot. Public
-`invalidate_plugin_cache()` clears application metadata and refreshes Python
-import finders; fresh scans refresh those finders too. This makes newly installed
-packages visible even within filesystem timestamp granularity. It does **not**
-reload modules already in `sys.modules`; restart after replacing imported code.
-
-A manifest is GUI-capable when it declares `gui`, `emtk`, `script` or `action`
-(subject to explicit visibility/CLI-only metadata). Native-only tools therefore do
-not vanish from GUI discovery.
-
-An `action` entrypoint is a contextual operation on the host, not a window. It
-declares `target` (`module:callable`), a `description` (the menu tooltip) and an
-explicit `requires_main_window` boolean, and may not be combined with `gui`,
-`emtk` or `script`. The callable receives the caller's `PluginContext` and
-returns a dict with a boolean `ok`; `execute_plugin_action()` runs it through
-the non-replayable action dispatcher, refuses before importing the target when a
-required main window is absent (`available: False`), and turns a raised handler
-into a reported failure. Menu, ribbon and registry entries all reach it, and none
-falls back to executing `__init__.py`. Menu Switch is the shipped example: it
-toggles the owning window between menu bar and ribbon and saves the preference.
-
-Detector setups live in one store, `chisurf.core.data_io.detector_setups`:
-MMFDB when it opens, otherwise the canonical `detector_setups.json`, for save and
-load alike. The `detector_setups.*` RPC service, every setup picker and the
-wizard read and write it, so a setup published by one step is listed by the
-picker beside it; `save_detector_setups` returns `False` (and the RPC an error)
-when the store refuses a write. The wizard's `load_detector_setups` only adds
-the interactive "no setups file" prompt on top. `PluginRegistry.register_gui()` creates menu actions lazily:
-the current explicit Qt/emtk mode is applied when an action is
-triggered, without importing an unavailable alternative during menu construction.
-The registry retains the injected loader and each opened window until Qt destroys
-it, handles refused closes, and contains factory/show failures. This changes the
-infrastructure, not the acceptance status of any plugin UI port.
-
-Reproducible checks and remaining dependency/RPC-ownership debt are in
-`okf/architecture/plugin-system-diagnosis.md`. The architectural migration notes
-below include historical goals; the guarantees above describe the verified runtime.
-
-## Installation and registration guarantees (October 3, 2026)
-
-The plugin manager stages a complete tree in a unique hidden directory on the
-user-plugin filesystem and validates the staged manifest before moving the old
-installation. Copy or validation failures leave the original installation intact;
-a failed promotion or graceful interruption after the old-tree move restores it.
-If restoration itself fails, the original backup
-is retained and its location is reported. This is not a crash-durability or
-race-free directory-swap guarantee. No elevated installation into the shipped
-plugin tree is supported.
-
-A Python package name is not a manifest ID. Folder and importable ZIP package
-names are preserved even when the ID differs. Flat ZIPs use their stable archive
-stem. A non-Python distribution wrapper such as `tool-main` may infer one package
-name from its `chisurf.plugins.<package>` entrypoints, or use a valid manifest ID
-when no such reference exists; conflicting inferred identities are refused.
-Plan/source/overwrite confirmation and user-root containment are checked again
-before installation. Chosen source paths and destination directories must not be
-symlinks. Portable ZIP validation rejects traversal, special files,
-duplicate/aliased members, inconsistently spelled normalized directory prefixes,
-and file/directory identity conflicts in either member order. Classification
-matches actual ZIP extraction even when Unix directory mode bits disagree with
-the filename. Only direct user-plugin directories can be uninstalled; built-in
-tools must be disabled instead.
-
-Dependency cycles are the actual strongly connected components, not every plugin
-blocked behind one. Ordering condenses these components and emits prerequisites
-before their acyclic dependants; members inside a cycle have deterministic order,
-not an impossible guarantee that every cyclic dependency comes first. The
-iterative traversal handles long chains without relying on Python recursion.
-Duplicate IDs retain the first dependency declaration, matching discovery.
-Cycle diagnostics list component members; sorting members does not imply that
-the graph contains a directed path visiting them in that order.
-
-`PluginRegistry.register_cli()` honors `alias=module:command`; without an alias,
-the public name is the kebab-case manifest ID, not the Click object's internal
-name. Existing command owners win and ignored candidates are not imported. The
-production `csc` path remains lazy.
-
-`ServiceDispatcher.registration_transaction(owner)` stages routes in the
-registering thread and publishes the entire set under its lock. Other threads
-continue seeing only committed routes. A registrar failure, duplicate method or
-concurrent collision publishes none of that registrar's routes and cannot replace
-existing core/sibling handlers. A caught collision still aborts the transaction.
-The registrar can read its own staged routes. Nested transactions are rejected;
-direct/core `register()` retains its existing explicit replacement behavior.
-`PluginRegistry.register_services()` uses this optional API and remains compatible
-with legacy duck-typed dispatchers. The transaction covers the routing table,
-**not** arbitrary state changes or other side effects inside plugin code.
-
-Verification evidence and unresolved declaration debt are recorded in
-`okf/architecture/plugin-system-diagnosis.md`.
-
-## 1. Current State
-
-### What works well
-
-| Area | Status |
+| Folder | Whose |
 |---|---|
-| Burst Selection `api/` package | Clean dataclass models, serialization, pure-algorithm core, JSON-safe I/O — the reference template |
-| Burst Selection `gui/native.py` | The window; it calls the search through the RPC client |
-| ZMQ JSON-RPC server | Working transport, `ServiceDispatcher`, session state, event bus |
-| Core "namespace" RPC methods | `dataset.*`, `fit.*`, `parameter.*`, `project.*`, `session.*`, `model.*`, `graph.*` |
-| Plugin discovery | Import-free manifest-first discovery, AST legacy fallback, checked module/parent-package identity and fresh cached snapshots |
-| CLI registration | `chisurf/core/cli.py` (since removed) reads `manifest.json` `entrypoints.cli` first and falls back to the AST `cli_entrypoint`; both are scanned without importing plugin code |
+| `chisurf/plugins/` | the plugins that ship with ChiSurf |
+| `~/.chisurf/plugins/` | the plugins of the user (the settings folder; `CHISURF_SETTINGS_DIR` moves it) |
 
-### What needs to change
+The shipped folder is searched first. Inside a folder the packages are taken
+in the order of their names. A package that Python would not import because
+another one hides it is not offered either. The first valid manifest with an
+`id` owns that `id`; a later one with the same `id` is left out and named in
+the log.
 
-| Problem | Detail |
+| What reads the manifests | For |
 |---|---|
-| **Manifest completeness and ownership** | A manifest schema and safe loading boundary now exist. Cross-plugin dependency declarations and RPC namespace ownership still have audited inconsistencies; legacy AST metadata remains a compatibility fallback. |
-| **`SessionState` is not JSON-safe** | Stores real Python objects (`datasets`, `fits` lists). `to_dict()` only returns counts/names, not full state. No plugin namespacing. |
-| **Method naming inconsistency** | Resolved for core methods: `server_methods.json` registers dotted names only (`dataset.list`, `fit.run`); the flat snake_case aliases are gone. Burst Selection uses `burst_selection.analyze_files` (dotted) — consistent with the convention but still not auto-registered. |
-| **No state patches** | GUI has no standardized way to learn about state changes. Events exist but aren't used for state sync. |
-| **No schema validation** | RPC method params/results have no formal schemas. `METHOD_SCHEMAS` is incomplete. |
-| **No standard job lifecycle** | Burst Selection's long-running jobs return JSON-RPC results directly. No job_id/progress/cancel contract. |
-| **Plugin template is Qt-only** | The cookiecutter template only generates `__init__.py` with `name`, no `manifest.json`, no `api/`, no `backend/`, no RPC methods. |
+| `chisurf.plugins.iter_plugins()` | the ribbon, the Tools list and the help; cached, `invalidate_plugin_cache()` reads again |
+| `chisurf.emtk.plugins.manifests()` | the shell, to open a tool by its `id` |
+| `chisurf.core.plugin.registry.PluginRegistry` | the server (`register_services`) and the load order |
+| `chisurf.core.cli` | the command `csc` ([contract](plugin_cli_contract.md)) |
 
----
+The **Plugin Manager** installs, updates and removes plugins of the user
+folder. It unpacks a plugin into a staging folder, checks its manifest and
+puts it in place only when the check passes. **Plugin Check** loads every
+plugin once and lists the ones that do not start, with the faults of their
+dependencies.
 
-## 2. Target Architecture
+## Start from the template
 
-### 2.1 Layer diagram
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        GUI (Frontend)                           │
-│  emtk shell, console, Macros, WebUI (future)                    │
-│                                                                 │
-│  Rules:                                                         │
-│  • NEVER import api/ or core/ modules for computation           │
-│  • NEVER own mutable state — only view state                    │
-│  • Communication only through PluginClient (ZMQ JSON-RPC)       │
-│  • Existing widgets can be view components but must sync        │
-│    through plugin client, not direct function calls             │
-└───────────────────────┬─────────────────────────────────────────┘
-                        │
-                        │ ZMQ JSON-RPC (REQ/REP) + Events (PUB/SUB)
-                        │
-┌───────────────────────▼─────────────────────────────────────────┐
-│              TRANSPORT LAYER                                    │
-│  ZmqServer / ZmqClient                                          │
-│  InProcessClient (dev tests only, same API)                     │
-└───────────────────────┬─────────────────────────────────────────┘
-                        │
-┌───────────────────────▼─────────────────────────────────────────┐
-│              BACKEND / SERVER SERVICES                          │
-│                                                                 │
-│  ServiceDispatcher   ─── routes method → handler                │
-│  SessionState        ─── JSON-serializable state (plugin-       │
-│                          namespaced, object store for non-JSON)  │
-│  JobManager          ─── long-running job lifecycle             │
-│  EventBus            ─── standardized state-change events       │
-│                                                                 │
-│  Per-plugin: backend/services.py  (thin RPC adapters)           │
-│  Per-plugin: backend/state.py     (plugin state namespace)      │
-│  Per-plugin: backend/jobs.py      (job orchestration)           │
-│                                                                 │
-│  Rules:                                                         │
-│  • NEVER import Qt                                              │
-│  • NEVER import gui/ modules                                    │
-│  • Accept/return JSON-safe dicts                                │
-│  • State only modified through validated state patches          │
-└───────────────────────┬─────────────────────────────────────────┘
-                        │
-┌───────────────────────▼─────────────────────────────────────────┐
-│              API LAYER (Public Contract)                        │
-│                                                                 │
-│  api/models.py       ─── JSON-serializable dataclasses (DTOs)   │
-│  api/schemas.py      ─── JSON Schema definitions                │
-│  api/serialization   ─── to_jsonable / from_jsonable            │
-│                                                                 │
-│  Rules:                                                         │
-│  • NEVER import Qt, ZMQ, backend, server                       │
-│  • Pure Python, dataclasses, Enums                             │
-│  • Every DTO is JSON-roundtrippable                            │
-│  • Every DTO has a JSON schema                                 │
-└───────────────────────┬─────────────────────────────────────────┘
-                        │
-┌───────────────────────▼─────────────────────────────────────────┐
-│              CORE LAYER (Algorithms)                            │
-│                                                                 │
-│  core/selection.py   ─── Pure computation functions             │
-│  core/features.py    ─── Feature extraction, GMM               │
-│  core/io.py          ─── File I/O (no network)                 │
-│  core/stats.py       ─── Statistics                            │
-│                                                                 │
-│  Rules:                                                         │
-│  • NEVER import Qt, ZMQ, backend, server                       │
-│  • Pure deterministic functions                                 │
-│  • Accept/return API dataclasses (not raw dicts)               │
-│  • Return values are JSON-serializable via API layer           │
-│  • No global state                                              │
-│  • Fully testable with real data, no infrastructure            │
-└─────────────────────────────────────────────────────────────────┘
+```bash
+pip install cookiecutter
+cookiecutter chisurf/plugins/cookiecutter-chisurf-plugin
 ```
 
-### 2.2 Data flow
+Answer the questions (`plugin_name` is the package name and the `id`), then
+put the new folder into `chisurf/plugins/` or `~/.chisurf/plugins/`.
 
-```
-User clicks "Analyze"
-       │
-       ▼
-GUI: tool.py
-   └─ calls self.client.call("burst_selection.jobs.analyze_files", params)
-       │
-       ▼
-ZMQ JSON-RPC REQ
-       │
-       ▼
-Server: ServiceDispatcher.dispatch("burst_selection.jobs.analyze_files", params)
-   └─ calls burst_selection.backend.services.analyze_files(params, state, event_bus)
-       │
-       ├─ deserialize params → AnalysisRequest (API model)
-       ├─ create job → job_id returned immediately
-       ├─ spawn worker thread
-       │    └─ for each file:
-       │         ├─ core/io.py: load_tttr(path)
-       │         ├─ core/selection.py: apply_photon_filters(...), find_bursts(...)
-       │         ├─ core/io.py: write_bur(df, path)
-       │         ├─ event_bus.publish("burst_selection.jobs.progress", {...})
-       │    └─ state.patch("burst_selection", {"last_job": job_id, ...})
-       └─ returns {"ok": True, "job_id": ..., "state_patch": {...}}
-       │
-       ▼
-GUI receives response
-   ├─ applies state_patch to local view
-   └─ subscribes to burst_selection.jobs.* events for progress/completion
+```bash
+python -m chisurf.plugins.<plugin_name>      # the plugin in its own window
+python -m chisurf.emtk --plugin <plugin_name>
 ```
 
----
-
-## 3. Plugin Manifest Standard
-
-### 3.1 `manifest.json` (source of truth)
-
-Every plugin MUST have a `manifest.json` in its root package directory. This replaces the current pattern of declaring `name`, `cli_entrypoint` etc. as Python variables parsed via AST.
+## The folder of a plugin
 
 ```text
+<plugin_name>/
+  manifest.json                 what the plugin is and where its parts are
+  __init__.py                   short; imports nothing heavy
+  __main__.py                   python -m chisurf.plugins.<plugin_name>
+  icon.png
+  api/models.py                 the settings and results as dataclasses
+  api/serialization.py          to and from plain dictionaries
+  core/algorithms.py            the computation; no window, no server
+  backend/services.py           register_services(dispatcher): the server methods
+  backend/state.py              what the plugin keeps in the session
+  cli/__init__.py               the command line (csc)
+  gui/app.py                    the emtk app; make_app() is the entry
+  gui/view_model.py             the state of the window; no toolkit
+  gui/client.py                 the only way from the window to the backend
+  gui/<plugin_name>.view.json   the form
+  gui/help.md                   the page behind the Help button
+  gui/guide.json                the guided tour
+  tests/                        manifest, client, the window drawn without a screen
+```
+
+The rule behind the folders: `core/` computes, `backend/` offers the
+computation to the server, `gui/` shows it and reaches it only through the
+client, `cli/` offers it to the command line.
+
+## The manifest
+
+```json
 {
-  "id": "burst_selection",
-  "version": "2.0.0",
-  "display_name": "Spectroscopy:Single-Molecule:Burst Selection",
-  "description": "Burst selection and FRET analysis for single-molecule fluorescence data.",
-  "authors": ["Thomas-Otavio Peulen"],
-  "categories": ["Spectroscopy", "Single-Molecule"],
+  "id": "my_plugin",
+  "version": "1.1.0",
+  "display_name": "Tools:My Plugin",
+  "description": "One sentence on what it does.",
+  "authors": ["A. Author <author@example.org>"],
+  "categories": ["Tools"],
   "icon": "icon.png",
-
-  "state_namespace": "burst_selection",
-  "state_schema": {
-    "$schema": "http://json-schema.org/draft-07/schema#",
-    "type": "object",
-    "properties": {
-      "selected_files": {"type": "array", "items": {"type": "string"}},
-      "last_job_id": {"type": ["string", "null"]},
-      "settings": {"type": "object"}
-    }
-  },
-  "statefulness": {
-    "enabled": true,
-    "window": {
-      "enabled": true,
-      "settings_key": null
-    }
-  },
-
+  "keywords": ["words", "a user", "looks for"],
+  "state_namespace": "my_plugin",
+  "statefulness": {"enabled": true, "window": {"enabled": true, "settings_key": null}},
   "entrypoints": {
-    "emtk": "chisurf.plugins.burst.burst_selection.gui.native:create_app",
-    "cli": "burst-selection=chisurf.plugins.burst.burst_selection.cli.main:cli",
-    "services": "chisurf.plugins.burst.burst_selection.backend.services:register_services"
+    "emtk": "chisurf.plugins.my_plugin.gui.app:make_app",
+    "cli": "my-plugin=chisurf.plugins.my_plugin.cli:cli",
+    "services": "chisurf.plugins.my_plugin.backend.services:register_services"
   },
-
   "rpc_methods": [
-    {
-      "name": "burst_selection.jobs.analyze_files",
-      "summary": "Run burst selection analysis over TTTR files.",
-      "description": "Detects bursts in the given TTTR files with the configured burst-search settings and writes the bursts into the .pto container of each file. Longer help text: UIs surface it inline — AutoForm.from_rpc_method() maps it (and each parameter's JSON-Schema 'description') to tooltips.",
-      "params_schema": {"$ref": "schemas/burst_selection.json#/definitions/AnalyzeFilesParams"},
-      "result_schema": {"$ref": "schemas/burst_selection.json#/definitions/AnalyzeFilesResult"},
-      "long_running": true,
-      "cancelable": true,
-      "events": [
-        "burst_selection.jobs.progress",
-        "burst_selection.jobs.completed",
-        "burst_selection.jobs.failed",
-        "burst_selection.jobs.cancelled"
-      ]
-    },
-    {
-      "name": "burst_selection.results.inspect_bur",
-      "summary": "Inspect a saved ChiSurf .bur file.",
-      "params_schema": {...},
-      "result_schema": {...},
-      "long_running": false,
-      "cancelable": false
-    },
-    {
-      "name": "burst_selection.gmm.fit",
-      "summary": "Fit a GMM to features extracted from a .bur file.",
-      "params_schema": {...},
-      "result_schema": {...},
-      "long_running": false,
-      "cancelable": false
-    }
+    {"name": "my_plugin.ping", "summary": "Liveness check."},
+    {"name": "my_plugin.compute", "summary": "Compute the result of a settings dictionary."}
   ],
+  "events": [],
+  "dependencies": {},
+  "requires": {},
+  "optional_requires": {}
+}
+```
 
-  "events": [
-    {
-      "topic": "burst_selection.state.*",
-      "description": "State patch events for burst selection plugin"
-    }
+`id` and `version` are required. The scheme of a manifest is made from the
+`PluginManifest` dataclasses of {src}`chisurf/core/plugin/manifest.py`
+(`chisurf/core/plugin/schemas/manifest.schema.json`); a key the scheme does
+not know is a fault, and a test checks every shipped manifest.
+
+| Key | Meaning |
+|---|---|
+| `id` | the name of the plugin for programs |
+| `version` | the version of the plugin |
+| `display_name` | the name a user sees. A path with colons puts the tool into a group: `"Tools:My Plugin"` |
+| `description` | one or two sentences; shown as tooltip and in the help |
+| `authors` | list of names |
+| `categories` | labels for the catalogue of plugins; none twice |
+| `icon` | picture file of the plugin folder |
+| `keywords` | words a user may look for that are not in the name or the description; the Tools list and the search of the help use them |
+| `entrypoints` | where the parts are (next table) |
+| `rpc_methods` | the server methods of the plugin: `name`, `summary`, `description`, `params_schema`, `result_schema`, `long_running`, `cancelable`, `events` |
+| `events` | the event topics the plugin sends |
+| `state_namespace`, `state_schema` | the name and the JSON scheme of what the plugin keeps in the session |
+| `statefulness` | whether the window keeps its state between sessions (below) |
+| `accepts` | the payloads the plugin takes from other plugins and from the Datasets workspace (below) |
+| `dependencies`, `requires`, `optional_requires` | what the plugin needs (below) |
+| `library` | `true`: code that other plugins import; no tool, never in a menu |
+| `menu_hidden` | `true`: not in the menus; the tool is opened by another tool |
+| `opened_from` | the `id` of the tool a hidden one is a step or a page of; the help says from it where a user finds the tool |
+| `single_instance` | `true`: one window at most; opening it again shows the open one. Other tools open again as "name #2" |
+| `dock_side` | where the tool docks the first time: `"center"` (a tab over the open tool) or `"right"` (a region to the right of the centre). A layout the user made wins |
+| `default_float_size` | the first size of the tool as a floating window |
+| `experimental`, `experimental_message` | the tool is not validated: its ribbon entry carries a warning mark and the message |
+| `demo` | `true`: a demonstration; in the menus only when the setting `plugins.show_demo_plugins` is on |
+| `operation_types` | the operation types of a `.pto` container this tool is the analysis step for; a reader of a container finds the tool by them |
+| `data_types` | file types the plugin brings: suffix or `.pto` profile, how a dropped file is sorted, which tool a double click opens |
+| `brand` | for a tool that is also a program of its own (`--app <id>`): `name`, `logo`, `icon`, `app_id` |
+| `settings_panel` | the page of the plugin in the settings: `key`, `label`, `description`, `icon`, `order`, `filename`, `entry` |
+
+### Entry points
+
+| Key | Value | Used by |
+|---|---|---|
+| `emtk` | `module:function` that returns the emtk app of the tool | the shell, `python -m chisurf.emtk --plugin <id>`, the browser version |
+| `cli` | `command=module:attribute` | `csc <command>` |
+| `services` | `module:function`, called as `function(dispatcher)` | the server, when it starts |
+| `action` | `{"target": "module:function", "description": "...", "requires_main_window": true}` | a tool that does one thing and has no window; run by `execute_plugin_action()` |
+| `drop` | `module:function` that sorts files dropped on the main window | the shell |
+| `script` | a file of the plugin folder that is run to open the tool | the shell |
+
+A manifest is read without importing the plugin. The module of an entry point
+is imported when the tool is opened.
+
+### The state of the window
+
+With `statefulness.enabled` the shell saves what `export_settings()` of the
+app returns and gives it back to `restore_settings(state)` at the next start,
+with the size and the dock layout of the window. `settings_key` names the
+place in the settings; without it the `state_namespace` is used, then the
+`id`.
+
+The setting `plugins.statefulness.mode` decides for all plugins:
+`plugin_default` (each manifest decides), `enabled` or `disabled`.
+`plugins.statefulness.per_plugin` holds the choice for single plugins; the
+Plugin Manager edits it.
+
+
+## The window: a form from `view.json`
+
+The window of a plugin is an emtk app. Its form is the file
+`gui/<plugin_name>.view.json`; `gui/app.py` loads it and lets emtk draw it:
+
+```python
+import json
+from pathlib import Path
+
+from emtk import im
+from emtk.app import ImApp
+from emtk.view_form import FormState, draw_sections
+
+SPEC = Path(__file__).parent / "my_plugin.view.json"
+
+
+class MyPluginApp(ImApp):
+    window_title = "My Plugin"
+
+    def __init__(self, model):
+        self.model = model
+        self.sections = json.loads(SPEC.read_text(encoding="utf-8"))["sections"]
+        self.form = FormState()
+        super().__init__(gui=self.render, continuous=False)
+
+    def render(self):
+        vp = im.get_main_viewport()
+        im.set_next_window_pos(vp.pos, im.Cond.ALWAYS)
+        im.set_next_window_size(vp.size, im.Cond.ALWAYS)
+        if im.begin("##my_plugin", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE):
+            draw_sections(self.sections, self.model, self.form)
+        im.end()
+```
+
+Every control is a section of the form, bound to the view model:
+
+| Section | What it is |
+|---|---|
+| `value` | a field that edits the attribute `attr` of the view model (`kind`: `float`, `int`, `str`, ...) |
+| `choice` | one of several values |
+| `button_row` | buttons; each calls the method `action` of the view model |
+| `info` | text that the method `source` returns |
+| `table`, `data_table` | a small fixed table; a table of data rows (`source`, `columns`, `editable`, `selected_call`) |
+| `panel` | a titled group of sections |
+
+Every section and every button has a `description`: it is the tooltip and the
+cell of the generated reference page of the plugin. Draw code by hand is for
+what a form cannot say (a plot, an image). The keys of a form, its scheme and
+its test are on [The UI data scheme](ui_data_scheme.md); the rules for text,
+tooltips and the first size on [Rules](ui_contracts.md).
+
+The view model holds the state of the window and imports no toolkit. It
+reaches the computation only through `gui/client.py`, which calls the server
+methods of the plugin. So the same window works with the server of the shell,
+with a server in another process and in the browser.
+
+## Help and the guided tour
+
+A plugin with a window ships `help.md` and `guide.json` beside the module its
+`entrypoints.emtk` names, and its app draws a **Help** and a **Guide**
+button. The two answer different questions: Help says what a control means,
+the Guide says which control to use first.
+
+```python
+from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+
+self.tour = EmTkGuidedTour(
+    steps=HERE / "guide.json",
+    owner=self,
+    wait_for_controls=True,
+    get_target_rect=lambda key: self.form.rects.get(key),
+)
+self.form = FormState(on_used=self.tour.notify_used)
+self.help_window = EmTkHelpWindow(
+    title="My Plugin - Help",
+    resource=HERE / "help.md",
+    owner=self,
+    on_start_guide=self.tour.start,
+)
+```
+
+`help.md` is a Markdown page. `build_tools/docs/generate_plugin_docs.py`
+makes the reference page of the plugin (`docs/reference/plugins/<id>.md`)
+from the manifest, the form and this page.
+
+`guide.json` is a list of steps:
+
+```json
+{
+  "steps": [
+    {"title": "What this tool is for", "text": "One paragraph.", "target": {}},
+    {"title": "Start here", "text": "Press Run.", "target": {"action": "run"},
+     "await": {"hint": "Press the highlighted button."}},
+    {"title": "The setting that decides", "text": "What goes wrong when it is wrong.",
+     "target": {"attr": "example_number"}}
   ]
 }
 ```
 
-When `statefulness.enabled` is `true`, the GUI entrypoint should persist its last window geometry and dock state. `statefulness.window.enabled` defaults to `true`; `settings_key` defaults to `state_namespace`, then `id`.
+* A `target` names one control that exists: a field by `attr`, a button by
+  `action`, a named control by `name`, a dock by `tab`, a page by `panel`. An
+  empty target puts the bubble in the middle; that is right for the first and
+  the last step only.
+* A step with `await` waits until the user has used the control. A tour never
+  presses a button for the user.
+* A step may carry `links`: `{"doc": ...}`, `{"cite": ...}`, `{"src": ...}`,
+  `{"url": ...}`.
+* A target that is not found does not fail: the step is shown in the middle.
+  Walk every new tour without a window
+  (`build_tools/dev_utils/check_plugin_guide.py`, see [Rules](ui_contracts.md)).
 
-Global plugin settings can override this behavior through `plugins.statefulness.mode`:
-- `plugin_default` lets each manifest decide.
-- `enabled` forces window-state persistence for all plugins.
-- `disabled` disables plugin window-state persistence globally.
+{src}`test/test_plugin_help_guide_seam.py` fails for a plugin with a window
+that ships no `help.md` or `guide.json`, or ships them and does not draw the
+buttons.
 
-Per-plugin overrides are stored in `plugins.statefulness.per_plugin` and can be edited in the Plugin Manager. A checked per-plugin state means force persistence, unchecked means force no persistence, and the partial/indeterminate state means use the global mode.
+## Server methods
 
-### 3.1.1 Maturity flags
+`backend/services.py` has one function that the manifest names under
+`entrypoints.services`:
 
-A manifest declares how far a tool can be trusted, and the GUI surfaces that
-declaration — the flag is written once, in the manifest, never in the hosts that
-embed the tool:
+```python
+def register_services(dispatcher):
+    dispatcher.register("my_plugin.ping", lambda params: {"ok": True, "result": "pong"})
+    dispatcher.register("my_plugin.compute", _compute)
 
-| Key | Message key | Surfaced as |
-|-----|-------------|-------------|
-| `"experimental": true` | `experimental_message` | red banner above the panel, `⚠️` after the navigation entry and after the ribbon entry |
-| `"deprecated": true` | `deprecation_message` | amber banner above the panel, `⛔` after the navigation entry and after the ribbon entry |
 
-A tool may carry both; the deprecation banner is drawn first. Without a message
-the banner falls back to a generic wording built from the tool name.
+def _compute(params):
+    from ..api.serialization import settings_from_dict
+    from ..core.algorithms import compute_example
 
-The flags reach a host by two routes, and both read the same table
-(`chisurf.gui.widgets.navigation.MATURITY_FLAGS`), so a tool is marked the same
-way wherever it is opened from:
+    return {"ok": True, "result": compute_example(settings_from_dict(params or {}))}
+```
 
-- **Ribbon entry.** Plugin discovery carries `experimental` / `deprecated` and
-  their messages in every record (`chisurf.plugins.iter_plugins()`), so the
-  ribbon appends the marker to the button label and prepends the warning to its
-  tooltip, above the description.
-- **Navigation panel.** A shell built on `NavigationPanelTool` picks the flags up
-  by naming the tool's manifest in the panel definition —
-  `"manifest": "<path under chisurf/plugins>"` — and passing the panels through
-  `apply_manifest_flags()` (a `panels.json` entry may carry the same key;
-  `load_panels_json()` applies the flags itself).
+* A method is called `<plugin id>.<what it does>`. Every method is listed in
+  `rpc_methods` of the manifest.
+* A handler takes a dictionary of plain values and returns a dictionary with
+  `"ok"`. It imports no window code.
+* The server calls the function of every plugin when it starts, in the order
+  of the dependencies. If a plugin fails while it registers, the methods it
+  had already registered are taken back
+  (`ServiceDispatcher.registration_transaction`) and the other plugins load.
+* A handler that runs long is marked `"long_running": true` and reports
+  through its `events`.
 
-Hosts that need the presentation without a panel use
-`maturity_markers()` / `maturity_warnings()` from the same module.
+The window calls its methods through `chisurf.core.plugin.client.PluginClient`
+(`call`, `subscribe`, `unsubscribe`, `is_connected`).
+`chisurf.core.plugin.client.InProcessClient` is such a client on a dispatcher
+of the same process; the tests and a plugin started alone use it. More on the
+server: [The server and the Python interface](architecture_client_server.md).
 
-### 3.1.1a Where a tool docks first (`dock_side`)
+## The command line
 
-A tool opens as a dock tabbed beside Workspace in the centre. `"dock_side": "right"`
-opens it instead in a panel split off the right of the centre (made the first time
-such a tool opens; later ones tab into it) — the AI agent does this, so it sits
-beside the tool it is asked about. Once the user moves a dock, the saved layout wins.
+```python
+import click
 
-### 3.1.2 Demo plugins
+from chisurf.core.cli.support import DidYouMeanGroup
 
-`"demo": true` marks a plugin as a demonstration rather than something the
-application is for. No shipped plugin declares it: the built-in games did while
-a Games hub listed them, and lost it when each became its own Tools › Games
-button — a gated game with no hub in front of it cannot be found. Unlike a
-maturity flag it carries no banner: plugin discovery
-(`chisurf.plugins.iter_plugins()`) turns it into `menu_hidden` unless the
-`plugins.show_demo_plugins` setting is on, so the demo is absent from the
-ribbon, the plugin menu and the ribbon categories at once rather than being
-filtered again in each of them. The Plugin Manager and the help browser do not
-filter on `menu_hidden`, so a demo stays inspectable and installable there.
 
-Discovery is cached, so flipping the setting takes effect after
-`chisurf.plugins.invalidate_plugin_cache()` or a restart.
+@click.group(cls=DidYouMeanGroup)
+def cli():
+    """My Plugin on the command line."""
+```
 
-### 3.1.3 Declaring what a plugin depends on
+With `"cli": "my-plugin=chisurf.plugins.my_plugin.cli:cli"` in the manifest
+the tool is the command `my-plugin` of `csc`. `csc --help` lists the commands of all plugins
+and imports none of them; a plugin is imported when its command runs. A
+mistyped subcommand gets the nearest names as a hint (`DidYouMeanGroup`). The
+command line imports `core/` directly: it needs no server. All rules:
+[Plugin CLI contract](plugin_cli_contract.md).
+
+## What a plugin depends on
 
 Plugins depend on each other, and the manifest is where that is written down.
 Three fields, easily confused:
@@ -437,9 +377,9 @@ Two more fields exist for packages that are not ordinary tools:
 - `"library": true` — shared code other plugins import, not something a user
   runs (`imaging_common`, `mle_common`). It carries an id so edges can name it,
   offers no entrypoint, and never reaches a menu.
-- `"entrypoints": {"script": "wizard.py"}` — for the older tools the menu
-  *executes* rather than imports. Without it such a plugin is treated as
-  CLI-only and disappears from every menu.
+- `"entrypoints": {"script": "__init__.py"}` — a file of the plugin folder
+  that is *run* to open the tool, where `emtk` names a function that is
+  imported.
 
 You do not have to work the edges out by hand:
 
@@ -450,7 +390,7 @@ python -c "from chisurf.core.plugin.edges import collect_edges; \
 
 `test/test_plugin_dependencies.py` compares that derived graph against the
 manifests and fails on any disagreement, in either direction — an undeclared
-coupling *or* a declaration the code no longer backs up.
+coupling *or* a declaration the code does not back up.
 
 At startup `chisurf/core/plugin/dependencies.py` resolves `requires` into a load
 order so a dependency is registered before its dependants. It never raises: a
@@ -458,7 +398,7 @@ missing target, an unsatisfied bound or a cycle each produce a warning and the
 application still starts. Problems are listed per plugin in the **Plugin Check**
 tool.
 
-### 3.1.4 Handing a payload to another plugin (`accepts`)
+## Handing a payload to another plugin (`accepts`)
 
 A tool that has something another tool works on (a trace for the HMM tool, a
 burst folder for ndX) never builds that tool's window. It asks the host:
@@ -490,13 +430,14 @@ hook that cannot take the payload now (the tool is busy) raises
 `chisurf.core.plugin.handoff.HandoffRefused` with the sentence for the user: the
 log gets one line then, and a traceback for every other exception. A tool that
 is already open keeps its dock and gets the payload at once. Without
-the shell there is no host and `available()` is `False`. Declared today:
+the shell there is no host and `available()` is `False`. Declared, for
+example:
 Intensity Trace `tttr_trace`, TTTR Time Window `tttr_files`, ndX `open_path`
 and `table`; used by the Trace Browser (HMM/TW/NDX), H2MM (dwells → ndX), Burst
 Selection (→ ndX, through `open_path_in_ndxplorer`) and the sampling
 diagnostics page (`open_in_ndx`). Test: `test/core/test_plugin_handoff.py`.
 
-### 3.1.5 How a plugin takes its input (`from_workspace`)
+## How a plugin takes its input (`from_workspace`)
 
 Data enters ChiSurf one way: files dropped on the window become rows of the
 **Datasets workspace** (and so of the project). A plugin never asks for an input
@@ -570,577 +511,61 @@ result_of=source_uid, name=...)` takes a dataset object (a computed curve; set
 container, an image, a setup file), and the workspace shows it as a child row of
 the dataset it came from.
 
-**Migration recipe** (one plugin; worked examples: `intensity_trace` — photons,
-view spec; `burst_bva` — burst runs, hand-drawn; `lltf` — decays from the
-session, written for a command line):
+A dialog that is not an input (repairing a link, choosing an output folder)
+carries the comment `# not-input: <reason>`. `test/test_no_input_file_dialogs.py`
+fails on a new input dialog in a plugin.
 
-1. Declare `accepts[].from_workspace`; make `receive` take an address (a
-   container member as well as a file) and remember `payload["datasets"][0]`.
-2. Remove the input buttons, input `FileDialog`s (a save dialog stays; give it a
-   literal `mode="save"`) and the drop hook (`files_dropped`, `on_files_dropped`,
-   `on_paths_dropped`, `take_drop`).
-3. Splice or draw the Input section; mix `WorkspaceInputMixin` into the form model.
-4. `register_result` what the tool writes, with `result_of`.
-5. Point the guide step that said "press Load…" at `workspace_input_rows`, and
-   reword help and status texts.
-6. Strike the plugin's lines from `test/input_file_dialog_allowlist.txt`.
-   `test/test_no_input_file_dialogs.py` fails on a new input route **and** on a
-   stale line; a dialog that is not an input (repairing a link, choosing an output
-   directory) carries `# not-input: <reason>` and its file is named with that reason in
-   the guard's `NOT_INPUT`.
-7. Tests feed the plugin from the workspace (`register_result(path, kind=...)`,
-   then a click on the row or *Use selected*), fail on any input dialog, and assert
-   the result row's `result_of`; render the window fed this way and read the PNG.
+## Experimental tools
 
-### 3.2 Schema files
+`"experimental": true` says that the results of a tool are not validated. The
+ribbon shows a warning mark after the name of the tool and puts the message
+(`experimental_message`, or a general sentence with the name of the tool)
+first in its tooltip. The mark and the sentence come from
+`chisurf.core.plugin.maturity`, so every place that lists the tool shows the
+same.
 
-Plugin schemas live under `schemas/` and are JSON Schema draft-07 files referenced from the manifest:
+## Tests of a plugin
 
-```
-burst_selection/
-  manifest.json
-  schemas/
-    burst_selection.json    # contains all definitions
-    common.json             # shared types (reusable across plugins)
-```
+The template brings three test files; keep them green and add your own:
 
-### 3.3 Backward compatibility
-
-`PluginRegistry` reads `manifest.json` first and falls back to AST parsing of `__init__.py` only if no manifest exists. That fallback reads exactly four module-level variables — `name`, `cli_entrypoint`, `cli_only`, `menu_hidden` — plus the module docstring as the description; no deprecation warning is emitted for using them.
-
-The maturity flags (`experimental` / `deprecated`) are **manifest-only**: a module-level `deprecated` / `deprecation_message` in `__init__.py` is read by nothing and surfaced nowhere, so a manifest-less plugin cannot declare itself deprecated. Declare the flag in `manifest.json`, and let the module read the wording back from the manifest (`load_manifest`) rather than restating it.
-
----
-
-## 4. Standard Plugin Directory Layout
-
-```text
-chisurf/plugins/<plugin_id>/
-  manifest.json                  ← PLUGIN MANIFEST (source of truth)
-  __init__.py                    ← shallow imports, re-exports for backward compat
-  icon.png                       ← plugin icon
-  icon.svg                       ← vector source (optional)
-
-  api/
-    __init__.py                  ← public re-exports
-    models.py                    ← DTO dataclasses
-    schemas.py                   ← JSON schemas (or schemas/ dir)
-    serialization.py             ← to_jsonable / from_jsonable helpers
-    enums.py                     ← shared enums (optional)
-
-  core/
-    __init__.py
-    selection.py                 ← pure algorithms
-    features.py                  ← feature extraction
-    io.py                        ← file I/O
-    stats.py                     ← statistics
-
-  backend/
-    __init__.py
-    services.py                  ← RPC handler registration
-    state.py                     ← plugin state DTO + state_patch helpers
-    jobs.py                      ← long-running job orchestration
-
-  server/
-    __init__.py                  ← compatibility re-exports for old imports
-    client.py                    ← ZMQ client wrapper (optional, for tests)
-
-  gui/
-    __init__.py
-    tool.py                      ← main GUI widget (uses PluginClient)
-    help.md                      ← REQUIRED: what the ? button shows
-    guide.json                   ← REQUIRED: the guided tour (Guide button)
-    <plugin>.view.json           ← AutoForm view spec (when the tool is one)
-    dialogs/                     ← sub-dialogs
-    assets/                      ← UI files, icons
-
-  cli/
-    __init__.py
-    main.py                      ← Click CLI
-
-  tests/
-    test_api.py
-    test_core.py
-    test_backend.py
-    test_gui.py
-    test_contract.py             ← RPC contract tests
-    data/                        ← test data files
-
-  docs/
-    README.md
-```
-
-### `help.md` and `guide.json` are not optional
-
-A modern plugin ships both, beside the module its `entrypoints.gui` names. They
-answer different questions — `?` says what a control *means*, **Guide** says
-which control to touch **first** — and a dense panel of well-documented settings
-is unusable without the second.
-
-Neither needs any code. `ChisurfDockTool` and `NavigationPanelTool` both mix in
-`HelpGuideMixin` and look for the two files themselves, so the buttons appear the
-moment the files exist. A tool built on a plain `QWidget`/`QDialog` makes one
-call instead:
+| Test | What it shows |
+|---|---|
+| `tests/test_manifest.py` | the manifest is valid and the client reaches the server methods |
+| `tests/test_app.py` | the window draws every declared control, a button does its work through the client, a failing backend gives a status line, Help and Guide open, the settings come back |
+| a test of `core/` | the numbers, against a known answer |
 
 ```python
-from chisurf.gui.widgets.tools.help_guide import attach_help_and_guide
+from emtk.testing import RecordingPainter
 
-attach_help_and_guide(self, self.toolbar, title="My tool — help", model=self)
+painter = RecordingPainter()
+for _ in range(3):
+    painter = RecordingPainter()
+    app.draw(painter, 0, 0, 900, 600)
+assert "Run" in " ".join(painter.strings)
 ```
 
-A tour is a list of steps, each pointing at one **real** widget — by view-spec
-`attr`/`key`/`title`, by toolbar `action`, by `objectName` (`name`), by dock
-`tab`, or by a navigation-shell `panel`. Steps that ask the user to do something
-carry `"await"`, and the tour never presses a button on the user's behalf:
-someone who watched a button being pressed has not learned where it is.
-
-A step whose target does not resolve is **shown centred rather than skipped**, so
-a wrong target never fails loudly — it quietly turns the tour into a slideshow.
-Always walk a new tour headlessly and confirm every step resolves.
-{src}`test/test_plugin_help_guide_seam.py` enforces all of this against a **shrinking**
-allow-list; adding your plugin to that list is never the fix.
-
----
-
-## 5. State Contract
-
-### 5.1 Server-side `SessionState`
-
-`SessionState` stores only JSON-serializable data. Non-serializable objects (TTTR readers, NumPy arrays) live in a private `_object_store: dict[str, Any]` referenced by UID:
-
-```python
-@dataclass
-class SessionState:
-    # JSON-serializable public state
-    datasets: list[dict]           # DatasetSummary DTOs
-    fits: list[dict]               # FitSummary DTOs
-    experiments: dict[str, Any]    # JSON-safe experiment configs
-    current_experiment: str | None
-    current_setup: str | None
-    current_fit_uid: str | None
-
-    # Plugin-namespaced state (JSON-serializable)
-    plugins: dict[str, Any]        # e.g. {"burst_selection": {...}, "fcs": {...}}
-
-    # Private object store (not JSON-serialized)
-    _object_store: dict[str, Any] = field(default_factory=dict, repr=False)
-```
-
-### 5.2 Plugin state namespace
-
-Each plugin owns a subtree under `state.plugins[plugin_id]`. State is modified only through state patches:
-
-```json
-{
-  "burst_selection": {
-    "selected_files": ["/data/m000.spc"],
-    "last_job_id": "job_abc123",
-    "settings": {
-      "photon_filter": {
-        "channels": [0, 1],
-        "filter_active": true
-      },
-      "burst_detection": {
-        "min_photons": 60
-      }
-    }
-  }
-}
-```
-
-### 5.3 State patch
-
-Every RPC response that modifies state includes a `state_patch` dict:
-
-```json
-{
-  "ok": true,
-  "result": {
-    "job_id": "job_abc123"
-  },
-  "state_patch": {
-    "burst_selection": {
-      "last_job_id": "job_abc123",
-      "selected_files": ["/data/m000.spc"]
-    }
-  }
-}
-```
-
-GUI updates from `state_patch` — never from direct mutation.
-
-### 5.4 State change events
-
-Events published when state changes:
-
-```
-burst_selection.state.changed
-payload: { "state_patch": {...}, "timestamp": "..." }
-```
-
----
-
-## 6. RPC Contract
-
-### 6.1 Method naming
-
-```
-<plugin_id>.<scope>.<action>
-
-Examples:
-  burst_selection.jobs.analyze_files
-  burst_selection.results.inspect_bur
-  burst_selection.gmm.fit
-  fcs.acf.compute
-  fcs.fcs2d.compute
-  detector.setups.list
-  detector.setups.save
-  lifetime.mle.run
-  lifetime.irf.fit
-```
-
-No snake_case legacy names in new code. Old names kept as deprecated aliases during migration.
-
-### 6.2 Request envelope (JSON-RPC 2.0)
-
-```json
-{
-  "jsonrpc": "2.0",
-  "method": "burst_selection.jobs.analyze_files",
-  "params": {
-    "files": ["/data/m000.spc"],
-    "settings": {
-      "photon_filter": {
-        "channels": [0, 1, 8, 9],
-        "filter_active": true
-      }
-    }
-  },
-  "id": 42
-}
-```
-
-### 6.3 Success response (immediate)
-
-```json
-{
-  "jsonrpc": "2.0",
-  "result": {
-    "ok": true,
-    "result": {
-      "job_id": "job_abc123"
-    },
-    "state_patch": {
-      "burst_selection": {
-        "last_job_id": "job_abc123"
-      }
-    }
-  },
-  "id": 42
-}
-```
-
-### 6.4 Success response (completed work)
-
-```text
-{
-  "jsonrpc": "2.0",
-  "result": {
-    "ok": true,
-    "result": {
-      "analysis_summary": {
-        "n_files": 1,
-        "n_bursts": 120,
-        "output_files": ["/output/m000.bur"]
-      }
-    },
-    "state_patch": {
-      "burst_selection": {
-        "last_job_id": null,
-        "last_result_summary": {...}
-      }
-    }
-  },
-  "id": 42
-}
-```
-
-### 6.5 Error response
-
-```json
-{
-  "jsonrpc": "2.0",
-  "result": {
-    "ok": false,
-    "error": {
-      "code": "INVALID_INPUT",
-      "message": "channels must be a list of integers",
-      "data": {
-        "field": "settings.photon_filter.channels"
-      }
-    }
-  },
-  "id": 42
-}
-```
-
-### 6.6 Job lifecycle events (PUB socket)
-
-Standard payload:
-
-```json
-{
-  "topic": "burst_selection.jobs.abc123.progress",
-  "payload": {
-    "job_id": "abc123",
-    "plugin_id": "burst_selection",
-    "phase": "processing",
-    "progress": 0.45,
-    "current": 45,
-    "total": 100,
-    "unit": "files",
-    "message": "Processing m000.spc"
-  }
-}
-```
-
-Standard event topics:
-
-```
-<plugin_id>.jobs.<job_id>.created
-<plugin_id>.jobs.<job_id>.progress
-<plugin_id>.jobs.<job_id>.completed
-<plugin_id>.jobs.<job_id>.failed
-<plugin_id>.jobs.<job_id>.cancelled
-```
-
----
-
-## 7. PluginClient Interface
-
-```python
-class PluginClient(Protocol):
-    """The only way GUI talks to backend."""
-
-    def call(
-        self,
-        method: str,
-        params: dict | None = None,
-        timeout: float | None = None,
-    ) -> dict:
-        """Execute an RPC method and return the parsed response.
-
-        Raises RemoteError on transport/protocol failures.
-        """
-        ...
-
-    def subscribe(
-        self,
-        topic: str,
-        callback: Callable[[dict], None],
-    ) -> str:
-        """Subscribe to event topic glob (e.g. 'burst_selection.jobs.*').
-
-        Returns a subscription token for unsubscribe().
-        """
-        ...
-
-    def unsubscribe(self, token: str) -> None:
-        """Remove a subscription."""
-        ...
-
-    @property
-    def is_connected(self) -> bool:
-        """Whether the transport is connected to a server."""
-        ...
-```
-
-### 7.1 ZmqClient (production)
-
-Uses ZMQ REQ/REP for `call()` and ZMQ SUB for events. Connects to `ChiSurfServer`.
-
-### 7.2 InProcessClient (development/tests only)
-
-Wraps `ServiceDispatcher` directly — no network. Same API, same semantics. Used for plugin development and contract tests. Must be explicitly enabled; never used in production.
-
-### 7.3 What GUI must NOT do
-
-```python
-# ❌ BAD: GUI imports core directly
-from chisurf.plugins.burst.burst_selection.api.selection import analyze_file
-result = analyze_file(path, settings)
-
-# ❌ BAD: GUI mutates state directly
-state.plugins["burst_selection"]["selected_files"] = [...]
-
-# ✅ GOOD: GUI calls through PluginClient
-client.call("burst_selection.jobs.analyze_files", {"files": [...], "settings": ...})
-```
-
----
-
-## 8. PluginRegistry
-
-A new `PluginRegistry` replaces the ad-hoc AST-parsing discovery:
-
-```python
-class PluginRegistry:
-    """Loads plugins from manifest.json files and provides discovery + registration."""
-
-    def discover(self) -> list[PluginManifest]:
-        """Walk all plugin directories, load manifest.json, return manifests."""
-
-    def register_services(self, dispatcher: ServiceDispatcher) -> None:
-        """Call each plugin's entrypoints.services(dispatcher)."""
-
-    def register_cli(self, main_group: click.Group) -> None:
-        """Attach each plugin's CLI subcommand."""
-
-    def register_gui(self, menu: QMenu) -> None:
-        """Build plugin menu from manifests."""
-```
-
-The registry lives at {src}`chisurf/core/plugin/registry.py`. It reads manifest.json (preferred) or falls back to AST parsing of `__init__.py` for backward compatibility.
-
----
-
-## 9. Migration Phases
-
-### Phase 0 — Foundation (docs + contracts)
-
-1. [x] Write this architecture plan
-2. [ ] Create {src}`chisurf/core/plugin/manifest.py` with `PluginManifest` dataclass + schema validation
-3. [ ] Create {src}`chisurf/core/plugin/registry.py` with `PluginRegistry`
-4. [ ] Add `manifest.json` validation tests
-5. [ ] Add `PluginClient` protocol and `InProcessClient` implementation
-6. [ ] Add state patch helpers to `SessionState`
-
-### Phase 1 — Burst Selection cleanup (pilot)
-
-1. [ ] Add `manifest.json` to burst_selection (remove `name`, `cli_entrypoint` from `__init__.py` once manifest is read)
-2. [ ] Move `server/` → `backend/` (keep `server/` as compat re-export)
-3. [ ] Add `backend/services.py` (thin RPC adapters using `ServiceResult`)
-4. [ ] Add `backend/state.py` (plugin state DTO)
-5. [ ] Add `backend/jobs.py` (job lifecycle)
-6. [ ] Add `PluginClient` usage in `gui/tool.py` — GUI calls through client, not direct imports
-7. [ ] Add `InProcessClient` for tests
-8. [ ] Add contract tests (`test_contract.py`)
-9. [ ] Remove legacy git history: `gui/legacy/burst_selector.py`, old `wizard.py` dependencies
-10. [ ] Clean up `server_methods.json` — burst selection methods should be registered via manifest, not hardcoded
-
-### Phase 2 — PluginRegistry + auto-registration
-
-1. [ ] Register all plugins through `PluginRegistry` (not `app.py` manual imports)
-2. [x] `ChiSurfServer.__init__` calls `registry.register_services(dispatcher)`
-3. [x] CLI discovery reads `manifest.json` — **but not via `registry.register_cli`**
-   (see below)
-4. [ ] GUI menu builds from `registry.register_gui(menu)`
-5. [x] Manifest is the primary discovery path for the CLI; AST parsing of
-   `__init__.py` remains the documented fallback
-
-**Why the CLI does not call `registry.register_cli`.** That method imports every
-plugin's CLI object to attach it to the Click group, which would make `csc --help`
-import the whole plugin tree — Qt, tttrlib and all. `chisurf/core/cli.py` (since removed) instead
-reads `entrypoints.cli` during the same filesystem+AST scan it already performs,
-registers a thin forwarding command per plugin, and imports the target module only
-when that command is actually invoked. `PluginRegistry.register_cli` remains for
-in-process callers that have already paid the import cost (it is what the registry
-unit tests exercise); it is not the production path.
-
-The same trade-off applies to `register_gui`: the navigation menus are built from
-manifest metadata alone, without importing plugin code, so item 4 stays open by
-design rather than by neglect.
-
-**Mistyped subcommands.** A plugin CLI that is a group declares
-`cls=DidYouMeanGroup`:
-
-```python
-from chisurf.core.cli.support import DidYouMeanGroup
-
-@click.group(cls=DidYouMeanGroup)
-def cli():
-    """Lifetime fitter command-line interface."""
-```
-
-`csc` itself inherits it (`PluginCLI`), so `csc burst-backgroud` lists the
-closest registered plugin commands instead of only saying the command does not
-exist. The class is `difflib.get_close_matches` over the group's own command
-names — it replaces the `click-didyoumean` package, and the three tools that
-previously reached for the same feature by monkey-patching `click.Context.fail`
-with a method click does not have (turning every usage error in those tools into
-an `AttributeError`).
-
-### Phase 3 — State serialization
-
-1. [ ] Make `SessionState.datasets` and `.fits` hold JSON-safe dicts (DTOs) only
-2. [ ] Move live objects to `_object_store`
-3. [ ] Add plugin namespace support to `state.plugins`
-4. [ ] Add state patch machinery (apply patches, emit events)
-5. [ ] `to_dict()` serializes full state (not just counts)
-
-### Phase 4 — Other plugin migrations
-
-Apply the burst_selection pattern to each plugin in priority order:
-
-1. **Detector definition** (`setup_channel_definition`) — list/validate/save detector setups
-2. **FCS** — compute ACF/CCF, fit, export
-3. **Lifetime MLE** — run fit with MLE estimator
-4. **PCH** — photon counting histogram analysis
-5. **Kappa2 distribution** — orientation factor analysis
-6. **Quenching estimator (QuEst)** — diffusion simulation
-7. **Remaining plugins** — calculator, misc, traj, tttr, etc.
-
-Each migration follows the same checklist:
-
-- [ ] Add `manifest.json`
-- [ ] Create `api/models.py` with DTOs
-- [ ] Create `core/` with pure algorithms
-- [ ] Create `backend/services.py` with RPC handlers
-- [ ] Create `gui/tool.py` using `PluginClient`
-- [ ] Update `cli/main.py` to use core
-- [ ] Add contract tests
-- [ ] Remove direct core imports from GUI
-
-### Phase 5 — WebUI
-
-Once all GUI interactions go through `PluginClient`:
-
-1. [ ] Build web UI prototype for one plugin (burst_selection)
-2. [ ] Reuse same RPC contract
-3. [ ] WebSocket transport adapter (optional, adds to ZMQ)
-4. [ ] Electron shell (optional, for standalone desktop distribution)
-
----
-
-## 10. Cleanup Checklist Per Plugin
-
-When migrating a plugin, verify:
-
-- [ ] `manifest.json` exists and is valid
-- [ ] `__init__.py` only re-exports public symbols (no Qt imports, no logic)
-- [ ] `api/models.py` has all DTOs with `to_dict()`/`from_dict()`
-- [ ] `api/serialization.py` has roundtrip serialization
-- [ ] `core/` has no Qt/ZMQ imports
-- [ ] `backend/services.py` registers RPC handlers with `ServiceDispatcher`
-- [ ] `backend/state.py` defines plugin state namespace
-- [ ] `backend/jobs.py` handles long-running jobs
-- [ ] `gui/tool.py` uses `PluginClient` (not direct imports)
-- [ ] `cli/main.py` uses core (can import directly — CLI is local-only)
-- [ ] Contract tests cover all RPC methods
-- [ ] `server_methods.json` is updated (or methods registered automatically via manifest)
-- [ ] `server/app.py` no longer imports plugin directly
-
----
-
-## 11. Acceptance Criteria
-
-The migration is complete when:
-
-1. **No plugin GUI imports `api/` or `core/` directly** — all communication goes through ZMQ (or `InProcessClient` in dev mode)
-2. **Every plugin has a `manifest.json`** as its sole metadata source
-3. **All RPC methods are registered automatically** from manifests, not hardcoded in `server/app.py`
-4. **`SessionState` is fully JSON-serializable** — `to_dict()` roundtrips through JSON without loss
-5. **State patches are the only way GUI learns about state changes**
-6. **Every plugin has contract tests** that prove the RPC boundary
-7. **WebUI can be built** without changing the backend — the same RPC contract serves both desktop and web
-8. **`test/server/` passes** and `import chisurf.server` succeeds without Qt
+Click tests use the driver of [Testing a window without a screen](emtk_interaction_testing.md).
+
+The tests of the whole program check every shipped plugin too:
+
+| Test | Rule |
+|---|---|
+| `test/test_ui_schemas.py` | every `view.json` and `guide.json` follows its scheme |
+| `test/test_plugin_help_guide_seam.py` | help page and tour are there and are drawn |
+| `test/test_plugin_dependencies.py` | `requires` and `optional_requires` say what the code imports |
+| `test/test_no_input_file_dialogs.py` | input comes from the Datasets workspace, not from a file dialog |
+| `test/test_tooltips.py` | every control has a tooltip |
+| `test/core/test_plugin_cli_robustness.py` | the `csc` contract |
+| `test/e2e/test_click_all_plugins.py` | the plugin opens without a screen and its controls, tooltips and tour work |
+
+## Checklist
+
+- [ ] `manifest.json` is valid.
+- [ ] `__init__.py` imports nothing heavy.
+- [ ] The window is `gui/app.py` with a `view.json`; every control has a `description`.
+- [ ] `gui/help.md` and `gui/guide.json` are there, and the tour was walked.
+- [ ] The window reaches the computation only through the client.
+- [ ] Input comes through `accepts` with `from_workspace`; results go back with `register_result`.
+- [ ] `requires` and `optional_requires` say what the code imports.
+- [ ] Tests for `core/`, the manifest and the window.
+- [ ] `pixi run docs-plugins` made the reference page of the plugin.

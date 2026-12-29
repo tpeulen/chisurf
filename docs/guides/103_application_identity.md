@@ -7,7 +7,7 @@ tags: [guides, application, identity]
 
 # Application details for a support request
 
-Open **Help → About ChiSurf**, or start the window on its own with `pixi run -e test python -m chisurf.emtk --plugin about`.
+Open **Help → About ChiSurf**, or start the window on its own with `python -m chisurf.emtk --plugin about`.
 
 ```{figure} figures/about_application_details.png
 :width: 380px

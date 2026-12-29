@@ -45,18 +45,6 @@ def _bound(index: int, attr: str) -> property:
 
 
 BATCH_EXTENSIONS = (".dat", ".txt", ".csv")
-BATCH_COLUMNS = (
-    "file",
-    "r_inf",
-    "region_start",
-    "region_stop",
-    "bg_vv",
-    "bg_vh",
-    "g_factor",
-    "error",
-)
-
-
 Pair = tuple[np.ndarray, np.ndarray]
 
 
@@ -107,6 +95,10 @@ class GFactorModel:
         self.l1_override = 0.0
         self.l2_override = 0.0
         self.fp_result: dict[str, Any] = {}
+        #: Constant backgrounds of the samples, typed instead of read from the background region.
+        self.manual_background = False
+        self.sample_bg_vv = 0.0
+        self.sample_bg_vh = 0.0
         self.sample_r_t: np.ndarray | None = None
         self.sample_r_infty = float("nan")
         self.sample_r_ss = float("nan")
@@ -256,82 +248,6 @@ class GFactorModel:
     sample_region_start = _bound(0, "sample_region")
     sample_region_stop = _bound(1, "sample_region")
 
-    # -- compatibility properties for legacy anisotropy callers --------------------------------- #
-    @property
-    def region_bounds(self) -> list[float]:
-        return self.sample_region if self.sample is not None else self.region
-
-    @region_bounds.setter
-    def region_bounds(self, val: list[float] | tuple[float, float]) -> None:
-        bounds = [float(val[0]), float(val[1])]
-        self.sample_region = list(bounds)
-        if self.fast is None and self.sample is not None:
-            self.region = list(bounds)
-
-    @property
-    def region_start(self) -> float:
-        return float(self.region_bounds[0])
-
-    @region_start.setter
-    def region_start(self, val: float) -> None:
-        self.region_bounds[0] = float(val)
-
-    @property
-    def region_end(self) -> float:
-        return float(self.region_bounds[1])
-
-    @region_end.setter
-    def region_end(self, val: float) -> None:
-        self.region_bounds[1] = float(val)
-
-    @property
-    def region_min(self) -> float:
-        return min(self.region_bounds)
-
-    @property
-    def region_max(self) -> float:
-        return max(self.region_bounds)
-
-    @property
-    def loaded_file(self) -> str:
-        return self.sample_file or self.fast_file
-
-    @loaded_file.setter
-    def loaded_file(self, val: str) -> None:
-        self.sample_file = str(val)
-
-    @property
-    def r_t(self) -> np.ndarray | None:
-        if self.sample_r_t is not None:
-            return self.sample_r_t
-        if self.fast is not None:
-            series = self.decay_series(slow=False)
-            return series.get("r_corrected") if series else None
-        return None
-
-    @r_t.setter
-    def r_t(self, val: np.ndarray | None) -> None:
-        self.sample_r_t = val
-
-    @property
-    def r_infty(self) -> float:
-        if np.isfinite(self.sample_r_infty):
-            return self.sample_r_infty
-        if self.fast is not None:
-            r = self.r_t
-            if r is not None:
-                return compute_r_infinity(np.arange(len(r), dtype=float), r, self.region)
-        return float("nan")
-
-    @r_infty.setter
-    def r_infty(self, val: float) -> None:
-        self.sample_r_infty = float(val)
-
-    @property
-    def r_infty_text(self) -> str:
-        val = self.r_infty
-        return f"{val:.5f}" if np.isfinite(val) else "N/A"
-
     @property
     def sample_r_infty_text(self) -> str:
         val = self.sample_r_infty
@@ -341,58 +257,6 @@ class GFactorModel:
     def sample_r_ss_text(self) -> str:
         val = self.sample_r_ss
         return f"{val:.5f}" if np.isfinite(val) else "N/A"
-
-    @property
-    def apply_bg(self) -> bool:
-        return self.background
-
-    @apply_bg.setter
-    def apply_bg(self, val: bool) -> None:
-        self.background = bool(val)
-
-    @property
-    def bg_vv(self) -> float:
-        if self.background and self.result:
-            return float(self.result.get("bg_parallel_avg", 0.0))
-        return 0.0
-
-    @bg_vv.setter
-    def bg_vv(self, val: float) -> None:
-        pass
-
-    @property
-    def bg_vh(self) -> float:
-        if self.background and self.result:
-            return float(self.result.get("bg_perpendicular_avg", 0.0))
-        return 0.0
-
-    @bg_vh.setter
-    def bg_vh(self, val: float) -> None:
-        pass
-
-    @property
-    def has_data(self) -> bool:
-        return self.sample is not None or self.fast is not None
-
-    @property
-    def has_sample_data(self) -> bool:
-        return self.sample is not None
-
-    @property
-    def has_batch_files(self) -> bool:
-        return bool(self.batch_files)
-
-    @property
-    def has_batch_results(self) -> bool:
-        return bool(self.batch_results)
-
-    @property
-    def batch_file_rows(self) -> list[dict[str, str]]:
-        return [{"path": p, "name": Path(p).name} for p in self.batch_files]
-
-    @property
-    def batch_result_rows(self) -> list[dict[str, object]]:
-        return self.batch_rows()
 
     # -- G and mixing properties ---------------------------------------------------------------- #
     @property
@@ -480,6 +344,10 @@ class GFactorModel:
             return False
         if name in ("fp_dt_ns", "fp_rho_ns", "fp_r0"):
             return self.slow is not None
+        if name in ("sample_bg_vv", "sample_bg_vh"):
+            return self.manual_background
+        if name == "save_sample":
+            return self.sample is not None
         if name in ("sample_region_start", "sample_region_stop"):
             return self.sample is not None or self.fast is not None
         return True
@@ -516,34 +384,6 @@ class GFactorModel:
     def close_batch(self) -> None:
         """Close the modal batch window."""
         self.batch_open = False
-
-    def request_save_batch(self) -> None:
-        self.request = "save_batch"
-
-    def set_decay_role(self, index: int, role: str) -> None:
-        """Assign role ('fast', 'slow', 'sample') to decay at index."""
-        if not 0 <= index < len(self.decays):
-            return
-        d = self.decays[index]
-        d["role"] = role
-        if role == "fast":
-            self.fast = d["data"]
-            self.fast_file = d["path"]
-            self.compute()
-        elif role == "slow":
-            self.slow = d["data"]
-            self.slow_file = d["path"]
-            self.fp_rho_ns = float(d.get("rho_ns", 16.0))
-            if d.get("tau_ns") is not None:
-                self.manual_tau = True
-                self.tau_override = float(d["tau_ns"])
-            if self.fast is not None:
-                self.compute()
-        elif role == "sample":
-            self.sample = d["data"]
-            self.sample_file = d["path"]
-            self.sample_region = list(d.get("region", self.region))
-            self.compute_sample()
 
     def set_decay_rho(self, index: int, rho_ns: float) -> None:
         """Update rotational correlation time for decay at index."""
@@ -1000,110 +840,6 @@ class GFactorModel:
                 self._on_used(param_key)
         except (ValueError, TypeError):
             pass
-
-    def result_rows(self) -> list[dict[str, str]]:
-        """The G-factor and mixing results as ``{quantity, value, tooltip}`` rows."""
-        rows = []
-        g_raw = self.result.get("g_factor_uncorrected")
-        g_raw_sd = self.result.get("g_factor_stddev_uncorrected")
-        if g_raw is not None:
-            raw_val = f"{float(g_raw):.5f}"
-            if g_raw_sd is not None and np.isfinite(g_raw_sd):
-                raw_val += f" ± {float(g_raw_sd):.5f}"
-            rows.append(
-                {
-                    "quantity": "G raw",
-                    "value": raw_val,
-                    "tooltip": "Detector sensitivity ratio VV/VH without background subtraction (mean ± SD).",
-                }
-            )
-        if self.background:
-            g_corr = self.result.get("g_factor_corrected")
-            g_corr_sd = self.result.get("g_factor_stddev_corrected")
-            if g_corr is not None:
-                corr_val = f"{float(g_corr):.5f}"
-                if g_corr_sd is not None and np.isfinite(g_corr_sd):
-                    corr_val += f" ± {float(g_corr_sd):.5f}"
-                rows.append(
-                    {
-                        "quantity": "G corrected",
-                        "value": corr_val,
-                        "tooltip": "Detector sensitivity ratio VV/VH after subtracting pre-pulse background (mean ± SD).",
-                    }
-                )
-            rows.append(
-                {
-                    "quantity": "Background VV",
-                    "value": f"{float(self.result.get('bg_parallel_avg', 0.0)):.5g}",
-                    "tooltip": "Mean background counts per bin in the VV channel.",
-                }
-            )
-            rows.append(
-                {
-                    "quantity": "Background VH",
-                    "value": f"{float(self.result.get('bg_perpendicular_avg', 0.0)):.5g}",
-                    "tooltip": "Mean background counts per bin in the VH channel.",
-                }
-            )
-        if self.manual_g:
-            rows.append(
-                {
-                    "quantity": "G used (manual)",
-                    "value": f"{float(self.g_override):.5f}",
-                    "tooltip": "Manual override of the detector G-factor.",
-                }
-            )
-        if self.l1 is not None and np.isfinite(self.l1):
-            l1_sd = self.fp_result.get("l1_sd") if self.fp_result else None
-            l2_sd = self.fp_result.get("l2_sd") if self.fp_result else None
-            l1_val = f"{float(self.l1):.5f}"
-            if l1_sd is not None and np.isfinite(l1_sd) and not self.manual_l:
-                l1_val += f" ± {float(l1_sd):.5f}"
-            l2_val = f"{float(self.l2):.5f}"
-            if l2_sd is not None and np.isfinite(l2_sd) and not self.manual_l:
-                l2_val += f" ± {float(l2_sd):.5f}"
-            mix_tip = (
-                f"Polarization mixing factor l1 = {float(self.l1):.5g}. "
-                f"Fit-free estimate from Perrin relation "
-                f"(tau = {self.fp_result.get('tau_used_ns', 0):.2f} ns, target rS = {self.fp_result.get('r_expected', 0):.3f})."
-                if self.fp_result
-                else "Polarization mixing factor (objective depolarization correction)."
-            )
-            rows.append(
-                {
-                    "quantity": "l1",
-                    "value": l1_val,
-                    "tooltip": mix_tip,
-                }
-            )
-            rows.append(
-                {
-                    "quantity": "l2",
-                    "value": l2_val,
-                    "tooltip": mix_tip,
-                }
-            )
-        return rows
-
-    def mixing_rows(self) -> list[dict[str, str]]:
-        rows = []
-        for label, key in (
-            ("Lifetime estimate (ns)", "tau_estimate_ns"),
-            ("Lifetime used (ns)", "tau_used_ns"),
-            ("Expected steady anisotropy", "r_expected"),
-            ("Linked l1", "l1"),
-            ("Linked l2", "l2"),
-        ):
-            value = self.fp_result.get(key) if self.fp_result else None
-            rows.append(
-                {"quantity": label, "value": f"{float(value):.6g}" if value is not None else "none"}
-            )
-        if self.manual_l:
-            rows.append({"quantity": "Manual l1", "value": f"{float(self.l1):.6g}"})
-            rows.append({"quantity": "Manual l2", "value": f"{float(self.l2):.6g}"})
-        rows.append({"quantity": "Applied l1", "value": f"{float(self.l1):.6g}"})
-        rows.append({"quantity": "Applied l2", "value": f"{float(self.l2):.6g}"})
-        return rows
 
     def batch_rows(self) -> list[dict[str, object]]:
         done = {r["file"]: r for r in self.batch_results}
@@ -1602,6 +1338,17 @@ class GFactorModel:
             "warning": warning,
         }
 
+    def background_levels(
+        self, par: np.ndarray, perp: np.ndarray, sample: bool = False
+    ) -> tuple[float, float]:
+        """Counts per channel taken off VV and VH: typed for a sample, else read from the region."""
+        if sample and self.manual_background:
+            return float(self.sample_bg_vv), float(self.sample_bg_vh)
+        if not self.background:
+            return 0.0, 0.0
+        time = np.arange(min(len(par), len(perp)), dtype=float)
+        return compute_background_levels(par, perp, time, time + self.shift, self.background_region)
+
     def compute_sample(self) -> None:
         """Compute time-resolved anisotropy r(t), r-infinity and r(SS) for the sample decay."""
         if self.sample is None:
@@ -1620,12 +1367,7 @@ class GFactorModel:
             return
         n = min(len(par), len(perp))
         time = np.arange(n, dtype=float)
-        shifted = time + self.shift
-        bp, bs = (
-            compute_background_levels(par, perp, time, shifted, self.background_region)
-            if self.background
-            else (0.0, 0.0)
-        )
+        bp, bs = self.background_levels(par, perp, sample=True)
         p = np.maximum(par[:n] - bp, 0.0)
         s = np.maximum(perp[:n] - bs, 0.0)
         corrected_perp = shift_interp_on_axis(time, s, self.shift)
@@ -1648,10 +1390,8 @@ class GFactorModel:
             return {}
         time = np.arange(len(par), dtype=float)
         shifted = time + self.shift
-        bg = (
-            compute_background_levels(par, perp, time, shifted, self.background_region)
-            if self.background
-            else (0.0, 0.0)
+        bg = self.background_levels(
+            par, perp, sample=sample or (entry or {}).get("role") == "sample"
         )
         p = np.maximum(par - bg[0], 0.0)
         s = np.maximum(perp - bg[1], 0.0)
@@ -1687,11 +1427,10 @@ class GFactorModel:
             raise ValueError("Determine G before applying batch anisotropy analysis.")
         bp, bs = (0.0, 0.0)
         par, perp = self.channels()
-        if par is not None and perp is not None:
-            time = np.arange(len(par), dtype=float)
-            bp, bs = compute_background_levels(
-                par, perp, time, time + self.shift, self.background_region
-            )
+        if self.manual_background:
+            bp, bs = float(self.sample_bg_vv), float(self.sample_bg_vh)
+        elif par is not None and perp is not None:
+            bp, bs = self.background_levels(par, perp)
         region = list(self.sample_region if self.sample is not None else self.region)
         return {
             "g_factor": float(g),
@@ -1699,7 +1438,6 @@ class GFactorModel:
             "l2": float(self.l2),
             "shift": self.shift,
             "flip": self.flip,
-            "background": self.background,
             "background_levels": (bp, bs),
             "region": region,
         }
@@ -1718,7 +1456,7 @@ class GFactorModel:
                     par, perp = perp, par
                 n = min(len(par), len(perp))
                 time = np.arange(n, dtype=float)
-                bp, bs = params["background_levels"] if params["background"] else (0.0, 0.0)
+                bp, bs = params["background_levels"]
                 p = np.maximum(par[:n] - bp, 0.0)
                 s = np.maximum(perp[:n] - bs, 0.0)
                 shifted_perp = shift_interp_on_axis(time, s, params["shift"])
@@ -1770,8 +1508,6 @@ class GFactorModel:
         self.message = f"Processed {len(rows)} batch decays."
         return rows
 
-    run_batch = compute_batch
-
     def export_batch(self, path: str | Path) -> None:
         if not self.batch_results:
             raise ValueError("Run batch analysis before exporting.")
@@ -1800,36 +1536,6 @@ class GFactorModel:
                 )
         self.message = f"Saved {Path(path).name}"
 
-    def export_batch_csv(self, path: str | Path) -> None:
-        """Export all summary columns (including G, l1, l2) to a CSV file."""
-        if not self.batch_results:
-            raise ValueError("Run batch analysis before exporting.")
-        columns = [
-            "file",
-            "r_ss",
-            "r_inf",
-            "region_start",
-            "region_stop",
-            "g_factor",
-            "l1",
-            "l2",
-            "bg_vv",
-            "bg_vh",
-            "error",
-        ]
-        with Path(path).open("w", encoding="utf-8") as stream:
-            stream.write(",".join(columns) + "\n")
-            for row in self.batch_results:
-                stream.write(
-                    ",".join(
-                        str(row.get(key, "") if row.get(key) is not None else "") for key in columns
-                    )
-                    + "\n"
-                )
-        self.message = f"Saved CSV to {Path(path).name}"
-
-    save_batch = export_batch
-
     def get_decay_series(self, file_path: str | Path | None = None) -> dict[str, np.ndarray]:
         """Compute plotted vectors for a specific file or active sample."""
         target = (
@@ -1846,11 +1552,7 @@ class GFactorModel:
             n = min(len(par), len(perp))
             time = np.arange(n, dtype=float)
             shifted = time + self.shift
-            bp, bs = (
-                compute_background_levels(par, perp, time, shifted, self.background_region)
-                if self.background
-                else (0.0, 0.0)
-            )
+            bp, bs = self.background_levels(par, perp, sample=True)
             p = np.maximum(par[:n] - bp, 0.0)
             s = np.maximum(perp[:n] - bs, 0.0)
             g = self.g_factor
@@ -1950,13 +1652,7 @@ class GFactorModel:
                     par, perp = perp, par
                 n = min(len(par), len(perp))
                 time = np.arange(n, dtype=float)
-                bp, bs = (
-                    compute_background_levels(
-                        par, perp, time, time + self.shift, self.background_region
-                    )
-                    if self.background
-                    else (0.0, 0.0)
-                )
+                bp, bs = self.background_levels(par, perp, sample=True)
                 p = np.maximum(par[:n] - bp, 0.0)
                 s = np.maximum(perp[:n] - bs, 0.0)
                 r_corr = compute_rt(
@@ -2021,12 +1717,7 @@ class GFactorModel:
         if par is None or perp is None:
             raise ValueError("Load a VV/VH decay file before saving outputs.")
         time = np.arange(len(par), dtype=float)
-        shifted = time + self.shift
-        bp, bs = (
-            compute_background_levels(par, perp, time, shifted, self.background_region)
-            if self.background
-            else (0.0, 0.0)
-        )
+        bp, bs = self.background_levels(par, perp, sample=True)
         p = np.maximum(par - bp, 0.0)
         s = np.maximum(perp - bs, 0.0)
         vh_shifted = shift_interp_on_axis(time, s, self.shift)
@@ -2086,8 +1777,6 @@ class GFactorModel:
             )
         self.message = f"Saved {decay_file.name}, {trace_file.name}, {info_file.name}"
         return decay_file, trace_file, info_file
-
-    save = save_sample_outputs
 
     def archive_parameters(self) -> dict[str, object]:
         if self.g_factor is None:
@@ -2158,6 +1847,9 @@ class GFactorModel:
             "region",
             "background_region",
             "sample_region",
+            "manual_background",
+            "sample_bg_vv",
+            "sample_bg_vh",
             "shift",
             "background",
             "flip",

@@ -55,7 +55,7 @@ Tools hub was dissolved (2026-10-12); the window lists *Docking & Screening* and
    (*+ Files · Database · − Remove · Clear*; order = `body_id` 0, 1, 2 …, the
    same file twice = homodimer), an AutoForm with two panels — *Inputs*
    (fps.json, Output, Op, Method, Score set) and *Docking* (Runs, Iterations,
-   Clash k, Refine, Fixed body, σ_DA, AV backend, P(R_DA), Movie, Resume) plus a
+   Clash k, Refine, Fixed body, σ_DA, P(R_DA), Movie, Resume) plus a
    collapsed *Monte-Carlo (mc method only)* panel — and a dock area with
    **📊 Results · 📈 Score · 🧬 Structure** tabs over a status bar.
 3. Press **📂 Project** and pick `fps_hiv_rt/docking_project.json`. Both PDBs
@@ -173,10 +173,8 @@ the slider reads `1 / 1`) but not judged visually.
 
 ## UX / UI suggestions
 
-- **Say which backend is actually usable, before the run.** The panel offers an
-  *AV backend* combo (`auto / labellib / imp-bff`) and `fret.info_backends`
-  already exists, but nothing is shown. A one-line capability banner —
-  "IMP 2.24.0 · IMP.bff AV ✓ · AV network restraint ✗" — would have turned this
+- **Say what the installed IMP.bff can do, before the run.** A one-line capability banner —
+  "IMP 2.24.0 · AV ✓ · AV network restraint ✗" — would have turned this
   entire session's dead end into a message the user could act on.
 - **Grey out what the chosen Op ignores.** With `Op = screen` the whole
   *Docking* panel (Runs, Iterations, Clash k, Refine, Fixed body, σ_DA, Movie,

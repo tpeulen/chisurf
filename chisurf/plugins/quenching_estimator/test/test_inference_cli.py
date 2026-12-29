@@ -139,7 +139,7 @@ def test_bad_arguments_are_usage_errors(fake_sites, args, needle):
 def test_csc_quest_analyse_on_the_shipped_male_data(tmp_path):
     """The real command on the real data: stage B, a one-search fit, the declared tables."""
     out = tmp_path / "out"
-    env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QUEST_RUNS_DIR=str(tmp_path / "runs"))
+    env = dict(os.environ, QUEST_RUNS_DIR=str(tmp_path / "runs"))
     env["PYTHONPATH"] = os.pathsep.join(
         [
             str(REPO / p)

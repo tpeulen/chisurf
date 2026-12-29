@@ -32,12 +32,12 @@ downstream code is format-agnostic.
 ChiSurf produces `<name>.pto` beside it, and every result computed afterwards —
 bursts, lifetimes, correlations, per-pixel maps — goes into that same file.
 
-Three things follow, and they are the reason for the change:
+Three things follow:
 
-- **Nothing is scattered.** A measurement used to grow a `bi4_bur/` folder, a
+- **Nothing is scattered.** Without a container a measurement grows a `bi4_bur/` folder, a
   `bg4/`, a `bv4/`, a `td4/`, an `.imaging.h5`, a handful of `Info/` files and
   several CSVs, all related to each other only by being named alike. Rename the
-  folder and the relationship is gone. Now there is one file to copy, archive or
+  folder and the relationship is gone. With the container there is one file to copy, archive or
   send.
 - **Nothing is lost.** Your original file goes in **byte-for-byte** and comes
   back identical — `Measurement.disassemble` writes it out and verifies its
@@ -62,34 +62,24 @@ photons = open_tttr(container)                      # the same photons
 photons = open_tttr("measurement.pto/measurement.ptu")
 ```
 
-## Converting on drop
+## Packing and unpacking
 
-Several tools that load a vendor file as the working measurement (Burst
-Background, Burst IRF & Background, Count Rate Analysis, Burst Analysis, the
-Microtime Shifter, the PCH tool, the TCSPC/PCH readers) offer to convert it
-the moment you drop it: **Convert, keep original** (the default — it never
-deletes anything, so an unattended run takes this answer too and
-is never blocked on a prompt nobody is there to answer) / **Convert, delete
-original** (only after the new container's checksum verifies) / **Use as
-dropped**, once, with a "remember my choice" tick. Drop several files
-belonging to the same split measurement (`m000.spc`, `m001.spc`, ...)
-together and they are embedded into **one** `.pto`, in lexical order by
-file name, not one container per file; a Becker & Hickl `.spc`'s `.set`
-sidecar is always picked up automatically and never converted on its own.
-
-For converting outside those tools — or for turning a `.pto` back into the
-vendor file(s) it embeds — use the standalone **TTTR ⇄ .pto** tool
-(*File → Data → ⇄ .pto*): one drop target, no options, works either direction
-depending on what you drop, and packs multiple dropped vendor files the same
-way.
+To pack vendor files into a `.pto` yourself — or to turn a `.pto` back into the
+vendor file(s) it embeds — use **⇄ .pto** (**File → Data → ⇄ .pto**): select
+the files in its **Input** table and press **Use selected**. The direction
+follows from what you select. Files of one split measurement (`m000.spc`,
+`m001.spc`, ...) selected together are embedded into **one** `.pto`, in the
+order of their file names, not one container per file; a Becker & Hickl
+`.spc`'s `.set` file is taken along and never converted on its own. The source
+is never changed or deleted.
 
 ```{figure} figures/12_tttr_to_pto.png
 :name: fig-tttr-to-pto
 :width: 70%
 
-**TTTR ⇄ .pto** after dropping three split SPC-132 files (`m000`–`m002.spc`,
-3 600 000 bytes) — packed into one `m000.pto` of 3.62 MB — and then
-dropping that `.pto`, which unpacks the three files again, byte-identical to
+**⇄ .pto** after three split SPC-132 files (`m000`–`m002.spc`,
+3 600 000 bytes) were packed into one `m000.pto` of 3.62 MB and that `.pto`
+was unpacked into the three files again, byte-identical to
 the originals (`cmp`).
 ```
 
@@ -149,8 +139,8 @@ TTTR utility plugins (`chisurf/plugins/tttr/`) provide GUI tools for conversion,
 splitting, header editing, time-window gating and micro-time linearisation;
 **Tools → Photon data** holds the photon-level tools (ALEX Creator, Audifier,
 Count Rate Analysis, Microtime Shifter, Photon Table; see
-[the photon-data tools](101_photon_data_tools.md)), and **File → Data** the file-level ones (Split / Convert, header editor,
-.pto packing, time windows).
+[the photon-data tools](101_photon_data_tools.md)), and **File → Data** the file-level ones (Split/Convert, TTTR Inspector,
+⇄ .pto, TTTR→Time-Window BIDs).
 
 For a stream you want to slice and select on, `Photons` wraps a `tttrlib.TTTR`
 with the conveniences the tools use:
@@ -165,9 +155,10 @@ late = p[p.where("(ROUT == 0) & (TAC > 100)")]
 green.tttr                            # the tttrlib object, for anything else
 ```
 
-Correlation is `tttrlib.Correlator` — including in the **TTTR correlate** tool,
-whose lag axis is in **milliseconds**, the unit ChiSurf's FCS models expect.
-That tool and **TTTR: Generate Decay** are walked through in
+Correlation is `tttrlib.Correlator` — including in the **FCS** tool
+(**Spectroscopy → Correlation → FCS**), whose lag axis is in **milliseconds**,
+the unit ChiSurf's FCS models expect. That tool and **Histogram-Microtime**
+(**Spectroscopy → Decay → Histogram-Microtime**) are walked through in
 {doc}`73_tttr_decay_and_correlation`.
 
 ## Result

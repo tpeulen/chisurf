@@ -238,7 +238,7 @@ def test_simulate_diffusion_combines_parallel_trajectories() -> None:
         structure=SimpleNamespace(atoms=np.zeros(0, dtype=atom_dtype)),
     )
 
-    diffusion = SimulateDiffusion(av, quencher={}, verbose=False)
+    diffusion = SimulateDiffusion(av, verbose=False)
     diffusion.run(
         D=100.0,
         slow_fact=1.0,
@@ -290,7 +290,7 @@ def test_simulate_diffusion_samples_amino_acid_quenching_grid() -> None:
         structure=SimpleNamespace(atoms=np.zeros(0, dtype=atom_dtype)),
     )
 
-    diffusion = SimulateDiffusion(av, quencher={}, verbose=False)
+    diffusion = SimulateDiffusion(av, verbose=False)
     diffusion.run(D=0.0, slow_fact=1.0, t_max=0.4, t_step=0.1, random_seed=7, verbose=False)
 
     assert diffusion._traj is not None
@@ -423,7 +423,6 @@ def test_build_donor_always_uses_whole_protein_surface_centers() -> None:
     donor = build_donor_from_project(project)
     centers, residue_names = donor.slow_center_data
 
-    assert donor.sticky_mode == "surface"
     assert len(centers) == len(residue_names)
     assert len(set(residue_names)) > 1
 
@@ -480,8 +479,6 @@ def test_build_donor_uses_project_amino_acid_interactions_as_source_of_truth() -
 
     donor = build_donor_from_project(project)
 
-    assert donor.sticky_mode == "surface"
-    assert donor.stickiness_mode == "amino_acid"
     assert donor.slow_radius == 3.0
     assert np.isclose(donor._slow_facts_for_residue_names(["ASP"])[0], 0.25)
     assert np.isclose(donor._kq_for_residue_names(["ASP"])[0], 2.0)

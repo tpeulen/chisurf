@@ -62,7 +62,6 @@ Thumbs.db
 /thirdparty
 /scratch*
 /renders/
-/build_tools/osx/resources/
 /modules/*/.git/
 /modules/*/b2/
 /modules/*/build/

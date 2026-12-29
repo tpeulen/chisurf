@@ -1,4 +1,4 @@
-"""Qt-free view-model backing the mean-micro-time imaging tool.
+"""View-model backing the mean-micro-time imaging tool.
 
 Computes the per-pixel mean micro-time (photon-weighted arrival time) for
 **every** detector window defined in the step-0 setup, and adds it to the
@@ -7,17 +7,12 @@ standard imaging HDF5.
 
 from __future__ import annotations
 
-import pathlib
-
 from chisurf.plugins.microscopy.imaging_common.base import ImagingMapViewModel
-
-_VIEW_JSON = pathlib.Path(__file__).parent / "micro_time.view.json"
 
 
 class MicroTimeViewModel(ImagingMapViewModel):
-    """State + logic for the interactive mean-micro-time imaging tool (no Qt)."""
+    """State + logic for the interactive mean-micro-time imaging tool."""
 
-    HDF5_ACTION_LABEL = "➕ Add mean micro-time to HDF5"
     WINDOW_KIND = "mean_micro_time"
     OPERATION_TYPE = "pixel_lifetime_fitting"
     #: A mean micro time is a time, and saying so is the point: the column name
@@ -29,7 +24,7 @@ class MicroTimeViewModel(ImagingMapViewModel):
     }
 
     def __init__(self) -> None:
-        super().__init__(_VIEW_JSON)
+        super().__init__()
         #: Minimum photons per pixel (below → 0) for the mean-micro-time estimate.
         self.n_ph_min: int = 2
 

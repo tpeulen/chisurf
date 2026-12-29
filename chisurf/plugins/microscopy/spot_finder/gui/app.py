@@ -19,7 +19,10 @@ from emtk.view_form import FormState, draw_form
 from chisurf.core.datastore import rows_from_table
 from chisurf.core.roi import RegionCollection
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.calculator.native_form import plain
+from chisurf.emtk.image_canvas import ImageCanvas
+from chisurf.emtk.jobs import SnapshotJob
+from chisurf.emtk.regions import RegionControls
+from chisurf.plugins.calculator.form import plain
 from chisurf.plugins.emtk_layout import (
     action_caption,
     button_row,
@@ -27,10 +30,7 @@ from chisurf.plugins.emtk_layout import (
     tool_header,
     window_size,
 )
-from chisurf.plugins.microscopy.psf_determination.gui.canvas import ImageCanvas
-from chisurf.plugins.microscopy.psf_determination.gui.jobs import SnapshotJob
 
-from .regions import RegionControls
 from .view_model import SpotFinderViewModel
 
 #: What a greyed action waits for (its tooltip then).

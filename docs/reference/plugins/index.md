@@ -10,7 +10,7 @@ generator: build_tools/docs/generate_plugin_docs.py
 
 Every discoverable ChiSurf plugin, grouped by its menu category. Each page gives the plugin's identity, its editable parameters, and its JSON-RPC surface.
 
-Of the **133 plugins**, **93** build their interface from declarative AutoForm specs and get a full per-parameter table on their page; the controls of the others are described in each plugin's guide, and every named fit/model parameter is defined once in the **[parameter glossary](../parameters.md)**.
+Of the **132 plugins**, **91** build their interface from declarative AutoForm specs and get a full per-parameter table on their page; the controls of the others are described in each plugin's guide, and every named fit/model parameter is defined once in the **[parameter glossary](../parameters.md)**.
 
 ```{toctree}
 :hidden:
@@ -19,7 +19,7 @@ Of the **133 plugins**, **93** build their interface from declarative AutoForm s
 *
 ```
 
-**133 plugins** across 26 categories.
+**132 plugins** across 26 categories.
 
 ## Core
 
@@ -94,7 +94,6 @@ Of the **133 plugins**, **93** build their interface from declarative AutoForm s
 | [Lazy Lifetime Analysis](lltf.md) | Lazy Lifetime Analysis for TCSPC fluorescence decay data. |
 | [MaxEnt MEM](maxent_decay.md) | Maximum-entropy analysis of TCSPC decays (lifetime and FRET distance). |
 | [Synthetic Decay Generator](synthetic_decay.md) | Generate synthetic TCSPC fluorescence-decay histograms from lifetimes or lifetime spectra, with optional IRF convolution and Poisson shot noise; the same generator is available from the Python API, the CLI and RPC. |
-| [VV/VH Anisotropy Decay](vv_vh_anisotropy.md) | Compute and plot the anisotropy decay r(t) of a VV/VH file with a g-factor, backgrounds and a fractional VH shift. |
 | [VV/VH G-Factor Calculator](vv_vh_g_factor.md) | Calculate detector G-factors using tail-matching on VV/VH format files. |
 
 ## Spectroscopy → FRET

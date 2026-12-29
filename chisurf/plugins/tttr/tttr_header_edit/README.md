@@ -31,7 +31,7 @@ saved as a PTU file; the photon events of the source are copied unchanged.
 ## Requirements
 
 - `tttrlib`
-- Qt (via `qtpy`) and the ChiSurf core modules
+- `emtk` (the window) and the ChiSurf core modules
 
 ## Usage
 

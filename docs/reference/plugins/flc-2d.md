@@ -258,4 +258,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/fcs/flc_2d/`
 - Manifest: {src}`chisurf/plugins/fcs/flc_2d/manifest.json`
 - UI spec: {src}`chisurf/plugins/fcs/flc_2d/gui/flc_2d.view.json`
-- UI spec: {src}`chisurf/plugins/fcs/flc_2d/gui/flc_2d_emtk.view.json`

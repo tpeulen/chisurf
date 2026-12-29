@@ -1,6 +1,6 @@
-"""Qt-free model of the emtk colocalization window (the analysis is :class:`~.view_model.ColocViewModel`, shared with the Qt tool).
+"""Model of the emtk colocalization window (the analysis is :class:`~.view_model.ColocViewModel`).
 
-Everything the Qt tool did on its thread pool (the run, and the recomputes after an edit of a gate or the painted region) runs on a worker here:
+The run, and the recomputes after an edit of a gate or the painted region, run on a worker:
 ``compute`` called on the displayed model starts the worker, ``compute_job`` is the worker's body.
 """
 
@@ -89,7 +89,7 @@ class ColocModel(WindowsPreflightMixin, EmtkModelMixin, ColocViewModel):
 
     # -- the computation, on a worker ------------------------------------------------------ #
     def compute(self, progress=None) -> bool:
-        """The Qt ``compute`` called from the window runs on a worker; the worker's own call (``compute_job``) runs it."""
+        """Called from the window it runs on a worker; the worker's own call (``compute_job``) runs it."""
         if progress is None and not self._direct and self.runner is not None:
             if not self.filename:
                 return False
@@ -166,7 +166,7 @@ class ColocModel(WindowsPreflightMixin, EmtkModelMixin, ColocViewModel):
             self.compute()
 
     def run_coloc(self) -> None:
-        """Compute the selected channel pair (the Qt Run)."""
+        """Compute the selected channel pair."""
         if not self.filename:
             self.status_line = "Choose an image first."
             return
@@ -191,7 +191,7 @@ class ColocModel(WindowsPreflightMixin, EmtkModelMixin, ColocViewModel):
         self.request_dialog("database")
 
     def open_path(self, path: str) -> None:
-        """A file chosen in a dialog, the picker or typed: it is loaded and run, as in the Qt tool."""
+        """A file chosen in a dialog, the picker or typed: it is loaded and run."""
         if not path:
             return
         self.remember_folder(path)
@@ -230,7 +230,7 @@ class ColocModel(WindowsPreflightMixin, EmtkModelMixin, ColocViewModel):
         if self.filename:
             self.compute()
 
-    # -- the Qt actions that recompute ------------------------------------------------------- #
+    # -- the actions that recompute ------------------------------------------------------- #
     def clear_roi(self) -> None:
         """Drop the painted region and analyse the whole image again."""
         if self.roi_mask is not None:

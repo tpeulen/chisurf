@@ -402,7 +402,7 @@ correct → recover the true efficiencies). See
 - Source: {src}`chisurf/core/fluorescence/fret/calibration.py`,
   {src}`chisurf/core/fluorescence/crosstalk.py`; the algorithms (E/S
   corrections, estimators, `auto_calibrate`) are tttrlib's accurate-FRET
-  kernels, shared with ndXplorer.
+  kernels, shared with ndX.
 
 ## References
 

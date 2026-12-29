@@ -62,7 +62,7 @@
               "decimals": 1,
               "suffix": " px",
               "style": "spin",
-              "description": "Width of the model, IRF, residual and autocorrelation curves. The noisy data trace is drawn at half of it, so the model stays visible through it."
+              "description": "Width of the model curve. The noisy curves (data, IRF, residuals, autocorrelation) are drawn at half of it, so the model stands out."
             }
           ]
         },

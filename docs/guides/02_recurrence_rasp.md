@@ -42,8 +42,8 @@ no photon-level access needed.
 The $P_\text{same}(\tau)$ curve is drawn by **Burst Fusion** — step **2.1 Burst Fusion
 (optional)** of **Spectroscopy → Single-Molecule → Burst Analysis** (tick *Advanced*; it
 has no menu entry of its own; `python -m chisurf.emtk --plugin burst_fusion` opens it
-alone). **Open burst folder** takes a burst-analysis folder (the one Burst Selection
-wrote). **Estimate** computes $P_\text{same}$ over all bursts of the folder, writes
+alone). Click a burst run in the **Input** section (the run Burst Selection
+wrote). **Estimate** computes $P_\text{same}$ over all bursts of the run, writes
 nothing, and reads off the longest lag at which it still meets **P(same) ≥**.
 
 ```{figure} figures/02_rasp_p_same.png
@@ -59,7 +59,7 @@ ceiling the fusion is capped at.
 
 | Control | Default | Meaning |
 |---|---|---|
-| **Folder** | — | Burst-analysis folder (`bi4_bur/`) to read (**Open burst folder**). |
+| **Burst run** | — | The burst run that is read (click it in **Input**). |
 | **P(same) ≥** | 0.50 | Threshold the curve is inverted at. |
 | **Max gap** | 10 ms | Longest gap ever fused, whatever $P_\text{same}$ says. |
 | **Max fragments** | 0 (no limit) | Largest number of bursts merged into one. |

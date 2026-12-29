@@ -161,8 +161,7 @@ print(eng.joint(('tau1', 'x1')).correlation)
 - **`log_evidence`** is available from engines that integrate over the
   parameters. A profile scan maximises rather than integrates, so it has none.
   It is NaN, with a warning in the log, when the covariance is singular or the
-  residuals are not finite. (Older versions gave 0, better than any model with
-  residuals.)
+  residuals are not finite.
 - **`stored`** reports what has *already* been computed without computing
   anything new — which is what a summary table needs, since reading a table must
   never kick off a scan or a sampling run. `Fit.posterior_summary` is a loop
@@ -520,9 +519,8 @@ the commonest cases, not an exotic one.
 
 Nobody publishes an amplitude. What leaves ChiSurf is a **derived quantity** — a
 FRET efficiency, a species- or fluorescence-weighted lifetime, a distance — each
-a function $g(\theta)$ of the fitted parameters, and each printed for years as a
-bare number with no error bar at all. The uncertainty was never absent; it was
-simply never carried across $g$.
+a function $g(\theta)$ of the fitted parameters. Its uncertainty has to be
+carried across $g$.
 
 There are two ways to carry it, and the difference between them is not
 cosmetic.
@@ -579,7 +577,7 @@ Two rules keep the report honest:
 
 - Fundamentals: {ref}`fundamentals-photon-statistics` (Poisson noise, choosing
   the statistic, and how to read $\chi^2_r$ and the residuals).
-- Tools in ChiSurf: the **F-Test** (`chisurf/plugins/core/f_test/`) compares two nested fits, and **Batch-Analysis** (`chisurf/plugins/core/batch_analysis/`) repeats one over many datasets so a spread can be measured rather than assumed.
+- Tools in ChiSurf: the **F-Test** (`chisurf/plugins/core/f_test/`) compares two nested fits, and **Batch Analysis** (`chisurf/plugins/core/batch_analysis/`) repeats one over many datasets so a spread can be measured rather than assumed.
 
 ## References
 

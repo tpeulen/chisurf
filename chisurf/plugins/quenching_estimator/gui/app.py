@@ -4,12 +4,12 @@ The card is the project
 form of ``quest.view.json``, the quenching table, the three result plots, a 3D trace of the structure and the project JSON.
 The import is inside the factory so that importing this module pulls in neither IMP nor quest.
 
-This window adds to the card's *3D Structure* tab what the Qt tool's molecule widget had: choose Donor or Acceptor, then
+This window adds to the card's *3D Structure* tab the choice of the sites: choose Donor or Acceptor, then
 pick the attachment residue from the residue list of the loaded structure or by clicking the residue in 3D in ChiMOL.
 
 The ``?`` and **Guide** buttons are drawn by the card itself: ``CardShell`` builds an ``EmTkHelpWindow`` and an
 ``EmTkGuidedTour`` from this folder's ``help.md`` and ``guide.json`` (the card's resource folder is this one), so the
-plugin window and its Qt host show one help page and walk one tour. **Load example** gives the
+window has one help page and one tour. **Load example** gives the
 tour T4 lysozyme to work on (``demo.py``).
 
 The window has two pages, switched in the strip at its top: **Forward model** (the card above) and **Analysis**
@@ -25,7 +25,7 @@ _SITE_ATOMS = ("CB", "CA")
 def pick_site(session, target: str, chain: str, residue: int, insertion_code: str = "") -> str:
     """Make ``chain:residue`` the *target* (``"donor"`` or ``"acceptor"``) attachment site; returns the status text.
 
-    The atom is CB (CA for glycine), as the Qt widget's pick used CB. Choosing the acceptor switches FRET on.
+    The atom is CB (CA for glycine). Choosing the acceptor switches FRET on.
     *insertion_code* is the residue's PDB insertion code (52A); the site carries it only when there is one.
     """
     from chisurf.core.support.insertion_code import parse_residue, residue_label, residue_mask

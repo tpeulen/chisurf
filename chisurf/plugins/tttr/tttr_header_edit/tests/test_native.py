@@ -20,7 +20,7 @@ class Block:
   if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:raise AssertionError(fullname)
 sys.meta_path.insert(0,Block())
 from emtk.pil_painter import PilPainter
-from chisurf.plugins.tttr.tttr_header_edit.gui.native import create_app
+from chisurf.plugins.tttr.tttr_header_edit.gui.editor import create_app
 app=create_app()
 app.draw(PilPainter(1200,800),0,0,1200,800)
 app.close()
@@ -44,7 +44,7 @@ def test_conversion_arrays_booleans_timing_and_invalid_edits():
 
 
 def test_unknown_tag_types_survive_table_commit():
-    from chisurf.plugins.tttr.tttr_header_edit.gui.native import create_app
+    from chisurf.plugins.tttr.tttr_header_edit.gui.editor import create_app
 
     app = create_app(
         json.dumps({"tags": [{"name": "custom", "type": 12345, "value": "raw", "idx": -1}]})
@@ -57,7 +57,7 @@ def test_unknown_tag_types_survive_table_commit():
 def test_load_runs_in_background_and_publishes_only_when_polled(monkeypatch):
     from threading import Event
 
-    from chisurf.plugins.tttr.tttr_header_edit.gui.native import create_app
+    from chisurf.plugins.tttr.tttr_header_edit.gui.editor import create_app
 
     entered, release = Event(), Event()
 
@@ -115,7 +115,7 @@ def test_failed_writer_preserves_existing_destination(tmp_path, monkeypatch):
 def test_native_save_preserves_all_event_arrays_and_source(tmp_path):
     import tttrlib
 
-    from chisurf.plugins.tttr.tttr_header_edit.gui.native import create_app
+    from chisurf.plugins.tttr.tttr_header_edit.gui.editor import create_app
 
     source = Path(__file__).resolve().parents[5] / "test/data/clsm/Leica_SP5.ptu"
     if not source.exists():

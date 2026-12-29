@@ -43,8 +43,8 @@ result.dwell_time_arrays()            # per-state dwell durations, burst-edge dw
 ```
 
 `run_analysis` reads the `.bur` files of a burst folder and the photons they
-index; `summary` is the JSON-serialisable result the CLI writes as
-`h2mm_result.json`. On the 2980 bursts (228 338 photons) of the double-labelled
+index; `summary` is the JSON-serialisable result that `csc h2mm compute --output <folder>`
+writes as `h2mm_result.json`. On the 2980 bursts (228 338 photons) of the double-labelled
 DNA test data (`burst_selection/tests/data/bh_spc132_sm_dna/burstwise_All 0.1000#15`)
 this returns four states with E = 0.03, 0.22, 0.62 and 0.88 in about a minute. BIC still falls at four, the
 end of the range, while ICL has its minimum at three: see [how many
@@ -83,13 +83,13 @@ path** — and the *Rates and states* tables, beside the *H2MM settings* and
 
 ## Exploring the dwells
 
-The per-dwell table — one row per Viterbi dwell, with its state, photon count,
-duration, measured E/S, per-colour mean micro-time and the `Is Edge` flag — is
-written to `h2mm_dwells.csv`, and **Dwells in ndX** opens exactly that table
-in ndX (**Export dwells** writes it as CSV). Gate on state and duration and
+The per-dwell table has one row per Viterbi dwell, with its state, photon count,
+duration, measured E/S, per-colour mean micro-time and the `Is Edge` flag. It is
+the table `h2mm dwells` of the run. **Dwells in ndX** opens it in ndX, and
+**Export dwells** writes it as CSV (`h2mm_dwells.csv`). Gate on state and duration and
 plot any pair of columns against each other. `Is Edge` marks dwells cut off by the end of the
 burst. Do not drop them to read off rates: the dwells that remain are too short on average
-({ref}`why <concept-h2mm>`). Take the rates from the transition matrix. The window and the CSV use the same table.
+({ref}`why <concept-h2mm>`). Take the rates from the transition matrix.
 
 ```{figure} figures/30_h2mm_results.png
 :name: fig-30-h2mm-results
@@ -119,8 +119,9 @@ waiting time `> 1.54e+03` ms; for the rare S3 it is 0.14 s and the bound is `< 7
 *Dwell FRET* kinetic scheme draws no arrow for such a transition. Most
 such rates sit at the numerical floor of the transition matrix (1e-12 per tick,
 7.4e-05 1/s on this sample's 13.5 ns clock). In the four-state fit above,
-S0 → S2/S3, S2 → S3 and S3 → S0/S1 are bounds; S1 → S0 = 1.1 1/s is the slowest
-listed rate. It rests on about one event (1.1 1/s × 0.28 × 3.96 s). Check such a rate with **Bootstrap**.
+S0 → S2/S3, S1 → S0, S2 → S3 and S3 → S0/S1 are bounds. With the engine
+*Exact EM (float64)* the same scan lists S1 → S0 = 2.1 1/s. That rate rests on
+about two events (2.1 1/s × 0.28 × 3.96 s). Check such a rate with **Bootstrap**.
 
 ## See also
 

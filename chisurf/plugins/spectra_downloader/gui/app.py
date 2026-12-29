@@ -3,7 +3,7 @@
 Four panels (Overview, Browse, Download, Add to MMFDB) behind a navigation list. Every form is a
 spec drawn by ``emtk.view_form`` with this app (or a small model) as the model: the Overview fields and the endpoint
 form are ``overview.view.json`` / ``endpoint_auth.view.json``, the component detail is the
-mmfdb-admin ``fluorophore.view.json``, and the rest is ``spectra_emtk.view.json``. Tables are ``data_table`` sections.
+mmfdb-admin ``fluorophore.view.json``, and the rest is ``spectra.view.json``. Tables are ``data_table`` sections.
 Each scraper runs as a subprocess streamed into the log, an import into the MMFDB is asked for
 and logged; nothing here touches the network except what the user starts.
 """
@@ -30,7 +30,7 @@ from chisurf.plugins.emtk_layout import (
     window_size,
 )
 
-from .native import SpectraState
+from .state import SpectraState
 from .translations import LOCALES, TOOLTIPS, install, tr
 
 HERE = Path(__file__).parent
@@ -45,7 +45,7 @@ HEADER = 0.0
 
 
 def _optical_view():
-    """The mmfdb-admin component detail spec (found by path: importing its package would import Qt)."""
+    """The mmfdb-admin component detail spec (found by path, without importing its package)."""
     return (
         Path(__file__).resolve().parents[2]
         / "core"
@@ -111,9 +111,7 @@ class SpectraApp(TourTarget, ImApp):
         for key in ("properties", "metadata"):
             self.forms[key] = FormState(on_used=self.used)
         self.forms["endpoint"] = FormState(on_used=self.used)
-        self.sources_json = json.loads(
-            (HERE / "spectra_emtk.view.json").read_text(encoding="utf-8")
-        )
+        self.sources_json = json.loads((HERE / "spectra.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.sources_json, (1100, 720))
         self.specs, self.spec_locale = {}, None
         self.help = EmTkHelpWindow(

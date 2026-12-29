@@ -1,4 +1,4 @@
-"""Qt-free model of the emtk pixel-wise MLE window (the analysis is :class:`~.view_model.PixelMleViewModel`)."""
+"""Model of the emtk pixel-wise MLE window (the analysis is :class:`~.view_model.PixelMleViewModel`)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Headless tests for the Qt-free molecule-wise MLE core.
+"""Headless tests for the molecule-wise MLE core.
 
 Driven by the shared synthetic CLSM generator
 (:func:`chisurf.core.fluorescence.imaging.simulate.simulate_clsm_molecules`):

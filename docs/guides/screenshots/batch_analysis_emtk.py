@@ -1,6 +1,6 @@
 """Figures of the Batch Analysis wizard (the native emtk app) for guide 78, on real fits of the ibh decays.
 
-Usage (repository root, ``QT_QPA_PLATFORM=offscreen``, ``PYTHONPATH`` with the repository and emtk)::
+Usage (repository root, ``PYTHONPATH`` with the repository and emtk)::
 
     python docs/guides/screenshots/batch_analysis_emtk.py
 

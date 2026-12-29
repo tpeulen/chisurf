@@ -2,7 +2,6 @@
 
 * R16 — the ``evaluate`` command's ``--pdb-dir`` / ``--top`` + ``--traj`` flags and
   the pure ``_resolve_evaluate_mode`` selector.
-* R09 — ``--av-backend`` on ``imp dock`` routes into the docking request.
 
 The AV-computing / IMP functions are monkeypatched, so nothing here needs an AV
 backend, IMP, or external data — only flag parsing and dispatch wiring are tested.
@@ -20,7 +19,7 @@ from ..cli.main import _resolve_evaluate_mode, main
 # R16 — _resolve_evaluate_mode (pure)
 # --------------------------------------------------------------------------------------
 def test_resolve_single_pdb():
-    assert _resolve_evaluate_mode("s.pdb", None, None, None, None) == (
+    assert _resolve_evaluate_mode("s.pdb", None, None, None) == (
         "Single PDB File",
         "s.pdb",
         None,
@@ -28,11 +27,11 @@ def test_resolve_single_pdb():
 
 
 def test_resolve_pdb_dir_flag_wins():
-    assert _resolve_evaluate_mode("s.pdb", "d/", None, None, None) == ("PDB Directory", "d/", None)
+    assert _resolve_evaluate_mode("s.pdb", "d/", None, None) == ("PDB Directory", "d/", None)
 
 
 def test_resolve_top_and_traj():
-    assert _resolve_evaluate_mode(None, None, "t.pdb", "j.dcd", None) == (
+    assert _resolve_evaluate_mode(None, None, "t.pdb", "j.dcd") == (
         "MDTraj Trajectory",
         "t.pdb",
         "j.dcd",
@@ -40,29 +39,21 @@ def test_resolve_top_and_traj():
 
 
 def test_resolve_pdb_as_topology_with_traj():
-    assert _resolve_evaluate_mode("t.pdb", None, None, "j.dcd", None) == (
+    assert _resolve_evaluate_mode("t.pdb", None, None, "j.dcd") == (
         "MDTraj Trajectory",
         "t.pdb",
         "j.dcd",
     )
 
 
-def test_resolve_legacy_input_type_directory():
-    assert _resolve_evaluate_mode("d/", None, None, None, "PDB Directory") == (
-        "PDB Directory",
-        "d/",
-        None,
-    )
-
-
 def test_resolve_requires_some_input():
     with pytest.raises(ValueError):
-        _resolve_evaluate_mode(None, None, None, None, None)
+        _resolve_evaluate_mode(None, None, None, None)
 
 
 def test_resolve_traj_without_topology_raises():
     with pytest.raises(ValueError):
-        _resolve_evaluate_mode(None, None, None, "j.dcd", None)
+        _resolve_evaluate_mode(None, None, None, "j.dcd")
 
 
 # --------------------------------------------------------------------------------------
@@ -78,9 +69,8 @@ class _FakeStorage:
 
 
 def _stub_evaluate_env(monkeypatch):
-    from ..core import av, evaluate, io
+    from ..core import evaluate, io
 
-    monkeypatch.setattr(av, "select_backend", lambda *a, **k: None)
     monkeypatch.setattr(io, "read_fps_json", lambda p: ({}, {}, None, None))
     monkeypatch.setattr(io, "read_evaluators_json", lambda p: [object()])  # non-empty
     return evaluate
@@ -126,30 +116,3 @@ def test_evaluate_cli_no_input_errors(tmp_path, monkeypatch):
     res = CliRunner().invoke(main, ["evaluate", "--fps", "f.json", "--output", str(out)])
     assert res.exit_code != 0
     assert "Provide one of" in res.output
-
-
-# --------------------------------------------------------------------------------------
-# R09 — --av-backend routes into the imp-dock request
-# --------------------------------------------------------------------------------------
-def test_imp_dock_passes_av_backend(monkeypatch):
-    from ..api import operations as ops
-
-    captured = {}
-    monkeypatch.setattr(ops, "dock", lambda req, **k: (captured.update(req), {"status": "ok"})[1])
-    res = CliRunner().invoke(
-        main,
-        [
-            "imp",
-            "dock",
-            "--pdb",
-            "a.pdb",
-            "--fps",
-            "f.json",
-            "--out",
-            "/o",
-            "--av-backend",
-            "labellib",
-        ],
-    )
-    assert res.exit_code == 0, res.output
-    assert captured["av_backend"] == "labellib"

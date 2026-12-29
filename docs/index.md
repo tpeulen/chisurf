@@ -13,6 +13,11 @@ counted: fluorescence decays (TCSPC), correlation curves (FCS), single-molecule
 bursts (smFRET), and scanned images. It fits models with physical parameters,
 to one data set or to several at once.
 
+New to ChiSurf? {ref}`Install it <first-hour-install>`, look at
+{ref}`the main window <getting-started-main-window>`, make a
+{ref}`first fit <first-hour-first-fit>` with an example whose answer is known,
+and then find the path for your own data in {ref}`intro-data-to-path`.
+
 The documentation is written to be read from the beginning:
 
 1. **Getting started** says what ChiSurf is for, which measurement answers

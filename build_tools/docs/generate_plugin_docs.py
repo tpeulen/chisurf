@@ -233,6 +233,16 @@ def _display_parts(display_name: str, fallback: str) -> tuple:
     return "Uncategorized", dn
 
 
+def _menu_path(category: str) -> str:
+    """The path a user follows in the menu bar, the **Tools** tree and the ribbon.
+
+    A tool named ``Setup:...`` has no menu of its own: the program lists it under
+    *File*, in the group *Setup* (``SPECIAL_TABS`` of ``chisurf.core.plugin.ribbon_layout``).
+    """
+    first = category.split(" → ")[0]
+    return f"File → {category}" if first == "Setup" else category
+
+
 def _discovered_plugins() -> list:
     """Every plugin the application itself discovers, manifest or not."""
     try:
@@ -360,7 +370,7 @@ def _where(manifest: dict, category: str, leaf: str) -> list:
     links = _program_links()
     if links is None or pid not in links.tools():
         return []
-    place = "Open the tool" if manifest.get("menu_hidden") else f"{category} → {leaf}"
+    place = "Open the tool" if manifest.get("menu_hidden") else f"{_menu_path(category)} → {leaf}"
     shown = [f"[{place}](chisurf:tool/{pid})"]
     if links.has_example(pid):
         shown.append(f"[load the example](chisurf:example/{pid})")
@@ -465,7 +475,7 @@ def _plugin_page(manifest: dict, plugin_dir: pathlib.Path, registry_params: dict
         out.append(f"| Menu path | not in the menus{where}; "
                    f"display name {category} → **{leaf}** |")
     else:
-        out.append(f"| Menu path | {category} → **{leaf}** |")
+        out.append(f"| Menu path | {_menu_path(category)} → **{leaf}** |")
     if manifest.get("categories"):
         out.append(f"| Categories | {', '.join(manifest['categories'])} |")
     if manifest.get("version"):
@@ -703,12 +713,6 @@ def generate() -> None:
 
     print(f"Wrote {written} plugin pages + catalogue to {plugins_dir}")
     print(f"Wrote parameter glossary ({len(registry_params)} params)")
-
-
-# Backwards-compatible entry point used by the docs pipeline.
-def generate_plugin_md(output_path=None) -> None:  # noqa: D401
-    """Compatibility shim: regenerate the full plugin & parameter reference."""
-    generate()
 
 
 if __name__ == "__main__":

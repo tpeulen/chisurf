@@ -1,4 +1,4 @@
-"""Qt-free computational core for pixel-wise FLIM maximum-likelihood fitting.
+"""Computational core for pixel-wise FLIM maximum-likelihood fitting.
 
 See :mod:`chisurf.plugins.microscopy.img_pixel_mle.core.pixel_mle`.
 """

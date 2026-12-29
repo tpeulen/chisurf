@@ -7,7 +7,7 @@ tags: [guides, photons, bursts, kinetics, hmm]
 
 # Binned photon traces (MCS)
 
-**No data at hand?** The Trace Browser's **Load example** (on the setup page and beside *Open…*) accepts the detector setup as it stands and opens two simulated two-state photon files (`demos/trace_browser` in the settings folder); the guided tour starts from it. `chisurf.plugins.tttr.trace_browser.demo.make_demo()` returns the folder.
+**No data at hand?** The Trace Browser's **Load example** (in the first row of both pages) accepts the detector setup as it stands and opens two simulated two-state photon files (`demos/trace_browser` in the settings folder); the guided tour starts from it. `chisurf.plugins.tttr.trace_browser.demo.make_demo()` returns the folder.
 
 :::{admonition} Theory
 :class: seealso
@@ -62,14 +62,16 @@ window holds the controls and the file table (**File**, **Rating** 0–3,
 right window the trace of the selected file: one line per detector plus their
 sum, the count histogram beside it, and the **Annotation** box (the same text
 as the Notes cell; ratings and notes are stored in a metadata file in the
-folder). **Open…** (or a dropped folder) chooses the folder, **Include
+folder). The **Input** table lists the photon files of the Datasets (drop files
+on the ChiSurf window to add them): select rows and press **Use selected**, and
+the files are listed from their folder, which **Folder** shows. **Include
 subfolders**, **Filter** (rating), **Bin window (ms)** (fractional values
 allowed) and **Y min / Y max** shape the list and the plot; **Precompute**
 caches the traces of all listed files in the background, **Clear** and
 **Clear caches** reset the list or the caches.
 
-The buttons under the folder row act on the selected files (click a row, or
-**Select all**):
+The buttons above the folder row act on the files selected in the file table
+(click a row, or **Select all**):
 
 | Button | What it does |
 |---|---|
@@ -131,9 +133,9 @@ Binned photon trace (MCS).
 
 ## Cancel an HMM fit or BIC scan
 
-In the Intensity Trace tool, press **Load example**, open the **HMM** tab and
-press **Compute HMM** or **BIC Elbow**. While it fits, **Cancel** in the top row
-is enabled; it stops at the next iteration and keeps the previous results — a
+In the Intensity trace tool, press **Load example**, open the **HMM** tab and
+press **Compute HMM** or **BIC Elbow**. While it fits, **Cancel** beside the two
+buttons is enabled; it stops at the next iteration and keeps the previous results — a
 partial fit is not exported. Closing the tool cancels too.
 
 ![Cancel during an HMM fit: the trace and the earlier results stay](figures/intensity_trace_cancelled.png)

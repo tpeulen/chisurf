@@ -1,7 +1,6 @@
 """Command-line interface for filtered FCS filter computation."""
 
 import sys
-from pathlib import Path  # noqa: F401  (kept for click.Path users / scripts)
 
 import click
 

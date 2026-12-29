@@ -3,8 +3,8 @@
 Left: the TTTR file queue (add/clear) and the detector-channel source — a
 saved detector setup from the canonical store, converted into the channel
 definition the model computes with. Right: the count-rate-vs-file plot and
-the per-channel results table, with the Calculate / Save actions. The widget
-(:class:`~.controller.CountRateController`) keeps the Qt-free
+the per-channel results table, with the Calculate / Save actions. The controller
+(:class:`~.controller.CountRateController`) keeps the
 :class:`~..view_model.CountRateViewModel` and injects the channels provider;
 this app renders its state.
 """

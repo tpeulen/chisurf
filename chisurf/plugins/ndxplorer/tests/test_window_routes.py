@@ -135,7 +135,7 @@ def test_a_table_handed_over_is_shown(make, monkeypatch):
     from chisurf.core.plugin import handoff
     from chisurf.plugins.ndxplorer.gui.app import show_table_in_ndx
 
-    monkeypatch.setattr(handoff, "available", lambda *a: False)  # the --qt shell
+    monkeypatch.setattr(handoff, "available", lambda *a: False)  # no main window
     app = make(session_autosave=False)
     source = DataSource.from_columns({"I_DD": [10.0, 20.0, 30.0], "I_DA": [4.0, 8.0, 3.0]})
     assert show_table_in_ndx(source) is app
@@ -234,7 +234,7 @@ def test_with_no_window_at_all_the_route_says_why(monkeypatch):
 
 
 def test_the_calibration_bridge_finds_the_open_windows(make):
-    """Accurate FRET's Load from / Push to ndX find every open window, without Qt."""
+    """Accurate FRET's Load from / Push to ndX find every open window."""
     from chisurf.plugins.ndxplorer.calibration_bridge import find_ndx_windows
 
     before = len(find_ndx_windows())
@@ -386,7 +386,7 @@ def test_a_burst_run_of_the_workspace_opens_by_its_address(make, tmp_path, monke
             app.poll() if hasattr(app, "poll") else None
             time.sleep(0.05)
         assert app.model.has_data, app.model.error
-        assert app.model.source.size == 120
+        assert app.model.source.size == 60  # the bursts of the example, no rows for the gaps
         assert pathlib.Path(app.model.path) == pathlib.Path(run.address)
         assert (
             app.panel.dataset_identifier

@@ -1,9 +1,9 @@
 """The emtk side of a per-pixel imaging tool (intensity, mean micro-time, phasor, N&B).
 
 ``PixelModelMixin`` goes in front of an :class:`~chisurf.plugins.microscopy.imaging_common.base.ImagingMapViewModel`
-subclass (the analysis, shared unchanged with the Qt tool) and adds what a window without a toolbar and a status bar needs:
+subclass (the analysis) and adds what a window without a toolbar and a status bar needs:
 the action methods the spec's buttons call, the worker bodies, a status line, the file-dialog requests, the snapshot copy the
-worker runs on and the imaging hub's adapters. Nothing here imports Qt.
+worker runs on and the imaging hub's adapters.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 else:
     _Host = object
 
-#: Files the Open dialog lists (the Qt file field's photon-stream types).
+#: Files the Open dialog lists.
 PHOTON_FILE_FILTER = "Photon streams (*.ptu *.pto *.ht3 *.pt3 *.spc);;All files (*)"
 HDF5_FILE_FILTER = "Imaging HDF5 (*.h5 *.hdf5);;All files (*)"
 
@@ -97,7 +97,7 @@ class PixelModelMixin(WindowsPreflightMixin, EmtkModelMixin, _Host):
         self.request_dialog("database")
 
     def open_path(self, path: str) -> None:
-        """Select *path* (a dialog, a picker or a typed path): the maps are computed when Run is pressed, as in the Qt tool."""
+        """Select *path* (a dialog, a picker or a typed path): the maps are computed when Run is pressed."""
         if not path:
             return
         self.remember_folder(path)
@@ -110,7 +110,7 @@ class PixelModelMixin(WindowsPreflightMixin, EmtkModelMixin, _Host):
             self.select_file(value)
 
     def select_file(self, path: str) -> None:
-        """Adopt a new source file and drop the previous result (the Qt file field only selected)."""
+        """Adopt a new source file and drop the previous result."""
         if path != self.filename or not self._columns:
             self._by_window = {}
             self._columns = {}
@@ -127,7 +127,7 @@ class PixelModelMixin(WindowsPreflightMixin, EmtkModelMixin, _Host):
 
     # -- running ------------------------------------------------------------- #
     def run_maps(self) -> None:
-        """Compute every detector window in the background (the Qt Run)."""
+        """Compute every detector window in the background."""
         if not self.filename:
             self.results_text = "No file selected."
             self.status_line = "No file selected."
@@ -223,7 +223,7 @@ class PixelModelMixin(WindowsPreflightMixin, EmtkModelMixin, _Host):
 
     # -- the outputs -------------------------------------------------------------- #
     def request_hdf5(self) -> None:
-        """Write the columns to the imaging HDF5: the pipeline's file when there is one, otherwise a chosen one (the Qt HDF5 action)."""
+        """Write the columns to the imaging HDF5: the pipeline's file when there is one, otherwise a chosen one."""
         if not self._columns:
             self.status_line = "Nothing to add — press Run first."
             self.results_text = self.status_line
@@ -248,7 +248,7 @@ class PixelModelMixin(WindowsPreflightMixin, EmtkModelMixin, _Host):
         self.run_job("hdf5_job")
 
     def hdf5_job(self) -> None:
-        """The worker body: write the file and remember it pipeline-wide (the Qt ``add_to_hdf5``)."""
+        """The worker body: write the file and remember it pipeline-wide."""
         path = self._pending_path
         added = self._write_hdf5(path)
         self._register_hdf5_snapshot(path)
@@ -260,7 +260,7 @@ class PixelModelMixin(WindowsPreflightMixin, EmtkModelMixin, _Host):
         self.notify("saved")
 
     def save_container(self) -> None:
-        """Write the maps into the source's container (the Qt tool did this when it closed)."""
+        """Write the maps into the source's container."""
         if not self._columns:
             self.status_line = "Nothing to save — press Run first."
             return
@@ -276,7 +276,7 @@ class PixelModelMixin(WindowsPreflightMixin, EmtkModelMixin, _Host):
         self.notify("saved")
 
     def open_ndx(self) -> None:
-        """Explore the live table in ndX (the Qt ndX action opened a window; the app shows it over the maps)."""
+        """Explore the live table in ndX, shown over the maps."""
         table = self.to_table()
         if table is None:
             self.status_line = "Nothing to explore — press Run first."

@@ -116,7 +116,7 @@ stream. For a two-colour burst search, select **Coincident (multi-detector)** an
 detectors: the resulting bursts require overlapping detections in those streams. The selected
 burst intervals retain the other channels for subsequent analysis.
 
-The search finds candidate intervals; the **Filter → Min photons** setting then limits which
+The search finds candidate intervals; the **Filter → Min photons per burst** setting then limits which
 bursts are kept. The default is 60 photons. The search's own minimum and threshold control its
 sensitivity and are separate from that final size filter. CUSUM/SPRT compares an estimated
 background rate with a higher signal rate; increasing its signal/background ratio makes the
@@ -181,12 +181,12 @@ The **Filter settings** tab holds:
 | **Save as setup default** | — | Stores the burst parameters as the selected detector setup's defaults. |
 | **Channel selection** → **Detector**, **Micro-time window** | All | Detector and PIE-window gate applied before the search. |
 | **Macro time interval** | upper bound 0.15 ms, merge gap 3 | Accepted inter-photon times dT (**Use min dT** / **Use max dT**); gaps of up to **Merge gap** photons are bridged (**Fill gaps**). |
-| **Filter** → **Filter on** / **Invert**, **Min photons**, **Count-rate photons** | on / off, 60, 5 | Apply the search; **Invert** keeps the photons it rejects. |
+| **Filter** → **Filter on** / **Invert**, **Min photons per burst**, **Count-rate photons** | on / off, 60, 5 | Apply the search; **Invert** keeps the photons it rejects. |
 
 The visible window is not a filter setting: **Start**, **Length** and the count-rate **Bin**
 (with the **All photons** / **Selected photons** layers) sit above the plots of the
 **Count rate**, **Inter-photon time** and **Micro-time decay** tabs, in Simple mode too
-(default: a 10 s window, 1 ms bins). The count-rate trace is in kHz. The **histogram** shows
+(default: a 10 s window, 0.25 ms bins). The count-rate trace is in kHz. The **histogram** shows
 the bursts of the visible window (its title gives their number); burst duration is one of its
 features, so there is no separate duration tab. A range set for another feature resets to the
 data. The decay is binned as the setup reads the micro-times (its micro-time binning); the
@@ -277,7 +277,7 @@ On a 12 M-photon, 311 MB PTU file one search takes 2.1 s. Four such files take
 
 The standard pipeline (Simple mode: files in, **Run remaining**) goes from files to
 fitted burst lifetimes in about 6 s on that file, and no single frame of the
-window takes longer than about 0.25 s. Four things make that possible:
+window takes longer than about 0.25 s. This is how:
 
 - Each step's work starts ahead of time:
   - the burst search itself: as soon as the step knows the files, the setup and
@@ -302,22 +302,19 @@ window takes longer than about 0.25 s. Four things make that possible:
     [Lifetimes from bursts](21_lifetime_from_bursts.md);
   - the photon file is read in the background as soon as Data Selection has it;
   - the modules the steps need are loaded in the background when the window
-    opens;
-  - Burst MLE takes the new bursts in its background job, with its setup and
-    its IRF and background prepared in the same job.
+    opens.
 - The burst fit splits each measurement's bursts into chunks and spreads them
   over every core. Its worker processes stay alive between fits and are
   started while MLE prepares.
 - **Run remaining** runs Burst MLE's fit as well: once the preparation is done, the
   fit starts.
 - The project's analysis container is created while the file sits in Data
-  Selection. Linking the photons hashes the whole file (1.5 s for 300 MB), and
-  the first search used to wait for that.
+  Selection, because linking the photons hashes the whole file (1.5 s for
+  300 MB).
 - In Simple mode, BVA and 2CDE start as soon as the bursts are there, each in
   a worker process of its own, so they compute while you set up Burst MLE. They
   write into the container exactly what the step computes itself, and the step
   then shows the result.
-- The photon file is read once for the whole pipeline (see above).
 
 ## Result
 

@@ -48,8 +48,9 @@ opened). The middle holds two plots: **FRET line** ($E$ against
 $\langle\tau\rangle_F$) and **τ_X(τ_F)** (species- against
 fluorescence-weighted lifetime, with the grey diagonal $\tau_X = \tau_F$); the
 wheel zooms and a drag pans them. The **Actions** bar at the bottom (**Add FRET
-line**, **Save CSV**, **Push to ndX**, **Help**, **Guide**) stays visible
-whatever tab is open. **Guide** walks through a static and a dynamic line. The
+line**, **Save CSV**, **Push to ndX**) stays visible whatever tab is open.
+**Help**, **Guide** and **Load example** are the first row of every tab on the
+left. **Guide** walks through a static and a dynamic line. The
 window opens at 640×480; on a narrow window the model editor is a full-width
 tab, and a saved layout takes precedence.
 
@@ -99,8 +100,8 @@ is not a claim that a measured population has one structure
 **Components** — the models whose lifetime spectra are mixed.
 
 1. **Model**: *FRET: FD (Gaussian)* (Gaussian distance distributions),
-   *FRET: FD (Worm-like chain)*, *FRET: FD (Discrete)* (sharp distances) or
-   *Lifetime* (plain exponentials, no FRET). Changing it replaces the selected
+   *FRET: FD (Worm-like chain)*, *FRET: FD (Discrete)* (sharp distances; *FRET: Fixed
+   distance* is the same model) or *Lifetime* (plain exponentials, no FRET). Changing it replaces the selected
    component.
 2. The table lists the components (**C0**, **C1**, ... with model and weight); select
    a row to edit that component in the editor. **Add** appends a component of the
@@ -126,12 +127,13 @@ cell to type a number, click a *Fixed* or *Bounds* box to flip it. The groups th
   becomes a spread of rates. That distribution is the one **compute κ²** left on the component, and
   the isotropic one of random orientations until anything was computed. The two are different lines:
   for the standard Gaussian line (R0 = 52 Å, σ = 6 Å, τ_D0 = 4 ns) the static-κ² line lies up to ΔE
-  = 0.17 below the dynamic one at the same mean distance, and at R_DA = 20 Å its τ_F is 1.2 ns
-  instead of 0.1 ns, because the molecules with small κ² still emit (the exact value is 2 ns; the κ²
-  grid of the program starts at 0.01). **show κ²** draws the distribution in use (in dynamic mode,
-  the one scalar κ²) and what it does to the apparent distance, **compute κ²** derives one from the
-  dyes' anisotropies, **calc R0** opens the Förster-radius calculator. See
-  {ref}`concept-kappa2-orientation`.
+  = 0.17 below the dynamic one at the same mean distance, and at R_DA = 20 Å its τ_F is 2.1 ns
+  instead of 0.1 ns, because the molecules with small κ² still emit. **time-resolved κ²** averages
+  κ² over the time since excitation from the motion of the two dyes, which **dye motion** sets
+  (rotational diffusion coefficient and order parameter of each dye). **show κ²** draws the
+  distribution in use (in dynamic mode, the one scalar κ²) and what it does to the apparent
+  distance, **compute κ²** derives one from the dyes' anisotropies, **calc R0** opens the
+  Förster-radius calculator. See {ref}`concept-kappa2-orientation`.
 * **Gaussian distances** (or **Discrete distances**, or the chain parameters):
   R_DA, the width w (= σ, the linker width), the shape k, and the amplitude x
   of each distance (`RDA0`, `s0`, `k0`, `x0` for the first). **Add
@@ -180,7 +182,7 @@ with two distances (**Add subcomponent** under *distances*), sweeping the amplit
 ## Read the result
 
 With τ_D0 = 4 ns, R0 = 52 Å and σ = 6 Å, the static line runs from E = 0.99 (R_DA = 20 Å,
-τ_F = 0.14 ns) through E = 0.56 (50 Å, 1.99 ns) to E = 0.021 (100 Å, 3.92 ns). It lies above
+τ_F = 0.13 ns) through E = 0.56 (50 Å, 1.99 ns) to E = 0.021 (100 Å, 3.92 ns). It lies above
 the diagonal $E = 1 - \tau_F/\tau_{D(0)}$ by up to 0.08, near E ≈ 0.8 (R_DA ≈ 40 Å). (The *FD
 (Gaussian)* component labels the same points with distances about 1 Å larger, see *Known defects*.) At τ_F = 2.0 ns it passes through E = 0.559 against 0.500 on the
 diagonal.
@@ -322,9 +324,7 @@ closed form (see below). The curve $E(\tau_F)$ is the same either way.
 * **A σ below about 1 Å in *FD (Gaussian)* is a single distance.** The points of the
   distance axis are 5 % apart (2.6 Å at 50 Å). A narrower Gaussian is shared between
   the two points around its mean, and E is that of the single distance to within
-  0.002 (21 to 100 Å), also at σ = 0. Older versions used the nearest point
-  (E = 0.585 instead of 0.559 at 50 Å) or gave NaN. *FD (Discrete)* has no axis and
-  no such error.
+  0.002 (21 to 100 Å), also at σ = 0. *FD (Discrete)* has no axis and no such error.
 
 ## See also
 

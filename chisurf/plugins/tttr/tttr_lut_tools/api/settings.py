@@ -1,4 +1,4 @@
-"""``settings.tttr.json`` build/load + LUT correction application (no Qt).
+"""``settings.tttr.json`` build/load + LUT correction application.
 
 This is the *consumer* side of the LUT pipeline: it takes computed LUTs, assigns
 them to routing channels, applies them to TTTR data, and (de)serializes the

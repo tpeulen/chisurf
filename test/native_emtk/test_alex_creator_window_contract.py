@@ -21,13 +21,13 @@ def test_raw_primary_reaches_the_real_factory(tmp_path, monkeypatch):
     isolate(tmp_path, monkeypatch)
     from chisurf.plugins.tttr.ptu_alex_creator.gui import app as owner
 
-    original = Path(owner.__file__).with_name("alex_emtk.view.json").read_bytes()
+    original = Path(owner.__file__).with_name("alex.view.json").read_bytes()
     app = attach_native_state("alex_primary", owner.make_app(state_path=tmp_path / "state.json"))
     try:
         assert json.loads(original)["window"] == {"width": 1100, "height": 720}
         assert app.window_size == (1100, 720)
         Driver(app, size=app.window_size).draw(3)
-        assert Path(owner.__file__).with_name("alex_emtk.view.json").read_bytes() == original
+        assert Path(owner.__file__).with_name("alex.view.json").read_bytes() == original
     finally:
         app.close()
 

@@ -1056,13 +1056,6 @@
     "sha256": "07a6a114f5e65d1029a66dde7a56f28b3c967b51b88fa9bbbaf12cdb892bbd82",
     "status": "ai-reviewed"
   },
-  "plugins/vv_vh_anisotropy.md": {
-    "date": "2026-12-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "f22b849aef740f3492c405d6f728fe221f7dbd157e2ba882a2374ca051c64502",
-    "status": "ai-reviewed"
-  },
   "plugins/vv_vh_g_factor.md": {
     "date": "2026-12-28",
     "reviewer": "agent",

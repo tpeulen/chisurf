@@ -8,8 +8,8 @@ A photon file (TTTR) of a scan, or an image. [Load example](chisurf:example/spot
 
 ## Steps
 
-1. Pick the image and choose a [Workflow](chisurf:tool/spot_finder#workflow), a set of settings for one kind of object.
-2. Press [Preview](chisurf:tool/spot_finder#Preview) and look at the [regions](chisurf:tool/spot_finder#Regions). Change **Threshold** and **Min area** until they are the objects you see.
+1. Select the images in the table at the top and press **Use selected**. Choose a [Workflow](chisurf:tool/spot_finder#workflow), a set of settings for one kind of object.
+2. Press [Preview](chisurf:tool/spot_finder#Preview) and look at the [regions](chisurf:tool/spot_finder#Regions). Change **Threshold** and **Min area (px)** until they are the objects you see.
 3. For an object that was missed, tick [Pick by clicking](chisurf:tool/spot_finder#Pick%20by%20clicking), click on it and press **Add picks**.
 4. Press [Detect](chisurf:tool/spot_finder#Detect). The regions are written.
 5. Fit the lifetime of each region with [Region MLE](chisurf:tool/region_mle).
@@ -45,11 +45,11 @@ to reject hot pixels), **objects** (connected components, no splitting).
 The same workflows are available on the command line:
 
 ```
-spot-finder workflows                       # what is shipped
-spot-finder detect FILE …                   # the standard workflow
-spot-finder detect --workflow camera_spots FILE …
-spot-finder run recipe.json FILE …          # a recipe of your own
-spot-finder detect --save-workflow mine.json FILE …
+csc spot-finder workflows                       # what is shipped
+csc spot-finder detect FILE …                   # the standard workflow
+csc spot-finder detect --workflow camera_spots FILE …
+csc spot-finder run recipe.json FILE …          # a recipe of your own
+csc spot-finder detect --save-workflow mine.json FILE …
 ```
 
 An option you do not type does not override the workflow; an unknown setting in
@@ -84,9 +84,9 @@ Every input gets a row in the **Run** tab — `ok`, `empty`, `failed` or
 
 ## Problems
 
-- Hundreds of tiny regions: noise. Raise **Smoothing σ** or **Min area**.
+- Hundreds of tiny regions: noise. Raise **Smoothing σ** or **Min area (px)**.
 - Two objects are one region: use the method `watershed`. One object is cut in two: use `threshold`.
-- Nothing is found on photon counts with `camera_spots`: its threshold is meant for images scaled to one.
+- Thousands of regions on photon counts with `camera_spots`: its threshold of 0.05 is meant for images scaled to one. Raise **Threshold**.
 
 ## The example
 

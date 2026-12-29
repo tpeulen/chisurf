@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: 'Parameter uncertainty: priors, sampling and convergence'
-description: 'Theory: Parameter uncertainty · Code: chisurf.core.fitting.priors, chisurf.core.fitting.sample, chisurf.core.fitting.diagnostics'
+description: From a converged fit to an uncertainty you can defend - attach priors, sample the posterior, check the chain, and read the result in the fit window.
 tags: [guides, uncertainty, sampling, fitting]
 ---
 
@@ -160,10 +160,9 @@ for e in fit.posterior_summary(p_value=0.68):
 
 On a deliberately collinear three-parameter fit, effective samples per 1000
 model evaluations: `blocked` 64, `ensemble` 26, `mcmc` 0.4. The diagonal
-proposal of `mcmc` produced 4 effective samples out of 8000 draws — it is kept
-for compatibility, not recommended. `emcee` is still accepted as the historical
-name of `ensemble`; the sampler itself is in-tree (`chisurf.core.fitting.ensemble`)
-and pulls in no external package.
+proposal of `mcmc` produced 4 effective samples out of 8000 draws: it is not
+recommended. `emcee` is a second name of `ensemble`; the sampler is part of
+ChiSurf (`chisurf.core.fitting.ensemble`) and needs no other package.
 
 ## 6. Global fits
 
@@ -278,9 +277,9 @@ Look for **warm-coloured edges**, labelled with both numbers:
         bar derived from one understate it
 ```
 
-A correlation of `+0.02` is below any threshold you would set, so before this
-existed **no edge was drawn at all** between two parameters that determine each
-other almost completely. When you see one:
+A correlation of `+0.02` is below any threshold you would set: a correlation
+matrix shows no relation between two parameters that determine each other
+almost completely. When you see such an edge:
 
 - Do not quote those two as independently measured, whatever the correlation
   matrix says.
@@ -335,7 +334,7 @@ The same is available over RPC as `fit.reweight_prior`. It needs a stored chain,
 so run a sampling job first; a fit that has never been sampled returns an error
 rather than an invented answer.
 
-## 10. Opening the chains in nDXplorer
+## 10. Opening the chains in ndX
 
 A sampling run leaves a timestamped folder behind:
 
@@ -347,7 +346,7 @@ sampling/2026-07-28_13-53-19/
 ```
 
 The chains are written as tab-separated text (`.er4`) or as an HDF5 table
-(`.h5`, one dataset per column), chosen in the **Chains** field behind **Settings…** in the Fit box or with `chain_format` (`optimization.sampling.chain_format` for the
+(`.h5`, one dataset per column), chosen in the **Chains** field behind **Settings…** in the **Fit** section or with `chain_format` (`optimization.sampling.chain_format` for the
 default). Text reads anywhere, which is why it is the default; HDF5 is about
 **three times smaller**, which is what matters once a run is long enough to be
 worth keeping — measured 0.60 MB against 0.20 MB for 3 × 2000 draws of a
@@ -502,19 +501,18 @@ symmetric, only that nothing has checked.
 
 ## 12. In the GUI
 
-The **Sample…** button in the Fit box of the **Analysis** dock runs the same code.
+The **Sample…** button in the **Fit** section of the **Analysis** dock runs the same code.
 Everything that configures the run sits behind **Settings…** beside it — the sampler
 (`optimization.sampling.method`, `blocked` by default) and its own settings, the
 chain format, **Runs** and **Steps** (`n_runs`, `steps`; 10 and 1000 as shipped),
 and the optimiser tolerances. They are written to your settings, because they
-are shared by every fit; the controller itself keeps only what belongs to this
-fit (dataset, range, stored result).
+are shared by every fit.
 
 ```{figure} figures/39_sampling_controls.png
 :name: fig-39-sampling-controls
 :width: 100%
 
-Left: the Fit box on the §1 fit — **Sample…** starts the job. Right: the
+Left: the **Fit** section on the §1 fit — **Sample…** starts the job. Right: the
 form **Settings…** opens, with the sampler panel (which fields appear depends on the
 sampler chosen), the run length, and the optimiser.
 ```
@@ -584,8 +582,8 @@ need to poll progress.
 ## 15. Error bars on the quantities you publish
 
 The FRET efficiency, `<tau>x` and `<tau>F` are *derived*: computed from the
-fitted parameters, never fitted themselves, and printed for years as bare
-numbers. They now come with intervals, in the fit report:
+fitted parameters, never fitted themselves. The fit report gives them with
+intervals:
 
 ```
   Derived quantities
@@ -616,7 +614,7 @@ Read the `Method` column before the numbers:
 skew. For a ratio such as the FRET efficiency that is a real problem rather than
 a caveat: measured on a fit with a moderately determined denominator, the one
 symmetric width was 60 % too wide above and 1.7× too narrow below at the same
-time. **Sample the fit** and the row switches to `posterior draws` by itself.
+time. Sample the fit and the row switches to `posterior draws` by itself.
 
 If the chain did not converge it is not used — you will see `linear propagation`
 together with *"the chain on this fit did not converge and was not used"*. Fix

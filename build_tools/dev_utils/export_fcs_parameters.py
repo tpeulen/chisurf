@@ -163,7 +163,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
         type=str,
         default=None,
         help=(
-            "Output JSON path (defaults to chisurf/settings/constants/"
+            "Output JSON path (defaults to chisurf/core/settings/constants/"
             "parameter_registry.json under --root)."
         ),
     )

@@ -23,7 +23,7 @@ Transfer is non-radiative. No photon is emitted and reabsorbed; the two
 transition dipoles are coupled through the near field. The coupling energy
 between two dipoles falls as $1/R^3$, and the rate goes as the square of the
 coupling, hence $1/R^6$. This was confirmed experimentally on poly-L-proline
-oligomers of known length, which is worth knowing because the $1/R^6$ law is
+oligomers of known length {cite}`stryer1967`, which is worth knowing because the $1/R^6$ law is
 occasionally described as an assumption rather than a measured result.
 
 The transfer rate is
@@ -48,8 +48,8 @@ millisecond lifetimes, work over ordinary FRET distances.
 
 Two mechanisms are sometimes confused with Förster transfer and are not it.
 **Dexter exchange** requires wavefunction overlap, falls off exponentially, and
-is only relevant at van der Waals contact {cite}`dexter1953`; because it moves
-electrons rather than excitation energy it also transfers triplets, which
+is only relevant at van der Waals contact {cite}`dexter1953`; because donor and
+acceptor exchange electrons, it also transfers triplets, which
 Förster transfer cannot. The two are separated experimentally by their distance
 and spectral-overlap dependence rather than by the rate alone
 {cite}`murphy2004`. **Trivial reabsorption** — the donor
@@ -143,10 +143,13 @@ excited-state lifetime:
   lifetime, so every orientation is sampled and $\langle\kappa^2\rangle = 2/3$.
   This is the standard assumption and the one built into tabulated $R_0$ values.
 - **Static isotropic distribution.** The dyes are randomly but *rigidly*
-  oriented and do not move during the lifetime. The population average is then
-  $\langle\kappa^2\rangle = 0.476$, not $2/3$, and each molecule has its own
-  transfer rate, which broadens the distribution of measured efficiencies rather
-  than merely shifting it.
+  oriented and do not move during the lifetime. The mean of $\kappa^2$ is still
+  $2/3$, but each molecule has its own transfer rate, and the efficiencies
+  average, not the rates. The mean efficiency is lower than the one of
+  $\kappa^2 = 2/3$ (0.38 instead of 0.50 at $R = R_0$), and the measured
+  efficiencies spread. For acceptors spread at random in a rigid solution the
+  decay follows the effective value $\langle|\kappa|\rangle^2 = 0.476$
+  {cite}`steinberg1971`.
 - **Restricted.** The realistic case for linker-attached dyes: partial
   reorientation, bounded by the residual anisotropies.
 

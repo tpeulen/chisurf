@@ -1,9 +1,9 @@
-"""Tabulated lines pushed into every open ndX window (Qt-free).
+"""Tabulated lines pushed into every open ndX window.
 
 Another tool computes lines (the FRET-line tool's *Push to ndX*) and ndX draws
 each one as a data curve of its Overlays tab. Every live
 :class:`ndxplorer.app.frame.NdxApp` takes them, whichever host shows it (the
-emtk shell's dock, the ``--qt`` shell's ``ControlHost``, a native window), so
+dock of the main window or a window of its own), so
 this lives apart from any host.
 """
 

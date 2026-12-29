@@ -341,7 +341,7 @@ def test_settings_round_trip_clamp_and_ignore_garbage(app):
 
 
 def test_every_field_label_of_the_spec_is_drawn(drv):
-    """Each field label of the controls in ``gui/phasor_emtk.view.json`` is on screen (groups opened)."""
+    """Each field label of the controls in ``gui/phasor.view.json`` is on screen (groups opened)."""
     from chisurf.plugins.calculator.phasor_calculator.gui.app import SPEC
 
     spec = SPEC["controls"]

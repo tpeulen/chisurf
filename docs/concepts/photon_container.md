@@ -134,8 +134,8 @@ dataset by its uid, which survives a rename), and addresses nest:
 `project.cs.pto/m000.pto/burstwise/bursts`. The rule: the container is the shortest leading
 part of the address that is an existing file — a folder never is — and the rest is the member.
 Every reader, the API and the command line take an address wherever they take a path
-({py:mod}`chisurf.plugins.core.formats.address`). ptolib and tttrlib are moving to the same rule; until the
-installed tttrlib has it, ChiSurf translates the address where it hands a member to tttrlib.
+({py:mod}`chisurf.plugins.core.formats.address`). ptolib and tttrlib (`tttrlib.split_address`) follow the
+same rule.
 
 (concept-mmfdb-links)=
 A ChiSurf project links its photon streams, images and burst containers this way by default; the Project data window (`chisurf/plugins/core/project_data/`, {doc}`../guides/114_project_data`) lists the links, finds moved originals by name and checksum, and embeds them before a project is shared.

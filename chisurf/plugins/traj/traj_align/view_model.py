@@ -1,12 +1,10 @@
-"""Qt-free view-model backing the Align-Trajectory tool.
+"""View-model backing the Align-Trajectory tool.
 
 :class:`AlignTrajectoryViewModel` holds the interactive state (the source
 trajectory path, the atom selection used for the superposition, the read
 stride, and a running log) and performs the actual work — superposing every
-frame of a trajectory onto its first frame through :mod:`mdtraj` and streaming
-the result to a new HDF5 trajectory. It is deliberately free of Qt so the logic
-can be unit-tested headlessly; the GUI (``sections`` + ``widget``) owns all Qt
-concerns and drives this model.
+frame of a trajectory onto its first frame and streaming
+the result to a new DCD trajectory. The window (``app.py``) draws and drives this model.
 
 Mirrors :class:`chisurf.plugins.traj.traj_save_topology.view_model.SaveTopologyViewModel`.
 """
@@ -15,7 +13,6 @@ from __future__ import annotations
 
 import html
 import logging
-import pathlib
 import re
 import time
 from collections.abc import Callable
@@ -24,17 +21,9 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "align_trajectory.view.json"
-
 
 class AlignTrajectoryViewModel:
-    """State + logic for the Align-Trajectory tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``align_trajectory.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
+    """State + logic for the Align-Trajectory tool."""
 
     def __init__(self) -> None:
         self.trajectory_filename: str = ""
@@ -85,8 +74,9 @@ class AlignTrajectoryViewModel:
         -------
         numpy.ndarray or None
             The selected atom ids, or ``None`` when the selection is empty.
-            ``None`` is what :meth:`mdtraj.Trajectory.superpose` reads as "use
-            every atom"; an empty *array* instead superposes on **no** atoms,
+            ``None`` is what
+            :meth:`~chisurf.core.structure.trajectory_data.Trajectory.superpose`
+            reads as "use every atom"; an empty *array* instead superposes on **no** atoms,
             which leaves the Theobald solver unconverged and every rotated
             coordinate ``NaN``.
 

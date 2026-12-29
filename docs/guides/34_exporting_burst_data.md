@@ -28,10 +28,12 @@ other tools. Three levels are common:
 ## In ChiSurf
 
 Every burst step writes its result as a **run into the measurement's `.pto`**:
-the burst search, BVA, 2CDE, the lifetime fits, H2MM, burst FCS, fusion. On a
-vendor file (`.spc`, `.ptu`, …) the container sits beside the measurement, and
-every later step reads the bursts out of it. When another program needs the bursts
-(the Seidel-lab programs, ndX's folder reader, scripts written for ALEX-Suite), you
+the burst search, BVA, 2CDE, the lifetime fits, H2MM, burst FCS, fusion. Nothing
+writes a `bv4/`, `2c4/`, `bh4/` … companion folder, and the burst search
+writes no `.bur` table — on a vendor file (`.spc`, `.ptu`, …) its container
+simply sits beside the measurement, and every later step reads the bursts back out
+of a container. When another program needs
+the bursts (the Seidel-lab programs, ndX's folder reader, scripts written for ALEX-Suite), you
 export them once, explicitly. Theory: {doc}`../concepts/burst_folder_export`.
 
 ### Burst folder export
@@ -155,9 +157,9 @@ sel = np.concatenate([np.arange(s, e + 1) for s, e in burst_bounds])
 photons = dict(macro=macro[sel], micro=micro[sel], channel=route[sel])
 ```
 
-Bursts found by another program come in as a list of first and last photons:
-[BID→Analysis](chisurf:tool/bid_to_analysis) writes them into the container of
-the measurement.
+**BID→Analysis** (*File → Data → BID→Analysis*) goes the other way for a burst list of another
+program: a file with the first and the last photon of each burst (`.bid`, `.bst` or `.txt`,
+named like the photon file) becomes a table `bursts` in the container of that measurement.
 
 ## Result
 

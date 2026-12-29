@@ -1,4 +1,4 @@
-"""Pure, Qt-free API for TTTR microtime LUT tools.
+"""Pure, API for TTTR microtime LUT tools.
 
 Layers: :mod:`.lut` (pure math), :mod:`.io` (file/tttrlib IO), :mod:`.compute`
 (orchestration), :mod:`.settings` (settings.tttr.json + correction application),

@@ -210,7 +210,6 @@ python test/e2e/coverage_table.py okf/workflows/ui-coverage.md \
 | `tttr_to_pto` | yes | 4 | 2: 🧪 Load example, Use selected | first 2 steps | passed / passed |  |
 | `updater` | yes | 2 | 0 | first 3 steps | passed / passed |  |
 | `user_editor` | yes | 16 | 1: 🧪 Load example | first 3 steps | passed / passed |  |
-| `vv_vh_anisotropy` | yes | 10 | 1: 🧪 Load example | first 3 steps | passed / passed |  |
 | `vv_vh_g_factor` | yes | 13 | 1: 🧪 Load example | first 3 steps | passed / passed |  |
 | `zenodo_deposit` | yes, 2 pages | 8 | 0 | first 2 steps | passed / passed | No network: upload and token test not run |
 <!-- tools:end -->
@@ -338,7 +337,7 @@ What the pictures showed that no test had noticed:
 | Guide and help of the AI agent that no window opens | `chisurf/plugins/core/agent/gui/guide.json`, `help.md` |
 | Spot Finder (and every image tool that outlines found regions): the legend of the image has one entry for each region, *Found 1*, *Found 2*, …; with the 151 regions of the guide's example the list runs out of the plot and is cut at its edge. One entry for all found regions, and one for all picked ones, would say the same. Seen in `docs/guides/figures/spot_finder_detection.png` | `chisurf/emtk/image_canvas.py:270` (one `plot_line` with its own name per region) |
 | Spot Finder: at automatic levels the camera image of the example is nearly black, because a few bright pixels set the upper level; the spots are only seen through their outlines | `spot_finder`, the levels of `chisurf/emtk/image_canvas.py` |
-| Three captions for the same step, handing a result to the Datasets workspace: **Export dataset to Workspace** (Histogram-Microtime, Burst-wise FCS), **🚀 Transfer to ChiSurf** (IRF Estimation), **🚀 Add to ChiSurf** (FCS Merger, also inside FCS Correlator). The guides name each as the tool shows it; one caption needs German and French and the three tours | `tttr/microtime_histogram/gui/histogram.view.json`, `burst/burst_fcs_correlator/gui/burst_fcs_emtk.view.json`, `fluorescence_decay/irf_estimator/gui/irf_estimator_emtk.view.json`, `fcs/fcs_merger/gui/fcs_merger_emtk.view.json` |
+| Three captions for the same step, handing a result to the Datasets workspace: **Export dataset to Workspace** (Histogram-Microtime, Burst-wise FCS), **🚀 Transfer to ChiSurf** (IRF Estimation), **🚀 Add to ChiSurf** (FCS Merger, also inside FCS Correlator). The guides name each as the tool shows it; one caption needs German and French and the three tours | `tttr/microtime_histogram/gui/histogram.view.json`, `burst/burst_fcs_correlator/gui/burst_fcs_emtk.view.json`, `fluorescence_decay/irf_estimator/gui/irf_estimator.view.json`, `fcs/fcs_merger/gui/fcs_merger.view.json` |
 
 # Fixed after the first round
 

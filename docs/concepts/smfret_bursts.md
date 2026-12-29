@@ -42,7 +42,7 @@ A measurement is a long timestamp stream that is mostly background with
 occasional bright bursts. The **sliding-window** search runs a window of $m$
 consecutive photons along the stream and opens a burst where those $m$ photons
 fall inside a time $T$, i.e. where the local count rate exceeds the threshold
-$m/T$; it closes when the rate falls back. The defaults are $m=10$, $T=0.5$ ms
+$m/T$; it closes when the rate falls back {cite}`fries1998,nir2006`. The defaults are $m=10$, $T=0.5$ ms
 (2 × 10⁴ s⁻¹) and a minimum burst size $L=20$. The threshold is one global rate,
 so it should sit well above the background rate (estimated in
 {doc}`/guides/15_background_rates`); a threshold defined as a multiple of the
@@ -64,9 +64,9 @@ The general convention is $I_{ij}$ = photons from chromophore $j$ while
 chromophore $i$ is excited. For a two-colour donor/acceptor pair, three counts
 matter:
 
-- $I_{dd}$ (detector `G|G`) — donor emission under donor excitation,
-- $I_{da}$ (detector `R|G`) — acceptor emission under donor excitation (the FRET signal),
-- $I_{aa}$ (detector `R|R`) — acceptor emission under acceptor excitation.
+- $I_{DD}$ (detector `G|G`) — donor emission under donor excitation,
+- $I_{DA}$ (detector `R|G`) — acceptor emission under donor excitation (the FRET signal),
+- $I_{AA}$ (detector `R|R`) — acceptor emission under acceptor excitation.
 
 ChiSurf names a detector `E|X`, emission colour | excitation colour (B, G, Y, R): `G|G` is
 green emission under green excitation, `R|G` red emission under green excitation, `R|R` red
@@ -74,28 +74,30 @@ emission under red excitation. The burst-table columns carry these names, e.g.
 `Number of Photons (G|G)`, `Tau (G|G)`, `S prompt R|G (kHz)`, `S delayed R|R (kHz)`; see
 [Channel definition](../guides/87_channel_definition.md).
 
-Single-laser FRET has only $I_{dd}$ and $I_{da}$. The third channel needs
+Single-laser FRET has only $I_{DD}$ and $I_{DA}$. The third channel needs
 **alternating excitation** — µs-ALEX (acceptor laser switched on a microsecond
 schedule) or **PIE** (pulsed interleaved excitation, separated by the TCSPC
-micro-time). $I_{aa}$ is what makes $S$ measurable. See
+micro-time). $I_{AA}$ is what makes $S$ measurable. See
 {doc}`/guides/27_alex_smfret_workflow`.
 
 ## Raw observables
 
-With per-channel backgrounds removed ($F_{dd}=I_{dd}-B_{dd}$, …), the two
-**apparent** quantities are
+From the photon numbers of a burst, the two **uncorrected** quantities are
 
 $$
-E_\text{raw} = \frac{F_{da}}{F_{dd}+F_{da}},
+E_\mathrm{PR} = \frac{I_{DA}}{I_{DD}+I_{DA}},
 \qquad
-S_\text{raw} = \frac{F_{dd}+F_{da}}{F_{dd}+F_{da}+F_{aa}} .
+S_\mathrm{PR} = \frac{I_{DD}+I_{DA}}{I_{DD}+I_{DA}+I_{AA}} .
 $$
 
-$E_\text{raw}$ is the **proximity ratio** — it tracks distance but its value is
-instrument-specific. $S_\text{raw}$ is the fraction of photons from donor
+$E_\mathrm{PR}$ is the **proximity ratio** — it tracks distance but its value is
+instrument-specific. $S_\mathrm{PR}$ is the fraction of photons from donor
 excitation: FRET species sit near $S\approx0.5$, donor-only at $S\to1$,
 acceptor-only at $S\to0$.
 
+The first correction takes the background off each detector,
+$F_{DD}=I_{DD}-B_{DD}\,t_b$ and $F_{AA}=I_{AA}-B_{AA}\,t_b$, with $t_b$ the duration
+of the burst and $B$ the background count rate of the detector.
 The backgrounds $B$ are estimated from the per-detector inter-photon times:
 the exponential tail of their distribution is the background rate. The total
 count divided by the measurement duration also includes the molecules and is
@@ -105,39 +107,42 @@ how to inspect the interval distribution and choose the fit window.
 ## The four correction factors
 
 - **Leakage $\alpha$** — donor photons detected in the acceptor channel (spectral
-  tail). Measured on a **donor-only** sample as $\alpha=F_{da}/F_{dd}$; a few
-  percent.
+  tail). Measured on a **donor-only** sample as
+  $\alpha=(I_{DA}-B_{DA}\,t_b)/F_{DD}$; a few percent.
 - **Direct excitation $\delta$** — the donor laser also excites the acceptor
-  directly. Measured on an **acceptor-only** sample as $\delta=F_{da}/F_{aa}$.
+  directly. Measured on an **acceptor-only** sample as
+  $\delta=(I_{DA}-B_{DA}\,t_b)/F_{AA}$.
 
-  Together these give the true FRET-sensitized emission
+  Together these give the FRET-sensitized emission of the acceptor
 
   $$
-  F_A = F_{da} - \alpha\,F_{dd} - \delta\,F_{aa}.
+  F_{DA} = (I_{DA}-B_{DA}\,t_b) - \alpha\,F_{DD} - \delta\,F_{AA}.
   $$
 
 - **Detection factor $\gamma$** — donor and acceptor photons are not detected
-  equally: different channel efficiencies $g_D,g_A$ and dye quantum yields
-  $\Phi_D,\Phi_A$,
+  equally: different detection efficiencies $g_D,g_A$ and quantum yields
+  $Q_D,Q_A$ of the dyes,
 
   $$
-  \gamma = \frac{g_A\,\Phi_A}{g_D\,\Phi_D}.
+  \gamma = \frac{g_A\,Q_A}{g_D\,Q_D}.
   $$
 
   It balances a donor photon lost against an acceptor photon gained, giving the
   **accurate efficiency**
 
   $$
-  \boxed{\;E = \frac{F_A}{F_A + \gamma\,F_{dd}}\;}
+  \boxed{\;E = \frac{F_{DA}}{F_{DA} + \gamma\,F_{DD}}\;}
   $$
 
-- **Excitation factor $\beta$** — the two lasers deliver unequal effective
-  excitation (power, overlap, absorption cross-sections),
-  $\beta = \dfrac{I_\text{Aex}\,\sigma_A}{I_\text{Dex}\,\sigma_D}$. It rescales
+- **Excitation factor $\beta$** — the two lasers do not excite their dyes at
+  the same rate. With $L_D$, $L_A$ the intensities of the donor and of the
+  acceptor laser, and $\sigma_D$, $\sigma_A$ the absorption cross-sections of
+  donor and acceptor at the wavelength of their own laser,
+  $\beta = \dfrac{L_A\,\sigma_A}{L_D\,\sigma_D}$. It rescales
   the acceptor-excited channel in the **accurate stoichiometry**
 
   $$
-  \boxed{\;S = \frac{\gamma F_{dd}+F_A}{\gamma F_{dd}+F_A + F_{aa}/\beta}\;}
+  \boxed{\;S = \frac{\gamma F_{DD}+F_{DA}}{\gamma F_{DD}+F_{DA} + F_{AA}/\beta}\;}
   $$
 
   $\beta$ shifts only $S$; $\gamma$ shifts both.
@@ -161,13 +166,14 @@ at $S\to0$. Gating the FRET band removes the singly-labelled corners.
 
 Before the $\gamma$ and $\beta$ corrections the FRET species do **not** lie on a
 horizontal line — $S$ drifts with $E$ because the detection imbalance changes the photon
-budget as FRET moves photons from donor to acceptor. With leakage and direct excitation
-subtracted, $F_A = F_{da} - \alpha F_{dd} - \delta F_{aa}$,
-$E_\text{PR} = F_A/(F_{dd}+F_A)$ and $S_\text{PR} = (F_{dd}+F_A)/(F_{dd}+F_A+F_{aa})$,
-the population centres follow a straight line
+budget as FRET moves photons from donor to acceptor. Take the signals after background,
+leakage and direct excitation, and set $\gamma = \beta = 1$:
+$E' = F_{DA}/(F_{DD}+F_{DA})$ and $S' = (F_{DD}+F_{DA})/(F_{DD}+F_{DA}+F_{AA})$.
+The population centres then follow a straight line
 
 $$
-\frac{1}{S_\text{PR}} = \Omega + \Sigma\,E_\text{PR},
+\frac{1}{S'} = \Omega + \Sigma\,E',
+\qquad \Omega = 1+\beta\gamma, \quad \Sigma = \beta\,(1-\gamma),
 $$
 
 and fitting it across several FRET standards recovers the factors from the data,
@@ -193,7 +199,7 @@ $$
 \sigma_E = \sqrt{\frac{E\,(1-E)}{N}},
 $$
 
-with $N = F_{dd}+F_{da}$ the burst size. For a typical $N = 50$ photons at
+with $N = I_{DD}+I_{DA}$ the burst size. For a typical $N = 50$ photons at
 $E = 0.5$ that is $\sigma_E = 0.071$ — so a **single burst** locates $E$ only to
 about $\pm0.07$, and a FRET histogram peak has an intrinsic width of roughly that
 even with no heterogeneity at all. Two states are therefore only resolvable as
@@ -275,12 +281,12 @@ $\alpha$, $\beta$, $\gamma$, $\delta$ are the same for all bursts.
    photon of its first window to the last photon of its last window. It is kept
    when it has at least $L$ photons.
 2. Uncorrected values, from the photon numbers of the burst:
-   $E_\text{raw} = N_{R|G}/(N_{G|G} + N_{R|G})$ and
-   $S_\text{raw} = (N_{G|G} + N_{R|G})/(N_{G|G} + N_{R|G} + N_{R|R})$.
+   $E_\mathrm{PR} = I_{DA}/(I_{DD} + I_{DA})$ and
+   $S_\mathrm{PR} = (I_{DD} + I_{DA})/(I_{DD} + I_{DA} + I_{AA})$.
 3. Corrected values: background, then $\alpha$ and $\delta$, then $\gamma$ and
    $\beta$, as in the {ref}`summary of accurate FRET <concept-accurate-fret-summary>`.
 4. Shot noise of one burst: $\sigma_E = \sqrt{E(1-E)/N}$ with
-   $N = N_{G|G} + N_{R|G}$.
+   $N = I_{DD} + I_{DA}$.
 
 **Names in the program.**
 
@@ -288,11 +294,11 @@ $\alpha$, $\beta$, $\gamma$, $\delta$ are the same for all bursts.
 |---|---|---|---|
 | **Min photons (L)** | $L$ | photons | smallest burst kept; 20 at first |
 | **Photons per window** | $m$ | photons | photons of one window; 10 at first |
-| **Window duration (T)** | $T$ | s | longest time the $m$ photons may take; 0.0005 at first |
+| **Window duration (T)** | $T$ | ms | longest time the $m$ photons may take; 0.5 at first (the command line takes it in seconds) |
 | `First Photon`, `Last Photon` | | index | first and last photon of the burst in the stream |
 | `Duration (ms)`, `Number of Photons`, `Count Rate (KHz)` | | ms, photons, kHz | of all photons of the burst |
-| `Number of Photons (G\|G)`, `(R\|G)`, `(R\|R)` | $N_{G\|G}$, $N_{R\|G}$, $N_{R\|R}$ | photons | per detector `E\|X` |
-| `Proximity ratio`, `Stoichiometry` | $E_\text{raw}$, $S_\text{raw}$ | 1 | uncorrected |
+| `Number of Photons (G\|G)`, `(R\|G)`, `(R\|R)` | $I_{DD}$, $I_{DA}$, $I_{AA}$ | photons | per detector `E\|X` |
+| `Proximity Ratio`, `Stoichiometry` | $E_\mathrm{PR}$, $S_\mathrm{PR}$ | 1 | uncorrected |
 | `FRET efficiency (accurate)`, `Stoichiometry (accurate)` | $E$, $S$ | 1 | corrected |
 
 **Objective and uncertainty.** Nothing is fitted. The search is a threshold on
@@ -304,7 +310,7 @@ bursts divided by $\sqrt{n_\text{bursts}}$.
 dim from a bright species. Two bursts found one after the other can share up
 to $m - 2$ photons, because a new run of windows may begin before the last
 photon of the previous burst; bursts that follow each other closely are joined
-by **Burst Fusion** ({doc}`/guides/02_recurrence_rasp`). Two molecules
+by **Burst Fusion** ({doc}`/guides/58_burst_fusion`). Two molecules
 in the focus at the same time give one burst with a mixed ratio
 ({ref}`concept-burst-cleanup`). The shot-noise formula leaves out the
 background.
@@ -313,7 +319,7 @@ background.
 above gives the same bursts as the program for four settings of $L$, $m$, $T$
 (491 bursts at 20, 10, 0.5 ms). At these settings 3 of the 491 bursts share
 photons with the burst before, 9 photons of 132 979. The proximity ratio of the
-program equals $N_{R|G}/(N_{G|G} + N_{R|G})$ for every burst. For the two
+program equals $I_{DA}/(I_{DD} + I_{DA})$ for every burst. For the two
 static species ($E$ = 0.25 and 0.75; 179 and 170 bursts of 149 and 137 photons
 on average) the ratio scatters by 1.06 and 0.97 times $\sigma_E$ when the 18
 and 7 bursts further than 3 $\sigma_E$ from the median are left out, and by 2.4
@@ -333,6 +339,11 @@ gives 0.0707.
   inter-laboratory $E$ actually is.
 - {cite}`eggeling2001` — burst selection and the multiparameter analysis the
   E-S histogram sits inside.
+- {cite}`fries1998` — bursts found in the photon stream from the times between
+  the photons, the origin of the sliding-window search.
+- {cite}`nir2006` — the search with $m$ photons within a time $T$ and a smallest
+  burst size $L$, on all photons or on two channels together; the shot-noise
+  width of a proximity-ratio histogram.
 
 ## See also
 

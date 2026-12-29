@@ -1,4 +1,4 @@
-"""Headless (Qt-free) tests for the Remove-Clashed-Frames view-model."""
+"""Headless tests for the Remove-Clashed-Frames view-model."""
 
 import numpy as np
 import pytest
@@ -145,14 +145,6 @@ def test_kept_frames_keep_their_source_times(tmp_path):
 
     # frames 1 and 3 clash; the survivors keep t = 0 and t = 10, not 0 and 1.
     np.testing.assert_allclose(_read(str(target)).time, [0.0, 10.0])
-
-
-def test_view_spec_loads():
-    from chisurf.plugins.traj.traj_remove_clashes.view_model import RemoveClashesViewModel
-
-    spec = RemoveClashesViewModel().view_spec()
-    assert spec is not None
-    assert getattr(spec, "sections", None)
 
 
 def test_below_min_distance_kernel():

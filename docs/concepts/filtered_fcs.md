@@ -29,7 +29,7 @@ lifetime–lifetime extension.
 For the step-by-step workflow in ChiSurf, see the guide
 {doc}`/guides/17_filtered_fcs`.
 
-In the Filter Calculator, the size and docking of the window change the display
+In the **FCS Filter Calculator**, the size and docking of the window change the display
 only. The mixed decay, reference components, instrument response, fit range
 and weighting determine the filters; resizing the window does not recompute a
 different physical model. Save the analysis through the calculator’s project
@@ -102,8 +102,8 @@ defined weight $1/I(t)$. There are two conventions, selected by `empty_bins` in
 The two agree exactly when no bin is empty. ChiSurf reproduces each PAM routine
 to $10^{-15}$ relative (A/B test `test/fitting/test_fcs_filters.py`).
 
-**Several detectors.** Parallel and perpendicular (or any set of) detection
-channels can share one filter by concatenating their decays and patterns on a
+**Several detectors.** The detectors VV and VH (or any set of detectors)
+can share one filter by concatenating their decays and patterns on a
 single micro-time axis. The patterns are then normalised over all channels
 together, so the filter also uses each species' intensity *ratio* between the
 channels — its anisotropy, say — as contrast, not only the decay shape.
@@ -274,15 +274,14 @@ Three details of the original implementation decide what its maps contain.
   photosynthetic protein LHCSR1 — that the ChiSurf plugin's original MATLAB code
   was written for.
 
-An uncorrelated TCSPC background is represented uniformly across the configured
-laser period in lifetime-FCS simulations. Prompt scatter at micro-time zero is a
-different decay shape and changes lifetime filtering. The
-[simulation workflow](../guides/18_tttr_simulation.md) records the declared
-background pattern and qualified seeded-output change.
+In the lifetime-FCS simulations an uncorrelated background is spread evenly
+over the laser period. Scattered excitation light is a different pattern: it
+arrives with the pulse and has the shape of the instrument response, so it
+changes the filters. The [simulation workflow](../guides/18_tttr_simulation.md)
+shows where the background pattern is set.
 
-MEM numerical validation uses reconstructed objective and analytic-gradient
-checks, feasible finite spectrum/grid, convergence and normalization-independent
-mode resolution. Tiny stopping differences can accumulate through an outer
-regularization schedule and change total spectrum amplitude while preserving
-its mode. Same-input comparisons distinguish this effect from a solver defect;
-the [workflow](../guides/17_filtered_fcs.md) records the software behavior.
+Two maximum-entropy fits of the same input can stop at slightly different
+points. Over the ramp of the entropy weight the difference adds up: the total
+amplitude of the spectrum may differ while the positions of its peaks stay.
+Compare the positions of the peaks and the normalised spectra, not the total
+amplitudes; see the [workflow](../guides/17_filtered_fcs.md).

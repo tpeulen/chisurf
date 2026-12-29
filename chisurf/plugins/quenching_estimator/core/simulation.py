@@ -1,8 +1,7 @@
 """Headless QuEst backend helpers.
 
-This module provides a small, GUI-free service layer around the legacy
-`DonorDecay` simulation so other code (CLI, notebooks, tests) can drive
-the core quenching/FRET calculations without depending on any Qt widgets.
+This module provides a small, GUI-free service layer around the
+`DonorDecay` simulation for the window, the CLI, notebooks and tests.
 
 It intentionally mirrors the public surface of ``quest.api`` but keeps
 the logic in one place so both the CLI and notebook users can share it.
@@ -26,7 +25,6 @@ from chisurf.plugins.quenching_estimator.core.dye_diffusion import (
     normalize_amino_acid_interactions,
 )
 from chisurf.plugins.quenching_estimator.core.ensembles import FRET_ENSEMBLES
-from chisurf.plugins.quenching_estimator.core.photon import simulate_decay_quench
 from chisurf.plugins.quenching_estimator.core.structure import resolve_structure_path
 
 
@@ -397,7 +395,6 @@ def calculate_aa_quenching(
     *,
     quench_radii: Mapping[str, float],
     quench_rates: Mapping[str, float],
-    chunk_size: int = 4096,
 ) -> dict[str, dict[str, float]]:
     """Decompose the time-averaged quenching rate by residue type.
 
@@ -406,8 +403,6 @@ def calculate_aa_quenching(
     splits exactly into per-residue-type contributions. Returns, per residue
     type, the mean contributed rate (1/ns), the fraction of the total, and the
     fraction of frames in which that residue type quenched at all.
-
-    ``chunk_size`` is accepted for backwards compatibility and ignored.
     """
 
     samples = _as_trajectory(trajectory)
@@ -461,12 +456,8 @@ def calculate_aa_residence(
     t_step: float,
     radius: float,
     effective_slow_factors: Mapping[str, float | None] | None = None,
-    chunk_size: int = 4096,
 ) -> list[dict[str, Any]]:
-    """Calculate dye residence statistics near residue-type center groups.
-
-    ``chunk_size`` is accepted for backwards compatibility and ignored.
-    """
+    """Calculate dye residence statistics near residue-type center groups."""
 
     return _residue_type_metrics(
         trajectory,
@@ -780,7 +771,6 @@ def build_donor_from_project(
 
     d = DonorDecay(
         tau0=p["tau0"],
-        kQ=p.get("kQ", 0.0),
         nph=p["n_photons"],
         verbose=False,
         auto_update=False,
@@ -790,19 +780,15 @@ def build_donor_from_project(
         attachment_chain=attachment.get("chain"),
         attachment_insertion_code=attachment.get("insertion_code"),
         dg=p["dg"],
-        sticky_mode="surface",
         save_avs=p.get("save_avs", False),
         D=donor_D,
         slow_fact=1.0,
         critical_distance=p["critical_distance"],
         output_file=p.get("output_file", "out"),
         av_parameter=p["av_parameter"],
-        quencher={},
         t_max=p["t_max"],
         t_step=p["t_step"],
         slow_radius=slow_radius,
-        all_quencher_atoms=False,
-        stickiness_mode="amino_acid",
         amino_acid_interactions=amino_acid_interactions,
         random_seed=donor_dye.get("random_seed", p.get("random_seed")),
         parallel_trajectories=int(parallel_trajectories),
@@ -898,83 +884,12 @@ def _histogram_decay(
     return time, donor_counts
 
 
-def _curve_decay_from_model(
-    model: DonorDecay,
-    nbins: int,
-    tac_range: tuple[float, float],
-    dt_tac: Optional[float],
-    n_curves: Optional[int],
-) -> tuple[np.ndarray, np.ndarray]:
-    """Approximate legacy curve-mode decay using per-frame quenching rates.
-
-    This uses the existing diffusion trajectory inside ``model`` together with
-    a simple frame-wise quenching rate derived from ``model.kQ`` and the
-    boolean collision trajectory. It falls back to the standard histogram
-    behaviour if anything unexpected happens.
-    """
-
-    if nbins <= 0:
-        return np.empty(0, dtype=float), np.empty(0, dtype=float)
-
-    lo, hi = float(tac_range[0]), float(tac_range[1])
-    if dt_tac is not None and dt_tac > 0.0:
-        dt = float(dt_tac)
-    else:
-        span = hi - lo
-        if span <= 0.0:
-            span = float(nbins)
-        dt = span / float(nbins)
-
-    decay = np.zeros(int(nbins), dtype=np.float64)
-
-    try:
-        diffusion = model.diffusion
-        collided = diffusion.quenched
-        t_step = float(diffusion.t_step)
-    except Exception:
-        # If diffusion is unavailable, reuse the standard histogram path.
-        return _histogram_decay(model, nbins, tac_range)
-
-    # Build a per-frame quenching rate array from the collision trajectory.
-    try:
-        k_quench = diffusion.k_quench
-    except Exception:
-        kQ = float(getattr(model, "kQ", 2.0))
-        k_quench = np.where(collided > 0, kQ, 0.0).astype(np.float32)
-
-    curves = int(n_curves) if n_curves is not None else 0
-    if curves <= 0:
-        try:
-            curves = int(getattr(model, "n_photons", 0)) // 1000
-        except Exception:
-            curves = 0
-    if curves <= 0:
-        curves = 1024
-
-    simulate_decay_quench(
-        n_curves=curves,
-        decay=decay,
-        dt_tac=dt,
-        k_quench=k_quench,
-        t_step=t_step,
-        tau0=float(model.tau0),
-    )
-
-    edges = np.linspace(lo, lo + dt * nbins, nbins + 1, dtype=float)
-    time = 0.5 * (edges[:-1] + edges[1:])
-    return time, decay
-
-
 def simulate_project(
     project: Mapping[str, Any],
     *,
     pdb_path: Optional[Path | str] = None,
     nbins: Optional[int] = None,
     tac_range: tuple[float, float] = (0.0, 50.0),
-    mode: Optional[str] = None,
-    n_curves: Optional[int] = None,
-    dt_tac: Optional[float] = None,
-    n_tac: Optional[int] = None,
     project_dir: Optional[Path | str] = None,
     save_outputs: bool = False,
     render_data: Optional[bool] = None,
@@ -993,26 +908,6 @@ def simulate_project(
         ``project['n_bins']`` or 4096 if not present.
     tac_range:
         Time range (ns) for the TAC histograms; defaults to ``(0.0, 50.0)``.
-    mode:
-        Optional legacy simulation mode. If ``None``, this is read from
-        ``project['decay_mode']`` when present, otherwise ``"photon"``.
-        Currently recognised modes are:
-
-        - ``"photon"`` (default): standard Monte-Carlo photon trace.
-        - ``"curve"``: legacy-style curve mode. This uses the same photon
-          backend but allows ``n_curves``, ``dt_tac`` and ``n_tac`` to control
-          histogram resolution and effective photon statistics.
-    n_curves:
-        Optional legacy parameter used in ``"curve"`` mode. If provided (or
-        present as ``project['n_curves']``), it will multiply the effective
-        ``n_photons`` used in the simulation.
-    dt_tac:
-        Optional legacy bin width in ns for ``"curve"`` mode. If supplied
-        (or present as ``project['dt_tac']``) together with ``n_tac``, it will
-        be used to derive ``tac_range`` when the caller did not override it.
-    n_tac:
-        Optional legacy number of TAC bins for ``"curve"`` mode. If supplied
-        (or present as ``project['n_tac']``), it overrides ``nbins``.
     project_dir:
         Optional project directory (base path for output jobs).
     save_outputs:
@@ -1030,10 +925,8 @@ def simulate_project(
         Build the thinned trajectory, autocorrelation and point clouds that a
         plot or a 3D viewer needs. Defaults to ``True``.
 
-        This used to be part of ``save_outputs``, which conflated two unrelated
-        questions — *write files?* and *return something to draw?*. The Qt form
-        passes ``save_outputs=False`` so a GUI run leaves nothing behind, and
-        silently lost its trajectory and AV plots with it. A scan wants neither
+        Apart from ``save_outputs``: *write files?* and *return something to
+        draw?* are two questions. A window wants only the second. A scan wants neither
         and should pass ``render_data=False``: thinning point clouds it never
         reads is pure overhead when the same structure is simulated once per
         residue.
@@ -1052,41 +945,8 @@ def simulate_project(
     if render_data is None:
         render_data = True
 
-    # Resolve decay mode with backwards-compatible precedence:
-    # 1) explicit function argument, 2) project['decay_mode'], 3) default.
-    if mode is None:
-        decay_mode = str(project.get("decay_mode", "photon")).lower()
-    else:
-        decay_mode = str(mode).lower()
-
-    # Legacy configuration for curve mode
-    if n_curves is None:
-        legacy_n_curves = project.get("n_curves")
-        n_curves = int(legacy_n_curves) if legacy_n_curves is not None else None
-
-    if dt_tac is None:
-        legacy_dt = project.get("dt_tac")
-        dt_tac = float(legacy_dt) if legacy_dt is not None else None
-
-    if n_tac is None:
-        legacy_n_tac = project.get("n_tac")
-        n_tac = int(legacy_n_tac) if legacy_n_tac is not None else None
-
-    # Determine histogram bin count, allowing curve-mode overrides.
     if nbins is None:
         nbins = int(project.get("n_bins", 4096))
-    effective_nbins = nbins
-    if decay_mode == "curve" and n_tac is not None:
-        effective_nbins = n_tac
-
-    # Derive tac_range from dt_tac / n_tac when running in curve mode and the
-    # caller did not explicitly override tac_range via the function argument.
-    if decay_mode == "curve" and dt_tac is not None and n_tac is not None:
-        # Only adjust if tac_range still at its default and the project did
-        # not provide an explicit tac_range.
-        project_has_tac_range = "tac_range" in project
-        if tac_range == (0.0, 50.0) and not project_has_tac_range:
-            tac_range = (0.0, float(dt_tac) * float(n_tac))
 
     # Generate a unique job folder. `runs_directory` decides *where*: under an
     # explicit `project_dir`, else the per-user artefact root -- never `cwd`.
@@ -1109,30 +969,10 @@ def simulate_project(
 
     model = build_donor_from_project(project_dict, pdb_path=pdb_path)
 
-    # In curve mode, optionally scale photon statistics by n_curves to mimic
-    # the legacy behaviour where multiple curves were accumulated. This only
-    # affects the stochastic photon-based quantities (e.g. quantum yield), not
-    # the deterministic curve integration below.
-    if decay_mode == "curve" and n_curves is not None:
-        try:
-            model.n_photons = int(model.n_photons) * int(n_curves)
-        except Exception:
-            # If anything unexpected happens, fall back to the original count.
-            pass
-
     model.update_all(verbose=False, progress=stage)
     stage()
 
-    if decay_mode == "curve":
-        time, donor_counts = _curve_decay_from_model(
-            model,
-            effective_nbins,
-            tac_range,
-            dt_tac,
-            n_curves,
-        )
-    else:
-        time, donor_counts = _histogram_decay(model, effective_nbins, tac_range)
+    time, donor_counts = _histogram_decay(model, nbins, tac_range)
 
     fret_counts: Optional[np.ndarray] = None
     qy_fret: Optional[float] = None
@@ -1140,7 +980,7 @@ def simulate_project(
 
     if getattr(model, "fret_enabled", False):
         stage()
-        xf, yf = model.get_histogram_fret(nbins=effective_nbins, range=tac_range)
+        xf, yf = model.get_histogram_fret(nbins=nbins, range=tac_range)
         if xf is not None and yf is not None:
             fret_counts = yf
             qy_fret = model.quantum_yield_fret

@@ -4,7 +4,7 @@ Provides heteroFRET and homoFRET parameter calculations in a single tabbed
 window, backed by the new client-server architecture.
 
 The window is the native emtk app in :mod:`.gui.app`; importing this package — and with
-it the ``api`` / ``core`` / ``backend`` layers — needs no Qt binding.
+it the ``api`` / ``core`` / ``backend`` layers — needs no window toolkit.
 """
 
 from __future__ import annotations

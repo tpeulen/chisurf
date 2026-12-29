@@ -8,11 +8,11 @@ A photon stream (TTTR) from the **Photon stream** tab. [Load example](chisurf:ex
 
 ## Steps
 
-1. Pick the stream and press **Use selected**.
+1. Click the stream in the table of the **Photon stream** tab.
 2. Check the [detectors](chisurf:tool/tttr_audifier#detector_rows) and their colours, and the [notes](chisurf:tool/tttr_audifier#channel_rows) of the channels: chord, pitch, gain and micro-time range.
 3. Choose **Mode**: *Micro-time* or *Lifetime*. Enter the range of the lifetimes in ns.
 4. Press [Update](chisurf:tool/tttr_audifier#update).
-5. Press [Play](chisurf:tool/tttr_audifier#play). A white line follows the sound.
+5. Press [Play / Resume](chisurf:tool/tttr_audifier#play). A white line follows the sound.
 6. [Save WAV](chisurf:tool/tttr_audifier#save_wav) writes the sound to a file.
 
 **Range start** and **Range end** are seconds from the start of the measurement; an end of 0 means the whole rest.

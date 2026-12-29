@@ -21,7 +21,7 @@ One photon file or one photon stream of a container, from the **Input** table. [
 
 ## Steps
 
-1. Pick a file in the [Input table](chisurf:tool/tttr_header_edit#workspace_input_rows) and press **Use selected**.
+1. Click a file in the [Input table](chisurf:tool/tttr_header_edit#workspace_input_rows).
 2. **Photons** lists the first events: routing channel, macro time, micro time.
 3. **Header tags** lists the entries of the header. Edit name, type, value or index in the table, remove a row, or press [Add](chisurf:tool/tttr_header_edit#add).
 4. Press [Save as PTU](chisurf:tool/tttr_header_edit#save) and choose a new file name.
@@ -61,14 +61,9 @@ The index -1 marks an entry that is not part of a list. Entries of an unknown ty
 
 ## Parameters
 
-Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| json_text | `json_text` | text |  | Live JSON view of the full TTTR header with the edited tags. |
+This plugin's window is an EMTK app without declarative parameter sections: its controls are described in the plugin's guide. Any fit/model parameter it edits is defined in the [parameter glossary](../parameters.md).
 
 ## Source
 
 - Plugin package: `chisurf/plugins/tttr/tttr_header_edit/`
 - Manifest: {src}`chisurf/plugins/tttr/tttr_header_edit/manifest.json`
-- UI spec: {src}`chisurf/plugins/tttr/tttr_header_edit/gui/header.view.json`

@@ -1,6 +1,6 @@
-"""The FRET line generator without Qt: the mixture, the sweep, the computed lines, the donor references and the CSV.
+"""The FRET line generator: the mixture, the sweep, the computed lines, the donor references and the CSV.
 
-The window is a view over this class (``gui/fret_line_emtk.view.json`` + ``gui/app.py``). Every method a button calls
+The window is a view over this class (``gui/fret_line.view.json`` + ``gui/app.py``). Every method a button calls
 takes no arguments; ``enabled(action)`` greys the buttons that have nothing to act on, so a button is never pressed in vain.
 """
 

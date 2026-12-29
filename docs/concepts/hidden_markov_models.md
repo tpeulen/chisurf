@@ -110,7 +110,8 @@ ground truth for a simple two-state system, and a spread of 12–16 % between th
 experimental data that rose to 33–45 % at low signal [^goetz]. Every tool found the
 right number of states when their FRET efficiencies were clearly separated. Accuracy
 fell as the model grew: states that share one FRET efficiency, and the connectivity of
-the states, remained the main problem, and reported uncertainties were often too small.
+the states, remained the main problem, and some tools reported uncertainties smaller
+than the size of the data set allows.
 Report a rate with its uncertainty and the model it belongs to.
 
 ## Reading the result

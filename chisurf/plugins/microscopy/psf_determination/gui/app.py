@@ -15,6 +15,8 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.image_canvas import ImageCanvas
+from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
@@ -25,8 +27,6 @@ from chisurf.plugins.emtk_layout import (
     window_size,
 )
 
-from .canvas import ImageCanvas
-from .jobs import SnapshotJob
 from .view_model import PsfViewModel
 
 HERE = Path(__file__).parent

@@ -8,7 +8,7 @@ An image series: a photon file (TTTR) of a scan with many frames, or a TIFF stac
 
 ## Steps
 
-1. Pick the [image series](chisurf:tool/img_flow#filename).
+1. Click the row of the [image series](chisurf:tool/img_flow#filename) in the table at the top.
 2. Enter the pixel size and check the times of the scan under [Scanner](chisurf:tool/img_flow#Scanner.fold).
 3. Set the [tile size](chisurf:tool/img_flow#tile) (pixels) and the number of [frame lags](chisurf:tool/img_flow#n_lags).
 4. Press [Map flow](chisurf:tool/img_flow#computed).
@@ -105,9 +105,9 @@ overstated the velocity by 19 % at 0.2 pixels per frame.
 ## Scripts
 
 ```bash
-img-flow demo                       # simulate a scan with a known flow profile
-img-flow map scan.ptu --tile 24 --lags 5 --pixel-size 100 --json
-img-flow methods                    # what each estimator can and cannot see
+csc img-flow demo                       # simulate a scan with a known flow profile
+csc img-flow map scan.ptu --tile 24 --lags 5 --pixel-size 100 --json
+csc img-flow methods                    # what each estimator can and cannot see
 ```
 
 ## Learn more

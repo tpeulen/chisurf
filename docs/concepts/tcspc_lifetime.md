@@ -65,8 +65,8 @@ channels, rounded up.
   electronics with a few-ps channel width against a 100–300 ps IRF can be binned
   8–32-fold for free, and the fit gets fewer, better-filled channels.
 - **The selection is part of the measurement.** Routing channels separate
-  detectors, and therefore polarizations and colours. Parallel and perpendicular
-  decays for anisotropy, and the prompt and delayed windows of PIE, are separate
+  detectors, and therefore polarizations and colours. The VV and VH decays for
+  anisotropy, and the prompt and delayed windows of PIE, are separate
   histograms of one file. A micro-time cut (`TAC < 3000`) drops the end of the
   converter range, where the TAC is least linear and, in reverse start-stop
   mode, where the next laser pulse arrives {cite}`wahl2015`.
@@ -206,7 +206,7 @@ $\sum_i x_i = 1$, and the channel width $\Delta t$.
   shortening the apparent lifetime. The correction of {cite}`coates1968` is
   applied to the model, so the measured counts keep their Poisson statistics.
   With the measured counts $y_j$ the number of excitation pulses that have not
-  yet given a photon when channel $i$ is reached is
+  given a photon up to channel $i$ is
 
   $$
   S_i = \frac{y_i}{-\ln\!\big[1 - y_i/(N_p - C_i)\big]} \approx N_p - C_i,

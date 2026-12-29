@@ -2,7 +2,7 @@
 
 Drawn from ``join_trajectories.view.json`` by the shared trajectory-tool app; the
 spec's ``traj_join_io`` section is the two trajectory rows, the topology row and
-the save button, as the Qt section draws them, followed by the join mode, the
+the save button, followed by the join mode, the
 reversal toggles and the block size.
 """
 

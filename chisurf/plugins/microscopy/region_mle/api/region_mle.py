@@ -1,8 +1,8 @@
 """Computation layer for molecule-wise MLE analysis.
 
-Runs the Qt-free core (:func:`..core.region_mle.fit_regions_from_files`)
+Runs the core (:func:`..core.region_mle.fit_regions_from_files`)
 in-process for each CLSM TTTR file, writes a per-file molecule-data TSV next to
-each file, and merges them into a joint TSV.  No subprocess, no Qt — safe to
+each file, and merges them into a joint TSV.  No subprocess — safe to
 call from the CLI, the RPC backend, or headless tests.
 """
 

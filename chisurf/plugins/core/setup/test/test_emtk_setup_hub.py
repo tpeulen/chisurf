@@ -20,6 +20,7 @@ LABELS = [p.label for p in PANELS]
 DESTINATIONS = [
     "Getting Started",
     "ChiSurf Settings",
+    "Theme",
     "Fonts",
     "FRET distance axis",
     "Acquisition",
@@ -55,6 +56,7 @@ EXPECTED = {
     "fcs": "PresetApp",
     "lut": "LutToolsApp",
     "check": "PluginCheckApp",
+    "theme": "ThemeSettingsApp",
     "fonts": "FontSettingsApp",
     "zenodo": "ZenodoTokenApp",
 }

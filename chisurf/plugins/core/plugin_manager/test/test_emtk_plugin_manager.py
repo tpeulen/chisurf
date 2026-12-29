@@ -202,6 +202,14 @@ def trio(user_dir):
     return user_dir
 
 
+def plant_deprecated(root: Path) -> None:
+    """Add a plugin whose manifest calls it deprecated."""
+    import chisurf.plugins as plugins
+
+    make_plugin(root, "old_tool", deprecated=True, deprecation_message="Use alpha.")
+    plugins.invalidate_plugin_cache()
+
+
 # ── 1. rows, columns, status from the planted plugins ───────────────────
 
 
@@ -212,6 +220,7 @@ def test_rows_columns_and_status_follow_the_planted_plugins(trio):
     settings = {
         "disabled_plugins": ["tttr_audifier", "photon_table"],
     }
+    plant_deprecated(trio)
     model = make_model(settings)
     app = make_app(model)
     draw(app)
@@ -294,6 +303,7 @@ def test_rows_columns_and_status_follow_the_planted_plugins(trio):
 
 
 def test_rows_status_and_counts_for_the_throwaway_plugins(trio):
+    plant_deprecated(trio)
     model = make_model({"disabled_plugins": ["gamma"], "hide_disabled_plugins": False})
     rows = {r.plugin_id: r for r in model.rows}
     assert rows["alpha"].source == "user" and rows["alpha"].required_by == ["gamma"]
@@ -315,7 +325,7 @@ def test_rows_status_and_counts_for_the_throwaway_plugins(trio):
     }
     total = len(model.rows)
     assert model.status_text().startswith(f"{total} plugins · 1 disabled")
-    assert "needing attention" in model.status_text()  # the deprecated built-in
+    assert "needing attention" in model.status_text()  # the deprecated one
 
 
 def test_table_source_keeps_its_identity_until_a_row_changes(trio):
@@ -451,9 +461,10 @@ def test_the_dependency_table_has_its_own_filter_and_count(trio):
     assert len(deps.order()) == 0 and f"0 of {total} rows" in deps.status_text()
 
 
-def test_a_deprecated_plugin_shows_why_it_needs_attention():
+def test_a_deprecated_plugin_shows_why_it_needs_attention(user_dir):
+    plant_deprecated(user_dir)
     model = make_model()
-    model.select_key("vv_vh_anisotropy")
+    model.select_key("old_tool")
     blocks = model.details_blocks()
     assert ("fact", "Status: deprecated") in blocks
     note = [t for k, t in blocks if k == "note"]

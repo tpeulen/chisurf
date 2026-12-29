@@ -3,7 +3,7 @@
 Time-resolved anisotropy needs the VV and VH instrument-response functions (IRFs)
 background-subtracted (using a signal-free region of the decay) and then rescaled
 so the two channels carry the same total intensity. These operations are plain
-NumPy and are unit-tested without Qt; the GUI's interactive region selector calls
+NumPy and are unit-tested without a window; the GUI's interactive region selector calls
 :func:`correct_irfs` on every drag.
 """
 

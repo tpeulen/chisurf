@@ -30,14 +30,15 @@ rather than failing later.
 
 ## Doing it
 
-1. Open ndX from ChiSurf (or start it with `--chisurf-rpc host:port`). Without a
+1. Open ndX from ChiSurf (*Tools → Views → ndX*, or **Open in ndX** in Burst Selection, which
+   brings the bursts of the run with it; or start ndX with `--chisurf-rpc host:port`). Without a
    connection there is nothing to send *to*, and the menu says exactly that.
-2. Load a burst table with photon provenance — **File → Import →
+2. Load a burst table with photon provenance — in ndX **File → Import →
    Analysis-Folder** (Ctrl+I) on a Seidel-style folder whose `bi4_bur/` holds
    the `.bur` files, or bursts computed in the trace browser.
 3. Draw a gate on the 2-D histogram, or add one in the selection table.
 4. **Right-click** either the 2-D histogram or the selection table →
-   **Send selection to** → *FCS*, *TCSPC decay*, *PDA* or *PCH*.
+   **Send selection to** → *FCS*, *TCSPC*, *PDA* or *PCH*.
 
 ```{figure} figures/52_send_selection_menu.png
 :name: fig-52-send-selection-menu
@@ -68,12 +69,12 @@ That inversion is what keeps the two independent. **A new burst analysis appears
 in this menu with no ndX release**, and an older ChiSurf that advertises three
 analyses produces a three-entry menu rather than one with a dead fourth entry.
 
-What ships today:
+The four that ChiSurf advertises:
 
 | Target | RPC | What comes back |
 |---|---|---|
 | FCS | `burst_fcs.correlate_file` | Correlation curves, one set per file |
-| TCSPC decay | `tcspc.from_bursts` | Micro-time decay per detector group |
+| TCSPC | `tcspc.from_bursts` | Micro-time decay per detector group |
 | PDA | `pda.from_bursts` | Experimental S1/S2 histogram, ready to fit |
 | PCH | `pch.from_bursts` | Photon-counting histogram P(k) |
 

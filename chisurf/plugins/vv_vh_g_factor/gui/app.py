@@ -43,7 +43,7 @@ DISPLAY = ("show_fast", "show_slow", "show_sample", "show_raw", "show_corrected"
 
 class GFactorApp(TourTarget, ImApp):
     def __init__(self, client=None, on_close=None, dataset_client=None):
-        primary = json.loads((HERE / "gfactor_emtk.view.json").read_text(encoding="utf-8"))
+        primary = json.loads((HERE / "gfactor.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(primary, (1100, 720))
         self.on_close = on_close
         self._closed = False
@@ -227,16 +227,6 @@ class GFactorApp(TourTarget, ImApp):
 
         return self.run(operation)
 
-    def load_any_decay(self, path):
-        """Load any VV/VH decay file into the multi-decay manager."""
-        self.last_dir = str(Path(path).parent)
-
-        def operation(model):
-            model.load(path, role="sample")
-            model.compute_sample()
-
-        return self.run(operation)
-
     example_folder = None  # None: the plugin's demo cache
 
     def load_example(self):
@@ -294,15 +284,6 @@ class GFactorApp(TourTarget, ImApp):
         if self.model.fast is not None:
             self.calculate()
 
-    def add_batch_folder(self, folders):
-        """Queue the same supported VV/VH files as the legacy recursive folder picker."""
-        self.add_batch(
-            str(path)
-            for folder in folders
-            for path in sorted(Path(folder).rglob("*"))
-            if path.is_file() and path.suffix.lower() in {".dat", ".txt", ".csv"}
-        )
-
     def clear_batch(self):
         self.model.batch_files = []
         self.model.batch_results = []
@@ -331,14 +312,6 @@ class GFactorApp(TourTarget, ImApp):
         self.window_size = (int(width), int(height))
 
     # -- windows ----------------------------------------------------------------------------- #
-    def path_row(self, label, path, empty):
-        im.text(label)
-        im.same_line()
-        name = Path(path).name if path else empty
-        im.text_disabled(name)
-        if path:
-            im.set_item_tooltip(f"{label} {path}")
-
     def draw_controls(self, box):
         m = self.model
         m.busy = self.job.running
@@ -472,9 +445,6 @@ class GFactorApp(TourTarget, ImApp):
             return [active]
         return [m.batch_files[0]]
 
-    def draw_sample(self, box=None):
-        return self.draw_batch(box)
-
     def draw_batch(self, box=None):
         m = self.model
         m.busy = self.job.running
@@ -525,6 +495,12 @@ class GFactorApp(TourTarget, ImApp):
                     "key": "export_all_rt",
                     "enabled": not busy and bool(m.batch_files) and m.g_factor is not None,
                     "tip": "Export time-resolved anisotropy r(t) curves for all queued batch files into a single CSV.",
+                },
+                {
+                    "label": "Save sample...",
+                    "key": "save_sample",
+                    "enabled": not busy and m.enabled("save_sample"),
+                    "tip": "Write three files of the selected sample: the background-corrected VV and shifted VH decays, r(t) with and without r(inf), and r(inf) with the settings.",
                 },
                 {
                     "label": action_caption("close"),
@@ -579,6 +555,14 @@ class GFactorApp(TourTarget, ImApp):
                 lambda paths: self.model.export_all_rt(paths[0]),
                 mode="save",
                 filename="all_anisotropy_rt.csv",
+            )
+        elif pressed == "save_sample":
+            active_file = self.get_active_batch_file()
+            self.choose(
+                "Save sample decay, r(t) and r(inf)",
+                lambda paths: self.run(lambda model: model.save_sample_outputs(paths[0])),
+                mode="save",
+                filename=f"{Path(active_file).stem}.dat" if active_file else "sample.dat",
             )
         elif pressed == "close":
             self.model.close_batch()

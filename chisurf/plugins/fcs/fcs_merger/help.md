@@ -4,13 +4,15 @@ Average repeated FCS measurements into one curve with errors, and leave out thos
 
 ## What goes in
 
-Correlation curves of the same sample, measured under the same conditions, in a folder or from the step before. [Load example](chisurf:example/fcs_merger) brings a set with one disturbed curve.
+Correlation curves of the same sample, measured under the same conditions: the pieces of step 4 of the FCS tool, or
+curves of the Datasets workspace. [Load example](chisurf:example/fcs_merger) brings a set with one disturbed curve.
 
 ## Steps
 
-1. Choose the [folder](chisurf:tool/fcs_merger#lineEdit).
-2. Compare count rates and durations in the [table](chisurf:tool/fcs_merger#tableWidget) and the curves in the left plot.
-3. Untick the curves that do not belong.
+1. The pieces of the FCS tool are listed already. For other curves, select them in the table of the workspace and press
+   **Use selected**; [Folder](chisurf:tool/fcs_merger#lineEdit) shows where they lie.
+2. Compare count rates and durations in the [table](chisurf:tool/fcs_merger#tableWidget) and the curves in the plot **FCS**.
+3. Untick the curves that do not belong (a click on **Use**, or a double click on the row).
 4. [Save](chisurf:tool/fcs_merger#toolButton_3) the mean, or press **Add to ChiSurf** to fit it.
 
 ## Why merge at all
@@ -66,11 +68,11 @@ not become believable by being averaged with better ones.
 
 ## Results
 
-**Left** — every loaded curve, with the unticked ones dashed and grey. This is
+**FCS** — every loaded curve, with the unticked ones dashed and grey. This is
 the screening view: look for one curve sitting above the family, or a shoulder
 the others do not have.
 
-**Right** — the merge of the ticked curves. It should look like the family it
+**FCS Merged** — the merge of the ticked curves. It should look like the family it
 came from, with less scatter. If it has a feature none of the individual curves
 has, something in the set is dominating it.
 
@@ -79,7 +81,8 @@ square root of their number (the standard error of the mean). A single curve has
 ticked curves are kept with the result. From five curves on, a fit takes the error bars of its
 parameters from them, because neighbouring points of a correlation curve do not vary independently.
 
-Adding the result to ChiSurf writes it as an FCS dataset, ready to fit.
+**Add to ChiSurf** saves the mean to the file named in **Target** and adds it as an FCS dataset, ready to fit. The lag
+time is in ms.
 
 ## Problems
 

@@ -21,7 +21,7 @@ A burst run or a table of the Datasets, or a file opened in ndX itself: burst fo
 
 ## Steps
 
-1. Open the data: **File → Open**, or *Open in…* on a row of the Datasets.
+1. Open the data: *Open in… → ndX* on a burst run of the Datasets, or ndX's **File → Import** (**Analysis-Folder** for a burst folder, **Import Text files (\*.csv,\*.dat)** for a table).
 2. Choose the [x and y column](chisurf:tool/ndxplorer#x_name). **1D bins** sets the bins of the histogram beside the map, **2D bins** those of the map. **Weight** counts each burst with the value of a third column instead of once.
 3. Press [Contrast](chisurf:tool/ndxplorer#auto_contrast) so that weak populations become visible beside strong ones.
 4. Drag a rectangle on the [map](chisurf:tool/ndxplorer#map) to select a population. The histograms at the margins then show the selected bursts only.

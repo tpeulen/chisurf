@@ -1,12 +1,11 @@
-"""Qt-free view-model backing the Potential-Energy calculator.
+"""View-model backing the Potential-Energy calculator.
 
 :class:`PotentialEnergyViewModel` holds the interactive state (the source DCD
 trajectory and its topology, the read stride, the selected potential type and weight, and a
 :class:`~chisurf.core.structure.Universe` collecting the configured potentials)
 and performs the actual work — iterating a trajectory frame by frame, scoring
 every configured potential for each frame and writing the per-potential energies
-to a CSV file. It is deliberately free of Qt so the logic can be unit-tested
-headlessly; the emtk app (``app.py``) drives this model.
+to a CSV file. The emtk app (``app.py``) drives this model.
 
 The concrete potential *objects* added through :meth:`add_potential` are built from
 the :mod:`.potential_specs` registry; this model only ever calls their
@@ -18,23 +17,14 @@ from __future__ import annotations
 
 import html
 import logging
-import pathlib
 import time
 from collections.abc import Callable
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "calculate_potential.view.json"
-
 
 class PotentialEnergyViewModel:
-    """State + logic for the Potential-Energy calculator (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``calculate_potential.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
+    """State + logic for the Potential-Energy calculator."""
 
     def __init__(self) -> None:
         import chisurf.core.structure

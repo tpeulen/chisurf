@@ -79,6 +79,21 @@ table (grey).
 
 ### 1. Load the bursts
 
+Drop the burst table on ChiSurf and pick it in the **Input** section (a *table* row of
+the workspace, beside the burst runs of measurement containers): a generic delimited
+`.csv`, `.tsv` or `.txt`, a `.bur`, or an `.npz` archive of columns. The loaded
+table has one logical row per burst.
+Alternatively press **From ndX** (under *Data, session and catalogue actions*)
+to take the columns of an open ndX window, so the calibration runs on exactly the bursts currently
+selected there. Without a table at hand, press **Load example**: it loads the burst run
+of a simulated ALEX measurement.
+
+Opened as the *Accurate FRET* side tool of **Burst Analysis** (tick **Advanced** to see the
+side tools), or as step 5 of the **ALEX Suite**, the tool arrives ready: it takes the bursts the burst-selection step
+found *and* the detector setup that step used, so neither has to be picked again.
+Anything you change afterwards stays — the workflow only re-applies a setup when the
+upstream one actually changes.
+
 A `.bur` file is read as logical bursts, using the same reader as Burst
 Browser. Its companion columns join by physical position before the format’s
 padding rows are removed. Genuine zero-valued or nonfinite burst records remain
@@ -97,30 +112,6 @@ a burst outside the assigned masks is not silently called donor-only. The
 scatter legend names finite unassigned points explicitly, and the FRET
 histogram uses the nonnegative FRET classes. CSV and container exports retain
 the same row order and integer sentinels.
-
-The **Origin** column reports how each factor was identified and which prior
-was used: **data estimate**, **optics prior**, their combination, **not identified;
-retained value**, or **source not reported** when a source was not declared.
-A retained numeric value is not evidence that the measurement identified it.
-Use the identification flags and Origin table for that decision; a finite
-data estimate listed in the report alone does not establish identification.
-Beta may explicitly report the **1:1 labelling** stoichiometry assumption.
-These labels do not infer which reference class an earlier iteration used
-from the final population masks.
-
-Drop the burst table on ChiSurf and pick it in the **Input** section (a *table* row of
-the workspace, beside the burst runs of measurement containers): a generic delimited
-`.csv`, `.tsv` or `.txt`, a `.bur`, or an `.npz` archive of columns. The loaded
-table has one logical row per burst.
-Alternatively press **From ndX** (under *Data, session and catalogue actions*)
-to take the columns of an open ndX window, so the calibration runs on exactly the bursts currently
-selected there.
-
-Opened as the *Accurate FRET* side tool of **Burst Analysis**, or as step 5 of the
-**ALEX Suite**, the tool arrives ready: it takes the bursts the burst-selection step
-found *and* the detector setup that step used, so neither has to be picked again.
-Anything you change afterwards stays — the workflow only re-applies a setup when the
-upstream one actually changes.
 
 ### 2. Check the channel mapping
 
@@ -175,7 +166,7 @@ ATTO 550 → ATTO 643
   tau_D(0)  3.6 ns       [mmfdb:property]
 ```
 
-The **Setup** selector at the top does the same job for the detection side: its
+The detector setup at the top (**Select / configure detector setup**) does the same job for the detection side: its
 named windows (green, red, yellow, …) say which channels the measurement has,
 which helps the channel columns map themselves when the table uses site-specific
 names, and names the detectors when the optical model supplies the prior.
@@ -193,8 +184,8 @@ calibration, applied = apply_to_calibration(pair)
 ### 4. Set the photophysics
 
 **τ_D(0)** is the donor-only lifetime, measured on a donor-only sample; it
-anchors the FRET lines at $E = 0$. **Linker width** (6 Å is typical) sets the
-curvature of the static line. **R0** affects only the distance, never the
+anchors the FRET lines at $E = 0$. **Linker width (Å)** (6 Å is typical) sets the
+curvature of the static line. **R_0 (Å)** affects only the distance, never the
 efficiency. Backgrounds go in the collapsed **Background** panel — subtract them,
 they bias low-efficiency populations most.
 
@@ -209,36 +200,44 @@ calibration is a pure data estimate.
 
 ### 6. Calibrate
 
-**Calibrate** runs the iteration in the background. The **Report** tab (right,
+**Calibrate** runs the iteration in the background (**Stop calibration / read** ends it). The **Report** tab (right,
 beside *Correction factors* and *Populations*) names every route that contributed:
 
 ```text
 Automatic FRET calibration
 ==========================
   alpha  = 0.0738 ± 0.0041
-  delta  = 0.0634 ± 0.0032
+  delta  = 0.0661 ± 0.0041
   gamma  = 0.6361 ± 0.0203
-  beta   = 1.4039 ± 0.0258
+  beta   = 1.4094 ± 0.0260
   bursts: 118 donor-only, 67 acceptor-only, 1317 FRET in 2 population(s)
-  stoichiometry cuts (mixture): 0.252 / 0.750
+  stoichiometry cuts (mixture): 0.250 / 0.750
   gamma [E-S population fit] = 0.6361
-  gamma [static FRET line] = 0.6627
+  gamma [static FRET line] = 0.6568
   gamma [data (identified estimate)] = 0.6361
   gamma [posterior] = 0.6361
-  population 0: n = 737, E = 0.302 ± 0.009, R = 59.8 Å, tau_f = 2.874 ns, off-line by -0.001
-  population 1: n = 580, E = 0.758 ± 0.007, R = 43.0 Å, tau_f = 1.325 ns, off-line by +0.011
-  converged after 3 iteration(s)
+  population 0: n = 737, E = 0.299 ± 0.009, R = 59.9 Å, tau_f = 2.874 ns, off-line by -0.004
+  population 1: n = 580, E = 0.757 ± 0.007, R = 43.0 Å, tau_f = 1.325 ns, off-line by +0.010
+  converged after 2 iteration(s)
 ```
 
 (The table of `csc accurate-fret --simulate demo_bursts.csv --simulate-photons 350000`,
 declared γ = 0.65, α = 0.08, β = 1.40, δ = 0.06, E = 0.30 / 0.75; see
 [Trying it without data](#trying-it-without-data-and-checking-it-works).)
 
-The two independent $\gamma$ estimates (E–S fit 0.636, FRET line 0.663, declared
+The two independent $\gamma$ estimates (E–S fit 0.636, FRET line 0.657, declared
 0.65) agreeing within their few-per-cent uncertainty is the consistency check worth
 doing on every new sample; set **Gamma from** to `combined` in the
 **Procedure** panel for the plain mean of the two routes, not weighted by precision, or to
 `lifetime`/`es` to force one route.
+
+The column **Determined by** of the *Correction factors* tab reports how each factor was identified and which prior
+was used: **data estimate**, **optics prior**, their combination (**data + optics prior**), **not identified;
+retained value**, or **source not reported** when a source was not declared.
+A retained numeric value is not evidence that the measurement identified it.
+Use this column for that decision; a finite
+data estimate listed in the report alone does not establish identification.
+Beta may report the **stoichiometry assumption (1:1 labelling)**.
 
 ### 7. Read the plots
 
@@ -454,20 +453,23 @@ donor decay of a FRET population is the multi-exponential decay of the same
 Gaussian-broadened distance the static line integrates, so the simulated
 populations lie *on* the line and the lifetime route can be judged.
 
-On such a simulation (≈1500 bursts of ~70 photons, three seeds) the automatic
+On such a simulation (≈1500 bursts, 70 photons in the median; `--simulate-seed` 1, 2
+and 3, the last is the default) the automatic
 calibration returns
 
 | factor | declared | recovered |
 |---|---|---|
-| α | 0.080 | 0.074 – 0.084 |
-| δ | 0.060 | 0.056 – 0.063 |
-| γ (E–S fit) | 0.650 | 0.636 – 0.672 |
-| γ (FRET line) | 0.650 | 0.644 – 0.663 |
-| β | 1.400 | 1.389 – 1.404 |
-| E | 0.30 / 0.75 | 0.289–0.309 / 0.738–0.758 |
+| α | 0.080 | 0.074 – 0.083 |
+| δ | 0.060 | 0.064 – 0.066 |
+| γ (E–S fit) | 0.650 | 0.636 – 0.690 |
+| γ (FRET line) | 0.650 | 0.654 – 0.658 |
+| β | 1.400 | 1.391 – 1.409 |
+| E | 0.30 / 0.75 | 0.283–0.299 / 0.739–0.757 |
 
-which is the accuracy to expect at that photon count: a few per cent on the
-factors, ≈0.01 on the efficiency. Brighter bursts tighten all of it.
+which is the accuracy to expect at that photon count: up to 6 % on γ from the E–S
+fit, 1 % on γ from the FRET line and on β, 0.006 on α and δ, and up to 0.02 on the
+efficiency. No background is given to this calibration (the command says so), so nothing
+is subtracted. Brighter bursts tighten all of it.
 
 ## From the command line
 

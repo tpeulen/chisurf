@@ -31,7 +31,7 @@ In **Simple** (the default; untick *Advanced*) there are two steps. Drop your µ
 files on **1. Files** (or **Load example**) and the whole analysis runs by itself — the
 alternation measured and folded, a CUSUM-SPRT burst search (S/B 20, ≥ 60 photons, the
 background from the inter-photon tail), the background of every stream, accurate FRET
-(α, β, γ, δ), [SVA](/concepts/sva.md), the [burst cleanup](/concepts/burst_cleanup.md)
+(α, β, γ, δ), the burst variance (BVA and [SVA](/concepts/sva.md)), the [burst cleanup](/concepts/burst_cleanup.md)
 of 0.3 ≤ S ≤ 0.75. **2. Results** lists every choice
 and its outcome, and shows the E–S map. The batch on the command line makes the same choices. To fit PDA, send the cleaned population from ndX to the **PDA histograms** tool.
 
@@ -47,9 +47,9 @@ and its outcome, and shows the E–S map. The batch on the command line makes th
    written and handed on. PIE data is left alone.
 4. **Burst search** — **Next** runs the search and waits for it; the background is then
    estimated by itself (side tool **Background**). A measurement that is too short for an
-   estimate is analysed without subtracting a background. Sub-steps, as in Burst Analysis: 4.1 Fusion
-   (optional), 4.2 **Burst variance** (BVA, SVA: bursts whose E or S changes inside the burst;
-   anisotropy), 4.3 2CDE.
+   estimate is analysed without subtracting a background. Sub-steps, as in Burst Analysis:
+   **4.1 Burst Fusion (optional)**, **4.2 Burst variance** (BVA, SVA: bursts whose E or S changes inside the burst;
+   anisotropy), **4.3 Burst 2CDE**.
 5. **Accurate FRET** — **Next** calibrates α, β, γ, δ from your bursts and
    stores them in the measurement.
 6. **E–S histogram** — ndX opens your bursts with E against S.
@@ -79,9 +79,10 @@ click. Generated photons and their parameter sidecar live in
 | *BVA* | **4.2 Burst variance** (BVA with SVA and anisotropy) |
 | — | **7. Burst cleanup** ([guide](/guides/117_burst_sva.md)); burst variance [guide](/guides/119_burst_variance.md) |
 
-*Export* (the five CSVs) is not a step: the analysis lives in the `.pto`
-container, and `csc alex-suite export-csv m000.pto/<run> stem` writes the files
-from it when a script or spreadsheet needs them.
+*Export* (the five CSVs) is not a step: the analysis
+lives in the `.pto` container, and the old files come from the converter
+afterwards — `csc alex-suite export-legacy bursts.bur run` — whenever a script
+or spreadsheet built on that layout needs them.
 
 Two things are gone: the **channel
 flip** checkbox (the alternation step works out which detector is which from
@@ -102,11 +103,11 @@ filled in.
   and the gates, writes a setup called **ALEX Suite (auto)**, and fills this step
   in — come back and check it.
 
-There is no *channel flip* checkbox because the answer is in the data: under
-acceptor excitation G|G sees essentially nothing, whatever the
-sample's FRET efficiency or labelling. On the calibration file this was built
-against, the donor is routing channel **1** and is 5 % as bright under acceptor
-excitation — a flipped assignment, found without a checkbox.
+No setting flips the channels, because the answer is in the data: under
+acceptor excitation the detector `G|R` (donor emission) sees almost nothing, whatever the
+sample's FRET efficiency or labelling. Example: in a calibration file with the donor
+emission on routing channel **1**, this channel is 5 % as bright under acceptor
+excitation, and step 3 assigns it without a setting.
 
 ## Results
 
@@ -126,10 +127,11 @@ only) and H2MM segmentation — and brought back, with no conversion.
 ## Problems
 
 **The alternation must look right.** Step 3 plots the folded phase for each
-detector. You should see two plateaus with a gap between them, and G|G
-brighter in one of them, R|G in the other. If the two
-curves track each other, the period is wrong or the channels are swapped; the
-"contrast" number below the button says the same thing (under ~50 is suspicious).
+detector (**Folded phase per detector**). The *donor* curve must be bright in the
+first shaded gate and nearly dark in the second, where the *acceptor* curve is
+bright. If the two curves follow each other, the period is wrong or the channels
+are swapped; the contrast in the line below the button says the same (below 50
+the line reads *a weak alternation*).
 
 **Vary the burst threshold by a factor of two.** A real population survives it.
 If the burst count and the histogram both move a lot, you are looking at your

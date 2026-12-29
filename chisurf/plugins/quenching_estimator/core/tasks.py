@@ -211,7 +211,7 @@ class JobManager:
 
         The domain takes a *callable*, not a `Job` or a manager: that keeps
         `quest.core` free of any notion of job bookkeeping, and lets a caller
-        with its own cancellation source (a host, a Qt dialog) pass its own.
+        with its own cancellation source (a host, a dialog) pass its own.
         """
         return lambda: self.should_cancel(job_id)
 

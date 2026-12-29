@@ -8,12 +8,8 @@ and the residuals placed inside the fit range. The drawn page is
 
 from __future__ import annotations
 
-import os
-
 import numpy as np
 import pytest
-
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from chisurf.core.datastore import column_names, numeric_column, store_from_rows  # noqa: E402
 from chisurf.emtk.fit_pages.pages.table_plot_emtk import (  # noqa: E402

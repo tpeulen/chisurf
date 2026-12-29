@@ -253,7 +253,7 @@ def test_export_csv_paths(app, tmp_path):
     assert app.notice.startswith("Could not write x.csv:") and app.dialog is None
 
 
-# 5. the emtk form and the AutoForm spec (precision.view.json) declare the same fields, ranges, decimals, labels and descriptions
+# 5. the fields of the form (precision.view.json)
 def _values(spec):
     found = {}
 
@@ -278,10 +278,8 @@ def _values(spec):
     return found
 
 
-def test_the_emtk_form_has_the_autoform_specs_fields():
-    autoform = json.loads((GUI / "precision.view.json").read_text(encoding="utf-8"))
-    native = json.loads((GUI / "precision_emtk.view.json").read_text(encoding="utf-8"))
-    assert _values(native) == _values(autoform)
+def test_the_form_has_its_fields_and_each_is_on_the_model():
+    native = json.loads((GUI / "precision.view.json").read_text(encoding="utf-8"))
     assert len(_values(native)) == 15
     estimator = next(
         s for p in native["sections"][0]["sections"] if p.get("title") == "Estimator" for s in [p]
@@ -384,7 +382,7 @@ def test_every_control_has_a_tooltip():
     app.form.folds["Estimator"] = True
     inv = emtk_inventory(app)
     assert inv["controls_without_tooltip"] == []
-    spec = json.loads((GUI / "precision_emtk.view.json").read_text(encoding="utf-8"))
+    spec = json.loads((GUI / "precision.view.json").read_text(encoding="utf-8"))
 
     def walk(sections):
         for s in sections:
@@ -401,7 +399,7 @@ def test_every_control_has_a_tooltip():
 # 11. every attr, call, action and source of the spec is on the model
 def test_the_spec_names_exist_on_the_model():
     model = PrecisionViewModel()
-    spec = json.loads((GUI / "precision_emtk.view.json").read_text(encoding="utf-8"))
+    spec = json.loads((GUI / "precision.view.json").read_text(encoding="utf-8"))
     missing = []
 
     def walk(sections):

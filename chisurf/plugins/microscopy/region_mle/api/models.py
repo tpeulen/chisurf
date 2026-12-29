@@ -1,6 +1,6 @@
-"""Transport dataclasses for molecule-wise MLE analysis (no Qt).
+"""Transport dataclasses for molecule-wise MLE analysis.
 
-The analysis settings live in the Qt-free core (:class:`RegionMleSettings`
+The analysis settings live in the core (:class:`RegionMleSettings`
 in :mod:`..core.region_mle`); this module re-exports them and adds the
 request/result envelopes used by the CLI and RPC backend.
 """

@@ -12,10 +12,11 @@ is one burst, instead of the two or three the burst search cut it into — and,
 before you commit to it, a picture of exactly what that does to your proximity
 ratio, your photon counts and your burst durations.
 
-**What you need:** a burst run of a measurement container (`m000.pto/<run>`), as
-Burst Selection writes it. Fusion re-derives the fused burst table
-from the photons, so the photon file must be readable — or nothing at all, if you
-start with the built-in demo.
+**What you need:** a burst run of a measurement container (`.pto`, as Burst Selection
+writes it), which holds the photons too. Fusion re-derives the fused burst table
+from the photons. Or nothing at all, if you start with the built-in demo. (The command
+line also takes a burst folder, the one holding `bi4_bur`, with its TTTR
+measurements.)
 
 The theory — where the same-molecule probability comes from and why bridging a
 gap costs something — is in [Burst fusion](../concepts/burst_fusion.md). This
@@ -115,7 +116,7 @@ story on one file:
 | Threshold | Window | Bursts | Proximity-ratio width |
 |---|---|---|---|
 | 0.9 | 1.7 ms | 338 | 0.042 → 0.036 |
-| **0.7** | **2.3 ms** | **297** | **0.042 → 0.032** |
+| **0.7** | **2.3 ms** | **297** | **0.042 → 0.033** |
 | 0.5 | 2.7 ms | 280 | 0.042 → 0.031 |
 
 0.9 leaves splits unrepaired; 0.7 lands within a few bursts of the truth; 0.5 goes *past* it, because
@@ -209,8 +210,8 @@ that point the pipeline analyses the fused bursts. Re-running burst selection
 takes you back to un-fused bursts.
 
 ```{note}
-Because fusion is optional, **Next** passes over this step without running it. Walk past it and every later step keeps analysing the bursts of
-burst selection; run it and they analyse the fused run. Nothing
+Because fusion is optional, **Next** passes over this step without running it. Walk past it and every later step keeps analysing the run
+burst selection produced; run it and they analyse the fused run. Nothing
 changes the bursts under your analysis unless you press the button.
 ```
 

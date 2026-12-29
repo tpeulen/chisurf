@@ -115,7 +115,6 @@ The `fluorescence_decay/` group analyses Time-Correlated Single Photon Counting 
 | `lltf` | Lazy Lifetime Analysis | Fast/low-setup lifetime estimation for TCSPC decay data; in VV/VH mode a joint fit of a polarized pair (lifetimes, rotational correlation times, r0; `csc lltf fit-vvvh`). |
 | `tr_anisotropy` | Anisotropy-Wizard | Guided setup of a linked VV/VH global time-resolved anisotropy fit: loads polarised decays, background-corrects IRFs, sets instrument corrections and defines lifetime/rotation spectra. |
 | `vv_vh_g_factor` | VV/VH G-Factor Calculator | Calculates detector G-factors from VV/VH-format decay files and can archive calibration provenance through backend services. |
-| `vv_vh_anisotropy` | VV/VH Anisotropy Decay | Computes anisotropy decays from VV/VH-format VV/VH data, including batch processing. |
 | `tttr/microtime_histogram` | Histogram-Microtime | Creates TTTR micro-time histograms for decay inspection before model fitting. |
 
 Each plugin is discovered through its `manifest.json` (`id`, `display_name`, `categories: [Spectroscopy, Fluorescence decay]`) by the infrastructure in `chisurf/core/plugin/`. They obtain decay datasets and register fits through `PluginContext` / `ChiSurfAPI` rather than the legacy globals, and their GUIs (including the `tr_anisotropy` wizard) are rendered from AutoForm view schemes. The integrated `lifetime_analysis` window builds on the shared `NavigationPanelTool` shell and reuses the standalone plugins as panels.

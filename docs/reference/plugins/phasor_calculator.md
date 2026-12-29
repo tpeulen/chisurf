@@ -122,4 +122,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/calculator/phasor_calculator/`
 - Manifest: {src}`chisurf/plugins/calculator/phasor_calculator/manifest.json`
-- UI spec: {src}`chisurf/plugins/calculator/phasor_calculator/gui/phasor_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/calculator/phasor_calculator/gui/phasor.view.json`

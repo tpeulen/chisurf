@@ -63,7 +63,6 @@ def test_the_quencher_table_and_reference_are_plain_dicts():
     assert dd.DEFAULT_QUENCHER_ATOMS["CYS"] == ("SG",) and "TRP" in dd.STANDARD_AMINO_ACID_RESIDUES
     assert dd.REFERENCE_PET_QUENCHING["CYS"] == {"kQ": 0.8, "contact_distance": 3.5}
     assert json.dumps(dd.REFERENCE_PET_QUENCHING)
-    assert dd.default_quencher_table()["CYS"] == {"atoms": ["SG"], "kQ": 0.8}
 
 
 def test_the_dye_radius_is_the_one_of_imp_bff(monkeypatch):

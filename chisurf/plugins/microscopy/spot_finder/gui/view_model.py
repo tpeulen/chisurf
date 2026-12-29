@@ -1,8 +1,8 @@
-"""Qt-free view-model for the spot finder.
+"""View-model for the spot finder.
 
-Holds the file list, the chosen workflow and its settings, runs the Qt-free
+Holds the file list, the chosen workflow and its settings, runs the
 detector over the selected files, and exposes the label image, the region
-markers and the run table for display. No Qt imports — the heavy
+markers and the run table for display. The heavy
 :meth:`SpotFinderViewModel.run` is driven from a background thread by the tool.
 
 The workflow selector is the load-bearing control. Detection settings are a
@@ -30,11 +30,9 @@ from ..core.spots import METHODS, SpotFinderResult, SpotFinderSettings
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "spot_finder.view.json"
-
 
 class SpotFinderViewModel(MleObserverMixin):
-    """State + logic for the spot finder (no Qt)."""
+    """State + logic for the spot finder."""
 
     def __init__(self) -> None:
         self.files: list[str] = []
@@ -60,12 +58,6 @@ class SpotFinderViewModel(MleObserverMixin):
         #: Window the pick fit sees, in pixels.
         self.pick_window: int = 9
         self._observers: list[Callable[[str], None]] = []
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── the workflow, which is what the settings below are deviations from ──
     @property

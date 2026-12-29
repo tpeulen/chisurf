@@ -2,7 +2,7 @@
 
 A data-free phasor plot (Tools › Calculators › Phasor Calculator): place reference lifetimes, a FRET
 trajectory and a two-component mixing line on the universal semicircle. Built from a
-declarative ``phasor_emtk.view.json`` spec drawn by emtk over a plain model that assembles the
+declarative ``phasor.view.json`` spec drawn by emtk over a plain model that assembles the
 overlay geometry through the shared phasor toolkit
 (:mod:`chisurf.plugins.microscopy.img_pixel_phasor.analysis`).
 """

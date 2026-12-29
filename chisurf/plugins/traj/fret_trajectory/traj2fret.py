@@ -24,7 +24,7 @@ def convert_chain_id_to_numbers(chain_id):
         return di[chain_id]
 
 
-def mdtraj_selection_string(chain_id: str, res_id: int, atom_name: str):
+def atom_selection_string(chain_id: str, res_id: int, atom_name: str):
     return f"(chainid == {convert_chain_id_to_numbers(chain_id)}) and (resid == {int(res_id) - 1}) and (name == {atom_name})"
 
 
@@ -363,7 +363,7 @@ if __name__ == "__main__":
         description="""
 TRAJ2FRET\n
 =========\n
-Converts a MD-trajectory provided as .h5 file (MDtraj format
+Converts a MD-trajectory (.dcd with a topology, or .pdb)
 into a trajectory of donor-acceptor (DA) distances (RDA)
 and orientation factors (kappa). For convenience also the FRET-
 efficiency (E) is calculated if the Forster-radius (R0)
@@ -388,7 +388,7 @@ anisotropy decay of the donor and acceptor, respectively.
 Example
 -------
 
-python traj2fret.py traj.h5 -a A 22 CA A 32 CA -d A 101 CA A 152 CA -o output.csv
+python traj2fret.py traj.dcd --topology top.pdb -a A 22 CA A 32 CA -d A 101 CA A 152 CA -o output.csv
 
 """,
         formatter_class=argparse.RawTextHelpFormatter,
@@ -401,7 +401,10 @@ python traj2fret.py traj.h5 -a A 22 CA A 32 CA -d A 101 CA A 152 CA -o output.cs
         help="PDB naming the atoms. Required for .dcd, which store coordinates only.",
     )
     parser.add_argument(
-        "trajectory_file", metavar="file", type=str, help="Filename of the .h5 trajectory file"
+        "trajectory_file",
+        metavar="file",
+        type=str,
+        help="Filename of the trajectory (.dcd or .pdb)",
     )
 
     parser.add_argument("-o", "--output", type=str, required=True, help="The output csv-file")
@@ -539,28 +542,26 @@ python traj2fret.py traj.h5 -a A 22 CA A 32 CA -d A 101 CA A 152 CA -o output.cs
         print("Opening first frame of trajectory.")
     frame = md.load_frame(args.trajectory_file, 0, top=args.topology_file)
     if kwargs["t_step"] is None:
-        # One frame carries no time step (mdtraj raised ValueError there, and the
-        # in-tree Trajectory has no ``timestep`` at all, so this crashed): the
-        # step defaults to one time unit per frame.
+        # One frame carries no time step: the step is one time unit per frame.
         kwargs["t_step"] = 1.0
 
     calc_fret = CalculateTransfer(**kwargs)
     if args.verbose:
         print("Applying user parameters.")
 
-    d1_atom = frame.top.select(
-        mdtraj_selection_string(args.donor[0], args.donor[1], args.donor[2])
-    )[0]
+    d1_atom = frame.top.select(atom_selection_string(args.donor[0], args.donor[1], args.donor[2]))[
+        0
+    ]
     a1_atom = frame.top.select(
-        mdtraj_selection_string(args.acceptor[0], args.acceptor[1], args.acceptor[2])
+        atom_selection_string(args.acceptor[0], args.acceptor[1], args.acceptor[2])
     )[0]
 
     if kwargs["dipoles"]:
         a2_atom = frame.top.select(
-            mdtraj_selection_string(args.acceptor[3], args.acceptor[4], args.acceptor[5])
+            atom_selection_string(args.acceptor[3], args.acceptor[4], args.acceptor[5])
         )[0]
         d2_atom = frame.top.select(
-            mdtraj_selection_string(args.donor[3], args.donor[4], args.donor[5])
+            atom_selection_string(args.donor[3], args.donor[4], args.donor[5])
         )[0]
     else:
         d2_atom = None

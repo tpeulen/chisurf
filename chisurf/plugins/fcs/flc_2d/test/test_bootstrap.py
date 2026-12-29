@@ -7,7 +7,7 @@ given permutation, nothing else changed) for three draws -- both factors 1; grou
 factor 2; photon factor 0.5 -- plus ``TK_Create1DFDC_01`` and ``TK_Create2DFDC_04`` at
 ``dT = ddT/2`` on a stream with 427 repeated macro ticks. Every matrix matched bin for
 bin. The same run is what exposed the one-bin offset of the linear matrix in
-``core.create_2d_fdc_numba_int``.
+``core.create_2d_fdc_ticks``.
 """
 
 from __future__ import annotations

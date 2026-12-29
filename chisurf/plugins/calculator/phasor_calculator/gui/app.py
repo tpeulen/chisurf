@@ -49,7 +49,7 @@ def _has_attr(section: dict, attr: str) -> bool:
     return any(_has_attr(inner, attr) for inner in section.get("sections") or [])
 
 
-#: pyqtgraph's single-letter colours, which the shared overlay builder emits.
+#: The single-letter colours the shared overlay builder emits.
 _LETTER_COLOURS = {
     "w": (255, 255, 255, 255),
     "y": (255, 255, 0, 255),
@@ -81,7 +81,7 @@ def _in_legend(name: str) -> bool:
     return not name.startswith(_GRID_PREFIXES)
 
 
-SPEC = json.loads((Path(__file__).parent / "phasor_emtk.view.json").read_text(encoding="utf-8"))
+SPEC = json.loads((Path(__file__).parent / "phasor.view.json").read_text(encoding="utf-8"))
 
 #: The model attributes that make up a saved session (everything the controls edit).
 SETTINGS = (

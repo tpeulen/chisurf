@@ -8,7 +8,7 @@ A burst run from the [Input section](chisurf:tool/mfd_prepare#workspace_input_ro
 
 ## Steps
 
-1. Pick the run and press **Use selected**.
+1. Click the run in the **Input** table.
 2. Press [Prepare](chisurf:tool/mfd_prepare#prepare). The photons are read, which takes some seconds.
 3. Read the [Detectors](chisurf:tool/mfd_prepare#detector_rows), **Photon sources** and **Folder summary** tables.
 

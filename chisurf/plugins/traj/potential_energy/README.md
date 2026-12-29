@@ -29,9 +29,8 @@ external software.
 ## Requirements
 
 - Python packages:
-  - PyQt5
+  - emtk (the window)
   - numpy
-  - mdtraj (for trajectory handling)
   - chisurf core modules
 
 ## Usage

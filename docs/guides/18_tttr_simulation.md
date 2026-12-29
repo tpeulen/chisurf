@@ -92,7 +92,7 @@ The simulation setup dialog with two species, green and red detection, and the
 ```
 
 The **Sample & brightness** panel is one table with a row per species: molecules
-*M*, diffusion coefficient *D*, and the parallel/perpendicular brightness *q* of
+*M*, diffusion coefficient *D*, and the brightness *q* in the VV and the VH channel of
 each enabled detection colour. Double-click a number to edit it (Enter commits,
 Escape cancels). Rows follow the **Species** count and columns follow the
 *Green* / *Red* / *Yellow* checkboxes, so a species or a colour appears with its
@@ -141,5 +141,4 @@ Simulated confocal trace and its correlation.
 - Tool: the **lifetime-FCS simulator** (`chisurf/plugins/fcs/fcs_lfcs_sim/`).
 
 Uncorrelated background in the lifetime-FCS simulator is spread uniformly over
-the laser period (not prompt scatter at micro-time zero), so a seeded run with
-background differs from one made before that change.
+the laser period (not prompt scatter at micro-time zero).

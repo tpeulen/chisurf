@@ -26,16 +26,18 @@ model-free readout of sub-burst dynamics.
 ## In ChiSurf
 
 The nanotimes are the micro-times of the burst photons, split by stream. On a
-BH SPC-130 PIE measurement, with the burst table the search wrote:
+BH SPC-130 measurement, with the burst table of a search:
 
 ```python
 import numpy as np
 import tttrlib
 from chisurf.core.datastore import numeric_column
-from chisurf.core.fluorescence.burst.photons import load_bur_dataframe
+from chisurf.plugins.burst.burst_analysis.api.workflow import BurstWorkflow, Setup
 
 tttr = tttrlib.TTTR("m000.spc", "SPC-130")
-bursts = load_bur_dataframe(["burstwise_All 0.1000#15/bi4_bur/m000.bur"])
+wf = BurstWorkflow.demo()
+setup = Setup.from_channels(**{"G|G": (0, 8), "R|G": (1, 9)}, file_type="SPC-130")
+bursts = wf.select_bursts(wf.register("m000.spc"), setup=setup, min_photons=20).table
 first = numeric_column(bursts, "First Photon").astype(int)
 last = numeric_column(bursts, "Last Photon").astype(int)
 
@@ -54,8 +56,8 @@ for s, e in zip(first, last):
 # per-burst mean donor delay; a full ML lifetime fit is tutorial 21
 ```
 
-On `m000.spc` of the double-labelled DNA test data this gives 203 bursts, 90 of
-them with ≥ 20 donor photons, and a median mean delay of 3.9 ns (measured from
+On `m000.spc` of the double-labelled DNA test data this gives 114 bursts, 78 of
+them with ≥ 20 donor photons, and a median mean delay of 4.0 ns (measured from
 the start of the TAC, so it still contains the IRF position).
 
 The per-burst donor lifetime proper is fitted by maximum likelihood in **Burst MLE**

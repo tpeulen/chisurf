@@ -1,6 +1,6 @@
 """The native FCS correlator steps: Files & Steps, Photon / Burst Filter and Correlator, as emtk apps.
 
-Each step draws its Qt-free model (:mod:`..filter_model`, :mod:`..correlator_model`) from its ``view.json``; the
+Each step draws its model (:mod:`..filter_model`, :mod:`..correlator_model`) from its ``view.json``; the
 spec's custom sections are drawn here. The hand-over between the steps is
 :class:`..workflow.FcsWorkflow`'s, called by the workflow rail when a step is opened (:mod:`.app`).
 """

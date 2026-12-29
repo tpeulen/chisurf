@@ -84,7 +84,6 @@ def ui():
     driver = UI(app)
     driver.draw(3)
     yield driver
-    app.close()
 
 
 @pytest.fixture
@@ -542,7 +541,6 @@ def test_settings_round_trip(ui, files):
     )
     other.restore_settings({"n_states": "junk", "files": ["/nope.csv"]})
     other.restore_settings(None)
-    other.close()
 
 
 @pytest.mark.parametrize("size", [SIZE, SMALL, (500, 500)])

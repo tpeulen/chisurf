@@ -13,8 +13,8 @@ A single-molecule FRET histogram is a histogram of *photon ratios*. Turning it
 into a number another laboratory can reproduce — an **accurate** efficiency, and
 from it a distance — requires four correction factors. The multi-laboratory
 benchmark {cite}`hellenkamp2018` showed that once these
-are applied consistently, twenty laboratories agree on the same duplex to within
-a few per cent; without them they do not. The systematics, not the counting
+are applied consistently, twenty laboratories find the efficiency of the same
+duplex with a standard deviation of 0.02 to 0.05; without them they do not. The systematics, not the counting
 statistics, are what separate laboratories.
 
 This page explains what each factor is, which measurement identifies it, why the
@@ -80,12 +80,16 @@ $x_{lj}$ the probability that laser $l$ excites dye $j$ (absorption spectrum at
 the laser wavelength),
 
 $$
-\gamma = \frac{g_R\,c_{A,\mathrm{red}}\,\Phi_A}{g_G\,c_{D,\mathrm{green}}\,\Phi_D},
+\gamma = \frac{g_R\,c_{A,\mathrm{red}}\,Q_A}{g_G\,c_{D,\mathrm{green}}\,Q_D},
 \qquad
 \alpha = \frac{g_R\,c_{D,\mathrm{red}}}{g_G\,c_{D,\mathrm{green}}},
 \qquad
 \delta = \frac{x_{G,A}}{x_{R,A}} .
 $$
+
+$Q_D$ and $Q_A$ are the fluorescence quantum yields of donor and acceptor
+(**Phi_D** and **Phi_A** in the window), $g_G$ and $g_R$ the detection
+efficiencies of the green and the red detector.
 
 ChiSurf's light-path calculator computes those matrices from the actual spectra,
 filters and detectors. The result is a genuine *prediction* — but one carrying
@@ -241,11 +245,11 @@ mixed lifetime spectra and agrees with the moment formula to four decimals.
 
 **More than two states, or other shapes.** A mixture of any lifetime models
 gives the same construction: the spectra add as species and the plotted
-lifetime stays fluorescence-weighted. The FRET-line generator
+lifetime stays fluorescence-weighted. The **FRET Line Generator**
 ({doc}`guide </guides/82_fret_lines>`) sweeps a parameter of any registered
 FRET model (a Gaussian or worm-like-chain distance distribution, a discrete
 distance, a plain lifetime), or the fraction of one component of a mixture.
-Three exchanging states no longer give a line. They fill an area bounded by
+Three exchanging states do not give a line. They fill an area bounded by
 the three pairwise dynamic lines, and every population exchanging among them
 lies inside it {cite}`barth2022`.
 
@@ -254,7 +258,7 @@ line of the program passes through $E$ = 0.937, 0.829, 0.558, 0.267 and 0.129 at
 $\langle\tau\rangle_F$ = 0.5, 1, 2, 3 and 3.5 ns. A numpy evaluation of the moments
 on a fine grid gives the same within 0.0005. The dynamic line between 40 and 70 Å
 equals the mixture of the two lifetime spectra at 49 fractions, and the moment
-formula reproduces that mixture within $10^{-15}$. The FRET-line generator
+formula reproduces that mixture within $10^{-15}$. The **FRET Line Generator**
 computes with the fit models on their distance axis, where a Gaussian has the
 weights $G(R)/R$
 ({ref}`the weights on the distance axis <concept-distance-distributions-summary>`).
@@ -296,13 +300,13 @@ $E = 1 - \tau_{D(A)}/\tau_{D(0)}$ is used.
 
 ## Species-specific γ
 
-$\gamma = \eta_A\phi_A/(\eta_D\phi_D)$ contains the quantum yields, and a local
+$\gamma$ contains the quantum yields $Q_A$ and $Q_D$, and a local
 environment can change them for one species only. With donor lifetimes, each
 FRET population carries two observations — its corrected $S$ must be 0.5
 (1:1 labelling, which defines $\beta$) and its intensity efficiency must lie on
 the static FRET line at its mean lifetime — so a $\gamma$ per population is
 identifiable. The calibration fits a shared $\gamma$ and one $\gamma$ per
-population (with $\beta$ shared: $\phi_A$ cancels from $S$) and adopts the
+population (with $\beta$ shared: $Q_A$ cancels from $S$) and adopts the
 species model only when its BIC, $\chi^2 + k\ln N_\text{obs}$, is lower; each
 residual is weighted by the standard error of its population mean plus a small
 model floor. Without lifetimes the species model has more unknowns than
@@ -315,7 +319,7 @@ probabilities; in ndX the per-population values become vector constants
 The static-line caveat matters here: a *dynamic* population also lies off the
 static line, and the lifetime route would read it as a different $\gamma$.
 A species-specific $\gamma$ from the acceptor side shows in the acceptor
-lifetime as well (it tracks $\phi_A$), which dynamics does not; the result
+lifetime as well (it tracks $Q_A$), which dynamics does not; the result
 reports $\tau_A$ per population for that check.
 
 ## From estimates to a posterior
@@ -406,7 +410,7 @@ table). Two lessons from that exercise generalize:
 
 ## Where the dye numbers come from
 
-$\Phi_D$, $\Phi_A$ and $R_0$ are properties of the **dye pair**, and the same
+$Q_D$, $Q_A$ and $R_0$ are properties of the **dye pair**, and the same
 pair should not acquire a different $R_0$ in every analysis. ChiSurf therefore
 reads them from the curated fluorophore database rather than from a typed-in
 constant: the donor's emission spectrum, the acceptor's absorption spectrum
@@ -415,7 +419,7 @@ scaled by its molar extinction coefficient, and the donor's quantum yield give
 $$
 J = \int F_D(\lambda)\,\varepsilon_A(\lambda)\,\lambda^4\,d\lambda,
 \qquad
-R_0 = 0.211\,\big(\kappa^2\,n^{-4}\,\Phi_D\,J\big)^{1/6}\ \text{(Å, }J\text{ in M}^{-1}\text{cm}^{-1}\text{nm}^4).
+R_0 = 0.211\,\big(\kappa^2\,n^{-4}\,Q_D\,J\big)^{1/6}\ \text{(Å, }J\text{ in M}^{-1}\text{cm}^{-1}\text{nm}^4).
 $$
 
 Computed this way from the database's own entries the results reproduce the
@@ -434,7 +438,7 @@ fluorescence lifetime; it enters only as $\kappa^{2\,1/6}$, so it is forgiving,
 but a genuinely immobilized dye breaks the assumption rather than blurring it.
 And the quantum yield of a dye **on a molecule** is not the catalogue value of
 the free dye — local quenching is exactly what a donor-only lifetime measurement
-reveals — so a curated $\Phi_D$ is a starting point, and the measured
+reveals — so a curated $Q_D$ is a starting point, and the measured
 $\tau_{D(0)}$ is the check on it.
 
 Because the catalogue is incomplete, every quantity carries its provenance:
@@ -473,7 +477,7 @@ $1/S = \Omega + \Sigma E$ through the FRET populations, taken with $\gamma =
 $\gamma = (\Omega - 1)/(\Omega + \Sigma - 1)$ and $\beta = \Omega + \Sigma - 1$.
 With donor lifetimes $\gamma$ can instead be the value that puts the populations
 on the static FRET line. Classes and factors are computed in turn until the
-factors no longer change.
+factors stop changing.
 
 **Names in the program.**
 
@@ -540,7 +544,7 @@ the program equal the equations above with the reported factors exactly.
 The algorithms behind this page — the corrected E/S, the gating, the
 estimators, the self-consistent iteration, the bootstrap, the propagated
 errors and the species model — are tttrlib's (`tttrlib.auto_calibrate`,
-`tttrlib.accurate_fret`), one implementation shared by ChiSurf and ndXplorer.
+`tttrlib.accurate_fret`), one implementation shared by ChiSurf and ndX.
 
 ## See also
 

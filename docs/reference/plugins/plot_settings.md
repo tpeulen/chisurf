@@ -42,8 +42,8 @@ dimmed dataset stands for the other fits of a global fit.
 
 The colours of the data, the model, the instrument response (IRF), the
 weighted residuals and their autocorrelation. **Line width** is the width of
-the model, IRF, residual and autocorrelation curves; the noisy data trace is
-drawn at half of it so the model stays visible through it.
+the model; the noisy curves (data, IRF, residuals, autocorrelation) are drawn at half of it, so the
+model stands out.
 
 ## Fit range
 
@@ -103,7 +103,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | IRF | `color_irf` | color |  | Colour of the instrument response function (IRF). |
 | Residuals | `color_residuals` | color |  | Colour of the weighted residuals, (data − model) / σ, in the strip above the data. |
 | Autocorrelation | `color_auto_corr` | color |  | Colour of the autocorrelation of the residuals, the top strip: flat for a good fit, a wave for a systematic misfit. |
-| Line width | `line_width` | float | 0.5 … 10.0 (step 0.5) | Width of the model, IRF, residual and autocorrelation curves. The noisy data trace is drawn at half of it, so the model stays visible through it. |
+| Line width | `line_width` | float | 0.5 … 10.0 (step 0.5) | Width of the model curve. The noisy curves (data, IRF, residuals, autocorrelation) are drawn at half of it, so the model stands out. |
 
 ### Fit range
 

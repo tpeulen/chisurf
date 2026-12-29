@@ -45,7 +45,7 @@ S = \frac{\gamma F_{DD} + F_{DA}}{\gamma F_{DD} + F_{DA} + F_{AA}/\beta}
 $$
 
 {cite}`lee2005,hellenkamp2018`; with $\gamma=\beta=1$ and raw counts it is the
-uncorrected $S$ of {cite}`kapanidis2004`.
+uncorrected $S_\mathrm{PR}$ of {cite}`kapanidis2004`.
 
 $S$ is near 1 when only a donor is present, near 0 when only an acceptor is, and
 mid-range for a doubly labelled molecule. Gating on $S$ is what makes an $E$

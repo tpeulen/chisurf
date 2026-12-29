@@ -1,6 +1,6 @@
 """The native QuEst window of the plugin (its QuEst card plus site picking), on temporary settings.
 
-The window builds Qt-free, every control draws with a tooltip, the form accepts typed values, and a press on Simulate
+The window builds, every control draws with a tooltip, the form accepts typed values, and a press on Simulate
 with a loaded structure ends in a result (``QY ...``) computed on IMP.bff.
 """
 

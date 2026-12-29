@@ -80,7 +80,6 @@ def _launch(tmp_path: Path) -> dict:
     env = dict(os.environ)
     env["CHISURF_SETTINGS_DIR"] = str(tmp_path)
     env["EMTK_CANVAS"] = "offscreen"
-    env["QT_QPA_PLATFORM"] = "offscreen"
     done = subprocess.run(
         [sys.executable, "-c", SCRIPT],
         cwd=str(ROOT),
@@ -266,7 +265,6 @@ def _run(script: str, tmp_path: Path) -> tuple[dict, str]:
     env = dict(os.environ)
     env["CHISURF_SETTINGS_DIR"] = str(tmp_path)
     env["EMTK_CANVAS"] = "offscreen"
-    env["QT_QPA_PLATFORM"] = "offscreen"
     done = subprocess.run(
         [sys.executable, "-c", script],
         cwd=str(ROOT),

@@ -29,26 +29,6 @@ class TestImportCheck:
         assert msg == "ok"
 
 
-class TestHtmlCode:
-    """Tests for the _html_code function."""
-
-    def test_plain_text(self) -> None:
-        """Test escaping plain text."""
-        result = utils._html_code("hello")
-        assert result == "<code>hello</code>"
-
-    def test_html_special_chars(self) -> None:
-        """Test escaping HTML special characters."""
-        result = utils._html_code("<script>alert('xss')</script>")
-        assert "<script>" not in result
-        assert "&lt;" in result
-
-    def test_non_string(self) -> None:
-        """Test handling non-string input."""
-        result = utils._html_code(123)
-        assert "<code>123</code>" in result
-
-
 class TestSettingsPaths:
     """Tests for the settings_paths function."""
 

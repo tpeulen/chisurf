@@ -12,12 +12,9 @@ them.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import pytest
-
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from chisurf.core.datastore import column_names, row_count
 from chisurf.plugins.core.formats.pto import Measurement

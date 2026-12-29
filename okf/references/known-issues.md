@@ -2808,7 +2808,7 @@ status: resolved 2026-10-24 — verdict sweep: test_forbidden_communication.py g
 Measured in the arm64 env while switching ndX to the emtk app:
 `test/test_forbidden_communication.py` (17 files over their count, all in the
 uncommitted native emtk ports: `*/gui/app.py`, `*/test/test_native.py`,
-`calculator/native_form.py`, `autoform/sections/{builtin,parameter_table}.py`)
+`calculator/form.py`, `autoform/sections/{builtin,parameter_table}.py`)
 and `test/test_prd_mentions.py::test_prd_mention_allowlist_has_no_stale_entries`
 (`calculator/kappa2_dist/gui/tool.py`,
 `tttr/tttr_time_windows/tests/test_construction_smoke.py` no longer name a
@@ -3969,12 +3969,12 @@ of 4) the convolution turned into a constant offset under the decay. Measured: r
 Gaussian removed the offset, a zero-mean tail did not change it, a +0.5 tail raised it; un-clipping the wizard's
 own subtraction changed nothing (the model clips again). Fix: `tr_anisotropy/core/irf.py` `response_window`
 (first..last channel over both polarisations more than max(5 σ_bg, 1e-3 peak) above the dark-region mean) is set
-as each fit's *IRF start / stop* (`core/native_fits.py` `set_response_window`). Load example → Create fits → Fit,
+as each fit's *IRF start / stop* (`core/linked_fits.py` `set_response_window`). Load example → Create fits → Fit,
 untouched: χ²ᵣ 0.99, τ 3.997, ρ 1.999, r0 0.381 (truth 4 / 2 / 0.38). Tests:
 `test_native.py::test_example_fit_with_the_readers_range_is_a_good_fit_and_recovers_the_truth` (χ², parameters,
 model≈data before the pulse), the 20–780 test now also checks χ²ᵣ < 1.3, `test_core.py::test_response_window_*`.
 Original note — owner: tcspc_polarized described model / Anisotropy Wizard IRF normalisation. Reproduce:
-`NativeAnisotropyModel(); example_folder = tmp; load_example(); load_data(); vv, vh, g = create_fits(); g.run()`.
+`AnisotropyWindowModel(); example_folder = tmp; load_example(); load_data(); vv, vh, g = create_fits(); g.run()`.
 With the reader's auto range (40–683) χ²ᵣ = 4.2, τ 3.91 ns, ρ 2.04 ns, **r0 0.347** against the demo's truth
 4.0 / 2.0 / 0.38; with the range the wizard's own test uses (20–780) χ²ᵣ = 27.6 (τ 3.99, ρ 1.99, r0 0.385). The VV
 model sits ~25 counts above the data everywhere the data are near zero (bin 25: data 0, model 25.3; bin 799: data 4,
@@ -4312,7 +4312,7 @@ Original finding follows.
 changed nothing; it is now greyed with the tooltip "No sound here: this window has no audio output." (number_quest
 `bdf892ca5`, the other games in their own commits). Reproduce: `app = make_app(); app.set_sound(); app.sound_enabled` stays
 `False`. *Not fixed here:* an audio backend is new infrastructure (emtk or a shared ChiSurf module), not part of a port; the
-only Qt-free player in the tree is `chisurf/plugins/tttr/audifier/native_playback.py` (a WAV file per playback through
+only Qt-free player in the tree is `chisurf/plugins/tttr/audifier/playback.py` (a WAV file per playback through
 `afplay`/`ffplay`/`aplay`), too coarse for music loops and per-event effects. The factories accept `audio=` for when one exists.
 
 ## quest: the plugin's RPC layer targets a backend the package does not have

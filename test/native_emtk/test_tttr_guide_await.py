@@ -87,7 +87,7 @@ def assert_events(source, outputs):
 
 def test_header_tour_waits_for_example_pick_add_save_and_preserves_photons(source, tmp_path):
     """Real clicks acknowledge the tour; an actual saved PTU retains all source events."""
-    from chisurf.plugins.tttr.tttr_header_edit.gui.native import create_app
+    from chisurf.plugins.tttr.tttr_header_edit.gui.editor import create_app
 
     app = create_app()
     original_hash = hashlib.sha256(source.read_bytes()).hexdigest()

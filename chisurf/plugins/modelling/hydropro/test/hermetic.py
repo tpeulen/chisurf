@@ -2,26 +2,17 @@
 
 :func:`env_for` points HOME, the ChiSurf settings folder and MMFDB into a temporary folder; the native app persists
 through the settings folder and runs HYDRO in ``~/.hydropp_gui``, so both stay inside it. :class:`RealState` snapshots
-the real HydroPRO preference plists (written by the retired Qt tool; nothing may write them again) and ``~/.chisurf``
-(without ``logs/``, which every ChiSurf process writes) so a test can assert that nothing changed.
+the real ``~/.chisurf`` (without ``logs/``, which every ChiSurf process writes) so a test can assert that nothing changed.
 """
 
 from __future__ import annotations
 
-import hashlib
-import os
 import shutil
 import sys
 from pathlib import Path
 
-from chisurf.plugins.emtk_hermetic import REAL_CHISURF, REAL_HOME, snapshot
+from chisurf.plugins.emtk_hermetic import REAL_CHISURF, snapshot
 
-#: The real preference files the retired Qt HydroPro tool wrote (its own and the dock tool's geometry).
-REAL_PLISTS = (
-    REAL_HOME / "Library/Preferences/com.chisurf.HydroPRO.plist",
-    REAL_HOME / "Library/Preferences/com.chisurf.ChisurfDockTool.plist",
-    REAL_HOME / "Library/Preferences/com.chisurf.hydropro.plist",
-)
 DATA = Path(__file__).parent / "data"
 FAKE_EXE = DATA / "fake_hydro.sh"
 RECORDED = DATA / "recorded"
@@ -41,26 +32,15 @@ def env_for(tmp: Path) -> dict[str, str]:
     }
 
 
-def _digest(path: Path) -> tuple:
-    if not path.is_file():
-        return ("absent",)
-    size = path.stat().st_size
-    if size > 8_000_000:
-        return ("big", size, path.stat().st_mtime_ns)
-    return ("sha256", hashlib.sha256(path.read_bytes()).hexdigest())
-
-
 class RealState:
-    """Snapshot of the owner's real plists and ``~/.chisurf`` (without ``logs/``); :meth:`changes` lists differences."""
+    """Snapshot of the owner's real ``~/.chisurf`` (without ``logs/``); :meth:`changes` lists differences."""
 
-    def __init__(self, plists=REAL_PLISTS, chisurf: Path = REAL_CHISURF) -> None:
-        self.plists, self.chisurf = tuple(plists), Path(chisurf)
+    def __init__(self, chisurf: Path = REAL_CHISURF) -> None:
+        self.chisurf = Path(chisurf)
         self.before = self.snapshot()
 
     def snapshot(self) -> dict:
-        out = {str(p): _digest(p) for p in self.plists}
-        out.update(snapshot(self.chisurf))
-        return out
+        return snapshot(self.chisurf)
 
     def changes(self) -> list[str]:
         after = self.snapshot()

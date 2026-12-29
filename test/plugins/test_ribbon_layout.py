@@ -56,7 +56,6 @@ EXPECTED = {
             "Lazy Lifetime Analysis",
             "MaxEnt MEM",
             "Synthetic Decay Generator",
-            "VV/VH Anisotropy Decay",
             "VV/VH G-Factor Calculator",
         ],
         "Correlation": [

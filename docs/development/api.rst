@@ -1,33 +1,9 @@
 API Reference
 =============
 
-Plot axis labels and units
---------------------------
-
-Use ``chisurf.gui.chiplot`` for plotting. Axis text and units are independent
-metadata on the existing ``Plot.set_labels`` API::
-
-    plot.set_labels(left="Count rate", left_units="Hz",
-                    bottom="Burst duration", bottom_units="ms")
-    plot.set_si_prefix(y=True)
-
-The optional ``left_units``, ``bottom_units``, ``right_units`` and ``top_units``
-arguments describe the supplied numeric data; they never convert samples.
-``None`` preserves the existing field and ``""`` clears it, for both text and
-units. Updating the text alone preserves units.
-
-SI prefix display is off by default. Enable it explicitly to display, for
-example, 20,000 Hz as 20 kHz. Tick positions, ranges and curve data retain their
-original values, including on logarithmic axes. Units such as ``ms`` describe
-data already measured in milliseconds; they do not request conversion from
-seconds.
-
-``curve.get_data()`` returns the current source sample arrays, independent of
-log display, SI prefixes and downsampling. Clearing a curve returns two empty
-arrays.
-
-The emtk backend supports left/bottom labels, units and SI tick display. It stores
-right/top metadata but currently renders only left/bottom axes.
+The classes and functions below are read from the source. How the parts work
+together is on the pages "ChiSurf Software Architecture" and "The server and
+the Python interface".
 
 Top Level
 ---------
@@ -95,12 +71,3 @@ Server Infrastructure
    :members:
    :undoc-members:
    :show-inheritance:
-
-Source resolution and shell data
---------------------------------
-
-Widget source resolvers use the Python class and its inspectable source line.
-The existing local-file drag injector retains its supplied target list, sorted
-opt-out and once-only callback after mutation. Every surface is a native
-AutoForm spec drawn by emtk; nothing is loaded from a Designer file and none is
-packaged.

@@ -1,7 +1,7 @@
 ---
 type: Concept
 title: 'Scan precision: choosing a dwell time before you measure'
-description: Why a raster-scan correlation measurement (RICS and its relatives) has an optimal pixel dwell time, and how the RICS-Precision planner predicts the relative error of D before the measurement.
+description: Why a raster-scan correlation measurement (RICS and its relatives) has an optimal pixel dwell time, and how the RICS Precision planner predicts the relative error of D before the measurement.
 tags: [concepts, correlation, uncertainty]
 anchor: concept-scan-precision
 ---
@@ -40,6 +40,9 @@ own clock is the diffusion time across the focus {cite}`elson1974`,
 
 $$\tau_D = \frac{w_r^2}{4D},$$
 
+with $w_r$ the lateral $1/e^2$ radius of the focus ($w_{xy}$ in the
+{ref}`table of symbols <symbols-and-units>`),
+
 so what matters is not $t_\mathrm{p}$ in absolute terms but $t_\mathrm{p}$
 measured against $\tau_D$ — and, because the fit uses a finite number of lags
 $n$, the window $n\, t_\mathrm{p}$ that the fast axis actually spans.
@@ -61,7 +64,7 @@ the planner looks for.
 Two secondary effects shift it from the naive $t_\mathrm{p} \approx \tau_D / n$:
 
 * **Photons.** A longer dwell collects $\varepsilon t_\mathrm{p}$ photons per
-  molecule per pixel, so the correlation itself is less noisy. This pushes the
+  molecule per pixel ($\varepsilon$ the brightness), so the correlation itself is less noisy. This pushes the
   optimum later than the pure-information argument would.
 * **Correlated noise.** Correlation values at different lags are built from the
   same pixels and are *not* independent. The estimator's covariance is a full
@@ -164,7 +167,7 @@ which no amount of averaging removes.
 
 ## See also
 
-- Tools in ChiSurf: **RICS-Precision** (`chisurf/plugins/calculator/rics_precision/`) predicts the precision a scan will reach and finds the dwell time that maximises it — before the measurement, not after.
+- Tools in ChiSurf: **RICS Precision** (**Tools → Calculators → RICS Precision**, `chisurf/plugins/calculator/rics_precision/`) predicts the precision a scan will reach and finds the dwell time that maximises it — before the measurement, not after.
 
 ## References
 

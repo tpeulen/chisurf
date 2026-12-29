@@ -1,4 +1,4 @@
-"""Headless tests for the lifetime-filtered correlation entrypoint (Qt-free)."""
+"""Headless tests for the lifetime-filtered correlation entrypoint."""
 
 from __future__ import annotations
 

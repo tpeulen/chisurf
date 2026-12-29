@@ -74,7 +74,7 @@ def _require_rmf_writer() -> None:
         )
 
 
-def test_normalize_settings_maps_legacy_keys() -> None:
+def test_normalize_settings_reads_both_spellings() -> None:
     settings = normalize_settings({"n_out": 3, "pdbOut": 4, "movemap": [1, 0]})
     assert settings["pdb_nOut"] == 3
     assert settings["n_written"] == 4
@@ -135,7 +135,7 @@ def test_rmf_writer_replaces_blank_chain_ids(tmp_path: Path) -> None:
     pytest.importorskip("RMF")
     pytest.importorskip("IMP")
     _require_rmf_writer()
-    from chisurf.plugins.modelling.proteinmc.rmf import ProteinMCRmfWriter
+    from chisurf.core.models.structure.rmf import ProteinMCRmfWriter
 
     structure = load_structure(PDB_148L)
     structure.atoms["chain"] = b""
@@ -152,7 +152,7 @@ def test_rmf_writer_writes_pmi_stat_metadata(tmp_path: Path) -> None:
     _require_rmf_writer()
     from chimol.io.rmf import load_rmf_full
 
-    from chisurf.plugins.modelling.proteinmc.rmf import ProteinMCRmfWriter
+    from chisurf.core.models.structure.rmf import ProteinMCRmfWriter
 
     atoms = np.zeros(
         2,
@@ -208,25 +208,3 @@ def test_cli_writes_rmf3(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     assert output.exists()
     assert str(output) in result.output
-
-
-def test_api_server_stop_shuts_its_zmq_loop_down() -> None:
-    """``stop()`` ends a running server (it used to assign a read-only property and raise)."""
-    import socket
-
-    from chisurf.plugins.modelling.proteinmc.api.server import ProteinMCApiServer
-
-    def _free_port() -> int:
-        with socket.socket() as s:
-            s.bind(("127.0.0.1", 0))
-            return s.getsockname()[1]
-
-    server = ProteinMCApiServer(cmd_port=_free_port(), pub_port=_free_port())
-    server.start()
-    assert server._thread is not None
-    for _ in range(200):
-        if server._zmq is not None and server._zmq.wait_ready(0.05):
-            break
-    server.stop()
-    server._thread.join(timeout=10.0)
-    assert not server._thread.is_alive()

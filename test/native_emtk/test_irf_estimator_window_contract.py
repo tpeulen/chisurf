@@ -31,7 +31,7 @@ def test_raw_primary_default_reaches_real_constructor(tmp_path, monkeypatch):
     isolate(tmp_path, monkeypatch)
     from chisurf.plugins.fluorescence_decay.irf_estimator.gui import app as owner
 
-    path = Path(owner.__file__).with_name("irf_estimator_emtk.view.json")
+    path = Path(owner.__file__).with_name("irf_estimator.view.json")
     original = path.read_bytes()
     app = attach_native_state("irf_primary", owner.make_app())
     try:
@@ -51,7 +51,7 @@ def test_authored_primary_dimensions_are_consumed(tmp_path, monkeypatch):
 
     spec = owner._spec()
     spec["window"] = {"width": 960, "height": 640}
-    (tmp_path / "irf_estimator_emtk.view.json").write_text(json.dumps(spec))
+    (tmp_path / "irf_estimator.view.json").write_text(json.dumps(spec))
     monkeypatch.setattr(owner, "HERE", tmp_path)
     app = owner.make_app()
     try:
@@ -68,7 +68,7 @@ def test_missing_declaration_uses_family_fallback(tmp_path, monkeypatch):
 
     spec = owner._spec()
     spec.pop("window")
-    (tmp_path / "irf_estimator_emtk.view.json").write_text(json.dumps(spec))
+    (tmp_path / "irf_estimator.view.json").write_text(json.dumps(spec))
     monkeypatch.setattr(owner, "HERE", tmp_path)
     app = owner.make_app()
     try:

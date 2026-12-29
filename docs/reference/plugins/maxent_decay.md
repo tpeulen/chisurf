@@ -204,4 +204,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/fluorescence_decay/maxent_decay/`
 - Manifest: {src}`chisurf/plugins/fluorescence_decay/maxent_decay/manifest.json`
-- UI spec: {src}`chisurf/plugins/fluorescence_decay/maxent_decay/gui/maxent_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/fluorescence_decay/maxent_decay/gui/maxent.view.json`

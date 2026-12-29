@@ -21,7 +21,7 @@ A photon file (TTTR) of a scan with line and frame markers, from the [Input sect
 
 ## Steps
 
-1. Pick the scan and press **Use selected**.
+1. Click the row of the scan in the table at the top.
 2. Press [Run](chisurf:tool/img_pixel_intensity#run). **Cancel** drops an unfinished result.
 3. Choose the [Detector window](chisurf:tool/img_pixel_intensity#display_window) that is shown.
 4. Look at **Intensity**, [Count rate (kHz)](chisurf:tool/img_pixel_intensity#Count%20rate%20%28kHz%29) and [Frames (movie)](chisurf:tool/img_pixel_intensity#Frames%20%28movie%29).
@@ -62,14 +62,6 @@ Colours, gamma and levels change the picture only.
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-### Controls
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| TTTR file | `filename` | file |  | PTU/HT3 imaging file (or drop one onto the window); CLSM markers auto-detected. |
-
-### Settings
-
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | TTTR file | `filename` | str |  | PTU/HT3 imaging file with line and frame markers (or drop one onto the window: it is loaded and run). The scanner geometry is read from its header. Press Enter to select a typed path. |
@@ -80,4 +72,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_pixel_intensity/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_pixel_intensity/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_pixel_intensity/gui/intensity.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_intensity/gui/intensity_emtk.view.json`

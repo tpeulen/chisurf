@@ -12,7 +12,8 @@ The ChiSurf window has three parts.
 ```{figure} figures/main_overview.png
 :width: 100%
 
-Two decays of the IBH sample (`test/data/tcspc/ibh_sample`), fitted with the *Lifetime* model.
+Two decays of the IBH sample (`test/data/tcspc/ibh_sample` in the source code; the installers do not
+contain the test data), fitted with the *Lifetime* model.
 ```
 
 - **(a) Docks on the left.** *Tools*, *Read data* and *Datasets* above; *Analysis* (the controls and
@@ -48,12 +49,12 @@ How to link: {doc}`linking_parameters`. A picture of all links: {doc}`overview_3
 
 ## Tools
 
-The other programs of ChiSurf open from the menus and work without a fit: **ndXplorer** for burst data,
-the **FCS** tool for correlation curves, the **TTTR Image Browser** for lifetime images,
-**Histogram-Microtime** for decays from photon files, and many more.
+The tools open from the menus and work without a fit: **ndX** for burst data, the **FCS** tool for
+correlation curves, the **Image Browser** for lifetime images, **Histogram-Microtime** for decays from
+photon files, and many more.
 
 ```{figure} figures/tools_montage.png
 :width: 100%
 
-ndX, the FCS tool, the TTTR Image Browser and Histogram-Microtime.
+ndX, the FCS tool, the Image Browser and Histogram-Microtime.
 ```
