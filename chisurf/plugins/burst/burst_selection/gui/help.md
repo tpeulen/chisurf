@@ -65,17 +65,17 @@ against the hardware, and confirm it on a sample whose answer you know.
 
 ## Results
 
-**dT** — inter-photon times. The background shows as a broad exponential; bursts
+**Inter-photon time** — the times between photons. The background shows as a broad exponential; bursts
 are the short-time excess. If there is no clear excess, the search has nothing to
 find, whatever the threshold.
 
-**Burst length** — how many photons per burst. Should fall smoothly. A spike at
+**Histogram**, feature *Number of Photons* — how many photons per burst. Should fall smoothly. A spike at
 the minimum means the cut is doing the selecting.
 
-**MCS** — the intensity trace over time. This is where you see photobleaching,
+**Count rate** — the intensity trace over time. This is where you see photobleaching,
 a drifting focus, or an aggregate crossing.
 
-**Decay** — the micro-time histogram of the selected photons, which is what any
+**Micro-time decay** — the micro-time histogram of the selected photons, which is what any
 lifetime fit will be run on.
 
 **Summary** — counts and rates for the whole run.
@@ -90,7 +90,7 @@ TCSPC fit window.
 1. **Vary the threshold by a factor of two.** A real population survives it. If
    the burst count and the histogram both move a lot, you are selecting the
    threshold, not the sample.
-2. **Look at MCS across the whole file** before trusting any average over it.
+2. **Look at the count rate across the whole file** (move **Start**) before trusting any average over it.
 3. **Check the donor-only population lands where it should** once corrections are
    applied downstream — the earliest sign that the detector setup is wrong.
 
