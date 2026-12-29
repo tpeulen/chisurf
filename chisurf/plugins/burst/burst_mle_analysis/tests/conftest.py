@@ -29,8 +29,8 @@ def hermetic_settings(tmp_path, monkeypatch):
 
 # --------------------------------------------------------------------------------------------------------------------
 # The in-repository real data (BH SPC-132 smFRET DNA, burst_selection/tests/data).
-# Real photons and a real fit: no invented or externally downloaded fixture. The engine writes beside the burst
-# files, so everything runs on a temporary copy.
+# Real photons and a real fit: no invented or externally downloaded fixture. The engine writes into the containers
+# of the photon files, so everything runs on a temporary copy.
 # --------------------------------------------------------------------------------------------------------------------
 REPO_DATA = (
     Path(__file__).resolve().parents[2] / "burst_selection" / "tests" / "data" / "bh_spc132_sm_dna"
@@ -88,26 +88,25 @@ def sample_copy(tmp_path_factory, hermetic_env):
     return target
 
 
-#: The container twin of the legacy burst tree: one ``.pto`` per measurement
-#: (its photons embedded), each with its part of the burst search as one run.
-#: pto-first: the tests' burst input -- 2980 bursts over the three measurements,
-#: exactly what the legacy ``.bur`` tree held.
+#: The burst run of the tests' containers: one ``.pto`` per measurement (its photons
+#: embedded), each with its part of the burst search: 2980 bursts in all.
 PTO_RUN = "runBursts#1"
+
+
+def pack_bursts(folder: Path) -> list[Path]:
+    """One ``.pto`` per measurement of *folder*, a copy of the sample, with its burst table as a run."""
+    from chisurf.plugins.burst.burst_selection.api.io import write_container
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+
+    return [
+        Path(write_container(raw, read_bur_file(bur), parameters={"run": 1}, run=PTO_RUN))
+        for bur in sorted((folder / BURST_TABLE).parent.glob("*.bur"))
+        if (raw := folder / f"{bur.stem}.spc").is_file()
+    ]
 
 
 @pytest.fixture(scope="module")
 def pto_bursts(sample_copy):
-    """Convert the sample's legacy burst tree into per-measurement containers; return the folder.
-
-    One ``.pto`` per measurement (its photons embedded) with its ``.bur`` table as
-    one run -- the pto-first twin of ``bi4_bur/*.bur``. The engine merges the runs
-    of every container exactly as it merged the ``.bur`` files: 2980 bursts total.
-    """
-    from chisurf.plugins.burst.burst_selection.api.io import write_container
-    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
-
-    for bur in sorted((sample_copy / BURST_TABLE).parent.glob("*.bur")):
-        raw = sample_copy / f"{bur.stem}.spc"
-        if raw.is_file():
-            write_container(raw, read_bur_file(bur), parameters={"run": 1}, run=PTO_RUN)
+    """:func:`pack_bursts` of the module's copy of the sample; returns the folder."""
+    pack_bursts(sample_copy)
     return sample_copy

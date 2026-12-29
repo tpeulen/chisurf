@@ -12,48 +12,13 @@ per-burst fit of the state.
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 from typing import Any, Callable
 
 import numpy as np
 
-from chisurf.core.datastore import store_from_rows, write_csv_table
-
 from ._mp_worker import colour_of
 
 logger = logging.getLogger(__name__)
-
-
-def load_state_arrays(
-    analysis_dir: Path | None, tttrs: dict[str, Any]
-) -> tuple[dict[str, np.ndarray], int, str]:
-    """Per-photon H2MM states of the loaded measurements.
-
-    Returns ``({stem: int8 array}, n_states, message)``; ``({}, 0, reason)`` when the folder has no usable H2MM run,
-    so a missing upstream analysis turns the split off rather than failing the batch.
-    """
-    from chisurf.plugins.core.formats.fluorescence import burst_states
-
-    if analysis_dir is None:
-        return {}, 0, "Split by state: no analysis folder - skipped."
-    sizes = {}
-    for stem, tttr in (tttrs or {}).items():
-        try:
-            sizes[str(stem)] = int(np.asarray(tttr.routing_channels).size)
-        except Exception:  # noqa: BLE001 - an unreadable file has no states; the rest still do
-            continue
-    try:
-        arrays, n_states = burst_states.state_arrays(analysis_dir, sizes)
-    except (FileNotFoundError, ValueError) as exc:
-        return {}, 0, f"Split by state: {exc}"
-    if n_states < 1:
-        return {}, 0, "Split by state: the H2MM run resolved no states."
-    labelled = sum(int((a >= 0).sum()) for a in arrays.values())
-    return (
-        arrays,
-        int(n_states),
-        f"Split by state: {n_states} states, {labelled:,} photons labelled.",
-    )
 
 
 def pool_state_decays(
@@ -264,34 +229,10 @@ def pooled_state_fits(
     return rows, seeded, message
 
 
-def write_state_lifetimes(rows: list[dict], analysis_dirs) -> list[Path]:
-    """Write the pooled per-state lifetimes to ``<analysis>/Info/state_lifetimes.csv`` for each analysis folder.
-
-    Beside the analysis, not as a companion: a companion carries one row per burst and is merged by position, this
-    table has one row per state.
-    """
-    if not rows:
-        return []
-    written: list[Path] = []
-    for root in sorted({Path(r) for r in analysis_dirs}):
-        info = root / "Info"
-        try:
-            info.mkdir(parents=True, exist_ok=True)
-            target = info / "state_lifetimes.csv"
-            write_csv_table(target, store_from_rows(rows), delimiter=",")
-        except OSError as exc:
-            logger.warning("Could not write %s: %s", info, exc)
-            continue
-        written.append(target)
-    return written
-
-
 __all__ = [
     "fit_pooled_state_decays",
-    "load_state_arrays",
     "pool_state_decays",
     "pooled_state_fits",
     "seed_state_fits",
     "state_lifetime_rows",
-    "write_state_lifetimes",
 ]

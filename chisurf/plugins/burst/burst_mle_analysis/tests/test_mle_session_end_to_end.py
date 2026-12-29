@@ -1,11 +1,11 @@
 """End-to-end test of the burst MLE-lifetime session on real smFRET data (in-repo BH SPC-132 sample).
 
-Drives the engine the way the workflow does -- set detectors, load a .bur, build the decay, provide IRF/background,
+Drives the engine the way the workflow does -- set detectors, load the burst runs, build the decay, provide IRF/background,
 run the fit -- and asserts the results are sane. This catches the silent-failure bugs where the current detector
 loses its IRF (so the fit bails) and the decay/plot end up empty.
 
 The data is the in-repository ``burst_selection/tests/data/bh_spc132_sm_dna`` folder (real photons, no download). The
-engine writes its result tables next to the burst files, so the tests work on a temporary copy.
+engine writes its results into the containers of the photon files, so the tests work on a temporary copy.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.fixture
-def fitted(sample_copy):
+def fitted(pto_bursts):
     """A session with channels, a burst file, IRF/bg and one fit run for green (the one-click path).
 
     ``auto_extract`` is the foolproof workflow: it auto-selects the micro-time binning and fit window and
@@ -38,7 +38,7 @@ def fitted(sample_copy):
     """
     s = engine.MleSession()
     s.set_detectors(CHANNEL_SETTINGS["detectors"], CHANNEL_SETTINGS["file_type"])
-    s.add_burst_files([sample_copy / BURST_TABLE])
+    s.add_burst_files(sorted(pto_bursts.glob("*.pto")))
     s.current_detector = "G|G"
     s.auto_extract()
     return s
@@ -176,15 +176,13 @@ def test_burst_result_columns_are_model_specific():
     assert "r Experimental (G|G)" not in c25
 
 
-def _synthetic_worker_job(model, method, param_names, x0, fixed, *, n=64, tau_true=2.0, dt=0.05):
-    """Build a one-burst shared-memory job for ``process_one_file_worker``.
+def _synthetic_job(model, method, param_names, x0, fixed, *, n=64, tau_true=2.0, dt=0.05):
+    """A one-burst job for ``fit_jobs``.
 
-    Emits a mono-exponential parallel/perpendicular decay as a photon list
-    (routing 0=P, 1=S) so the worker rebuilds the histogram exactly as it does
-    for real data. Returns ``(args, shm_blocks)``; the caller must close/unlink
-    the blocks.
+    Emits a mono-exponential VV/VH decay as a photon list (routing 0 = VV, 1 = VH),
+    so the histogram is built exactly as it is for real data.
     """
-    from multiprocessing import shared_memory
+    from chisurf.plugins.burst.burst_mle_analysis._mp_worker import BurstJob
 
     rng = np.random.default_rng(0)
     bins = np.arange(n)
@@ -193,11 +191,6 @@ def _synthetic_worker_job(model, method, param_names, x0, fixed, *, n=64, tau_tr
     cs = rng.poisson(shape * 120).astype(int)
     rc = np.concatenate([np.repeat(0, cp.sum()), np.repeat(1, cs.sum())]).astype(np.uint16)
     mt = np.concatenate([np.repeat(bins, cp), np.repeat(bins, cs)]).astype(np.uint16)
-
-    rc_shm = shared_memory.SharedMemory(create=True, size=rc.nbytes)
-    np.ndarray(rc.shape, dtype=rc.dtype, buffer=rc_shm.buf)[:] = rc
-    mt_shm = shared_memory.SharedMemory(create=True, size=mt.nbytes)
-    np.ndarray(mt.shape, dtype=mt.dtype, buffer=mt_shm.buf)[:] = mt
 
     class_lut = np.array([0, 1], dtype=np.int8)  # rc 0->P, 1->S
     irf = np.zeros(2 * n, dtype=np.float64)
@@ -225,21 +218,8 @@ def _synthetic_worker_job(model, method, param_names, x0, fixed, *, n=64, tau_tr
         "method": method,
         "param_names": list(param_names),
     }
-    args = (
-        "synthetic.spc",
-        [(0, int(rc.size))],
-        rc_shm.name,
-        rc.shape,
-        str(rc.dtype),
-        mt_shm.name,
-        mt.shape,
-        str(mt.dtype),
-        ["G|G"],
-        {"G|G": cfg},
-        0,
-        None,
-    )
-    return args, [rc_shm, mt_shm]
+    bursts = [(0, int(rc.size))]
+    return BurstJob("synthetic.spc", bursts, rc, mt, ["G|G"], {"G|G": cfg}, 0)
 
 
 @pytest.mark.parametrize(
@@ -262,28 +242,18 @@ def _synthetic_worker_job(model, method, param_names, x0, fixed, *, n=64, tau_tr
     ],
 )
 def test_batch_worker_fits_non_fit23_models(model, method, names, x0, fixed):
-    """The multiprocessing worker batch-exports fit24/fit25, not just fit23.
+    """The batch worker fits fit24/fit25, not just fit23.
 
-    Runs the real per-file worker on a synthetic mono-exponential burst and
+    Runs it on a synthetic mono-exponential burst and
     asserts it produces a finite lifetime and the model's own parameter columns
     (never the fit23-only anisotropy columns), so the export column set and the
     worker records stay in lock-step.
     """
     import tttrlib  # noqa: F401
 
-    from chisurf.plugins.burst.burst_mle_analysis._mp_worker import (
-        process_one_file_worker,
-    )
+    from chisurf.plugins.burst.burst_mle_analysis._mp_worker import fit_jobs
 
-    args, blocks = _synthetic_worker_job(model, method, names, x0, fixed)
-    try:
-        records, n_bursts = process_one_file_worker(args)
-    finally:
-        for b in blocks:
-            b.close()
-            b.unlink()
-
-    assert n_bursts == 1
+    records = fit_jobs([_synthetic_job(model, method, names, x0, fixed)])
     assert len(records) == 1
     rec = records[0]
     assert rec["Detector"] == "G|G"

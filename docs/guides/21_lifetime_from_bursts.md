@@ -611,14 +611,14 @@ synthetic bursts of 1000 photons each, a known input lifetime of 2 ns and a
 32 ps micro-time clock, stored in the settings cache. It does not fit for you.
 Choose a model, press **Auto IRF/background**, inspect the decay, then press
 **Fit bursts**. The generated ground truth is not an acquisition calibration;
-finite-photon estimates fluctuate. With measured inputs, add your `.bur` files
+finite-photon estimates fluctuate. With measured inputs, add your containers
 and use your measured IRF/background wherever available.
 
-A measurement's `.pto` can be added instead of a `.bur` (**Add files**, or drop
-it on the window). The **Runs** table under the burst files lists the burst
-searches stored in the container; the run you click is the burst table that is
-fitted, over the photons stored in the same file (a bare container opens its
-newest run). Every finished **Fit bursts** writes the per-detector fits at once
+The input is a measurement's `.pto` (**Add files**, or drop it on the window). The
+**Runs** table under the burst files lists the burst searches stored in the
+container; the run you click is the burst table that is fitted, over the photons
+stored in the same file (a bare container opens its newest run). A burst folder of
+another program (`.bur` files) is imported first: drop it on the ChiSurf window. Every finished **Fit bursts** writes the per-detector fits at once
 -- in the pipeline, which has no Save button, too -- as members of the run they
 were fitted from (`<run>/mle G|G`, `<run>/mle R|G`, ...: one row per burst,
 skipped bursts included, derived from that run's burst table, as its 2CDE is),
@@ -627,8 +627,8 @@ opens the run with `Tau (G|G)`, `Tau (R|G)`, `Tau (R|R)`, `gamma`, `r0`, `2I*`
 ... beside the burst columns, the workspace lists them under that run, and a new
 search (another run) does not inherit them; a refit replaces them. **Save
 results** writes them again. **File → Data → Burst folder export** writes them as
-`bg4`/`br4` tables for other programs. **Split by H2MM state** still reads
-the loose `h2mm` folder and does not apply to a container.
+`bg4`/`br4` tables for other programs. **Split by H2MM state** reads the states
+the H2MM step wrote into the same container.
 
 Saved detector definitions carry LUTs and channel shifts to the photon reader.
 The file header's timing is used unless a timing value is typed into the
@@ -641,10 +641,10 @@ so **Save results** cannot relabel earlier results as a different model.
 from chisurf.plugins.burst.burst_mle_analysis.demo import SETUP, make_demo
 from chisurf.plugins.burst.burst_mle_analysis.engine import MleSession
 
-bur = make_demo("/tmp/burst-mle-demo")
+run = make_demo("/tmp/burst-mle-demo")  # synthetic_mle.pto/demo
 session = MleSession()
 session.set_definition(SETUP)
-session.add_burst_files([bur])
+session.add_burst_files([run])
 session.set_model("fit24")
 session.auto_extract()
 rows = session.run_batch(max_workers=1)

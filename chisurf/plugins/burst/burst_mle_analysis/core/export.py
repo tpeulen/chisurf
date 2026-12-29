@@ -1,25 +1,10 @@
 """The MLE lifetime results, written into the measurement's container.
 
-The legacy layout is the widest in the burst set, and every part of its width
-comes from the same cause — a companion carries one row per burst, so anything
-that is not one row per burst has to leave the format:
-
-* ``bg4/``, ``by4/``, ``br4/`` — the per-burst fits, one directory per detector
-  colour, each merged onto the burst table by counting rows;
-* ``b?4/channel_settings.json`` — a settings file dropped *inside* a companion
-  directory, which every reader of that directory then has to skip;
-* ``Info/experiment_settings.json`` — the IRF and the background that produced
-  the fits, written as a JSON array-of-floats because there was nowhere to put a
-  curve;
-* ``Info/state_lifetimes.csv`` — the pooled per-state fits, which
-  :meth:`write_state_lifetimes` documents as *deliberately* outside the
-  companion system: "written as a companion it would misalign every burst after
-  the first".
-
-Here each of those is an object at the grain it actually has. The per-burst fits
-are ``burst``, the pooled state fits are ``state``, and the IRF and background
-are ``curve_point`` — a curve, which is what they were all along. Nothing needs
-a directory name to be found, so nothing needs to be skipped.
+Each result is an object at the grain it has: the per-burst fits are ``burst``
+(one table per detector), the pooled state fits are ``state``, and the IRF and
+background are ``curve_point``, a curve. The settings are the run's parameters.
+A burst folder for other programs is written from them by the burst folder
+export (``bg4``, ``br4``, ``by4``).
 """
 
 from __future__ import annotations
@@ -159,13 +144,11 @@ def write_mle_container(
     source : str or Path
         The instrument file the bursts came from, or the container itself.
     tables : mapping of str to table
-        ``{detector: per-burst fits}``. One object per detector, as the legacy
-        layout had one directory per detector — the fits genuinely are per
-        detector, and merging them into one wide table would lose which columns
-        a given detector produced.
+        ``{detector: per-burst fits}``. One object per detector: merging them
+        into one wide table would lose which columns a detector produced.
     state_rows : sequence of mapping, optional
         The pooled per-state fits, one row per ``(detector, state)``. Written at
-        ``state`` grain, which is why it no longer has to live in ``Info/``.
+        ``state`` grain.
     experiment : mapping, optional
         :meth:`experiment_settings` output — the per-detector IRF and background
         that produced these fits. Written as one curve object per detector; a
