@@ -1212,6 +1212,7 @@ class EmtkShellApp(ImApp):
             return
         self._draw_menu_bar(width)
         top = menu_bar_height() + self._draw_ribbon(width)
+        self.docks_top = top  # where the docks begin, under the menu bar and the ribbon
         self._colour_docks()
         from chisurf.emtk.status_strip import draw_strip, strip_rect
 
