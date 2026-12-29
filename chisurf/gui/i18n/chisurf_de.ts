@@ -88683,6 +88683,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>The 3x3 rotation matrix every frame is multiplied by.</source>
             <translation>Die 3x3-Rotationsmatrix, mit der jeder Frame multipliziert wird.</translation>
         </message>
+        <message>
+            <source>Says when the matrix is no rotation.</source>
+            <translation>Sagt, wenn die Matrix keine Rotation ist.</translation>
+        </message>
     </context>
     <context>
         <name>chisurf.emtk.file_places</name>

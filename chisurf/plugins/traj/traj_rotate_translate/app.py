@@ -63,6 +63,7 @@ class RotateTranslateApp(TrajToolApp):
         )
         self.form.custom["rotation_matrix"] = self._draw_matrix
         self.form.custom["translation"] = self._draw_translation
+        self.form.custom["rotation_problem"] = self._draw_problem
 
     def _cell(self, name: str, value: float, width: float, tooltip: str) -> float | None:
         """One typed number cell; the new value on Enter or when the click goes elsewhere, else ``None``.
@@ -109,15 +110,17 @@ class RotateTranslateApp(TrajToolApp):
         if self._cells("r", matrix, width, MATRIX_TIP):
             self.model.rotation_matrix = matrix
             self.tour.notify_used("rotation_matrix")
-        problem = rotation_problem(self.model.rotation_matrix)
-        if problem:
-            im.text_colored(STATUS["warn"], problem)
 
     def _draw_translation(self, section, model, state, width) -> None:
         vector = np.array(self.model.translation_vector, dtype=np.float32)
         if self._cells("t", vector, width, TRANSLATION_TIP):
             self.model.translation_vector = vector
             self.tour.notify_used("translation")
+
+    def _draw_problem(self, section, model, state, width) -> None:
+        problem = rotation_problem(self.model.rotation_matrix)
+        if problem:
+            im.text_colored(STATUS["warn"], problem)
 
     def export_settings(self) -> dict:
         settings = super().export_settings()

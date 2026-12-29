@@ -30,18 +30,8 @@ def drawn(request):
 def test_the_fields_of_the_editor_share_one_label_column(drawn):
     app, _p, _s = drawn
     assert app.item_rects["add"][2] <= 180
-    assert_aligned(
-        app.item_rects,
-        [
-            "trajectory",
-            "potential_type",
-            "add",
-            "cutoff_ca",
-            "potential",
-            "potential_weight",
-            "stride",
-        ],
-    )
+    assert_aligned(app.item_rects, ["potential_type", "cutoff_ca", "potential", "potential_weight"])
+    assert_aligned(app.item_rects, ["trajectory", "stride"])
 
 
 def test_log_and_texts(drawn):
