@@ -307,8 +307,8 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
                     lo, hi = lo / 1.2, hi * 1.2
                 edges = np.geomspace(lo, hi, min(40, max(5, int(np.sqrt(values.size)))) + 1)
                 counts, edges = np.histogram(values, bins=edges)
-                x, y = np.repeat(edges, 2)[1:-1], np.repeat(counts, 2)
-                self._frame("diffusion_histogram", x, y)
+                x, y = np.repeat(edges, 2), np.concatenate([[0], np.repeat(counts, 2), [0]])
+                self._frame("diffusion_histogram", x, y, from_zero=True)
                 implot.plot_line("##times", x, y)
             else:
                 implot.setup_axes_limits(1e-6, 30.0, 0.0, 1.0, implot.COND_ALWAYS)
@@ -319,8 +319,11 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
             )
 
     # -- the plots ---------------------------------------------------------------------------------------------- #
-    def _frame(self, key, x, y):
-        """Frame the data when it changes, leave the view alone while only the user moved it."""
+    def _frame(self, key, x, y, from_zero=False):
+        """Frame the data when it changes, leave the view alone while only the user moved it.
+
+        *from_zero*: the axis of a count or a probability starts at 0, whatever the smallest is.
+        """
         x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
         keep = np.isfinite(x) & np.isfinite(y) & (x > 0)
         if not keep.any():
@@ -334,7 +337,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
         implot.setup_axes_limits(
             x.min() / 1.3,
             x.max() * 1.3,
-            min(0.0, float(y.min())) - pad if y.min() < 0 else float(y.min()) - pad,
+            0.0 if from_zero else float(y.min()) - pad,
             float(y.max()) + pad,
             implot.COND_ALWAYS,
         )
@@ -381,7 +384,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
             implot.end_plot()
             im.set_item_tooltip(
                 tr(
-                    "The selected burst's correlation curve (white) and its fit (red). Drag the two vertical lines to set the fit window t_min and t_max; the wheel zooms."
+                    "The selected burst's correlation curve and its fit (red). Drag the two vertical lines to set the fit window t_min and t_max; the wheel zooms."
                 )
             )
 
@@ -397,12 +400,15 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
                 implot.setup_legend()
                 for s in series:
                     sx, sy = np.asarray(s["x"], dtype=float), np.asarray(s["y"], dtype=float)
-                    self._frame("dist", sx, sy)
+                    self._frame("dist", sx, sy, from_zero=True)
                     colour = readable(YELLOW)
                     implot.set_next_line_style(colour, 2.0)
                     if s.get("marker"):
                         implot.set_next_marker_style(implot.MARKER_CIRCLE, 4.0, colour, 0.0, colour)
                         implot.plot_scatter(tr(s["name"]), sx[sx > 0], sy[sx > 0])
+                        # one time holds the whole distribution
+                        implot.set_next_line_style(colour, 2.0)
+                        implot.plot_line("##one_time", np.repeat(sx, 2), np.array([0.0, sy[0]]))
                     else:
                         implot.plot_line(s["name"], sx[sx > 0], sy[sx > 0])
             else:

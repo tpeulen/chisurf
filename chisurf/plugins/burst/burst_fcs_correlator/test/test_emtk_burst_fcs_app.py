@@ -90,11 +90,23 @@ def test_the_demonstration_stream_reads_back_with_its_resolutions(data):
     import tttrlib
 
     t = tttrlib.TTTR(str(data[0]))
-    assert len(t) == demo.N_BURSTS * demo.PHOTONS_PER_BURST
+    # 2 kHz of background over the 50 ms after each burst
+    assert len(t) == demo.N_BURSTS * (demo.PHOTONS_PER_BURST + 100)
     assert t.header.macro_time_resolution == pytest.approx(
         demo.MACRO_RES
     ) and t.header.micro_time_resolution == pytest.approx(demo.MICRO_RES)
     assert set(np.unique(t.get_routing_channel())) == {0, 1}
+
+
+def test_the_simple_fit_lies_on_the_curves_of_the_example(drv, data):
+    """The bursts had a Gaussian envelope of 1 ms: no diffusion model runs through that curve."""
+    c = run(drv, data)
+    times = []
+    for curve in c._curves:
+        measured, fitted = np.asarray(curve["g"]), np.asarray(curve["g_fit"])
+        assert np.sqrt(np.mean((measured - fitted) ** 2)) < 0.08 * fitted[0], curve["pair_name"]
+        times.append(curve["td_mean"])
+    assert np.median(times) == pytest.approx(demo.DEMO["diffusion_time_s"] * 1e3, rel=0.25)
 
 
 # -- the numbers ------------------------------------------------------------------------------------------------------ #

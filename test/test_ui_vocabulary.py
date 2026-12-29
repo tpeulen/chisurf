@@ -514,6 +514,7 @@ def test_units_of_the_specs_stand_in_round_brackets_with_their_own_sign():
         f"{path.relative_to(_ROOT)}: {key}: {text[:80]}"
         for path in sorted(_SOURCE.rglob("*.view.json"))
         for key, text in _spec_texts(json.loads(path.read_text(encoding="utf-8")))
-        if ascii_unit.search(text) or (key not in ("description", "text") and elsewhere.search(text))
+        if ascii_unit.search(text)
+        or (key not in ("description", "text") and elsewhere.search(text))
     ]
     assert not wrong, "\n".join(wrong)

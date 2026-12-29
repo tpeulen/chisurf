@@ -719,7 +719,9 @@ class WorkspaceInputMixin:
             what = described(found[1], " or ") if found else "data"
             how = "drop the files on the ChiSurf window, or use File, Add data…"
             if self.workspace_input_example_used:
-                return f"The example is in use, the workspace has no {what}. For your own data, {how}"
+                return (
+                    f"The example is in use, the workspace has no {what}. For your own data, {how}"
+                )
             return f"The workspace has no {what} yet: {how}"
         example = "The example is in use. " if self.workspace_input_example_used else ""
         if found and found[1].many:
