@@ -850,12 +850,11 @@ def exercise_auto_range(driver, result):
     size = _layout_size(driver)
 
     def on_screen(rect, smallest=24.0):
-        return (
-            rect is not None
-            and rect[2] > smallest
-            and rect[3] > smallest
-            and visible_rectangle({"rect": rect, "clip_rect": (0, 0, *size)}, size) == tuple(rect)
-        )
+        if rect is None or rect[2] <= smallest or rect[3] <= smallest:
+            return False
+        seen = visible_rectangle({"rect": rect, "clip_rect": (0, 0, *size)}, size)
+        # to a hundredth of a pixel: at scale 2 a place is a fraction, and x + w - x is not w
+        return seen is not None and all(abs(a - b) < 0.01 for a, b in zip(seen, rect))
 
     def drag(start, end):
         if callable(getattr(driver, "drag", None)):
