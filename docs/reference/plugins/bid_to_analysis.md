@@ -1,7 +1,7 @@
 ---
 type: Plugin Reference
 title: BID→Analysis
-description: 'Turn burst-ID files (first/last photon index per burst) into burst tables of the matching TTTR measurement: a bursts table in its .pto, or a legacy .bur + .mti, SL5 mask or HDF5 table. Scriptable as convert_bid_file(path).'
+description: Turn burst-ID files (first/last photon index per burst) into burst tables of the matching TTTR measurement, in its .pto container. Scriptable as convert_bid_file(path).
 resource: chisurf/plugins/burst/bid_to_analysis/
 tags: [reference, plugins, bid-to-analysis, file, data]
 anchor: plugin-bid_to_analysis

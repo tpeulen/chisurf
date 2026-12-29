@@ -79,14 +79,6 @@ free parameters. Look at **Chi2r** first: a much larger value than for the other
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-### General
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| files | `files` | path_list |  | Drag-drop files (or add a folder) to fit with the template. |
-| Template fit | `selected_fit_name` | choice | choices: `fit_names` | The pre-optimised fit whose parameters seed every run. |
-| Results CSV | `save_path` | file |  | Destination CSV. A DOCX report and a ZIP of per-run exports are written alongside. |
-
 ### Files & fit
 
 | Parameter | Attribute | Type | Range / options | Meaning |
@@ -103,5 +95,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/core/batch_analysis/`
 - Manifest: {src}`chisurf/plugins/core/batch_analysis/manifest.json`
-- UI spec: {src}`chisurf/plugins/core/batch_analysis/batch.view.json`
-- UI spec: {src}`chisurf/plugins/core/batch_analysis/gui/batch_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/core/batch_analysis/gui/batch.view.json`

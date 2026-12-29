@@ -137,4 +137,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/burst/burst_irf_bg/`
 - Manifest: {src}`chisurf/plugins/burst/burst_irf_bg/manifest.json`
 - UI spec: {src}`chisurf/plugins/burst/burst_irf_bg/gui/irf_bg.view.json`
-- UI spec: {src}`chisurf/plugins/burst/burst_irf_bg/gui/irf_bg_results_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/burst/burst_irf_bg/gui/irf_bg_results.view.json`

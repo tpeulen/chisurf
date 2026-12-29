@@ -103,7 +103,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Username | `user_id` | str |  | How the account is addressed. Changing it renames the account; built-in accounts cannot be renamed. |
 | Display name | `display_name` | str |  | The name shown wherever the user appears. |
 | E-mail | `email` | str |  | Optional contact address. |
-| Role | `role` | choice | choices: `role_options` | The user's role. Pick one or type another; a role set by a different tool is kept as it is. |
+| Role | `role` | choice | choices: `role_options` | The user's role. A role stored by a different tool is listed and kept as it is. |
 | Affiliation | `affiliation` | str |  | Institution or company. |
 | Department | `department` | str |  | Department or group. |
 | Phone | `phone` | str |  | Optional contact number. |
@@ -118,4 +118,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/core/user_editor/`
 - Manifest: {src}`chisurf/plugins/core/user_editor/manifest.json`
 - UI spec: {src}`chisurf/plugins/core/user_editor/gui/users.view.json`
-- UI spec: {src}`chisurf/plugins/core/user_editor/gui/users_emtk.view.json`
