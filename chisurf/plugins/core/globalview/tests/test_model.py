@@ -1,6 +1,6 @@
 """The Global View's model and surface: what is drawn, and what a gesture does.
 
-No Qt. The window is a GUI-free model drawn by an emtk surface, so what it
+The window is a GUI-free model drawn by an emtk surface, so what it
 claims -- which way a link points, what the factor graph says is shared, which
 cells may be typed into -- is asserted here, not looked at.
 """

@@ -1,7 +1,6 @@
 """The editor's document store, Ruff, assistant file writes and close guard, on the emtk app.
 
-Ported from the retired Qt ``CodeEditor`` tests: the same behaviours, on ``gui/editor_app.py``
-(model and emtk ``Driver``) and the GUI-free helpers (``file_writes``, ``validation``).
+On ``gui/editor_app.py`` (model and emtk ``Driver``) and the GUI-free helpers (``file_writes``, ``validation``).
 """
 
 from __future__ import annotations

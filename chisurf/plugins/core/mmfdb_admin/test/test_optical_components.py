@@ -1,6 +1,6 @@
-"""The Spectra panel's plot traces (ported from the Qt ``SpectrumView`` tests).
+"""The Spectra panel's plot traces.
 
-The Qt panel drew a probe's spectra through ``SpectrumView``; the native panel plots the
+The panel plots the
 traces of :mod:`chisurf.core.fluorescence.spectrum_traces` -- one probe in a colour per
 spectrum type, several ticked probes overlaid -- and the app draws them with implot.
 """

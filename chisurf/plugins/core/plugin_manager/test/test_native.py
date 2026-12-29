@@ -83,7 +83,7 @@ def test_native_manager_preferences_and_rename_use_existing_model(tmp_path, monk
 
 
 def test_native_icon_import_centers_and_declares_png(tmp_path):
-    """A non-PNG image is put on a square 256 px canvas (the Qt panel's size) and declared."""
+    """A non-PNG image is put on a square 256 px canvas and declared."""
     from PIL import Image
 
     model, package = _model(tmp_path)

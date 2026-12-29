@@ -1,4 +1,4 @@
-"""Lee-filtered inter-photon-time burst search (the legacy Paris burstwise search)."""
+"""Lee-filtered inter-photon-time burst search (the search of Paris)."""
 
 import numpy as np
 

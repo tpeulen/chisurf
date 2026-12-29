@@ -1,8 +1,7 @@
 """The help browser's structure and reading behaviour, on the emtk app (``gui/help_app.py``).
 
-Ported from the retired Qt ``HelpWidget`` tests: the same behaviours, asserted on the native
-browser through its model and the emtk ``Driver`` (only drawn text, clicks, keys and wheel
-notches reach the window). The browser navigates by the documentation's own table of contents
+The browser is driven through its model and the emtk ``Driver`` (only drawn text, clicks, keys
+and wheel notches reach the window). The browser navigates by the documentation's own table of contents
 and opens on a start page, so the checks are about *structure* -- the sections are there, in
 order, with a page behind each row -- rather than about a directory listing.
 """

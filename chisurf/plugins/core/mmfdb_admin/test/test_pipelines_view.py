@@ -1,4 +1,4 @@
-"""The Pipelines panel of the native MMFDB Admin (ported from the Qt ``PipelinesView`` tests).
+"""The Pipelines panel of the native MMFDB Admin.
 
 List the registered pipelines and, on a row click, show the pipeline's nodes, typed wiring
 and recorded runs -- through the emtk Driver over a seeded temporary MMFDB.

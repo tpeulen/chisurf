@@ -248,7 +248,7 @@ def test_apply_photon_filters_dispatches_to_the_registry(photons):
 
 
 def test_form_spec_is_generated_from_the_registry():
-    """The GUI description is derived, not authored — no Qt needed to check it."""
+    """The GUI description is derived, not authored."""
     from chisurf.core.dataspec.rpc import RpcMethodView
 
     spec = tttrlib_search.describe("maxtree")

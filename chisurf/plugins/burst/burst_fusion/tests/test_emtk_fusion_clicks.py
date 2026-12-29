@@ -400,7 +400,7 @@ def paste_into(app, area, text):
     assert app.io.want_capture_keyboard
     app.key(0x41, "a", CTRL_A)
     draw(app, frames=1)
-    # A Qt host elsewhere in the same process (use_qt_clipboard) leaves its paste hook installed, and that hook
+    # A host elsewhere in the same process leaves its paste hook installed, and that hook
     # outranks a received paste: hold the text in a hook of our own for the paste, then put the old one back.
     saved = (clipboard._hook, clipboard._paste_hook)
     clipboard.set_hook(lambda _text: None, lambda: text)

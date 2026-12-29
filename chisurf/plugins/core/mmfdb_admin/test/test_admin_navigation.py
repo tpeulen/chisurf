@@ -1,4 +1,4 @@
-"""Navigation of the native MMFDB Admin (ported from the Qt ``MMFDBWidget`` navigation tests).
+"""Navigation of the native MMFDB Admin.
 
 The rail flattens the entity panels under group headings, surfaces the workflow views,
 the Spectra curation and eLabFTW, gives every entry a pictogram, builds every panel, and

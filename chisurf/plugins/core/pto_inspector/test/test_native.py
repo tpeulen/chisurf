@@ -1,4 +1,4 @@
-"""PTO workflows on real instrument data without a Qt host."""
+"""PTO workflows on real instrument data."""
 
 import numpy as np
 import pytest

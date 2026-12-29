@@ -1,4 +1,4 @@
-"""The Calibrations panel of the native MMFDB Admin (ported from the Qt ``CalibrationsView`` tests).
+"""The Calibrations panel of the native MMFDB Admin.
 
 The app runs over a seeded temporary MMFDB (``native_support``) with the real in-process
 services; values are typed and Register is pressed through the emtk Driver.

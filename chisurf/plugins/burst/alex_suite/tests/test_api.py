@@ -1,6 +1,6 @@
 """The ALEX Suite's own analyses, against data whose answer is known.
 
-Nothing here touches Qt. The three things this plugin computes that no other
+The three things this plugin computes that no other
 ChiSurf tool does — the ALEX period, the shared-shape titration fit and the
 CSV files of ALEX-Suite — are checked against synthetic data with a planted answer,
 because "it produced numbers" is not a test of any of them.

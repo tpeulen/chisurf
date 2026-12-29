@@ -3389,9 +3389,6 @@ class RecordDockManager(DockManager):
     def target_admits(self, key: str | None, target: str) -> bool:
         return True
 
-    def in_workspace(self, key: str) -> bool:
-        win = self.windows.get(key)
-        return bool(win and win.workspace and self.workspace is not None)
 
 class RecordApp(ImApp):
     """The Record tool: settings, laser, analysis, quality and every plot in its own dock, with a

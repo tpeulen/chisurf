@@ -1,4 +1,4 @@
-"""The Protocols panel of the native MMFDB Admin (ported from the Qt ``ProtocolsView`` tests).
+"""The Protocols panel of the native MMFDB Admin.
 
 List the latest version per name, show a protocol's history and the parameter schema of
 its operation type on a row click, and create one -- through the emtk Driver over a seeded

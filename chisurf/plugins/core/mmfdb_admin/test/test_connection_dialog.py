@@ -1,4 +1,4 @@
-"""The MMFDB login dialog of the native admin (ported from the Qt ``ConnectionAuthDialog`` test).
+"""The MMFDB login dialog of the native admin.
 
 One masked single-line password, the user and the server in a collapsed Advanced block,
 and the values round-trip -- drawn from ``connection_auth.view.json`` by emtk.

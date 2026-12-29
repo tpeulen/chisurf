@@ -859,7 +859,7 @@ def test_the_decay_is_binned_as_the_setup_reads_the_micro_times(model):  # noqa:
 
 
 def test_the_summary_reports_the_mean_photons_per_burst_in_each_detector(model):  # noqa: F811
-    """The Qt info box listed ``Mean ph (G|G)`` and ``Mean ph (R|G)`` beside the overall means."""
+    """``Mean ph (G|G)`` and ``Mean ph (R|G)`` stand beside the overall means."""
     model.run()
     rows = {r["key"]: r["value"] for r in model.summary_rows()}
     assert {
