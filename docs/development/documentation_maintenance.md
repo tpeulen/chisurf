@@ -40,7 +40,7 @@ The rules of the pages are tests, and they run with the other tests:
 | Test | Rule |
 | --- | --- |
 | `test/test_docs_okf.py` | every page has a header with `type`, a title that is the first heading, and a description |
-| `test/test_docs_links.py` | every `{cite}`, `{ref}` and `{doc}` leads to something that exists; every row of a table has the columns of its header |
+| `test/test_docs_links.py` | every citation and every `ref` and `doc` role leads to something that exists; every row of a table has the columns of its header |
 | `test/test_docs_commands_and_menus.py` | every `csc` command and every ribbon path on a page exists |
 | `test/test_docs_sources.py` | a page that uses material of others names it in `sources:` |
 | `test/test_nomenclature.py` | the names of detectors, channels, ranges and containers are the ones of the program |
