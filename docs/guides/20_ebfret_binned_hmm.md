@@ -31,10 +31,11 @@ covering the family of TIRF smFRET tools.
 
 **Spectroscopy → Single-Molecule → ebFRET** opens a port of the ebFRET GUI
 itself: the same panels, menus, dialogs and defaults as the MATLAB program, with
-the analysis done by ChiSurf. New to it? Press
-**Guide** in the toolbar — the tour loads a simulated four-state dataset
-(**🧪 Load example**) and waits for you to press each control. Loading does not
-start the analysis; press **Run** yourself. The demo's stacked donor/acceptor
+the analysis done by ChiSurf. The first row of the window holds **Help**,
+**Guide** and **Load example**. **Guide** starts a tour that asks you to press
+**Load example** (40 simulated traces with four states) and then each control in
+turn. Loading does not start the analysis; press **Run** yourself. The demo's
+stacked donor/acceptor
 `.dat` and its JSON parameters are written to `demos/burst_ebfret` in the ChiSurf
 settings folder; `make_demo()` in `chisurf.plugins.burst.burst_ebfret.demo`
 returns that path (`overwrite=True` regenerates it).
@@ -52,12 +53,16 @@ state, and the distributions of state centers, noise and dwell times.
 
 The workflow, in the order the window is used:
 
-1. **File → Load** — pick the file *type* in the dialog's filter list (a saved
-   session `.mat`, a raw donor/acceptor `.dat` — stacked `[series donor
-   acceptor]` or unstacked columns, the first row of each series being its
-   label — an SF-Tracer `.tsv`, or an SMD `.mat`/`.json`/`.json.gz`, which asks
-   which columns hold donor, acceptor or FRET). Loading with data present asks
-   whether to **Keep** it (the new files become a new *group*) or **Replace** it.
+1. Bring the files into ChiSurf (drop them on the main window, or **File → Add
+   data…**). **File → Load** opens the dialog **Load time series**, which lists
+   the traces of the Datasets workspace: select the rows and press **Use
+   selected**. The type follows from the file name: a raw donor/acceptor `.dat`
+   (stacked `[series donor acceptor]` or unstacked columns, the first row of
+   each series being its label), an SF-Tracer `.tsv`, an SMD `.json` or
+   `.json.gz`. For a `.mat` the window asks whether it is an **ebFRET session**
+   or an **SMD time series**; for an SMD it asks which columns hold donor,
+   acceptor or FRET. Loading with data present asks whether to **Keep** it (the
+   new files become a new *group*) or **Replace** it.
 2. **Analysis → Remove Photo-bleaching** crops every series where it bleaches —
    thresholds set *By hand* on donor, acceptor, their sum or FRET (smoothed over 7
    frames, with optional padding), or *Auto* step detection. **Analysis → Clip

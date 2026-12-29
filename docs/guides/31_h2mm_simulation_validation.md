@@ -82,9 +82,9 @@ at E = 0.151 and 0.799 with rates of 4931 and 10 265 s⁻¹, and 95 % bootstrap
 intervals of [0.146, 0.156] and [0.794, 0.804], in a few seconds.
 
 In the **H2MM** window the same bootstrap is **Bootstrap** (run after a fit; it
-overlays the intervals as error bars), and **LL scan** profiles the likelihood of
+shades the intervals in the tab **Dwell FRET**), and **LL scan** profiles the likelihood of
 each state's E/S instead. `burst_h2mm` also offers an
-`em-float32` engine (the GUI default) and an optional trained neural surrogate
+`em-float32` engine (the default of the window) and an optional trained neural surrogate
 for large datasets.
 
 ```{figure} figures/31_h2mm_simulated.png
