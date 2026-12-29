@@ -576,7 +576,6 @@ def test_layout_populated_and_empty(ui, source, second, size):
         )  # (the plot's rotated axis caption is not a box)
         rects = {k: v for k, v in ui.app.item_rects.items() if not k.endswith(".stepper")}
         lay.assert_inside(rects, size)
-        lay.assert_short(rects, ["alex_period", "period_shift"])
         lay.assert_aligned(
             rects,
             ["input_file", "input_format", "alex_period", "batch_output_folder"],

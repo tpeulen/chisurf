@@ -28,7 +28,6 @@
             {
               "type": "value",
               "attr": "trigger_level",
-              "width": 100,
               "label": "Trigger level",
               "kind": "int",
               "minimum": 1,
@@ -39,7 +38,6 @@
             {
               "type": "value",
               "attr": "trigger_position",
-              "width": 100,
               "label": "Target bin",
               "kind": "int",
               "minimum": 0,
@@ -75,7 +73,6 @@
             {
               "type": "value",
               "attr": "global_shift",
-              "width": 100,
               "label": "Global shift",
               "kind": "int",
               "step": 1,

@@ -56,7 +56,6 @@
         {
           "type": "value",
           "attr": "alex_period",
-          "width": 100,
           "label": "Period",
           "kind": "int",
           "style": "spin",
@@ -68,7 +67,6 @@
         {
           "type": "value",
           "attr": "period_shift",
-          "width": 100,
           "label": "Shift",
           "kind": "int",
           "style": "spin",
