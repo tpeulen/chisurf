@@ -297,18 +297,19 @@ def _grab_65_record_devices(out=None):
             ui = Driver(app, size)
             model.disconnect_instrument_simulator()  # the program starts with the simulated setup
             model.source_kind, model.device_index = "device", mh.key
-            model.advanced = True  # the settings form sits behind Advanced
+            model.ui_mode = "advanced"  # the devices' own settings are not in Standard
+            assert model.ui_mode_changed()
             ui.draw(2)
             assert model.connect_device(), model.device_text
             app.focus_dock("acquisition")
             ui.draw(4)
             full = out / "_record_full.png"
-            crop(picture(app, full, size), (0, 218, 450, 560), out / "65_record_device.png")
+            crop(picture(app, full, size), (0, 172, 449, 640), out / "65_record_device.png")
             model.laser_kind = "sepia"
             assert model.connect_laser(), model.laser_detail
             app.focus_dock("laser")
             ui.draw(4)
-            crop(picture(app, full, size), (0, 30, 450, 330), out / "65_record_laser.png")
+            crop(picture(app, full, size), (0, 34, 449, 366), out / "65_record_laser.png")
             full.unlink()
         finally:
             app.close()
