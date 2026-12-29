@@ -145,9 +145,6 @@ def link_parameters(
             + "; ".join(f"fit {e['fit']} {e['parameter']}: {e['reason']}" for e in skipped[:5])
         )
 
-    from chisurf.core.agent.tools.fitting import refresh_gui
-
-    refresh_gui()
     result: dict[str, Any] = {
         "ok": True,
         "source_fit": source_index,
@@ -219,9 +216,6 @@ def unlink_parameters(
                 continue
             released.append({"fit": index, "parameter": name})
 
-    from chisurf.core.agent.tools.fitting import refresh_gui
-
-    refresh_gui()
     return {
         "ok": True,
         "released": released,

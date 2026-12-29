@@ -1,7 +1,7 @@
 """Project-document identity and the decision gate before destructive actions.
 
 Scientific snapshots and their storage transports do not own application shutdown.
-This module provides that independent lifecycle, without Qt or MMFDB dependencies.
+This module provides that independent lifecycle, without GUI or MMFDB dependencies.
 """
 
 from __future__ import annotations
@@ -210,7 +210,7 @@ class Autosave:
     (``ProjectDocument._saved_fingerprint``), never records a history row and
     never asks the user anything. It writes only when the scientific content
     differs from what it last wrote, so an idle session is not rewritten on
-    every tick. Qt-free: the caller owns the clock.
+    every tick. The caller owns the clock.
 
     Parameters
     ----------

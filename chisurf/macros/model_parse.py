@@ -59,7 +59,7 @@ def _resolve_target_fits(fit_idx: Any = None) -> list[Any]:
       1. If `fit_idx` is a Fit/FitGroup/iterable → normalize directly.
       2. If `fit_idx` is an int → use cs.fits[fit_idx].
       3. Otherwise (including None):
-         - try cs.cs.current_fit
+         - try cs.current_fit
          - then cs.fits.selected
          - then cs.fits[0]
     Returns an empty list if no targets are available.
@@ -77,11 +77,7 @@ def _resolve_target_fits(fit_idx: Any = None) -> list[Any]:
             return []
 
     # 3) Try common selection sources
-    candidate = None
-    try:
-        candidate = getattr(cs.cs, "current_fit", None)
-    except Exception:
-        candidate = None
+    candidate = getattr(cs, "current_fit", None)
 
     if candidate is None:
         # Some environments keep selection on cs.fits

@@ -12,7 +12,7 @@ def _resolve_fit(fit_index: typing.Optional[int] = None):
         pass
 
     if fit_index is None:
-        r = getattr(getattr(cs, "cs", None), "current_fit", None)
+        r = getattr(cs, "current_fit", None)
         try:
             cs.logging.info(
                 f"actions._resolve_fit: returning current_fit type={type(r).__name__ if r is not None else None}"

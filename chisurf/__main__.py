@@ -203,9 +203,8 @@ options:
 def main() -> None:
     """Run the application, logging and re-raising any startup failure.
 
-    The emtk main surface (``chisurf.emtk.main_app``) is the ChiSurf window; it does not import
-    Qt. ``--emtk-shell`` is still accepted and selects it; ``-h`` / ``--help`` prints
-    :data:`USAGE` without opening a window.
+    The window is :mod:`chisurf.emtk.main_app`. ``-h`` / ``--help`` prints :data:`USAGE`
+    without opening it.
     """
     import os
     import sys
@@ -225,12 +224,11 @@ def main() -> None:
             smoke.limit()
     _require_emtk()
     _start_window_system(args)
-    argv = [arg for arg in args if arg != "--emtk-shell"]
 
     def launch_emtk() -> int:
         from chisurf.emtk.main_app import main as emtk_shell
 
-        return emtk_shell(argv)
+        return emtk_shell(args)
 
     raise SystemExit(_run_with_crash_log(launch_emtk))
 

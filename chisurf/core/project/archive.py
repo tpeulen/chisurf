@@ -8,7 +8,6 @@ from typing import Any
 
 from .pto import (
     PROJECT_SUFFIX,
-    SESSION_FILENAME,
     ProjectPtoError,
     read_entries,
     write_entries,

@@ -8,16 +8,8 @@ import chisurf.core.experiments
 
 
 def _current_fit() -> cs.core.fitting.fit.FitGroup | None:
-    """The fit the running GUI has selected, ``None`` headless.
-
-    The macros used ``cs.cs.current_fit`` directly, which raised
-    AttributeError when no GUI host is installed (``cs.cs is None``) instead
-    of taking their documented "no fit, do nothing" path.
-    """
-    host = cs.cs
-    if host is None:
-        return None
-    return host.current_fit
+    """The session's current fit, ``None`` when it has none."""
+    return getattr(cs, "current_fit", None)
 
 
 def _from_selected(fit) -> list:
@@ -270,34 +262,26 @@ def remove_component(name: str, fit: cs.core.fitting.fit.FitGroup | None = None)
 def _resolve_selected_curve(
     dataset_idx: int,
     curve_name: str,
-    selector: typing.Any | None = None,
     *,
     dataset_uid: str | None = None,
     member_uid: str | None = None,
 ) -> cs.core.curve.Curve | None:
-    """Resolve the curve a data-selector picked, by index then by name.
+    """Resolve the curve that was picked, by name, then by index.
 
-    The index refers to the selector's own dataset list when there is one (a
-    legacy widget carries its `ExperimentalDataSelector`); a pure, Qt-free model
-    has no selector, so the same index is interpreted against the global imported
-    datasets instead. The name is tried before that fallback because indices go
-    stale as soon as the dataset list is re-sorted or filtered, while the name
-    survives -- and a wrong-but-valid index silently attaches the wrong curve
-    rather than failing.
+    The name comes first because an index goes stale as soon as the dataset list
+    is sorted or filtered, while the name survives -- and a wrong but valid index
+    silently attaches the wrong curve rather than failing.
 
     Parameters
     ----------
     dataset_idx : int
-        Position of the curve in `selector.datasets`, else in the imported
-        datasets.
+        Position of the curve in the imported datasets.
     curve_name : str
         Name of the curve; matched exactly, then by suffix, then by basename so a
         path-like name still resolves.
-    selector : typing.Any, optional
-        Widget exposing a `datasets` sequence. Absent for pure models.
     dataset_uid, member_uid : str, optional
         Stable owning dataset and direct child identities. When supplied,
-        resolution is exact and never falls back to selector positions or names.
+        resolution is exact and never falls back to positions or names.
 
     Returns
     -------
@@ -316,14 +300,6 @@ def _resolve_selected_curve(
         parent, _ = _resolve_indexed(imported, int(dataset_idx), dataset_uid)
         curve, _ = _resolve_dataset_member(parent, member_uid)
         return curve
-
-    try:
-        selector_datasets = list(getattr(selector, "datasets", []) or [])
-    except Exception:
-        selector_datasets = []
-
-    if 0 <= int(dataset_idx) < len(selector_datasets):
-        return selector_datasets[int(dataset_idx)]
 
     name = str(curve_name or "").strip()
     if name:
@@ -356,7 +332,6 @@ def change_irf(
     irf_curve = _resolve_selected_curve(
         dataset_idx,
         irf_name,
-        selector=getattr(getattr(fit.model, "convolve", None), "irf_select", None),
         **(
             {"dataset_uid": dataset_uid, "member_uid": member_uid}
             if dataset_uid is not None or member_uid is not None
@@ -401,8 +376,7 @@ def set_background_curve(
     Parameters
     ----------
     dataset_idx : int
-        Position of the curve in the selector's dataset list, else in the
-        imported datasets.
+        Position of the curve in the imported datasets.
     curve_name : str
         Name of the curve to attach; see `_resolve_selected_curve`.
     fit : chisurf.core.fitting.fit.FitGroup, optional

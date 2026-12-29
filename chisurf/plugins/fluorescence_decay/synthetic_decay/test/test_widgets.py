@@ -149,7 +149,6 @@ def test_send_to_fit_creates_polarized_group():
     core_fit.add_fit(
         dataset_indices=[dataset_index],
         model_name=for_family("tcspc_polarized").name,
-        _skip_gui_creation=True,
     )
     fit_group = cs.fits[n_fits_before]
     try:

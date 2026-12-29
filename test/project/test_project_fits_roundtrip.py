@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 
 import numpy as np
-import pytest
 
 from chisurf.core.data import DataCurve
 from chisurf.core.fitting.fit import Fit

@@ -264,8 +264,6 @@ class MergerApp(ImApp):
                 else:
                     from chisurf.core.actions import dispatch
 
-                    dispatch(name="experiment.set", payload={"name": "FCS"})
-                    dispatch(name="setup.select", payload={"name": "Seidel Kristine"})
                     dispatch(
                         name="dataset.add",
                         payload={"filename": str(path), "experiment_reader": None},

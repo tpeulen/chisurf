@@ -139,8 +139,7 @@ class ActionRegistry:
 
         Matches on the collision-free normal form (see :func:`canonical`) so that
         dotted and underscored spellings — including names with underscores inside
-        a verb (``dataset.restore_global_fit``) — resolve correctly, which the old
-        two-shot ``replace`` could not.
+        a verb (``dataset.restore_global_fit``) — resolve correctly.
         """
         key = str(name)
         with self._lock:
@@ -276,7 +275,6 @@ class ActionDispatcher:
         source_uid: typing.Optional[str] = None,
         target_uid: typing.Optional[str] = None,
         _is_trailing_edge: bool = False,
-        **_kw,
     ) -> typing.Optional[typing.Dict[str, typing.Any]]:
         canonical_name = self.registry.resolve_name(name)
         spec = self.registry.get(canonical_name)
@@ -368,14 +366,3 @@ def record_action(
         )
 
     return None
-
-
-def invoke_action(
-    name: str,
-    payload: typing.Optional[typing.Dict[str, typing.Any]] = None,
-    summary: typing.Optional[str] = None,
-    source_uid: typing.Optional[str] = None,
-    target_uid: typing.Optional[str] = None,
-) -> typing.Optional[typing.Dict[str, typing.Any]]:
-    """Alias for cs.core.actions.dispatch. Prefer using that directly."""
-    return cs.core.actions.dispatch(name=str(name), payload=payload)

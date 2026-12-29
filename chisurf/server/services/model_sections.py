@@ -336,7 +336,7 @@ def _rate_matrix(model, section, fit, state) -> dict:
     n = binding.size()
     values = binding.values()
     labels = _read(model, str(options.get("labels_attr", "")))
-    # A state's short name, as the Qt grid shows it ("S1 (excited)" -> "S1"); S0, S1, ... without one.
+    # A state's short name ("S1 (excited)" -> "S1"); S0, S1, ... without one.
     labels = (
         [str(labels[i]).split(" ")[0].split("(")[0].strip() for i in range(n)]
         if isinstance(labels, (list, tuple)) and len(labels) >= n

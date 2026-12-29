@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import os
 import sys
-from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -23,7 +22,7 @@ import chisurf as cs  # noqa: E402
 from chisurf.core.data import DataCurve  # noqa: E402
 from chisurf.core.project import capture_session, restore_session, save_project  # noqa: E402
 from chisurf.core.project.storage import ProjectStorageError  # noqa: E402
-from chisurf.macros.core_fit import load_project_data  # noqa: E402
+from chisurf.macros.core_fit import load_project  # noqa: E402
 
 EXAMPLES_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "..", "examples", "projects")
@@ -32,16 +31,14 @@ EXAMPLES_DIR = os.path.abspath(
 
 @pytest.fixture(autouse=True)
 def isolated_project_owner(monkeypatch):
-    """Use a concrete local owner without borrowing another test's GUI or lists."""
+    """Use a concrete local owner without borrowing another test's lists."""
     from chisurf.core.project.project import ResourceContext
     from chisurf.history.core import OperationHistory
 
     for name, value in (
         ("fits", []),
         ("imported_datasets", []),
-        ("cs", None),
         ("__client__", None),
-        ("_project_gui", None),
         ("_project_authorizations", {}),
         ("_project_transition", None),
         ("history", OperationHistory()),
@@ -55,10 +52,6 @@ def _reset_state():
     """Reset this fixture's local owner collections to a headless baseline."""
     cs.fits.clear()
     cs.imported_datasets.clear()
-    try:
-        cs.cs = None
-    except Exception:
-        pass
 
 
 def _is_csp_project(path):
@@ -87,7 +80,7 @@ def test_t4l_chimol_project_loads(tmp_path):
     sentinel = object()
     cs.imported_datasets.append(sentinel)
     with pytest.raises(ProjectStorageError, match="Could not load project file"):
-        load_project_data(load_path)
+        load_project(load_path)
     assert cs.imported_datasets == [sentinel]
     assert cs.fits == []
 
@@ -101,7 +94,7 @@ def test_t4l_chimol_project_loads(tmp_path):
         capture_session([curve], [], name="t4l_chimol-v5"), tmp_path / "t4l_chimol_v5"
     )
     _reset_state()
-    fit_uids = load_project_data(str(v5_path))
+    fit_uids = load_project(str(v5_path))["fit_uids"]
     assert isinstance(fit_uids, list)
     # 0 fits by design
     assert len(cs.fits) == 0
@@ -124,7 +117,7 @@ def test_t4l_proteinmc_project_loads(tmp_path):
     sentinel = object()
     cs.imported_datasets.append(sentinel)
     with pytest.raises(ProjectStorageError, match="Could not load project file"):
-        load_project_data(load_path)
+        load_project(load_path)
     assert cs.imported_datasets == [sentinel]
     assert cs.fits == []
 
@@ -156,7 +149,7 @@ def test_t4l_proteinmc_project_loads(tmp_path):
     source.unlink()
     restored = restore_session(captured)
     _reset_state()
-    fit_uids = load_project_data(str(v5_path))
+    fit_uids = load_project(str(v5_path))["fit_uids"]
     assert isinstance(fit_uids, list)
     assert len(restored.fits) == 1
     restored_fit = restored.fits[0]
@@ -176,37 +169,3 @@ def test_t4l_proteinmc_project_loads(tmp_path):
     assert loaded_structure is not None
     np.testing.assert_array_equal(loaded_structure.atoms, curve.atoms)
     assert not source.exists()
-
-
-def test_load_project_payload_does_not_reinitialize_gui_during_staging(monkeypatch):
-    """Detached loading must not reset the GUI before restoration completes."""
-    from chisurf.core.project import Project
-    from chisurf.macros.core_fit import load_project_payload
-
-    calls = []
-    guard_calls = []
-
-    class FakeGui:
-        def _guard_project_transition(self):
-            """Represent explicit consent from this concrete document owner."""
-            guard_calls.append("confirm")
-            return True
-
-        def reinitialize(self, show_confirmation=True, show_success=True):
-            calls.append((show_confirmation, show_success))
-
-        def update(self):
-            pass
-
-        dataset_selector = SimpleNamespace(update=lambda: None)
-        fit_selector = SimpleNamespace(update=lambda: None)
-
-    gui = FakeGui()
-    monkeypatch.setattr(cs, "cs", gui)
-    monkeypatch.setattr(cs, "_project_gui", gui, raising=False)
-    monkeypatch.setattr("chisurf.gui.fit_windows", [], raising=False)
-    result = load_project_payload(Project(name="test"), project_path=None)
-
-    assert result["ok"] is True
-    assert guard_calls and set(guard_calls) == {"confirm"}
-    assert calls == []

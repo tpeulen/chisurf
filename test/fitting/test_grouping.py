@@ -27,11 +27,11 @@ import chisurf.core.actions.dataset_actions  # noqa: F401 - registers the action
 from chisurf.core.data import DataCurve, ExperimentDataCurveGroup
 from chisurf.core.fitting.fit import FitGroup
 from chisurf.core.models.description import tcspc_lifetime as LifetimeModel
-from chisurf.macros.core_data import _is_global_fit_dataset
-from chisurf.macros.core_fit import (
+from chisurf.emtk.datasets import (
     _auto_link_non_nuisance_group_parameters,
     _collect_group_nuisance_parameter_names,
 )
+from chisurf.macros.core_data import _is_global_fit_dataset
 
 
 def _two_fit_group() -> FitGroup:

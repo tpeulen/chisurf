@@ -5,7 +5,6 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -13,14 +12,13 @@ import chisurf as cs
 from chisurf.core.api import ChiSurfAPI
 from chisurf.core.api._client import ChisurfClient, RemoteError
 from chisurf.core.project import capture_session
-from chisurf.core.project.lifecycle import ProjectDocument
 from chisurf.core.project.project import ResourceContext
 from chisurf.core.project.transition import _authorization_scope
 from chisurf.server.session import SessionState
 from test.server.helpers import find_free_port
 
 
-def test_separate_process_gui_operation_requires_preapproved_owner_scope(monkeypatch, tmp_path):
+def test_a_separate_process_replaces_only_what_its_owner_approved(monkeypatch, tmp_path):
     """Real RPC may consume bootstrap-approved authority, never a client assertion."""
     incoming = capture_session([], [], name="owner-approved resource-only operation")
     incoming.resources = ResourceContext({"attachments/owned.pdb": b"owned exact bytes"})
@@ -36,7 +34,6 @@ from chisurf.core.project.transition import _authorization_scope
 sys.path.insert(0, sys.argv[5])
 from test.project.test_server_project_snapshot import _state_with_real_fit
 state = _state_with_real_fit()
-state._project_gui_required = True
 # The actual application bootstrap preapproves one exact operation. Network
 # callers cannot configure this policy or mint authority for another snapshot.
 state._project_transition_policy = lambda project, path: _authorization_scope(project, path) == sys.argv[4]
@@ -84,41 +81,22 @@ server.serve_forever()
                 client.call("project.capture")["project"]["datasets"]
                 == original["project"]["datasets"]
             )
-            calls = []
-            document = ProjectDocument(name="original")
-            gui = SimpleNamespace(
-                _guard_project_transition=lambda: calls.append("guard") or True,
-                _get_project_document=lambda: document,
-            )
-            monkeypatch.setattr(cs, "cs", gui)
             # install_proxies() replaces these three process globals with proxies on a client
             # this test closes; monkeypatch hands the real ones back, or every later test in the
             # process meets "this client is closed" at its first cs.fits.
             monkeypatch.setattr(cs, "imported_datasets", cs.imported_datasets)
             monkeypatch.setattr(cs, "fits", cs.fits)
             monkeypatch.setattr(cs, "__client__", getattr(cs, "__client__", None), raising=False)
-            state = SessionState()
-            state._project_gui = gui
-            api = ChiSurfAPI(mode="server", client=client, state=state)
+            api = ChiSurfAPI(mode="server", client=client, state=SessionState())
             api.install_proxies()
             result = api.restore_project_payload(incoming)
             assert result["ok"] is True, result
-            assert calls == ["guard"]
+            assert result["project_name"] == incoming.name
             captured = api.capture_project()
             assert captured.resources.entries == incoming.resources.entries
             assert captured.resources.sources == incoming.resources.sources
             assert captured.fits == []
             assert captured.datasets == {}
-            assert document.name == incoming.name
-            with pytest.raises(RemoteError, match="owning GUI"):
-                client.call(
-                    "project.restore_payload",
-                    {
-                        "project": incoming.to_dict(),
-                        "resources": incoming.resources.to_transport_dict(),
-                    },
-                )
-            assert api.capture_project().resources.entries == incoming.resources.entries
             # Exact project policy also protects public/direct registered paths.
             rejected = api.restore_project_payload(
                 capture_session([], [], name="another operation")

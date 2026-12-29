@@ -60,7 +60,7 @@ class TestCrossFitLinking(unittest.TestCase):
         self.pa.link = self.pb
 
         # Serialize fit_a
-        state = fit_state._model_to_state(self.fit_a.model)
+        state = fit_state.model_to_state(self.fit_a.model)
 
         # Verify link target info
         p_state = _state_of(state, "amp_a")
@@ -70,7 +70,7 @@ class TestCrossFitLinking(unittest.TestCase):
     def test_cross_fit_restoration(self):
         # Link pa to pb
         self.pa.link = self.pb
-        state = fit_state._model_to_state(self.fit_a.model)
+        state = fit_state.model_to_state(self.fit_a.model)
 
         # Create fresh pa (new model for fit_a), keeping the serialized UID so
         # the state is applied to it rather than to a name-matched fallback.
@@ -81,7 +81,7 @@ class TestCrossFitLinking(unittest.TestCase):
         new_model_a.parameters_all = [new_pa]
 
         # Apply state
-        fit_state._apply_state_to_model(new_model_a, state)
+        fit_state.apply_state_to_model(new_model_a, state)
 
         # Verify link
         self.assertIs(

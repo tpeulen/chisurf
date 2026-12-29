@@ -177,14 +177,6 @@ class Scenario:
         driver = Driver(app, size=(1440, 900))
         driver.frame(3)
 
-        from types import SimpleNamespace
-
-        chisurf.cs = app
-        app.modelLayout = None
-        app.plotOptionsLayout = None
-        app.mdiarea = SimpleNamespace(setUpdatesEnabled=lambda *a: None)
-        app._open_fit_subwindow = lambda *a: None
-        app._get_project_document = lambda: app.project.document
         chisurf.working_path = str(self.scratch / "work")
         (self.scratch / "work").mkdir(exist_ok=True)
 

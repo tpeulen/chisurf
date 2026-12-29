@@ -1,4 +1,4 @@
-"""Where a plugin's button lands in the ribbon: tab, group, label. Qt-free.
+"""Where a plugin's button lands in the ribbon: tab, group, label.
 
 A plugin's manifest ``display_name`` is its address, ``"Tab:Group:Name"``. The
 first segment is the ribbon tab, the last is the button, and everything between

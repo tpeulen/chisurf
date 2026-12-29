@@ -15,7 +15,6 @@ from chisurf.core.actions._infra import (
     build_default_dispatcher,
     canonical,
     get_action_catalog,
-    invoke_action,
     record_action,
 )
 
@@ -27,7 +26,6 @@ __all__ = [
     "ActionDispatcher",
     "build_default_dispatcher",
     "record_action",
-    "invoke_action",
     "get_action_catalog",
     "canonical",
 ]

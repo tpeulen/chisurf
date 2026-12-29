@@ -154,24 +154,6 @@ def test_project_browser_stages_identity_before_payload_restore():
     assert document.project_id == "old"
 
 
-def test_restore_fit_windows_passes_saved_ui_state(monkeypatch):
-    from chisurf.plugins.core.project_browser.gui import model as model_module
-
-    calls = []
-    monkeypatch.setattr(
-        "chisurf.macros.core_fit.restore_gui_from_fits",
-        lambda fit_uids, ui_state=None: calls.append((fit_uids, ui_state)),
-    )
-    payload = {
-        "fits": [{"uid": "fit-1"}],
-        "ui": {"current_fit_index": 0},
-    }
-
-    model_module.restore_fit_windows(payload)
-
-    assert calls == [(["fit-1"], {"current_fit_index": 0})]
-
-
 def test_project_browser_real_save_uses_verified_storage(monkeypatch):
     from chisurf.core.project import Project
     from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel

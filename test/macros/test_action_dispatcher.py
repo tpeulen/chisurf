@@ -104,11 +104,6 @@ class TestActionDispatcher(unittest.TestCase):
         finally:
             cs.action_registry = old_reg
 
-    def test_chisurf_action_catalog_accessor(self):
-        catalog_fn = getattr(cs, "action_catalog")
-        catalog = catalog_fn()
-        self.assertTrue(isinstance(catalog, list))
-
     def test_dispatcher_accepts_dot_and_underscore_names(self):
         reg = ActionRegistry()
         reg.register(ActionSpec("project_save"))
@@ -126,13 +121,26 @@ class TestActionDispatcher(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["action_type"], "project.save")
 
-    def test_chisurf_action_execute_accessor(self):
-        executor = getattr(cs, "action_execute")
+    def test_the_action_catalogue_is_written_as_yaml_or_json(self):
+        import json
+
+        import yaml
+
         with tempfile.TemporaryDirectory() as tmp:
-            event = executor(
-                name="project.save",
-                payload={"target_path": tmp, "project_name": "demo"},
-                summary="save project",
+            for file_type, read in (("yaml", yaml.safe_load), ("json", json.loads)):
+                result = cs.core.actions.dispatch(
+                    "action.catalog.export",
+                    {"target_path": f"{tmp}/catalogue", "file_type": file_type},
+                )
+                path = pathlib.Path(result["target_path"])
+                self.assertEqual(path.suffix, f".{file_type}")
+                names = {entry["name"] for entry in read(path.read_text())}
+                self.assertIn("project.save", names)
+
+    def test_an_action_runs_by_its_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            event = cs.core.actions.dispatch(
+                "project.save", {"target_path": tmp, "project_name": "demo"}
             )
             # A handler return value takes precedence over the history event;
             # ``project.save`` returns its result record with the written path.
@@ -148,14 +156,14 @@ class TestActionDispatcher(unittest.TestCase):
         cs.history = history
         try:
             event = record_action(
-                action_type="legacy_unregistered_event",
-                summary="legacy path",
+                action_type="unregistered_event",
+                summary="direct record",
                 payload={"x": 1},
             )
             self.assertIsNotNone(event)
             rows = history.list_events()
             self.assertEqual(len(rows), 1)
-            self.assertEqual(rows[0]["action_type"], "legacy_unregistered_event")
+            self.assertEqual(rows[0]["action_type"], "unregistered_event")
         finally:
             cs.history = backup_history
 

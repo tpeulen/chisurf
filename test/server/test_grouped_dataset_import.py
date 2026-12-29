@@ -150,7 +150,6 @@ def test_live_aliased_state_preserves_macro_history_route_and_cached_identity(pr
     reader, group = preview
     monkeypatch.setattr(cs, "imported_datasets", [])
     monkeypatch.setattr(cs, "api", None, raising=False)
-    monkeypatch.setattr(cs, "cs", None)
     recorded = []
     monkeypatch.setattr(core_data, "_record_history", lambda **kwargs: recorded.append(kwargs))
     api = ChiSurfAPI(mode="local")
@@ -288,7 +287,6 @@ def test_cached_actual_structure_group_keeps_local_owning_import(preview, monkey
     monkeypatch.setattr(reader, "read", forbidden)
     monkeypatch.setattr(cs, "imported_datasets", [])
     monkeypatch.setattr(cs, "api", None, raising=False)
-    monkeypatch.setattr(cs, "cs", None)
     monkeypatch.setattr(core_data, "_record_history", lambda **kwargs: None)
     state = SessionState() if isolated else None
     api = ChiSurfAPI(mode="local", state=state)

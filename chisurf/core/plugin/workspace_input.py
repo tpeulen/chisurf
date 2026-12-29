@@ -895,7 +895,7 @@ def register_result(
         pass
 
     if not added_to_emtk:
-        if getattr(cs, "cs", None) is None and getattr(cs, "api", None) is None:
+        if getattr(cs, "api", None) is None:
             # No running session (a script, the agent runtime): the session-less dataset list.
             from chisurf.core.api.live_edit import add_dataset
 

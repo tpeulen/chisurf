@@ -29,17 +29,7 @@ def restore_payload(payload):
 
 
 def restore_fit_windows(payload):
-    """Reopen the restored fits' windows after a restore.
-
-    ``load_project_payload`` here skips window creation (it must run without Qt); inside
-    ChiSurf the main window then opens each fit's window, and without one this is a no-op.
-    """
-    from chisurf.macros.core_fit import restore_gui_from_fits
-
-    uids = [
-        f.get("uid", f.get("uuid", "")) for f in (payload.get("fits") or []) if isinstance(f, dict)
-    ]
-    return restore_gui_from_fits(uids, payload.get("ui"))
+    """The shell shows the restored fits itself: nothing to do here."""
 
 
 class NoProjectDatabase(ProjectStorageError):
@@ -187,7 +177,6 @@ class ProjectBrowserModel:
 
         restored = replace_project(
             project,
-            gui=self.context,
             document=document,
             target_identity=staged,
             present=present,
@@ -195,7 +184,7 @@ class ProjectBrowserModel:
         if restored.get("ok") is not True:
             self.status = "Restore cancelled; the current project is still open."
             return False
-        self.context._current_project_visibility = document.visibility
+        self._publish_current(result, project, staged, version_id)
         self.status = f"Restored {result.get('project_name', 'project')}."
         return True
 

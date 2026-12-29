@@ -221,7 +221,7 @@ def register_manifest_rpc_tools(registry: Any) -> int:
     method's dotted name and summary, so the whole backend surface becomes
     MCP-visible without hand-written wrappers — a new plugin's services show
     up the next time an MCP client connects. Invocation goes through the
-    action dispatcher (the same seam the Qt-free server drives). Every
+    action dispatcher (the same seam the server drives). Every
     generated tool is born in the destructive tier: raw backend calls are
     the full API surface, so nothing is served to chat clients until it is
     explicitly allowlisted via ``CHISURF_MCP_RPC_SERVED`` (comma-separated

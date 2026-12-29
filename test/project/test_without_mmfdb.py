@@ -97,7 +97,6 @@ def test_real_session_roundtrip_when_mmfdb_is_unavailable(tmp_path):
         a = DataCurve(x=np.arange(6.), y=np.arange(6.) + 3., name="a", unique_identifier="curve-a")
         b = DataCurve(x=np.arange(6.), y=np.arange(6.) + 8., name="b", unique_identifier="curve-b")
         a.meta_data["sample"] = "portable sample"
-        cs.cs = None
         cs.imported_datasets[:] = [DataGroup([a, b], name="measurements", unique_identifier="group-a")]
         cs.fits[:] = []
         target = save_file(get_project_payload("portable"), Path(sys.argv[1]) / "portable")

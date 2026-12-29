@@ -47,14 +47,11 @@ def test_e2e_with_real_file_headless(tmp_path):
 
     orig_imported_datasets = getattr(cs, "imported_datasets", [])
     orig_fits = getattr(cs, "fits", [])
-    orig_cs = getattr(cs, "cs", None)
 
     try:
         print("\n--- Phase 1: Clear state ---")
         cs.imported_datasets = []
         cs.fits = []
-        # TRUE HEADLESS
-        cs.cs = None
 
         print("--- Phase 2: Create dataset ---")
         # Use a real DataCurve that points to the file
@@ -87,7 +84,6 @@ def test_e2e_with_real_file_headless(tmp_path):
         # Restart simulation
         cs.imported_datasets = []
         cs.fits = []
-        cs.cs = None
 
         # Reload from the .cs.pto project path returned by save
         macro_load_project(str(saved_path))
@@ -110,7 +106,6 @@ def test_e2e_with_real_file_headless(tmp_path):
     finally:
         cs.imported_datasets = orig_imported_datasets
         cs.fits = orig_fits
-        cs.cs = orig_cs
 
 
 if __name__ == "__main__":

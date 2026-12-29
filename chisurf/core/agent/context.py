@@ -273,19 +273,13 @@ class AgentContext:
 
     @staticmethod
     def _current_index(kind: str) -> int | None:
-        """Return the index of the fit currently selected in the GUI, if any."""
+        """Return the index of the session's current fit, if any."""
         if kind != "fit":
             return None
         import chisurf as cs
 
-        gui = getattr(cs, "cs", None)
-        if gui is None:
-            return None
-        try:
-            index = int(getattr(gui, "fit_idx", -1))
-        except Exception:
-            return None
-        return index if index >= 0 else None
+        index = getattr(cs, "current_fit_idx", -1)
+        return index if isinstance(index, int) and index >= 0 else None
 
     def resolve_dataset(self, reference: Any = None) -> tuple[Any, int]:
         """Resolve a dataset reference to ``(dataset, index)``."""

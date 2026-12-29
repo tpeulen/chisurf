@@ -1,9 +1,7 @@
 """Public macro namespace with lazy module loading.
 
-Keeping the package initializer free of GUI imports lets native EMTK and
-headless services import individual macro modules without loading Qt. Existing
-``chisurf.macros.<name>`` access continues to resolve through the legacy
-submodules on demand.
+``chisurf.macros.<name>`` imports the module it belongs to when it is first asked for, so
+importing the package stays cheap.
 """
 
 from __future__ import annotations

@@ -470,7 +470,7 @@ class NativeNotebook:
                     "__name__": "__main__",
                     "__file__": self.path or "",
                     "chisurf": chisurf,
-                    "cs": chisurf.cs,
+                    "cs": chisurf,
                     "np": __import__("numpy"),
                     "os": os,
                     "sys": sys,

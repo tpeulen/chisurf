@@ -97,7 +97,7 @@ def get_shared_event_bus() -> Any:
 
 
 def session_state_from_live_chisurf() -> Any:
-    """Create a ``SessionState`` that references the live GUI session objects.
+    """Create a ``SessionState`` that references the live session objects.
 
     Wraps ``chisurf.fits`` / ``chisurf.imported_datasets`` directly
     (shared list objects — mutations are visible to both).  The
@@ -127,13 +127,12 @@ def session_state_from_live_chisurf() -> Any:
 
 
 def sync_current_fit_uid_from_live_chisurf(state: Any) -> None:
-    """Refresh ``state.current_fit_uid`` from the live GUI selection.
+    """Refresh ``state.current_fit_uid`` from the live session's current fit.
 
     Lookup order:
     1. ``chisurf.current_fit``
-    2. ``chisurf.cs.current_fit``
-    3. ``chisurf.fits[chisurf.current_fit_idx]``
-    4. ``getattr(chisurf.fits, "selected", None)``
+    2. ``chisurf.fits[chisurf.current_fit_idx]``
+    3. ``getattr(chisurf.fits, "selected", None)``
 
     Parameters
     ----------
@@ -145,18 +144,9 @@ def sync_current_fit_uid_from_live_chisurf(state: Any) -> None:
         import chisurf as _cs
 
         uid = None
-        candidates = [
-            getattr(_cs, "current_fit", None),
-            getattr(getattr(_cs, "cs", None), "current_fit", None),
-        ]
-        for candidate in candidates:
-            if candidate is not None:
-                try:
-                    uid = str(getattr(candidate, "unique_identifier", ""))
-                except Exception:
-                    pass
-                if uid:
-                    break
+        current = getattr(_cs, "current_fit", None)
+        if current is not None:
+            uid = str(getattr(current, "unique_identifier", ""))
 
         if not uid:
             idx = getattr(_cs, "current_fit_idx", -1)

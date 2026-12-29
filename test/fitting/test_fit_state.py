@@ -8,8 +8,8 @@ from chisurf.core.fitting.fit import Fit
 from chisurf.core.fitting.parameter import FittingParameter
 from chisurf.core.models.model import ModelCurve
 from chisurf.core.project.fit_state import (
-    apply_state_to_fit,
-    fit_to_state,
+    apply_state_to_model,
+    model_to_state,
 )
 
 
@@ -68,7 +68,7 @@ def test_fit_state_roundtrip_with_links():
     # Link p1 to p0
     params1["p1"].link = params1["p0"]
 
-    state = fit_to_state(fit1)
+    state = model_to_state(fit1.model)
 
     # Basic structure checks
     assert state["model_class"] == DummyLinearModel.__name__
@@ -94,7 +94,7 @@ def test_fit_state_roundtrip_with_links():
     assert not np.isclose(params2["p0"].value, 3.14)
     assert not np.isclose(params2["p1"].value, -1.23)
 
-    apply_state_to_fit(fit2, state)
+    apply_state_to_model(fit2.model, state)
 
     # Values, bounds and flags should now match the original
     assert np.isclose(params2["p0"].value, 3.14)
@@ -301,21 +301,21 @@ def test_fit_state_preserves_error_estimates():
 
     The uncertainty is part of the result, not a display detail: without it a
     reloaded project shows parameters with no error bars and the fit has to be
-    re-run to recover them. This affects both the ``.csp`` path and MMFDB
-    archival, since both serialize through ``fit_to_state``.
+    re-run to recover them. This affects the archive of fits in MMFDB, which serializes
+    through ``model_to_state``.
     """
     fit = _make_dummy_fit()
     fit.model.p0.error_estimate = 0.125
     fit.model.p1.error_estimate = 0.0625
 
-    state = fit_to_state(fit)
+    state = model_to_state(fit.model)
     parameter_states = state["parameters"].values()
     assert all("error_estimate" in p for p in parameter_states)
 
     # Wipe, then restore from the serialized state.
     fit.model.p0.error_estimate = 0.0
     fit.model.p1.error_estimate = 0.0
-    apply_state_to_fit(fit, state)
+    apply_state_to_model(fit.model, state)
 
     assert fit.model.p0.error_estimate == 0.125
     assert fit.model.p1.error_estimate == 0.0625
@@ -325,13 +325,13 @@ def test_fit_state_without_error_estimates_still_loads():
     """Projects saved before errors were serialized must keep loading."""
     fit = _make_dummy_fit()
     fit.model.p0.error_estimate = 0.5
-    state = fit_to_state(fit)
+    state = model_to_state(fit.model)
 
-    legacy = {
+    without_errors = {
         uid: {k: v for k, v in p.items() if k != "error_estimate"}
         for uid, p in state["parameters"].items()
     }
-    apply_state_to_fit(fit, {**state, "parameters": legacy})
+    apply_state_to_model(fit.model, {**state, "parameters": without_errors})
 
     # No key means "not recorded"; the live value is simply left alone.
     assert fit.model.p0.error_estimate == 0.5
@@ -361,10 +361,10 @@ def test_fit_state_error_estimate_survives_a_real_fit():
     expected = {p.name: float(p.error_estimate) for p in fit.model.parameters}
     assert any(v > 0.0 for v in expected.values()), "fit produced no error estimates"
 
-    state = fit_to_state(fit)
+    state = model_to_state(fit.model)
     for p in fit.model.parameters:
         p.error_estimate = 0.0
-    apply_state_to_fit(fit, state)
+    apply_state_to_model(fit.model, state)
 
     for p in fit.model.parameters:
         assert float(p.error_estimate) == expected[p.name]

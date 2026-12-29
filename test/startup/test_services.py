@@ -818,43 +818,6 @@ def test_config_background_services_budget_a_cold_import():
     assert mmfdb.ready_timeout >= 20.0
 
 
-# ── Deprecated background alias ─────────────────────────────────────────
-
-
-def test_background_deprecated_alias_maps_to_thread():
-    """'background' in from_dict maps to thread field."""
-    spec = AppStartupServiceSpec.from_dict(
-        {
-            "id": "test",
-            "entrypoint": "pkg:test",
-            "background": True,
-        }
-    )
-    assert spec.thread == "background"
-
-    spec_false = AppStartupServiceSpec.from_dict(
-        {
-            "id": "test",
-            "entrypoint": "pkg:test",
-            "background": False,
-        }
-    )
-    assert spec_false.thread == "main"
-
-
-def test_thread_field_takes_precedence_over_background():
-    """'thread' takes precedence when both thread and background are set."""
-    spec = AppStartupServiceSpec.from_dict(
-        {
-            "id": "test",
-            "entrypoint": "pkg:test",
-            "thread": "main",
-            "background": True,
-        }
-    )
-    assert spec.thread == "main"
-
-
 # ── Env equals coercion ────────────────────────────────────────────────
 
 

@@ -5,7 +5,7 @@ import pytest
 
 import chisurf as cs
 from chisurf.core.data import DataCurve
-from chisurf.core.project import Project, SessionCodecError, capture_session
+from chisurf.core.project import SessionCodecError, capture_session
 from chisurf.macros.core_fit import load_project, load_project_payload
 
 

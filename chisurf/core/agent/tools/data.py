@@ -329,8 +329,7 @@ def _resolve_reader(
         )
     found = find_reader(*guess)
     if found is None:
-        # The preferred reader is unavailable (e.g. a Qt-only reader in a
-        # headless session); fall back to any reader of that experiment.
+        # The preferred reader is not registered: any reader of that experiment.
         found = find_reader(guess[0], None)
     if found is None:
         raise ToolError(
@@ -717,8 +716,6 @@ def simulate_tttr_and_correlate(
             (r for r in fcs_exp.readers if getattr(r, "name", "") == "FCS-CSV"), fcs_exp.readers[0]
         )
 
-    cs.core.actions.dispatch(name="experiment.set", payload={"name": "FCS"})
-    cs.core.actions.dispatch(name="setup.select", payload={"name": "FCS-CSV"})
     cs.core.actions.dispatch(
         name="dataset.add",
         payload={"filename": str(csv_path), "experiment_reader": reader},
@@ -730,13 +727,6 @@ def simulate_tttr_and_correlate(
 
     ds_idx = len(datasets) - 1
     ds_summary = dataset_summary(datasets[ds_idx], ds_idx)
-    try:
-        from chisurf.core.agent.tools.fitting import refresh_gui
-
-        refresh_gui()
-    except Exception:
-        pass
-
     return {
         "ok": True,
         "dataset_index": ds_idx,

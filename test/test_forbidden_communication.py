@@ -65,8 +65,8 @@ FORBIDDEN_PATTERNS: list[tuple[str, re.Pattern]] = [
         re.compile(r'(?<!["\'\w])chisurf\.fits(?!["\'\w])|(?<!["\'\w])cs\.fits(?!["\'\w])'),
     ),
     (
-        "direct chisurf.cs or cs.current_fit access",
-        re.compile(r'(?<!["\'\w])chisurf\.cs(?!["\'\w])|cs\.current_fit'),
+        "direct chisurf.current_fit or cs.current_fit access",
+        re.compile(r"\b(?:chisurf|cs)\.current_fit"),
     ),
     (
         "direct cs.run or chisurf.run command strings",
@@ -79,10 +79,6 @@ FORBIDDEN_PATTERNS: list[tuple[str, re.Pattern]] = [
     (
         "direct cs.current_setup access",
         re.compile(r'(?<!["\'\w])cs\.current_setup'),
-    ),
-    (
-        "direct chisurf.cs.current_experiment access",
-        re.compile(r"chisurf\.cs\.current_experiment"),
     ),
     (
         "getattr(cs, 'fits', ...) access",
@@ -110,15 +106,11 @@ PARAM_MUTATION = re.compile(
 # chisurf fit, so its assignments are not counted.  Derived from the module's
 # code, not from a list of file names.
 FIT_CONTEXT = re.compile(
-    r"\b(?:chisurf|cs)\.(?:fits|current_fit|cs)\b"
+    r"\b(?:chisurf|cs)\.(?:fits|current_fit)\b"
     r"|getattr\(\s*cs\s*,\s*[\"']fits[\"']"
     r"|get_fitting_client|FittingClient|ChiSurfAPI|FittingParameter"
     r"|\bfit\.(?:run|update|fit_range)\b"
 )
-
-# ``{"cs": chisurf.cs}`` hands the session module to a user-script / console
-# namespace; no widget reaches a fit through it.
-_NAMESPACE_INJECTION = re.compile(r"[\"']cs[\"']\s*:\s*chisurf\.cs\b")
 
 # ``self.value = ...`` / ``self.fixed = ...`` assign the object's own attribute;
 # only a longer chain (``self.fit.x.value``) reaches another object.
@@ -185,8 +177,6 @@ def _scan_lines(lines: list[str]) -> list[tuple[str, int, str]]:
     for lineno, line in enumerate(lines, 1):
         stripped = line.strip()
         if not stripped:
-            continue
-        if _NAMESPACE_INJECTION.search(stripped):
             continue
 
         # Track multi-line docstrings ("""...""" or '''...''')
@@ -358,7 +348,7 @@ def test_violations_are_reported(capsys):
     "code,expected_name",
     [
         ("chisurf.fits", "direct chisurf.fits or cs.fits access"),
-        ("chisurf.cs.mdiarea", "direct chisurf.cs or cs.current_fit access"),
+        ("cs.current_fit.model", "direct chisurf.current_fit or cs.current_fit access"),
         ('cs.run("cmd")', "direct cs.run or chisurf.run command strings"),
         ("fp.link = other", "direct parameter mutation"),
         ("fp.fixed = True", "direct parameter mutation"),

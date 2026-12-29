@@ -457,7 +457,7 @@ def _declared_controls(model: Any) -> dict[str, Any]:
                     found[_control_key(toggle)] = toggle
             continue
         if isinstance(section, vs.TableSection) and section.selected_attr:
-            # A table's selection is written to its ``selected_attr`` (the row, as in Qt).
+            # A table's selection is written to its ``selected_attr`` (the row).
             found[str(section.selected_attr)] = section
             continue
         if not isinstance(section, (vs.ChoiceSection, vs.ToggleSection, vs.ValueSection)):
@@ -727,7 +727,7 @@ def _parameter_row(parameter: Any, fit_uid: str) -> dict[str, Any]:
 
 
 def _table_parameters(group: Any, section: Any) -> list:
-    """The parameters a ``parameter_group_table`` / ``parameter_group`` lists, as the Qt editor does."""
+    """The parameters a ``parameter_group_table`` / ``parameter_group`` lists."""
     source = getattr(section, "parameters_source", None)
     if source:
         produced = getattr(group, source, None)

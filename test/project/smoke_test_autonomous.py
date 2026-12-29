@@ -54,7 +54,6 @@ def run_smoke_tests():
         ds.path = "smoke_data.csv"
         cs.imported_datasets = [ds]
         cs.fits = []
-        cs.cs = None
         print(f"  - Dataset '{ds.name}' registered.")
     except Exception as e:
         print(f"  - FAILED: {e}")

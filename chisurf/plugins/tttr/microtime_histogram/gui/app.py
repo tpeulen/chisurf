@@ -521,8 +521,6 @@ class HistogramApp(TourTarget, ImApp):
             else:
                 from chisurf.core.actions import dispatch
 
-                dispatch(name="experiment.set", payload={"name": "TCSPC"})
-                dispatch(name="setup.params.set", payload={"params": params})
                 dispatch(
                     name="dataset.add",
                     payload={"filename": self.model.output, "experiment_reader": None},

@@ -19,7 +19,7 @@ from chisurf.core.fitting.fit import Fit
 from chisurf.core.plugin.client import InProcessClient
 from chisurf.core.project import capture_session
 from chisurf.core.project.lifecycle import ProjectDocument
-from chisurf.core.project.transition import OwnerTransaction, PreparedPresentation, replace_project
+from chisurf.core.project.transition import OwnerTransaction, replace_project
 from chisurf.history.core import OperationHistory
 from chisurf.server.dispatcher import ServiceDispatcher
 from chisurf.server.services.projects import register_project_snapshot_services
@@ -74,7 +74,6 @@ def _live(monkeypatch, route):
     old_event = OperationHistory().record("old", "Original operation", {"n": [1]}, persist=False)
     monkeypatch.setattr(history, "_events", [copy.deepcopy(old_event)])
     monkeypatch.setattr(history, "_cursor", 0)
-    monkeypatch.setattr(history, "_checkpoints", {0: {"selection": [0]}})
     monkeypatch.setattr(history, "_subscribers", [])
     curve = DataCurve(x=np.arange(4.0), y=np.arange(4.0) + 1, ex=np.ones(4), ey=np.ones(4))
     fit = Fit(data=curve, model_class=SnapshotLinearModel)
@@ -101,7 +100,6 @@ def _live(monkeypatch, route):
     monkeypatch.setattr(owner, dataset_attr, state.datasets, raising=False)
     if route == "local":
         monkeypatch.setattr(cs, "__client__", None, raising=False)
-        monkeypatch.setattr(cs, "cs", None, raising=False)
     client = None
     if route == "server":
         dispatcher = ServiceDispatcher(state)
@@ -110,8 +108,6 @@ def _live(monkeypatch, route):
         client = InProcessClient(dispatcher)
     document = ProjectDocument(name="old", project_id="old-id", version_id="old-version")
     document._saved_fingerprint = "old-baseline"
-    window = SimpleNamespace(resource=RLock(), disposed=False)
-    gui = SimpleNamespace(current_fit=fit, _fit_idx=0, windows=[window])
     project = capture_session([], [], name="incoming")
     incoming_event = OperationHistory().record("incoming", "Incoming operation", persist=False)
     project.extra["history_events"] = [copy.deepcopy(incoming_event)]
@@ -125,8 +121,6 @@ def _live(monkeypatch, route):
         fit=fit,
         native=native,
         document=document,
-        gui=gui,
-        window=window,
         project=project,
         old_event=old_event,
         incoming_event=incoming_event,
@@ -147,13 +141,19 @@ def test_facade_failed_replacement_restores_exact_live_state(
         return
     s = _live(monkeypatch, route)
     history = s.history
-    events, checkpoints, subscribers = history._events, history._checkpoints, history._subscribers
+    events, subscribers = history._events, history._subscribers
     lock = history._lock
     nested = events[0]["payload"]["n"]
-    selection = checkpoints[0]["selection"]
     datasets, fits = getattr(s.owner, s.dataset_attr), s.owner.fits
     experiments, metadata = s.owner.experiments, s.owner.project_metadata
-    windows = s.gui.windows
+
+    def reject_identity(candidate):
+        """Fail once the session was shown, before its identity is taken over."""
+        assert s.owner._project_transition.active
+        raise RuntimeError("publication failed")
+
+    if failure == "publication":
+        s.document.adopt = reject_identity
     document_state = dict(s.document.__dict__)
     facade_dict, builtins_dict = s.facade.__dict__, builtins.__dict__
     facade_state, builtins_state = dict(facade_dict), dict(builtins_dict)
@@ -166,43 +166,23 @@ def test_facade_failed_replacement_restores_exact_live_state(
     )
 
     def present(uids, ui):
-        """Mutate real history and selection before a synchronous failure."""
+        """Mutate real history before a synchronous failure."""
         assert s.owner._project_transition.active
-        assert not s.window.disposed
         assert uids == []
         assert history.list_events() == [s.incoming_event]
         nested.append(2)
-        selection.append(1)
         history._subscribers.append(present)
-        s.gui.current_fit, s.gui._fit_idx = None, -1
         if failure == "presentation":
             raise RuntimeError("presentation failed")
-
-        def publish():
-            """Keep old windows alive even after document publication."""
-            assert s.document.name == "incoming"
-            assert s.owner._project_transition.active
-            assert not s.window.disposed
-            windows.clear()
-            raise RuntimeError("publication failed")
-
-        def rollback():
-            """Restore the retained original window after owner rollback."""
-            assert s.owner._project_transition is None
-            windows[:] = [s.window]
-
-        return PreparedPresentation(publish, rollback)
 
     with pytest.raises(RuntimeError, match=f"{failure} failed"):
         replace_project(
             s.project,
             owner=None if route != "explicit" else s.owner,
             client=s.client,
-            gui=s.gui,
             document=s.document,
             target_identity=ProjectDocument(name="incoming"),
             present=present,
-            confirmed=True,
         )
     assert getattr(s.owner, s.dataset_attr) is datasets and datasets == [s.curve]
     assert s.owner.fits is fits and fits == [s.fit]
@@ -215,14 +195,10 @@ def test_facade_failed_replacement_restores_exact_live_state(
     assert s.owner.history is s.facade and s.facade.get_history() is history
     assert history._events is events and events == [s.old_event]
     assert events[0]["payload"]["n"] is nested
-    assert history._checkpoints is checkpoints and checkpoints == {0: {"selection": [0]}}
-    assert checkpoints[0]["selection"] is selection
     assert history._subscribers is subscribers and subscribers == []
     assert history._lock is lock
     with lock:
         assert history.list_events() == events
-    assert s.gui.current_fit is s.fit and s.gui._fit_idx == 0
-    assert s.gui.windows is windows and windows == [s.window] and not s.window.disposed
     _assert_namespace(s.document.__dict__, document_state)
     assert s.facade.__dict__ is facade_dict and builtins.__dict__ is builtins_dict
     _assert_namespace(facade_dict, facade_state)
@@ -238,23 +214,20 @@ def test_facade_success_and_capture_use_singleton(monkeypatch, route):
     facade_state, builtins_state = dict(s.facade.__dict__), dict(builtins.__dict__)
 
     def present(uids, ui):
-        """Check old resources remain retained until acknowledgement."""
-        assert s.owner._project_transition.active and not s.window.disposed
+        """Check that the replacement is not accepted yet."""
+        assert s.owner._project_transition.active
         assert s.history.list_events() == [s.incoming_event]
-        return PreparedPresentation(lambda: None, lambda: None)
 
     result = replace_project(
         s.project,
         owner=None if route != "explicit" else s.owner,
         client=s.client,
         present=present,
-        confirmed=True,
     )
     assert result["ok"] is True and result["fit_count"] == 0
     assert getattr(s.owner, s.dataset_attr) == [] and s.owner.fits == []
-    assert s.owner._project_transition is None and not s.window.disposed
+    assert s.owner._project_transition is None
     assert s.owner.history is s.facade and s.history._lock is lock
-    assert s.history._checkpoints == {}
     if route == "server":
         from chisurf.core.project import Project
 

@@ -95,10 +95,7 @@ class AppStartupServiceSpec:
         progress = data.get("progress", 0)
         if not isinstance(progress, int) or not (0 <= progress <= 100):
             raise ValueError("field 'progress' must be an integer in range 0-100")
-        if "background" in data and "thread" not in data:
-            thread = "background" if data["background"] else "main"
-        else:
-            thread = data.get("thread", "main")
+        thread = data.get("thread", "main")
         if thread not in ("main", "background"):
             raise ValueError("field 'thread' must be 'main' or 'background'")
         run_if_dependency_skipped = data.get("run_if_dependency_skipped", False)
@@ -164,7 +161,6 @@ class AppStartupContext:
     ready_event: threading.Event = field(default_factory=threading.Event)
 
     app: Any = None
-    qt_app: Any = None
     main_window: Any = None
     plugin_registry: Any = None
     splash: Any = None
@@ -228,7 +224,7 @@ _SLOW_STAGE_SECONDS = 0.25
 class AppStartupServiceManager:
     """Start app services in a JSON-defined dependency order.
 
-    Services marked ``background=True`` run their entrypoint in a daemon thread.
+    Services with ``thread="background"`` run their entrypoint in a daemon thread.
     Startup still waits until each service marks itself ready.
     """
 

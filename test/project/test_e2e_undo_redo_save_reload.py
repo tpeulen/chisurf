@@ -34,7 +34,6 @@ def owner(monkeypatch, tmp_path):
     monkeypatch.setattr(cs, "history", history, raising=False)
     monkeypatch.setattr(cs, "imported_datasets", [dataset])
     monkeypatch.setattr(cs, "fits", [])
-    monkeypatch.setattr(cs, "cs", None, raising=False)
     monkeypatch.setattr(cs, "__client__", None, raising=False)
     monkeypatch.setattr(cs, "project_resources", ResourceContext(), raising=False)
     history.configure_science(

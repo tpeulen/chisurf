@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import copy
 import pathlib
-from collections.abc import Callable
 from typing import Any
 
 from chisurf.core.project import Project, capture_session
@@ -17,7 +16,6 @@ from chisurf.core.project.transition import (
     OwnerTransaction,
     ProjectTransitionCancelled,
     authorize_project_owner,
-    check_project_owner,
     replace_project,
 )
 from chisurf.server.services import (
@@ -92,7 +90,7 @@ def load_project(
             return service_error(
                 f"project archive not found at {archive_path}", error_code=NOT_FOUND
             )
-        return _public_transition(state, lambda: (load_file(archive_path), str(archive_path)))
+        return replace_project(load_file(archive_path), owner=state, project_path=str(archive_path))
     except FileNotFoundError:
         return service_error(f"project archive not found at {project_path}", error_code=NOT_FOUND)
     except Exception as e:
@@ -133,10 +131,7 @@ def restore_project_payload(
 ) -> ServiceResult:
     """Restore a canonical project DTO into the server as one transaction."""
     try:
-        return _public_transition(
-            state,
-            lambda: (_project_from_payload(project, resources), None),
-        )
+        return replace_project(_project_from_payload(project, resources), owner=state)
     except Exception as exc:
         return service_error(str(exc), error_code=OPERATION_FAILED, exception=exc)
 
@@ -150,10 +145,6 @@ def register_project_snapshot_services(dispatcher: Any, state: SessionState) -> 
             ui_state=params.get("ui_state"),
             skip_if_busy=bool(params.get("skip_if_busy", False)),
         ),
-    )
-    dispatcher.register("project.read", lambda params: read_project_payload(params["project_path"]))
-    dispatcher.register(
-        "project.presentation.attach", lambda _params: attach_project_presentation(state)
     )
     dispatcher.register(
         "project.transition.authorize",
@@ -295,21 +286,6 @@ def finish_project_transition(
         return service_error(str(exc), error_code=OPERATION_FAILED, exception=exc)
 
 
-def read_project_payload(project_path: str) -> ServiceResult:
-    """Read detached science for a GUI transaction without replacing the owner."""
-    try:
-        archive_path = project_input_path(project_path)
-        project = load_file(archive_path)
-        return {
-            "ok": True,
-            "project": project.to_dict(),
-            "path": str(archive_path),
-            "resources": project.resources.to_transport_dict(),
-        }
-    except Exception as exc:
-        return service_error(str(exc), error_code=OPERATION_FAILED, exception=exc)
-
-
 def abort_project_transition(state: SessionState, authorization: str) -> ServiceResult:
     """Revoke a capability or roll back its stage when the begin reply was lost."""
     try:
@@ -355,128 +331,13 @@ def reset_project(state: SessionState) -> ServiceResult:
     try:
         from chisurf.core.project.analysis import clear_containers
 
-        result = _public_transition(
-            state, lambda: (capture_session([], [], name="untitled"), None), reset=True
-        )
+        result = replace_project(capture_session([], [], name="untitled"), owner=state)
         if result.get("ok"):
             clear_containers()
             state.clear()
         return result
     except Exception as exc:
         return service_error(str(exc), error_code=OPERATION_FAILED, exception=exc)
-
-
-def attach_project_presentation(state: SessionState) -> ServiceResult:
-    """Declare GUI ownership so public headless RPC cannot infer GUI consent.
-
-    This only restricts public replacement. It does not authorize a transition
-    or grant backend authentication. Staging still requires owner-issued authority.
-    """
-    state._project_gui_required = True
-    getattr(state, "_project_authorizations", {}).clear()
-    return {"ok": True}
-
-
-def _public_transition(
-    state: Any,
-    load: Callable[[], tuple[Project, str | None]],
-    *,
-    reset: bool = False,
-    client: Any = None,
-) -> ServiceResult:
-    """Authorize and synchronously publish a public replacement at its actual owner.
-
-    A headless owner applies its headless replacement policy. GUI ownership never
-    supplies implicit consent: its guard must explicitly accept on the GUI thread.
-    The remote begin/finish calls are used only after that local authorization.
-    """
-    import chisurf as cs
-    from chisurf.core.project.lifecycle import ProjectDocument
-
-    gui = getattr(state, "_project_gui", None) or getattr(cs, "cs", None)
-    if gui is None and getattr(state, "_project_gui_required", False):
-        raise RuntimeError(
-            "Project replacement requires its owning GUI authorization and presentation"
-        )
-    from chisurf.core.plugin.client import InProcessClient
-
-    remote = client is not None and not isinstance(client, InProcessClient)
-    authority = client._dispatcher._state if isinstance(client, InProcessClient) else state
-    loaded = load() if gui is None else None
-    try:
-        authorization = None
-        if remote:
-            check_project_owner(authority, gui=gui, client=client)
-        else:
-            authorization = authorize_project_owner(
-                authority,
-                gui=gui,
-                client=client,
-                project=loaded[0] if loaded is not None else None,
-                project_path=loaded[1] if loaded is not None else None,
-            )
-    except ProjectTransitionCancelled:
-        return {"ok": False, "cancelled": True}
-    issued = authorization
-    try:
-        if gui is not None and state is not cs:
-            state._project_gui = gui
-        project, project_path = load() if loaded is None else loaded
-        if remote:
-            from chisurf.core.project.transition import _rpc_result
-
-            # Local presentation consent cannot mint a remote owner's grant.
-            reply = client.call(
-                "project.transition.authorize",
-                {
-                    "project": project.to_dict(),
-                    "resources": project.resources.to_transport_dict(),
-                    "project_path": project_path,
-                },
-            )
-            if reply.get("cancelled") is True:
-                return {"ok": False, "cancelled": True}
-            authorization = _rpc_result(reply)["authorization"]
-        document = getattr(gui, "_get_project_document", lambda: None)()
-        staged = None
-        if document is not None:
-            staged = (
-                ProjectDocument()
-                if reset
-                else document.stage_file_save(project, project_path)
-                if project_path is not None
-                else ProjectDocument(name=project.name)
-            )
-        present = None
-        if gui is not None:
-            from chisurf.macros import core_fit
-
-            def present(uids, ui):
-                """Present this owner rather than process-global unrelated science."""
-                if state is cs:
-                    return core_fit.restore_gui_from_fits(uids, ui)
-                fits = state.fits
-                if client is not None:
-                    from chisurf.core.api._proxies import ProxyFitList
-
-                    fits = ProxyFitList(client)
-                return core_fit.restore_gui_from_fits(uids, ui, main_window=gui, fits=fits)
-
-        return replace_project(
-            project,
-            gui=gui,
-            document=document,
-            target_identity=staged,
-            present=present,
-            authorization=authorization,
-            owner=state if client is None else None,
-            client=client,
-            project_path=project_path,
-        )
-
-    finally:
-        if not remote and isinstance(issued, str):
-            getattr(authority, "_project_authorizations", {}).pop(issued, None)
 
 
 def _project_archive_path(target_path: str, project_name: str | None) -> tuple[pathlib.Path, str]:

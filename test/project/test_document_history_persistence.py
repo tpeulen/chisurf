@@ -46,7 +46,6 @@ def _local_history(monkeypatch, tmp_path):
     monkeypatch.setattr(cs, "history", history, raising=False)
     monkeypatch.setattr(cs, "imported_datasets", curves)
     monkeypatch.setattr(cs, "fits", fits)
-    monkeypatch.setattr(cs, "cs", None, raising=False)
     monkeypatch.setattr(cs, "__client__", None, raising=False)
     monkeypatch.setattr(
         cs,
@@ -114,7 +113,6 @@ import chisurf as cs
 from chisurf.core.project.transition import replace_project
 from chisurf.history.core import OperationHistory
 from chisurf.macros.core_fit import get_project_payload, load_project, save_project
-cs.cs = None
 cs.__client__ = None
 cs.imported_datasets = []
 cs.fits = []

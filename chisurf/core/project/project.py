@@ -341,7 +341,7 @@ class Project:
         bytes are streamed from where they are now: its current address (the file it was embedded
         from, or the previous save of the project), else wherever its link resolves.
         """
-        from .links import is_embedded, object_tags, resolve
+        from .links import is_embedded, object_tags
         from .pto import ProjectFile, ProjectPtoError
 
         project_dir = pathlib.Path(project_path).parent

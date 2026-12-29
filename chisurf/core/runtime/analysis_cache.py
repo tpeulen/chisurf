@@ -442,7 +442,7 @@ def stamp_entry(path, fingerprint_: str) -> dict[str, Any] | None:
 def stamp_path(source, tool: str) -> Path:
     """Where *tool*'s stamp for the burst data *source* lives.
 
-    *source* is a legacy burst-analysis folder (the stamp sits in its ``Info/``) or a burst run of a
+    *source* is a burst-analysis folder (the stamp sits in its ``Info/``) or a burst run of a
     measurement container, ``m000.pto/<run>`` (beside the container, in ``Info/`` of its folder,
     named after the container and the run so two runs do not share a stamp).
     """

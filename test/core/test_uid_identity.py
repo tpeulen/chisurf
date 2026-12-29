@@ -287,13 +287,13 @@ def test_parameter_different_values_different_uids():
 def test_fit_state_roundtrip_uid_keys():
     pytest.importorskip("chinet")
     from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
-    from chisurf.core.project.fit_state import _model_to_state
+    from chisurf.core.project.fit_state import model_to_state
 
     pg = FittingParameterGroup()
     pg.tau = FittingParameter(name="tau", value=3.5)
     pg.amp = FittingParameter(name="amp", value=0.5)
     pg.find_parameters()
-    state = _model_to_state(pg)
+    state = model_to_state(pg)
     assert "parameters" in state
     for key, ps in state["parameters"].items():
         assert ps["uid"] == key
@@ -304,13 +304,13 @@ def test_fit_state_roundtrip_uid_keys():
 def test_fit_state_uid_persistence():
     pytest.importorskip("chinet")
     from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
-    from chisurf.core.project.fit_state import _model_to_state
+    from chisurf.core.project.fit_state import model_to_state
 
     pg = FittingParameterGroup()
     pg.tau = FittingParameter(name="tau", value=3.5)
     pg.find_parameters()
     uid_before = str(pg.tau.unique_identifier)
-    state = _model_to_state(pg)
+    state = model_to_state(pg)
     stored = state["parameters"][uid_before]
     assert stored["uid"] == uid_before
 
@@ -318,7 +318,7 @@ def test_fit_state_uid_persistence():
 def test_fit_state_intra_fit_link_by_uid():
     pytest.importorskip("chinet")
     from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
-    from chisurf.core.project.fit_state import _model_to_state
+    from chisurf.core.project.fit_state import model_to_state
 
     master = FittingParameter(name="master", value=1.0)
     slave = FittingParameter(name="slave", value=0.0, link=master)
@@ -326,7 +326,7 @@ def test_fit_state_intra_fit_link_by_uid():
     pg.__dict__["master"] = master
     pg.__dict__["slave"] = slave
     pg.find_parameters()
-    state = _model_to_state(pg)
+    state = model_to_state(pg)
     uid_slave = str(slave.unique_identifier)
     uid_master = str(master.unique_identifier)
     assert state["parameters"][uid_slave]["link_target"] == uid_master

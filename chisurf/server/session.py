@@ -24,9 +24,6 @@ class SessionState:
     #: Process-local handles the in-process API attaches (not part of the served state).
     project_resources: Any | None = field(default=None, repr=False)
     history: Any | None = field(default=None, repr=False)
-    _project_gui: Any | None = field(default=None, repr=False)
-    #: Set once a GUI attaches: public headless RPC may then not replace the project.
-    _project_gui_required: bool = field(default=False, repr=False)
 
     def __post_init__(self):
         """Initialise the project registry after dataclass field assignment."""
@@ -136,7 +133,7 @@ class SessionState:
 
         Delegates to the process-global
         :mod:`chisurf.core.registry.parameter_groups`, so a plugin working model
-        registered in the shared (local/hybrid) process is visible to the
+        registered in the shared (local) process is visible to the
         server-side parameter listing. Returns an empty list in a pure server
         process where those GUI-side groups do not exist.
         """

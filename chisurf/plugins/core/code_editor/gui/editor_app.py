@@ -1284,7 +1284,7 @@ class EditorModel:
                     "__name__": "__main__",
                     "__file__": filename,
                     "chisurf": chisurf,
-                    "cs": chisurf.cs,
+                    "cs": chisurf,
                     "np": __import__("numpy"),
                     "os": os,
                     "sys": sys,

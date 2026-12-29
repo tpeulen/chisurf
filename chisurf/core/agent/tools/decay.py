@@ -510,9 +510,6 @@ def set_irf(
     if not _irf_attached(model):
         raise ToolError("the IRF could not be attached to this model")
 
-    from chisurf.core.agent.tools.fitting import refresh_gui
-
-    refresh_gui()
     return {
         "ok": True,
         "fit": fit_index,
@@ -601,9 +598,6 @@ def set_components(
         logger.debug("fit.update after component change failed", exc_info=True)
 
     reached = component_groups(model).get(name, current)
-    from chisurf.core.agent.tools.fitting import refresh_gui
-
-    refresh_gui()
     result: dict[str, Any] = {
         "ok": True,
         "fit": fit_index,
