@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Fluorescence lifetime and anisotropy decay fitting
-description: Time-correlated single-photon counting (TCSPC) records the arrival time of each photon relative to the excitation pulse, building a fluorescence decay.
+description: Fit lifetimes to a fluorescence decay with its IRF, judge the fit and read the errors; fit the polarised decays VV and VH with the Anisotropy Wizard.
 tags: [guides, tcspc, lifetime, anisotropy, fitting, decay, photons]
 ---
 
@@ -49,14 +49,53 @@ the rotational-correlation-time model are in {ref}`concept-anisotropy`
 
 ## In ChiSurf
 
-TCSPC is the most mature part of ChiSurf: the **TCSPC experiment** offers lifetime,
-FRET (including the [SAW-ν / Ising / WLC](03_polymer_distance_distributions.md)
-distance-distribution and structural FRET models), anisotropy, and
-mixture models, all built on the fast convolution kernels in
-`chisurf/core/fluorescence/tcspc/`.
+### A lifetime fit, step by step
 
-The lifetime model editor exposes the whole decay model as grouped parameter
-tables:
+You need the decay and the IRF as two curves with the same channels.
+
+1. **Read both curves.** In the **Read data** dock choose *Experiment* `TCSPC`
+   and the *File type*: `TXT/CSV` for a text file, `Becker-SDT` for an `.sdt`
+   file, `TTTR-file` for a photon file (give the routing channels under
+   **Detector**). For a text file set *Skip rows*, **Header**, the columns,
+   the *Channel width (ns)* and the *Repetition rate (MHz)* of the laser; the
+   file does not tell them. Then press **Add data…** and choose the decay and
+   the IRF ({doc}`/manual/data_import`). To cut the photons of a photon file
+   first, use *Spectroscopy → Decay → Histogram-Microtime*
+   ({doc}`89_microtime_histogram`).
+2. **Add the fit.** Select the decay in **Datasets**, choose `Lifetime` under
+   **Model** and press **Add fit**.
+3. **Give the IRF.** In the **Analysis** dock open **Convolution**, press
+   **Choose…** beside **IRF** and pick the IRF. Leave **Excitation** on
+   *Periodic* for a pulsed laser and check `rep`, the repetition rate (MHz).
+4. **Fit.** Press **Fit**. The range was chosen from the data; **Auto range**
+   chooses it again, **First point** and **Last point** set it by hand.
+5. **Judge.** $\chi^2_r$ stands in the corner of the plot. It must be near 1,
+   and the weighted residuals and their autocorrelation above the decay must
+   show no pattern. The shift `ts` of the IRF must stay within a few channels.
+   If the residuals have a pattern, press **add** in **Lifetimes** and fit
+   again. Keep the second lifetime only if $\chi^2_r$ falls clearly and the
+   pattern is gone ({doc}`78_model_comparison_and_batch`).
+6. **Read the error.** The column *Error* is one standard deviation, from the
+   curvature of $\chi^2$ at the optimum. For an interval that does not assume
+   a parabola open the *Parameter scan* tab of the fit window and press
+   **Smart scan** ({doc}`/manual/parameter_scan`,
+   {doc}`39_parameter_uncertainty`).
+7. **Save.** *File → Fits → Save Current Fit…* writes the curves, the values
+   and a report ({doc}`/manual/saving__exporting_the_results`).
+
+Example: the donor-only decay of the IBH sample in the source code
+(`test/data/tcspc/ibh_sample`, `Decay_577D.txt` with `Prompt.txt`; *Skip rows*
+8, **Header** ticked, *Channel width (ns)* 0.0141; the installers do not contain
+the test data). One lifetime gives 4.157 ± 0.001 ns with $\chi^2_r$ = 1.57 and
+`ts` = −0.6 channels. With a second lifetime $\chi^2_r$ is 1.17: 4.205 ns and
+1.44 ns, the second with an amplitude of 0.054 beside 1 of the first.
+
+Without a decay of your own, *Spectroscopy → Decay → Synthetic Decay
+Generator* makes one with an IRF and noise: **Generate**, then **Fit group**.
+
+### The model editor
+
+The **Analysis** dock shows the decay model as tables of parameters:
 
 ```{figure} figures/tcspc_lifetime_editor.png
 :name: fig-tcspc-lifetime-editor
