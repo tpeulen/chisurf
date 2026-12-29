@@ -79,8 +79,8 @@ operations, not as columns. In ndX the *static BVA* and *static SVA* cut templat
 - **Stoichiometry variance (SVA)**: SD(Sapp) against S, with the shot-noise curve and √φ₀ times it.
 - **Anisotropy variance (AVA)**: SD(r) against the burst's anisotropy, one colour per detector;
   the dynamic bursts highlighted.
-- **Combined map**: SD(Sapp) against SD(Proximity Ratio). Bursts dynamic in E only, in green, are
-  conformational dynamics; bursts dynamic in S (purple, red) are photophysics or coincidences.
+- **Combined map**: SD(Sapp) against SD(Proximity Ratio). Static bursts are blue. Bursts dynamic in E only (orange) are
+  conformational dynamics; bursts dynamic in S (purple; brown when E changes too) are photophysics or coincidences.
 
 ## Problems
 

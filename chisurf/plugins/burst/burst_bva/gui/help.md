@@ -71,8 +71,7 @@ count, which is the right choice when the count rate varies strongly across a
 burst. It takes effect with *Slice by photons* off. The windows then hold different
 photon numbers, and the static line is drawn for their median.
 
-**Donor (G|G) and acceptor (R|G)** come from the detector setup on the *Channel
-Definitions* tab. Get them backwards and the analysis still completes.
+**Donor (G|G) and acceptor (R|G)** come from the detector setup on the **Detectors** tab. Get them backwards and the analysis still completes.
 
 ## Problems
 
