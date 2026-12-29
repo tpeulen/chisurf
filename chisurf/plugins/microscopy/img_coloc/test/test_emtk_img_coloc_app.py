@@ -355,8 +355,8 @@ def test_every_typed_setting_is_taken_on_enter(app, drv, attr, text, expected):
         drv.click(FOLDS[attr])
     if attr in ("background_a", "background_b"):
         # the estimate writes these fields: they are typed once it is off
-        drv.type_into(attr, text)
-        assert getattr(app.model, attr) != expected
+        drv.click(attr)
+        assert not drv.app.io.want_capture_keyboard
         drv.click("auto_background")
     drv.type_into(attr, text)
     assert getattr(app.model, attr) == expected

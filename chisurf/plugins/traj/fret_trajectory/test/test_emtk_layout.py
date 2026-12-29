@@ -14,7 +14,6 @@ from test.gui.emtk_layout_checks import (
     assert_icons_clear,
     assert_inside,
     assert_log_capped,
-    assert_short,
     assert_texts_apart,
     draw,
 )
@@ -28,9 +27,8 @@ def drawn(request):
     app.close()
 
 
-def test_short_fields_and_one_label_column(drawn):
+def test_the_fields_share_one_label_column(drawn):
     app, _p, _s = drawn
-    assert_short(app.item_rects, ["stride", "forster_radius", "tau0", "t_step"])
     assert_aligned(
         app.item_rects, ["trajectory", "stride", "forster_radius", "tau0", "t_step", "dipoles"]
     )

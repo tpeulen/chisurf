@@ -14,7 +14,6 @@ from test.gui.emtk_layout_checks import (
     assert_icons_clear,
     assert_inside,
     assert_log_capped,
-    assert_short,
     assert_texts_apart,
     draw,
 )

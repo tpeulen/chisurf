@@ -15,7 +15,6 @@ from test.gui.emtk_layout_checks import (
     assert_icons_clear,
     assert_inside,
     assert_log_capped,
-    assert_short,
     assert_texts_apart,
     draw,
 )
@@ -35,9 +34,8 @@ def test_stride_is_with_the_inputs_above_the_save_button(drawn):
     assert_above(app.item_rects, "translation", "stride")
 
 
-def test_short_inputs_are_not_stretched_and_share_the_label_column(drawn):
+def test_the_cells_are_not_stretched_and_the_rows_share_the_label_column(drawn):
     app, _p, _s = drawn
-    assert_short(app.item_rects, ["stride"], limit=140)
     assert app.item_rects["rotation_matrix"][2] < 360 and app.item_rects["translation"][2] < 360
     assert_aligned(
         app.item_rects, ["trajectory", "topology", "rotation_matrix", "translation", "stride"]

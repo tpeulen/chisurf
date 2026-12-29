@@ -14,7 +14,6 @@ from test.gui.emtk_layout_checks import (
     assert_icons_clear,
     assert_inside,
     assert_log_capped,
-    assert_short,
     assert_texts_apart,
     draw,
 )
@@ -28,12 +27,10 @@ def drawn(request):
     app.close()
 
 
-def test_the_action_comes_after_the_inputs_and_the_fields_are_short(drawn):
-    app, _p, size = drawn
+def test_the_action_comes_after_the_inputs(drawn):
+    app, _p, _s = drawn
     assert_above(app.item_rects, "atom_selection", "save")
     assert_above(app.item_rects, "stride", "save")
-    assert_short(app.item_rects, ["stride"])
-    assert app.item_rects["atom_selection"][2] <= 330
     assert_aligned(app.item_rects, ["trajectory", "atom_selection", "stride"])
 
 

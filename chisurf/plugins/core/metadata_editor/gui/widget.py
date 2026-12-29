@@ -156,6 +156,7 @@ class MetadataEditorWidget:
         self.on_apply = on_apply
         self.on_cancel = on_cancel
         self.keep_open = keep_open
+        self._safe: _SafeEditor | None = None
         #: told the name of every control the user used (a host's tour listens)
         self.on_used = on_used
         self.editor: EditorModel | None = None
@@ -196,7 +197,10 @@ class MetadataEditorWidget:
         if editor is None:
             im.text_wrapped(tr("Nothing to edit: open the editor with metadata."))
             return
-        safe = _SafeEditor(editor, self._message)
+        if self._safe is None or self._safe._editor is not editor:
+            # one for the whole session: with a new model a table forgets its height, row and scroll
+            self._safe = _SafeEditor(editor, self._message)
+        safe = self._safe
         if editor.schema:
             draw_sections(self._sections, self._values, self.form)
             im.spacing()

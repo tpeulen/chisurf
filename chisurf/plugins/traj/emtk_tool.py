@@ -326,6 +326,7 @@ class TrajToolApp(TourTarget, ImApp):
         from the workspace)."""
         if not path_field.output:
             return
+        self.tour.notify_used(path_field.key)
         current = getattr(self.model, path_field.attr) or ""
         start = current if os.path.isdir(current) else os.path.dirname(current)
         self._open_dialog(

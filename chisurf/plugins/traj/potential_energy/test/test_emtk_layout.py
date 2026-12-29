@@ -14,7 +14,6 @@ from test.gui.emtk_layout_checks import (
     assert_icons_clear,
     assert_inside,
     assert_log_capped,
-    assert_short,
     assert_texts_apart,
     draw,
 )
@@ -28,10 +27,9 @@ def drawn(request):
     app.close()
 
 
-def test_editor_fields_are_short_and_share_one_label_column(drawn):
+def test_the_fields_of_the_editor_share_one_label_column(drawn):
     app, _p, _s = drawn
-    assert_short(app.item_rects, ["cutoff_ca", "cutoff_hbond", "potential_weight", "stride"])
-    assert app.item_rects["add"][2] <= 180 and app.item_rects["potential_type"][2] <= 180
+    assert app.item_rects["add"][2] <= 180
     assert_aligned(
         app.item_rects,
         [

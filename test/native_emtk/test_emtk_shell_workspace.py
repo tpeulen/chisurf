@@ -317,10 +317,10 @@ def test_escape_closes_the_window_list_while_a_fit_window_has_the_keys():
 def test_right_click_on_the_empty_workspace_offers_its_commands():
     shell, driver = _shell()
     _open_fits(shell, driver)
-    shell.docks.tile_workspace()
+    shell.docks.cascade_workspace()
     driver.frame(2)
     x, y, w, h = shell.workspace_docks.region_boxes["center"]
-    driver.click((x + 40.0, y + 6.0), button=RIGHT_BUTTON)  # its tool bar
+    driver.click((x + w - 20.0, y + h - 20.0), button=RIGHT_BUTTON)  # beside the windows
     driver.frame(2)
     assert len([t for t in driver.painter.texts if t[5].strip() == "Cascade"]) >= 2
 
