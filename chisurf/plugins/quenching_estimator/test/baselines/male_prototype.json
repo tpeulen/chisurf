@@ -1,7 +1,7 @@
 {
  "about": {
   "what": "MalE quenching analysis prototype, deterministic cells executed at full precision",
-  "regenerate": "QT_QPA_PLATFORM=offscreen <arm64>/bin/python chisurf/plugins/quenching_estimator/test/baselines/make_male_prototype.py",
+  "regenerate": "<arm64>/bin/python chisurf/plugins/quenching_estimator/test/baselines/make_male_prototype.py",
   "generated": "2026-10-20",
   "notebook": {
    "path": "~/dev/quest/prototype/male_quenching_analysis.ipynb",

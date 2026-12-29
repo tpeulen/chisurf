@@ -40,7 +40,6 @@ def test_burst_selection_opens_on_a_fresh_profile(tmp_path):
     env = dict(
         os.environ,
         CHISURF_SETTINGS_DIR=str(settings),
-        QT_QPA_PLATFORM="offscreen",
         IMP_BFF_GPU="off",
         PYTHONPATH=os.pathsep.join([str(REPO), os.environ.get("PYTHONPATH", "")]),
     )

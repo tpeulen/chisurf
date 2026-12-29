@@ -23,7 +23,11 @@ from chisurf.plugins.burst.burst_background.test.demo_data import (  # noqa: E40
     BACKGROUND_KHZ,
     build,
 )
-from test.gui.emtk_port_parity import build_emtk_app, emtk_inventory, opens_in_fresh_process  # noqa: E402
+from test.gui.emtk_port_parity import (  # noqa: E402
+    build_emtk_app,
+    emtk_inventory,
+    opens_in_fresh_process,
+)
 
 
 @pytest.fixture(scope="module")
@@ -258,7 +262,7 @@ def test_draws_empty_and_populated(measurement, size, monkeypatch):
         app.close()
 
 
-# 6/7. no Qt, tooltips
+# 6/7. clean start, tooltips
 def test_the_window_opens_in_a_fresh_process():
     result = opens_in_fresh_process("burst_background")
     assert result["ok"], result["output"]

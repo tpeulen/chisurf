@@ -1,4 +1,4 @@
-"""Standalone calculators must operate when Qt imports are forbidden."""
+"""Every calculator window builds and draws in an interpreter of its own."""
 
 import os
 import subprocess

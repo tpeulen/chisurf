@@ -1,8 +1,8 @@
 """The native MMFDB Admin as a whole: GUI-free, drawn offline at both sizes, settings, the worker.
 
 The click tests (``test_native_clicks``) and the model tests (``test_native_model``)
-cover what the panels do; these cover what the window owes every port: no Qt on
-the production path, a sensible window before any connection, a persistence round
+cover what the panels do; these cover what every window owes: a start in a fresh
+process, a sensible window before any connection, a persistence round
 trip that never stores a password, and server calls that run in order off the
 drawing thread.
 """
@@ -31,7 +31,9 @@ def test_the_window_opens_in_a_fresh_process(tmp_path, monkeypatch):
     # subprocess at an empty temporary MMFDB, never the user's own.
     sa.use_folder(tmp_path / "mmfdb", monkeypatch)
     monkeypatch.setenv("HOME", str(tmp_path))
-    result = opens_in_fresh_process("mmfdb_admin", "chisurf.plugins.core.mmfdb_admin.gui.app:make_app")
+    result = opens_in_fresh_process(
+        "mmfdb_admin", "chisurf.plugins.core.mmfdb_admin.gui.app:make_app"
+    )
     assert result["ok"], result["output"]
 
 

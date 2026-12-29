@@ -1,4 +1,4 @@
-"""Native filter workflows, synthetic numerical results and Qt import isolation."""
+"""Native filter workflows, synthetic numerical results and a clean start."""
 
 import json
 import subprocess

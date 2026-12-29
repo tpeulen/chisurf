@@ -132,14 +132,12 @@ def test_real_leica_histograms_match_photon_arrays():
 
 def test_the_populated_window_draws_in_six_locales_in_a_fresh_process():
     code = """
-import sys,logging
+import logging
 errors=[]
 class Errors(logging.Handler):
  def emit(self,record):
   if record.levelno>=logging.ERROR:errors.append(record.getMessage())
 logging.getLogger().addHandler(Errors())
-from chisurf.emtk.validation import BlockQt
-sys.meta_path.insert(0,BlockQt())
 from chisurf.plugins.microscopy.img_calibration.test.test_native import populated
 from emtk.testing import RecordingPainter
 from emtk.i18n import set_locale

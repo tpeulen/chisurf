@@ -2,7 +2,7 @@
 
 A choice is :func:`chisurf.core.settings.theme.choose`: the running window takes it at once and
 ``gui.style_sheet`` keeps it for the next start. A change to every theme is
-:func:`chisurf.core.settings.theme.change_options`, kept in ``gui.theme_options``. Qt-free; the form
+:func:`chisurf.core.settings.theme.change_options`, kept in ``gui.theme_options``. No drawing here; the form
 is ``theme.view.json``.
 """
 

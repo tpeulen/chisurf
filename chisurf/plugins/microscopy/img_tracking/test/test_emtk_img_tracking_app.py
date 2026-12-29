@@ -989,7 +989,7 @@ def test_the_wheel_zooms_the_trajectory_plot(app, drv):
     assert numeric_ticks(drv.draw(2)) != before
 
 
-# ── 8. the spec, the tooltips, no Qt ───────────────────────────────────────────────────────────────────────── #
+# ── 8. the spec, the tooltips, clean start ───────────────────────────────────────────────────────────────────────── #
 
 
 def walk(sections):

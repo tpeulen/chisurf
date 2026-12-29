@@ -150,13 +150,11 @@ def test_bigs_driver_end_to_end() -> None:
         old_settings = os.environ.get("CHISURF_SETTINGS_DIR")
         old_mmfdb = os.environ.get("MMFDB_SETTINGS_DIR")
         old_db = os.environ.get("MMFDB_DATABASE_PATH")
-        old_qpa = os.environ.get("QT_QPA_PLATFORM")
 
         try:
             os.environ["CHISURF_SETTINGS_DIR"] = str(tmp / "settings")
             os.environ["MMFDB_SETTINGS_DIR"] = str(tmp / "mmfdb")
             os.environ["MMFDB_DATABASE_PATH"] = str(tmp / "db.sqlite")
-            os.environ["QT_QPA_PLATFORM"] = "offscreen"
             (tmp / "settings").mkdir()
             (tmp / "mmfdb").mkdir()
 
@@ -224,10 +222,6 @@ def test_bigs_driver_end_to_end() -> None:
                 os.environ["MMFDB_DATABASE_PATH"] = old_db
             else:
                 os.environ.pop("MMFDB_DATABASE_PATH", None)
-            if old_qpa is not None:
-                os.environ["QT_QPA_PLATFORM"] = old_qpa
-            else:
-                os.environ.pop("QT_QPA_PLATFORM", None)
 
 
 if __name__ == "__main__":

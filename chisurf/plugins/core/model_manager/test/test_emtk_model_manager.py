@@ -1,4 +1,4 @@
-"""The emtk model manager: rows, filter, sort, edits, drawing, no Qt.
+"""The emtk model manager: rows, filter, sort, edits, drawing, clean start.
 
 Hermetic: every test points the settings folder at a temporary directory, so
 Save writes there and never to the user's ``~/.chisurf``.
@@ -641,7 +641,7 @@ def test_help_exists_and_its_links_are_live():
     assert draw(app).strings
 
 
-# ── 9. persistence, no Qt ───────────────────────────────────────────────
+# ── 9. persistence, clean start ───────────────────────────────────────────────
 
 
 def test_settings_round_trip(fake_registry):

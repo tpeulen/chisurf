@@ -288,9 +288,7 @@ def test_an_unreadable_file_is_reported_and_nothing_is_fitted(ui, tmp_path):
         ("max_states", "7", "max_states", 7),
     ],
 )
-def test_the_model_fields_take_typed_values_clamped_to_their_range(
-    ui, name, typed, attr, expected
-):
+def test_the_model_fields_take_typed_values_clamped_to_their_range(ui, name, typed, attr, expected):
     m = type_value(ui, name, typed)
     assert getattr(m, attr) == pytest.approx(expected)
 

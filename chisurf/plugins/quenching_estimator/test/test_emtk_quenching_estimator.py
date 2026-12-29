@@ -49,7 +49,9 @@ def test_the_window_builds_and_draws_at_both_sizes(app):
 def test_the_window_opens_in_a_fresh_process():
     from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = opens_in_fresh_process("quenching_estimator", "chisurf.plugins.quenching_estimator.gui.app:make_app")
+    result = opens_in_fresh_process(
+        "quenching_estimator", "chisurf.plugins.quenching_estimator.gui.app:make_app"
+    )
     assert result["ok"], result["output"]
 
 

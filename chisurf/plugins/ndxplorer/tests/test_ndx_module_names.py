@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[4]
 PACKAGE = ROOT / "chisurf"
 
 #: Modules and classes of ndXplorer that do not exist, however spelled.
-QT_WINDOW = re.compile(
+MISSING = re.compile(
     r"ndxplorer\.core\.plot_main"
     r"|from\s+ndxplorer(?:\.core)?\s+import\s+[^\n]*\bNDXplorer\b"
     r"|\bndxplorer\.NDXplorer\b"
@@ -39,6 +39,6 @@ def test_no_chisurf_module_names_a_missing_ndx_module():
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         for number, line in enumerate(text.splitlines(), 1):
-            if QT_WINDOW.search(line):
+            if MISSING.search(line):
                 offenders.append(f"{path.relative_to(ROOT)}:{number}: {line.strip()}")
-    assert not offenders, "the deleted Qt ndX window is used:\n" + "\n".join(offenders)
+    assert not offenders, "ndXplorer has no such module or class:\n" + "\n".join(offenders)

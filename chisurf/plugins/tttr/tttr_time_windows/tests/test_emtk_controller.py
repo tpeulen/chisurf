@@ -1,4 +1,4 @@
-"""Standalone EMTK controller behavior, with Qt imports forbidden."""
+"""Standalone emtk controller behavior."""
 
 import subprocess
 import sys

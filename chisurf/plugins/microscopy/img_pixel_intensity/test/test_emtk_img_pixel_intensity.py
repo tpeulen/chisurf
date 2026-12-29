@@ -373,7 +373,7 @@ def test_the_hub_calibration_background_reaches_the_rate(app, drv, flim):
     np.testing.assert_allclose(m.count_rate_map(), np.clip(plain - 50.0, 0, None), atol=1e-9)
 
 
-# ── 8. static: spec, Qt-free, tooltips, layout ──────────────────────────────────────────────────── #
+# ── 8. static: spec, clean start, tooltips, layout ──────────────────────────────────────────────────── #
 
 
 def test_the_spec_has_the_file_the_actions_the_window_and_the_three_map_tabs():

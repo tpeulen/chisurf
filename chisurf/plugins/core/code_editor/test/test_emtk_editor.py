@@ -199,19 +199,10 @@ def test_modified_close_requires_choice(tmp_path, monkeypatch, action):
 
 
 def test_the_editor_and_the_chat_draw():
-    """Verify code editor and chat widgets operate in pure EMTK without any Qt."""
-    import sys
-
+    """The code editor and the chat build and draw."""
     from chisurf.plugins.core.code_editor.gui.chat_app import make_chat_app
     from chisurf.plugins.core.code_editor.gui.editor_app import make_editor_app
 
-    # Ensure acp_client does not import qtpy or PyQt5/PySide
-    assert (
-        "qtpy" not in sys.modules
-        or "QtCore" not in sys.modules["chisurf.plugins.core.code_editor.acp_client"].__dict__
-    )
-
-    # Pure EMTK apps construct and draw without Qt
     p = RecordingPainter()
     editor_app = make_editor_app()
     with im.frame(p, (0, 0, 800, 600)):

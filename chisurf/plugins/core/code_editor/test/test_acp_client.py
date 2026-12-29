@@ -339,7 +339,7 @@ class TestAssistantAcpFlow:
         """AcpClient connects to AcpServer over real stdio process and handshakes."""
         import sys
 
-        command = [sys.executable, "-m", "chisurf.core.agent.acp_server", "--no-qt"]
+        command = [sys.executable, "-m", "chisurf.core.agent.acp_server"]
         client = AcpClient(root_path=tmp_path, command=command)
         started = client.start()
         assert started is True

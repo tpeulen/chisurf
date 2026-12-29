@@ -1,4 +1,4 @@
-"""The emtk onboarding wizard: steps, marks, actions, editors, no Qt.
+"""The emtk onboarding wizard: steps, marks, actions, editors, clean start.
 
 Hermetic: every test points the settings folder, the metadata database and the detector/FCS files at a
 temporary directory (``CHISURF_SETTINGS_DIR``, ``MMFDB_*``), never touches ``~/.chisurf``, the
@@ -579,7 +579,7 @@ def test_settings_round_trip(app):
     assert other.model.step == 0
 
 
-# ------------------------------------------------------------------- no Qt
+# ------------------------------------------------------------------- clean start
 def test_the_window_opens_in_a_fresh_process():
     from test.gui.emtk_port_parity import opens_in_fresh_process
 
@@ -601,7 +601,7 @@ app.model.open_settings_editor(); app.model.open_help(); app.model.open_plugin_m
 app.model.create_missing()
 bad = sorted(m for m in sys.modules if m == 'chisurf.gui' or m.startswith('chisurf.gui.'))
 assert not bad, bad[:5]
-print('QT-FREE OK')
+print('OPENED')
 """
     env = dict(
         os.environ, PYTHONPATH=os.pathsep.join([str(REPO), os.environ.get("PYTHONPATH", "")])
@@ -609,7 +609,7 @@ print('QT-FREE OK')
     done = subprocess.run(
         [sys.executable, "-c", script], cwd=REPO, env=env, capture_output=True, text=True
     )
-    assert done.returncode == 0 and "QT-FREE OK" in done.stdout, done.stdout + done.stderr
+    assert done.returncode == 0 and "OPENED" in done.stdout, done.stdout + done.stderr
 
 
 def test_nothing_was_written_outside_the_temporary_settings(hermetic, model):

@@ -377,4 +377,6 @@ def test_the_app_draws_at_both_sizes_and_opens_in_a_fresh_process(fakes, monkeyp
         assert "Installed Packages" in painter.strings and "Operation Log" in painter.strings
     monkeypatch.setattr(subprocess, "Popen", REAL_POPEN)
     monkeypatch.setattr(subprocess, "run", REAL_RUN)
-    assert opens_in_fresh_process("updater", "chisurf.plugins.core.updater.gui.package_app:make_package_app")["ok"]
+    assert opens_in_fresh_process(
+        "updater", "chisurf.plugins.core.updater.gui.package_app:make_package_app"
+    )["ok"]

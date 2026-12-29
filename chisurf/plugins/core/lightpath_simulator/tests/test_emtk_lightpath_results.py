@@ -240,7 +240,7 @@ def test_a_saved_graph_reloads_to_the_same_nodes(app, catalogue, tmp_path):
     )
 
 
-# -- spec, tooltips, no Qt ------------------------------------------------------------------------------ #
+# -- spec, tooltips, clean start ------------------------------------------------------------------------------ #
 
 
 def walk(node):

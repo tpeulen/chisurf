@@ -717,7 +717,7 @@ def test_the_imaging_hub_drives_the_tool(pair):
     app.close()
 
 
-# ── 8. static: spec, inventory, Qt-free, tooltips, layout ───────────────────────────────────────────────── #
+# ── 8. static: spec, inventory, clean start, tooltips, layout ───────────────────────────────────────────────── #
 
 
 def _labels(sections):

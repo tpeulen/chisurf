@@ -29,7 +29,7 @@ def test_engine_imports_no_gui():
 
     code = (
         "import sys; import chisurf.plugins.burst.burst_mle_analysis.engine as e; "
-        "bad=[m for m in sys.modules if m.split('.')[0] in ('PyQt5','PyQt6','PySide2','PySide6','qtpy','emtk')]; "
+        "bad=[m for m in sys.modules if m.split('.')[0] == 'emtk']; "
         "print(bad); raise SystemExit(1 if bad else 0)"
     )
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)

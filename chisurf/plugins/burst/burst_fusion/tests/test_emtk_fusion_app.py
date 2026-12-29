@@ -21,7 +21,11 @@ sys.path.insert(0, str(REPO))
 from emtk.testing import RecordingPainter  # noqa: E402
 
 from chisurf.plugins.burst.burst_fusion.gui.app import create_app  # noqa: E402
-from test.gui.emtk_port_parity import build_emtk_app, emtk_inventory, opens_in_fresh_process  # noqa: E402
+from test.gui.emtk_port_parity import (  # noqa: E402
+    build_emtk_app,
+    emtk_inventory,
+    opens_in_fresh_process,
+)
 
 
 def _draw(app, size=(1200, 800), n=2):
@@ -308,7 +312,7 @@ def test_draws_empty_and_populated(size):
         app.close()
 
 
-# 6/7. no Qt, tooltips
+# 6/7. clean start, tooltips
 def test_the_window_opens_in_a_fresh_process():
     result = opens_in_fresh_process("burst_fusion")
     assert result["ok"], result["output"]

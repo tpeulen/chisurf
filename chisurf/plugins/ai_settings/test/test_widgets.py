@@ -26,7 +26,7 @@ def _isolated_settings(tmp_path, monkeypatch):
             monkeypatch.delenv(name, raising=False)
 
 
-# --- backing-model tests (no Qt) -----------------------------------------------
+# --- backing-model tests (clean start) -----------------------------------------------
 class TestAISettingsModel:
     """The GUI-free AISettingsModel: provider/network/persistence behaviour."""
 

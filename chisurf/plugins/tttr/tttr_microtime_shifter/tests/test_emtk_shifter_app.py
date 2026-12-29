@@ -374,7 +374,7 @@ def test_help_opens_with_its_page():
         app.close()
 
 
-# 6/7. no Qt import, tooltips
+# 6/7. clean start, tooltips
 def test_the_window_opens_in_a_fresh_process():
     result = opens_in_fresh_process("microtime_shifter")
     assert result["ok"], result["output"]

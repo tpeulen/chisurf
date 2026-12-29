@@ -475,7 +475,7 @@ def test_the_tabs_are_in_order():
     )
 
 
-# -- tooltips, descriptions, no Qt import ------------------------------------------------------------------------------ #
+# -- tooltips, descriptions, clean start ------------------------------------------------------------------------------ #
 
 
 def walk(node):

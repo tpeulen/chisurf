@@ -104,8 +104,8 @@ def _density2points_kernel():
 
     **Deliberately lazy, and two separate tests depend on it.** Importing
     `IMP.bff.av` pulls in `IMP` itself, and `import quest.core` must not do that:
-    `test_importing_the_domain_does_not_import_qt` and `test_the_model_needs_no_qt`
-    both probe the domain layer in a subprocess, and a module-scope import here
+    `test_importing_the_domain_does_not_import_imp` and
+    `test_the_form_model_works_without_a_window` both probe it in a subprocess, and a module-scope import here
     made both fail. Not with an ImportError either -- with the dylib conflict in
     [references/known-issues.md](../../okf/references/known-issues.md), where a
     child of a process that has already loaded IMP resolves

@@ -192,7 +192,7 @@ def test_fit_events_refresh_the_network(monkeypatch):
     assert subscribed == {}
 
 
-# 6. no Qt
+# 6. clean start
 def test_the_window_opens_in_a_fresh_process():
     sys.path.insert(0, str(REPO))
     from test.gui.emtk_port_parity import opens_in_fresh_process

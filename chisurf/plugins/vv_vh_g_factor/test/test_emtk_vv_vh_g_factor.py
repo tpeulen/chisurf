@@ -1092,7 +1092,9 @@ def test_every_spec_field_exists_on_the_model_and_is_described():
 def test_the_window_opens_in_a_fresh_process():
     from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = opens_in_fresh_process("vv_vh_g_factor", "chisurf.plugins.vv_vh_g_factor.gui.app:create_app")
+    result = opens_in_fresh_process(
+        "vv_vh_g_factor", "chisurf.plugins.vv_vh_g_factor.gui.app:create_app"
+    )
     assert result["ok"], result["output"]
 
 

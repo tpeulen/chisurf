@@ -554,7 +554,7 @@ def test_help_links_are_live_and_the_text_is_plain():
     assert links and all((REPO / link).is_file() for link in links), links
 
 
-# ── 6. persistence, manifest, no Qt import, host -------------------------------------------------------------------- #
+# ── 6. persistence, manifest, clean start, host -------------------------------------------------------------------- #
 
 
 def test_settings_round_trip_and_invalid_values_are_ignored(app):

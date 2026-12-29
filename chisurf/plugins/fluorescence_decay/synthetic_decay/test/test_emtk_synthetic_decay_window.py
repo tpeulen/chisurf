@@ -525,7 +525,7 @@ def test_help_exists_its_links_are_live_and_it_draws(app):
     assert draw(app).strings
 
 
-# ── 5. persistence, no Qt ───────────────────────────────────────────────
+# ── 5. persistence, clean start ───────────────────────────────────────────────
 
 
 def test_settings_round_trip_and_invalid_values_are_ignored(app, tmp_path):

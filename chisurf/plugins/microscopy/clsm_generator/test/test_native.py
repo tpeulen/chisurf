@@ -1,4 +1,4 @@
-"""Actual map simulation/export, native pointer controls and Qt isolation."""
+"""Actual map simulation/export, native pointer controls and a clean start."""
 
 import json
 import os

@@ -1,4 +1,4 @@
-"""The native AI Settings app: fields, providers, key, network, save, no Qt import.
+"""The native AI Settings app: fields, providers, key, network, save, clean start.
 
 Hermetic: the settings file is a temporary one (``CHISURF_SETTINGS_DIR`` and the module's
 path function both point into ``tmp_path``), the provider key variables are removed from the
@@ -725,7 +725,7 @@ def test_labels_sit_beside_their_fields_in_two_columns(env):
 
 
 # --------------------------------------------------------------------------- #
-# 8. spec and model agree; tooltips; draws; guide; Qt-free
+# 8. spec and model agree; tooltips; draws; guide; clean start
 # --------------------------------------------------------------------------- #
 def test_every_spec_key_exists_on_the_model():
     model = make_model()

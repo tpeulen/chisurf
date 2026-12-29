@@ -313,7 +313,7 @@ def test_settings_round_trip(db):
         other.close()
 
 
-# 6/7. no Qt, tooltips
+# 6/7. clean start, tooltips
 def test_the_window_opens_in_a_fresh_process(tmp_path):
     script = """
 import sys
@@ -325,7 +325,7 @@ try:
 finally:
     app.close()
 """
-    settings = tmp_path / "qt-free-settings"
+    settings = tmp_path / "fresh-settings"
     settings.mkdir()
     env = dict(os.environ, CHISURF_SETTINGS_DIR=str(settings), MMFDB_SETTINGS_DIR=str(settings))
     result = subprocess.run(

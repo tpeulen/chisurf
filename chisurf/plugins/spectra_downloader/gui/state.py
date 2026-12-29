@@ -281,7 +281,7 @@ class SpectraState:
         self.mmfdb_log += message + "\n"
 
     def session_text(self):
-        """The Add-to-MMFDB header line, worded as the Qt panel did: ``(admin, text)``."""
+        """The Add-to-MMFDB header line: ``(admin, text)``."""
         ok, note = self.authorized()
         user = self.endpoint.user or active_user_id()
         if ok:
@@ -321,7 +321,7 @@ class SpectraState:
             )
 
     def add_all_logged(self):
-        """:meth:`add_all` worded into :attr:`mmfdb_log` as the Qt panel's log was; ``None`` when it did not add."""
+        """:meth:`add_all` worded into :attr:`mmfdb_log`; ``None`` when it did not add."""
         m = self.endpoint
         user = m.user or active_user_id()
         where = (
@@ -335,7 +335,7 @@ class SpectraState:
         except PermissionError as exc:
             self.echo(f"{exc} Cannot add.")
             return None
-        except Exception as exc:  # noqa: BLE001 - reported in the log like the Qt panel
+        except Exception as exc:  # noqa: BLE001 - reported in the log
             self.echo(f"Add failed: {exc}")
             return None
         if isinstance(result, dict) and "probes" in result and "spectra" in result:

@@ -952,7 +952,7 @@ def test_the_idle_window_does_not_ask_for_frames(app, drv):
     assert not app.job.busy
 
 
-# ── 9. the spec, the tooltips, no Qt ───────────────────────────────────────────────────────────────────────── #
+# ── 9. the spec, the tooltips, clean start ───────────────────────────────────────────────────────────────────────── #
 
 
 def options_of(section):

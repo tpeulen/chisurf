@@ -415,7 +415,7 @@ def test_the_demo_is_deterministic_and_labelled():
 
 
 def test_every_step_of_the_hub_opens_in_a_fresh_process(settings):
-    """Each child app the rail opens is made and drawn in an interpreter that forbids Qt."""
+    """Each child app the rail opens is made and drawn, in an interpreter of its own."""
     repo = Path(__file__).resolve().parents[5]
     script = """
 import sys
@@ -430,13 +430,13 @@ for panel in hub.tools:
 bad = sorted(m for m in sys.modules if m == 'chisurf.gui' or m.startswith('chisurf.gui.'))
 assert not bad, 'chisurf.gui imported: ' + ', '.join(bad[:5])
 hub.close()
-print('QT-FREE OK')
+print('OPENED')
 """
     env = dict(os.environ)
     done = subprocess.run(
         [sys.executable, "-c", script], cwd=repo, env=env, capture_output=True, text=True
     )
-    assert done.returncode == 0 and "QT-FREE OK" in done.stdout, (done.stdout + done.stderr)[-3000:]
+    assert done.returncode == 0 and "OPENED" in done.stdout, (done.stdout + done.stderr)[-3000:]
 
 
 def test_manifest_opens_the_native_hub():

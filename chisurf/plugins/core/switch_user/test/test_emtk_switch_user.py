@@ -1,4 +1,4 @@
-"""The switch-user window: reading the settings, logging in, the actions, drawing, no Qt.
+"""The switch-user window: reading the settings, logging in, the actions, drawing, clean start.
 
 Every expected value is built from the inputs: the :data:`BASE` settings block and the fields
 typed into the model (see :func:`expected_mmfdb`).
@@ -505,7 +505,7 @@ def test_remote_app_shows_the_url_label_and_no_port(world):
     assert "Server" not in painter.strings
 
 
-# ---------------------------------------- spec, tooltips, guide, no Qt
+# ---------------------------------------- spec, tooltips, guide, clean start
 def test_every_spec_key_exists_on_the_model(model):
     spec = json.loads(SPEC_FILE.read_text())
 

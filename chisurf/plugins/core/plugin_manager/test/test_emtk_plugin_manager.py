@@ -1,4 +1,4 @@
-"""The plugin manager: rows, search, edits, file operations, drawing, no Qt.
+"""The plugin manager: rows, search, edits, file operations, drawing, clean start.
 
 Hermetic: the settings folder is a temporary one (Save writes there, never to the user's
 ``~/.chisurf``) and the user plugin directory is a temporary one too, so Install,
@@ -1243,7 +1243,7 @@ def test_guide_steps_point_at_controls_the_app_draws(trio):
     awaiting = [EmTkGuidedTour._target_key(s["target"]) for s in steps if s.get("await")]
     assert awaiting == ["row_selected", "save"]
     text = " ".join(s["text"] for s in steps)
-    assert "📥" not in text and "💾" not in text  # no Qt-era glyph names in the emtk text
+    assert "📥" not in text and "💾" not in text  # no pictograms in the text
 
 
 def test_the_tour_hears_the_row_pick_and_the_save(trio):
@@ -1281,7 +1281,7 @@ def test_help_exists_and_its_links_are_live(trio):
     assert draw(app).strings
 
 
-# ── 13. persistence, no Qt ──────────────────────────────────────────────
+# ── 13. persistence, clean start ──────────────────────────────────────────────
 
 
 def test_settings_round_trip(trio):

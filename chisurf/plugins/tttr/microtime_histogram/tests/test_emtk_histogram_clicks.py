@@ -547,7 +547,8 @@ def test_a_full_session_leaves_the_real_chisurf_folder_untouched(loaded, tmp_pat
 
 
 def test_the_window_opens_in_a_fresh_process():
-    assert opens_in_fresh_process("microtime_histogram")
+    result = opens_in_fresh_process("microtime_histogram")
+    assert result["ok"], result["output"]
 
 
 def _fields(sections):

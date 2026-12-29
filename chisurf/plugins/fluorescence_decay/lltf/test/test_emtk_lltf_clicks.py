@@ -466,7 +466,8 @@ def test_a_full_session_leaves_the_real_chisurf_folder_untouched(ready):
 
 
 def test_the_window_opens_in_a_fresh_process():
-    assert opens_in_fresh_process("lltf")
+    result = opens_in_fresh_process("lltf")
+    assert result["ok"], result["output"]
 
 
 def test_vv_vh_example_is_loaded_fitted_and_shown(ui):

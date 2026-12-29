@@ -1,4 +1,4 @@
-"""The emtk F-test calculator: loads, edits, the From fit menu, errors, drawing, no Qt.
+"""The emtk F-test calculator: loads, edits, the From fit menu, errors, drawing, clean start.
 
 The statistics after each load and edit are checked against the F-distribution rules written
 out with scipy (``_reference_trail``), independent of the shared model. The menu is driven with
@@ -267,7 +267,7 @@ def test_the_guide_step_on_load_example_waits_for_the_press(tmp_path):
     assert app.model.conf_level > 0.999
 
 
-# 6. no Qt
+# 6. clean start
 def test_the_window_opens_in_a_fresh_process():
     sys.path.insert(0, str(REPO))
     from test.gui.emtk_port_parity import opens_in_fresh_process

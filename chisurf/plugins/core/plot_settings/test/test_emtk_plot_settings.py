@@ -96,11 +96,6 @@ def test_every_control_and_panel_has_a_description():
             assert section.get("description"), section
 
 
-def test_no_ui_string_names_pyqtgraph():
-    for name in ("plot_settings.view.json", "guide.json", "help.md"):
-        assert "pyqtgraph" not in (GUI / name).read_text(encoding="utf-8").lower(), name
-
-
 def test_every_guide_step_points_at_a_drawn_control():
     app = make_app()
     for section in SPEC["sections"][0]["sections"]:

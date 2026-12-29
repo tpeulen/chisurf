@@ -24,8 +24,8 @@ PLOT_X, PLOT_Y, PLOT_W, PLOT_H = 40, 96, 340, 120
 CURVE_POINTS = 70
 REPEAT_DELAY, REPEAT_RATE = 0.28, 0.045
 #: Coverage layers of each photon's halo. Twelve (840 filled circles a frame)
-#: took ~0.2 s per frame on the QPainter host, so a held key stepped once
-#: instead of repeating; four keep the soft edge at a fraction of the cost.
+#: can take longer than the key-repeat time on a slow painter, so a held key steps
+#: once instead of repeating; four keep the soft edge at a fraction of the cost.
 HALO_RINGS = 4
 STEPS = {"left": -1, "right": 1, "coarse_left": -10, "coarse_right": 10}
 

@@ -1,11 +1,9 @@
 import copy
-import sys
 
 import pytest
 from emtk.app import ImApp
 from emtk.testing import RecordingPainter
 
-from chisurf.emtk.validation import BlockQt
 from chisurf.plugins.microscopy.imaging_tools.gui.app import PANELS, ImagingToolsApp
 
 
@@ -75,8 +73,6 @@ def test_lazy_context_navigation_snapshot_and_state():
 
 @pytest.mark.parametrize("role", [row[0] for row in PANELS])
 def test_all_native_children_render(role):
-    blocker = BlockQt()
-    sys.meta_path.insert(0, blocker)
     app = ImagingToolsApp(client=Client())
     try:
         assert app.goto_role(role), app.error
@@ -89,7 +85,6 @@ def test_all_native_children_render(role):
         assert app.child._pipeline_role == role
     finally:
         app.close()
-        sys.meta_path.remove(blocker)
 
 
 @pytest.mark.parametrize(

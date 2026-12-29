@@ -333,18 +333,8 @@ def test_help_and_the_tour_waits_for_the_user():
     ui.app.close()
 
 
-def test_the_native_app_loads_without_qt():
-    import subprocess
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    code = (
-        "import sys; import chisurf.plugins.tttr.intensity_trace.gui.app; "
-        "print(any(m.split('.')[0] in ('qtpy', 'PyQt5') for m in sys.modules))"
-    )
-    out = subprocess.run(
-        [sys.executable, "-c", code],
-        capture_output=True,
-        text=True,
-        cwd=REPO,
-        env={**__import__("os").environ},
-    ).stdout.strip()
-    assert out == "False"
+    result = opens_in_fresh_process("intensity_trace")
+    assert result["ok"], result["output"]

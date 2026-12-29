@@ -1,4 +1,4 @@
-"""The emtk help browser: start page, tree, breadcrumb, labels, settings, no Qt.
+"""The emtk help browser: start page, tree, breadcrumb, labels, settings, clean start.
 
 The start page and the breadcrumb are a function of the docs tree, so the expected values are
 computed here from the table of contents (``expected_home_links`` / ``expected_breadcrumb``).
@@ -181,7 +181,7 @@ def test_draws_home_and_page_without_pictograms(app, size):
     assert pictured == []
 
 
-# 6. no Qt, no chisurf.gui
+# 6. clean start, no chisurf.gui
 def test_the_window_opens_in_a_fresh_process():
     sys.path.insert(0, str(REPO))
     from test.gui.emtk_port_parity import opens_in_fresh_process

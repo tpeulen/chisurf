@@ -475,7 +475,7 @@ def test_help_exists_and_draws():
         app.close()
 
 
-# ── 5. persistence, no Qt ───────────────────────────────────────────────
+# ── 5. persistence, clean start ───────────────────────────────────────────────
 
 
 @needs_data

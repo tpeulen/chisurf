@@ -425,7 +425,7 @@ def test_the_error_pane_is_only_there_for_a_failed_check():
     assert app._error_editor.text == "Traceback\nImportError: foo\nline A\nline B"
 
 
-# -- spec, tooltips, no Qt, settings --------------------------------------------------------------------------------- #
+# -- spec, tooltips, clean start, settings --------------------------------------------------------------------------------- #
 
 
 def test_every_spec_attribute_call_and_action_exists_on_the_model():

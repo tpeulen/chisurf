@@ -1,4 +1,4 @@
-"""Real store/JSON workflows and Qt-blocked native renderer coverage."""
+"""Real store/JSON workflows and native renderer coverage in a fresh process."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""The native LUT Tools app: numbers, plots, every control, no Qt import.
+"""The native LUT Tools app: numbers, plots, every control, clean start.
 
 Hermetic: every file is a temporary copy of the repository's BH SPC-130 sample, settings and
 MMFDB point into a temporary folder, and nothing touches the user's ``~/.chisurf``.
@@ -718,7 +718,7 @@ def test_help_guide_and_json_buttons_open_their_windows(env):
 
 
 # --------------------------------------------------------------------------- #
-# 4. the spec, tooltips, draws, guide, no Qt import, settings
+# 4. the spec, tooltips, draws, guide, clean start, settings
 # --------------------------------------------------------------------------- #
 def _walk(sections):
     for section in sections:

@@ -1,6 +1,6 @@
 """The PSF determination tool, every control operated with real input events.
 
-Hermetic through ``conftest.py`` (HOME, chisurf/MMFDB folders, QSettings in a temp folder); the last test proves the
+Hermetic through ``conftest.py`` (HOME, chisurf/MMFDB folders in a temp folder); the last test proves the
 user's real ``~/.chisurf`` is untouched. Reference: the demo stack's five planted Gaussian beads (positions ``BEADS``,
 sigma 1.8 / 1.8 / 3.0 px, amplitude 800 over a flat background of 5): the beads, the fits and the CSV of a run started
 from the window must recover them.

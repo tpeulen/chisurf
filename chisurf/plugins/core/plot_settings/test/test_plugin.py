@@ -105,7 +105,7 @@ def test_reset_to_defaults_restores_the_shipped_look_and_saves_it(hermetic):
 
 
 def test_no_field_names_a_retired_setting():
-    """The renderer choice, the pyqtgraph options and "hide titles" changed no plot."""
+    """Every field changes a plot: no renderer choice, no options of a renderer, no "hide titles"."""
     from chisurf.plugins.core.plot_settings.gui.model import PlotSettingsModel
 
     fields = PlotSettingsModel.fields()

@@ -629,7 +629,7 @@ def test_the_imaging_hub_drives_the_tool(files):
     app.close()
 
 
-# ── 7. static: spec, Qt-free, tooltips, layout ──────────────────────────────────────────────── #
+# ── 7. static: spec, clean start, tooltips, layout ──────────────────────────────────────────────── #
 
 
 def _labels(sections):

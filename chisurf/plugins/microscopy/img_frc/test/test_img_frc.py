@@ -318,7 +318,7 @@ def test_the_panel_adopts_the_toolbox_source_and_setup(tiff_stack):
 
 # ── view model ─────────────────────────────────────────────────────────────
 def test_the_view_model_loads_measures_and_exports(tiff_stack, tmp_path):
-    """Headless walk of the GUI path: no Qt, no window, same code."""
+    """Headless walk of the GUI path: no window, same code."""
     from chisurf.plugins.microscopy.img_frc.gui.view_model import FrcViewModel
 
     vm = FrcViewModel()

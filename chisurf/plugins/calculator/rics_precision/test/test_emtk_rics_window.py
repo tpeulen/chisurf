@@ -364,7 +364,7 @@ def test_finite_runs_split_at_gaps():
     assert finite_runs(x, np.full(6, np.nan)) == []
 
 
-# 9. no Qt import
+# 9. clean start
 def test_the_window_opens_in_a_fresh_process():
     sys.path.insert(0, str(REPO))
     from test.gui.emtk_port_parity import opens_in_fresh_process

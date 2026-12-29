@@ -127,7 +127,7 @@ def test_process_is_a_plain_button():
     assert "push_style_color" not in source
 
 
-# 6. no Qt
+# 6. clean start
 def test_the_window_opens_in_a_fresh_process():
     sys.path.insert(0, str(REPO))
     from test.gui.emtk_port_parity import opens_in_fresh_process

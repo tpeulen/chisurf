@@ -1,4 +1,4 @@
-"""Behavior, lifecycle, localization and Qt-blocked native factory checks."""
+"""Behavior, lifecycle, localization and native factory checks."""
 
 import copy
 import json

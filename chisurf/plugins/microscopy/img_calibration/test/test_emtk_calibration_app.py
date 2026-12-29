@@ -341,7 +341,7 @@ def test_help_opens_with_its_page():
     assert app.help.open and len(_draw(app).strings) > 10
 
 
-# 6/7. no Qt, tooltips
+# 6/7. clean start, tooltips
 def test_the_window_opens_in_a_fresh_process():
     result = opens_in_fresh_process("img_calibration")
     assert result["ok"], result["output"]

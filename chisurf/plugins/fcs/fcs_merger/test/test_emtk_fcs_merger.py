@@ -340,7 +340,7 @@ def test_draws_inside_the_window(folder, size):
         app.close()
 
 
-# 6. no Qt, tooltips (inventory, spec sections, buttons and columns)
+# 6. clean start, tooltips (inventory, spec sections, buttons and columns)
 def test_the_window_opens_in_a_fresh_process():
     sys.path.insert(0, str(REPO))
     from test.gui.emtk_port_parity import opens_in_fresh_process

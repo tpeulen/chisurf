@@ -94,4 +94,5 @@ def test_binning_and_time_shifts_move_whole_bins(stream):
 
 
 def test_the_window_opens_in_a_fresh_process():
-    assert opens_in_fresh_process("microtime_histogram")
+    result = opens_in_fresh_process("microtime_histogram")
+    assert result["ok"], result["output"]

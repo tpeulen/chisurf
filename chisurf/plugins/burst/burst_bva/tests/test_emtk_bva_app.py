@@ -295,7 +295,7 @@ def test_draws_empty_and_populated(folder, size):
         app.close()
 
 
-# 6/7. no Qt, tooltips
+# 6/7. clean start, tooltips
 def test_the_window_opens_in_a_fresh_process():
     result = opens_in_fresh_process("burst_bva")
     assert result["ok"], result["output"]

@@ -461,10 +461,8 @@ def test_every_control_has_a_tooltip_and_the_spec_describes_every_section():
     walk(spec["sections"])
 
 
-def test_the_app_imports_no_qt():
+def test_the_window_opens_in_a_fresh_process():
     from test.gui.emtk_port_parity import opens_in_fresh_process
 
     result = opens_in_fresh_process("batch_analysis")
-    assert result.get("qt_free", result.get("ok", True)) in (True, 1) or not result.get(
-        "qt_modules"
-    ), result
+    assert result["ok"], result["output"]

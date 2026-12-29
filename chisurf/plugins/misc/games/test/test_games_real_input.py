@@ -3,10 +3,7 @@
 Key and pointer events are delivered to the game's emtk surface exactly as the native window
 delivers them (:class:`emtk.testing.Driver`'s ``ControlSurface``), frames are drawn against the
 real wall clock, and each test asserts that the paddle / piece / cursor / dial actually moved:
-press and release, held keys, ``focus_lost``, pointer press / drag / release. How the Qt host turns
-``QKeyEvent`` / ``QMouseEvent`` / focus changes into these same calls is emtk's own
-``tests/test_qt_host.py``. Breakout is covered here because its registry entry was ``emtk: None``
-(an audit measured its draw as "not finishing").
+press and release, held keys, ``focus_lost``, pointer press / drag / release.
 """
 
 from __future__ import annotations

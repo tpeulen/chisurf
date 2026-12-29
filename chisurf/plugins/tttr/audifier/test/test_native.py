@@ -1,4 +1,4 @@
-"""Scientific audification, native transport and Qt-free GUI regressions."""
+"""Scientific audification, native transport and GUI regressions."""
 
 import json
 import subprocess

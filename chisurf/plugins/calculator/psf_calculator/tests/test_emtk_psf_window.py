@@ -119,7 +119,7 @@ def test_every_choice_lists_one_label_per_option_and_holds_its_value(app):
                 assert getattr(app.model, s["attr"]) in s["options"], s["attr"]
 
 
-# -- spec, tooltips, no Qt import --------------------------------------------------------------------------------- #
+# -- spec, tooltips, clean start --------------------------------------------------------------------------------- #
 
 
 def walk(node):

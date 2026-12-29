@@ -279,7 +279,7 @@ def test_pairs_of_a_detector_setup_are_its_saved_pairs_else_one_acf_per_detector
     ]
 
 
-# -- tooltips, descriptions, no Qt, isolation ------------------------------------------------------------------------ #
+# -- tooltips, descriptions, clean start, isolation ------------------------------------------------------------------------ #
 
 
 def walk(node):

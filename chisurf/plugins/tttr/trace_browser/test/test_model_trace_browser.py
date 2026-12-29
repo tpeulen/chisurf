@@ -406,7 +406,7 @@ def test_fractional_bin_widths_have_distinct_cache_signatures():
     assert field["minimum"] < 1.0 and field["decimals"] >= 3
 
 
-# ---- the import surface and Qt-freedom -----------------------------------------------------------
+# ---- the import surface --------------------------------------------------------------------------
 def test_import_paths_resolve_and_other_names_do_not():
     import chisurf.plugins.tttr.trace_browser as pkg
     from chisurf.plugins.tttr.trace_browser import (  # noqa: F401
@@ -431,7 +431,7 @@ from chisurf.plugins.tttr.trace_browser.gui.model import TraceBrowserModel
 m = TraceBrowserModel(); m.client
 bad = sorted(x for x in sys.modules if x == 'chisurf.gui' or x.startswith('chisurf.gui.'))
 assert not bad, bad[:5]
-print('QT-FREE OK')
+print('OPENED')
 """
     import os
 
@@ -441,7 +441,7 @@ print('QT-FREE OK')
     done = subprocess.run(
         [sys.executable, "-c", script], cwd=REPO, env=env, capture_output=True, text=True
     )
-    assert done.returncode == 0 and "QT-FREE OK" in done.stdout, done.stdout + done.stderr[-1500:]
+    assert done.returncode == 0 and "OPENED" in done.stdout, done.stdout + done.stderr[-1500:]
 
 
 def test_a_single_molecule_file_is_not_an_image_and_a_scan_is():

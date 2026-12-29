@@ -520,7 +520,7 @@ def test_the_app_remembers_through_the_host_hooks(photon_folder):
     assert other.model.colormap == "gray"
 
 
-# 10. spec, tooltips, drawing, Qt-free -------------------------------------------------------------------------------
+# 10. spec, tooltips, drawing, clean start -------------------------------------------------------------------------------
 SPEC = HERE.parent / "gui" / "browser.view.json"
 
 

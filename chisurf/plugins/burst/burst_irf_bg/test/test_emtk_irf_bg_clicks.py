@@ -649,7 +649,7 @@ def test_the_flow_works_in_the_small_window_too(app, measurement):
     assert app.model.files == [] and not app.model.has_results()
 
 
-# -- the guide's targets, both window sizes, no Qt, tooltips ------------------------------------------------------------ #
+# -- the guide's targets, both window sizes, clean start, tooltips ------------------------------------------------------------ #
 
 
 def test_every_guide_target_is_drawn_in_the_small_window(app, measurement):

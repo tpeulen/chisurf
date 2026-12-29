@@ -593,7 +593,7 @@ def test_every_hub_control_has_a_tooltip(hub, size):
     assert inventory["controls_without_tooltip"] == []
 
 
-# ----------------------------------------------------------------------------------------------- no Qt
+# ----------------------------------------------------------------------------------------------- clean start
 def test_the_hub_and_every_hosted_destination_draw_in_a_fresh_process(world):
     import os
     import subprocess
@@ -615,7 +615,7 @@ for size in ((1200, 800), (800, 600)):
             app.draw(RecordingPainter(), 0, 0, *size)
 app.help.show(); app.tour.start(); app.draw(RecordingPainter(), 0, 0, 1200, 800)
 app.close()
-print('QT-FREE OK')
+print('OPENED')
 """
     import subprocess as sp
 
@@ -629,7 +629,7 @@ print('QT-FREE OK')
         stderr=sp.PIPE,
     )
     out, err = proc.communicate(timeout=300)
-    assert proc.returncode == 0 and "QT-FREE OK" in out, out + err[-3000:]
+    assert proc.returncode == 0 and "OPENED" in out, out + err[-3000:]
 
 
 def test_the_saved_window_state_is_plain_json_and_restores_in_a_new_hub(world):

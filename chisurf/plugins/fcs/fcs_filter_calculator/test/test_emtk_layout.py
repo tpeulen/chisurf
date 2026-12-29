@@ -1,4 +1,4 @@
-"""Plot framing and hermetic Qt-free proof of the filter calculator's emtk app."""
+"""Plot framing and a clean start of the filter calculator's emtk app."""
 
 import time
 

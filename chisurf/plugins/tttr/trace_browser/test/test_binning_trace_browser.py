@@ -156,7 +156,7 @@ def test_speed_of_the_one_millisecond_window(spc):
     assert time.perf_counter() - t0 < 5.0
 
 
-# ---- core.trace.load_trace: uncached, hermetic, no Qt ---------------------------------------
+# ---- core.trace.load_trace: uncached, hermetic, clean start ---------------------------------------
 def test_load_trace_computes_an_uncached_trace_with_the_binner(spc):
     out = core_trace.load_trace(str(spc), 10.0, setup_settings=ALEX)
     assert out["labels"] == LABELS and np.asarray(out["counts"]).shape == (
@@ -190,7 +190,7 @@ out = trace.load_trace({str(spc)!r}, 10.0, setup_settings={{"detectors": det}})
 assert out["labels"] == ["G|G"] and int(sum(r[0] for r in out["counts"])) == {SUMS[0]}, out["labels"]
 bad = sorted(x for x in sys.modules if x == 'chisurf.gui' or x.startswith('chisurf.gui.'))
 assert not bad, bad[:5]
-print('QT-FREE OK')
+print('OPENED')
 """
     env = dict(
         os.environ, PYTHONPATH=os.pathsep.join([str(REPO), os.environ.get("PYTHONPATH", "")])
@@ -198,4 +198,4 @@ print('QT-FREE OK')
     done = subprocess.run(
         [sys.executable, "-c", script], cwd=REPO, env=env, capture_output=True, text=True
     )
-    assert done.returncode == 0 and "QT-FREE OK" in done.stdout, done.stdout + done.stderr[-1500:]
+    assert done.returncode == 0 and "OPENED" in done.stdout, done.stdout + done.stderr[-1500:]

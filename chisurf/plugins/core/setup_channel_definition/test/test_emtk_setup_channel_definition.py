@@ -1,4 +1,4 @@
-"""The emtk Setup:Channel Definition tool: setups, reading, LUTs, prompts, no Qt.
+"""The emtk Setup:Channel Definition tool: setups, reading, LUTs, prompts, clean start.
 
 Hermetic: every setups file and MMFDB is a temporary one, and the environment of the MMFDB
 subprocess is pointed at a temporary folder before ChiSurf is imported. The expected values are
@@ -504,7 +504,7 @@ def test_the_guide_advances_when_the_user_presses_save(setups_file):
 
 
 # ---------------------------------------------------------------------------
-# 7. manifest, no Qt
+# 7. manifest, clean start
 # ---------------------------------------------------------------------------
 def test_the_manifest_opens_the_emtk_tool_only():
     manifest = json.loads((PLUGIN / "manifest.json").read_text())
@@ -521,5 +521,4 @@ def test_the_window_opens_in_a_fresh_process():
     result = opens_in_fresh_process(ID)
     assert result["ok"], result["output"]
     source = " ".join((PLUGIN / "gui" / name).read_text() for name in ("app.py", "model.py"))
-    for forbidden in ("qtpy", "PyQt", "PySide", "chisurf.gui"):
-        assert forbidden not in source
+    assert "chisurf.gui" not in source

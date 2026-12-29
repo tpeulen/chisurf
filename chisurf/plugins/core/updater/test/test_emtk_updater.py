@@ -1,4 +1,4 @@
-"""The emtk updater tab: statuses, version list, changelog, settings, update command lines, no Qt.
+"""The emtk updater tab: statuses, version list, changelog, settings, update command lines, clean start.
 
 SAFETY: every system action is a fake (``fakes.py``): no update, install, removal or environment change, no network. The
 expected values come from the fakes' own inputs: the listed releases (``RELEASES``), the commit list the fake GitHub
@@ -391,7 +391,7 @@ def test_every_spec_key_exists_on_the_model():
 
 
 def test_the_window_opens_in_a_fresh_process(monkeypatch):
-    """A child Python imports and draws the app three times with Qt imports forbidden (it reaches for no network: the
+    """A child Python imports and draws the app three times (it reaches for no network: the
     start-up check waits for a moment of real running, and the child draws for a few milliseconds)."""
     import subprocess
 

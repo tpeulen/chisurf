@@ -23,13 +23,6 @@ def _manual_laser_graph():
     }
 
 
-# Ensure we don't have a QApplication running during these tests to prove headless-ness
-def test_import_no_qt():
-    """Verify we can import the simulator without Qt or a display."""
-    # We should be able to import these without triggering any Qt errors
-    assert True
-
-
 def test_propagate_headless():
     """Test full propagation on a minimal graph dict."""
     from chisurf.plugins.core.lightpath_simulator.backend.crosstalk import WAVELENGTHS

@@ -535,7 +535,7 @@ def test_help_text_is_plain_and_its_links_are_live(app):
     assert "FRET calculator" in " ".join(draw(app).strings) or draw(app).strings
 
 
-# ── 5. persistence, manifest, no Qt import, host ---------------------------------------------------------- #
+# ── 5. persistence, manifest, clean start, host ---------------------------------------------------------- #
 
 
 def test_settings_round_trip_and_invalid_values_are_ignored(app):

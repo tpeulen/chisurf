@@ -1,4 +1,4 @@
-"""Native histogram physics, safe burst boundaries, exports and Qt isolation."""
+"""Native histogram physics, safe burst boundaries, exports and a clean start."""
 
 import subprocess
 import sys

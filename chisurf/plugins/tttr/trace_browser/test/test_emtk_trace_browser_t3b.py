@@ -692,7 +692,7 @@ def test_the_model_precompute_methods_run_headless(many_dir):
     )
 
 
-# 7. the page draws populated at both sizes; tooltips; Qt free; the series totals
+# 7. the page draws populated at both sizes; tooltips; clean start; the series totals
 @pytest.mark.parametrize("size", [(1200, 800), (800, 600)])
 def test_the_page_draws_populated_with_the_trace(alex_dir, size):
     app = make_alex_app()

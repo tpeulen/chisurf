@@ -358,7 +358,7 @@ def test_the_hub_starts_the_run_through_start(app, drv, flim):
     C.hub_start_runs_the_maps(TOOL, flim, drv)
 
 
-# ── 8. static: spec, Qt-free, tooltips, layout ──────────────────────────────────────────────────── #
+# ── 8. static: spec, clean start, tooltips, layout ──────────────────────────────────────────────────── #
 
 
 def test_the_spec_has_the_file_the_settings_the_actions_and_the_three_map_tabs():

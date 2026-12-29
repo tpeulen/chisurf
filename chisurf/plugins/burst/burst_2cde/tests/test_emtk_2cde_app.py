@@ -343,7 +343,7 @@ def test_the_2cde_axis_fits_every_burst_of_a_new_result(folder, monkeypatch):
         app.close()
 
 
-# 6. no Qt
+# 6. clean start
 def test_the_window_opens_in_a_fresh_process():
     result = opens_in_fresh_process("burst_2cde")
     assert result["ok"], result["output"]

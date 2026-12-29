@@ -1,4 +1,4 @@
-"""Native batch detection, ROI state, Gaussian picks and hard Qt blockers."""
+"""Native batch detection, ROI state, Gaussian picks and a clean start."""
 
 import os
 import subprocess

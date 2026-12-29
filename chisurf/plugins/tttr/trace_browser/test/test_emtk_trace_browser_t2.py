@@ -633,7 +633,7 @@ def test_every_control_has_a_tooltip(data_dir):
     # the gate check: an info line and a button row)
 
 
-# 14. no Qt, no chisurf.gui
+# 14. clean start, no chisurf.gui
 def test_the_window_opens_in_a_fresh_process():
     from test.gui.emtk_port_parity import opens_in_fresh_process
 

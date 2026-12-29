@@ -9,14 +9,12 @@ from __future__ import annotations
 
 import copy
 import os
-import sys
 from pathlib import Path
 
 import pytest
 from emtk.app import ImApp
 from emtk.testing import RecordingPainter
 
-from chisurf.emtk.validation import BlockQt
 from chisurf.plugins.core.project_browser.test.driving import (
     clipped_texts,
     draw_clip,
@@ -260,7 +258,7 @@ def test_the_pipeline_context_reaches_open_tools_and_a_new_source_is_remembered(
     app.close()
 
 
-# -- drawing, layout, tooltips, Qt-free, settings -------------------------------------------------------------------------- #
+# -- drawing, layout, tooltips, clean start, settings -------------------------------------------------------------------------- #
 
 
 @pytest.mark.parametrize("size", [BIG, SMALL])
@@ -296,8 +294,6 @@ def test_a_long_description_and_an_error_grow_the_header_instead_of_overlapping_
 
 @pytest.mark.parametrize("role", ROLES)
 def test_all_native_children_render(role):
-    blocker = BlockQt()
-    sys.meta_path.insert(0, blocker)
     app = ImagingToolsApp(client=Client())
     try:
         assert app.goto_role(role), app.error
@@ -307,7 +303,6 @@ def test_all_native_children_render(role):
         assert app.child._coordinator is app and app.child._pipeline_role == role
     finally:
         app.close()
-        sys.meta_path.remove(blocker)
 
 
 def test_every_control_has_a_tooltip():

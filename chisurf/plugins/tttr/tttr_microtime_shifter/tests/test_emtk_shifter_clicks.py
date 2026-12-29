@@ -462,7 +462,8 @@ def test_help_page_and_guide_do_not_hide_the_tool_after_closing(loaded):
 
 
 def test_the_window_opens_in_a_fresh_process():
-    assert opens_in_fresh_process("microtime_shifter")
+    result = opens_in_fresh_process("microtime_shifter")
+    assert result["ok"], result["output"]
 
 
 def test_no_tour_card_button_is_dead_on_any_step():

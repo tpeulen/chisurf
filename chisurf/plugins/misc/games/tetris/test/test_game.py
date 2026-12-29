@@ -1,7 +1,6 @@
-"""Tetris' rules survived being lifted out of the widget.
+"""Tetris' rules.
 
-The logic used to live inside a ``QFrame``; it is a plain object now, so the
-whole simulation steps here with no Qt and no window.
+The logic is a plain object, so the whole simulation steps here with no window.
 """
 
 from __future__ import annotations
