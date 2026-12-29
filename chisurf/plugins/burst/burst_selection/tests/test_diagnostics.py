@@ -27,32 +27,6 @@ class _Tttr:
         self.macro_times = np.asarray(macro_times)
 
 
-def test_macro_time_offsets_continue_across_file_boundaries() -> None:
-    """Diagnostic macro times should continue at file boundaries instead of restarting."""
-    tttr_a, tttr_b = _Tttr([10, 15, 30]), _Tttr([10, 15, 30])
-    diagnostics = [
-        {"tttr": tttr_a, "selected": np.ones(3, dtype=bool)},
-        {"tttr": tttr_b, "selected": np.ones(3, dtype=bool)},
-    ]
-    offsets = diag.macro_time_offsets_ms(diagnostics)
-    delta_b = diag.delta_macro_time_ms(tttr_b, offsets[1])
-
-    assert offsets == [0.0, 20.0]
-    assert delta_b.tolist() == [20.0, 5.0, 15.0]
-
-
-def test_macro_time_offsets_accumulate_over_three_files() -> None:
-    """File 3 continues from file 2's *continued* end, not its raw end.
-
-    With the raw end, ten 642 s files showed as 126 s and files 2-10 overlapped;
-    two identical files cannot tell the difference.
-    """
-    diagnostics = [
-        {"tttr": _Tttr([10, 15, 30]), "selected": np.ones(3, dtype=bool)} for _ in range(3)
-    ]
-    assert diag.macro_time_offsets_ms(diagnostics) == [0.0, 20.0, 40.0]
-
-
 def test_histogram_data_ignores_interleaved_zero_rows() -> None:
     """Histogram updates should ignore Margarita zero separator rows."""
     frame = pd.DataFrame(

@@ -31,28 +31,6 @@ UI_COLUMNS = [
 PROXIMITY_RATIO_COLUMN = "Proximity Ratio"
 
 
-def _numeric_series(frame, column: str):
-    """Return ``column`` as floats when present, else ``None``."""
-    if column not in column_names(frame):
-        return None
-    return numeric_column(frame, column)
-
-
-def _ratio_series(numerator, denominator):
-    """Return ``numerator / denominator``, ``NaN`` where the denominator is
-    not positive — a burst with no signal has no ratio, and 0/0 must not
-    become 0.
-    """
-    with np.errstate(divide="ignore", invalid="ignore"):
-        out = np.divide(
-            numerator,
-            denominator,
-            out=np.full(len(numerator), np.nan, dtype=float),
-            where=denominator > 0,
-        )
-    return out
-
-
 def proximity_ratio_from_frame(frame):
     """Compute or return the proximity ratio when source columns exist."""
     return proximity_ratio(frame)

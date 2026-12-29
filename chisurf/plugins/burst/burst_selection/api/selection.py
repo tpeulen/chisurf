@@ -11,7 +11,6 @@ from typing import Any
 import numpy as np
 import tttrlib
 
-import chisurf.core.fluorescence.burst.kalman as kalman_mod
 from chisurf.core.datastore import rows_from_table, store_from_rows
 from chisurf.core.fluorescence.burst import (
     burst_filter,
@@ -42,7 +41,7 @@ from .models import (
     DeltaMacroTimeFilterSettings,
     PhotonFilterSettings,
 )
-from .record import recorded_settings, search_that_runs
+from .record import recorded_settings
 
 
 def _recorded_alex(tttr) -> dict:
@@ -89,7 +88,7 @@ _FILTER_ALGORITHM = {
 def _selection_algorithm(photon_filter: PhotonFilterSettings) -> str:
     """The mmfdb term for the search *photon_filter* leads to, or "" if it has none."""
     try:
-        used = search_that_runs(photon_filter)
+        used = BurstFilterMode(photon_filter.used_filter)
     except (AttributeError, ValueError):  # no mode, or one this version does not know
         return ""
     if used == BurstFilterMode.TTTRLIB:
@@ -138,26 +137,7 @@ def _run_burst_search(
     what lets the search run on a *reduced* photon stream (the delta-macro-time
     pre-filter) rather than the whole file.
     """
-    len(tttr)
-    used_filter = search_that_runs(settings)
-
-    # A registry-driven tttrlib search needs the tttrlib burst-search registry.
-    # When the installed tttrlib does not publish it, fall back to the built-in
-    # sliding-window burst search instead of aborting the whole analysis (which
-    # would leave every downstream plot empty). Warn once so the substitution is
-    # visible; the user can upgrade tttrlib or pick a built-in mode explicitly.
-    if used_filter != BurstFilterMode(settings.used_filter):
-        if tttrlib_search.SEARCH_DETECTORS in (settings.tttrlib_search.parameters or {}):
-            raise RuntimeError(
-                "Detector-scoped burst search requires a tttrlib burst-search registry."
-            )
-        import chisurf
-
-        chisurf.logging.warning(
-            "burst_selection: the installed tttrlib publishes no burst-search "
-            "registry; falling back to the built-in sliding-window burst search. "
-            "Upgrade tttrlib or choose a built-in filter mode to silence this."
-        )
+    used_filter = BurstFilterMode(settings.used_filter)
 
     if used_filter == BurstFilterMode.LEE:
         from chisurf.core.fluorescence.burst.lee import lee_burst_mask, tttrlib_lee_mask
@@ -207,69 +187,29 @@ def _run_burst_search(
         return np.asarray(selection, dtype=bool)
 
     if used_filter == BurstFilterMode.BOCPD:
-        # BOCPD now lives in tttrlib (burst_search_bocpd). The settings
-        # and mode name are unchanged, so saved projects keep working.
         bocpd_settings = settings.bocpd_filter
-        min_counts = burst_detection.min_photons if burst_detection else 20
-        if tttrlib_search.is_available():
-            selection = tttrlib_burst_filter(
-                tttr=tttr,
-                algorithm="bocpd",
-                parameters=dict(
-                    L=min_counts,
-                    dt=bocpd_settings.dt,
-                    prior_count=bocpd_settings.prior_count,
-                    prior_duration=bocpd_settings.prior_duration,
-                    changepoint_prob=bocpd_settings.changepoint_prob,
-                    max_run=256,
-                    per_channel=True,
-                ),
-            )
-            return np.asarray(selection, dtype=bool)
-        # fallback: direct call on timestamps
-        from chisurf.core.fluorescence.burst.bocpd import bocpd_filter
-
-        return bocpd_filter(
-            tttr,
-            min_ph=min_counts,
-            dt=bocpd_settings.dt,
-            prior_count=bocpd_settings.prior_count,
-            prior_duration=bocpd_settings.prior_duration,
-            changepoint_prob=bocpd_settings.changepoint_prob,
+        selection = tttrlib_burst_filter(
+            tttr=tttr,
+            algorithm="bocpd",
+            parameters=dict(
+                L=burst_detection.min_photons if burst_detection else 20,
+                dt=bocpd_settings.dt,
+                prior_count=bocpd_settings.prior_count,
+                prior_duration=bocpd_settings.prior_duration,
+                changepoint_prob=bocpd_settings.changepoint_prob,
+                max_run=256,
+                per_channel=True,
+            ),
         )
+        return np.asarray(selection, dtype=bool)
 
     if used_filter == BurstFilterMode.KALMAN:
-        # The Kalman detector now lives in tttrlib (burst_search_kalman), so
-        # this mode runs the C++ implementation rather than the numba one that
-        # used to live in chisurf.core.fluorescence.burst.kalman. The settings
-        # and the mode name are unchanged, so saved projects keep working.
-        #
-        # ``is_available`` tests the *registry*, which is what the generic
-        # ``algorithm=`` call below goes through. A tttrlib too old to publish
-        # it still has the search itself, so the fallback calls that method
-        # directly rather than reimplementing the recursion in Python.
         kalman_settings = settings.kalman_filter
-        min_counts = burst_detection.min_photons if burst_detection else 60
-        if tttrlib_search.is_available():
-            selection = tttrlib_burst_filter(
-                tttr=tttr,
-                algorithm="kalman",
-                parameters=dict(
-                    L=min_counts,
-                    dt=kalman_settings.dt,
-                    q=kalman_settings.q,
-                    r_scale=kalman_settings.r_scale,
-                    z_thresh=kalman_settings.z_thresh,
-                    min_len=kalman_settings.min_len,
-                    merge_gap=kalman_settings.merge_gap,
-                    per_channel=True,
-                ),
-            )
-            return np.asarray(selection, dtype=bool)
-        return np.asarray(
-            kalman_mod.kalman_filter(
-                tttr,
-                min_ph=min_counts,
+        selection = tttrlib_burst_filter(
+            tttr=tttr,
+            algorithm="kalman",
+            parameters=dict(
+                L=burst_detection.min_photons if burst_detection else 60,
                 dt=kalman_settings.dt,
                 q=kalman_settings.q,
                 r_scale=kalman_settings.r_scale,
@@ -278,8 +218,8 @@ def _run_burst_search(
                 merge_gap=kalman_settings.merge_gap,
                 per_channel=True,
             ),
-            dtype=bool,
         )
+        return np.asarray(selection, dtype=bool)
 
     if used_filter == BurstFilterMode.CUSUM:
         cusum_settings = settings.cusum_filter
@@ -295,9 +235,7 @@ def _run_burst_search(
 
     if used_filter == BurstFilterMode.TTTRLIB:
         # The algorithm and its parameters come from tttrlib's registry, so this
-        # one branch covers every search tttrlib offers, present and future.
-        # (Unavailable-registry is handled by the fallback above, so reaching
-        # here means the registry is present.)
+        # one branch covers every search tttrlib offers.
         tttrlib_settings = settings.tttrlib_search
         selection = tttrlib_burst_filter(
             tttr=tttr,
@@ -317,23 +255,18 @@ def _search_and_apply_interval(
 ) -> np.ndarray:
     """Search the whole stream, then let the delta-macro-time interval remove.
 
-    The interval used to be applied the other way round -- as a *pre-filter*,
-    building a reduced ``tttrlib`` object from the photons inside it and
-    searching that. The reasoning was that a photon the interval excluded should
-    not be able to seed a burst, which is true; the consequence was not
-    anticipated. Every burst search is ultimately a statement about
+    The interval is not a pre-filter. Every burst search is a statement about
     inter-photon times, and the interval is the same kind of statement, so on
-    the reduced stream the search can find that *every* photon qualifies: a
+    the stream of the photons inside it the search can find that *every* photon
+    qualifies: a
     sliding window asking for ``m`` consecutive photons inside ``T`` is
     guaranteed to say yes once the interval has bounded the gap below ``T/m``,
     and a search scoring against an estimated background has no background left
     to estimate.
 
-    That does not fail. It returns two or three enormous "bursts" covering the
+    That does not fail: it returns two or three enormous "bursts" covering the
     measurement, with a burst count, a mean size and a mean duration that all
-    look like an analysis. A real session produced **8 bursts** in the written
-    table while the panel above it said 866 -- and the panel was right, because
-    the photon-filter wizard has always done it this way round.
+    look like an analysis.
 
     Measured on the bundled DNA measurement (sliding window, dT <= 0.0101 ms,
     60-photon minimum): searching first gives **801 bursts of mean 136.5
@@ -342,7 +275,7 @@ def _search_and_apply_interval(
     survives when it is not.
 
     The interval keeps its meaning: a photon outside it is not selected, so it
-    cannot extend a burst. What it can no longer do is invent one.
+    cannot extend a burst, and it cannot invent one.
     """
     selection = np.asarray(_run_burst_search(tttr, settings, burst_detection), dtype=bool)
     return selection & np.asarray(delta_mask, dtype=bool)
@@ -393,11 +326,8 @@ def apply_photon_filters(
         selected = np.logical_and(selected, mask.get_mask())
 
     # The delta-macro-time interval is a mask AND-ed onto the burst-search
-    # result, and the search runs on the whole stream. It used to be the other
-    # way round -- the interval reduced the stream first and the search saw only
-    # what survived -- on the reasoning that an excluded photon should not be
-    # able to seed a burst. See :func:`_search_and_apply_interval` for what that
-    # did instead. With no search running, the interval is the selection itself.
+    # result, and the search runs on the whole stream (:func:`_search_and_apply_interval`
+    # says why). With no search running, the interval is the selection itself.
     delta_mask = _delta_macro_time_mask(tttr, settings.delta_macro_time_filter)
 
     used_filter = BurstFilterMode(settings.used_filter)

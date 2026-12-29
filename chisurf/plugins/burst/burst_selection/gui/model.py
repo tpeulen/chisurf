@@ -136,13 +136,10 @@ _DISPLAY_ATTRS = (
 
 
 def search_algorithms() -> dict[str, dict[str, Any]]:
-    """tttrlib's burst searches (``{name: registry entry}``); empty when tttrlib publishes none."""
-    try:
-        from chisurf.core.fluorescence.burst import tttrlib_search
+    """tttrlib's burst searches (``{name: registry entry}``)."""
+    from chisurf.core.fluorescence.burst import tttrlib_search
 
-        return tttrlib_search.algorithms()
-    except Exception:  # noqa: BLE001 - an old tttrlib has no registry; the app says so
-        return {}
+    return tttrlib_search.algorithms()
 
 
 def search_defaults(algorithm: str) -> dict[str, Any]:
@@ -1999,11 +1996,6 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             "dt_max": float(self.dt_max) if self.dt_max_active else None,
         }
 
-    # -- output ---------------------------------------------------------------------------------------------- #
-    def combined_frame(self):
-        frames = [f for f in self.frames_by_file.values() if f is not None and row_count(f)]
-        return concat_stores(frames) if frames else None
-
     def export_flr_cif(self, path) -> Path:
         """Write burst data and recorded settings with MMFDB dictionary categories."""
         if self.display_frame is None or row_count(self.display_frame) == 0:
@@ -2055,9 +2047,6 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         self.status_text = f"Exported to {path}"
         return target
 
-    def metadata_rows(self) -> list[dict[str, str]]:
-        return [{"key": k, "value": str(v)} for k, v in self.metadata.items()]
-
     def set_metadata(self, key: str, value: str) -> None:
         key = str(key).strip()
         if not key:
@@ -2075,15 +2064,6 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         except Exception:  # noqa: BLE001
             extra = []
         return COMMON_METADATA_KEYS + [k for k in extra if k not in COMMON_METADATA_KEYS]
-
-    def add_metadata(self, *_args) -> None:
-        """Add (or replace) the entry ``metadata_key`` = ``metadata_value``."""
-        self.set_metadata(self.metadata_key, self.metadata_value)
-        self.status_text = f"Metadata updated. {len(self.metadata)} entries."
-
-    def remove_metadata_row(self, record: dict) -> None:
-        """``data_table`` delete hook of the metadata table."""
-        self.delete_metadata(str((record or {}).get("key", "")))
 
     def burst_table_columns(self) -> list[dict[str, str | int]]:
         """Columns of the bursts table (the UI columns the table has)."""

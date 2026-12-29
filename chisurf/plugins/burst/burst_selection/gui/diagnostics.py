@@ -97,36 +97,6 @@ def trace_rate_hz(tttr_slice, bin_width_s: float, bin_width_ms: float, offset_s:
     return time_s, as_count_rate_hz(trace, bin_width_ms)
 
 
-def macro_time_offsets_ms(diagnostics: list[dict[str, Any]]) -> list[float]:
-    """Per-file macro-time offsets that continue across file boundaries."""
-    offsets: list[float] = []
-    previous_end: float | None = None
-    for diag in diagnostics:
-        tttr = diag["tttr"]
-        macro_times = getattr(tttr, "macro_times", None)
-        if macro_times is None:
-            offsets.append(0.0)
-            continue
-        macro_times = np.asarray(macro_times)
-        if macro_times.size == 0:
-            offsets.append(0.0)
-            continue
-        resolution_ms = float(tttr.header.macro_time_resolution) * 1000.0
-        first = float(macro_times[0])
-        offset_ticks = 0.0 if previous_end is None else previous_end - first
-        offsets.append(offset_ticks * resolution_ms)
-        # The end on the *continued* axis, not the file's own.
-        previous_end = float(macro_times[-1]) + offset_ticks
-    return offsets
-
-
-def delta_macro_time_ms(tttr: Any, offset_ticks: float = 0.0) -> np.ndarray:
-    """Delta macro times in milliseconds."""
-    macro_times = tttr.macro_times
-    d_t = np.diff(macro_times, prepend=macro_times[0] - offset_ticks)
-    return d_t * tttr.header.macro_time_resolution * 1000.0
-
-
 def gate_mismatch_warning(tttr, detectors) -> str | None:
     """Warn when the detector gates cannot match the photons at all (an unconverted micro-second ALEX file).
 
@@ -189,11 +159,9 @@ __all__ = [
     "DEFAULT_TRACE_BIN_WIDTH_MS",
     "HISTOGRAM_FEATURES",
     "as_count_rate_hz",
-    "delta_macro_time_ms",
     "display_frame",
     "gate_mismatch_warning",
     "histogram_data_from_frame",
-    "macro_time_offsets_ms",
     "normalize_filetype",
     "setup_summary",
     "trace_rate_hz",

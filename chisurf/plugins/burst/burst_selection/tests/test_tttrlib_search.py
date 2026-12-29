@@ -186,22 +186,6 @@ def test_selected_detector_search_retains_other_photons_inside_burst():
     assert np.count_nonzero(mask & (routing == 1)) == 19
 
 
-def test_selected_detector_search_does_not_fall_back_to_pooled_search(photons, monkeypatch):
-    from chisurf.plugins.burst.burst_selection.api.selection import apply_photon_filters
-
-    monkeypatch.setattr(tttrlib_search, "is_available", lambda: False)
-    settings = PhotonFilterSettings(
-        filter_active=True,
-        used_filter=BurstFilterMode.TTTRLIB,
-        tttrlib_search=TttrlibSearchSettings(
-            algorithm="sliding_window",
-            parameters={"_detectors": {"G|G": {"chs": [0], "micro_time_ranges": []}}},
-        ),
-    )
-    with pytest.raises(RuntimeError, match="Detector-scoped"):
-        apply_photon_filters(photons, settings)
-
-
 @pytest.mark.parametrize("algorithm", ["sliding_window", "cusum_sprt", "maxtree"])
 def test_search_finds_the_injected_bursts(photons, algorithm):
     bursts = tttrlib_search.search(photons, algorithm)
@@ -461,32 +445,9 @@ def test_empty_search_masks_nothing(photons, monkeypatch):
 
 
 def test_bocpd_mode_dispatches_to_tttrlib(photons):
-    """BOCPD is now backed by tttrlib's C++ engine."""
+    """BOCPD runs tttrlib's C++ engine."""
     from chisurf.plugins.burst.burst_selection.api.selection import apply_photon_filters
 
     settings = PhotonFilterSettings(used_filter=BurstFilterMode.BOCPD)
     mask = apply_photon_filters(photons, settings)
     assert mask.shape == (len(photons),)
-
-
-def test_tttrlib_mode_without_a_registry_falls_back(photons, monkeypatch):
-    """Registry-only mode falls back to the built-in search instead of aborting.
-
-    When tttrlib publishes no burst-search registry the analysis must still
-    produce bursts (otherwise every downstream plot is empty); it falls back to
-    the built-in sliding-window search and warns rather than raising.
-    """
-    import numpy as np
-
-    from chisurf.plugins.burst.burst_selection.api import selection as selection_mod
-
-    monkeypatch.setattr(selection_mod.tttrlib_search, "is_available", lambda: False)
-    settings = PhotonFilterSettings(
-        used_filter=BurstFilterMode.TTTRLIB,
-        tttrlib_search=TttrlibSearchSettings(algorithm="maxtree"),
-    )
-    # Does not raise, and returns a per-photon 0/1 mask (fell back to BURST).
-    mask = selection_mod.apply_photon_filters(photons, settings)
-    mask = np.asarray(mask)
-    assert mask.shape[0] == len(photons)
-    assert set(np.unique(mask).tolist()) <= {0, 1}

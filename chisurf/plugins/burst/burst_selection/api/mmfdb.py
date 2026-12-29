@@ -615,10 +615,7 @@ def _rows_for_input(result: AnalysisResult, input_path: str) -> list[dict[str, A
     return []
 
 
-# --- raw-input registration / lookup (moved out of gui/) ---
-#
-# These are view-agnostic MMFDB/IO helpers; the GUI tool re-exports them so its
-# construction stays free of registration logic.
+# --- raw-input registration / lookup ---
 
 
 def file_md5(path: Path) -> str:
