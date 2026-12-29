@@ -168,19 +168,21 @@
             {
               "type": "value",
               "attr": "background_a",
+              "enabled_when": {"attr": "auto_background", "equals": "false"},
               "label": "Background A",
               "kind": "float",
               "decimals": 4,
-              "description": "Intensity subtracted from channel A before anything else. Filled in by the estimate; type your own value (e.g. a measured dark level) to override it.",
+              "description": "Intensity subtracted from channel A before anything else. The estimate writes it here; to type a measured dark level, switch Auto background off.",
               "style": "spin"
             },
             {
               "type": "value",
               "attr": "background_b",
+              "enabled_when": {"attr": "auto_background", "equals": "false"},
               "label": "Background B",
               "kind": "float",
               "decimals": 4,
-              "description": "Intensity subtracted from channel B before anything else.",
+              "description": "Intensity subtracted from channel B before anything else. The estimate writes it here; to type a measured dark level, switch Auto background off.",
               "style": "spin"
             },
             {
@@ -192,19 +194,21 @@
             {
               "type": "value",
               "attr": "threshold_a",
+              "enabled_when": {"attr": "auto_threshold", "equals": "false"},
               "label": "Threshold A",
               "kind": "float",
               "decimals": 4,
-              "description": "A pixel counts as 'channel A present' above this background-subtracted intensity. Filled in by the Costes search when that is enabled.",
+              "description": "A pixel counts as 'channel A present' above this background-subtracted intensity. The Costes search writes it here; to type one, switch Costes thresholds off.",
               "style": "spin"
             },
             {
               "type": "value",
               "attr": "threshold_b",
+              "enabled_when": {"attr": "auto_threshold", "equals": "false"},
               "label": "Threshold B",
               "kind": "float",
               "decimals": 4,
-              "description": "A pixel counts as 'channel B present' above this background-subtracted intensity.",
+              "description": "A pixel counts as 'channel B present' above this background-subtracted intensity. The Costes search writes it here; to type one, switch Costes thresholds off.",
               "style": "spin"
             }
           ],

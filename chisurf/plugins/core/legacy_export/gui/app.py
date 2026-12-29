@@ -316,7 +316,7 @@ class LegacyExportApp(ImApp):
             im.separator()
             im.text_wrapped(m.status)
             for path in m.written[-8:]:
-                im.text_disabled(path)
+                path_line(path)
 
 
 def make_app() -> LegacyExportApp:

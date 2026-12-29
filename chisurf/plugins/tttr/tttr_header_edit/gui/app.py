@@ -26,7 +26,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.core.plugin.workspace_input import input_section, spec_for
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button, tool_header
+from chisurf.plugins.emtk_layout import action_button, button_width, tool_header
 
 if TYPE_CHECKING:
     from .editor import HeaderEditor
@@ -198,13 +198,14 @@ class HeaderEditorGui(TourTarget):
         type_names = list(self.model.TYPE_MAPPING.values())
         type_names.extend(row["type"] for row in self._rows if row["type"] not in type_names)
         rows = self._rows
-        table_h = max(float(box[3]) - 92.0, 120.0)
+        table_h = max(im.get_content_region_avail()[1], 4 * im.get_frame_height())
+        type_w = max(map(button_width, type_names)) + im.get_frame_height()  # its arrow
         if im.begin_table("header_tags", 5, _TABLE_FLAGS, (0, table_h)):
             im.table_setup_column("Name", im.TableColumnFlags.WIDTH_STRETCH, 1.0)
-            im.table_setup_column("Type", im.TableColumnFlags.WIDTH_FIXED, 110.0)
+            im.table_setup_column("Type", im.TableColumnFlags.WIDTH_FIXED, type_w)
             im.table_setup_column("Value", im.TableColumnFlags.WIDTH_STRETCH, 1.0)
-            im.table_setup_column("Index", im.TableColumnFlags.WIDTH_FIXED, 46.0)
-            im.table_setup_column("", im.TableColumnFlags.WIDTH_FIXED, 30.0)
+            im.table_setup_column("Index", im.TableColumnFlags.WIDTH_FIXED, button_width("0000"))
+            im.table_setup_column("", im.TableColumnFlags.WIDTH_FIXED, button_width("✕"))
             im.table_headers_row()
             for i, row in enumerate(rows):
                 im.table_next_row()
