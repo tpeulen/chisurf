@@ -21,9 +21,6 @@ import numpy as np
 #: Nyquist, and a square wave folds back over itself.
 SAMPLE_RATE = 44100
 
-#: Musical contexts a game may be in.
-CONTEXTS = ("overworld", "town", "battle", "underworld", "victory")
-
 #: Where the shipped recorded audio lives: two zips of IMA ADPCM clips, one of
 #: music and one of sound effects. Archives rather than 517 loose files, which
 #: would be 517 git objects for no gain; `zipfile` reads a named entry out of

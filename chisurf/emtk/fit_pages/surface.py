@@ -26,9 +26,6 @@ from chisurf.core.support.messages import plain_message
 
 logger = logging.getLogger(__name__)
 
-#: The surface's background, the dark chrome every emtk tool shares.
-BACKGROUND = (30, 32, 38)
-
 
 @dataclass
 class _Page:

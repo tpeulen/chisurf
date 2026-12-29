@@ -1032,12 +1032,6 @@ class FittingParameterSection(Section):
     label: str = ""
     #: Hide the name label (useful when the name is shown in a surrounding grid).
     hide_label: bool = False
-    #: Hide the error estimate field.
-    hide_error: bool = False
-    #: Disable bounds controls entirely.
-    hide_bounds: bool = False
-    #: Hide the link checkbox.
-    hide_link: bool = False
     #: Whether the fix checkbox is shown.
     fixable: bool = True
     #: Significant digits shown in the value spinbox.

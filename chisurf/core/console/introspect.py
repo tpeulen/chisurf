@@ -10,7 +10,6 @@ import typing
 __all__ = ["CallTip", "calltip", "info", "format_info"]
 
 _SAFE_EXPR = re.compile(r"^[A-Za-z_]\w*(?:\.\w+|\[[^\]\[()]*\])*$")
-_OPENERS = {")": "(", "]": "[", "}": "{"}
 
 
 @dataclasses.dataclass

@@ -29,22 +29,6 @@ LANGUAGE_DISPLAY_NAMES = {
     "ru": "Русский",
 }
 
-#: Flag emoji per locale, for the compact flag-dropdown switchers. English maps
-#: to the Union Jack (🇬🇧) rather than the US flag — ChiSurf's UI English follows
-#: British conventions. Locales without an entry fall back to a globe (🌐).
-LANGUAGE_FLAGS = {
-    "en": "🇬🇧",
-    "de": "🇩🇪",
-    "fr": "🇫🇷",
-    "es": "🇪🇸",
-    "it": "🇮🇹",
-    "pt": "🇵🇹",
-    "nl": "🇳🇱",
-    "ja": "🇯🇵",
-    "zh": "🇨🇳",
-    "ru": "🇷🇺",
-}
-
 _installed = False
 
 

@@ -808,14 +808,13 @@ which both draw through `CanvasRenderer.frame_arguments` (label quads in `chrome
 
 S6 landed: `s6-retire-qt-shell` merged as 855e54604 (43 conflicts resolved: S6's
 deletions stand; the branch's own leftovers fixed in 4715fdfd4 — the four tests whose
-probes drove the Qt Main now carry strict xfail naming the remaining port: an emtk-shell
-session/history probe that saves and reopens `.cs.pto` widget facts. The acquisition
+probes drove the Qt Main are gone with it. The acquisition
 screenshot test followed its probe out; its five-live-pages contract is covered by the
 acq plugin's native tests).
 
 Open ports from the merge, in priority order:
-1. emtk-shell session restore + history (undo/redo across reopen) probes — the two
-   strict-xfail pairs in test_project_window_restore / test_project_history_restore.
+1. Plot settings, panel split and zoom of a fit window in a project: open in
+   [known issues](../references/known-issues.md).
 2. Licence axis: chisurf is planned to go MIT. Qt is out of the code (zero imports;
    the three remaining grep hits are guards that assert Qt stays out). The GPL
    LICENSE file and the `GPL-3.0-or-later AND CC-BY-SA-4.0` pyproject field remain

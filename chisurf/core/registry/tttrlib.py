@@ -25,8 +25,6 @@ BURST_SEARCH = "burst_search"
 FILE_CONTAINER = "file_container"
 #: The registry category holding the MLE lifetime fit models (fit23/24/25/26).
 FIT_MODEL = "fit"
-#: The registry category holding the shared DecayMLE construction inputs.
-FIT_SETUP = "fit_setup"
 
 
 def registry() -> dict[str, dict[str, typing.Any]]:

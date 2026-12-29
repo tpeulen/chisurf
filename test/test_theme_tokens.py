@@ -130,8 +130,6 @@ _EXEMPT = ("chisurf/plugins/misc/games/", "chisurf/emtk/splash.py", "chisurf/_fa
 #: from the theme. Data colours (a series, a gate, a region, a graph edge) and accent rims
 #: are free to be constants.
 _SURFACE_NAME = re.compile(r"(^|_)(BG|BACKDROP|BACKGROUND|PANEL|TITLE|TEXT|DIM|BRIGHT|GRID)(_|$)")
-#: Calls whose ``background=`` paints a Qt host: dies with the Qt host, not an emtk surface.
-_QT_HOST_CALLS = {"ControlHost", "QtHost", "_QtHost"}
 
 
 def _emtk_file(path: pathlib.Path) -> bool:
@@ -164,30 +162,18 @@ def draw_literal_findings(path: pathlib.Path, root: pathlib.Path = _ROOT) -> lis
 def surface_constant_findings(path: pathlib.Path, root: pathlib.Path = _ROOT) -> list[str]:
     """Module colour constants named as a surface or its text that are drawn with.
 
-    A constant only exported (``__all__``) or only handed to a Qt host's ``background=``
-    is not drawn by emtk and is not reported (:func:`qt_host_only_constants` lists those).
+    A constant that is only exported (``__all__``) is not drawn and is not reported.
     """
     try:
         tree = ast.parse(path.read_text(encoding="utf-8"))
     except (SyntaxError, UnicodeDecodeError):
         return []
     found = []
+    read = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
     for name, lineno in _surface_constants(tree):
-        uses = _uses(tree, name)
-        if any(not qt for qt in uses):
+        if name in read:
             found.append(f"{path.relative_to(root)}:{lineno}: {name} is drawn; name a theme colour")
     return found
-
-
-def qt_host_only_constants(path: pathlib.Path) -> list[str]:
-    """Surface constants of *path* used only as a Qt host's background (the Qt-retirement list)."""
-    try:
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-    except (SyntaxError, UnicodeDecodeError):
-        return []
-    return [
-        name for name, _ in _surface_constants(tree) if (uses := _uses(tree, name)) and all(uses)
-    ]
 
 
 def _colour_constant(node: ast.AST) -> bool:
@@ -214,25 +200,6 @@ def _surface_constants(tree: ast.Module):
             yield node.targets[0].id, node.lineno
 
 
-def _uses(tree: ast.Module, name: str) -> list[bool]:
-    """One entry per read of *name*: True when it is a Qt host's ``background=``."""
-    qt_reads = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call):
-            callee = getattr(node.func, "id", getattr(node.func, "attr", ""))
-            if callee in _QT_HOST_CALLS:
-                for keyword in node.keywords:
-                    if keyword.arg == "background":
-                        for sub in ast.walk(keyword.value):
-                            if isinstance(sub, ast.Name) and sub.id == name:
-                                qt_reads.add(id(sub))
-    return [
-        id(node) in qt_reads
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Name) and node.id == name and isinstance(node.ctx, ast.Load)
-    ]
-
-
 def test_no_emtk_window_draws_a_literal_colour():
     drift = [hit for path in _shipped() if _emtk_file(path) for hit in draw_literal_findings(path)]
     assert not drift, "\n".join(drift)
@@ -253,7 +220,6 @@ def test_no_emtk_window_draws_a_dark_only_surface_constant():
         ("p.fill_rect(x, y, w, h, style.PLOT_BG)", 0, 0),
         ("PANEL_BG = (38, 41, 48, 255)\np.fill_rect(0, 0, 1, 1, PANEL_BG)", 0, 1),
         ("WINDOW_BG = (30, 32, 38, 255)\n__all__ = ['WINDOW_BG']", 0, 0),
-        ("WINDOW_BG = (30, 32, 38, 255)\nhost = ControlHost(app, background=WINDOW_BG[:3])", 0, 0),
         ("ACCENT_BLUE = (31, 119, 180, 255)\nplot(ACCENT_BLUE)", 0, 0),
     ],
 )

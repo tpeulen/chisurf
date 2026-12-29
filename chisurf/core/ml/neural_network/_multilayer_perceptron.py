@@ -18,9 +18,6 @@ from ._stochastic_optimizers import AdamOptimizer
 
 __all__ = ["MLPRegressor"]
 
-#: Fraction held out for early stopping when enabled.
-_VALIDATION_FRACTION = 0.1
-
 
 class MLPRegressor(BaseEstimator):
     """Multi-layer perceptron regressor trained with Adam.

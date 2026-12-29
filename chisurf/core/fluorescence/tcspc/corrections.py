@@ -2,11 +2,6 @@ from __future__ import annotations
 
 import numpy as np
 
-#: Largest per-pulse detection probability Coates' eq. 4 is evaluated at. A
-#: probability of exactly one corresponds to a detection in every excitation
-#: pulse and makes ``-log(1 - p)`` diverge.
-MAX_DETECTION_PROBABILITY = 1.0 - 1e-12
-
 
 def compute_linearization_table(
     data: np.ndarray,

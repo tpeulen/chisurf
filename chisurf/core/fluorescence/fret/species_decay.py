@@ -43,7 +43,6 @@ from chisurf.core.fluorescence.general import (
 from chisurf.core.fluorescence.tcspc.convolve import convolve_decay, periodic_shift
 
 STATES = ("d_only", "da", "a_only")
-_ROLES = ("parallel", "perpendicular")
 
 
 @dataclass

@@ -9,7 +9,6 @@ in plots but also constants as the Avogadros number.
 from chisurf.core.settings import structure_data
 
 quencher = structure_data.get("Quencher", {})
-quencher_names = quencher.keys()
 """Definition of quenching amino-acids and quenching atoms of quencher"""
 
 MAX_BONDS = structure_data.get("MAX_BONDS", {})
@@ -37,53 +36,7 @@ MW_DICT = structure_data.get("MW_DICT", {})
 water should be subtracted for each peptide bond to calculate a protein
 molecular weight."""
 
-MW_H2O = 18.0
-"""Molecular weight of water"""
-
 VDW_DICT = dict((key, _periodic_table[key]["vdW radius"]) for key in _periodic_table.keys())
 """Dictionary of van der Waal radii
 CR - coarse grained Carbon/Calpha
 """
-
-# --------------------------------------------------------------------------- #
-# Amino acid name data
-# DON'T CHANGE ORDER!!!
-# --------------------------------------------------------------------------- #
-
-_aa_index = [
-    ("ALA", "A"),  # 0
-    ("CYS", "C"),  # 1
-    ("ASP", "D"),  # 2
-    ("GLU", "E"),  # 3
-    ("PHE", "F"),  # 4
-    ("GLY", "G"),  # 5
-    ("HIS", "H"),  # 6
-    ("ILE", "I"),  # 7
-    ("LYS", "K"),  # 8
-    ("LEU", "L"),  # 9
-    ("MET", "M"),  # 10
-    ("ASN", "N"),  # 11
-    ("PRO", "P"),  # 12
-    ("GLN", "Q"),  # 13
-    ("ARG", "R"),  # 14
-    ("SER", "S"),  # 15
-    ("THR", "T"),  # 16
-    ("VAL", "V"),  # 17
-    ("TRP", "W"),  # 18
-    ("TYR", "Y"),  # 19
-    ("cisPro", "cP"),  # 20
-    ("transPro", "tP"),  # 21
-    ("CYX", "C"),  # 22  in Amber CYS with disulfide-bridge
-    ("HIE", "H"),  # 22  in Amber CYS with disulfide-bridge
-]
-
-AA3_TO_AA1 = dict(_aa_index)
-AA1_TO_AA3 = dict([(aa[1], aa[0]) for aa in _aa_index])
-AA3_TO_ID = dict([(aa[0], i) for i, aa in enumerate(_aa_index)])
-
-# --------------------------------------------------------------------------- #
-# PDB record data
-# --------------------------------------------------------------------------- #
-
-# Types of coordinate entries
-COORD_RECORDS = ["ATOM  ", "HETATM"]

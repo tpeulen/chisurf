@@ -23,10 +23,6 @@ from .._gaussian import (
 )
 from ..base import BaseEstimator
 
-#: Log-domain floor for responsibilities: a component with zero weight must not
-#: feed ``0 * log 0 = nan`` into the E-step.
-_LOG_RESP_FLOOR = -np.inf
-
 
 def _n_parameters(covariance_type: str, n_features: int, n_components: int) -> int:
     """Return the number of free parameters a fitted layout holds."""

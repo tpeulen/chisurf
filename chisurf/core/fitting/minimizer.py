@@ -1094,33 +1094,6 @@ def _normalize_noise(name: str) -> str:
     return normalize_noise_model(name)
 
 
-#: Amplitude below which a decay species is not worth reconvolving, relative
-#: to the largest amplitude in the spectrum.
-#:
-#: Measured on a FRET decay over the 96-point distance axis (a Gaussian at
-#: 45 A with sigma 6, one donor lifetime, 20% donor-only), against the
-#: unpruned curve:
-#:
-#: ==========  =======  ==============================  ==============
-#: threshold   species  max abs. curve change / peak    decay node
-#: ==========  =======  ==============================  ==============
-#: 0 (exact)   97       0                               194 us
-#: ``1e-14``   53       1.0e-15                         108 us
-#: ``1e-12``   44       5.2e-14                         90 us
-#: ``1e-10``   37       2.0e-11                         --
-#: ``1e-6``    26       2.1e-7                          --
-#: ==========  =======  ==============================  ==============
-#:
-#: ``1e-14`` is chosen because the change it makes to the curve is **smaller
-#: than the change from summing the same species in a different order** --
-#: it is not a trade of accuracy for speed, it is declining to compute terms
-#: that double precision cannot represent the contribution of. The looser
-#: values are real trades and are deliberately not taken.
-#:
-#: A plain multi-exponential is unaffected: it has one species per fitted
-#: lifetime and they all carry weight.
-AMPLITUDE_THRESHOLD = 1e-14
-
 #: MINPACK's `info` values that mean the fit converged.
 _SUCCESS = (1, 2, 3, 4)
 

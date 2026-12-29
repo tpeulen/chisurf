@@ -30,7 +30,6 @@ _chisurf_user_cache_dir.mkdir(parents=True, exist_ok=True)
 # Path constants
 chisurf_settings_path = get_path("settings")
 chisurf_root = get_path("chisurf")
-macro_path = chisurf_root / "macros"
 plugin_path = chisurf_root / "plugins"
 
 # Copy settings files if not already present

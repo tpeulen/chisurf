@@ -236,7 +236,6 @@ _B = typing.TypeVar("_B", bound="Base")
 
 
 class Base:
-    _verbose = cs.core.settings.cs_settings["verbose"]
     supported_save_file_types: typing.List[str] = ["yaml", "json"]
     meta_data: typing.Dict = dict()
     # Global index of all live Base instances keyed by unique_identifier.

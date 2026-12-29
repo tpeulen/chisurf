@@ -141,8 +141,6 @@ class TrajectoryFile(_Trajectory, chisurf.core.base.Base):
 
     """
 
-    parameterNames = ["rmsd", "drmsd", "energy", "chi2"]
-
     def __init__(
         self,
         p_object,

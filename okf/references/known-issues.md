@@ -4,6 +4,19 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## A project does not keep the plot settings, the panel split and the zoom (found 2026-12-29)
+
+status: open — with the owner. Nothing of the science is lost: data, fits, parameters, links and the current fit come back.
+
+A user sets a logarithmic axis or a plot option in a fit window, drags the split between the panels or zooms in, saves the
+project and opens it again: the fit windows open with the default settings.
+
+**Where to pick this up.** The pages have the functions: `get_settings_state` / `set_settings_state`
+(`chisurf/emtk/fit_pages/pages/plotbase.py`) and `get_state` / `set_state` of the line plot
+(`chisurf/emtk/fit_pages/pages/lineplot/lineplot.py`). Nothing calls them. `chisurf/macros/core_fit.py` writes `ui_state` with
+the number of the current fit only; it is the place for one record per fit, and `chisurf/emtk/shell_session.py` reads it after
+it has opened the fit windows. Recommendation: do it, one record per page, and leave out what a page does not know.
+
 ## A modelled response leaves an error in the lifetimes (found 2026-12-28)
 
 status: open — a limit of the approximation, visible as a χ²r above 1; nothing is planned.
@@ -1044,19 +1057,8 @@ change to `dyes.py`.
 
 ## Project restore: what "reopens 1:1" covers (2026-10-05)
 
-status: withdrawn 2026-12-28 — a description of what is restored, not a defect; `test/gui/test_project_window_restore.py` holds it.
-
-Measured by `test/gui/test_project_window_restore.py` (save in one process, open in
-a fresh one, compare widget-level facts; plain, one window maximized, and tabbed
-view mode): main geometry and docks, MDI view mode, active window and stacking,
-each fit window's geometry, maximized/minimized state, plot tab, code view, plot
-dock layout, every plot's and controller's state, and on-screen panel ranges
-including a mouse zoom -- all equal. Out of scope by the owner's decision
-(2026-10-05, "omitting plugins is fine", "no need to restore all"): open
-tool/plugin windows and scroll positions inside the Analysis dock editors.
-The Fit page's ~1.4e16 counts axis (an IRF tail underflowed to 1e-313 on a log
-axis) is fixed in chiplot (`LOG_AUTOSCALE_DECADES`, 12); the IRF tail still fills
-the lower part of that panel -- a tighter cap is a judgment call, not a defect.
+status: withdrawn 2026-12-28 — a description of a former window, not a defect. What a project keeps of a fit window is in "A
+project does not keep the plot settings, the panel split and the zoom" above.
 
 ## ndX recovery: intermittent mixed-Qt test-process crash (2026-10-03)
 

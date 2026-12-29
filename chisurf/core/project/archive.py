@@ -19,13 +19,6 @@ PROJECT_JSON = "project.json"
 HISTORY_FILENAME = "history.jsonl"
 DATA_DIR = "data"
 
-# V5 MMFDB artifact layer
-MMFDB_DIR = "mmfdb"
-MMFDB_MANIFEST_JSON = "mmfdb/manifest.json"
-MMFDB_PROVENANCE_JSONL = "mmfdb/provenance.jsonl"
-MMFDB_OBJECTS_DIR = "mmfdb/objects"
-EXPORT_JSON = "export.json"
-
 
 class ProjectArchive:
     """The entries of a ChiSurf project in memory; each is one PTO object when saved."""

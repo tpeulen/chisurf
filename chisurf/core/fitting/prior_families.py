@@ -34,8 +34,6 @@ PRIOR_FAMILY_SPECS = [
 PRIOR_KIND_TO_SPEC = {kind: (label, params) for (label, kind, params) in PRIOR_FAMILY_SPECS}
 
 #: The selector's entry for the uniform/box prior: "no smooth prior, just bounds".
-PRIOR_KIND_BOX = "box"
-#: Label of the Box entry.
 BOX_LABEL = "Box (bounds only)"
 
 
