@@ -104,4 +104,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/tttr/tttr_image_browser/`
 - Manifest: {src}`chisurf/plugins/tttr/tttr_image_browser/manifest.json`
 - UI spec: {src}`chisurf/plugins/tttr/tttr_image_browser/gui/browser.view.json`
-- UI spec: {src}`chisurf/plugins/tttr/tttr_image_browser/gui/browser_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/tttr/tttr_image_browser/gui/browser.view.json`

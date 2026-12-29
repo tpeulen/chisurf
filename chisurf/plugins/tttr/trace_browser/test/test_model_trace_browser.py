@@ -390,9 +390,7 @@ def test_fractional_bin_widths_have_distinct_cache_signatures():
     p = pathlib.Path(__file__)
     assert m.trace_signature(p, 0.25) != m.trace_signature(p, 0.75)
     # and the form takes them: >= 3 decimals and a minimum below 1 ms
-    spec = json.loads(
-        (HERE.parent / "gui" / "trace_browser_emtk.view.json").read_text(encoding="utf-8")
-    )
+    spec = json.loads((HERE.parent / "gui" / "trace_browser.view.json").read_text(encoding="utf-8"))
 
     def find(node):
         if isinstance(node, dict):

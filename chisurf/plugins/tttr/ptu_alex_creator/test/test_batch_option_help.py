@@ -48,7 +48,7 @@ def ui(tmp_path, monkeypatch):
 
 def test_batch_metadata_explains_both_operations_and_keeps_actual_values():
     """The two existing choices acquire distinct operational notes, not new option values."""
-    spec = json.loads((GUI / "alex_emtk.view.json").read_text())
+    spec = json.loads((GUI / "alex.view.json").read_text())
     choice = batch_choice(spec)
     assert choice["descriptions"] == [CONVERT_NOTE, MERGE_NOTE]
     assert choice["options"] == ["convert", "merge"]
@@ -77,7 +77,7 @@ def test_description_arrays_translate_without_translating_option_values(ui, loca
     from chisurf.plugins.tttr.ptu_alex_creator.gui.app import translated
 
     set_locale(locale)
-    original = json.loads((GUI / "alex_emtk.view.json").read_text())
+    original = json.loads((GUI / "alex.view.json").read_text())
     changed = translated(original)
     notes = batch_choice(changed)["descriptions"]
     assert notes == [tr(CONVERT_NOTE), tr(MERGE_NOTE)]

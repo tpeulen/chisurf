@@ -189,8 +189,8 @@ def test_picked_streams_and_their_setup_row_are_used(ui, tmp_path):
     assert ui.shown("1 photon stream(s) queued. Press Compute.")
 
 
-def test_handed_photon_streams_land_in_the_queue_and_legacy_bursts_do_not(ui, tmp_path):
-    """Photon streams only: the legacy .bst/.bur layouts are not inputs any more."""
+def test_handed_photon_streams_land_in_the_queue_and_burst_files_do_not(ui, tmp_path):
+    """Photon streams only: .bst/.bur files are not inputs."""
     bur = tmp_path / "BH_SPC132.bur"
     bur.write_text("First File\tLast File\tFirst Photon\tLast Photon\nunits\n0\t0\t10\t500\n")
     ui.feed(SPC, bur)

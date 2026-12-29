@@ -499,7 +499,7 @@ class HistogramApp(TourTarget, ImApp):
 
     def transfer_loaded(self):
         """Hand the saved decay on: to the injected *add_dataset*, else into Datasets, else
-        through the legacy action path (the saved file)."""
+        through the action that opens the saved file."""
         if not self.add_dataset:
             name = self.to_workspace()
             if name:

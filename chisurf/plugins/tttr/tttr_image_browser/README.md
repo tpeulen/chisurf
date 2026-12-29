@@ -23,4 +23,4 @@ An interactive browser for folders of TTTR (time-tagged time-resolved) scan file
 - Command line: `tttr-image-browser list|load|export-tiff|contract` (see `cli/main.py`).
 
 The guide is `docs/guides/86_image_browser.md`. The Qt-free model is `gui/model.py` (it extends the view model of the Qt tool,
-`gui/view_model.py`); the emtk window is `gui/app.py` with its spec `gui/browser_emtk.view.json`.
+`gui/view_model.py`); the emtk window is `gui/app.py` with its spec `gui/browser.view.json`.

@@ -8,7 +8,7 @@ module draws page 0 with the shared emtk setup editor
 the editor's result to :meth:`.model.TraceBrowserModel.accept_setup` (which derives
 the selected channels exactly as the Qt tool does) and switches the page.
 
-Page 1 is the form of ``trace_browser_emtk.view.json`` drawn by
+Page 1 is the form of ``trace_browser.view.json`` drawn by
 :func:`emtk.view_form.draw_form` (back button, folder, Open, include-subfolders,
 rating filter, bin window, y range, Clear, Clear caches and the file table, a
 ``data_table`` section whose rating and notes columns are editable), next to the "Trace
@@ -305,7 +305,7 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
         self._notes_dirty_for: Path | None = None
         self._queue: deque[tuple[str, tuple]] = deque()
         self._reported_error = ""
-        self.spec = json.loads((HERE / "trace_browser_emtk.view.json").read_text(encoding="utf-8"))
+        self.spec = json.loads((HERE / "trace_browser.view.json").read_text(encoding="utf-8"))
         from chisurf.core.plugin.workspace_input import spec_for, with_workspace_input
 
         found = spec_for(json.loads((HERE.parent / "manifest.json").read_text(encoding="utf-8")))

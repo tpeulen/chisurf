@@ -23,8 +23,6 @@ from chisurf.plugins.core.formats.photon_views import MARKER, photon_mask
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "splitter.view.json"
-
 
 def read_tttr(path: str, tttr_type: str | None = None):
     """The photon stream at *path*, as stored: a TTTR file through :mod:`tttrlib`, a photon stream
@@ -69,12 +67,6 @@ _WITHOUT_MARKERS = {
 
 class SplitterViewModel:
     """State + logic for the TTTR Split / Convert tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``splitter.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         #: The files the last split wrote, and ``{input: files}`` of the last batch run.

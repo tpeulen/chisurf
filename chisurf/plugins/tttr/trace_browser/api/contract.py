@@ -11,14 +11,6 @@ METHOD_LOAD_TRACE = "trace_browser.traces.load"
 METHOD_EXPORT_CSV = "trace_browser.export.csv"
 METHOD_CONTRACT = "trace_browser.contract.describe"
 
-LEGACY_METHODS = {
-    "trace_browser.list_files": METHOD_LIST_FILES,
-    "trace_browser.get_metadata": METHOD_GET_METADATA,
-    "trace_browser.set_metadata": METHOD_SET_METADATA,
-    "trace_browser.load_trace": METHOD_LOAD_TRACE,
-    "trace_browser.export_csv": METHOD_EXPORT_CSV,
-}
-
 
 def service_success(result: Any) -> dict[str, Any]:
     """Return a successful RPC envelope."""
@@ -48,5 +40,4 @@ def contract_descriptor() -> dict[str, Any]:
             METHOD_EXPORT_CSV,
             METHOD_CONTRACT,
         ],
-        "legacy_aliases": LEGACY_METHODS,
     }

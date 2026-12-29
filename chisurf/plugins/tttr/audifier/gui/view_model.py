@@ -35,7 +35,6 @@ from ..core import (
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "audifier.view.json"
 
 from ..lifetime_analysis import compute_lifetime_waterfall
 
@@ -44,12 +43,6 @@ class AudifierViewModel:
     """State + logic for the TTTR Audifier tool (no Qt)."""
 
     CHORD_TYPES = list(CHORD_TYPE_NAMES)
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``audifier.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         # ── AutoForm-bound audio parameters ─────────────────────────────

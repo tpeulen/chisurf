@@ -111,4 +111,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/tttr/ptu_alex_creator/`
 - Manifest: {src}`chisurf/plugins/tttr/ptu_alex_creator/manifest.json`
 - UI spec: {src}`chisurf/plugins/tttr/ptu_alex_creator/gui/alex.view.json`
-- UI spec: {src}`chisurf/plugins/tttr/ptu_alex_creator/gui/alex_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/tttr/ptu_alex_creator/gui/alex.view.json`

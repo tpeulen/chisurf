@@ -12,10 +12,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from chisurf.plugins.tttr.tttr_lut_tools.core.tac_lut import (
-    compute_lut_from_files,
-    load_microtimes,
-)
+from chisurf.plugins.tttr.tttr_lut_tools.api.compute import compute_lut_from_files
+from chisurf.plugins.tttr.tttr_lut_tools.api.io import load_microtimes
 from chisurf.plugins.tttr.tttr_lut_tools.demo import make_demo
 
 

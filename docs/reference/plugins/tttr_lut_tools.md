@@ -181,4 +181,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/tttr/tttr_lut_tools/`
 - Manifest: {src}`chisurf/plugins/tttr/tttr_lut_tools/manifest.json`
 - UI spec: {src}`chisurf/plugins/tttr/tttr_lut_tools/gui/lut_compute.view.json`
-- UI spec: {src}`chisurf/plugins/tttr/tttr_lut_tools/gui/lut_tools_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/tttr/tttr_lut_tools/gui/lut_tools.view.json`

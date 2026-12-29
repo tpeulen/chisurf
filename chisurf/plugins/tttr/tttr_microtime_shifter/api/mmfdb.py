@@ -67,8 +67,7 @@ def _file_md5(path: str) -> str:
 def active_mmfdb_connection() -> MMFDBClientBase | None:
     """Open the configured MMFDB for a GUI composition root.
 
-    This compatibility-named helper never reads the result registry's process
-    global. Computational pipelines receive the returned connection explicitly.
+    It never reads the result registry's process global. Computational pipelines receive the returned connection explicitly.
     """
     try:
         from mmfdb.repository import MFDatabase

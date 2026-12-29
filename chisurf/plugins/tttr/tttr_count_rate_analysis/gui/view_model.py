@@ -24,17 +24,9 @@ from chisurf.plugins.core.formats.photon_views import photons_only
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "count_rate.view.json"
-
 
 class CountRateViewModel:
     """State + logic for the Count Rate Analysis tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``count_rate.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         self.files: list[str] = []

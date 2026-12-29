@@ -54,7 +54,7 @@ def run_name(time_window_s: float) -> str:
 def save_bst(bids: np.ndarray, path: str | Path) -> None:
     """Save a BID array as a tab-separated ``.bst`` file.
 
-    The legacy exchange format, kept for tools outside ChiSurf that read it;
+    The exchange format of tools outside ChiSurf;
     ChiSurf's own output is the container (:func:`compute_and_save`).
 
     Parameters
@@ -90,9 +90,8 @@ def compute_and_save(
     The windows are a burst selection of the measurement -- one run in its own
     container, named by the window length, replacing an earlier run with the
     same window on re-computation. Every burst reader in ChiSurf (the burst
-    tools, the microtime histogram's burst gates) finds them there; the loose
-    ``.bst`` file this used to write is the legacy exchange format
-    (:func:`save_bst`), not this tool's output.
+    tools, the microtime histogram's burst gates) finds them there; a loose
+    ``.bst`` file for other programs is written by :func:`save_bst`.
 
     Parameters
     ----------

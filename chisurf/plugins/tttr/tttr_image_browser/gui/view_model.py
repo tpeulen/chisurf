@@ -19,7 +19,6 @@ from ..gui.client import TTTRImageBrowserClient
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "browser.view.json"
 
 #: Rating-filter choices (label → minimum/exact rating predicate).
 RATING_FILTERS = ["All", "≥ 1★", "≥ 2★★", "≥ 3★★★", "Only 0★"]
@@ -40,12 +39,6 @@ class ImageBrowserViewModel:
         self._files: list[dict] = []
         self._mosaic_cache: dict[str, dict] = {}
         self._observers: list[Callable[[str], None]] = []
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── observers ──
     def add_observer(self, cb: Callable[[str], None]) -> None:

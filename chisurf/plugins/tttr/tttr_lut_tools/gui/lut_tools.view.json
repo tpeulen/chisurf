@@ -1,5 +1,5 @@
 {
-  "_comment": "TTTR LUT Tools, native emtk window. Drawn by emtk.view_form over LutToolModel (gui/model.py). Panels: 'header' (flow hint, Add all channels, Apply, tab choice), 'files' (input files), 'compute' (tab 1: Compute LUT), 'assign' (tab 2: settings.tttr.json), 'status' (last message). The two plots are drawn by gui/app.py (a spec cannot draw a plot).",
+  "_comment": "TTTR LUT Tools, drawn by emtk.view_form over LutToolModel (gui/model.py). Panels: 'header' (flow hint, Add all channels, Apply, tab choice), 'files' (input files), 'compute' (tab 1: Compute LUT), 'assign' (tab 2: settings.tttr.json), 'status' (last message). The two plots are drawn by gui/app.py (a spec cannot draw a plot).",
   "title": "TTTR LUT Tools",
   "window": {"width": 1100, "height": 720},
   "sections": [

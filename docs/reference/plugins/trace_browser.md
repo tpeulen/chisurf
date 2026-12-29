@@ -96,4 +96,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/tttr/trace_browser/`
 - Manifest: {src}`chisurf/plugins/tttr/trace_browser/manifest.json`
-- UI spec: {src}`chisurf/plugins/tttr/trace_browser/gui/trace_browser_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/tttr/trace_browser/gui/trace_browser.view.json`

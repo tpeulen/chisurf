@@ -27,7 +27,6 @@ import tttrlib
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "header.view.json"
 
 #: File-dialog filter listing the containers :mod:`tttrlib` can auto-detect.
 OPEN_FILTER = (
@@ -77,12 +76,6 @@ class HeaderEditorViewModel:
         0xFFFFFFFF: "BinaryBlob",
     }
     REVERSE_TYPE_MAPPING = {v: k for k, v in TYPE_MAPPING.items()}
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``header.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     #: Events listed in the photon preview table.
     _PHOTON_ROWS = 400
@@ -216,9 +209,6 @@ class HeaderEditorViewModel:
         except Exception:
             logger.debug("photon preview failed", exc_info=True)
             self.photon_rows, self.photon_summary = [], ""
-
-    #: Backwards-compatible alias for :meth:`load_file`.
-    load_ptu = load_file
 
     @staticmethod
     def _detect_container(path: str, tttr) -> str:
