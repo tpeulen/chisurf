@@ -1,4 +1,4 @@
-"""Detector names ``emission|excitation``; the historic green / red / yellow read as aliases."""
+"""Detector names ``emission|excitation``; green / red / yellow read as their words."""
 
 from chisurf.core.fluorescence import detector_names as dn
 
@@ -19,7 +19,7 @@ def test_the_default_names_cover_three_colour_fret_in_wavelength_order():
     assert dn.TWO_COLOUR == ("G|G", "R|G", "R|R")
 
 
-def test_historic_names_are_aliases():
+def test_one_word_stands_for_a_detector():
     assert [dn.canonical(n) for n in ("green", "Red", "YELLOW", "blue")] == [
         "G|G",
         "R|G",
@@ -39,12 +39,12 @@ def test_labels_and_file_names():
     assert dn.slug("R|G") == "R-G"
 
 
-def test_a_setup_is_read_under_the_names_and_the_store_converted_once(tmp_path):
+def test_a_setup_is_read_under_the_names(tmp_path):
     import json
 
     from chisurf.core.setup_channel_definition import ChannelDefinition, with_detector_names
 
-    data, changed = with_detector_names(
+    data = with_detector_names(
         {
             "detectors": {
                 "green": {"chs": [0, 2]},
@@ -54,9 +54,9 @@ def test_a_setup_is_read_under_the_names_and_the_store_converted_once(tmp_path):
             "optical_config": {"detectors": [{"name": "green"}]},
         }
     )
-    assert changed and list(data["detectors"]) == ["G|G", "R|G", "R|R"]
+    assert list(data["detectors"]) == ["G|G", "R|G", "R|R"]
     assert data["optical_config"]["detectors"][0]["name"] == "G|G"
-    assert with_detector_names(data)[1] is False
+    assert with_detector_names(data) == data
 
     path = tmp_path / "setups.json"
     path.write_text(
@@ -73,8 +73,7 @@ def test_a_setup_is_read_under_the_names_and_the_store_converted_once(tmp_path):
     definition.refresh_setups()
     assert list(definition.setups["lab"]["detectors"]) == ["G|G", "R|G"]
     stored = json.loads(path.read_text())["setups"]
-    assert list(stored["lab"]["detectors"]) == ["G|G", "R|G"]  # converted in the store, once
-    assert list(stored["theirs"]["detectors"]) == ["green"]  # another user's setup is not rewritten
+    assert list(stored["lab"]["detectors"]) == ["green", "red"]  # reading rewrites nothing
     definition.select_setup("theirs")
     assert list(definition.data["detectors"]) == ["G|G"]  # but read under the names
 

@@ -142,7 +142,7 @@ def fcs_setups_summary() -> dict:
 
     # The FCS loader is MMFDB-first with a quiet JSON fallback (no dialogs).
     try:
-        data = load_fcs_channel_setups(skip_migration=True)
+        data = load_fcs_channel_setups()
         n = len((data or {}).get("setups", {}) or {})
     except Exception:
         n = None

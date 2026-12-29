@@ -2,7 +2,6 @@
 
 import copy
 import json
-import logging
 from pathlib import Path
 
 import numpy as np
@@ -128,28 +127,23 @@ def _row_data(row, db):
     return data
 
 
-def with_detector_names(data: dict) -> tuple[dict, bool]:
+def with_detector_names(data: dict) -> dict:
     """*data* (a setup) with its detectors under their ``emission|excitation`` names (green ->
-    G|G, red -> R|G, yellow -> R|R; :mod:`chisurf.core.fluorescence.detector_names`) -- in the
-    detector table and the optical configuration -- and whether anything changed."""
+    G|G, red -> R|G, yellow -> R|R; :mod:`chisurf.core.fluorescence.detector_names`), in the
+    detector table and the optical configuration."""
     from chisurf.core.fluorescence import detector_names as dn
 
     out = copy_setup(data)
-    detectors = out.get("detectors") or {}
-    renamed = dn.canonical_detectors(detectors)
-    changed = list(renamed) != list(detectors)
-    out["detectors"] = renamed
+    out["detectors"] = dn.canonical_detectors(out.get("detectors") or {})
     for detector in (out.get("optical_config") or {}).get("detectors", []) or []:
         if isinstance(detector, dict) and detector.get("name"):
-            new = dn.canonical(detector["name"])
-            changed |= new != detector["name"]
-            detector["name"] = new
-    return out, changed
+            detector["name"] = dn.canonical(detector["name"])
+    return out
 
 
 class ChannelDefinition:
     def __init__(self, settings=None, file_path=None, db=None):
-        self.data = with_detector_names(settings or {})[0]
+        self.data = with_detector_names(settings or {})
         self.data.setdefault("detectors", {})
         self.data.setdefault("windows", {})
         self.data.setdefault(
@@ -254,42 +248,12 @@ class ChannelDefinition:
 
     def apply_setups_payload(self, payload):
         """Adopt a payload of :meth:`read_setups_payload`; bumps :attr:`setups_generation`."""
-        self.setups, stale = {}, {}
-        for name, data in (payload.get("setups") or {}).items():
-            self.setups[name], changed = with_detector_names(data)
-            if changed:
-                stale[name] = self.setups[name]
-        if stale:
-            self._store_detector_names(stale)
+        self.setups = {
+            name: with_detector_names(data) for name, data in (payload.get("setups") or {}).items()
+        }
         self.last_used = str(payload.get("last_used") or "")
         self.setups_generation = getattr(self, "setups_generation", 0) + 1
         return sorted(self.setups)
-
-    def _store_detector_names(self, setups: dict) -> None:
-        """Write *setups* -- read with historic detector names -- back under the new names, once
-        (the store then holds none to convert). Only the user's own: a public setup of someone else
-        saved here would become a copy owned by this user."""
-        try:
-            user = store.resolve_active_user_id()
-        except Exception:  # noqa: BLE001 - no user: nothing is written, the names are converted on read
-            return
-        own = {
-            name: {k: v for k, v in data.items() if k != "_owner"}
-            for name, data in setups.items()
-            if data.get("_owner") in (None, user)
-        }
-        if not own:
-            return
-        try:
-            store.save_setups(
-                {"setups": own},
-                CONFIG,
-                self.file_path,
-                save_row_fn=_save_row,
-                get_db_fn=(lambda: self.db) if self.db is not None else None,
-            )
-        except Exception:  # noqa: BLE001 - converted on read again next time
-            logging.getLogger(__name__).exception("could not store the converted detector names")
 
     def refresh_setups(self):
         return self.apply_setups_payload(self.read_setups_payload())
@@ -318,7 +282,7 @@ class ChannelDefinition:
             self.refresh_setups()
         if name not in self.setups:
             raise ValueError(f"Unknown setup: {name}")
-        self.data = with_detector_names(self.setups[name])[0]
+        self.data = with_detector_names(self.setups[name])
         self.data.setdefault("tttr_reading", {})
         self.data.setdefault("channel_luts", {})
         self.data.setdefault("channel_shifts", {})

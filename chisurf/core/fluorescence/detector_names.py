@@ -1,4 +1,4 @@
-"""Detector names: ``emission|excitation`` colours, the names that replace green / red / yellow.
+"""Detector names: ``emission|excitation`` colours.
 
 A detector of a fluorescence setup is named by the colour it detects and the colour that excited
 what it detects, ``E|X``: ``G|G`` is green emission under green (donor) excitation, ``R|G`` red
@@ -7,9 +7,9 @@ excitation (the acceptor directly excited, PIE / ALEX). The colours, in waveleng
 blue ``B``, green ``G``, yellow ``Y`` and red ``R`` -- enough for three-colour FRET (``B|B``,
 ``G|B``, ``R|B``, ``G|G``, ``R|G``, ``R|R``).
 
-Every setup, container, table and export carries these names. A saved setup with the historic
-names is converted once when the store is read (:data:`LEGACY`: ``green`` is ``G|G``, ``red`` is
-``R|G``, ``yellow`` is ``R|R``, ``blue`` is ``B|B``); old burst files are not translated.
+Every setup, container, table and export carries these names. A setup may also call its detectors
+by one word (:data:`WORDS`: ``green`` is ``G|G``, ``red`` is ``R|G``, ``yellow`` is ``R|R``,
+``blue`` is ``B|B``); it is read under the names. The columns of a burst file are not translated.
 
 ``|`` cannot be part of a Windows file name: where a detector names a file, :func:`slug` gives
 ``G-G``.
@@ -49,8 +49,8 @@ ACCEPTOR = "R|G"
 ACCEPTOR_DIRECT = "R|R"
 TWO_COLOUR = (DONOR, ACCEPTOR, ACCEPTOR_DIRECT)
 
-#: Historic name -> name: the one-time conversion of saved setups (:func:`canonical`).
-LEGACY: dict[str, str] = {"green": DONOR, "red": ACCEPTOR, "yellow": ACCEPTOR_DIRECT, "blue": "B|B"}
+#: One word for a detector -> its name (:func:`canonical`).
+WORDS: dict[str, str] = {"green": DONOR, "red": ACCEPTOR, "yellow": ACCEPTOR_DIRECT, "blue": "B|B"}
 
 _NAME = re.compile(r"^([BGYR])\|([BGYR])$")
 
@@ -61,12 +61,12 @@ def is_default(detector: str) -> bool:
 
 
 def canonical(detector: str) -> str:
-    """*detector* under its name: a historic name (any case) becomes ``E|X``; ``g|g`` -> ``G|G``;
+    """*detector* under its name: a word of :data:`WORDS` (any case) becomes ``E|X``; ``g|g`` -> ``G|G``;
     any other name is kept as it is (a user's own name)."""
     text = str(detector)
-    legacy = LEGACY.get(text.strip().lower())
-    if legacy is not None:
-        return legacy
+    word = WORDS.get(text.strip().lower())
+    if word is not None:
+        return word
     if _NAME.match(text.strip().upper()):
         return text.strip().upper()
     return text
@@ -94,7 +94,7 @@ def excitation(detector: str) -> str | None:
 
 
 def find(detectors: Iterable[str], wanted: str) -> str | None:
-    """The detector of *detectors* that is *wanted* -- a name or a historic name -- in the
+    """The detector of *detectors* that is *wanted* -- a name or its word -- in the
     spelling *detectors* uses; ``None`` when there is none (``find(["green"], "G|G") == "green"``)."""
     target = canonical(wanted)
     for detector in detectors:
@@ -109,8 +109,8 @@ ROLES: dict[str, str] = {DONOR: "donor", ACCEPTOR: "acceptor", ACCEPTOR_DIRECT: 
 
 def role(detector: str) -> str | None:
     """``"donor"``, ``"acceptor"`` (FRET-sensitised) or ``"acceptor_direct"`` -- the part
-    *detector* plays in two-colour FRET -- or ``None``. By name (``G|G``, ``R|G``, ``R|R`` and their
-    historic aliases), else by a ``donor`` / ``acceptor`` in a custom name."""
+    *detector* plays in two-colour FRET -- or ``None``. By name (``G|G``, ``R|G``, ``R|R`` or their
+    words), else by a ``donor`` / ``acceptor`` in a custom name."""
     found = ROLES.get(canonical(detector))
     if found is not None:
         return found
@@ -142,7 +142,7 @@ def column_detector(column_name: str) -> str | None:
     if s_match:
         return s_match.group(1)
     for found in _IN_COLUMN.findall(text):
-        if _NAME.match(found) or found.lower() in LEGACY:
+        if _NAME.match(found) or found.lower() in WORDS:
             return canonical(found)
     head = text.split(" ", 1)[0]
     return head if _NAME.match(head) else None
@@ -154,13 +154,13 @@ def slug(detector: str) -> str:
 
 
 def label(detector: str) -> str:
-    """How a column header shows *detector*: a name as it is, a historic one capitalised as before
+    """How a column header shows *detector*: a name as it is, any other one capitalised
     (``{Detector} Count Rate`` -> ``G|G Count Rate``, but ``Green Count Rate`` for ``green``)."""
     text = str(detector)
     return text if _NAME.match(text) else text.capitalize()
 
 
-#: A column's trailing micro-time range, ``| lo:hi`` (``| lo-hi`` in a table written before).
+#: A column's trailing micro-time range, ``| lo:hi`` (also read as ``| lo-hi``).
 RANGE = re.compile(r"\|\s*(\d+)\s*[:\-–]\s*(\d+)\s*$")
 
 
@@ -178,9 +178,9 @@ __all__ = [
     "COLOURS",
     "DEFAULT_NAMES",
     "DONOR",
-    "LEGACY",
     "SEPARATOR",
     "TWO_COLOUR",
+    "WORDS",
     "canonical",
     "canonical_detectors",
     "column_detector",

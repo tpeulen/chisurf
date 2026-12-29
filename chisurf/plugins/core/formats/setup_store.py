@@ -349,25 +349,13 @@ def load_setups(
     file_path_override: pathlib.Path | None = None,
     row_to_data: Callable[[dict, MFDatabase], dict] | None = None,
 ) -> dict:
-    """Main load entry point — MMFDB first, JSON fallback.
-
-    When using MMFDB, automatically migrates legacy JSON data on first access.
-    """
+    """Main load entry point — MMFDB first, JSON fallback."""
     path = pathlib.Path(file_path or config.canonical_file)
     if use_mmfdb(file_path, config.canonical_file):
         db = get_db()
         if db is not None:
             try:
                 user_id = resolve_active_user_id()
-                # Remove the legacy file once imported, as ``load_detector_setups`` does: left
-                # behind, it is re-imported the moment the user deletes their last stored setup.
-                if migrate_json_to_mmfdb(db, config, path, user_id=user_id):
-                    try:
-                        path.unlink(missing_ok=True)
-                    except OSError:
-                        logging.getLogger(__name__).warning(
-                            "Imported %s into MMFDB but could not remove it", path
-                        )
                 return load_mmfdb_setups(db, config, user_id, row_to_data=row_to_data)
             finally:
                 close_owned_db(db)

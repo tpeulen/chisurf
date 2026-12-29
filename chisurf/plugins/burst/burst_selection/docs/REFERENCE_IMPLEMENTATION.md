@@ -93,8 +93,8 @@ preflight.
 
 Detector and PIE-window definitions are MMFDB setup definitions. The detector
 wizard persists setups to `mmfdb_setup` via `load_detector_setups()` and
-`save_detector_setups()`; the old `detector_setups.json` file is imported only
-as a migration/fallback source. The setup row stores the original wizard payload
+`save_detector_setups()`; an installation without
+the database keeps them in `detector_setups.json`. The setup row stores the original wizard payload
 in `configuration_json`, detector routing in `detectors_json`, TTTR timing in
 `timing_resolution_json`, and burst defaults in `burst_defaults_json`.
 

@@ -197,32 +197,18 @@ def _load_mmfdb_detector_setups(db: MFDatabase, user_id: str | None = None) -> d
     return load_mmfdb_setups(db, DETECTOR_CONFIG, user_id, row_to_data=_detector_row_to_data)
 
 
-def _migrate_json_setups_to_mmfdb(
-    db: MFDatabase,
-    path: pathlib.Path,
-    user_id: str | None = None,
-) -> bool:
-    from chisurf.plugins.core.formats.setup_store import migrate_json_to_mmfdb
-
-    return migrate_json_to_mmfdb(
-        db, DETECTOR_CONFIG, path, user_id=user_id, save_row_fn=_detector_save_row_fn
-    )
-
-
 def load_detector_setups(
     file_path: str | pathlib.Path | None = None,
     db_path: str | None = None,
-    skip_migration: bool = False,
     user_id: str | None = None,
 ) -> dict[str, Any]:
     """Load detector setups from the one authoritative store.
 
     The canonical location (``file_path`` omitted or equal to
-    :data:`DETECTOR_SETUPS_FILE`) is MMFDB when it is available, with a legacy
-    ``detector_setups.json`` imported on first access unless
-    ``skip_migration``; an explicit other ``file_path``, or no MMFDB, reads
-    that JSON file. The RPC service, every setup picker and the wizard all read
-    here, so a setup saved by one is visible to the others.
+    :data:`DETECTOR_SETUPS_FILE`) is MMFDB when it is available; an explicit
+    other ``file_path``, or no MMFDB, reads that JSON file. The RPC service,
+    every setup picker and the wizard all read here, so a setup saved by one is
+    visible to the others.
 
     Returns ``{"setups": {...}, "last_used": str}``; never raises for a missing
     or unreadable file (an empty ``setups`` mapping instead).
@@ -233,11 +219,6 @@ def load_detector_setups(
         if db is not None:
             try:
                 uid = user_id if user_id is not None else resolve_active_user_id()
-                if not skip_migration and _migrate_json_setups_to_mmfdb(db, path, user_id=uid):
-                    try:
-                        path.unlink(missing_ok=True)
-                    except OSError:
-                        logger.warning("Imported %s into MMFDB but could not remove it", path)
                 return _with_detector_names(_load_mmfdb_detector_setups(db, user_id=uid))
             finally:
                 close_owned_db(db)
@@ -256,7 +237,7 @@ def _with_detector_names(payload: dict) -> dict:
 
     payload = dict(payload)
     payload["setups"] = {
-        name: with_detector_names(data)[0] if isinstance(data, dict) else data
+        name: with_detector_names(data) if isinstance(data, dict) else data
         for name, data in (payload.get("setups") or {}).items()
     }
     return payload
