@@ -17,13 +17,10 @@ Three views of one thing, built here from one enumeration so they cannot drift:
   variable. Its queries (shared variables, independent blocks) are the ones a
   global analysis is about.
 
-There used to be three builders of the network -- the Global View window's,
-its RPC backend's and the server's ``graph.build`` service -- each a copy of
-the last with its own bug fixed, and a fourth enumeration of the rows in the
-Global View's parameter table, which descended into fit groups when the
-network did not. They all read this module now.
+The Global View window, its RPC backend and parameter table and the server's
+``graph.build`` service all read this module.
 
-Nothing here imports Qt or talks over a socket; the objects are live.
+Nothing here talks over a socket; the objects are live.
 """
 
 from __future__ import annotations

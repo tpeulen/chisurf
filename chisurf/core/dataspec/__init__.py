@@ -63,10 +63,9 @@ class Section:
     #: in the dock's restore menu without taking room by default.
     start_hidden: bool = False
     #: Condition that hides the section entirely: ``{target, attr,
-    #: equals|not_equals}``. AutoForm honours it on panels; emtk on any section.
+    #: equals|not_equals}``.
     hidden_when: typing.Optional[typing.Mapping[str, typing.Any]] = None
-    # -- line layout, read by ``emtk.view_form`` (AutoForm lays out with Qt's
-    # -- own size policies and ignores these) ---------------------------------
+    # -- line layout, read by ``emtk.view_form`` -------------------------------
     #: Fixed width of the control, in pixels.
     width: typing.Optional[float] = None
     #: Share of a line's spare width; ``0`` keeps the natural width.
@@ -93,7 +92,7 @@ class ParameterGroupTableSection(Section):
 
     Instead of rendering each parameter as a standalone row of widgets (the
     :class:`ParameterGroupSection` approach), this renders all parameters in a
-    single ``QTableView`` with columns for the name, value, fixed flag, bounds
+    single table with columns for the name, value, fixed flag, bounds
     and error estimate. Each column is editable where it makes sense (value,
     fixed, bounds) and boolean columns use a click-to-toggle checkbox delegate.
 
@@ -230,7 +229,7 @@ class DynamicGroupSection(Section):
     component_title: typing.Optional[str] = None
     #: Row-rendering style. ``"grid"`` (default) lays each parameter out as a
     #: standalone spin-box row, ``row_width`` per line. ``"table"`` renders the
-    #: components as a single ``QTableView`` where each ``row_width`` group of
+    #: components as a single table where each ``row_width`` group of
     #: parameters is one row and its columns repeat side by side (an amplitude
     #: block then a lifetime block), so paired parameters stay adjacent while
     #: sharing the compact Value/Fixed/Lo/Hi/Bounds/Error columns of the other
@@ -485,7 +484,7 @@ class ButtonRowSection(Section):
     custom widget.
 
     When ``menu`` is non-empty the row collapses into a single popup
-    ``QToolButton`` labelled ``menu`` (e.g. ``"🛠️ Tools"``); the buttons become its
+    button labelled ``menu`` (e.g. ``"🛠️ Tools"``); the buttons become its
     menu actions. Emoji in the labels act as inline icons, keeping toolbars
     space-efficient.
     """
@@ -678,7 +677,7 @@ class WizardSection(Section):
     <WizardStepSection>` plus a right content pane and a Back/Next/Finish bar —
     the same two-column arrangement as the Settings tool, but guided. Each step's
     body is authored as ordinary sections, so an entire multi-page wizard is
-    described in a ``.view.json`` with no Qt. Reusable for any wizard, not just
+    described in a ``.view.json``. Reusable for any wizard, not just
     onboarding.
 
     When ``linear`` is set, *Next* is disabled until the current step is complete
@@ -881,8 +880,7 @@ class ParameterGroupView:
     without authoring a ``.view.json``.
 
     The group is duck-typed (only ``parameters_all``/``name`` are read), so this
-    stays free of any GUI or fitting-internals import and the module remains
-    Qt-free.
+    stays free of any GUI or fitting-internals import.
 
     Parameters
     ----------
@@ -962,7 +960,7 @@ class SettingsView:
 
     Because the result exposes a :meth:`view_spec` and resolves targets via
     ``getattr``, ``AutoForm(SettingsView(my_dict))`` renders a full settings
-    editor with no authored ``.view.json``. This keeps the module Qt-free.
+    editor with no authored ``.view.json``.
 
     Parameters
     ----------

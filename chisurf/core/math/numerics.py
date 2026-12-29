@@ -113,16 +113,13 @@ def lsq_linear(
     A,
     b,
     bounds=(-np.inf, np.inf),
-    method: str = "bvls",
     max_iter: int | None = None,
-    **_unused,
 ) -> OptimizeResult:
     """Solve ``argmin_x 0.5 ||A x - b||^2`` subject to ``lb <= x <= ub``.
 
-    Stark & Parker's BVLS, as ``scipy.optimize.lsq_linear``. scipy's default
-    method is ``trf``; both reach the same minimiser of this convex problem,
-    so ``method`` is accepted for signature compatibility and BVLS is always
-    used. Dense ``A`` only.
+    Stark & Parker's BVLS, one of the methods of ``scipy.optimize.lsq_linear``
+    (the problem is convex: its default ``trf`` reaches the same minimum).
+    Dense ``A`` only.
 
     Parameters
     ----------
@@ -133,8 +130,6 @@ def lsq_linear(
     bounds : tuple of (array_like or float), optional
         ``(lb, ub)``, each a scalar or one entry per unknown; ``+-inf`` for
         none.
-    method : str, optional
-        Ignored beyond validation; see above.
     max_iter : int, optional
         Iteration limit; ``max(100, n)`` when omitted.
 
@@ -145,8 +140,6 @@ def lsq_linear(
         ``status`` (1 when converged, 0 when the iteration limit was hit, as
         scipy reports them), ``message`` and ``success``.
     """
-    if method not in ("bvls", "trf"):
-        raise ValueError("`method` must be 'trf' or 'bvls'")
     A = _matrix(A)
     m, n = A.shape
     b = _vector(b, m)

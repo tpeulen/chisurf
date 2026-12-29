@@ -202,9 +202,8 @@ plot defaults. Many of these are read via `chisurf.settings.gui`.
 The console is ChiSurf's own ({src}`chisurf/core/console/settings.py`).
 
 - **`console_init`**  
-  Multiline string executed in the console on startup. The shipped value uses
-  IPython spellings (`%config Completer.use_jedi = False`,
-  `get_ipython().cache_size = 0`); both are implemented.
+  Multiline string executed in the console on startup. The shipped value is
+  `get_ipython().cache_size = 0`: the console keeps no list of past results.
 
 #### 1.5.2.1 `gui.console`
 
@@ -585,8 +584,7 @@ Read by `chisurf.plugins.core.formats.staging`; edited in **Settings → Data lo
 
 Which file types and which models an experiment offers is not a setting: the list is part of the
 program ({src}`chisurf/core/registry/data_types.json`). To add a model of your own see
-{doc}`user_models`. A file `experiment_configs.yaml` left in the settings folder by an older version
-is ignored; the log says so when the program starts.
+{doc}`user_models`.
 
 One experiment may cover data of more than one shape — `pda` reads two-colour
 S1S2 histograms and three-colour burst tables with the same reader — so a model

@@ -1,6 +1,6 @@
 """Per-pixel imaging maps: Number & Brightness (N&B) and phasor.
 
-Qt-free helpers shared by the imaging N&B and phasor plugins. tttrlib is
+Helpers shared by the imaging N&B and phasor plugins. tttrlib is
 imported lazily so this module stays importable (and partially testable) where
 the compiled extension is absent.
 

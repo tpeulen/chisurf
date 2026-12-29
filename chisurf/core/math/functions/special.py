@@ -51,30 +51,3 @@ def i0(x):
     if np.isscalar(x) or np.ndim(x) == 0:
         return float(_i0(float(x)))
     return _i0_array(np.asarray(x, dtype=float))
-
-
-def i0_array(x: np.ndarray) -> np.ndarray:
-    """Modified Bessel function I0 over an array.
-
-    Parameters
-    ----------
-    x : numpy.ndarray
-        Arguments.
-
-    Returns
-    -------
-    numpy.ndarray
-        I0 evaluated elementwise.
-
-    Notes
-    -----
-    Retained as an alias: :func:`i0` handles arrays directly now, and this
-    existed only because the scalar version could not. It had no callers.
-
-    Moved to IMP.bff; a thin forwarder, and identical to what :func:`i0`
-    dispatches to for array input -- the two were separate copies of the same
-    polynomial until 2026-09-02.
-    """
-    from IMP.bff import i0_array as _f
-
-    return _f(np.asarray(x, dtype=float))

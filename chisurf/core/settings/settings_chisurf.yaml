@@ -90,9 +90,7 @@ gui:
     oversample: 1.0
     antialias: true
     fallbacks: []
-  console_init: "%config Completer.use_jedi = False
-
-    get_ipython().cache_size = 0
+  console_init: "get_ipython().cache_size = 0
 
     "
   editor:
@@ -167,12 +165,6 @@ log_level: 30
 # pre-set values in the OS.
 env:
   # Example:
-  # QT_FATAL_WARNINGS: "1"
-  # PYTHONFAULTHANDLER: "1"
-  # QT_DEBUG_PLUGINS: "1"
-  # QT_LOGGING_RULES: "qt.core.*=true;qt.qpa.*=true;qt.gui.*=true"
-  # QT_OPENGL: "software"
-  # QT_ASSUME_STDERR_HAS_CONSOLE: "1"
   # PYTHONFAULTHANDLER: "1"
 env_override_existing: true
 # NDxplorer stability and crash mitigation

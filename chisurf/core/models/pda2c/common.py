@@ -58,7 +58,7 @@ def mask_zero_photon_bins(fit, xmin: int, wres: np.ndarray) -> np.ndarray:
 def get_pda_distance_distribution(fit) -> list:
     """Return the P(R) distance-distribution curves for a PDA fit.
 
-    Qt-free accessor for the data-driven (AutoForm) ``distribution`` plot. The
+    Accessor for the data-driven (AutoForm) ``distribution`` plot. The
     first curve is always the summed distribution the model actually uses; one
     curve per Gaussian component follows when the distance group exposes
     components.
@@ -111,7 +111,7 @@ def get_pda_distance_distribution(fit) -> list:
 def get_pda_residual_image(fit_group, weighted: bool = True):
     """Return a 2D S1S2 residual image ``(image, x_axis, y_axis)`` for a PDA fit.
 
-    Qt-free accessor for the data-driven (AutoForm) ``residual2d`` plot. Compares
+    Accessor for the data-driven (AutoForm) ``residual2d`` plot. Compares
     the experimental S1S2 histogram (``fit.data.pda['s1s2']``) with the model
     S1S2 matrix (``fit.model.pda.s1s2``). With ``weighted=True`` the residual is
     counting-noise weighted, ``(data - model) / sqrt(max(data, 1))``.
@@ -628,7 +628,7 @@ def resolve_fit_settings(model) -> Pda2cFitSettings:
 def get_pda_distribution(fit, kw_hist: dict | None = None) -> list:
     """Return data/model/residual 1D-histogram curves for a PDA fit.
 
-    Qt-free accessor used by the data-driven (AutoForm) ``distribution`` plot.
+    Accessor used by the data-driven (AutoForm) ``distribution`` plot.
     ``kw_hist`` carries the usual ``tttrlib`` histogram settings plus a
     ``histogram`` key naming the x-axis (see :data:`_PDA_HISTOGRAM_AXES`), so
     the whole plot stays authorable in JSON (no GUI lambdas).
@@ -917,7 +917,6 @@ def pda_1d_residuals_from_s1s2(
 
 
 if TYPE_CHECKING:
-    from chisurf.core.fitting.parameter import FittingParameterGroup
     from chisurf.core.models.model import ModelCurve
 
     _Host = ModelCurve

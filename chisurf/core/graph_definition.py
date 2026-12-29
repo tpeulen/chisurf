@@ -1,4 +1,4 @@
-"""Headless graph data model — no Qt dependency."""
+"""Headless graph data model."""
 
 from dataclasses import dataclass, field
 from typing import Any

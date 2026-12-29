@@ -1,13 +1,10 @@
 """The columnar-store seam — ``chisurf.core.datastore``, the one table container.
 
-ChiSurf's tables moved off :class:`pandas.DataFrame` onto the columnar store,
-consumer by consumer; this module is the Qt-free layer that migration built —
+ChiSurf's tables are columnar stores; this module holds
 the cell-level primitives a store needs before it can back an editable table,
 and the constructors (:func:`store_from_arrays`, :func:`store_from_rows`) that
-build one. Nothing here imports pandas, not even lazily: a caller holding a
-frame is expected to have moved onto a store already. See the
-[columnar store concept](/subsystems/columnar-store.md) for the history and
-the measurements.
+build one. Nothing here imports pandas. See the
+[columnar store concept](/subsystems/columnar-store.md) for the measurements.
 
 Why a store rather than a frame — measured on a 1M-row burst table (six float64,
 one int32, one float32, one four-label text column): **114.3 MB as a frame,

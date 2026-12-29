@@ -18,7 +18,6 @@ from __future__ import annotations
 import pathlib
 
 import numpy as np
-import tttrlib
 
 from chisurf.core.datastore import column_names
 
@@ -33,7 +32,7 @@ def read_burst_table(path: str | pathlib.Path) -> dict[str, np.ndarray]:
     """Read a burst table into ``{column: array}``.
 
     Generic delimited text files (``.csv``, ``.tsv``, ``.txt``) use an
-    auto-detected separator; ``.npz`` archives are read directly. Legacy ``.bur``
+    auto-detected separator; ``.npz`` archives are read directly. ``.bur``
     files use the shared burst reader: companions join by physical row position
     before padding is removed, yielding one row per burst. Non-numeric columns
     are dropped; genuine zero-valued and nonfinite burst rows remain.
@@ -150,7 +149,7 @@ def _has_comment_preamble(path: pathlib.Path) -> bool:
 def _read_delimited(path: pathlib.Path) -> dict[str, np.ndarray]:
     """Read a delimited burst table into ``{column: float array}``.
 
-    Legacy ``.bur`` files use the canonical companion merge and deinterleave.
+    ``.bur`` files use the canonical companion merge and deinterleave.
     Other files use the threaded reader, which handles a plain delimited file
     with its header on the first line after an optional ``#`` preamble. Anything else — a
     decimal comma, whitespace alignment — reads as **no columns**, and the caller raises. There
@@ -175,8 +174,8 @@ def _read_delimited(path: pathlib.Path) -> dict[str, np.ndarray]:
         read_csv_table,
     )
 
-    legacy_bur = path.suffix.lower() == ".bur"
-    if legacy_bur:
+    is_bur = path.suffix.lower() == ".bur"
+    if is_bur:
         from chisurf.plugins.core.formats.fluorescence.burst import read_bur_with_companions
         from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
 
@@ -207,7 +206,7 @@ def _read_delimited(path: pathlib.Path) -> dict[str, np.ndarray]:
             # not hold the store at all, and 84 of 154 rows of "First
             # Photon" read back as 3.3e-319.)
             values = np.array(column_values(store, index), dtype=float).ravel()
-            if values.size and (legacy_bur or np.any(np.isfinite(values))):
+            if values.size and (is_bur or np.any(np.isfinite(values))):
                 columns[str(column.name())] = values
         if columns:
             return columns

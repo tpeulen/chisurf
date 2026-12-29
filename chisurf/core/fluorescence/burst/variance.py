@@ -44,8 +44,8 @@ Classifier
 The analyses themselves are declared, not coded: ``variance_analyses.yaml`` names each one's
 streams, statistic, slicing, clock, dispersion and stored columns, and :func:`analyse` /
 :func:`analyse_run` compute any of them. The slicing and the bound are ``tttrlib.BurstVariance``
-(C++, parallel over bursts); while the installed tttrlib lacks it, a NumPy implementation of the
-same definitions runs instead and logs a warning once. The theory page is
+(C++, parallel over bursts); masks given without a TTTR object go through a NumPy implementation
+of the same definitions. The theory page is
 ``docs/concepts/burst_variance.md``.
 """
 
@@ -516,10 +516,8 @@ def static_bound(
     """
     native = getattr(result, "_native", None)
     rates = tuple(float(v) for v in background) if background else (0.0, 0.0)
-    if native is not None and (rates == (0.0, 0.0) or hasattr(native, "get_slice_duration")):
-        args = [float(quantile), int(n_mc), int(seed), float(dispersion), int(result.ddof)]
-        if hasattr(native, "get_slice_duration"):
-            args += list(rates)
+    if native is not None:
+        args = [float(quantile), int(n_mc), int(seed), float(dispersion), int(result.ddof), *rates]
         return np.asarray(native.static_bound(*args), dtype=float)
     p = np.asarray(result.ratio, dtype=float)
     bound = np.full(p.size, np.nan)

@@ -4,9 +4,8 @@ Shared by every fit and written to the *user* settings: which sampler and its
 own knobs, how the chains are stored, the run lengths and the optimiser
 tolerances. Nothing here is a list of fields written down by hand -- the
 samplers advertise their settings (:func:`chisurf.core.fitting.sample.sampler_settings`)
-and the optimiser its own. The form is an AutoForm view spec; the Qt shell
-shows it as a dialog behind the fit controller's ⚙, the emtk shell draws the
-same spec natively (:mod:`chisurf.emtk.fit_controls`).
+and the optimiser its own. The form is an AutoForm view spec behind the
+fit controller's ⚙ (:mod:`chisurf.emtk.fit_controls`).
 """
 
 from __future__ import annotations

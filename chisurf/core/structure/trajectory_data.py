@@ -281,7 +281,6 @@ def rmsd(
     reference: Trajectory,
     frame: int = 0,
     atom_indices=None,
-    precentered: bool = False,
 ) -> np.ndarray:
     """Return the minimal RMSD of each frame of *target* against one reference frame.
 
@@ -298,10 +297,6 @@ def rmsd(
         Which frame of *reference*.
     atom_indices : array_like of int, optional
         Measure over these atoms only.
-    precentered : bool, optional
-        Accepted for signature compatibility and ignored: the centroids are
-        removed here regardless, which costs one subtraction and removes a way
-        to get a silently wrong answer by mislabelling the input.
 
     Returns
     -------
@@ -323,9 +318,7 @@ def rmsd(
     return np.sqrt((difference**2).sum(axis=(1, 2)) / len(indices)).astype(np.float32)
 
 
-def compute_distances(
-    trajectory: Trajectory, atom_pairs, periodic: bool = False, opt: bool = True
-) -> np.ndarray:
+def compute_distances(trajectory: Trajectory, atom_pairs) -> np.ndarray:
     """Return the distance between each atom pair, in every frame.
 
     Parameters
@@ -334,20 +327,12 @@ def compute_distances(
         The frames to measure.
     atom_pairs : array_like
         ``(n_pairs, 2)`` atom indices.
-    periodic : bool, optional
-        Apply the minimum-image convention. Unsupported: no call site in this
-        tree uses it, and a wrong periodic distance is indistinguishable from a
-        right one, so it raises rather than quietly ignoring the request.
-    opt : bool, optional
-        Accepted for signature compatibility and ignored.
 
     Returns
     -------
     numpy.ndarray
         ``(n_frames, n_pairs)`` distances, in ångströms.
     """
-    if periodic:
-        raise NotImplementedError("periodic distances are not implemented; pass periodic=False")
     pairs = np.asarray(atom_pairs, dtype=np.intp).reshape(-1, 2)
     delta = trajectory.xyz[:, pairs[:, 0]] - trajectory.xyz[:, pairs[:, 1]]
     return np.sqrt((delta**2).sum(axis=-1))

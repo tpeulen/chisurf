@@ -1,7 +1,7 @@
-"""Qt-free plot accessors for the DEER models (referenced from ``*.view.json``).
+"""Plot accessors for the DEER models (referenced from ``*.view.json``).
 
-Each accessor takes a fit (or fit group) and returns plain arrays the GUI plot
-widgets consume; no Qt imports here.
+Each accessor takes a fit (or fit group) and returns plain arrays the plot
+pages draw.
 """
 
 from __future__ import annotations

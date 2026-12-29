@@ -4,7 +4,7 @@ The look itself is emtk's (:mod:`emtk.theme`: colours, distances, rounding and f
 windows, docks, tabs, tables, fields, menus, plots and the workspace). This module only keeps
 which one the user chose: :func:`apply_stored` hands it to emtk at startup, :func:`choose`
 switches the running window and writes the choice, so the next start opens in it too.
-Qt-free: the emtk shell's Settings menu calls these.
+The Settings menu calls these.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Native DEER/PELDOR dipolar physics (Qt-free, numpy/scipy only).
+"""Native DEER/PELDOR dipolar physics (numpy only).
 
 This is a self-contained reimplementation of the small subset of the dipolar
 forward model needed to fit 4-pulse DEER time traces inside ChiSurf. Nothing

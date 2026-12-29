@@ -376,7 +376,7 @@ class Pda2cSimpleModel(Pda2cModelMixin, ModelCurve):
         self.pch0 = pch0
 
         # Bootstrap one species so the editor and model have something to show
-        # even before the user adds components (previously done by the widget).
+        # even before the user adds components.
         if len(self.pch0) == 0:
             self.pch0.append()
 

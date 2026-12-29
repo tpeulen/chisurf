@@ -291,12 +291,12 @@ class Fit(cs.core.base.Base):
     #: Python callable does not cross that boundary -- the service calls
     #: ``fit.run()`` with no arguments. So the callback is attached to the *fit*
     #: rather than threaded through the call, which works whenever the caller
-    #: and the fit are the same object (local and hybrid modes, i.e. the GUI)
+    #: and the fit are the same object (local mode)
     #: and is simply absent when they are not (a genuinely remote fit reports no
     #: progress rather than failing).
     #:
     #: It is a class attribute, so it never enters ``__dict__`` and never
-    #: reaches :meth:`__getstate__` -- a live Qt closure must not be pickled
+    #: reaches :meth:`__getstate__` -- a live closure must not be pickled
     #: into a saved fit.
     _progress_callback = None
     _stop_asked = False
@@ -3085,7 +3085,6 @@ def sample_fit(
         "temp",
         "callback",
         "check_cancel",
-        "progress_bar",
     }
     requested_walkers = kwargs.pop("nwalkers", None)
     dropped = sorted(set(kwargs) - accepted)

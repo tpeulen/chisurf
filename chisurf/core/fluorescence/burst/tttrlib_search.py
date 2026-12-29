@@ -1,25 +1,20 @@
 """Registry-driven access to tttrlib's burst searches.
 
-The other filters in this package each wrap one tttrlib call with a fixed
-signature, so adding an algorithm to tttrlib means adding a wrapper here, a
-settings dataclass, a dispatch branch and a row of GUI widgets. This module
-removes that chain: tttrlib publishes its burst searches — names, defaults,
-types and ranges — in its registry, and everything downstream is generated from
-that description.
+tttrlib publishes its burst searches — names, defaults, types and ranges — in its
+registry, and everything downstream is generated from that description: no wrapper,
+settings dataclass or form of its own per algorithm.
 
 This module is the burst-search view of :mod:`chisurf.core.registry.tttrlib`,
-which reads the registry generally (burst searches, file containers, and
-whatever tttrlib adds next) and absorbs version differences. The parameter
-description is JSON Schema, which chisurf already renders, so the GUI for a
-burst search is built with no algorithm-specific code::
+which reads the registry generally. The parameter description is JSON Schema,
+which chisurf already renders, so the form of a burst search is built with no
+algorithm-specific code::
 
     from chisurf.core.registry import tttrlib as tttrlib_registry
 
     view = tttrlib_registry.entry_form_view("burst_search", "maxtree")
     view.view_spec()  # the sections an emtk form draws
 
-A new algorithm in tttrlib therefore appears in the interface on upgrade, with
-no change here.
+A new algorithm in tttrlib appears in the interface with no change here.
 """
 
 from __future__ import annotations
@@ -45,8 +40,7 @@ def algorithms() -> dict[str, dict[str, typing.Any]]:
     """The burst searches tttrlib advertises, keyed by algorithm name.
 
     A thin view onto the ``burst_search`` category of
-    :mod:`chisurf.core.registry.tttrlib`. Returns an empty dict when tttrlib cannot be
-    read, so callers can fall back to chisurf's own filters.
+    :mod:`chisurf.core.registry.tttrlib`.
 
     Returns
     -------

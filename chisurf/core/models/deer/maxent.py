@@ -57,9 +57,7 @@ def maxent_inversion(
     weights: np.ndarray | float,
     alpha: float,
     prior: np.ndarray | None = None,
-    p_init: np.ndarray | None = None,
     n_iter: int = 1000,
-    damping: float = 0.3,
     tol: float = 1e-10,
 ) -> np.ndarray:
     """Return MaxEnt probability masses ``p`` (``sum(p) = 1``) for ``K @ p = b``.
@@ -77,14 +75,8 @@ def maxent_inversion(
         Entropy regularisation weight (larger -> smoother/flatter).
     prior : numpy.ndarray, optional
         Prior masses ``m`` (the entropy reference measure); uniform when ``None``.
-    p_init : numpy.ndarray, optional
-        Accepted for call compatibility and ignored: the engine does not take
-        a warm start, and warm-starting the iteration this replaced made it
-        *worse* rather than better (it walked away from a good point), which
-        is part of how its non-convergence was found.
-    n_iter, damping, tol : int, float, float
+    n_iter, tol : int, float
         Iteration budget and convergence tolerance for the engine.
-        ``damping`` belonged to the replaced fixed point and is ignored.
 
     Returns
     -------
@@ -179,10 +171,8 @@ def maxent_distance_distribution(
         alphas = np.logspace(-3, 1.3, int(n_alpha))  # small -> large smoothing
         rho = np.empty(alphas.size)
         eta = np.empty(alphas.size)
-        masses: list[np.ndarray] = []
         for i, a in enumerate(alphas):
             p_i = maxent_inversion(K, b, w, a, prior=prior, n_iter=n_iter)
-            masses.append(p_i)
             rho[i] = float(np.linalg.norm(K @ p_i - b))
             eta[i] = float(np.linalg.norm(L @ p_i))
 
@@ -201,8 +191,8 @@ def maxent_distance_distribution(
             idx = int(ok.max()) if ok.size else int(np.argmin(rho))
 
         alpha = float(alphas[idx])
-        # Refine the chosen alpha with a longer, warm-started solve.
-        p = maxent_inversion(K, b, w, alpha, prior=prior, p_init=masses[idx], n_iter=n_iter * 3)
+        # Refine the chosen alpha with a longer solve.
+        p = maxent_inversion(K, b, w, alpha, prior=prior, n_iter=n_iter * 3)
         info = {"alphas": alphas, "rho": rho, "eta": eta, "corner": idx}
 
     # masses (sum=1) -> density, area-normalised on r with the trapezoidal rule

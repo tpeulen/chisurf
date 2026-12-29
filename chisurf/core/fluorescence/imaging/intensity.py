@@ -1,4 +1,4 @@
-"""Read CLSM photon-count maps without the legacy 16-bit overflow."""
+"""Read CLSM photon-count maps in an integer type that holds every count."""
 
 from __future__ import annotations
 

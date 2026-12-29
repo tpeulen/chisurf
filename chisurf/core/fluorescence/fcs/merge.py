@@ -1,7 +1,6 @@
-"""Qt-free helpers for merging / averaging FCS correlation curves.
+"""Helpers for merging / averaging FCS correlation curves.
 
-These primitives back both the shared ``WizardFcsMerger`` widget and the
-FCS-Merger plugin (its core / backend RPC). A "correlation" is a plain dict with
+These primitives back the FCS-Merger plugin (its core / backend RPC). A "correlation" is a plain dict with
 keys ``x`` (lag times), ``y`` (G), ``duration`` (s), ``count_rate`` (kHz),
 optional ``ey`` and per-channel ``channel_a`` / ``channel_b`` count dicts.
 """

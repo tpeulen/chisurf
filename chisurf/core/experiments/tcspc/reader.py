@@ -154,7 +154,6 @@ class TCSPCReader(ExperimentReader):
         l1: typing.Optional[float] = None,
         l2: typing.Optional[float] = None,
         rebin: typing.Tuple[int, int] = (1, 1),
-        matrix_columns: typing.Tuple[int, ...] = (0, 1),
         skiprows: int = 8,
         polarization: str = "vm",
         use_header: bool = True,
@@ -193,8 +192,6 @@ class TCSPCReader(ExperimentReader):
             Polarization correction factor l2
         rebin : tuple of int, optional
             Rebinning factors for x and y axes
-        matrix_columns : tuple of int, optional
-            Columns to use from the data matrix
         skiprows : int, optional
             Number of rows to skip at the beginning of the file
         polarization : str, optional
@@ -263,10 +260,8 @@ class TCSPCReader(ExperimentReader):
         self.l2 = self._safe_float(l2, calibration_defaults["l2"])
         self.rep_rate = rep_rate
         self.rebin = rebin
-        self.matrix_columns = matrix_columns
         self.skiprows = skiprows
         self.use_header = use_header
-        self.matrix_columns = matrix_columns
         # The declaration edits these reader-owned column selections directly.
         self.col_x = 0
         self.col_y = 1
@@ -324,22 +319,6 @@ class TCSPCReader(ExperimentReader):
         self._is_vv_vh = bool(value)
         self.use_header = not bool(value)
         self.dt_scaled = bool(value)
-
-    @property
-    def matrix_columns_str(self) -> str:
-        """Space-separated column indices; mirrors ``matrix_columns``."""
-        cols = getattr(self, "matrix_columns", ()) or ()
-        try:
-            return " ".join(str(int(c)) for c in cols)
-        except Exception:
-            return ""
-
-    @matrix_columns_str.setter
-    def matrix_columns_str(self, value: str) -> None:
-        try:
-            self.matrix_columns = tuple(int(p) for p in str(value).split() if p.strip())
-        except Exception:
-            self.matrix_columns = ()
 
     @property
     def rebin_x_key(self) -> str:
@@ -486,19 +465,12 @@ class TCSPCReader(ExperimentReader):
 
         data_group: chisurf.core.data.DataGroup
         if reading_routine in {"csv", "fwf"}:
-            # Columns come from the generic CSV parameters (col_x/col_y) when
-            # available, falling back to the historical ``matrix_columns``.
-            mc = self.matrix_columns
-            col_x = getattr(self, "col_x", None)
-            col_y = getattr(self, "col_y", None)
-            if col_x is not None and col_y is not None:
-                mc = (int(col_x), int(col_y))
             data_group = tcspc_io.read_tcspc_csv(
                 filename=filename,
                 skiprows=self.skiprows,
                 rebin=self.rebin,
                 dt=self.effective_dt,
-                matrix_columns=mc,
+                matrix_columns=(int(self.col_x), int(self.col_y)),
                 use_header=self.use_header,
                 is_vv_vh=self.is_vv_vh,
                 polarization=self.polarization,

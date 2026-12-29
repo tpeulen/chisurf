@@ -500,7 +500,6 @@ def test_the_api_reweights_in_process(tmp_path, monkeypatch):
 
     fit = _sampled_fit(tmp_path, monkeypatch, seed=2)
     monkeypatch.setattr(cs, "fits", [fit], raising=False)
-    monkeypatch.setattr(cs, "cs", None, raising=False)
 
     a = [p for p in fit.model.parameters if p.name == "a"][0]
     api = ChiSurfAPI(mode="local")

@@ -1026,14 +1026,6 @@ class Pda2cReader(ExperimentReader):
                         "min_tw_len_s": tw_len_cfg,
                     }
                 )
-                try:
-                    logging.info(
-                        "PDA TRACE: calling tttrlib.Pda.compute_experimental_histograms (min_photons=%d, min_tw_len_s=%g)",
-                        int(n_ph_cfg),
-                        float(tw_len_cfg),
-                    )
-                except Exception:
-                    pass
                 time_binned = str(getattr(self, "segmentation", "burst")) == "time-bins"
                 if time_binned:
                     s1s2_e, ps, tttr_indices = self.time_binned_histograms(
@@ -1138,14 +1130,6 @@ class Pda2cReader(ExperimentReader):
                     except Exception:
                         name = base_name
 
-                try:
-                    logging.info(
-                        "PDA TRACE: constructing DataCurve (name=%s, y_len=%d)",
-                        name,
-                        int(y.size) if hasattr(y, "size") else -1,
-                    )
-                except Exception:
-                    pass
                 data = chisurf.core.data.DataCurve(
                     name=name,
                     filename=source_filenames[0]["path"] if source_filenames else str(fn),
@@ -1167,12 +1151,5 @@ class Pda2cReader(ExperimentReader):
         else:
             logging.warning("PDA.read: No TTTR data could be constructed from the provided files.")
 
-        try:
-            logging.info(
-                "PDA TRACE: Pda2cReader.read returning ExperimentDataGroup with %d entry(ies)",
-                len(data_group),
-            )
-        except Exception:
-            pass
         data_group.data_reader = self
         return data_group

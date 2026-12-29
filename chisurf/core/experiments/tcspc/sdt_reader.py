@@ -1,4 +1,4 @@
-"""Headless scientific configuration for the shipped SDT reader surface."""
+"""The reader of Becker & Hickl SDT files."""
 
 import json
 from pathlib import Path
@@ -14,7 +14,7 @@ from .reader import TCSPCReader
 
 
 class SDTReader(TCSPCReader):
-    """Read the same measured SDT curves without retaining a QWidget controller."""
+    """Read the measured curves of an SDT file."""
 
     def __init__(self, *args, curve_nbr=0, filename="", **kwargs):
         """Initialize portable SDT curve-selection configuration."""

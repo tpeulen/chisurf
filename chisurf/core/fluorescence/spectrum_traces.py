@@ -1,4 +1,4 @@
-"""MMFDB ``fluorophores.get`` spectra as plot traces (Qt-free).
+"""MMFDB ``fluorophores.get`` spectra as plot traces.
 
 A probe record from the fluorophore curation service carries its spectra as
 ``{"spectrum_type", "wavelengths", "intensity"}`` entries. A viewer draws them

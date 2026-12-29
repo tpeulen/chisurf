@@ -731,8 +731,7 @@ class FactorGraph:
     def blocks(self) -> typing.List[typing.Tuple[str, ...]]:
         """Return clique-derived blocks for joint sampling or scanning.
 
-        Alias of :meth:`cliques` kept as the name a sampler should reach for:
-        moving a whole clique at once is what turns a badly-mixing
+        The :meth:`cliques`, under the name for this use: moving a whole clique at once is what turns a badly-mixing
         high-dimensional random walk into a set of low-dimensional ones.
         """
         return self.cliques()

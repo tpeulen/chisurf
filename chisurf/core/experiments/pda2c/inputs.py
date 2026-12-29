@@ -3,7 +3,7 @@
 Everything here is plain data in, plain data out -- no widget, no window. The
 reader (:class:`~chisurf.core.experiments.pda2c.Pda2cReader`) resolves its
 inputs with it, :class:`~chisurf.core.experiments.pda2c.settings.PdaReaderSettings`
-binds a settings form to it, and both the Qt panel and the emtk form draw that.
+binds a settings form to it.
 
 Three things decide which photons become a PDA histogram:
 

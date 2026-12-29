@@ -14,7 +14,7 @@ Colocalization is asked in two regimes, and they need different mathematics:
   them and report almost nothing; counting objects and measuring centre-to-centre
   distances is the honest answer.
 
-Both regimes are Qt-free NumPy, so the same code backs the GUI tool, the CLI and
+Both regimes are plain NumPy, so the same code backs the GUI tool, the CLI and
 the tests. Import either through this package::
 
     from chisurf.core.fluorescence.imaging import colocalization as coloc

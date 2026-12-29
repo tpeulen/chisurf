@@ -1,7 +1,7 @@
 """The burst-variance engine BVA and SVA share (`core.fluorescence.burst.variance`).
 
 The NumPy implementation is checked against hand arithmetic and against the binomial coverage
-of its static bound; when the installed tttrlib has ``BurstVariance``, the two implementations
+of its static bound; it and ``tttrlib.BurstVariance``
 must agree to 1e-12 on every per-burst statistic and slice.
 """
 

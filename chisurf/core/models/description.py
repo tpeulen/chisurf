@@ -23,7 +23,6 @@ import typing
 
 import numpy as np
 
-from chisurf import types
 from chisurf.core.fitting import factorgraph
 from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
 from chisurf.core.models.model import ModelCurve

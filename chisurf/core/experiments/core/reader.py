@@ -246,7 +246,7 @@ class ExperimentReader(chisurf.core.base.Base):
             return 0, 0
 
     def __getstate__(self):
-        """Serialize the reader state, skipping Qt widgets.
+        """Serialize the reader state.
 
         Returns
         -------

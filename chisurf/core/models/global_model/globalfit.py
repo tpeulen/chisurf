@@ -699,7 +699,7 @@ class GlobalFitModel(Model, Curve):
         Parameters
         ----------
         fit : FitGroup
-            Ignored (kept for API compatibility).
+            Not used: a global fit has no range of its own.
 
         Returns
         -------

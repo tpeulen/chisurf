@@ -138,7 +138,7 @@ def search_config(
     mode = BurstFilterMode(pf.used_filter)
     search: dict = {"algorithm": "sliding_window", "scope": "all", "parameters": {}}
     if pf.filter_active:
-        if mode != BurstFilterMode.TTTRLIB or not tttrlib_search.is_available():
+        if mode != BurstFilterMode.TTTRLIB:
             return None
         algorithm = pf.tttrlib_search.algorithm
         if algorithm not in ("cusum_sprt", "sliding_window"):

@@ -1,4 +1,4 @@
-"""Thin compute wrappers for the DEER models (Qt-free).
+"""Thin compute wrappers for the DEER models.
 
 These build the distance distribution and the time-domain signal from plain
 numbers, delegating the physics to :mod:`chisurf.core.models.deer.kernel` and

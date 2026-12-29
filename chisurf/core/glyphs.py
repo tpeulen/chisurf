@@ -22,7 +22,7 @@ canonical literals listed here so a later normalization pass stays a no-op.
 Presentation selectors
 ----------------------
 Text-default symbols (``⚙`` U+2699, ``✏`` U+270F, ``♻`` U+267B, ``⚠`` U+26A0 …)
-carry an explicit variation selector ``U+FE0F`` so Qt renders them as colour
+carry an explicit variation selector ``U+FE0F`` so they are drawn as colour
 emoji rather than monochrome text glyphs. Emoji-default pictographs (``🗑``
 family, ``🔄`` …) do not need it. :func:`normalize` rewrites the bare forms and
 known synonyms to these canonical values.

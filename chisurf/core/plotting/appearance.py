@@ -6,7 +6,7 @@ is a snapshot: *Settings ▸ Plots* replaces that dictionary when it applies an
 edit, so the snapshot kept the old palette until the next start and every
 colour, the line width and the fit-range band looked as if they were ignored.
 
-Qt-free: the plot windows (``emtk.implot``), the settings panel's preview and
+The plot windows (``emtk.implot``), the settings panel's preview and
 the tests read the same functions, so the preview cannot drift from the plots.
 """
 

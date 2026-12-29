@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import copy
 from itertools import tee
 
 import numpy as np

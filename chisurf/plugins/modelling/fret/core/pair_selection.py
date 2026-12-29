@@ -101,9 +101,7 @@ def compute_rmsd_matrix_from_pdb_dir(
     n = len(paths)
     rmsds = np.zeros((n, n), dtype=np.float32)
     for i in range(n):
-        rmsds[i, :] = md.rmsd(
-            combined, combined, frame=i, atom_indices=atom_indices, precentered=False
-        )
+        rmsds[i, :] = md.rmsd(combined, combined, frame=i, atom_indices=atom_indices)
 
     filenames = [os.path.basename(p) for p in paths]
     return rmsds, filenames
@@ -238,7 +236,7 @@ def compute_rmsd_matrix_from_trajectory(
     n = t.n_frames
     rmsds = np.zeros((n, n), dtype=np.float32)
     for i in range(n):
-        rmsds[i, :] = md.rmsd(t, t, frame=i, atom_indices=atom_indices, precentered=False)
+        rmsds[i, :] = md.rmsd(t, t, frame=i, atom_indices=atom_indices)
 
     filenames = [f"frame_{i}" for i in range(n)]
     return rmsds, filenames

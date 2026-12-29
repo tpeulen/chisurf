@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://chisurf.org/schemas/view.schema.json",
   "title": "ChiSurf view spec",
-  "description": "Declarative layout for legacy AutoForm and native emtk panels. Generated from section dataclasses and owning reader key contracts by chisurf.core.dataspec.schema -- edit those, not this.",
+  "description": "Declarative layout of AutoForm panels. Generated from section dataclasses and owning reader key contracts by chisurf.core.dataspec.schema -- edit those, not this.",
   "type": "object",
   "properties": {
     "_comment": {

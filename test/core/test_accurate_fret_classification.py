@@ -7,7 +7,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
-import pytest
 import tttrlib
 
 from chisurf.core.datastore import numeric_column, row_count

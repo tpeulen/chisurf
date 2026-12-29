@@ -7,8 +7,6 @@ into per-pixel accurate FRET-efficiency maps. The burst cores are already
 array-safe (they broadcast over trailing axes), so this module is a thin, ergonomic
 imaging wrapper that assembles the intensity tensor, masks photon-starved pixels,
 and (optionally) returns integer, Poisson-preserving per-source photon images.
-
-All functions are Qt-free and run head-less.
 """
 
 from __future__ import annotations

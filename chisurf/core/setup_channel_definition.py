@@ -259,7 +259,7 @@ class ChannelDefinition:
         return self.apply_setups_payload(self.read_setups_payload())
 
     def remember_last_used(self, name):
-        """Store *name* as the last used setup, so the next start opens it (the Qt page does this on every choice)."""
+        """Store *name* as the last used setup, so the next start opens it."""
         name = str(name or "")
         if not store.save_setups(
             {"last_used": name},
@@ -501,7 +501,7 @@ class ChannelDefinition:
             return
         tttr = self.open_tttr(path, raw=True, cancel_cb=cancel_cb, header_timing=True, auto=True)
         if len(tttr) == 0:
-            # The Qt page detects the container from the file whatever File Type is chosen, and refuses an empty one.
+            # The container comes from the file whatever File Type is chosen; an empty one is refused.
             raise ValueError("File is not a supported TTTR file format or contains no events.")
         header = tttr.get_header()
         self.data["tttr_reading"].update(
@@ -595,7 +595,7 @@ class ChannelDefinition:
         self.data.setdefault("channel_dnl", {}).pop(str(int(channel)), None)
         self.data.setdefault("channel_lut_sources", {})[str(int(channel))] = str(path)
         self.data["apply_lut"] = (
-            True  # a LUT that is stored but never applied would be silently useless (the Qt page's rule)
+            True  # a LUT that is stored but never applied would be silently useless
         )
         self.changed()
 

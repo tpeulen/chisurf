@@ -415,7 +415,7 @@ def discrete_lcurve_corner(
     if chord_norm <= 0.0:
         return int(idx_all[0])
     # Perpendicular distance of each point from the chord. Written out rather
-    # than via ``np.cross``, whose 2-D-vector form NumPy 2 deprecates -- the
+    # than via ``np.cross``, which is for 3-D vectors -- the
     # z-component of a 2-D cross product is this one scalar expression.
     d = P - P[0]
     dist = np.abs(chord[0] * d[:, 1] - chord[1] * d[:, 0]) / chord_norm

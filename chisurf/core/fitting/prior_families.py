@@ -1,6 +1,6 @@
-"""The smooth-prior families a parameter's *Prior* selector offers, Qt-free.
+"""The smooth-prior families a parameter's *Prior* selector offers.
 
-Both shells (the Qt parameter popup and the emtk parameter tables) read the same catalogue:
+The parameter tables read this catalogue:
 a display label, the prior ``kind`` of :mod:`chisurf.core.fitting.priors` and the editable
 shape parameters ``(key, label, default)``. *Box* is the degenerate uniform prior -- the plain
 lower/upper bounds -- and is not a family: choosing it clears the smooth prior.

@@ -15,8 +15,6 @@ service and action, the API's local paths and the GUI's no-transport fallback)
 and where a run has ended, not from :meth:`Fit.update` itself: a fit run, a scan
 and a sampler update a fit thousands of times, and none of those steps is an edit
 a follower has to see.
-
-Nothing here imports Qt.
 """
 
 from __future__ import annotations

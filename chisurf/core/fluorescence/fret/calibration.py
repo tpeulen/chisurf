@@ -19,7 +19,7 @@ The design (see the calibration OKF concept):
 
 Because the priors are attached to ordinary ``FittingParameter``\\s, the standard
 ChiSurf MAP (``_prior_residuals``) and MCMC (``lnprob``) machinery regularizes
-the fit automatically. The module is Qt-free and array-based so it runs
+the fit automatically. The module is array-based and runs
 head-less, in tests and from the CLI.
 
 The arithmetic -- the reference-sample estimators, the E-S fit, the posterior

@@ -123,11 +123,6 @@ offered in this release. Three more carry no models: `Single photon counting` (p
 `Imaging` (photon and intensity images) and `Instrument setup`. Tools analyse those data, models do
 not fit them.
 
-:::{note}
-Older versions read a file `experiment_configs.yaml` in the settings folder. It is ignored now, and the log
-says so when the program starts; a model listed there has to be added as above.
-:::
-
 ---
 
 ## 2. Turning a plain function into a model

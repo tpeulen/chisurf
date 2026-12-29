@@ -17,9 +17,10 @@ The survey that prompted this found real instances across the shipped tree:
 nine tour steps using ``target.widget`` where the loader reads ``target.name``
 -- nine steps that resolve to nothing and render as a centred bubble.
 
-The scheme combines the legacy loader's dataclasses with the native dialect
-declared beside emtk's readers and the owning extension preprocessors. A transcription is a second source of truth that drifts; this one
-cannot, and :func:`build_view_schema` is re-derived on every call. The written
+The scheme combines the loader's dataclasses with the dialect declared beside
+emtk's readers and the owning extension preprocessors. A transcription is a
+second source of truth that drifts; this one cannot, and
+:func:`build_view_schema` is re-derived on every call. The written
 ``schemas/*.schema.json`` files are the artifact editors and CI consume, and a
 test asserts they still match what this produces.
 
@@ -230,7 +231,7 @@ def _json_type(annotation) -> dict:
 
 
 def build_view_schema() -> dict:
-    """Build the schema from legacy data fields and native reader declarations.
+    """Build the schema from the section dataclasses and the reader declarations.
 
     Native controls retain their raw dictionaries. Type-specific properties
     remain scoped; application region maps validate their contents recursively.
@@ -259,8 +260,7 @@ def build_view_schema() -> dict:
                 fragment = {}
             properties[field.name] = fragment
 
-        # Native controls are declared by their readers, not copied into Qt
-        # dataclasses just to make the editor schema accept their declarations.
+        # Controls are declared by their readers, not copied into dataclasses.
         for key in sorted(
             COMMON_KEYS
             | dialect.get(name, frozenset())
@@ -384,7 +384,7 @@ def build_view_schema() -> dict:
         "$id": "https://chisurf.org/schemas/view.schema.json",
         "title": "ChiSurf view spec",
         "description": (
-            "Declarative layout for legacy AutoForm and native emtk panels. "
+            "Declarative layout of AutoForm panels. "
             "Generated from section dataclasses and owning reader key contracts "
             "by chisurf.core.dataspec.schema -- edit those, not this."
         ),

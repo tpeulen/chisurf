@@ -1,4 +1,4 @@
-"""Optical graph conversions extracted unchanged from the Qt easy-mode form."""
+"""Conversions between the optical graph and the settings of its form."""
 
 import copy
 import uuid
@@ -19,7 +19,7 @@ def _node_display_name(node: dict, config_key: str, default: str) -> str:
 
     A title equal to *default* is the node type's own title ("Detector"), not a name: the default
     path titles both detectors that way and names them in ``detector_name`` ("Green Channel",
-    "Red Channel"), which is what the simulator's results and the retired Qt Easy Mode called them.
+    "Red Channel"), as the simulator's results do.
     """
     title = str(node.get("title") or "").strip()
     configured = str(node.get("config", {}).get(config_key) or "").strip()

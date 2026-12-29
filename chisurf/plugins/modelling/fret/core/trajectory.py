@@ -218,7 +218,7 @@ def compute_efficiencies(
     if atom_pairs.size == 0:
         return np.zeros((traj.n_frames, 0), dtype=np.float32)
 
-    distances = md.compute_distances(traj, atom_pairs, periodic=False, opt=True)
+    distances = md.compute_distances(traj, atom_pairs)
     x = distances.astype(np.float32, copy=False) / float(r0_angstrom)
     return (1.0 / (1.0 + x**6)).astype(np.float32, copy=False)
 
@@ -517,7 +517,7 @@ def compute_efficiencies_per_pair_r0(
     if r0s_angstrom.shape[0] != atom_pairs.shape[0]:
         raise ValueError("r0s must have same length as atom_pairs")
 
-    distances = md.compute_distances(traj, atom_pairs, periodic=False, opt=True)
+    distances = md.compute_distances(traj, atom_pairs)
     r0 = r0s_angstrom.astype(np.float32, copy=False)
     x = distances.astype(np.float32, copy=False) / r0[None, :]
     return (1.0 / (1.0 + x**6)).astype(np.float32, copy=False)

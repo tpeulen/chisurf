@@ -1,6 +1,6 @@
-"""What the workspace says about the machine it runs on, without Qt.
+"""What the workspace says about the machine it runs on.
 
-The lines the Qt window painted as a watermark over its empty workspace (OS, RAM,
+The lines of the workspace's watermark (OS, RAM,
 Python, ChiSurf and library versions, thread and tttrlib environment, the log level)
 and the process's CPU and memory use. The emtk shell draws them in its Start
 document (:meth:`chisurf.emtk.main_app.EmtkShellApp._draw_start`). ``psutil`` is

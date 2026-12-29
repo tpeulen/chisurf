@@ -1,4 +1,4 @@
-"""The settings file beside every computed correlation: what reproduces it from the raw photons, Qt-free.
+"""The settings file beside every computed correlation: what reproduces it from the raw photons.
 
 A correlation written as ``<name>.cor`` is accompanied by ``<name>.cor.json``. The record names every raw photon file
 by path, size and SHA-256, the photons used from each (its time regions), how the files were read, the photon filter,

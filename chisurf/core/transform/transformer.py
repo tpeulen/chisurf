@@ -2,7 +2,7 @@
 
 A transformer is an ``operation_type`` plus a small mandatory contract:
 typed input/output **ports**, parameters declared in the ``.dic`` (not code), a
-**pure** ``transform`` (no Qt, no DB), and uniform MMFDB registration via the
+**pure** ``transform`` (no GUI, no DB), and uniform MMFDB registration via the
 operation-node path. This module defines the contract, a self-registering registry,
 and a conformance check that gates new transformers.
 """
@@ -80,7 +80,7 @@ class Transformer(Protocol):
     output_spec: list[PortSpec]
 
     def transform(self, inputs: TransformInputs, parameters: dict) -> TransformResult:
-        """Pure transform: inputs + parameters -> outputs. No Qt, no DB."""
+        """Pure transform: inputs + parameters -> outputs. No GUI, no DB."""
         ...
 
 

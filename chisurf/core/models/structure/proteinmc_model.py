@@ -6,11 +6,10 @@ sampling settings, and the trajectory the run produces. The sampling itself live
 in :mod:`chisurf.core.models.structure.proteinmc`; this class is what an editor,
 a script or a project file addresses.
 
-It is deliberately Qt-free, including the run: the sampler goes into a plain
+The model holds no GUI, and neither does the run: the sampler goes into a plain
 :class:`threading.Thread` and reports through :attr:`sampling_progress` and the
 trajectory attributes, so a headless script can start a run, watch it and stop it
-with the same calls the editor's buttons make. The predecessor put all of this in
-a ``QWidget``, which is why nothing about ProteinMC could be scripted.
+with the same calls the editor's buttons make.
 """
 
 from __future__ import annotations

@@ -137,11 +137,6 @@ class GaussianMixture(BaseEstimator):
 
     # ------------------------------------------------------------------ fit --
     @property
-    def covs_(self) -> np.ndarray:
-        """Alias for :attr:`covariances_` — the companion tool's old spelling."""
-        return self.covariances_
-
-    @property
     def converged_(self) -> bool:
         """Whether the winning restart ran to tolerance (converged)."""
         return self.n_iter_ < self.max_iter

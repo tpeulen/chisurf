@@ -97,7 +97,7 @@ collaborator's software writes another, and a reader costs nothing. What it
 | a curve — decay, correlation, anisotropy, IRF | inside the `.pto`, as a curve |
 | a table — bursts, pixels, molecules, tracks | inside the `.pto`, at its own grain |
 | a raster | a TIFF, carried inside the `.pto` |
-| a project — datasets, fits, a session | `.csp` |
+| a project — datasets, fits, a session | `.cs.pto` |
 | metadata for deposition | mmCIF {cite}`westbrook2000mmcif` |
 
 Everything else — the `…4` folders, `.imaging.h5`, kristine, PyCorrFit

@@ -5,7 +5,6 @@ import glob
 import logging
 import os
 import pathlib
-import site
 import sys
 from collections.abc import Iterable
 

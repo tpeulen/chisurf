@@ -1,10 +1,8 @@
 """Gaussian-distance PDA models.
 
 This module contains PDA models that use Gaussian distance distributions
-for donor–acceptor separations. The core classes
-:class:`Pda2cGaussianDistances` and :class:`Pda2cGaussianDistanceModel`
-were previously defined in :mod:`cs.core.models.pda2c.simple` and have
-been moved here for clarity.
+for donor–acceptor separations: :class:`Pda2cGaussianDistances` and
+:class:`Pda2cGaussianDistanceModel`.
 """
 
 from __future__ import annotations
@@ -272,7 +270,7 @@ class Pda2cGaussianDistanceModel(Pda2cModelMixin, ModelCurve):
         self.distances: DistanceComponents = distances
 
         # Bootstrap one Gaussian component so the editor/model have something
-        # to show before the user adds components (previously done by widget).
+        # to show before the user adds components.
         if len(self.distances) == 0:
             self.distances.append()
 
