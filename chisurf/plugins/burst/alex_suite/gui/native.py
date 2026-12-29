@@ -615,7 +615,8 @@ class AlexHubApp(BurstAnalysisHubApp):
         need = self.need(self.selected or "")
         if width < 1000:
             return need or super().summary(width)
-        context = super().summary(width)
+        # with what the step needs before it, the name of the bursts' run asks for a wider window
+        context = super().summary(width if width >= 1400 or not need else 999.0)
         return f"{need} · {context}" if need else context
 
     def render(self):
