@@ -353,14 +353,6 @@ class FittingParameterGroup(chisurf.core.parameter.ParameterGroup):
         return list(dict.fromkeys(groups))
 
     @property
-    def parameter_dict(self) -> typing.Dict[str, chisurf.core.fitting.parameter.FittingParameter]:
-        """Alias for :attr:`parameters_dict` kept for backwards-compatibility."""
-        re = dict()
-        for p in self.parameters:
-            re[p.name] = p
-        return re
-
-    @property
     def parameter_names(self) -> typing.List[str]:
         """Names of all free fitting parameters."""
         frozen = self.__dict__.get("_frozen_structure")
@@ -391,14 +383,12 @@ class FittingParameterGroup(chisurf.core.parameter.ParameterGroup):
         remove_protected: bool = False,
         copy_values: bool = True,
         convert_values_to_elementary: bool = False,
-        skip_qt_widgets: bool = False,
     ) -> typing.Dict:
         """Serialize the group and its parameters to a plain dictionary."""
         s = super().to_dict(
             remove_protected=remove_protected,
             copy_values=copy_values,
             convert_values_to_elementary=convert_values_to_elementary,
-            skip_qt_widgets=skip_qt_widgets,
         )
         parameters: typing.Dict[str, typing.Dict] = dict()
         s["parameter"] = parameters

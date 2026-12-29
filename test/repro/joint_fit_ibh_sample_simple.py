@@ -61,7 +61,7 @@ def main():
 
     # Link the donor lifetime parameter between the two fits
     # This creates the joint fitting scenario
-    model_da.parameter_dict["tL1"].link = model_d0.parameter_dict["tL1"]
+    model_da.parameters_dict["tL1"].link = model_d0.parameters_dict["tL1"]
     fit_da.fit_range = 0, 2000
 
     print("Running donor-only fit...")
@@ -79,18 +79,18 @@ def main():
     # Print fitted parameters
     print("\nDonor-only fitted parameters:")
     for param_name in model_d0.parameter_names:
-        param = model_d0.parameter_dict[param_name]
+        param = model_d0.parameters_dict[param_name]
         print(f"  {param_name}: {param.value:.4f} ± {param.stdev:.4f}")
 
     print("\nFRET fitted parameters:")
     for param_name in model_da.parameter_names:
-        param = model_da.parameter_dict[param_name]
+        param = model_da.parameters_dict[param_name]
         linked_info = " (linked)" if param.link is not None else ""
         print(f"  {param_name}: {param.value:.4f} ± {param.stdev:.4f}{linked_info}")
 
     # Calculate FRET efficiency
     if "E_FRET" in model_da.parameter_names:
-        fret_efficiency = model_da.parameter_dict["E_FRET"].value
+        fret_efficiency = model_da.parameters_dict["E_FRET"].value
         print(f"\nFRET efficiency: {fret_efficiency:.3f}")
 
     print("Joint fitting completed successfully!")

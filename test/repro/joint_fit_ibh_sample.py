@@ -84,7 +84,7 @@ def main():
 
     # Link the donor lifetime from the donor-only fit to the FRET fit
     # This creates a joint fitting scenario where the donor lifetime is shared
-    fret_model.parameter_dict["tL1"].link = donor_model.parameter_dict["tL1"]
+    fret_model.parameters_dict["tL1"].link = donor_model.parameters_dict["tL1"]
 
     # Find initial parameters
     fret_model.find_parameters()
@@ -92,7 +92,7 @@ def main():
 
     print("Model parameters:")
     for param_name in fret_model.parameter_names:
-        param = fret_model.parameter_dict[param_name]
+        param = fret_model.parameters_dict[param_name]
         print(f"  {param_name}: {param.value:.3f} (fixed: {param.fixed})")
 
     # Run the fits (they are now linked through the shared donor lifetime)
@@ -111,12 +111,12 @@ def main():
     # Print fitted parameters from both fits
     print("\nDonor-only fitted parameters:")
     for param_name in donor_model.parameter_names:
-        param = donor_model.parameter_dict[param_name]
+        param = donor_model.parameters_dict[param_name]
         print(f"  {param_name}: {param.value:.4f} ± {param.stdev:.4f}")
 
     print("\nFRET fitted parameters:")
     for param_name in fret_model.parameter_names:
-        param = fret_model.parameter_dict[param_name]
+        param = fret_model.parameters_dict[param_name]
         linked_info = " (linked)" if param.link is not None else ""
         print(f"  {param_name}: {param.value:.4f} ± {param.stdev:.4f}{linked_info}")
 

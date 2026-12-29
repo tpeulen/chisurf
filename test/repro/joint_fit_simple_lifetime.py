@@ -64,7 +64,7 @@ def main():
 
     # Link the lifetime parameter between the two fits to create joint fitting
     print("Linking lifetime parameters...")
-    model_fret.parameter_dict["tL1"].link = model_donor.parameter_dict["tL1"]
+    model_fret.parameters_dict["tL1"].link = model_donor.parameters_dict["tL1"]
 
     print("Running donor-only fit...")
     chi2_donor_before = fit_donor.chi2
@@ -81,20 +81,20 @@ def main():
     # Print fitted parameters
     print("\nDonor-only fitted parameters:")
     for param_name in model_donor.parameter_names:
-        param = model_donor.parameter_dict[param_name]
+        param = model_donor.parameters_dict[param_name]
         print(f"  {param_name}: {param.value:.4f} ± {param.stdev:.4f}")
 
     print("\nFRET fitted parameters:")
     for param_name in model_fret.parameter_names:
-        param = model_fret.parameter_dict[param_name]
+        param = model_fret.parameters_dict[param_name]
         linked_info = " (linked)" if param.link is not None else ""
         print(f"  {param_name}: {param.value:.4f} ± {param.stdev:.4f}{linked_info}")
 
     print("Joint fitting completed successfully!")
 
     # Calculate the lifetime ratio as a simple FRET efficiency estimate
-    donor_lifetime = model_donor.parameter_dict["tL1"].value
-    model_fret.parameter_dict["tL1"].value  # Same as donor due to linking
+    donor_lifetime = model_donor.parameters_dict["tL1"].value
+    model_fret.parameters_dict["tL1"].value  # Same as donor due to linking
 
     # For a simple estimate, we could compare amplitudes or add a second component
     print(f"\nDonor lifetime: {donor_lifetime:.3f} ns")

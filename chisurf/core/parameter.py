@@ -952,7 +952,6 @@ class Parameter(chisurf.core.base.Base):
         sort_keys: bool = True,
         d: typing.Optional[dict] = None,
         remove_protected: bool = False,
-        skip_qt_widgets: bool = False,
     ) -> str:
         """Encode public scalar state and identity without serializing live graph objects."""
         if d is not None:
@@ -981,7 +980,6 @@ class Parameter(chisurf.core.base.Base):
         self,
         remove_protected: bool = True,
         convert_values_to_elementary: bool = True,
-        skip_qt_widgets: bool = False,
     ) -> str:
         """Encode the same standalone scalar payload as safe YAML."""
         import yaml

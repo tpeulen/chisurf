@@ -199,5 +199,5 @@ def test_a_real_parse_fit_is_searched_through_bff(monkeypatch):
     result = fits_service.fit_model_search(None, 0)
 
     assert result["ok"] is True, result
-    assert real.model.parameter_dict["offset"].value == pytest.approx(1.5)
-    assert real.model.parameter_dict["slope"].value == pytest.approx(2.25)
+    assert real.model.parameters_dict["offset"].value == pytest.approx(1.5)
+    assert real.model.parameters_dict["slope"].value == pytest.approx(2.25)

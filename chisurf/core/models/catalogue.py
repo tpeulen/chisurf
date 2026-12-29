@@ -161,10 +161,10 @@ class EquationCatalogueMixin:
             Catalogue entry; the selected one when omitted.
         """
         entry = self.catalogue.get(name or self._catalogue_state()["name"]) or {}
-        # ``parameter_dict`` is the usual index, but a model may hold its parameters
+        # ``parameters_dict`` is the usual index, but a model may hold its parameters
         # elsewhere (a parameter transform keeps them on its node), so fall back to
         # naming them from whatever list it does expose.
-        params = dict(getattr(self, "parameter_dict", {}) or {})
+        params = dict(getattr(self, "parameters_dict", {}) or {})
         if not params:
             for p in getattr(self, "_parameters", None) or []:
                 name_ = str(getattr(p, "name", "") or "")

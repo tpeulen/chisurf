@@ -138,7 +138,7 @@ class _Group:
         return {p.name: p for p in self.parameters_all}
 
     @property
-    def parameter_dict(self) -> dict:
+    def parameters_dict(self) -> dict:
         return self.parameters_all_dict
 
     def __len__(self) -> int:

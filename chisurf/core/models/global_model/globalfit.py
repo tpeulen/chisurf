@@ -373,11 +373,11 @@ class GlobalFitModel(Model, Curve):
         return [p.fixed for p in self.global_parameters_all]
 
     @property
-    def parameter_dict(self) -> typing.Dict[str, cs.core.fitting.parameter.FittingParameter]:
+    def parameters_dict(self) -> typing.Dict[str, cs.core.fitting.parameter.FittingParameter]:
         """Dictionary mapping formatted parameter names to parameters."""
         re = dict()
         for i, f in enumerate(self.fits):
-            d = f.model.parameter_dict
+            d = f.model.parameters_dict
             k = [str(i + 1) + ":" + dk for dk in d.keys()]
             for j, di in enumerate(d.keys()):
                 re[k[j]] = d[di]

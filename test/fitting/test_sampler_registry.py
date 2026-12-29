@@ -35,10 +35,8 @@ def test_every_sampler_has_a_label_a_description_and_a_function():
         assert callable(sample.sampler_function(name)), name
 
 
-def test_legacy_samplers_are_listed_last():
-    names = list(sample.SAMPLERS)
-    legacy = [n for n in names if sample.SAMPLERS[n].get("legacy")]
-    assert legacy and names[-len(legacy) :] == legacy
+def test_the_diagonal_random_walk_is_listed_last():
+    assert list(sample.SAMPLERS)[-1] == "mcmc"
 
 
 @pytest.mark.parametrize(

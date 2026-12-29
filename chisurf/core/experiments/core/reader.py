@@ -254,7 +254,7 @@ class ExperimentReader(chisurf.core.base.Base):
             Pickle-friendly state dictionary.
         """
         state = super().__getstate__()
-        state.update(chisurf.core.base.to_elementary(self.__dict__.copy(), skip_qt_widgets=True))
+        state.update(chisurf.core.base.to_elementary(self.__dict__.copy()))
         return state
 
     def reads_table(self, path: str | pathlib.Path) -> bool:
@@ -645,7 +645,7 @@ class ExperimentReader(chisurf.core.base.Base):
             if key.startswith("_") or key in ("db", "object_store", "controller", "experiment"):
                 continue
             try:
-                state[key] = chisurf.core.base.to_elementary(value, skip_qt_widgets=True)
+                state[key] = chisurf.core.base.to_elementary(value)
             except Exception:
                 state[key] = str(value)
         return state

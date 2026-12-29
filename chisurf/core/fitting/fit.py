@@ -1533,7 +1533,6 @@ class Fit(cs.core.base.Base):
         filename: str,
         file_type: str = "csv",
         verbose: bool = False,
-        skip_qt_widgets: bool = False,
         save_curves: bool = False,
         **kwargs,
     ) -> None:
@@ -1542,7 +1541,6 @@ class Fit(cs.core.base.Base):
             filename=filename,
             file_type=file_type,
             verbose=verbose,
-            skip_qt_widgets=skip_qt_widgets,
         )
         if save_curves:
             curve_dict = self.get_curves(full_length=True)
@@ -2545,7 +2543,6 @@ class FitGroup(Fit):
         filename: str,
         file_type: str = "txt",
         verbose: bool = False,
-        skip_qt_widgets: bool = False,
         save_curves: bool = False,
         **kwargs,
     ) -> None:
@@ -2637,7 +2634,6 @@ class FitGroup(Fit):
                 filename=fit_filename,
                 file_type=file_type,
                 verbose=verbose,
-                skip_qt_widgets=skip_qt_widgets,
                 save_curves=save_curves,
                 **kwargs,
             )
@@ -2816,7 +2812,6 @@ class FitGroup(Fit):
         remove_protected: bool = False,
         copy_values: bool = True,
         convert_values_to_elementary: bool = False,
-        skip_qt_widgets: bool = False,
     ) -> typing.Dict:
         """Serialize the FitGroup and its grouped fits to a dictionary.
 
@@ -2838,7 +2833,6 @@ class FitGroup(Fit):
             remove_protected=remove_protected,
             copy_values=copy_values,
             convert_values_to_elementary=convert_values_to_elementary,
-            skip_qt_widgets=skip_qt_widgets,
         )
         d["grouped_fits"] = [
             f.to_dict(
@@ -2962,8 +2956,7 @@ def sample_fit(
         subdirectory will be created within this directory.
     method : {"ensemble", "slice", "blocked", "de", "collapsed", "mcmc"}, optional
         Sampling backend. Defaults to the ``optimization.sampling.method`` setting
-        (shipped ``blocked``), as in the window and over RPC; ``emcee`` is accepted as the
-        historical name of ``ensemble``. ``de``
+        (shipped ``blocked``), as in the window and over RPC; ``emcee`` names ``ensemble`` too. ``de``
         (:func:`chisurf.core.fitting.sample.sample_differential_evolution`)
         proposes from the differences between a population of chains, so it
         needs neither a gradient nor a covariance and cannot be misled by one
@@ -2990,7 +2983,7 @@ def sample_fit(
         ``slice`` (:func:`chisurf.core.fitting.sample.sample_ensemble_slice`) is
         the same ensemble idea without an accept/reject step: every walker moves
         every step, at the price of several model evaluations per step.
-        ``mcmc`` is the historical diagonal random walk.
+        ``mcmc`` is a random walk with one step width per parameter.
     global_posterior : bool, optional
         Sample the *joint* posterior of a :class:`FitGroup` rather than the
         selected member's. ``fit.model`` is that member's model, so the default
@@ -3041,7 +3034,7 @@ def sample_fit(
 
     # ``fit.model`` is the *selected member's* model for a group, so sampling a
     # FitGroup samples that one dataset unless the joint posterior is asked for
-    # explicitly. The default keeps the historical behaviour.
+    # explicitly.
     sample_model = fit.model
     if global_posterior:
         sample_model = cs.core.fitting.factorgraph.posterior_model(fit)

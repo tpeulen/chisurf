@@ -62,7 +62,7 @@ def register_sampler(
     kernel=None,
     label=None,
     description=None,
-    legacy=False,
+    listed_last=False,
     samples_global_posterior=False,
     aliases=(),
 ):
@@ -84,8 +84,8 @@ def register_sampler(
     label, description : str, optional
         Override the kernel's, where this function does more than the kernel
         (independent sub-problems, a collapsed posterior) or has no kernel.
-    legacy : bool
-        Kept for compatibility; listed after the others.
+    listed_last : bool
+        Offered after the others: the choice a selector should not open with.
     samples_global_posterior : bool
         Can sample a group's joint posterior (``global_posterior=True``).
     aliases : sequence of str
@@ -95,7 +95,7 @@ def register_sampler(
     def decorate(function):
         entry = {
             "function": function.__name__,
-            "legacy": bool(legacy),
+            "listed_last": bool(listed_last),
             "samples_global_posterior": bool(samples_global_posterior),
             "aliases": list(aliases),
         }
@@ -118,10 +118,10 @@ def register_sampler(
     "mcmc",
     label="Metropolis (diagonal)",
     description=(
-        "The historical diagonal random walk. Kept for compatibility; on a "
+        "A random walk with one step width per parameter. Simple; on a "
         "correlated posterior it crawls."
     ),
-    legacy=True,
+    listed_last=True,
 )
 def walk_mcmc(
     fit: cs.core.fitting.fit.Fit,
@@ -2564,7 +2564,7 @@ class _SamplerTable(collections.abc.Mapping):
     registered in either appears in the dispatcher, the engine and every selector
     without anyone editing a list. A compiled sampler without a chisurf function
     is offered when chisurf can drive it (no gradient required): it runs through
-    :func:`sample_registered_kernel`. Legacy samplers are listed last.
+    :func:`sample_registered_kernel`. Entries with ``listed_last`` come last.
     """
 
     def _entries(self):
@@ -2575,7 +2575,7 @@ class _SamplerTable(collections.abc.Mapping):
                 out[key] = entry
             elif not entry.get("requires_gradient") and entry.get("kind"):
                 out[key] = dict(entry, function="sample_registered_kernel")
-        ordered = sorted(out, key=lambda k: bool(out[k].get("legacy")))
+        ordered = sorted(out, key=lambda k: bool(out[k].get("listed_last")))
         return {k: out[k] for k in ordered}
 
     def __getitem__(self, key):

@@ -61,7 +61,6 @@ def to_elementary(
     obj: typing.Dict,
     verbose: bool = False,
     remove_protected: bool = True,
-    skip_qt_widgets: bool = False,
 ) -> typing.Dict:
     """Creates a dictionary containing only elements of (basic) elementary types.
 
@@ -80,8 +79,6 @@ def to_elementary(
         If set to True (the default value is True) protected dictonary
         items, i.e., items with a key that start with an underscore, are not
         copied to the target dictionary.
-    skip_qt_widgets : bool
-        If set to True (the default value is False) Qt widgets will be skipped during conversion to avoid serialization issues.
 
     Returns
     -------
@@ -101,14 +98,6 @@ def to_elementary(
             if (k[0] == "_") and remove_protected:
                 logging.debug(f"to_elementary: Skipping protected key: {k}")
                 continue
-            if skip_qt_widgets and _is_qt_object(obj[k]):
-                # Drop the key, do not merely map it to None: the value branch
-                # below returns None for a widget, which would serialize as a
-                # real ``widget: null`` entry and read back as a missing
-                # attribute rather than an absent one. ``to_dict`` already
-                # drops these, so an already-built dict must too.
-                logging.debug(f"to_elementary: Skipping Qt widget key: {k}")
-                continue
             logging.debug(f"to_elementary: Converting key: {k}")
             if verbose:
                 print("Converting key:", k)
@@ -116,7 +105,6 @@ def to_elementary(
                 obj=obj[k],
                 verbose=verbose,
                 remove_protected=remove_protected,
-                skip_qt_widgets=skip_qt_widgets,
             )
         return re
     # Check numpy types first, as float also is a python float instance
@@ -142,7 +130,6 @@ def to_elementary(
                 obj=e,
                 verbose=verbose,
                 remove_protected=remove_protected,
-                skip_qt_widgets=skip_qt_widgets,
             )
             for e in obj
         ]
@@ -151,10 +138,6 @@ def to_elementary(
         if verbose:
             print("Converting numpy integer to python.")
         return int(obj)
-    # Check if it's a Qt widget and skip if requested
-    elif skip_qt_widgets and _is_qt_object(obj):
-        logging.warning(f"Skipping element {obj.__class__.__name__}")
-        return None
     elif isinstance(obj, cs.core.base.Base):
         logging.debug(
             f"to_elementary: Converting cs.core.base.Base of type {obj.__class__.__name__}."
@@ -166,11 +149,9 @@ def to_elementary(
                 convert_values_to_elementary=True,
                 copy_values=True,
                 remove_protected=remove_protected,
-                skip_qt_widgets=skip_qt_widgets,
             ),
             verbose=verbose,
             remove_protected=remove_protected,
-            skip_qt_widgets=skip_qt_widgets,
         )
     else:
         logging.warning(
@@ -251,14 +232,7 @@ def find_objects(
         return re
 
 
-_QT_MODULE_PREFIXES = ("PyQt5", "PyQt6", "PySide2", "PySide6")
-
 _B = typing.TypeVar("_B", bound="Base")
-
-
-def _is_qt_object(obj) -> bool:
-    """Check if an object originates from any Qt binding."""
-    return hasattr(obj, "__module__") and obj.__module__.startswith(_QT_MODULE_PREFIXES)
 
 
 class Base:
@@ -349,7 +323,6 @@ class Base:
         filename: str,
         file_type: str = "yaml",
         verbose: bool = False,
-        skip_qt_widgets: bool = False,
     ) -> None:
         """Serialize and save the object to a file.
 
@@ -361,8 +334,6 @@ class Base:
             Output format (``'yaml'`` or ``'json'``).
         verbose : bool
             If True, print the serialized content.
-        skip_qt_widgets : bool
-            If True, skip Qt widgets during serialization.
         """
         cs.logging.info(
             f"{self.name} of type {self.__class__.__name__} is saving filename {filename} as file type {file_type}"
@@ -374,9 +345,9 @@ class Base:
             root, ext = os.path.splitext(filename)
             filename = root + "." + file_type
             if file_type == "yaml":
-                txt = self.to_yaml(skip_qt_widgets=skip_qt_widgets)
+                txt = self.to_yaml()
             elif file_type == "json":
-                txt = self.to_json(skip_qt_widgets=skip_qt_widgets)
+                txt = self.to_json()
             if verbose:
                 print(txt)
             with io.open_maybe_zipped(filename, mode) as fp:
@@ -404,7 +375,6 @@ class Base:
         remove_protected: bool = False,
         copy_values: bool = True,
         convert_values_to_elementary: bool = False,
-        skip_qt_widgets: bool = False,
     ) -> dict:
         """
 
@@ -422,8 +392,6 @@ class Base:
             converted using the function *cs.core.base.to_elementary* to an
             elementary data type, i.e., float, int, bool, str and list of these
             types.
-        skip_qt_widgets: bool
-            If this parameter is set to True (default False), Qt widgets will be skipped during dictionary creation to avoid serialization issues.
 
         Returns
         -------
@@ -439,14 +407,6 @@ class Base:
             for key in self.__dict__:
                 if key[0] != "_":
                     try:
-                        # Skip Qt widgets if requested
-                        if skip_qt_widgets:
-                            value = self.__dict__[key]
-                            # Check if it's a Qt widget
-                            if _is_qt_object(value):
-                                cs.logging.warning(f"Skipping element {key}")
-                                continue
-
                         if copy_values:
                             d[key] = copy.copy(self.__dict__[key])
                         else:
@@ -456,17 +416,6 @@ class Base:
         else:
             if copy_values:
                 d = copy.copy(self.__dict__)
-                # Skip Qt widgets if requested
-                if skip_qt_widgets:
-                    keys_to_remove = []
-                    for key, value in d.items():
-                        if _is_qt_object(value):
-                            keys_to_remove.append(key)
-
-                    for key in keys_to_remove:
-                        cs.logging.warning(f"Skipping element {key}")
-                        d.pop(key, None)
-
                 d["meta_data"] = copy.deepcopy(self.meta_data)
                 return d
             else:
@@ -492,7 +441,6 @@ class Base:
         sort_keys: bool = True,
         d: typing.Dict | None = None,
         remove_protected: bool = False,
-        skip_qt_widgets: bool = False,
     ) -> str:
         """Serialize the object to a JSON string.
 
@@ -506,8 +454,6 @@ class Base:
             Pre-built dictionary to serialize (if None, built from self).
         remove_protected : bool
             Whether to omit protected (underscore-prefixed) attributes.
-        skip_qt_widgets : bool
-            If True, skip Qt widgets during serialization.
 
         Returns
         -------
@@ -515,11 +461,9 @@ class Base:
             JSON-formatted string.
         """
         if d is None:
-            d = self.to_dict(remove_protected=remove_protected, skip_qt_widgets=skip_qt_widgets)
+            d = self.to_dict(remove_protected=remove_protected)
         return json.dumps(
-            obj=to_elementary(
-                d, remove_protected=remove_protected, skip_qt_widgets=skip_qt_widgets
-            ),
+            obj=to_elementary(d, remove_protected=remove_protected),
             indent=indent,
             sort_keys=sort_keys,
         )
@@ -528,7 +472,6 @@ class Base:
         self,
         remove_protected: bool = True,
         convert_values_to_elementary: bool = True,
-        skip_qt_widgets: bool = False,
     ) -> str:
         """Serialize the object to a YAML string.
 
@@ -538,8 +481,6 @@ class Base:
             Whether to omit protected attributes.
         convert_values_to_elementary : bool
             Whether to convert compound types to elementary types.
-        skip_qt_widgets : bool
-            If True, skip Qt widgets during serialization.
 
         Returns
         -------
@@ -551,10 +492,8 @@ class Base:
                 self.to_dict(
                     remove_protected=remove_protected,
                     convert_values_to_elementary=convert_values_to_elementary,
-                    skip_qt_widgets=skip_qt_widgets,
                 ),
                 remove_protected=remove_protected,
-                skip_qt_widgets=skip_qt_widgets,
             )
         )
 
@@ -915,48 +854,6 @@ class Data(Base):
         s = super().__str__()
         s += f"\nfilename: {self.filename}"
         return s
-
-
-# Module-level callback for missing-package notifications.
-# GUI code can replace this with a real dialog; defaults to logging.
-def _safe_import_notify(title, text):
-    return None
-
-
-def safe_import(module_name: str, package_name: str | None = None, parent=None):
-    """
-    Safely import a module with user-friendly error handling for conda packages.
-
-    Args:
-        module_name: The module to import (e.g., 'numpy', 'scipy.optimize')
-        package_name: The conda package name if different from module_name (e.g., 'scipy' for 'scipy.optimize')
-        parent: Parent widget for error dialogs
-
-    Returns:
-        The imported module, or None if import failed
-
-    Example:
-        >>> np = safe_import('numpy')
-        >>> optimize = safe_import('scipy.optimize', 'scipy')
-    """
-    if package_name is None:
-        package_name = module_name.split(".")[0]
-
-    try:
-        return __import__(module_name)
-    except ImportError:
-        title = f"Package {package_name} not available"
-        text = (
-            f"The package '{package_name}' is required but not installed.\n\n"
-            f"Please use ChiSurf's Package Manager (available in Settings > Packages) "
-            f"to install the '{package_name}' package."
-        )
-        _safe_import_notify(title, text)
-        cs.logging.warning(
-            f"Package '{package_name}' not available. "
-            f"Please use ChiSurf's Package Manager to install it."
-        )
-        return None
 
 
 import chisurf.plugins.core.formats as io
