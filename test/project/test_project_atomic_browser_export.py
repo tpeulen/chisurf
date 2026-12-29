@@ -14,7 +14,7 @@ from types import SimpleNamespace
 import pytest
 
 from chisurf.core.project import pto
-from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
+from chisurf.plugins.core.project_browser.gui.model import OpenProject, ProjectBrowserModel
 from chisurf.plugins.core.project_browser.test.test_project_browser_services import (
     _payload_with_fit,
     assert_scientific_roundtrip,
@@ -55,7 +55,7 @@ def export_case(authenticated_browser, sample_project_payload, tmp_path, monkeyp
         return result
 
     monkeypatch.setattr(client, "_call", record)
-    model = ProjectBrowserModel(client=client, context=SimpleNamespace())
+    model = ProjectBrowserModel(client=client, session=OpenProject())
     model.last_directory = "previous-directory"
     return client, model, saved, destination, previous, received, payload
 

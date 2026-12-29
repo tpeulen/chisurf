@@ -6,6 +6,8 @@ import time
 
 from emtk.painter import ALIGN_HCENTER, ALIGN_RIGHT, ALIGN_VCENTER, colour_bytes
 
+from chisurf.core.project import Project
+from chisurf.plugins.core.project_browser.gui.model import OpenProject
 from chisurf.plugins.emtk_test_input import joined_clip
 from chisurf.plugins.microscopy.imaging_emtk.testing import (  # noqa: F401
     Driver,
@@ -15,6 +17,22 @@ from chisurf.plugins.microscopy.imaging_emtk.testing import (  # noqa: F401
 
 BIG = (1200, 800)
 SMALL = (800, 600)
+
+
+class RecordedProject(OpenProject):
+    """The open project of a browser without a main window: saves *payload*, keeps what was restored."""
+
+    def __init__(self, payload=None):
+        super().__init__()
+        self.payload = payload
+        self.restored = []
+
+    def capture(self, name):
+        return Project.from_dict({**self.payload, "meta": {**self.payload["meta"], "name": name}})
+
+    def replace(self, project, identity, done):
+        super().replace(project, identity, done)
+        self.restored.append(project.to_dict())
 
 
 class BrowserDriver(Driver):

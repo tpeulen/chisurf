@@ -6,7 +6,7 @@ import pytest
 
 from chisurf.core.project import capture_session, storage
 from chisurf.core.project.lifecycle import ProjectDocument
-from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
+from chisurf.plugins.core.project_browser.gui.model import OpenProject, ProjectBrowserModel
 
 
 def test_browser_configured_auth_failure_uses_exact_storage_transport(monkeypatch):
@@ -25,7 +25,7 @@ def test_browser_configured_auth_failure_uses_exact_storage_transport(monkeypatc
         lambda **kwargs: None,
     )
     with pytest.raises(storage.ProjectStorageError, match="authenticated runtime token"):
-        ProjectBrowserModel(context=SimpleNamespace()).client
+        ProjectBrowserModel(session=OpenProject()).client
     assert len(calls) == 1
 
 
@@ -59,13 +59,12 @@ def test_browser_rejects_wrong_requested_identity_before_loading(field, actual):
         "project_payload": project.to_dict(),
         field: actual,
     }
-    loaded = []
     document = ProjectDocument(project_id="old", version_id="old-v", backend="mmfdb")
+    session = OpenProject(document)
+    session.replace = lambda *args: pytest.fail("another version was opened")
     model = ProjectBrowserModel(
-        context=SimpleNamespace(_project_document=document),
+        session=session,
         client=SimpleNamespace(restore_project=lambda **kwargs: result),
-        payload_loader=loaded.append,
-        window_restorer=lambda payload: None,
     )
     model.projects = [{"project_id": "p1", "versions": [{"version_id": "v2", "project_id": "p1"}]}]
     model.selected_id = "v2"
@@ -73,7 +72,6 @@ def test_browser_rejects_wrong_requested_identity_before_loading(field, actual):
         model.fetch_restore({"version_id": "v2", "project_id": "p1"})
     with pytest.raises(ValueError, match="identity"):
         model.apply_restore(result, "v2")
-    assert loaded == []
     assert document.project_id == "old"
     assert document.version_id == "old-v"
 
@@ -93,14 +91,6 @@ def active_session(monkeypatch):
     # A real recorded event: hand-built dicts are refused by history validation.
     history.record("old", "old", {"value": 7}, persist=False)
     document = ProjectDocument(project_id="old", version_id="old-v", backend="mmfdb", name="old")
-    context = SimpleNamespace(
-        _project_document=document,
-        _current_project_id="old",
-        _current_project_version_id="old-v",
-        _current_project_path=None,
-        _current_project_name="old",
-        fit_idx=0,
-    )
     for name, value in (
         ("imported_datasets", [curve]),
         ("fits", [fit]),
@@ -110,7 +100,7 @@ def active_session(monkeypatch):
         ("__client__", None),
     ):
         monkeypatch.setattr(cs, name, value, raising=False)
-    return curve, fit, history, context
+    return curve, fit, history, document
 
 
 def _recorded_events(action_type):
@@ -122,39 +112,46 @@ def _recorded_events(action_type):
     return history.list_events()
 
 
-def _throwing_restorer(payload):
-    """Reject window construction after the incoming science was installed."""
-    raise RuntimeError("window reconstruction failed")
+def _failing_adoption(document):
+    """Reject the new identity once, after the incoming science was installed."""
+    adopt, calls = document.adopt, []
+
+    def fail_once(candidate):
+        calls.append(candidate.project_id)
+        adopt(candidate)
+        if len(calls) == 1:
+            raise RuntimeError("identity publication failed")
+
+    document.adopt = fail_once
+    return OpenProject(document)
 
 
-def test_browser_window_failure_restores_local_history_and_selection(active_session):
-    """Presentation failure restores science, history, selection and document."""
+def test_a_failed_restore_puts_local_history_and_selection_back(active_session):
+    """The science, the history, the selection and the document are the old ones."""
     import chisurf as cs
 
-    curve, fit, history, context = active_session
+    curve, fit, history, document = active_session
     old_events = history.list_events()
     project = capture_session([], [], name="incoming")
     project.extra["history_events"] = _recorded_events("incoming")
-    model = ProjectBrowserModel(context=context, window_restorer=_throwing_restorer)
+    model = ProjectBrowserModel(session=_failing_adoption(document))
     result = {
         "ok": True,
         "project_id": "p1",
         "version_id": "v1",
         "project_payload": project.to_dict(),
     }
-    with pytest.raises(RuntimeError, match="window reconstruction failed"):
+    with pytest.raises(RuntimeError, match="identity publication failed"):
         model.apply_restore(result, "v1")
     assert cs.imported_datasets == [curve]
     assert cs.fits == [fit]
     assert history.list_events() == old_events
     assert cs.current_fit is fit
     assert cs.current_fit_idx == 0
-    assert context.fit_idx == 0
-    assert context._project_document.project_id == context._current_project_id == "old"
-    assert context._project_document.version_id == context._current_project_version_id == "old-v"
+    assert (document.project_id, document.version_id) == ("old", "old-v")
 
 
-def test_browser_window_failure_restores_actual_server_owner(active_session, monkeypatch):
+def test_a_failed_restore_puts_the_server_owner_back(active_session, monkeypatch):
     """Rollback reaches SessionState without slicing real read-only proxies."""
     import chisurf as cs
     from chisurf.core.api._proxies import ProxyDatasetList, ProxyFitList, install_proxies
@@ -163,7 +160,7 @@ def test_browser_window_failure_restores_actual_server_owner(active_session, mon
     from chisurf.server.services.projects import register_project_snapshot_services
     from chisurf.server.session import SessionState
 
-    curve, fit, history, context = active_session
+    curve, fit, history, document = active_session
     state = SessionState(datasets=[curve], fits=[fit], current_fit_uid=fit.unique_identifier)
     state.history = history
     state.project_metadata = {"origin": "old"}
@@ -186,14 +183,14 @@ def test_browser_window_failure_restores_actual_server_owner(active_session, mon
     assert isinstance(old_proxies[1], ProxyFitList)
     project = capture_session([], [], name="incoming")
     project.extra["history_events"] = _recorded_events("incoming")
-    model = ProjectBrowserModel(context=context, window_restorer=_throwing_restorer)
+    model = ProjectBrowserModel(session=_failing_adoption(document))
     result = {
         "ok": True,
         "project_id": "p1",
         "version_id": "v1",
         "project_payload": project.to_dict(),
     }
-    with pytest.raises(RuntimeError, match="window reconstruction failed"):
+    with pytest.raises(RuntimeError, match="identity publication failed"):
         model.apply_restore(result, "v1")
     assert (cs.imported_datasets, cs.fits) == old_proxies
     assert state.datasets == [curve]
@@ -204,61 +201,28 @@ def test_browser_window_failure_restores_actual_server_owner(active_session, mon
     ]
     assert state.project_metadata == {"origin": "old"}
     assert state.project_path == "/old.cs.pto"
-    assert context._project_document.project_id == context._current_project_id == "old"
+    assert document.project_id == "old"
 
 
 def test_browser_cancel_keeps_active_session(active_session, monkeypatch):
     """Direct browser replacement asks the owner's policy."""
     import chisurf as cs
 
-    curve, fit, history, context = active_session
+    curve, fit, history, document = active_session
     monkeypatch.setattr(cs, "_project_transition_policy", lambda *_: False, raising=False)
-    model = ProjectBrowserModel(
-        context=context, window_restorer=lambda payload: pytest.fail("cancelled presentation")
-    )
+    model = ProjectBrowserModel(session=OpenProject(document))
     result = {
         "ok": True,
         "project_id": "p1",
         "version_id": "v1",
         "project_payload": capture_session([], [], name="incoming").to_dict(),
     }
-    assert model.apply_restore(result, "v1") is False
+    model.apply_restore(result, "v1")
+    assert "cancelled" in model.status
     assert cs.imported_datasets == [curve]
     assert cs.fits == [fit]
     assert cs.current_fit is fit
-    assert context._project_document.project_id == context._current_project_id == "old"
-
-
-def test_browser_failed_identity_publication_rolls_back_owner(active_session):
-    """A failure after successful presentation must still reject the replacement."""
-    import chisurf as cs
-
-    curve, fit, history, context = active_session
-    document = context._project_document
-    adopt = document.adopt
-    calls = []
-
-    def fail_once(candidate):
-        calls.append(candidate.project_id)
-        adopt(candidate)
-        if len(calls) == 1:
-            raise RuntimeError("identity publication failed")
-
-    document.adopt = fail_once
-    model = ProjectBrowserModel(context=context, window_restorer=lambda payload: None)
-    result = {
-        "ok": True,
-        "project_id": "p1",
-        "version_id": "v1",
-        "project_payload": capture_session([], [], name="incoming").to_dict(),
-    }
-    with pytest.raises(RuntimeError, match="identity publication failed"):
-        model.apply_restore(result, "v1")
-    assert cs.imported_datasets == [curve]
-    assert cs.fits == [fit]
-    assert cs.current_fit is fit
-    assert cs.current_fit_idx == 0
-    assert context._project_document.project_id == context._current_project_id == "old"
+    assert document.project_id == "old"
 
 
 def test_real_database_browser_restore_failure_keeps_active_science(
@@ -274,7 +238,7 @@ def test_real_database_browser_restore_failure_keeps_active_science(
     from chisurf.plugins.core.mmfdb_admin.gui.client import MMFDBClient
     from chisurf.plugins.core.project_browser.gui.client import ProjectBrowserClient
 
-    curve, fit, history, context = active_session
+    curve, fit, history, document = active_session
     database_path = tmp_path / "real-browser.db"
     with MFDatabase(database_path) as database:
         database.ensure_user("browser-review")
@@ -302,13 +266,13 @@ def test_real_database_browser_restore_failure_keeps_active_science(
         client=client,
         mmfdb_settings={"client": {"mode": "remote"}},
     )
-    model = ProjectBrowserModel(client=client, context=context, window_restorer=_throwing_restorer)
+    model = ProjectBrowserModel(client=client, session=_failing_adoption(document))
     model.projects = [{"project_id": saved["project_id"], "versions": [saved]}]
     result = model.fetch_restore(saved)
     assert result["version_id"] == saved["version_id"]
     assert result["project_id"] == saved["project_id"]
     assert result["project_payload"] == project.to_dict()
-    with pytest.raises(RuntimeError, match="window reconstruction failed"):
+    with pytest.raises(RuntimeError, match="identity publication failed"):
         model.apply_restore(result, saved["version_id"])
     assert cs.imported_datasets == [curve]
     assert cs.fits == [fit]
@@ -316,4 +280,4 @@ def test_real_database_browser_restore_failure_keeps_active_science(
     assert [(e["action_type"], e["payload"]) for e in history.list_events()] == [
         ("old", {"value": 7})
     ]
-    assert context._project_document.project_id == context._current_project_id == "old"
+    assert document.project_id == "old"

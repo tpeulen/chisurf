@@ -96,49 +96,46 @@ class ProjectBrowserApp(ImApp):
         self.jobs.start("Loading projects", self.model.refresh)
 
     def open_selected(self):
-        guard = getattr(self.model.context, "_guard_project_transition", None)
-        if callable(guard) and not guard():
-            self.model.status = "Restore cancelled; the current project is still open."
-            return False
+        """Restore the selection once the open project is saved or given up."""
         version = self.model.require_version(latest=True)
-        self.jobs.start(
-            "Restoring project",
-            lambda: self.model.fetch_restore(version),
-            lambda result: self.model.apply_restore(result, version["version_id"]),
-        )
-        return True
+
+        def restore():
+            self.jobs.start(
+                "Restoring project",
+                lambda: self.model.fetch_restore(version),
+                lambda result: self.model.apply_restore(result, version["version_id"]),
+            )
+
+        return self.model.session.guard(lambda: self.error(restore))
 
     def begin_save(self):
-        context = self.model.context
-        self.allow_name_edit = not bool(
-            getattr(context, "_current_project_id", None)
-            or getattr(context, "_current_project_version_id", None)
-        )
-        self.name = getattr(context, "_current_project_name", "")
-        self.visibility = (
-            1 if getattr(context, "_current_project_visibility", "private") == "public" else 0
-        )
+        """The main window's own save dialog; the browser's where no window runs."""
+        session = self.model.session
+        if session.save is not None:
+            session.save(then=self.refresh)
+            return
+        document = session.document
+        self.allow_name_edit = document.version_id is None
+        self.name = "" if self.allow_name_edit else document.name
+        self.visibility = 1 if document.visibility == "public" else 0
         self.notes = ""
         self.modal = "save"
         self.modal_window.title = "Save Project" if self.allow_name_edit else "Save New Version"
 
     def save(self):
-        payload = self.model.save_snapshot(self.name)
-        name, visibility, notes = self.name, ["private", "public"][self.visibility], self.notes
+        project = self.model.save_snapshot(self.name)
+        visibility, notes = ["private", "public"][self.visibility], self.notes
 
         def accepted(result):
-            result = {
-                **result,
-                "project_name": name,
-                "visibility": result.get("visibility", visibility),
-            }
-            self.model.update_current(result)
-            self.notice = f"Saved '{name}' as version {result.get('version_number', '?')}."
+            self.model.session.document.record_database_save(
+                project, {"visibility": visibility, **result}
+            )
+            self.notice = f"Saved '{project.name}' as version {result.get('version_number', '?')}."
             self.refresh()
 
         self.jobs.start(
             "Saving project",
-            lambda: self.model.save_remote(name, visibility, notes, payload),
+            lambda: self.model.save_remote(project, visibility, notes),
             accepted,
         )
         self.modal = ""

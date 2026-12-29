@@ -12,9 +12,9 @@ def test_project_browser_constructs_without_touching_the_store():
     from types import SimpleNamespace
 
     from chisurf.plugins.core.project_browser.gui.app import ProjectBrowserApp
-    from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
+    from chisurf.plugins.core.project_browser.gui.model import OpenProject, ProjectBrowserModel
 
-    app = ProjectBrowserApp(model=ProjectBrowserModel(context=SimpleNamespace()))
+    app = ProjectBrowserApp(model=ProjectBrowserModel(session=OpenProject()))
     try:
         assert app.model._client is None, "the browser queried projects while constructing"
         assert not app.loaded
@@ -29,7 +29,7 @@ def test_project_browser_loads_when_shown_too():
     from emtk.testing import RecordingPainter
 
     from chisurf.plugins.core.project_browser.gui.app import ProjectBrowserApp
-    from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
+    from chisurf.plugins.core.project_browser.gui.model import OpenProject, ProjectBrowserModel
 
     class Client:
         calls = 0
@@ -38,7 +38,7 @@ def test_project_browser_loads_when_shown_too():
             Client.calls += 1
             return []
 
-    app = ProjectBrowserApp(model=ProjectBrowserModel(client=Client(), context=SimpleNamespace()))
+    app = ProjectBrowserApp(model=ProjectBrowserModel(client=Client(), session=OpenProject()))
     try:
         assert not app.loaded
         app.draw(RecordingPainter(), 0, 0, 1200, 800)

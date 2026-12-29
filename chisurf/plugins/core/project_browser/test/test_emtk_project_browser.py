@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 from emtk.testing import PixelPainter, RecordingPainter
 
-from chisurf.plugins.core.project_browser.test.driving import MetricPainter
+from chisurf.plugins.core.project_browser.test.driving import MetricPainter, RecordedProject
 from chisurf.plugins.core.project_browser.test.test_project_browser_services import (
     _payload_with_fit,
     assert_scientific_roundtrip,
@@ -83,29 +83,14 @@ def db(authenticated_browser, sample_project_payload):
 
 
 def _app(db=None, **model_kwargs):
-    from types import SimpleNamespace
-
     from chisurf.plugins.core.project_browser.gui.app import ProjectBrowserApp
     from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
 
-    restored, reopened = [], []
     if db is not None:
         model_kwargs.setdefault("client", db["client"])
-        model_kwargs.setdefault(
-            "payload_provider",
-            lambda name: {
-                **db["payload"],
-                "meta": {**db["payload"]["meta"], "name": name},
-            },
-        )
-    model = ProjectBrowserModel(
-        context=SimpleNamespace(),
-        payload_loader=restored.append,
-        window_restorer=reopened.append,
-        **model_kwargs,
-    )
-    app = ProjectBrowserApp(model=model)
-    app.restored, app.reopened = restored, reopened
+    session = RecordedProject(db["payload"] if db is not None else None)
+    app = ProjectBrowserApp(model=ProjectBrowserModel(session=session, **model_kwargs))
+    app.restored = session.restored
     return app
 
 
@@ -161,8 +146,8 @@ def test_the_list_shows_the_saved_projects_and_versions(db):
         app.close()
 
 
-# 2. restore: the payload loaded, the fit windows reopened, the session told which version it is
-def test_restore_loads_the_version_and_reopens_its_windows(db):
+# 2. restore: the payload loaded, the open project is that version
+def test_restore_loads_the_version_and_makes_it_the_open_project(db):
     app = _app(db)
     try:
         _settle(app)
@@ -171,8 +156,6 @@ def test_restore_loads_the_version_and_reopens_its_windows(db):
         app.open_selected()
         _settle(app)
         assert len(app.restored) == 1
-        assert len(app.reopened) == 1
-        assert app.reopened[0]["ui"] == app.restored[0]["ui"]
         session = assert_scientific_roundtrip(app.restored[0])
         import numpy as np
 
@@ -182,10 +165,10 @@ def test_restore_loads_the_version_and_reopens_its_windows(db):
             chisurf.imported_datasets[0].unique_identifier == session.datasets[0].unique_identifier
         )
         np.testing.assert_array_equal(chisurf.imported_datasets[0].y, session.datasets[0].y)
-        context = app.model.context
-        assert context._current_project_id == project["project_id"]
-        assert context._current_project_version_id == project["latest_version_id"]
-        assert context._current_project_name == "decay study"
+        document = app.model.session.document
+        assert document.project_id == project["project_id"]
+        assert document.version_id == project["latest_version_id"]
+        assert document.name == "decay study"
     finally:
         app.close()
 
@@ -198,7 +181,7 @@ def test_save_export_import_and_delete(db, tmp_path):
         project = _project(app, "decay study")
         current = app.model.client.restore_project(project["latest_version_id"])
         assert current["ok"] and current["project_id"] == project["project_id"]
-        app.model.update_current(current)
+        app.model.session.document.adopt(app.model._staged(current)[1])
         app.begin_save()
         assert not app.allow_name_edit and app.modal_window.title == "Save New Version"
         app.notes = "third pass"

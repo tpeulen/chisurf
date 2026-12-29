@@ -619,3 +619,66 @@ def test_the_tools_reach_the_fits_of_the_session(isolated, monkeypatch):
     finally:
         session.close()
     assert get_fitting_client() is None
+
+
+def test_the_project_browser_asks_and_opens_a_version_as_the_open_project(
+    shell, isolated, monkeypatch
+):
+    """Restored from the project database: the former project's file is not touched by *Save Project*."""
+    from types import SimpleNamespace
+
+    from chisurf.core.project import Project, storage
+    from chisurf.plugins.core.project_browser.gui.app import ProjectBrowserApp
+    from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
+
+    driver = Driver(shell, size=(1500, 950))
+    driver.frame(2)
+    project = shell.project
+    _demo_fit(driver, shell)
+    former = isolated / "former.cs.pto"
+    project._save_file(former)
+    _settle(driver, lambda: _idle(shell) and former.is_file(), "the saved project")
+    on_disk = former.read_bytes()
+    shell.data.session.api.set_parameter_value("N", 3.5, fit_uid=shell.data.current_uid)
+    _settle(driver, lambda: _idle(shell) and project.dirty, "the changed parameter")
+
+    version = {"project_id": "p1", "version_id": "v1", "project_name": "from the database"}
+    fetched = {**version, "ok": True, "project_payload": Project(name="stored").to_dict()}
+    client = SimpleNamespace(restore_project=lambda version_id: fetched)
+    browser = ProjectBrowserApp(ProjectBrowserModel(client=client), autoload=False)
+    try:
+        assert browser.model.session is project
+        browser.model.projects = [{"project_id": "p1", "versions": [version]}]
+        browser.model.selected_id = "v1"
+
+        def restored() -> bool:
+            browser.jobs.poll()
+            return _idle(shell) and browser.jobs.future is None
+
+        browser.open_selected()
+        _settle(driver, lambda: project.dialogs.modal, "the question about unsaved work")
+        _click_answer(driver, shell, "cancel")
+        _settle(driver, restored, "nothing to happen")
+        assert Path(project.document.path) == former and shell.data.windows
+
+        browser.open_selected()
+        _settle(driver, lambda: project.dialogs.modal, "the question about unsaved work")
+        _click_answer(driver, shell, "discard")
+        _settle(
+            driver,
+            lambda: restored() and project.document.version_id == "v1",
+            "the restored version",
+        )
+        assert project.document.path is None and project.document.project_id == "p1"
+        assert not project.dirty and not project.temporary
+        assert not shell.data.windows, "the former project's fits are gone"
+        assert browser.model.status == "Restored from the database."
+
+        # Save Project, also from the browser: a new version, never the former file.
+        monkeypatch.setattr(storage, "select_backend", lambda *a, **k: "mmfdb")
+        browser.begin_save()
+        assert browser.modal == "" and project.form is not None
+        assert project.form.title == "Save New Version"
+        assert former.read_bytes() == on_disk
+    finally:
+        browser.close()

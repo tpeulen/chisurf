@@ -9,27 +9,46 @@ from chisurf.core.project.storage import ProjectStorageError
 from chisurf.core.support.messages import error_line
 
 
-def current_context():
-    import chisurf
+class OpenProject:
+    """The open project where no main window runs: its document, and the session of this process.
 
-    return getattr(chisurf, "cs", None) or chisurf
+    :class:`chisurf.emtk.shell_session.ShellProject` is the same for the main window: it also asks
+    about unsaved work, and *Save Project* there goes to the project that the browser opened.
+    """
+
+    #: The main window saves with its own dialogs (``save(then=...)``); here the browser asks itself.
+    save = None
+
+    def __init__(self, document=None):
+        from chisurf.core.project.lifecycle import ProjectDocument
+
+        self.document = document if document is not None else ProjectDocument()
+
+    def guard(self, then) -> bool:
+        """Run *then* once the open project may be replaced."""
+        then()
+        return True
+
+    def capture(self, name):
+        """The session as a :class:`~chisurf.core.project.Project` with this *name*."""
+        from chisurf.macros.core_fit import get_project_payload
+
+        return get_project_payload(name)
+
+    def replace(self, project, identity, done) -> None:
+        """Make *project* the session and *identity* its document; ``done(whether it is open)``."""
+        from chisurf.core.project.transition import replace_project
+
+        restored = replace_project(project, document=self.document, target_identity=identity)
+        done(restored.get("ok") is True)
 
 
-def current_payload(name):
-    from chisurf.macros.core_fit import get_project_payload
+def open_project():
+    """The main window's open project, or one of the browser's own where no window runs."""
+    from chisurf.emtk import active_shell
 
-    payload = get_project_payload(name)
-    return payload.to_dict() if hasattr(payload, "to_dict") else payload
-
-
-def restore_payload(payload):
-    from chisurf.emtk.project import load_project_payload
-
-    return load_project_payload(payload, project_path=None)
-
-
-def restore_fit_windows(payload):
-    """The shell shows the restored fits itself: nothing to do here."""
+    shell = active_shell()
+    return shell.project if shell is not None else OpenProject()
 
 
 class NoProjectDatabase(ProjectStorageError):
@@ -42,20 +61,10 @@ def status_of(exc: BaseException) -> str:
 
 
 class ProjectBrowserModel:
-    def __init__(
-        self,
-        client=None,
-        payload_provider=None,
-        payload_loader=None,
-        context=None,
-        window_restorer=None,
-    ):
+    def __init__(self, client=None, session=None):
         self._client = client
-        self.payload_provider = payload_provider or current_payload
-        self.payload_loader = payload_loader or restore_payload
-        self._restore_observer = payload_loader
-        self.window_restorer = window_restorer or restore_fit_windows
-        self.context = context if context is not None else current_context()
+        #: The open project (:class:`OpenProject`): what is saved, and what a version replaces.
+        self.session = session if session is not None else open_project()
         self.projects = []
         self.selected_id = ""
         self.search = ""
@@ -70,18 +79,21 @@ class ProjectBrowserModel:
     @property
     def client(self):
         if self._client is None:
-            from chisurf.core.project.storage import (
-                _real_client,
-                _settings,
-                select_backend,
-            )
+            from chisurf.core.project.storage import _real_client, _settings
 
-            if select_backend() != "mmfdb":
-                raise NoProjectDatabase(
-                    "No project database is connected. File, Save project writes a .cs.pto file."
-                )
+            self.require_database()
             self._client = _real_client(_settings(None))
         return self._client
+
+    @staticmethod
+    def require_database():
+        """Say so when projects are files here."""
+        from chisurf.core.project.storage import select_backend
+
+        if select_backend() != "mmfdb":
+            raise NoProjectDatabase(
+                "No project database is connected. File, Save project writes a .cs.pto file."
+            )
 
     @staticmethod
     def checked(result):
@@ -159,120 +171,54 @@ class ProjectBrowserModel:
             raise ValueError("The project service returned a different project identity.")
 
     def apply_restore(self, result, version_id):
-        """Replace at the scientific owner and accept identity after presentation."""
-        from chisurf.core.project.transition import replace_project
-
+        """Replace the session by the fetched version, which becomes the open project."""
         self._check_restore_identity(result, version_id)
-        project, staged = self._stage_current(result, version_id)
-        document = getattr(self.context, "_project_document", None)
+        project, identity = self._staged(result)
+        name = identity.name
 
-        def present(fit_uids, ui):
-            payload = {**result["project_payload"], "ui": ui}
-            # The authoritative result supplies the installed identities in both
-            # local and server modes; proxy objects are never treated as fits.
-            payload["fits"] = [{"uid": uid} for uid in fit_uids]
-            if self._restore_observer is not None:
-                self._restore_observer(result["project_payload"])
-            return self.window_restorer(payload)
+        def done(opened):
+            self.status = (
+                f"Restored {name}."
+                if opened
+                else "Restore cancelled; the current project is still open."
+            )
 
-        restored = replace_project(
-            project,
-            document=document,
-            target_identity=staged,
-            present=present,
-        )
-        if restored.get("ok") is not True:
-            self.status = "Restore cancelled; the current project is still open."
-            return False
-        self._publish_current(result, project, staged, version_id)
-        self.status = f"Restored {result.get('project_name', 'project')}."
-        return True
+        self.session.replace(project, identity, done)
 
-    def _stage_current(self, result, version_id=None):
-        """Validate payload and database identity before replacing live state."""
+    def _staged(self, result):
+        """The project in *result* and the document that names it, before anything is replaced."""
         from chisurf.core.project import Project
 
-        if version_id is not None and result.get("backend") != "file":
-            self._check_restore_identity(result, version_id)
         payload = result.get("project_payload")
         if not isinstance(payload, dict):
             raise ValueError("The project service response has no project payload.")
         project = Project.from_dict(payload)
-        document = getattr(self.context, "_project_document", None)
-        if document is None:
-            from chisurf.core.project.lifecycle import ProjectDocument
-
-            document = ProjectDocument()
-            self.context._project_document = document
-        if result.get("backend") == "file":
-            staged = document.stage_file_save(project, result.get("file_path"))
-        else:
-            staged = document.stage_database_save(project, result)
-        return project, staged
-
-    def _publish_current(self, result, project, staged, version_id=None):
-        """Adopt the checked identity in the document and in the shell."""
-        document = getattr(self.context, "_project_document", None)
-        if document is not None and staged is not None:
-            document.adopt(staged)
-        file_backend = result.get("backend") == "file"
-        setattr(self.context, "_current_project_path", staged.path if file_backend else None)
-        for attr, value in (
-            ("_current_project_id", None if file_backend else result.get("project_id")),
-            (
-                "_current_project_version_id",
-                None if file_backend else version_id or result.get("version_id"),
-            ),
-            ("_current_project_name", result.get("project_name", project.name)),
-            ("_current_project_visibility", result.get("visibility", "private")),
-        ):
-            setattr(self.context, attr, value)
-
-    def update_current(self, result, version_id=None):
-        """Publish database identity and the accepted document baseline."""
-        project, staged = self._stage_current(result, version_id)
-        self._publish_current(result, project, staged, version_id)
+        project.name = result.get("project_name") or project.name
+        return project, self.session.document.stage_database_save(project, result)
 
     def save_snapshot(self, name):
+        """The session as a project with this *name*."""
         if not name.strip():
             raise ValueError("A project name is required.")
-        payload = self.payload_provider(name.strip())
-        if hasattr(payload, "to_dict"):
-            payload = payload.to_dict()
-        if not isinstance(payload, dict):
-            raise ValueError("The current project payload is invalid.")
-        return payload
+        return self.session.capture(name.strip())
 
-    def save_remote(self, name, visibility, notes, payload):
+    def save_remote(self, project, visibility, notes):
+        """Store *project* as the next version of the open one, or as a new project."""
         if visibility not in ("private", "public"):
             raise ValueError("Visibility must be private or public.")
-        from chisurf.core.project import Project, storage
+        from chisurf.core.project import storage
 
-        project = Project.from_dict(payload)
-        if storage.select_backend() == "file":
-            save = getattr(self.context, "_save_project_snapshot", None)
-            if not callable(save):
-                raise storage.ProjectStorageError(
-                    "Portable project save requires the main Save Project UI"
-                )
-            if save() is not True:
-                raise storage.ProjectStorageError("Portable project save was cancelled or failed")
-            document = self.context._get_project_document()
-            return {
-                "ok": True,
-                "backend": "file",
-                "file_path": str(document.path),
-                "project_name": project.name,
-                "project_payload": payload,
-            }
-        result = storage.save_database(
-            project,
-            project_id=getattr(self.context, "_current_project_id", None),
-            parent_version_id=getattr(self.context, "_current_project_version_id", None),
-            visibility=visibility,
-            notes=notes.strip(),
+        self.require_database()
+        document = self.session.document
+        return self.checked(
+            storage.save_database(
+                project,
+                project_id=document.project_id,
+                parent_version_id=document.version_id,
+                visibility=visibility,
+                notes=notes.strip(),
+            )
         )
-        return self.checked({**result, "project_name": project.name, "project_payload": payload})
 
     def export(self, version, path):
         path = Path(path)

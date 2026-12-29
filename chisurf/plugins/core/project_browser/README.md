@@ -40,8 +40,14 @@ objects where available and processed-data JSON artifacts.
 
 The window (`gui/app.py`) lists
 project groups with child version rows. Selecting a project restores the latest
-version; selecting a child restores that exact version. It uses the same RPC client. Database and archive I/O runs outside the render thread; current-session
-serialization and restoration uses `chisurf.emtk.project` on the main thread.
+version; selecting a child restores that exact version. It uses the same RPC client.
+Database and archive I/O runs outside the render thread.
+
+The browser works on the open project of the main window (`chisurf.emtk.shell_session.ShellProject`):
+*Open / Restore* first asks about unsaved work, the restored version becomes the open project, and
+*Save* is the main window's *Save Project*. Without a main window, `gui.model.OpenProject` takes
+its place.
+
 The native browser includes search, public visibility filtering, sortable and
 resizable columns, a row context menu, collision previews, deletion confirmation,
 artifact/parameter/branch details, tooltips, help, and saved browsing preferences.

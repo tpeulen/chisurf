@@ -718,6 +718,14 @@ names development versions, no released version had the error.
 
 #### The program, its windows and its help
 
+- **Open Project (project database): *Open / Restore* asks about unsaved work first**, and the restored version is then
+  the open project. The window still named the former project, so *Save Project* (Ctrl+S) wrote the restored data
+  over the former file. *Save* there opens the same dialog as *File → Project → Save Project*.
+- **A project saved into the database** counts as saved; every new action asked about unsaved work again.
+- **VV/VH files with counts below zero** (background subtracted) are read whole. The first negative number was taken
+  for the end of the data.
+- **Burst MLE, *Split by H2MM state*** takes the states of the H2MM run that was made from the fitted bursts. It
+  took the newest H2MM run of the file, also when that one belonged to another burst search.
 - **Plugin Manager: *Move up* and *Move down* change the order in the ribbon**, and a plugin that is switched off is gone from
   the ribbon, whichever way the settings name it.
 - **Welcome wizard:** the step *Settings* has its check mark when the settings folder exists; it was always ticked.

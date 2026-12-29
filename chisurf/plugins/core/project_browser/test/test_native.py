@@ -9,7 +9,8 @@ from types import SimpleNamespace
 import pytest
 
 from chisurf.plugins.core.project_browser.gui.app import ProjectBrowserApp
-from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
+from chisurf.plugins.core.project_browser.gui.model import OpenProject, ProjectBrowserModel
+from chisurf.plugins.core.project_browser.test.driving import RecordedProject
 from chisurf.plugins.core.project_browser.test.test_project_browser_services import (
     _payload_with_fit,
     assert_scientific_roundtrip,
@@ -26,20 +27,8 @@ from chisurf.plugins.core.project_browser.test.test_project_browser_services imp
 
 
 def browser_model(project_db, sample_project_payload):
-    client = project_db["client"]
-    sample_project_payload = _payload_with_fit(sample_project_payload)
-    loaded = []
-    context = SimpleNamespace()
-    model = ProjectBrowserModel(
-        client=client,
-        payload_provider=lambda name: {
-            **sample_project_payload,
-            "meta": {**sample_project_payload["meta"], "name": name},
-        },
-        payload_loader=loaded.append,
-        context=context,
-    )
-    return model, loaded, context
+    session = RecordedProject(_payload_with_fit(sample_project_payload))
+    return ProjectBrowserModel(client=project_db["client"], session=session), session
 
 
 def finish(app):
@@ -55,7 +44,8 @@ def test_real_save_parent_versions_latest_restore_exact_export_and_import(
     authenticated_browser, sample_project_payload
 ):
     project_db = authenticated_browser
-    model, loaded, context = browser_model(project_db, sample_project_payload)
+    model, session = browser_model(project_db, sample_project_payload)
+    document = session.document
     app = ProjectBrowserApp(model, autoload=False)
     try:
         app.begin_save()
@@ -63,14 +53,14 @@ def test_real_save_parent_versions_latest_restore_exact_export_and_import(
         app.notes = "first native version"
         app.save()
         finish(app)
-        first = context._current_project_version_id
+        first = document.version_id
         app.begin_save()
         assert not app.allow_name_edit
         app.notes = "second version"
         app.visibility = 1
         app.save()
         finish(app)
-        latest = context._current_project_version_id
+        latest = document.version_id
         assert latest != first and len(model.projects) == 1
         project = model.projects[0]
         assert project["version_count"] == 2 and project["visibility"] == "public"
@@ -78,8 +68,8 @@ def test_real_save_parent_versions_latest_restore_exact_export_and_import(
         model.selected_id = project["project_id"]
         app.open_selected()
         finish(app)
-        assert context._current_project_version_id == latest
-        installed = assert_scientific_roundtrip(loaded[-1])
+        assert document.version_id == latest
+        installed = assert_scientific_roundtrip(session.restored[-1])
         import numpy as np
 
         import chisurf
@@ -135,7 +125,7 @@ def test_invalid_inputs_archive_errors_cancel_and_preferences(
     authenticated_browser, sample_project_payload
 ):
     project_db = authenticated_browser
-    model, _, _ = browser_model(project_db, sample_project_payload)
+    model, _ = browser_model(project_db, sample_project_payload)
     app = ProjectBrowserApp(model, autoload=False)
     try:
         with pytest.raises(ValueError, match="Select"):
@@ -238,9 +228,13 @@ chisurf.imported_datasets=[DataCurve(x=np.array([0.,1.,2.]),y=np.array([10.,12.,
 chisurf.fits=[]
 session_model=ProjectBrowserModel(client=object())
 payload=session_model.save_snapshot('Native session')
-assert payload['datasets']
+assert payload.datasets
 chisurf.imported_datasets.clear()
-session_model.payload_loader(payload)
+assert session_model.session.guard(lambda: None)
+from chisurf.core.project.lifecycle import ProjectDocument
+opened=[]
+session_model.session.replace(payload,ProjectDocument(name='Native session',backend='mmfdb',project_id='p1',version_id='v1'),opened.append)
+assert opened==[True] and session_model.session.document.version_id=='v1'
 restored=next(curve for curve in chisurf.imported_datasets if getattr(curve,'name','')=='Native session curve')
 assert np.allclose(restored.y,[10.,12.,11.])
 assert 'chisurf.gui' not in sys.modules
@@ -264,18 +258,16 @@ assert 'chisurf.gui' not in sys.modules
 )
 def test_bootstrap_local_save_routes_portable(settings, sample_project_payload, monkeypatch):
     """Injecting a client or a local DB path must not select real database storage."""
+    from chisurf.core.project import Project
     from chisurf.core.project.storage import ProjectStorageError, select_backend
     from chisurf.core.settings import cs_settings
 
     monkeypatch.setitem(cs_settings, "mmfdb", settings)
     assert select_backend() == "file"
-    model = ProjectBrowserModel(
-        client=object(),
-        context=SimpleNamespace(),
-        payload_provider=lambda name: sample_project_payload,
-    )
-    with pytest.raises(ProjectStorageError, match="Portable project save requires"):
-        model.save_remote("Sample Project", "private", "", model.save_snapshot("Sample Project"))
+    model = ProjectBrowserModel(client=object(), session=OpenProject())
+    project = Project.from_dict(sample_project_payload)
+    with pytest.raises(ProjectStorageError, match="No project database is connected"):
+        model.save_remote(project, "private", "")
 
 
 def test_real_deployment_rejects_invalid_auth(authenticated_browser):

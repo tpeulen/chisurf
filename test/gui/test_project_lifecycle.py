@@ -42,9 +42,9 @@ def test_project_browser_uses_configured_transport(monkeypatch):
         storage_module, "_real_client", lambda settings: calls.append(settings) or client
     )
     monkeypatch.setattr(storage_module, "select_backend", lambda: "mmfdb")
-    from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
+    from chisurf.plugins.core.project_browser.gui.model import OpenProject, ProjectBrowserModel
 
-    model = ProjectBrowserModel(context=SimpleNamespace())
+    model = ProjectBrowserModel(session=OpenProject())
     assert model.client is model.client
     assert model.client is client
     assert calls == [{"client": {"mode": "remote"}}]
@@ -53,7 +53,7 @@ def test_project_browser_uses_configured_transport(monkeypatch):
 def test_project_browser_never_bootstraps_database_in_file_mode(monkeypatch):
     from chisurf.core.project import storage as storage_module
     from chisurf.plugins.core.project_browser.gui import client as client_module
-    from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
+    from chisurf.plugins.core.project_browser.gui.model import OpenProject, ProjectBrowserModel
 
     monkeypatch.setattr(storage_module, "select_backend", lambda: "file")
     monkeypatch.setattr(
@@ -63,16 +63,19 @@ def test_project_browser_never_bootstraps_database_in_file_mode(monkeypatch):
     )
 
     with pytest.raises(storage_module.ProjectStorageError, match="No project database"):
-        ProjectBrowserModel(context=SimpleNamespace()).client
+        ProjectBrowserModel(session=OpenProject()).client
 
 
-def test_browser_restore_guard_runs_before_background_restore():
-    """A cancelled replacement leaves the live browser job untouched."""
+def test_browser_asks_before_it_fetches_a_version():
+    """A cancelled replacement starts nothing and leaves the open project alone."""
     from chisurf.plugins.core.project_browser.gui.app import ProjectBrowserApp
-    from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
+    from chisurf.plugins.core.project_browser.gui.model import OpenProject, ProjectBrowserModel
 
-    context = SimpleNamespace(_guard_project_transition=lambda: False)
-    model = ProjectBrowserModel(client=object(), context=context)
+    class Cancelled(OpenProject):
+        def guard(self, then):
+            return False
+
+    model = ProjectBrowserModel(client=object(), session=Cancelled())
     model.projects = [
         {
             "project_id": "p1",
@@ -85,36 +88,9 @@ def test_browser_restore_guard_runs_before_background_restore():
     try:
         assert app.open_selected() is False
         assert app.jobs.future is None
-        assert "cancelled" in model.status
+        assert model.session.document.version_id is None
     finally:
         app.close()
-
-
-def test_browser_restore_updates_document_baseline():
-    """A successful database restore makes the exact version the clean baseline."""
-    from chisurf.core.project import Project
-    from chisurf.core.project.lifecycle import ProjectDocument
-    from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
-
-    project = Project(name="remote", datasets={"d": {"name": "curve"}})
-    context = SimpleNamespace(_project_document=ProjectDocument())
-    model = ProjectBrowserModel(
-        client=object(),
-        context=context,
-        payload_loader=lambda payload: None,
-        window_restorer=lambda payload: None,
-    )
-    result = {
-        "ok": True,
-        "project_id": "p1",
-        "version_id": "v1",
-        "project_name": "remote",
-        "project_payload": project.to_dict(),
-    }
-    model.update_current(result, version_id="v1")
-    assert context._project_document.project_id == "p1"
-    assert context._project_document.version_id == "v1"
-    assert not context._project_document.is_modified(project)
 
 
 def test_project_browser_requires_explicit_success():
@@ -127,19 +103,15 @@ def test_project_browser_requires_explicit_success():
 def test_project_browser_stages_identity_before_payload_restore():
     from chisurf.core.project import Project
     from chisurf.core.project.lifecycle import ProjectDocument
-    from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
+    from chisurf.plugins.core.project_browser.gui.model import OpenProject, ProjectBrowserModel
 
     document = ProjectDocument(project_id="old", version_id="old-v", backend="mmfdb")
     document.stage_database_save = lambda *args: (_ for _ in ()).throw(
         ValueError("identity rejected")
     )
-    restored = []
-    model = ProjectBrowserModel(
-        client=object(),
-        context=SimpleNamespace(_project_document=document),
-        payload_loader=lambda payload: restored.append(payload),
-        window_restorer=lambda payload: None,
-    )
+    session = OpenProject(document)
+    session.replace = lambda *args: pytest.fail("replaced without an identity")
+    model = ProjectBrowserModel(client=object(), session=session)
     result = {
         "ok": True,
         "project_id": "p1",
@@ -150,13 +122,13 @@ def test_project_browser_stages_identity_before_payload_restore():
     with pytest.raises(ValueError, match="identity rejected"):
         model.apply_restore(result, "v1")
 
-    assert restored == []
     assert document.project_id == "old"
 
 
 def test_project_browser_real_save_uses_verified_storage(monkeypatch):
     from chisurf.core.project import Project
-    from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
+    from chisurf.core.project.lifecycle import ProjectDocument
+    from chisurf.plugins.core.project_browser.gui.model import OpenProject, ProjectBrowserModel
 
     calls = []
     monkeypatch.setattr("chisurf.core.project.storage.select_backend", lambda: "mmfdb")
@@ -166,31 +138,10 @@ def test_project_browser_real_save_uses_verified_storage(monkeypatch):
             calls.append((project, kwargs)) or {"ok": True, "project_id": "p1", "version_id": "v2"}
         ),
     )
-    context = SimpleNamespace(_current_project_id="p1", _current_project_version_id="v1")
-    model = ProjectBrowserModel(client=object(), context=context)
+    session = OpenProject(ProjectDocument(project_id="p1", version_id="v1", backend="mmfdb"))
+    model = ProjectBrowserModel(client=object(), session=session)
 
-    result = model.save_remote("remote", "private", "note", Project(name="remote").to_dict())
+    result = model.save_remote(Project(name="remote"), "private", "note")
 
     assert result["ok"] is True
-    assert calls[0][1]["parent_version_id"] == "v1"
-
-
-def test_project_browser_file_save_uses_common_save_ui(monkeypatch, tmp_path):
-    from chisurf.core.project import Project
-    from chisurf.plugins.core.project_browser.gui.model import ProjectBrowserModel
-
-    target = tmp_path / "portable.cs.pto"
-    saved = []
-    context = SimpleNamespace(
-        _save_project_snapshot=lambda: saved.append(True) or True,
-        _get_project_document=lambda: SimpleNamespace(path=target),
-    )
-    monkeypatch.setattr("chisurf.core.project.storage.select_backend", lambda: "file")
-    model = ProjectBrowserModel(client=object(), context=context)
-
-    result = model.save_remote("portable", "private", "", Project(name="portable").to_dict())
-
-    assert saved == [True]
-    assert result["ok"] is True
-    assert result["backend"] == "file"
-    assert result["file_path"] == str(target)
+    assert (calls[0][1]["project_id"], calls[0][1]["parent_version_id"]) == ("p1", "v1")

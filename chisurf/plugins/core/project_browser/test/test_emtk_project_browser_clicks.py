@@ -10,6 +10,7 @@ from __future__ import annotations
 import pytest
 from emtk import keys
 
+from chisurf.core.project import Project
 from chisurf.plugins.emtk_layout import action_caption
 
 from .driving import (
@@ -250,8 +251,8 @@ def test_open_restore_button_restores_the_newest_version_of_the_selected_project
     select(drv, "decay study")
     drv.click("open")
     drv.settle()
-    assert len(drv.app.restored) == 1 and drv.app.reopened == drv.app.restored
-    assert drv.app.model.context._current_project_version_id == project["latest_version_id"]
+    assert len(drv.app.restored) == 1
+    assert drv.app.model.session.document.version_id == project["latest_version_id"]
     assert status(drv) == "Restored decay study."
 
 
@@ -262,7 +263,7 @@ def test_open_restore_of_an_exact_version_restores_that_one(drv):
     drv.click("open")
     drv.settle()
     v1 = next(v for v in project["versions"] if v["version_number"] == 1)
-    assert drv.app.model.context._current_project_version_id == v1["version_id"]
+    assert drv.app.model.session.document.version_id == v1["version_id"]
 
 
 def test_a_double_click_on_a_row_restores_it(drv):
@@ -275,10 +276,7 @@ def test_a_double_click_on_a_row_restores_it(drv):
         drv.app.pointer_release(x, y, 1)
         drv.draw(2)
     drv.settle()
-    assert (
-        len(drv.app.restored) == 1
-        and drv.app.model.context._current_project_name == "fcs titration"
-    )
+    assert len(drv.app.restored) == 1 and drv.app.model.session.document.name == "fcs titration"
 
 
 # -- the context menu --------------------------------------------------------------------------------------------- #
@@ -362,14 +360,14 @@ def test_the_save_dialog_visibility_choice_and_notes_are_stored(drv):
 def test_saving_again_makes_a_new_version_and_the_name_field_is_greyed(drv, db):
     project = _project(drv.app, "decay study")
     # The document adopts an identity together with the snapshot it accepted.
-    drv.app.model.update_current(
+    document = drv.app.model.session.document
+    document.record_database_save(
+        Project.from_dict(db["payload"]),
         {
             "ok": True,
             "project_id": project["project_id"],
             "version_id": project["latest_version_id"],
-            "project_name": "decay study",
-            "project_payload": db["payload"],
-        }
+        },
     )
     drv.click("save")
     assert drv.app.modal_window.title == "Save New Version" and not drv.app.allow_name_edit
@@ -611,3 +609,6 @@ def test_the_layout_is_clean(db, size, state):
             )
     finally:
         app.close()
+        app.jobs.executor.shutdown(
+            wait=True
+        )  # the empty window still loads: before the database goes

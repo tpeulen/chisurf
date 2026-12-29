@@ -793,10 +793,8 @@ class ShellProject:
             self.document.record_file_save(project, saved)
             self._unchanged_since()
             self._discard_autosave(before, self.document)
-            if self.temporary and before.path is not None and Path(before.path) != Path(saved):
-                # Saved where the user chose: the temporary file has done its job.
-                self._drop_temporary(Path(before.path))
-                self.temporary = False
+            if Path(saved) != before.path:  # saved where the user chose
+                self._leave_temporary(before)
             self._add_recent(saved)
             self.status = tr("Saved {path}.").format(path=saved)
             if exported:
@@ -851,6 +849,7 @@ class ShellProject:
             self.document.record_database_save(project, saved)
             self._unchanged_since()
             self._discard_autosave(before, self.document)
+            self._leave_temporary(before)
             if then is not None:
                 then()
 
@@ -932,17 +931,11 @@ class ShellProject:
         def after(project: Any) -> None:
             import chisurf
 
-            previous = self.document.path if self.temporary else None
+            before = self.document.clone()
             self.document.record_file_save(project, path)
-            self._unchanged_since()
-            if previous is not None and Path(previous) != path:
-                self._drop_temporary(Path(previous))
-            self.temporary = False
             self._add_recent(path)
             chisurf.working_path = path.parent
-            self._refresh_docks()
-            self.status = tr("Opened {path}.").format(path=path)
-            self._offer_missing_data()
+            self._opened(before, tr("Opened {path}.").format(path=path))
 
         return self._run(
             tr("Opening the project…"),
@@ -950,6 +943,62 @@ class ShellProject:
             after,
             failed=lambda error: self.dialogs.message(tr("Open Project Failed"), str(error)),
         )
+
+    def _leave_temporary(self, before: Any) -> None:
+        """The document names a project of the user's: the temporary file of *before* is not needed."""
+        if self.temporary and before.path is not None and before.path != self.document.path:
+            self._drop_temporary(Path(before.path))
+        self.temporary = False
+
+    def _opened(self, before: Any, message: str) -> None:
+        """The session is another project than *before*, and the document names it."""
+        self._unchanged_since()
+        self._leave_temporary(before)
+        self._refresh_docks()
+        self.status = message
+        self._offer_missing_data()
+
+    def replace(self, project: Any, identity: Any, done: Callable[[bool], Any]) -> None:
+        """Open *project*, a version of the project database (no question: the caller guarded).
+
+        Parameters
+        ----------
+        project : chisurf.core.project.Project
+            What the project browser fetched.
+        identity : chisurf.core.project.lifecycle.ProjectDocument
+            The version it is: what *Save Project* then adds to.
+        done : callable
+            Called with whether the project is open.
+        """
+
+        def call() -> Any:
+            result = self._live_channel.api.restore_project_payload(project)
+            if not isinstance(result, dict) or result.get("ok") is not True:
+                raise RuntimeError((result or {}).get("error") or tr("The project was not opened."))
+            captured = self._live_channel.capture(identity.name)
+            self._reset_history()
+            return captured
+
+        def after(captured: Any) -> None:
+            before = self.document.clone()
+            self.document.record_database_save(
+                captured,
+                {
+                    "ok": True,
+                    "project_id": identity.project_id,
+                    "version_id": identity.version_id,
+                    "visibility": identity.visibility,
+                },
+            )
+            self._opened(before, tr("Opened {path}.").format(path=identity.name))
+            done(True)
+
+        def failed(error: BaseException) -> None:
+            self.dialogs.message(tr("Open Project Failed"), str(error))
+            done(False)
+
+        if not self._run(tr("Opening the project…"), call, after, failed=failed):
+            done(False)
 
     def import_project(self) -> bool:
         """*Import Project…*: open a file (file storage) or import a verified copy into MMFDB."""

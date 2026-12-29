@@ -243,11 +243,10 @@ def test_project_browser_gui_restores_selected_version_into_chisurf_context(depl
         restored = app.restored[0]
         assert restored["meta"]["name"] == "Restore Project"
         assert set(restored["datasets"]) == set(payload["datasets"])
-        assert len(app.reopened) == 1
-        context = app.model.context
-        assert context._current_project_id == saved["project_id"]
-        assert context._current_project_version_id == saved["version_id"]
-        assert context._current_project_name == "Restore Project"
-        assert context._current_project_visibility == "private"
+        document = app.model.session.document
+        assert document.project_id == saved["project_id"]
+        assert document.version_id == saved["version_id"]
+        assert document.name == "Restore Project"
+        assert document.visibility == "private"
     finally:
         app.close()
