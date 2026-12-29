@@ -19,7 +19,11 @@ from emtk.testing import Driver
 from chisurf.core.settings import settings_utils
 from chisurf.core.settings import theme as stored_theme
 from chisurf.plugins.core.setup.gui.theme_app import VIEW_JSON, ThemeSettingsApp, card_grid
-from chisurf.plugins.core.setup.gui.theme_model import ThemeSettingsModel
+from chisurf.plugins.core.setup.gui.theme_model import (
+    COLOURS,
+    THEME_CORNERS,
+    ThemeSettingsModel,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -29,12 +33,14 @@ def _theme_and_back(monkeypatch):
     import chisurf.core.settings as settings
 
     known, before, blur = dict(theme.THEMES), theme.current_theme(), modal_blur()
+    theme.set_adjustments(theme.Adjustments())
     monkeypatch.setitem(settings.cs_settings, "gui", dict(settings.cs_settings.get("gui") or {}))
     settings_utils.copy_styles_to_user_folder()
     theme.apply_theme("dark")
     yield
     theme.THEMES.clear()
     theme.THEMES.update(known)
+    theme.set_adjustments(theme.Adjustments())
     theme.apply_theme(before)
     set_modal_blur(blur)
 
@@ -195,3 +201,141 @@ def test_the_button_opens_the_styles_page_of_the_settings_window():
     drv.frame(2)
     assert hub.selected == "style" and page.open_destination == ""
     hub.close()
+
+
+# -- changes to every theme --------------------------------------------------------- #
+
+
+def test_compact_is_on_and_a_click_gives_every_window_more_room():
+    app, drv = _driver()
+    close = style.METRICS["item_spacing"]
+    assert app.model.compact
+    drv.click("compact")
+    drv.frame(2)
+    assert not app.model.compact
+    assert style.METRICS["item_spacing"] == theme.ROOMY["item_spacing"] > close
+    assert _stored()["theme_options"]["compact"] is False
+    # it stays with another theme, and with the next start
+    drv.click("theme.light")
+    drv.frame(2)
+    assert style.METRICS["item_spacing"] == theme.ROOMY["item_spacing"]
+    theme.set_adjustments(theme.Adjustments())
+    stored_theme.apply_stored()
+    assert theme.current_theme() == "light"
+    assert style.METRICS["item_spacing"] == theme.ROOMY["item_spacing"]
+
+
+def test_an_accent_is_picked_by_name_or_freely_and_the_cards_show_it():
+    app, drv = _driver((900, 800))
+    model, blue = app.model, style.CHECK_BG_ON
+    assert model.accent_choice == "theme" and "accent" not in app.form.rects
+    model.accent_choice = "green"
+    drv.frame(2)
+    red, green, other = style.CHECK_BG_ON[:3]
+    assert green > max(red, other) and style.CHECK_BG_ON != blue
+    assert (
+        model.accent_choice == "green" and _stored()["theme_options"]["accent"] == COLOURS["green"]
+    )
+    drv.click("theme.dark_blue")
+    drv.frame(2)
+    assert style.CHECK_BG_ON[1] > style.CHECK_BG_ON[2]
+    drv.click("theme.dark")
+    drv.frame(2)
+    # free: the field appears and starts from the colour there is
+    model.accent_choice = "own"
+    drv.frame(2)
+    assert model.accent == COLOURS["green"] and app.form.rects["accent"][2] > 0
+    model.accent = "#aa3388"
+    assert model.accent_choice == "own" and model.accent == "#aa3388"
+    assert _stored()["theme_options"]["accent"] == "#aa3388"
+    model.accent_choice = "theme"
+    assert style.CHECK_BG_ON == blue
+
+
+def test_a_tint_of_ones_own_starts_with_a_colour_that_can_be_seen():
+    model, grey = ThemeSettingsModel(), style.WINDOW_BG
+    model.tint_choice = "own"
+    assert model.tint_choice == "own" and model.tint == COLOURS["blue"]
+    assert style.WINDOW_BG[2] > style.WINDOW_BG[0] and style.WINDOW_BG != grey
+
+
+def test_corners_lines_and_shadows_leave_the_theme_and_return_to_it():
+    app, drv = _driver((900, 800))
+    model, plain = app.model, dict(style.METRICS)
+    assert model.corners == THEME_CORNERS and not model.changed
+    model.corners = 0.0
+    assert style.METRICS["frame_rounding"] == style.METRICS["window_rounding"] == 0.0
+    for name in ("outlines", "table_lines", "shadows"):
+        for value in ("on", "off"):
+            setattr(model, name, value)
+            assert getattr(model, name) == value
+            assert _stored()["theme_options"][name] is (value == "on")
+    assert model.changed
+    drv.frame(2)
+    drv.click("remove_changes")
+    drv.frame(2)
+    assert not model.changed and dict(style.METRICS) == plain
+    model.corners = 4.0
+    model.corners = THEME_CORNERS
+    assert dict(style.METRICS) == plain
+
+
+def test_reset_to_defaults_takes_the_changes_too():
+    app, drv = _driver((900, 800))
+    app.model.compact = False
+    app.model.choose("light")
+    drv.frame(2)
+    drv.click("reset_defaults")
+    drv.frame(2)
+    assert not app.model.changed and app.model.current == stored_theme.DEFAULT
+
+
+@pytest.mark.parametrize("compact", [True, False])
+def test_every_control_is_seen_whole_in_the_size_the_page_opens_with(compact):
+    app, drv = _driver((520, 1400))
+    app.model.compact = compact
+    app.model.accent_choice = app.model.tint_choice = "own"
+    drv.frame(3)
+    for name in (
+        "compact",
+        "accent_choice",
+        "tint_choice",
+        "accent",
+        "tint",
+        "corners",
+        "outlines",
+        "shadows",
+    ):
+        x, _y, w, h = app.form.rects[name]
+        assert x >= 0 and x + w <= 520 and w > 40 and h > 14, name
+
+
+def test_a_stored_value_that_makes_no_sense_is_left_to_the_theme(caplog):
+    import chisurf.core.settings as settings
+
+    settings.cs_settings["gui"]["theme_options"] = {
+        "compact": "perhaps",
+        "corners": -3,
+        "accent": "no colour",
+        "tint": "#2f8f5b",
+        "unknown": 1,
+    }
+    stored_theme.apply_stored()
+    assert stored_theme.options() == {**stored_theme.OPTIONS, "tint": "#2f8f5b"}
+    assert theme.adjustments().tint == (0x2F, 0x8F, 0x5B)
+    assert "gui.theme_options.accent" in caplog.text
+
+
+def test_only_what_can_be_changed_is_taken():
+    with pytest.raises(KeyError):
+        stored_theme.change_options(colour="#ffffff")
+    with pytest.raises(ValueError):
+        stored_theme.change_options(accent="no colour")
+    assert theme.adjustments() == theme.Adjustments()
+
+
+def test_the_shipped_settings_change_nothing():
+    shipped = Path(settings_utils.__file__).with_name("settings_chisurf.yaml")
+    options = yaml.safe_load(shipped.read_text(encoding="utf-8"))["gui"]["theme_options"]
+    assert options == stored_theme.OPTIONS
+    assert theme.Adjustments(**options) == theme.Adjustments()

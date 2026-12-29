@@ -189,6 +189,13 @@ plot defaults. Many of these are read via `chisurf.settings.gui`.
   Theme of the window when `style_sheet` is empty or cannot be read: `dark` (shipped), `light`,
   `classic_dark` or `classic_light`.
 
+- **`theme_options`**  
+  What you change about every theme, edited on the **Theme** page of the Settings window.
+  `compact` (default `true`): rows stand close together; also **Settings → Compact layout**.
+  `null`, the default of the others, leaves them to the theme: `corners` (radius in pixels, 0 is
+  square), `accent` and `tint` (`"#rrggbb"`), `outlines`, `table_lines` and `shadows` (`true` or
+  `false`).
+
 - **`fonts`**  
   Faces, sizes and magnification of the window, edited on the **Fonts** page of the Settings window
   (**File → Setup → Settings**); every key is described in

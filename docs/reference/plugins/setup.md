@@ -167,6 +167,20 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Smooth edges | `antialias` | bool |  | Grey-scale anti-aliasing of glyph edges. Off draws hard black-and-white edges, which some people read more easily at small sizes. Hinting cannot be chosen: the rasteriser does not offer it. |
 | Fallback faces | `fallbacks` | str |  | Comma-separated faces tried, in order, for a character the chosen face does not have (CJK, mathematical symbols, subscripts), before the faces the system provides. A face may also be given a chain of its own: Inter, Verdana, prose. |
 
+### Changes to every theme
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Compact | `compact` | bool |  | Rows stand close together, so that more of a form, a table or a plot is seen. Off: more room in the fields and between the rows. A distance that a style sheet of your own sets stays as it is. |
+| Accent | `accent_choice` | choice | choices: `colour_choices` | Colour of the main button, of ticks, of the chosen row and the chosen tab. Buttons that confirm, warn or delete keep their colours. |
+| Tint | `tint_choice` | choice | choices: `colour_choices` | Colour the greys of windows, fields and tables lean to. |
+| Accent colour | `accent` | color |  | The accent takes hue and strength of this colour; the brightness stays that of the theme, so that text on it can be read. |
+| Tint colour | `tint` | color |  | The greys take the hue of this colour, and a third of its strength; the brightness stays that of the theme. |
+| Corners | `corners` | float | -1.0 … 10.0 (step 1.0) | Radius of the corners of fields, buttons and tabs; 0 is square. Windows and docks are one pixel rounder. One step below 0 is the radius of the theme. |
+| Outlines | `outlines` | choice | choices: `switch_choices` | A line round fields, tables, lists and tool bars. As the theme: round the fields in Light, none in Dark. |
+| Table lines | `table_lines` | choice | choices: `switch_choices` | Lines between the columns of a table. As the theme: none, but for the classic themes. |
+| Shadows | `shadows` | choice | choices: `switch_choices` | Shadows of floating windows, menus and dialogs. As the theme: soft ones. |
+
 ### Dialogs
 
 | Parameter | Attribute | Type | Range / options | Meaning |

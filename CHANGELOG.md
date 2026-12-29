@@ -16,6 +16,9 @@ first, the single entries follow.
   you choose it. A style sheet of your own stays in use and has a card there.
 - The themes are compact: corners are nearly square, fields stand side by side where there is room,
   and the text is semi-bold. *Settings → Fonts → Text weight* makes it regular again.
+- *Settings → Compact layout* switches between close rows and roomy ones. The *Theme* page of the
+  settings also sets the accent colour, a tint of the greys, corners, outlines, table lines and
+  shadows, for every theme.
 - All data are in one workspace. A project is one `.cs.pto` file, with undo and automatic saving;
   work that has no project yet is kept in a temporary one.
 - File dialogs list name, size and date, sort and search, and keep favourite and recent folders;

@@ -90103,6 +90103,130 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Semi-bold</source>
             <translation>Halbfett</translation>
         </message>
+        <message>
+            <source>Changes to every theme</source>
+            <translation>Änderungen an jedem Theme</translation>
+        </message>
+        <message>
+            <source>What you want otherwise, whichever theme is in use. The cards above show it too.</source>
+            <translation>Was Sie anders haben möchten, gleich welches Theme in Gebrauch ist. Die Karten oben zeigen es ebenfalls.</translation>
+        </message>
+        <message>
+            <source>Compact</source>
+            <translation>Kompakt</translation>
+        </message>
+        <message>
+            <source>Rows stand close together, so that more of a form, a table or a plot is seen. Off: more room in the fields and between the rows. A distance that a style sheet of your own sets stays as it is.</source>
+            <translation>Die Zeilen stehen eng, sodass mehr von einem Formular, einer Tabelle oder einem Diagramm zu sehen ist. Aus: mehr Platz in den Feldern und zwischen den Zeilen. Ein Abstand, den ein eigenes Stylesheet setzt, bleibt, wie er ist.</translation>
+        </message>
+        <message>
+            <source>Accent</source>
+            <translation>Akzent</translation>
+        </message>
+        <message>
+            <source>Colour of the main button, of ticks, of the chosen row and the chosen tab. Buttons that confirm, warn or delete keep their colours.</source>
+            <translation>Farbe der Hauptschaltfläche, der Häkchen, der gewählten Zeile und des gewählten Reiters. Schaltflächen, die bestätigen, warnen oder löschen, behalten ihre Farben.</translation>
+        </message>
+        <message>
+            <source>Tint</source>
+            <translation>Tönung</translation>
+        </message>
+        <message>
+            <source>Colour the greys of windows, fields and tables lean to.</source>
+            <translation>Farbe, zu der die Grautöne von Fenstern, Feldern und Tabellen neigen.</translation>
+        </message>
+        <message>
+            <source>Accent colour</source>
+            <translation>Akzentfarbe</translation>
+        </message>
+        <message>
+            <source>The accent takes hue and strength of this colour; the brightness stays that of the theme, so that text on it can be read.</source>
+            <translation>Der Akzent übernimmt Farbton und Stärke dieser Farbe; die Helligkeit bleibt die des Themes, damit Text darauf lesbar ist.</translation>
+        </message>
+        <message>
+            <source>Tint colour</source>
+            <translation>Farbe der Tönung</translation>
+        </message>
+        <message>
+            <source>The greys take the hue of this colour, and a third of its strength; the brightness stays that of the theme.</source>
+            <translation>Die Grautöne übernehmen den Farbton dieser Farbe und ein Drittel ihrer Stärke; die Helligkeit bleibt die des Themes.</translation>
+        </message>
+        <message>
+            <source>Corners</source>
+            <translation>Ecken</translation>
+        </message>
+        <message>
+            <source>Radius of the corners of fields, buttons and tabs; 0 is square. Windows and docks are one pixel rounder. One step below 0 is the radius of the theme.</source>
+            <translation>Radius der Ecken von Feldern, Schaltflächen und Reitern; 0 ist eckig. Fenster und Docks sind ein Pixel runder. Ein Schritt unter 0 ist der Radius des Themes.</translation>
+        </message>
+        <message>
+            <source>Outlines</source>
+            <translation>Umrisse</translation>
+        </message>
+        <message>
+            <source>A line round fields, tables, lists and tool bars. As the theme: round the fields in Light, none in Dark.</source>
+            <translation>Eine Linie um Felder, Tabellen, Listen und Werkzeugleisten. Wie das Theme: um die Felder in Hell, keine in Dunkel.</translation>
+        </message>
+        <message>
+            <source>Table lines</source>
+            <translation>Tabellenlinien</translation>
+        </message>
+        <message>
+            <source>Lines between the columns of a table. As the theme: none, but for the classic themes.</source>
+            <translation>Linien zwischen den Spalten einer Tabelle. Wie das Theme: keine, außer in den klassischen Themes.</translation>
+        </message>
+        <message>
+            <source>Shadows</source>
+            <translation>Schatten</translation>
+        </message>
+        <message>
+            <source>Shadows of floating windows, menus and dialogs. As the theme: soft ones.</source>
+            <translation>Schatten schwebender Fenster, Menüs und Dialoge. Wie das Theme: weiche.</translation>
+        </message>
+        <message>
+            <source>Reset changes</source>
+            <translation>Änderungen zurücksetzen</translation>
+        </message>
+        <message>
+            <source>Every theme as it was made. The chosen theme stays.</source>
+            <translation>Jedes Theme, wie es gemacht wurde. Das gewählte Theme bleibt.</translation>
+        </message>
+        <message>
+            <source>Text size and weight…</source>
+            <translation>Textgröße und Schriftstärke…</translation>
+        </message>
+        <message>
+            <source>Open the Fonts page: face, size and weight of the text, and the magnification of the window.</source>
+            <translation>Die Seite Schriften öffnen: Schriftart, Größe und Stärke des Textes und die Vergrößerung des Fensters.</translation>
+        </message>
+        <message>
+            <source>The shipped theme, Dark, without changes, applied at once and saved.</source>
+            <translation>Das mitgelieferte Theme, Dunkel, ohne Änderungen, sofort angewendet und gespeichert.</translation>
+        </message>
+        <message>
+            <source>Teal</source>
+            <translation>Blaugrün</translation>
+        </message>
+        <message>
+            <source>Orange</source>
+            <translation>Orange</translation>
+        </message>
+        <message>
+            <source>Violet</source>
+            <translation>Violett</translation>
+        </message>
+        <message>
+            <source>Own colour</source>
+            <translation>Eigene Farbe</translation>
+        </message>
+        <message>
+            <source>Compact layout</source>
+            <translation>Kompakte Darstellung</translation>
+        </message>
+        <message>
+            <source>Rows stand close together, in every theme. Off: more room in the fields and between the rows. Kept for the next start.</source>
+            <translation>Die Zeilen stehen eng, in jedem Theme. Aus: mehr Platz in den Feldern und zwischen den Zeilen. Gilt auch beim nächsten Start.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

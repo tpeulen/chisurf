@@ -33,6 +33,7 @@ def test_styles_submenu_in_settings_menu(shell):
     driver.click("menu.Settings")
     driver.frame(2)
     assert "Blur behind dialogs" in driver.painter.strings
+    assert "Compact layout" in driver.painter.strings
     driver.click("menu.styles")
     driver.frame(2)
     strings = set(driver.painter.strings)
