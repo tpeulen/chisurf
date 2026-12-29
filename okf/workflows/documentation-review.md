@@ -977,6 +977,37 @@ recipe; `chisurf/plugins/chimol/test/test_mouse_mode.py` 9 names a deleted page;
 `docs/development/licenses.md` is of 20 October (emtk 0.1.27, IMP.bff "not installed", one dead
 link); a fresh public clone cannot be built, because `modules/chimol` points to a private folder.
 
+## Decisions that wait for the owner
+
+Each with the recommendation of the part that found it.
+
+| Question | Recommendation |
+|---|---|
+| Review records: who signs the 264 stale pages, and the 15 read in part by the difference or after a whole read? | sign the 249 by the one command; whole read for guides 44 and 57, difference for the other 13 |
+| FCS calibration chapter: recompute the example with the value of Alexa 488 (435 µm²/s at 22.5 °C; the volume becomes 1.87 fL instead of 1.74 fL)? | yes, with the temperature of the measurement; store each dye of the table with its temperature |
+| Lazy Lifetime Analysis: take the workspace curve as it was read, not the file again? | yes, before the release: a BH/IBH text file is the first thing a user tries |
+| Burst Analysis **Load example**: a two-colour PIE measurement in place of the one-colour one? | yes: with one colour a newcomer sees no E, no S and no correction |
+| ProteinMC and Docking & Screening without the RMF writer: write PDB or DCD? | yes; until then the pages say that they stop |
+| Simulation setup dialog (guide 18) has no way in | a button on File → Setup → Settings → Acquisition, or drop the section and the picture |
+| Image Browser and Trace Browser cannot open a folder although the tooltips say so | correct the tooltips now, an "Open folder" action later |
+| `Dockerfile.linux` and the task `test-linux` do not work | remove both |
+| The source build needs the private viewer beside the checkout | make the viewer optional for a source build |
+| `docs/_old_manual` (88 MB, the Word original) | remove once the pictures that name it as origin are made again |
+| Release notes: 175 entries of the time of the Qt windows are left out | keep them out (git keeps them) |
+| Costes thresholds in Colocalization: pixels below both (program) or below either (Fiji Coloc 2)? | either, as Coloc 2 |
+| Acquisition or Record: one name for the tool | Acquisition, as the menu |
+| G-Factor Calculator: a tick box "l1 = l2" | yes, so that the example and own data behave the same |
+| One name per parameter in Parameter scan and Global View (`t0` or `τ_L,1`) | the label of the editor; short names only in scripts |
+| Pair Selection shows a method under a first name | name it after the method |
+| `concepts/quenching_inference.md` and `tac_linearization.md` read as diaries of runs and name own samples | keep the method, move the diaries here, neutral sample names |
+| Guide 21: three pictures show the program before and after a repair | remove them |
+| Guide 46 keeps anecdotes of the development in the past tense | one sentence each |
+| `docs/development/benchmarks.md`: four sections on the inner working of the viewer | keep the numbers, cut the detail |
+| Manifest keys `deprecated` / `deprecation_message` (23 manifests) | remove them with the retired tools |
+| Axial ratio of a PSF: help says 2.5–3, guide 93 2.5–4, the example has 5.0 | one range in both and an example inside it |
+| Rhodamine 110: 470 µm²/s at 25 °C against Gendron's 440 (probably the same value at 22.5 °C); ATTO 550 → ATTO 643 R0 = 65 Å has no source | confirm the temperature in the paper; compute R0 with the FRET Calculator and say so |
+| δ of the simulated Accurate FRET example is 0.004 to 0.006 too large in three seeds | check the background of the simulated table before the release |
+
 ## Pictures to make again
 
 `guides/figures/24_intensity_tool.png` (shows a temporary path), `88_microtime_shifter.png` (earlier
