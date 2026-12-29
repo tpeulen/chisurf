@@ -90153,6 +90153,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Face of the interface text. theme is the face of the theme: Inter with Dark and Light, the built-in monospace with the classic themes. Any installed family works.</source>
             <translation>Police du texte de l'interface. theme est la police du thème : Inter avec Sombre et Clair, la police intégrée monospace avec les thèmes classiques. Toute police installée convient.</translation>
         </message>
+        <message>
+            <source>One button for the laser: red &lt;b&gt;Laser off&lt;/b&gt; while it emits blocks all emission at once (always there, never fails); grey &lt;b&gt;Laser on&lt;/b&gt; switches emission on once a program is applied. The end of a run closes the excitation shutter; the laser itself is not touched.</source>
+            <translation>Un seul bouton pour le laser : le rouge &lt;b&gt;Laser éteint&lt;/b&gt;, pendant l’émission, bloque aussitôt toute émission (toujours là, n’échoue jamais) ; le gris &lt;b&gt;Laser allumé&lt;/b&gt; active l’émission dès qu’un programme est appliqué. La fin d’une mesure ferme l’obturateur d’excitation ; le laser lui-même n’est pas touché.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
