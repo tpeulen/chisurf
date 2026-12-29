@@ -24,15 +24,15 @@ the background count rate.
 
 ## In ChiSurf
 
-The estimator fits the raw TTTR photons. A burst-analysis folder only
-identifies the measurement and its detector setup; its per-burst rows are not
-what is fitted. The fitted rate is the background, not the mean rate of a
+The estimator fits the raw TTTR photons, not the rows of a burst table. The fitted rate is the background, not the mean rate of a
 measurement that contains bright bursts.
 
-The tool is **Background** in the burst workflow (**Spectroscopy → Single-Molecule →
-Burst Analysis**, below the numbered steps); it is not on the menu on its own. Inside
+The tool is the side tool **Background** of the burst workflow (**Spectroscopy → Single-Molecule →
+Burst Analysis**; tick **Advanced** to see the side tools below the numbered steps). It has no
+menu entry of its own. Inside
 the workflow the measurements and the detector definition come from *1. Data
-Selection*. The window has three docks: **Fit parameters** (the file list, *Fit
+Selection*. Opened alone (`python -m chisurf.emtk --plugin burst_background`), it takes the
+photon files you pick in its **Input** section; **Load example** loads a measurement to try. The window has three docks: **Fit parameters** (the file list, *Fit
 Settings* and the green **Estimate Background** button, with *Detector setup*
 on a tab behind it), **Inter-photon time**, and **Rates & results** (per-detector
 bars beside a table of one row per file and detector, in kHz).
@@ -80,15 +80,15 @@ rate_khz = background.estimate_background_from_interphoton_times(
 ```
 
 The `burst-background analyze FILES -s setups.json -n <setup>` command runs the
-same estimate over many files, but with the older **fraction rule** only
+same estimate over many files, but with the **fraction rule** only
 (`--tail-fraction`, fit from `max(dt)·fraction` to the end); it has no window
-option. On this file the fraction rule gives 1.48 / 0.59 kHz with the default fraction 0.2 but
-0.25 / 0.15 kHz with 0.8, and a 1–6 ms window 1.49 / 0.63 kHz, against 1.65 / 0.50 kHz for the
+option. On this file the fraction rule gives 1.48 / 0.59 kHz with the default fraction 0.2, but
+0.25 kHz for `G|G` and no rate for `R|G` (too few bins with counts) with 0.8, and a 1–6 ms window 1.49 / 0.63 kHz, against 1.65 / 0.50 kHz for the
 seeded window: the rate moves with the window, which is why the window is the setting to check. The seeded value
 agrees with a direct maximum-likelihood fit of a truncated exponential to the same
 intervals (1.70 / 0.51 kHz); a fraction near 1 fits a few one-count bins and is not to be trusted.
 
-The `burst_irf_bg` step (**IRF & Background**, the next tool in the workflow)
+The side tool **IRF & Background** (`burst_irf_bg`, below **Background** in the list)
 additionally recovers a scatter-derived **IRF** from the same non-burst photons
 (the photons the burst search rejects are the built-in scatter/background),
 feeding both the correction factors and the MLE lifetime fit — with no separate
@@ -115,8 +115,7 @@ Both edges matter, for opposite reasons:
   bins holding one count each. On a real ALEX calibration measurement an
   unbounded window fitted 17–22 ms, where one detector has no counts at all; the
   same data over 1–6 ms gives 2.2 and 3.2 kHz. Without counts in the window there is
-  no rate: the table shows **nan**, and no correction uses it. (Older versions showed
-  0.00 kHz, which every corrected quantity took for "no background".)
+  no rate: the table shows **nan**, and no correction uses it.
 
 Put the window where the points are still dense, and check that the fitted line
 lies on them inside the band rather than only crossing it.
