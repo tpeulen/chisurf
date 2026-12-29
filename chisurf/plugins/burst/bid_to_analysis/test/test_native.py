@@ -1,6 +1,7 @@
 """Real TTTR conversion, provenance, native actions and lifecycle."""
 
 import numpy as np
+import pytest
 from emtk.testing import RecordingPainter
 
 from ..gui.app import create_app
@@ -72,19 +73,15 @@ def test_native_errors_dialogs_preferences_and_help(tmp_path):
         assert app.rows[0]["status"].startswith("Error:")
         # The input comes from the workspace: no file, folder or output dialog, no drop hook.
         assert not any(hasattr(app, n) for n in ("browse", "on_paths_dropped", "dialog"))
-        app.analysis_folder = str(tmp_path / "output")
-        app.unique_folder = True
+        app.setup.model.data["windows"] = {"prompt": [50, 500]}
         preferences = app.export_settings()
+        assert preferences["channel_definition"]["windows"] == {"prompt": [50, 500]}
         restored = create_app()
         try:
             restored.restore_settings(preferences)
             assert restored.export_settings() == preferences
         finally:
             restored.close()
-        # a saved legacy format from an older session is dropped, not honoured
-        legacy = dict(preferences, output_types=["bur", "pto"])
-        restored.restore_settings(legacy)
-        assert restored.output_types == {"pto"}
         app.io.wall_clock = False
         app.io.delta_time = 0.01
         for _ in range(2):  # a message that wraps moves what is below it one frame later
@@ -103,25 +100,36 @@ def test_native_errors_dialogs_preferences_and_help(tmp_path):
         app.close()
 
 
-def test_output_destination_and_batch_backend(tmp_path):
+def test_one_list_and_a_batch_from_a_script(tmp_path):
+    """The container is all that is written, beside the measurement or in the given folder."""
     from chisurf.core.datastore import row_count
     from chisurf.plugins.core.formats.pto import Measurement
 
     from .. import convert_bid_file, convert_many
 
     path = selection(tmp_path)
-    output = tmp_path / "explicit"
-    assert convert_bid_file(path, analysis_folder=output) == output
-    assert (output / "Info" / "photon_selection_parameters.json").exists()
-    with Measurement.open(path.with_suffix(".pto")) as measurement:
+    into = tmp_path / "project"
+    into.mkdir()
+    assert convert_many([tmp_path / "none.bid", path], container_dir=into) == [into / "m000.pto"]
+    before = {p.name for p in tmp_path.iterdir()}
+    container = convert_bid_file(path)
+    assert container == path.with_suffix(".pto")
+    assert {p.name for p in tmp_path.iterdir()} - before == {"m000.pto"}
+    with Measurement.open(container) as measurement:
         assert row_count(measurement.get_store("bursts")) == len(INTERVALS)
-    results = convert_many([path], analysis_folder=tmp_path / "batch")
-    assert len(results) == 1 and results[0] == path
-    # a legacy format name is refused with its new home named
-    import pytest
+    # The photon file named wins over the container that is beside the list by then.
+    second = convert_bid_file(path, tttr_path=path.with_suffix(".spc"), container_dir=into)
+    assert second == into / "m000.pto"
 
-    with pytest.raises(ValueError, match="legacy export"):
-        convert_bid_file(path, output_types={"bur"})
+
+def test_a_list_without_a_burst_of_the_measurement_is_refused(tmp_path):
+    from .. import convert_bid_file
+
+    path = selection(tmp_path)
+    np.savetxt(path, np.array([[500, 400]]), fmt="%d")
+    with pytest.raises(ValueError, match="m000.bid holds no burst of m000.spc"):
+        convert_bid_file(path)
+    assert not path.with_suffix(".pto").exists()
 
 
 def test_cancel_finishes_current_conversion_and_skips_remaining(tmp_path, monkeypatch):

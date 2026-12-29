@@ -155,9 +155,9 @@ sel = np.concatenate([np.arange(s, e + 1) for s, e in burst_bounds])
 photons = dict(macro=macro[sel], micro=micro[sel], channel=route[sel])
 ```
 
-The `bid_to_analysis` helper converts external Burst-ID files into a ChiSurf
-burstwise analysis folder (BUR/Info/MTI, optional HDF5/SL5) and back, for
-interoperability with companion multiparameter-fluorescence suites.
+Bursts found by another program come in as a list of first and last photons:
+[BID→Analysis](chisurf:tool/bid_to_analysis) writes them into the container of
+the measurement.
 
 ## Result
 
