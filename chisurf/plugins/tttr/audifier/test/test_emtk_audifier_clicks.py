@@ -17,10 +17,10 @@ from emtk import keys
 
 from chisurf.plugins.emtk_test_input import assert_tour_card_clear
 from chisurf.plugins.traj.traj_save_topology.test.real_input import Ui
-from chisurf.plugins.tttr.audifier import native_playback
+from chisurf.plugins.tttr.audifier import playback
 from chisurf.plugins.tttr.audifier.core import TTTRData
 from chisurf.plugins.tttr.audifier.gui.app import create_app
-from chisurf.plugins.tttr.audifier.native_playback import NativeSoundPlayer
+from chisurf.plugins.tttr.audifier.playback import SoundPlayer
 
 REPO = next(p for p in Path(__file__).parents if (p / "pyproject.toml").exists())
 BH = REPO / "test/data/tttr/BH/132/BH_SPC132.spc"
@@ -54,7 +54,7 @@ class Process:
 
 def make(loader=None, now=None):
     clock = now if now is not None else [0.0]
-    player = NativeSoundPlayer(
+    player = SoundPlayer(
         command=["player"], clock=lambda: clock[0], spawn=lambda *a, **k: Process()
     )
     return create_app(player=player, loader=loader), clock
@@ -278,8 +278,8 @@ def test_channel_table_and_chord_choice():
 
 def test_transport_buttons_play_pause_resume_revert_stop_and_save_wav(tmp_path, monkeypatch):
     # The player here is no process that could be held.
-    monkeypatch.setattr(native_playback, "suspend", lambda process: None)
-    monkeypatch.setattr(native_playback, "resume", lambda process: None)
+    monkeypatch.setattr(playback, "suspend", lambda process: None)
+    monkeypatch.setattr(playback, "resume", lambda process: None)
     ui, clock = loaded()
     assert ui.app.player.state == "stopped"
     ui.click("play")

@@ -1,7 +1,7 @@
 """Construction and render smoke tests for the EMTK RICS-precision app.
 
 Builds the real window offscreen (import / side-effect regressions), drives the
-Qt-free model through one small sweep, and draws the immediate-mode app against
+model through one small sweep, and draws the immediate-mode app against
 a recording painter — the full EMTK path without a raster.
 """
 

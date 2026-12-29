@@ -66,7 +66,6 @@ _SIBLING_PROJECTS = {
     "chimol",
     "RMF",
     "ihm",
-    "LabelLib",
 }
 
 

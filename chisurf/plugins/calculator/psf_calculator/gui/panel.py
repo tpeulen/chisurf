@@ -1,4 +1,4 @@
-"""The view model behind the PSF window: what the specs of ``psf_emtk.view.json`` read and call."""
+"""The view model behind the PSF window: what the specs of ``psf.view.json`` read and call."""
 
 from __future__ import annotations
 

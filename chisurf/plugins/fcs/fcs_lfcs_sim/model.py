@@ -1,4 +1,4 @@
-"""Settings and Qt-free compute of the lifetime-FCS simulator.
+"""Settings and compute of the lifetime-FCS simulator.
 
 The form over it is ``gui/lfcs_sim.view.json``.
 """
@@ -16,7 +16,7 @@ RESULTS = ("reference_decays", "micro_time_resolution_ns", "condition_number", "
 
 
 class LifetimeFcsSimModel:
-    """Settings + Qt-free compute for the lifetime-FCS simulator."""
+    """Settings + compute for the lifetime-FCS simulator."""
 
     def __init__(self):
         self.tau1_ns = 1.0
@@ -31,12 +31,6 @@ class LifetimeFcsSimModel:
         self.micro_time_resolution_ns = 0.0
         self.datasets: list[dict] = []
         self.condition_number = float("nan")
-
-    def view_spec(self):
-        """Return the declarative AutoForm view spec for the parameter form."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_GUI_DIR / "lfcs_sim.view.json")
 
     def run(self) -> list[dict]:
         """Simulate, build filters, and correlate; returns species-pair datasets.

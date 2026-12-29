@@ -1,10 +1,10 @@
-"""Qt-free helpers to run lifetime-filtered species correlations in the correlator.
+"""Helpers to run lifetime-filtered species correlations in the correlator.
 
 Wraps the channel-aware species-filtered correlation core
 (:func:`chisurf.core.fluorescence.fcs.filtered.species_filtered_correlation`)
 and emits the correlator's result-dict format (``{x, y, ...}``, lags in ms) so
 the GUI/merger can turn the species auto-/cross-correlation matrix into datasets.
-This keeps the correlation math testable without Qt; the GUI is a thin caller.
+This keeps the correlation math testable without a window; the GUI is a thin caller.
 """
 
 from __future__ import annotations

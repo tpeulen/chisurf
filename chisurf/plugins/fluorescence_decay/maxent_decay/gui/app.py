@@ -49,7 +49,7 @@ class MaxentApp(ImApp):
     def __init__(self, model=None):
         self.model = model or MEMModel()
         self.mform = MEMForm(self.model)
-        spec = json.loads((HERE / "maxent_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "maxent.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1100, 720))
         panels = spec["panels"]
         self.panels = {n: layout_spec(copy.deepcopy(p)) for n, p in panels.items()}

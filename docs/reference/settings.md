@@ -247,8 +247,8 @@ distribution plots, protein MC plots, the photon-filter wizard).
     The names are historical; the values are opacities.
 
 - **`line_width`**  
-  Width of the model, IRF, residual and autocorrelation curves; the data trace
-  is drawn at half of it.
+  Width of the model curve; the data, the IRF, the residuals and their
+  autocorrelation are drawn at half of it.
 
 - **`font_size`**  
   Point size of the axis text (ticks, axis names, legend); `0` follows the

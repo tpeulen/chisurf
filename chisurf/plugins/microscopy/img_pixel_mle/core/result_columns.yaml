@@ -11,9 +11,9 @@
 #                  X pixel, Pixel Number, Number of Photons (fit window))
 #   parameter:<j>  the j-th column of the fitted parameter block
 #   flag:<name>    the settings attribute <name>, written as 0/1
-#   blank          NaN placeholder (columns the legacy format reserves)
+#   blank          NaN placeholder (columns the fit23 format reserves)
 #
-# `fit23` is the historical export, byte-for-byte -- reorder or rename
+# `fit23` is a fixed format other programs read -- reorder or rename
 # only knowing every reader of these tables moves with it.
 #
 # `term` anchors every column in the central mmfdb/flrCIF vocabulary

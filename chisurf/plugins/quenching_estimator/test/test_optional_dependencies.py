@@ -29,37 +29,6 @@ import textwrap
 
 import pytest
 
-from chisurf.plugins.quenching_estimator.core import av
-
-
-class TestThereIsOneAvBackend:
-    """`IMP.bff` is a hard dependency, and the only backend.
-
-    The LabelLib fallback and the three-way selector in front of it are gone.
-    They mattered when the base interpreter had no compiled `IMP.bff`; that
-    interpreter is retired, and the two backends never agreed anyway — 136 707
-    against 151 869 points on 148l E36 — so which one ran silently decided
-    every contact fraction and quenching rate downstream.
-    """
-
-    def test_the_only_backend_is_imp_bff(self) -> None:
-        assert av.AV_BACKENDS == ("imp_bff",)
-        assert av.available_av_backends() == ["imp_bff"]
-
-    def test_auto_and_none_resolve_to_it(self) -> None:
-        assert av.resolve_av_backend() == "imp_bff"
-        assert av.resolve_av_backend("auto") == "imp_bff"
-        assert av.resolve_av_backend("imp_bff") == "imp_bff"
-
-    def test_asking_for_labellib_raises_rather_than_substituting(self) -> None:
-        """It used to be selectable, so a stale config must fail loudly."""
-        with pytest.raises(ValueError, match="LabelLib backend was removed"):
-            av.resolve_av_backend("labellib")
-
-    def test_an_unknown_name_is_a_value_error_not_a_silent_default(self) -> None:
-        with pytest.raises(ValueError, match="Unknown accessible-volume backend"):
-            av.resolve_av_backend("labellib2")
-
 
 class TestTheDomainImportsWithoutOptionalPackages:
     """`import quest.core` must not need Qt or LabelLib, and must not *pull IMP in*.
@@ -142,15 +111,8 @@ class TestTheCapabilityFlagsAreRealChecks:
             "fret_rate_trace",
             "fret_rate_pair_trace",
             "simulate_photon_trace",
-            "simulate_quenched_decay",
         ):
             assert callable(getattr(IMP.bff, name, None)), name
-
-    def test_at_least_one_backend_is_available_in_this_environment(self) -> None:
-        """A canary: if this fails the environment is broken, not the code."""
-        assert av.available_av_backends(), (
-            "no AV backend in the canonical environment; see okf/workflows/environment.md"
-        )
 
 
 def test_builtins_import_is_untouched_after_the_subprocess_tests() -> None:

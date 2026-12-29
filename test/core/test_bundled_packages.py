@@ -62,7 +62,6 @@ assert module.__file__.startswith(sys.argv[1]), module.__file__
         os.environ,
         CHISURF_SETTINGS_DIR=str(tmp_path / "settings"),
         MMFDB_SETTINGS_DIR=str(tmp_path / "metadata"),
-        QT_QPA_PLATFORM="offscreen",
     )
     result = subprocess.run(
         [sys.executable, "-c", code, str(root)],

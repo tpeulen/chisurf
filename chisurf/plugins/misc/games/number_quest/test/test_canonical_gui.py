@@ -11,7 +11,6 @@ from emtk import i18n, im
 from emtk.testing import Driver
 
 from chisurf.plugins.misc.games.number_quest.gui import app as owner
-from chisurf.plugins.misc.games.number_quest.gui import drawing
 
 
 def test_canonical_factory_and_resources_use_the_rich_contract():
@@ -21,7 +20,6 @@ def test_canonical_factory_and_resources_use_the_rich_contract():
     factory = "chisurf.plugins.misc.games.number_quest.gui.app:make_app"
     assert manifest["entrypoints"]["emtk"] == factory
     assert "target" not in inspect.signature(owner.NumberQuestApp).parameters
-    assert drawing.GLYPHS == json.loads((plugin / "glyphs.json").read_text())
     app = owner.make_app()
     try:
         assert app.window_size == (560, 420)

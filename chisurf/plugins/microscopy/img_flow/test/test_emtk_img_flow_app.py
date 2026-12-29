@@ -34,8 +34,7 @@ from chisurf.plugins.microscopy.img_flow.gui.view_model import START_TIMES
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
 DATA = HERE / "data"
-BASE_SPEC = json.loads((PLUGIN / "gui" / "flow.view.json").read_text(encoding="utf-8"))
-EMTK_SPEC = json.loads((PLUGIN / "gui" / "flow_emtk.view.json").read_text(encoding="utf-8"))
+SPEC = json.loads((PLUGIN / "gui" / "flow.view.json").read_text(encoding="utf-8"))
 BIG = (1200, 800)
 
 _make = importlib.util.spec_from_file_location("flow_make_data", DATA / "make_data.py")
@@ -302,7 +301,7 @@ def test_typed_extremes_are_clamped_to_the_spec_range(app, drv, attr):
     drv.draw(2)
     if attr in ("arrow_scale", "step"):
         drv.click("Display and estimator.fold")
-    spec = next(s for s in walk(EMTK_SPEC["sections"]) if s.get("attr") == attr)
+    spec = next(s for s in walk(SPEC["sections"]) if s.get("attr") == attr)
     for typed, clamped in (("1000000000", spec["maximum"]), ("-5", spec["minimum"])):
         drv.type_into(attr, typed)
         assert getattr(app.model, attr) == pytest.approx(clamped, rel=1e-9), (attr, typed)
@@ -962,7 +961,7 @@ def options_of(section):
 
 def test_every_spec_key_exists_on_the_model():
     model = make_app().model
-    for section in walk(EMTK_SPEC["sections"]):
+    for section in walk(SPEC["sections"]):
         options = options_of(section)
         for name in (
             section.get("attr"),
@@ -993,23 +992,14 @@ def test_every_spec_key_exists_on_the_model():
             assert column["key"] in ("x", "y", "vx", "vy", "speed", "angle", "quality")
 
 
-def test_every_setting_of_the_base_spec_is_in_the_emtk_spec_with_the_same_range_and_choices():
-    """``flow.view.json`` (read by the view model) and ``flow_emtk.view.json`` declare the same settings."""
+def test_every_setting_of_the_spec_is_on_the_model():
+    """Each field of the view spec edits an attribute the model has."""
+    from chisurf.plugins.microscopy.img_flow.gui.model import FlowModel
 
-    def values(sections):
-        return {
-            s["attr"]: s
-            for s in walk(sections)
-            if s.get("type") in ("value", "toggle", "choice") and s.get("attr")
-        }
-
-    base, emtk = values(BASE_SPEC["sections"]), values(EMTK_SPEC["sections"])
-    assert set(emtk) - set(base) == {"filename"} and not set(base) - set(emtk) - {
-        "filename"
-    }  # the base spec declares its data source by options.attr
-    for attr, spec in base.items():
-        for key in ("minimum", "maximum", "decimals", "label", "options", "labels", "description"):
-            assert spec.get(key) == emtk[attr].get(key), (attr, key)
+    model = FlowModel()
+    attrs = {s["attr"] for s in walk(SPEC["sections"]) if s.get("attr")}
+    assert attrs
+    assert not {a for a in attrs if not hasattr(model, a)}
 
 
 def test_every_control_has_a_tooltip():
@@ -1017,7 +1007,7 @@ def test_every_control_has_a_tooltip():
 
     inventory = emtk_inventory(build_emtk_app("img_flow"))
     assert inventory["controls_without_tooltip"] == []
-    for section in walk(EMTK_SPEC["sections"]):
+    for section in walk(SPEC["sections"]):
         if section.get("type") in (
             "value",
             "choice",

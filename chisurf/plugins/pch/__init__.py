@@ -9,8 +9,8 @@ fluorescence time traces. PCH analysis can reveal information about:
 The plugin supports loading TTTR files, calculating PCH histograms, and fitting
 them with theoretical models for single or multiple species.
 
-The window is the native emtk app in :mod:`.gui.app`; importing this package needs no
-Qt binding.
+The window is the native emtk app in :mod:`.gui.app`; importing this package loads no
+window toolkit.
 """
 
 from __future__ import annotations

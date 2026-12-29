@@ -24,7 +24,7 @@ REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
 BH132 = REPO / "test" / "data" / "tttr" / "BH" / "132" / "BH_SPC132.spc"
 BH630 = REPO / "test" / "data" / "tttr" / "BH" / "630_256" / "BH_SPC630_256.spc"
 ENTRY = "chisurf.plugins.tttr.trace_browser.gui.app:make_app"
-SPEC = GUI / "trace_browser_emtk.view.json"
+SPEC = GUI / "trace_browser.view.json"
 META = ".trace_browser_meta.json"
 
 

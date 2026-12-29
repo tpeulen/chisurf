@@ -1,4 +1,4 @@
-"""Pure (Qt-free) HYDROPRO / HYDRO++ logic: settings, input building, running."""
+"""Pure HYDROPRO / HYDRO++ logic: settings, input building, running."""
 
 from __future__ import annotations
 

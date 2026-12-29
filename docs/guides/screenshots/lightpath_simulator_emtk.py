@@ -8,12 +8,10 @@ Writes ``docs/guides/figures/104_lightpath_simulator.png``. Run from the reposit
 
 from __future__ import annotations
 
-import os
 import pathlib
 import sys
 import tempfile
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 from emtk_shot import FIG, park  # noqa: E402

@@ -87,7 +87,7 @@ def test_the_stride_field_is_typed_clicked_away_clamped_and_stepped_by_its_arrow
 
 
 def test_the_atom_selection_field_is_typed_and_may_be_emptied():
-    # The selection is a multi-line box: Enter starts a new line, a click away commits (as the Qt box does).
+    # The selection is a multi-line box: Enter starts a new line, a click away commits.
     ui = Ui(make_app())
     try:
         ui.draw(1)

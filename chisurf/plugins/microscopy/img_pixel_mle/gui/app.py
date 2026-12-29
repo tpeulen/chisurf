@@ -1,4 +1,4 @@
-"""Native emtk pixel-wise MLE tool (settings form and lifetime map from ``pixel_mle_emtk.view.json``) on the shared imaging shell."""
+"""Native emtk pixel-wise MLE tool (settings form and lifetime map from ``pixel_mle.view.json``) on the shared imaging shell."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ class PixelMleApp(ImagingToolApp):
     """Pixel-by-pixel Poisson maximum-likelihood lifetimes of confocal photon files."""
 
     GUI_DIR = HERE
-    SPEC = "pixel_mle_emtk.view.json"
+    SPEC = "pixel_mle.view.json"
     TITLE = "Pixel-wise MLE"
     HELP_TITLE = "Pixel-wise MLE - Help"
     ROLE = "pixel_mle"

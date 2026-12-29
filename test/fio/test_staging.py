@@ -167,7 +167,7 @@ import numpy as np  # noqa: E402
 def _spc_lut_for_first_channel():
     """Build a real Felekyan LUT for the first routing channel of the SPC fixture."""
     tttrlib = pytest.importorskip("tttrlib")
-    from chisurf.plugins.tttr.tttr_lut_tools.core import tac_lut
+    from chisurf.plugins.tttr.tttr_lut_tools.api.lut import build_linearization_table
 
     t = tttrlib.TTTR(str(SPC))
     ch = sorted(int(c) for c in set(int(x) for x in t.get_used_routing_channels()))[0]
@@ -175,7 +175,7 @@ def _spc_lut_for_first_channel():
     counts = np.bincount(
         np.asarray(t.get_tttr_by_channel([ch]).micro_times), minlength=n_mt
     ).astype(float)
-    tbl = tac_lut.build_linearization_table(counts, 0, len(counts), n_mt, 0)
+    tbl = build_linearization_table(counts, 0, len(counts), n_mt, 0)
     return ch, np.asarray(tbl["NTAC_fract"], dtype=np.float64)
 
 

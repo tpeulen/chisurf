@@ -110,11 +110,17 @@ chosen region, and the calibration used. Set the region of the selected sample w
 anisotropy only if $r(t)$ has become flat there. In the example it has not: the decays
 still rotate.
 
+If you know the backgrounds of the samples, tick **Typed background** and enter **BG VV** and
+**BG VH** in counts per channel; the region between the blue lines then applies to the
+references only. With a known $G$ you need no reference: type it in *Instrumental parameters*.
+
 ## 5. Save
 
 **Export…** writes the calibration as JSON, **Archive** stores it with the reference decay in
-MMFDB. In the batch tab, **Save table...** writes the results, the other buttons the decays,
-$r(t)$ and the VV/VH ratio as CSV.
+MMFDB. In the batch tab, **Save table...** writes the results, the **Export** buttons the decays,
+$r(t)$ and the VV/VH ratio as CSV. **Save sample...** writes three files of the selected sample: the
+background-corrected VV decay with the shifted VH decay (a VV/VH file), $r(t)$, and $r_\infty$ with
+the settings.
 
 ## From the channel definition
 

@@ -1,6 +1,6 @@
 """Regenerate the MalE prototype golden file (``male_prototype.json``) and the shipped CSV tables.
 
-    QT_QPA_PLATFORM=offscreen <arm64>/bin/python \\
+    <arm64>/bin/python \\
         chisurf/plugins/quenching_estimator/test/baselines/make_male_prototype.py [--convert]
 
 The reference is the MalE quenching-analysis notebook
@@ -759,7 +759,7 @@ def build_golden(ns, cells, quest, measurement_counts, run_walk):
     golden = {
         "about": {
             "what": "MalE quenching analysis prototype, deterministic cells executed at full precision",
-            "regenerate": "QT_QPA_PLATFORM=offscreen <arm64>/bin/python "
+            "regenerate": "<arm64>/bin/python "
             "chisurf/plugins/quenching_estimator/test/baselines/make_male_prototype.py",
             "generated": datetime.date.today().isoformat(),
             "notebook": {

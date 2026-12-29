@@ -203,17 +203,15 @@ def test_the_tool_under_the_guides_card_gets_no_press(drv):
     assert not [e for e in app.child.events[before:] if e[0] == "press"]
 
 
-def test_a_tool_marked_pending_says_so_in_the_list_and_when_clicked():
+def test_a_tool_without_a_window_says_so_in_the_list_and_when_clicked():
     app = ImagingToolsApp(client=Client(), factories={"browser": Child})
     d = HubDriver(app, BIG)
     d.draw(3)
-    assert "5. Phasor-FLIM - pending" in d.draw(2).strings
+    assert "5. Phasor-FLIM - not available" in d.draw(2).strings
     d.click(d.rect("entry:pixel_phasor"))
     d.draw(2)
-    assert (
-        "Native migration pending for this tool." in " ".join(d.draw(2).strings)
-        and app.selected == "pixel_phasor"
-    )
+    assert app.error == "not available" and app.selected == "pixel_phasor"
+    assert "not available" in d.draw(2).strings
     app.close()
 
 

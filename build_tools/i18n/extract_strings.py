@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract ChiSurf's translatable UI strings into Qt ``.ts`` catalogues.
+"""Extract ChiSurf's translatable UI strings into ``.ts`` catalogues (the XML of Qt Linguist).
 
 ChiSurf's user-facing text lives in two surfaces (see
 ``okf/references/ui-glossary.md`` and the ``chisurf.core.support.i18n`` module docstring):
@@ -10,10 +10,9 @@ ChiSurf's user-facing text lives in two surfaces (see
   custom-section labels), found by walking the AST (:func:`_collect_from_python`).
 
 Every string lands in the one flat ``chisurf`` context. :func:`merge_catalogue` then merges
-them into ``chisurf/gui/i18n/chisurf_<code>.ts`` for each target locale, in pure Python (the
-Qt ``pylupdate5`` merge went with the Qt shell): a string already in the catalogue keeps its
+them into ``chisurf/gui/i18n/chisurf_<code>.ts`` for each target locale, in pure Python: a string already in the catalogue keeps its
 translation, a new one is added ``unfinished``, a string no longer collected -- and every
-message of a retired Qt form's context -- is marked ``obsolete``, which keeps its translation
+message of another context -- is marked ``obsolete``, which keeps its translation
 on record without installing it. A translated text that is no ``tr("…")`` argument but still a
 literal of the shipped code (the ``label`` of a button that a shared helper draws) stays in
 use: the text is drawn through ``tr(label)``, which no walk of the call can see. The emtk shell reads the ``.ts`` files directly
@@ -148,9 +147,8 @@ def _collect_from_python(strings: set[str]) -> None:
     * ``i18n.tr("…")`` — the canonical form (receiver named ``i18n``);
     * a bare ``tr("…")`` where ``tr`` is the imported function;
 
-    ``self.tr(...)`` is deliberately **not** matched: Qt resolves it under the
-    enclosing class's context, not ``chisurf``, so it would not round-trip
-    through this flat catalogue.
+    ``self.tr(...)`` is deliberately **not** matched: it is a method of another object, not
+    the catalogue lookup.
     """
     for path in sorted(CHISURF.rglob("*.py")):
         if _not_shipped(path):
@@ -203,7 +201,7 @@ def _collect_startup_labels(out: set[str]) -> None:
     """Collect the stage labels the emtk shell's splash draws through ``tr()``.
 
     The stages are declared in ``chisurf/startup/services.d/*.json``; only the ``emtk``
-    surface's labels are drawn translated (the Qt splash shows its labels as declared).
+    surface's labels are drawn translated.
     """
     for path in sorted((CHISURF / "startup" / "services.d").glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -272,8 +270,8 @@ def merge_catalogue(
 ) -> dict[str, int]:
     """Merge the collected *strings* into the ``.ts`` catalogue at *path* (created if absent).
 
-    A string without a translation takes the one a retired Qt form's context has on record for
-    the same text (the form was ported, its texts moved to the flat context).
+    A string without a translation takes the one another context has on record for the
+    same text.
 
     Parameters
     ----------
@@ -291,8 +289,8 @@ def merge_catalogue(
     -------
     dict
         Counts: ``added`` (new, unfinished), ``revived`` (obsolete again in use),
-        ``obsoleted`` (no longer collected, or a retired context), ``kept``, ``reused``
-        (translation taken over from a retired context).
+        ``obsoleted`` (no longer collected, or of another context), ``kept``, ``reused``
+        (translation taken over from another context).
     """
     counts = {"added": 0, "revived": 0, "obsoleted": 0, "kept": 0, "reused": 0}
     if path.is_file():

@@ -84,7 +84,7 @@ def test_hosted_frame_uses_the_host_pixel_ratio(app):
     )
 
 
-def test_native_playback_advances_without_input(app):
+def test_playback_advances_without_input(app):
     """A playing movie advances while the host draws, no pointer events.
 
     chimol's clock runs inside its frame draw (`Playback.pump`), so an

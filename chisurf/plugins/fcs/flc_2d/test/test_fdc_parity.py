@@ -1,15 +1,14 @@
 """The delegated 2D-FDC must keep returning the same numbers.
 
-``flc_2d/core.py`` built the fluorescence-decay correlation matrices with numba;
-they are now the photon library's (`fdc_scan_log`, `fdc_log`).
-The reference is a recorded fixture, not a live comparison — a live comparison
-becomes a skip the day the old code leaves, and a skip reads like a pass.
+``flc_2d/core.py`` builds the fluorescence-decay correlation matrices with the
+photon library (`fdc_scan_log`, `fdc_log`). The reference is a recorded fixture
+from an independent implementation.
 
 The fixture's outputs were re-recorded twice. On 2026-09-17 the linear matrices
 only, when the slice that trims them was found one bin off its axis (see
 ``test_the_linear_matrix_trims_its_last_bin_as_the_reference_does``). Before
 that, on 2026-08-16, when the log-axis tick
-quantization was aligned to the reference implementation: the numba original
+quantization was aligned to the reference implementation: that implementation
 quantized the real-valued edges `t_Imax^(j/L) - 1` to *nearest*, while
 `TK_Create2DFDC_04.m` compares the integer tick against the real-valued edge,
 making the effective integer edge the *floor*. Verified by running the original
@@ -50,7 +49,7 @@ _FIXTURE = (
 
 @pytest.fixture(scope="module")
 def recorded():
-    """The recorded (input, output) pairs from the numba kernels."""
+    """The recorded (input, output) pairs of the recorded implementation."""
     # Not a skip: the fixture is committed beside this test, so its absence
     # means the path is wrong or the file was lost -- both of which a skip would
     # hide.
@@ -86,7 +85,7 @@ def test_the_fixture_covers_the_shapes_that_are_easy_to_get_wrong(recorded):
     assert totals["lag_inside_window"] > 0, "the self-pair case counts nothing"
 
 
-def test_the_scan_matches_the_numba_reference(recorded):
+def test_the_scan_matches_the_recorded_reference(recorded):
     """Same counts, every case, exactly."""
     from chisurf.plugins.fcs.flc_2d.core import _fdc_scan_log_kernel
 
@@ -105,20 +104,18 @@ def test_the_scan_matches_the_numba_reference(recorded):
         np.testing.assert_array_equal(got, c["mats"], err_msg=c["name"])
 
 
-def test_the_single_lag_builder_matches_the_numba_reference(recorded):
+def test_the_single_lag_builder_matches_the_recorded_reference(recorded):
     """All four returned arrays, not just the log matrix."""
-    from chisurf.plugins.fcs.flc_2d.core import create_2d_fdc_numba_int
+    from chisurf.plugins.fcs.flc_2d.core import create_2d_fdc_ticks
 
     macro, micro = recorded["macro_single"], recorded["micro_single"]
     for i in range(int(recorded["n_single"])):
         dT, ddT, tmin, tmax, lint, logt = recorded[f"s_params_{i}"]
-        lin, lint_axis, log, logt_axis = create_2d_fdc_numba_int(
+        lin, lint_axis, log, logt_axis = create_2d_fdc_ticks(
             macro,
             micro,
             int(dT),
             int(ddT),
-            0,
-            10**12,
             int(tmin),
             int(tmax),
             int(lint),
@@ -187,18 +184,16 @@ def test_the_linear_matrix_trims_its_last_bin_as_the_reference_does(recorded):
     driver agrees bin for bin (``test_bootstrap.py``). The fixture's linear
     matrices were re-recorded through the aligned slice then.
     """
-    from chisurf.plugins.fcs.flc_2d.core import create_2d_fdc_numba_int
+    from chisurf.plugins.fcs.flc_2d.core import create_2d_fdc_ticks
 
     macro, micro = recorded["macro_single"], recorded["micro_single"]
     for i in range(int(recorded["n_single"])):
         dT, ddT, tmin, tmax, lint, logt = recorded[f"s_params_{i}"]
-        lin, axis, _, _ = create_2d_fdc_numba_int(
+        lin, axis, _, _ = create_2d_fdc_ticks(
             macro,
             micro,
             int(dT),
             int(ddT),
-            0,
-            10**12,
             int(tmin),
             int(tmax),
             int(lint),
@@ -225,18 +220,16 @@ def test_both_kernels_put_the_log_matrix_on_the_same_axis(recorded):
     """
     import numpy as np
 
-    from chisurf.plugins.fcs.flc_2d.core import _fdc_scan_log_kernel, create_2d_fdc_numba_int
+    from chisurf.plugins.fcs.flc_2d.core import _fdc_scan_log_kernel, create_2d_fdc_ticks
 
     macro, micro = recorded["macro_single"], recorded["micro_single"]
     for i in range(int(recorded["n_single"])):
         dT, ddT, tmin, tmax, lint, logt = recorded[f"s_params_{i}"]
-        _, _, log, _ = create_2d_fdc_numba_int(
+        _, _, log, _ = create_2d_fdc_ticks(
             macro,
             micro,
             int(dT),
             int(ddT),
-            0,
-            10**12,
             int(tmin),
             int(tmax),
             int(lint),

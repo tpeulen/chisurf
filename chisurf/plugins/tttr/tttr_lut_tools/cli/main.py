@@ -1,6 +1,6 @@
 """Command-line interface for the TTTR LUT Tools plugin.
 
-Calls the pure ``api/`` layer directly (no Qt, no RPC)::
+Calls the pure ``api/`` layer directly (no RPC)::
 
     chisurf lut-tools compute uniform.spc -o green.npy
     chisurf lut-tools apply data.spc --lut 0=green.npy --routine SPC-130

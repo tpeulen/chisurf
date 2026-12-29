@@ -97,4 +97,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/tttr/photon_table/`
 - Manifest: {src}`chisurf/plugins/tttr/photon_table/manifest.json`
-- UI spec: {src}`chisurf/plugins/tttr/photon_table/gui/photon_table_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/tttr/photon_table/gui/photon_table.view.json`

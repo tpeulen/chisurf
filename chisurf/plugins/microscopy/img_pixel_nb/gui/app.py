@@ -1,4 +1,4 @@
-"""Native emtk Number & Brightness tool (settings, maps, parameter plane with gates from ``nb_emtk.view.json``) on the shared pixel shell."""
+"""Native emtk Number & Brightness tool (settings, maps, parameter plane with gates from ``nb.view.json``) on the shared pixel shell."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ class NBApp(PixelToolApp):
     """Apparent and molecular brightness and number of every detector window, with gates on the parameter plane and cross N&B."""
 
     GUI_DIR = HERE
-    SPEC = "nb_emtk.view.json"
+    SPEC = "nb.view.json"
     TITLE = "Number & Brightness"
     HELP_TITLE = "Number & Brightness - Help"
     ROLE = "pixel_nb"

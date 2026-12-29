@@ -1,4 +1,4 @@
-"""The view model behind the saturation window: what ``saturation_emtk.view.json`` reads and calls.
+"""The view model behind the saturation window: what ``saturation.view.json`` reads and calls.
 
 The model (:class:`~.model.SaturationModel`) holds the physics; this panel adds what a window needs on top of it:
 the tables of the rate matrices and the parameters as records, the edits written back to the live parameters, the
@@ -43,7 +43,7 @@ def _number(text) -> float | None:
 
 
 class SaturationPanel:
-    """The model's fields plus the tables, drawn by ``emtk.view_form`` from ``saturation_emtk.view.json``."""
+    """The model's fields plus the tables, drawn by ``emtk.view_form`` from ``saturation.view.json``."""
 
     def __init__(self, app) -> None:
         object.__setattr__(self, "app", app)

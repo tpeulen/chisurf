@@ -6,8 +6,7 @@ The window is declared, not coded. Every control is a section of the view spec b
 adding sections; write draw code only for what a spec cannot express (a plot, an image).
 
 The ``?`` (``help.md``) and **Guide** (``guide.json``) buttons are the spec's first button row.
-Both shells open this app through the manifest's ``emtk`` entry; the ``--qt`` window hosts it.
-No Qt is imported here or anywhere in the plugin.
+ChiSurf opens this app through the manifest's ``emtk`` entry.
 """
 
 from __future__ import annotations

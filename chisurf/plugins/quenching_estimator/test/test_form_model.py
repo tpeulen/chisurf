@@ -1,9 +1,9 @@
 """One JSON state behind every surface.
 
-`ProjectFormModel` is what the Qt form binds to, and its state is a QuEst
+`ProjectFormModel` is what the form binds to, and its state is a QuEst
 *project* — the same document the CLI runs, the web backend posts and
-`quest.api` validates. These tests run **without Qt**, which is the first thing
-worth proving: the state of the desktop form is not trapped inside a widget.
+`quest.api` validates. These tests run without a window: the state of
+the form is not trapped inside a widget.
 
 What they pin:
 
@@ -276,10 +276,9 @@ class TestStatusAndResults:
 class TestTheRunIsAJob:
     """The desktop run goes off-thread and through `quest.tasks`.
 
-    It used to be a plain call on the GUI thread: the window froze for the
-    duration and nothing could observe or stop it, even though `LAY-07` had
-    already built the mechanism for exactly that. These tests need no Qt —
-    the threading lives in the model, and only the event pumping is Qt's.
+    A plain call on the GUI thread would freeze the window for the duration,
+    and nothing could observe or stop it. The threading lives in the model;
+    the window only polls it.
     """
 
     def _configured(self):
@@ -312,7 +311,7 @@ class TestTheRunIsAJob:
 
         assert threads, "the run notified nobody"
         assert set(threads) == {caller}, (
-            "a listener fired on the worker thread; it may touch Qt widgets"
+            "a listener fired on the worker thread; it may touch the window"
         )
 
     def test_the_run_is_visible_as_a_job(self) -> None:
@@ -427,8 +426,7 @@ def test_auto_attach_skips_a_leading_non_protein_chain(tmp_path) -> None:
 def test_the_dialog_actions_request_a_host_dialog_and_finish_through_the_model(tmp_path) -> None:
     """Save/load project are requests the hosting window serves; no toolkit dialog is opened here.
 
-    The spec's ``save_project_dialog`` / ``load_project_dialog`` actions used to open a Qt file
-    dialog from inside the model. Now they leave a request, the window opens its own emtk dialog,
+    The spec's ``save_project_dialog`` / ``load_project_dialog`` actions leave a request, the window opens its own emtk dialog,
     and the choice comes back through ``finish_dialog``, which writes or reads the project.
     """
     model = ProjectFormModel(locale="en")

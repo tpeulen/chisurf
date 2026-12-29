@@ -2,8 +2,7 @@
 
 AutoForm's grid gives every row of a column the same width and one label column per run of fields, so a form
 whose fields differ (a stride beside a file name beside a choice) stretches the short ones across the whole
-window and starts each group's fields at its own x. The helpers here work on the spec *after* it is loaded
-(the ``*.view.json`` files stay as the Qt AutoForm reads them):
+window and starts each group's fields at its own x. The helpers here work on the spec *after* it is loaded:
 
 - :func:`cap_widths` declares a ``width`` for number, text and choice fields;
 - :func:`group_by_width` puts each run of same-kind fields in a grid of its own so those widths hold;

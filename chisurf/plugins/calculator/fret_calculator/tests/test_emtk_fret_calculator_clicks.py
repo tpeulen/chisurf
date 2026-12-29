@@ -106,7 +106,7 @@ def test_each_homo_arrow_steps_its_field_up_and_down_and_runs_its_handler(app, n
     draw(app)
     m = app.model.homo
     # The handler is seen at the client: one arrow step of a float is a hundredth of its
-    # decade (pyqtgraph's SpinBox stepping), which can move a 2-decimal follower (rho
+    # decade, which can move a 2-decimal follower (rho
     # 16 -> 16.1 leaves R_DA at 51.35), so "the follower changed" cannot tell.
     calls = []
     for method in ("compute_homo_fret", "homo_backmap"):
@@ -131,7 +131,7 @@ def test_each_homo_arrow_steps_its_field_up_and_down_and_runs_its_handler(app, n
 
 
 def test_a_step_is_a_hundredth_of_the_decade_when_the_spec_names_none(app):
-    """pyqtgraph's SpinBox stepping (emtk spin_step_by): 50 steps by 0.1, 4 by 0.01."""
+    """Decade stepping (emtk spin_step_by): 50 steps by 0.1, 4 by 0.01."""
     section = {"kind": "float"}
     assert spin_step(50.0, section) == pytest.approx(0.1, rel=1e-9)
     assert spin_step(4.0, section) == pytest.approx(0.01, rel=1e-9)

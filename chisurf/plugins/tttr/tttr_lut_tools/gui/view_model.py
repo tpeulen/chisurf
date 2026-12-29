@@ -1,22 +1,19 @@
-"""Qt-free-ish view-model backing the ① Compute LUT AutoForm panel.
+"""The state behind the "Compute LUT" tab.
 
-Holds the compute state (loaded micro-times, histogram, current LUT table) and
-the AutoForm-bound parameters, and delegates all math to the pure ``..api``
-layer. The native app (:mod:`.app`) draws the plots from this model; parameter
-fields live declaratively in ``lut_compute.view.json``. Mirrors
-:class:`chisurf.plugins.tttr.ptu_alex_creator.gui.view_model.AlexViewModel`.
+Holds the loaded micro-times, their histogram, the current LUT table and the
+parameters, and delegates all math to the pure ``..api`` layer. The window
+(:mod:`.app`) draws the plots from this model; the parameter fields are declared
+in ``lut_tools.view.json``.
 """
 
 from __future__ import annotations
 
 import logging
 import os
-import pathlib
 from collections.abc import Callable
 
 import numpy as np
 
-from ..api import compute as _compute
 from ..api import io as _io
 from ..api import lut as _lut
 from ..api import reference as _reference
@@ -26,17 +23,9 @@ SOURCES = ("Flat light", "Reference-dye decay (no flat light)")
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "lut_compute.view.json"
-
 
 class LutComputeViewModel:
     """State + view wiring for the ① Compute LUT panel (math lives in ``api``)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from ``lut_compute.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         # ── AutoForm-bound parameters ───────────────────────────────────
@@ -411,6 +400,3 @@ class LutComputeViewModel:
         else:
             np.save(path, corrected)
         return path
-
-    # kept for symmetry / future rpc use
-    compute_lut_from_files = staticmethod(_compute.compute_lut_from_files)

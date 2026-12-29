@@ -671,7 +671,7 @@ class ScientificOperations:
         Without them the efficiencies are *derived*: the longest fitted lifetime is
         taken as the unquenched donor τ_D0 and each τᵢ becomes Eᵢ = 1 − τᵢ/τ_D0.
         That is the weaker inference — it assumes the slowest component is
-        unquenched donor — and is kept for callers that only have lifetimes.
+        unquenched donor — for a fit that has only lifetimes.
 
         Each species is expanded to per-detector coupled decays and added — a
         starting FRET set the user refines in the editor.

@@ -37,7 +37,6 @@ def _run(command, environment, timeout):
 def test_every_page_draws_in_emtk(case, tmp_path):
     environment = dict(
         os.environ,
-        QT_QPA_PLATFORM="offscreen",
         MPLBACKEND="Agg",
         IMP_BFF_GPU="off",
         CHISURF_SETTINGS_DIR=str(tmp_path / "settings"),

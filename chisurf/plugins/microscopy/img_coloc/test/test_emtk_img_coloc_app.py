@@ -38,8 +38,7 @@ from test.gui.emtk_layout_checks import (
 
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
-EMTK_SPEC = json.loads((PLUGIN / "gui" / "coloc_emtk.view.json").read_text(encoding="utf-8"))
-BASE_SPEC = json.loads((PLUGIN / "gui" / "coloc.view.json").read_text(encoding="utf-8"))
+SPEC = json.loads((PLUGIN / "gui" / "coloc.view.json").read_text(encoding="utf-8"))
 BIG = (1200, 800)
 
 
@@ -727,44 +726,19 @@ def _labels(sections):
     return {"".join(ch for ch in label if ord(ch) < 0x2300 or ch in "σγ").strip() for label in out}
 
 
-def test_every_control_of_the_base_spec_has_an_emtk_equivalent():
-    """``coloc.view.json`` (read by the view model) and ``coloc_emtk.view.json`` offer the same controls."""
-    base, emtk = _labels(BASE_SPEC["sections"]), _labels(EMTK_SPEC["sections"])
-    assert {
-        "Channel A",
-        "Channel B",
-        "Frame",
-        "Axis order",
-        "Auto background",
-        "Quantile",
-        "Costes thresholds",
-        "Gate active",
-        "Clear gate",
-        "Clear ROI",
-        "Brush (px)",
-        "Object analysis",
-        "Tolerance (px)",
-        "Costes randomization test",
-        "van Steensel shift (px)",
-        "Log histogram",
-    } <= base
-    assert base - {"Image", "Estimate background", "Export CSV"} <= emtk, sorted(base - emtk)
-    assert {"Image", "Run", "Estimate background", "Export CSV"} <= emtk
-    base_tabs = [
-        s["title"]
-        for s in walk(BASE_SPEC["sections"])
-        if s.get("type") in ("custom", "table", "plot")
-        and s.get("title")
-        and s.get("key") != "region_list"
-    ]
-    assert [t for t in base_tabs if t in TABS] == [t for t in TABS if t in base_tabs] and set(
-        TABS
-    ) <= set(base_tabs) | {"Coefficients", "Channels"}
+def test_every_setting_of_the_spec_is_on_the_model():
+    """Each field of the view spec edits an attribute the model has."""
+    from chisurf.plugins.microscopy.img_coloc.gui.model import ColocModel
+
+    model = ColocModel()
+    attrs = {s["attr"] for s in walk(SPEC["sections"]) if s.get("attr")}
+    assert attrs
+    assert not {a for a in attrs if not hasattr(model, a)}
 
 
 def test_every_spec_attribute_and_action_exists_on_the_model():
     model = ColocModel()
-    for section in walk(EMTK_SPEC["sections"]):
+    for section in walk(SPEC["sections"]):
         if section.get("attr"):
             assert hasattr(model, section["attr"]), section
         for button in section.get("buttons", []):
@@ -776,14 +750,11 @@ def test_every_spec_attribute_and_action_exists_on_the_model():
             assert callable(getattr(model, section["options"]["source"])), section
     assert not [
         s
-        for s in walk(EMTK_SPEC["sections"])
+        for s in walk(SPEC["sections"])
         if s.get("type") not in ("custom", "panel") and not s.get("description")
     ]
     assert not [
-        b
-        for s in walk(EMTK_SPEC["sections"])
-        for b in s.get("buttons", [])
-        if not b.get("description")
+        b for s in walk(SPEC["sections"]) for b in s.get("buttons", []) if not b.get("description")
     ]
 
 

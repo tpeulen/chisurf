@@ -1,4 +1,4 @@
-"""Qt-free core for molecule-wise MLE lifetime analysis of TTTR imaging data.
+"""Core for molecule-wise MLE lifetime analysis of TTTR imaging data.
 
 Segments individual molecules from a confocal (CLSM) intensity image, builds a
 polarisation-resolved micro-time histogram ("VV/VH" layout) per molecule, and
@@ -6,11 +6,10 @@ fits a single fluorescence lifetime + anisotropy per molecule by Poisson maximum
 likelihood through the shared :class:`chisurf.core.fluorescence.mle.DecayMLE`
 harness (tttrlib ``Fit23``, the Maus-2001 ``2I*`` estimator).
 
-This module contains no Qt and no ``click``: it is the single computational core
+This module is the single computational core
 shared by the ``region_mle`` GUI, its RPC backend service, and its CLI, and it
 is directly testable headlessly from a TTTR image or a *simulated* CLSM image
-(see :mod:`test.test_region_mle_core`).  Unlike the previous monolithic script
-it returns data (a :class:`RegionMleResult`) instead of writing plots/TSVs —
+(see :mod:`test.test_region_mle_core`).  It returns data (a :class:`RegionMleResult`);
 persisting outputs is the caller's job.
 """
 
@@ -589,7 +588,7 @@ def region_preview(intensity: np.ndarray, settings: RegionMleSettings) -> Region
 
 
 # ---------------------------------------------------------------------------
-# IRF preparation (Qt-free, no plotting)
+# IRF preparation (no plotting)
 # ---------------------------------------------------------------------------
 def _microtime_component(
     tttr: Any,

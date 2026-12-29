@@ -29,7 +29,7 @@ curves from different detectors are properly aligned for subsequent analysis.
 ## Requirements
 
 - Python packages:
-  - PyQt5
+  - emtk (the window)
   - numpy
   - tttrlib
   - chisurf core modules

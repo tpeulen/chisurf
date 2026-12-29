@@ -2,7 +2,7 @@
 
 Drawn from ``save_topology.view.json`` by the shared trajectory-tool app; the
 spec's ``traj_save_topology_io`` section is the trajectory and topology rows
-and the save button, as the Qt section draws them.
+and the save button.
 """
 
 from __future__ import annotations

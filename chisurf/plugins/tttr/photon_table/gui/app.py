@@ -2,7 +2,7 @@
 
 Both windows -- the file and its summary, the navigation, page fields, channel
 and kind filters and the table of records -- are the view spec
-``photon_table_emtk.view.json`` drawn by :func:`emtk.view_form.draw_sections`; the
+``photon_table.view.json`` drawn by :func:`emtk.view_form.draw_sections`; the
 table is its ``data_table``. The Kind column's colours are filled in here from
 ``core/record_kinds.yaml`` (:func:`kind_backgrounds`). The input is the Datasets
 workspace: the generated Input section (the manifest's ``accepts[].from_workspace``)
@@ -76,7 +76,7 @@ class PhotonTableApp(RestsWhenIdle, ImApp):
     def __init__(self, model: PhotonTableViewModel | None = None) -> None:
         self.model = model or PhotonTableViewModel()
         self.job = SnapshotJob(self.model, stoppable=("load_path",))
-        spec = json.loads((HERE / "photon_table_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "photon_table.view.json").read_text(encoding="utf-8"))
         _colour_kind_column(spec)
         self.window_size = window_size(spec, (1100, 720))
         self.panels = {p["name"]: p for p in spec["sections"]}

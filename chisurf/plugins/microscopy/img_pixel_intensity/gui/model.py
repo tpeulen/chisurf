@@ -1,4 +1,4 @@
-"""Qt-free model of the emtk intensity window.
+"""Model of the emtk intensity window.
 
 The analysis is :class:`~.view_model.IntensityViewModel`; the actions, status line, dialogs
 and the worker hand-off are :class:`~chisurf.plugins.microscopy.imaging_emtk.pixel_model.PixelModelMixin`.

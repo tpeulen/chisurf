@@ -149,4 +149,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/fcs/fcs_merger/`
 - Manifest: {src}`chisurf/plugins/fcs/fcs_merger/manifest.json`
-- UI spec: {src}`chisurf/plugins/fcs/fcs_merger/gui/fcs_merger_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/fcs/fcs_merger/gui/fcs_merger.view.json`

@@ -1,4 +1,4 @@
-"""Native emtk particle-tracking tool (form and views from ``tracking_emtk.view.json``).
+"""Native emtk particle-tracking tool (form and views from ``tracking.view.json``).
 
 The settings form is the spec; the movie with its detection markers, the trajectories, the MSD, the track-length
 histogram and the per-track table are the spec's views, drawn from what :class:`~.model.TrackingModel` computed.
@@ -19,7 +19,7 @@ class ImgTrackingApp(ImagingToolApp):
     """Particle tracking: detect, link, fit the transport."""
 
     GUI_DIR = HERE
-    SPEC = "tracking_emtk.view.json"
+    SPEC = "tracking.view.json"
     TITLE = "Particle tracking"
     HELP_TITLE = "Particle tracking - Help"
     DIALOGS = {

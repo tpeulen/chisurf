@@ -29,12 +29,12 @@ from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 from chisurf.plugins.tttr.workspace_io import NamedWorkspaceInput
 
 from ..core import TTTRData, load_tttr_with_tttrlib
-from ..native_playback import NativeSoundPlayer
+from ..playback import SoundPlayer
 from .view_model import AudifierViewModel
 
 
 def _spin(sections):
-    """The Qt spin boxes had arrows: number fields step by the spec's step."""
+    """Number fields step by the spec's step."""
     for section in sections:
         if (
             section.get("type") == "value"
@@ -218,7 +218,7 @@ CHANNEL_FORM = {
 class AudifierApp(TourTarget, ImApp):
     def __init__(self, player=None, loader=None):
         self.model = AudifierViewModel()
-        self.player = player or NativeSoundPlayer()
+        self.player = player or SoundPlayer()
         self.loader = loader
         self.source_data = None
         self.range_start = self.range_end = 0.0

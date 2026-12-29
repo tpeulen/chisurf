@@ -41,15 +41,7 @@ _RENDERS = _HERE / "renders"
 
 
 def _load_cartoon_module():
-    """Return the cartoon geometry module.
-
-    A plain import. What stood here loaded ``cartoon.py`` and ``ambient.py`` by
-    file path and then hand-wired the occlusion helper back in, because
-    ``from .ambient import ...`` fails under a by-path load and fell back to
-    ``None``. Every part of that is obsolete: importing the package no longer
-    drags in a GUI toolkit, so the module can simply be imported, and then the
-    relative imports resolve by themselves.
-    """
+    """Return the cartoon geometry module."""
     from chimol.geometry import cartoon
 
     return cartoon

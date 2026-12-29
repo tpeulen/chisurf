@@ -20,7 +20,7 @@ from chisurf.plugins.emtk_test_input import SIZE, SMALL, Driver
 from chisurf.plugins.fluorescence_decay.tr_anisotropy.core import irf as core_irf
 from chisurf.plugins.fluorescence_decay.tr_anisotropy.core import spectra as core_spectra
 from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.app import make_app
-from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import NativeAnisotropyModel
+from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import AnisotropyWindowModel
 
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
@@ -126,7 +126,7 @@ def corrected(y_vv, y_vh, lb, ub):
 
 
 def test_loading_reads_the_files_and_the_background_correction_follows_its_formula(files):
-    native = NativeAnisotropyModel()
+    native = AnisotropyWindowModel()
     native.first_column_is_time = True
     set_files(native, files)
     native.load_data()
@@ -149,7 +149,7 @@ def test_loading_reads_the_files_and_the_background_correction_follows_its_formu
 
 
 def test_a_crossed_region_is_swapped(files):
-    native = NativeAnisotropyModel()
+    native = AnisotropyWindowModel()
     native.first_column_is_time = True
     set_files(native, files)
     native.load_data()
@@ -192,7 +192,7 @@ def test_corrections_come_from_the_stored_file_and_spectra_from_the_packaged_def
         "lifetime_spectrum": [[0.4, 1.0], [0.6, 3.0]],
         "rotation_spectrum": packaged["rotation_spectrum"],
     }
-    fresh = NativeAnisotropyModel()
+    fresh = AnisotropyWindowModel()
     fresh.load_spectra(str(native_file))
     assert fresh.lifetime_spectrum == [[0.4, 1.0], [0.6, 3.0]]
 
@@ -819,8 +819,8 @@ def test_every_control_has_a_tooltip_on_every_step(ui, files):
 
 
 def test_every_spec_field_and_action_exists_on_the_model_and_has_a_description():
-    model = NativeAnisotropyModel()
-    spec = json.loads((PLUGIN / "gui" / "anisotropy_emtk.view.json").read_text())["panels"]
+    model = AnisotropyWindowModel()
+    spec = json.loads((PLUGIN / "gui" / "anisotropy.view.json").read_text())["panels"]
 
     def walk(sections, owner):
         for section in sections:

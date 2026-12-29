@@ -1,38 +1,17 @@
 # Pong
 
-Pong is a native EMTK view over `model.py`, which owns CPU tracking, paddle/wall collisions, spectral transfers,
-scoring, the one-second serve countdown, and the first-to-seven winner.
-
-Run the native view with:
-
 ```sh
 python -m chisurf.emtk --plugin pong
 ```
 
-Up/Down moves the left paddle. M switches between CPU and two-player mode;
-W/S moves the right paddle in two-player mode. P pauses, R resets, N toggles
-mute, and Enter/Space restarts after a win. The native view also supports
-mouse dragging on either paddle's half of the field, and clickable footer
-controls with tooltips. Narrow windows fit the whole field without losing a
-paddle. Text and tooltips cover English, German, French, Spanish, Portuguese,
-and Russian.
+Up and Down move the left paddle. M switches between one player (the program plays the right paddle) and two players;
+W and S move the right paddle then. P pauses, R resets, N switches the sound, Enter or Space starts a new game after a
+win. A paddle also follows the mouse, and the captions below the field are buttons. The first to seven points wins.
 
-The native app exports/restores the active round, including scores, paddle
-positions, the ball, serve countdown, mode, pause, mute and winner. It releases
-held inputs on key-up/focus loss and stops animation when closed. Transient
-impact sparks are regenerated during play rather than persisted.
+`export_settings()` and `restore_settings()` keep the round: scores, paddles, ball, serve countdown, mode and pause.
 
-The current EMTK toolkit has no shared native audio backend. The native view
-preserves the sound preference and mute state, and accepts an injected audio
-adapter, but the default factory does not play music or effects.
-
-Verification:
+The rules are in `model.py`, the window in `app.py`.
 
 ```sh
 python -m pytest chisurf/plugins/misc/games/pong/test -q
-python -m ruff check chisurf/plugins/misc/games/pong
-python -m chisurf.plugins.misc.games.pong.test.capture_native
 ```
-
-`test/renders` contains native normal/narrow serve, rally, paused and winner
-captures. GPU captures need access to the platform graphics adapter.

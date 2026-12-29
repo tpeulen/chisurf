@@ -1,4 +1,4 @@
-"""Qt-free MMFDB boundary for per-pixel imaging outputs."""
+"""MMFDB boundary for per-pixel imaging outputs."""
 
 from __future__ import annotations
 

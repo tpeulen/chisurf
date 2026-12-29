@@ -5,12 +5,11 @@ from the tag-type combo, plus the Input section (the workspace's photon streams)
 Add / Remove / Save-as-PTU actions and the
 source summary. Right, top: the read-only JSON view of the edited header;
 bottom: the photon preview — the opened file's first events (routing channel,
-macro and micro time). The widget
-(:class:`~.native.NativeHeaderEditor`) keeps the Qt-free
+macro and micro time). The app
+(:class:`~.editor.HeaderEditor`) keeps the
 :class:`~..view_model.HeaderEditorViewModel`, the file dialogs and the OS drop;
-this app renders its state. The string editors are the source of truth for the
-table and are committed to the model on every edit, the way the Qt table's
-``itemChanged`` was.
+this module draws its state. The string editors are the source of truth for the
+table and are committed to the model on every edit.
 """
 
 from __future__ import annotations
@@ -30,7 +29,7 @@ from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import action_button, tool_header
 
 if TYPE_CHECKING:
-    from .native import NativeHeaderEditor
+    from .editor import HeaderEditor
 
 
 _TABLE_FLAGS = im.TableFlags.BORDERS | im.TableFlags.ROW_BG | im.TableFlags.RESIZABLE
@@ -41,7 +40,7 @@ class HeaderEditorGui(TourTarget):
 
     def __init__(
         self,
-        tool: NativeHeaderEditor,
+        tool: HeaderEditor,
         on_save: Callable[[], None] | None = None,
         on_guide: Callable[[], None] | None = None,
         on_help: Callable[[], None] | None = None,
@@ -313,7 +312,7 @@ class HeaderEditorApp(ImApp):
 
     def __init__(
         self,
-        tool: NativeHeaderEditor,
+        tool: HeaderEditor,
         on_save: Callable[[], None] | None = None,
     ) -> None:
         self.tool = tool

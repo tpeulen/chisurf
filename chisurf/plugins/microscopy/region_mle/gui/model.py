@@ -1,15 +1,14 @@
-"""Qt-free model of the native Region MLE tool.
+"""Model of the native Region MLE tool.
 
 :class:`RegionMleModel` is the plugin's own :class:`~.view_model.RegionMleViewModel`
 (the file lists, the fit settings, the analysis region and the results, unchanged)
-plus what a drawn window needs and a Qt host gets from its widgets: whether a
+plus what the window needs: whether a
 worker is running, which file dialog is wanted, what greys a button, and the
 settings that outlive the window.
 
 Buttons of the spec name view-model methods that only *announce* the work
 (``request_run`` notifies ``start_run``); :mod:`.app` listens and runs the
-blocking method on a :class:`chisurf.emtk.jobs.SnapshotJob`, exactly as the Qt
-tool does on its thread pool.
+blocking method on a :class:`chisurf.emtk.jobs.SnapshotJob`.
 """
 
 from __future__ import annotations
@@ -23,7 +22,7 @@ from .view_model import RegionMleViewModel
 
 logger = logging.getLogger(__name__)
 
-#: Photon files the file lists accept (Qt-style dialog filter).
+#: Photon files the file lists accept.
 PHOTON_FILE_FILTER = "Photon data (*.pto *.ptu *.ht3 *.spc *.pt3);;All files (*)"
 
 #: Scalar settings kept between sessions (attributes of the view-model).

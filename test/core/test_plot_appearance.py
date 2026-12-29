@@ -36,10 +36,11 @@ def test_a_change_is_seen_by_the_next_read_even_when_the_dictionary_is_replaced(
     assert appearance.curve_color("model") == "#040506"
 
 
-def test_the_data_trace_is_drawn_at_half_the_line_width(plot):
+def test_the_model_is_drawn_at_the_line_width_and_the_noisy_curves_at_half_of_it(plot):
     plot["line_width"] = 3.0
     assert appearance.line_width("model") == 3.0
-    assert appearance.line_width("data") == 1.5
+    for role in ("data", "irf", "residuals", "auto_corr"):
+        assert appearance.line_width(role) == 1.5
 
 
 def test_the_fit_range_band_and_its_switch(plot):

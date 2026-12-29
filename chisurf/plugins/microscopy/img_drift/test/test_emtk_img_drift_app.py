@@ -33,8 +33,7 @@ HERE = Path(__file__).parent
 PLUGIN = HERE.parent
 REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
 DATA = HERE / "data"
-BASE_SPEC = json.loads((PLUGIN / "gui" / "drift.view.json").read_text(encoding="utf-8"))
-EMTK_SPEC = json.loads((PLUGIN / "gui" / "drift_emtk.view.json").read_text(encoding="utf-8"))
+SPEC = json.loads((PLUGIN / "gui" / "drift.view.json").read_text(encoding="utf-8"))
 HT3 = REPO / "test/data/clsm/PQ_Olympus_MFIS.ht3"
 BIG = (1200, 800)
 
@@ -217,7 +216,7 @@ def test_typed_extremes_are_clamped_to_the_spec_range(app, drv, attr):
 
 def test_the_choice_lists_offer_only_what_the_core_accepts(app):
     """'middle', 'nearest' and 'reflect' are refused by the core, so the lists do not offer them."""
-    spec = {s["attr"]: s for s in walk(EMTK_SPEC["sections"]) if s.get("type") == "choice"}
+    spec = {s["attr"]: s for s in walk(SPEC["sections"]) if s.get("type") == "choice"}
     for attr, labels in (
         ("reference", ["First frame", "Previous frame", "Stack mean"]),
         ("mode", ["Wrapping (keep all signal)", "Blanking (drop what leaves)"]),
@@ -788,7 +787,7 @@ def test_the_idle_window_does_not_ask_for_frames(app, drv):
 
 def test_every_spec_key_exists_on_the_model():
     model = make_app().model
-    for section in walk(EMTK_SPEC["sections"]):
+    for section in walk(SPEC["sections"]):
         options = section.get("options") if isinstance(section.get("options"), dict) else {}
         for name in (
             section.get("attr"),
@@ -809,21 +808,14 @@ def test_every_spec_key_exists_on_the_model():
             assert column["key"] in ("frame", "dx", "dy", "magnitude")
 
 
-def test_every_setting_of_the_base_spec_is_in_the_emtk_spec_with_the_same_range():
-    """``drift.view.json`` (read by the view model) and ``drift_emtk.view.json`` declare the same settings."""
+def test_every_setting_of_the_spec_is_on_the_model():
+    """Each field of the view spec edits an attribute the model has."""
+    from chisurf.plugins.microscopy.img_drift.gui.model import DriftModel
 
-    def values(sections):
-        return {
-            s["attr"]: s
-            for s in walk(sections)
-            if s.get("type") in ("value", "toggle", "choice") and s.get("attr")
-        }
-
-    base, emtk = values(BASE_SPEC["sections"]), values(EMTK_SPEC["sections"])
-    assert set(base) - {"filename"} == set(emtk) - {"filename"}, set(base) ^ set(emtk)
-    for attr, spec in base.items():
-        for key in ("minimum", "maximum", "decimals", "label", "options", "labels", "description"):
-            assert spec.get(key) == emtk[attr].get(key), (attr, key)
+    model = DriftModel()
+    attrs = {s["attr"] for s in walk(SPEC["sections"]) if s.get("attr")}
+    assert attrs
+    assert not {a for a in attrs if not hasattr(model, a)}
 
 
 def test_every_control_has_a_tooltip():
@@ -831,7 +823,7 @@ def test_every_control_has_a_tooltip():
 
     inventory = emtk_inventory(build_emtk_app("img_drift"))
     assert inventory["controls_without_tooltip"] == []
-    for section in walk(EMTK_SPEC["sections"]):
+    for section in walk(SPEC["sections"]):
         if section.get("type") in ("value", "choice", "toggle", "custom", "panel", "button_row"):
             assert section.get("description"), section.get("attr") or section.get("title")
         options = section.get("options") if isinstance(section.get("options"), dict) else {}

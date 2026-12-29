@@ -1,7 +1,6 @@
-"""Native emtk RICS-precision calculator: the planner for a raster scan.
+"""RICS precision: the planner for a raster scan.
 
-The settings form and the table of numbers are the view spec ``precision_emtk.view.json``
-(field names, ranges and descriptions are those of the AutoForm spec ``precision.view.json``)
+The settings form and the table of numbers are the view spec ``precision.view.json``
 drawn by :func:`emtk.view_form.draw_sections`; the table is its ``data_table``. Only the
 error-versus-dwell plot, the file dialog of Export CSV, Help and Guide are drawn here. All
 state and work is in :class:`~.view_model.PrecisionViewModel`; the sweep runs on a
@@ -62,7 +61,7 @@ class RicsPrecisionApp(ImApp):
     def __init__(self, model: PrecisionViewModel | None = None) -> None:
         self.model = model or PrecisionViewModel()
         self.job = SnapshotJob(self.model, stoppable=("predict",))
-        spec = json.loads((HERE / "precision_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "precision.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (640, 480))
         self.panels = {panel["name"]: panel for panel in spec["sections"]}
         self.form = FormState()

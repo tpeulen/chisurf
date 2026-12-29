@@ -14,10 +14,9 @@ import numpy as np
 
 import chisurf.core.settings
 from chisurf.core.math.rand import mc, weighted_choice
+from chisurf.core.models.structure.rmf import ProteinMCRmfWriter
 from chisurf.core.structure import ProteinCentroid, Structure, Universe
 from chisurf.core.support.insertion_code import residue_mask, site_residue
-
-from .rmf import ProteinMCRmfWriter
 
 ProgressCallback = Callable[["ProteinMCProgress"], None]
 
@@ -63,11 +62,11 @@ def load_json(filename: str | Path) -> dict[str, Any]:
 
 
 def normalize_settings(settings: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Return ProteinMC settings with legacy and current key aliases populated."""
+    """Return ProteinMC settings, each value under both spellings the settings files use."""
     base = dict(chisurf.core.settings.cs_settings.get("mc_settings", {}))
     if settings is None or "potentials" not in settings:
-        # Legacy ProteinMC only added potentials after an explicit config load.
-        # Keep default CLI/GUI runs focused on the labeling potential.
+        # Potentials are added only by a settings file that names them: a run
+        # without one is driven by the labeling potential.
         base["potentials"] = []
     if settings:
         base.update(settings)
@@ -109,7 +108,7 @@ def load_structure(source: str | Path | ProteinCentroid) -> ProteinCentroid:
 
 
 def _patch_rcsb_fetch_url() -> None:
-    """Patch the legacy RCSB URL to the current HTTPS endpoint."""
+    """Fetch PDB entries from the HTTPS address of the RCSB."""
     import chisurf.plugins.core.formats.structure.coordinates as coordinates
 
     def fetch_pdb_string(pdb_id: str) -> str:

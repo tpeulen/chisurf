@@ -1,0 +1,373 @@
+{
+  "window": {
+    "width": 1100,
+    "height": 720
+  },
+  "_comment": "The forms of the G-factor calculator, drawn by emtk.view_form.draw_form over GFactorModel.",
+  "panels": {
+    "references": {
+      "sections": [
+        {
+          "type": "panel",
+          "title": "Reference parameters",
+          "description": "Reference parameters.",
+          "sections": [
+            {
+              "type": "custom",
+              "key": "data_table",
+              "description": "The measured reference decays this calibration is built from; select a row to work on it, Delete removes it.",
+              "options": {
+                "source": "reference_rows",
+                "min_column_width": 50,
+                "fit_columns": true,
+                "delete_call": "remove_reference",
+                "selected_call": "select_reference",
+                "editable": true,
+                "edited_call": "edit_reference",
+                "expand": true,
+                "height": 105,
+                "columns": [
+                  {
+                    "key": "file",
+                    "min_width": 120,
+                    "title": "File",
+                    "tooltip": "Reference standard decay file name.",
+                    "editable": false
+                  },
+                  {
+                    "key": "rho_ns",
+                    "min_width": 55,
+                    "title": "ρ (ns)",
+                    "tooltip": "Rotational correlation time (ns). Click to edit.",
+                    "editable": true
+                  },
+                  {
+                    "key": "tau_ns",
+                    "min_width": 55,
+                    "title": "τ (ns)",
+                    "tooltip": "Fluorescence lifetime (ns). Click to edit.",
+                    "editable": true
+                  },
+                  {
+                    "key": "r0",
+                    "min_width": 45,
+                    "title": "r0",
+                    "tooltip": "Fundamental limiting anisotropy. Click to edit.",
+                    "editable": true
+                  },
+                  {
+                    "key": "bg_vv",
+                    "min_width": 50,
+                    "title": "BG VV",
+                    "tooltip": "VV channel background counts. Click to edit.",
+                    "editable": true
+                  },
+                  {
+                    "key": "bg_vh",
+                    "min_width": 50,
+                    "title": "BG VH",
+                    "tooltip": "VH channel background counts. Click to edit.",
+                    "editable": true
+                  },
+                  {
+                    "key": "tail_match",
+                    "min_width": 65,
+                    "title": "Tail match",
+                    "tooltip": "Toggle checkbox to use this reference for tail matching G-factor.",
+                    "editable": true
+                  }
+                ],
+                "context_menu": [
+                  {
+                    "label": "Remove",
+                    "call": "remove_reference",
+                    "description": "Remove selected reference standard from list.",
+                    "enabled_when": "has_references"
+                  },
+                  {
+                    "label": "Set as tail match",
+                    "call": "set_tail_match_from_menu",
+                    "description": "Use this reference standard for tail matching G-factor.",
+                    "enabled_when": "has_references"
+                  },
+                  {
+                    "separator": true
+                  },
+                  {
+                    "label": "Clear all",
+                    "call": "clear_references",
+                    "description": "Clear all reference standards from list.",
+                    "enabled_when": "has_references"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "parameters": {
+      "sections": [
+        {
+          "type": "panel",
+          "title": "Instrumental parameters",
+          "description": "Instrumental parameters.",
+          "sections": [
+            {
+              "type": "custom",
+              "key": "data_table",
+              "description": "The instrumental parameters of the calibration and their fitted values; edit a value to apply it.",
+              "options": {
+                "source": "parameter_rows",
+                "min_column_width": 50,
+                "fit_columns": true,
+                "editable": true,
+                "edited_call": "edit_parameter",
+                "expand": true,
+                "height": 215,
+                "columns": [
+                  {
+                    "key": "parameter",
+                    "min_width": 110,
+                    "title": "Parameter",
+                    "editable": false,
+                    "tooltip": "Fitting parameter name."
+                  },
+                  {
+                    "key": "value",
+                    "min_width": 75,
+                    "title": "Value",
+                    "editable": true,
+                    "format": "%.5g",
+                    "tooltip": "Parameter value. Double-click or Enter to edit."
+                  },
+                  {
+                    "key": "fixed",
+                    "min_width": 45,
+                    "title": "Fixed",
+                    "editable": true,
+                    "tooltip": "Hold parameter constant / manual override."
+                  },
+                  {
+                    "key": "error",
+                    "min_width": 70,
+                    "title": "Error",
+                    "editable": false,
+                    "tooltip": "Uncertainty from the calibration. For G first the scatter of VV/VH between the channels (SD), then the uncertainty of G itself (SE)."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "batch": {
+      "sections": [
+        {
+          "type": "custom",
+          "key": "path_list",
+          "target": "batch_files",
+          "title": "VV/VH files",
+          "description": "VV/VH decays picked in the Input section; remove or clear them without deleting their files.",
+          "options": {
+            "target": "batch_files",
+            "workspace": true,
+            "empty": "No VV/VH decays queued. Pick them in the Input section."
+          }
+        },
+        {
+          "type": "custom",
+          "key": "data_table",
+          "description": "Anisotropy r(inf), region and status per queued file.",
+          "options": {
+            "source": "batch_rows",
+            "selected_call": "select_batch",
+            "selection_attr": "selected_batch_records",
+            "min_column_width": 80,
+            "fit_columns": true,
+            "tooltip_key": "path",
+            "delete_call": "remove_batch",
+            "expand": true,
+            "height": 200,
+            "columns": [
+              {
+                "key": "file",
+                "min_width": 140,
+                "title": "File",
+                "tooltip": "Queued VV/VH decay; select and press Delete to remove it from the queue."
+              },
+              {
+                "key": "r_ss",
+                "title": "r(SS)",
+                "tooltip": "Steady-state anisotropy r_SS determined using calibrated G, l1, l2."
+              },
+              {
+                "key": "r_inf",
+                "title": "r(inf)",
+                "tooltip": "Mean corrected anisotropy over the tail region with the frozen calibration."
+              },
+              {
+                "key": "region",
+                "title": "Region",
+                "tooltip": "Bins averaged."
+              },
+              {
+                "key": "g_factor",
+                "title": "G",
+                "tooltip": "G-factor applied."
+              },
+              {
+                "key": "l1",
+                "title": "l1",
+                "tooltip": "l1 mixing factor applied."
+              },
+              {
+                "key": "l2",
+                "title": "l2",
+                "tooltip": "l2 mixing factor applied."
+              },
+              {
+                "key": "bg_vv",
+                "title": "bg VV",
+                "tooltip": "Parallel background applied to this row."
+              },
+              {
+                "key": "bg_vh",
+                "title": "bg VH",
+                "tooltip": "Perpendicular background applied to this row."
+              },
+              {
+                "key": "error",
+                "title": "Error",
+                "tooltip": "Why the file could not be evaluated."
+              }
+            ],
+            "context_menu": [
+              {
+                "label": "Remove",
+                "call": "remove_batch",
+                "description": "Remove selected sample from batch list.",
+                "enabled_when": "has_batch_rows"
+              },
+              {
+                "separator": true
+              },
+              {
+                "label": "Clear all",
+                "call": "clear_batch",
+                "description": "Clear all files from batch list.",
+                "enabled_when": "has_batch_rows"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "sample": {
+      "sections": [
+        {
+          "type": "panel",
+          "title": "Sample decay",
+          "description": "Inspect time-resolved anisotropy r(t) and r-infinity of the sample decay.",
+          "sections": [
+            {
+              "type": "value",
+              "attr": "sample_region_start",
+              "label": "r-inf start (bin)",
+              "kind": "float",
+              "style": "spin",
+              "minimum": 0.0,
+              "maximum": 1000000.0,
+              "decimals": 1,
+              "step": 1.0,
+              "description": "First bin of the region averaged to r-infinity."
+            },
+            {
+              "type": "value",
+              "attr": "sample_region_stop",
+              "label": "r-inf stop (bin)",
+              "kind": "float",
+              "style": "spin",
+              "minimum": 0.0,
+              "maximum": 1000000.0,
+              "decimals": 1,
+              "step": 1.0,
+              "description": "Last bin of the region averaged to r-infinity."
+            },
+            {
+              "type": "toggle",
+              "attr": "manual_background",
+              "label": "Typed background",
+              "description": "Subtract the two typed backgrounds from every sample instead of the mean of the background region."
+            },
+            {
+              "type": "value",
+              "attr": "sample_bg_vv",
+              "label": "BG VV (counts)",
+              "kind": "float",
+              "style": "spin",
+              "minimum": 0.0,
+              "maximum": 1000000000.0,
+              "decimals": 2,
+              "step": 1.0,
+              "description": "Counts per channel subtracted from the VV decay of the samples."
+            },
+            {
+              "type": "value",
+              "attr": "sample_bg_vh",
+              "label": "BG VH (counts)",
+              "kind": "float",
+              "style": "spin",
+              "minimum": 0.0,
+              "maximum": 1000000000.0,
+              "decimals": 2,
+              "step": 1.0,
+              "description": "Counts per channel subtracted from the VH decay of the samples."
+            },
+            {
+              "type": "value",
+              "attr": "sample_r_ss_text",
+              "label": "r(SS)",
+              "kind": "str",
+              "read_only": true,
+              "description": "Steady-state anisotropy r_SS calculated from integrated counts using calibrated G, l1, l2."
+            },
+            {
+              "type": "value",
+              "attr": "sample_r_infty_text",
+              "label": "r(inf)",
+              "kind": "str",
+              "read_only": true,
+              "description": "Mean anisotropy over the r-infinity region (five decimals)."
+            },
+            {
+              "type": "value",
+              "attr": "applied_g_text",
+              "label": "Applied G",
+              "kind": "str",
+              "read_only": true,
+              "description": "Detector G-factor applied to sample anisotropy."
+            },
+            {
+              "type": "value",
+              "attr": "applied_l1_text",
+              "label": "Applied l1",
+              "kind": "str",
+              "read_only": true,
+              "description": "Polarization mixing factor l1 applied to sample anisotropy."
+            },
+            {
+              "type": "value",
+              "attr": "applied_l2_text",
+              "label": "Applied l2",
+              "kind": "str",
+              "read_only": true,
+              "description": "Polarization mixing factor l2 applied to sample anisotropy."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

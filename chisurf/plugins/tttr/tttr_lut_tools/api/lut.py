@@ -1,4 +1,4 @@
-"""Pure TAC linearization LUT algorithms (no Qt, no tttrlib, no CLI).
+"""Pure TAC linearization LUT algorithms (no tttrlib, no CLI).
 
 A **LUT** (look-up table) linearizes the TCSPC / TAC (time-to-amplitude
 converter) micro-time axis: real TAC hardware has *differential non-linearity*

@@ -20,7 +20,6 @@ def test_manifest_is_valid():
     assert data["statefulness"]["window"]["enabled"] is True
     assert "entrypoints" in data
     assert data["entrypoints"]["emtk"].endswith("gui.app:make_app")
-    assert "gui" not in data["entrypoints"]  # plugins are emtk apps; Qt only hosts them
     assert "rpc_methods" in data
 
 

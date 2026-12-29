@@ -121,11 +121,6 @@ def test_batch_start_without_files_reports(tmp_path, tool, monkeypatch):
     assert tool.message == "Add PTU files or folders first."
 
 
-def test_the_view_json_still_loads(tool):
-    """The declarative spec stays loadable for the RPC/CLI consumers."""
-    assert tool._model.view_spec() is not None
-
-
 def test_split_options_restore_qt_controls(tool, monkeypatch):
     import emtk.im as im
 

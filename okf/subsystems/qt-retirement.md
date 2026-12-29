@@ -1,13 +1,18 @@
 ---
 type: Subsystem
 title: Qt retirement (shell)
-description: Parity ledger for moving the ChiSurf main window from Qt to one emtk surface — every Qt capability the shell uses, its emtk equivalent or gap, the allow-list by area, and the ordered slices that keep the app shippable.
+description: Record of the finished move of the ChiSurf main window from Qt to one emtk surface, with the few remainders that are still open.
 resource: chisurf/emtk/main_app.py, chisurf/emtk/post_show.py, chisurf/startup/services.d/35_emtk_post_show.json, chisurf/emtk/shell_ribbon.py, chisurf/emtk/shell_session.py, chisurf/emtk/shell_log.py, chisurf/emtk/fit_report.py, chisurf/core/fitting/fit_export.py, chisurf/emtk/console.py, chisurf/emtk/fit_docks.py, chisurf/emtk/fit_window.py, chisurf/emtk/status_strip.py, chisurf/emtk/fit_pages/plots.py, chisurf/emtk/fit_pages/surface.py, chisurf/emtk/session.py, chisurf/emtk/model_editor.py, chisurf/emtk/model_sections.py, chisurf/emtk/pda_sections.py, chisurf/emtk/sample_picker.py, chisurf/emtk/fit_controls.py, chisurf/server/services/model_svc.py, chisurf/server/services/model_sections.py, chisurf/core/server_events.py, chisurf/__main__.py, chisurf/gui/__init__.py, test/test_no_qt_imports.py
 tags: [gui, emtk, qt-retirement, shell, parity, ledger]
 timestamp: '2026-10-20T12:00:00Z'
 ---
 
 # Where to pick this up
+
+**The move is finished.** ChiSurf has no Qt import, no Qt entry point and no file that only the Qt program read; the
+guard is `test/test_no_qt_imports.py`. Open are only the remainders in items 3 (PDA reader), 6 (tab strip), 10
+(detached docks), 11 (CJK text and the other S4 remainders), 12 (transparent splash on Windows and Linux) and 13
+(cosmetic differences). Everything else on this page is the record of how it was done; files it names may be gone.
 
 **S6 is merged** (`s6-retire-qt-shell` into `mcts-native-baseline` as 855e54604, 2026-10-17). The Qt
 shell and every Qt module are deleted, `--qt` is gone, qtpy / pyqt / pytest-qt are struck from `pixi.toml`,

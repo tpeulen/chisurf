@@ -33,9 +33,8 @@ is the layout every MLE decay model expects (see
   channels into the two-channel VV/VH layout.
 - **Reader flag:** `CsvTCSPC.is_vv_vh` (stacked VV/VH files have no header row and
   use the rebin-scaled `dt`).
-- **Plugins:** `chisurf.plugins.vv_vh_g_factor` (G-factor via tail-matching,
-  CLI `vv-vh-g-factor`, RPC namespace `vv_vh_g_factor.*`) and the deprecated
-  `chisurf.plugins.vv_vh_anisotropy`.
+- **Plugin:** `chisurf.plugins.vv_vh_g_factor` (G-factor via tail-matching, r(t) of
+  samples, CLI `vv-vh-g-factor`, RPC namespace `vv_vh_g_factor.*`).
 
 # Historic name ("jordi")
 

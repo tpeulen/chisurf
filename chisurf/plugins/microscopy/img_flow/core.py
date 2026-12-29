@@ -1,4 +1,4 @@
-"""Qt-free compute for the flow-map tool: a velocity field from an image stack.
+"""Compute for the flow-map tool: a velocity field from an image stack.
 
 Reads a TIFF stack or a photon stream through the shared image-source seam and
 turns it into a **map of velocity vectors** — the arrows a flow measurement is

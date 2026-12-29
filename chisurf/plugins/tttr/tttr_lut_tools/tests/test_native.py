@@ -66,7 +66,7 @@ def test_import_assign_remove_export_and_settings_roundtrip(workspace, tmp_path)
         np.testing.assert_array_equal(fresh.channel_luts[channel], workspace.channel_luts[channel])
     workspace.remove_lut()
     assert not workspace.loaded_luts
-    assert workspace.channel_luts  # Removal from import list retains assignments, as Qt does.
+    assert workspace.channel_luts  # Removal from the import list keeps the assignments.
     workspace.clear_luts()
     assert not workspace.channel_luts
     assert workspace.channel_shifts == {1: -2}
@@ -125,7 +125,7 @@ def test_actual_factory_is_qt_free(tmp_path):
     result = subprocess.run(
         [
             sys.executable,
-            "build_tools/dev_utils/emtk_migration/check_native.py",
+            "build_tools/dev_utils/check_tool_windows.py",
             "--factory",
             "chisurf.plugins.tttr.tttr_lut_tools.gui.app:create_app",
         ],
@@ -191,8 +191,8 @@ def test_photon_container_is_accepted_like_vendor_file(workspace, tmp_path):
 
 
 def test_tooltip_hover_and_lut_removal_are_real_input(workspace):
-    # Updated: the Qt-era right-click "Remove LUT" menu became a Remove LUT button (and the
-    # Delete key on a LUT row); the tooltip now comes from the spec ``description``.
+    # A LUT is removed with the Remove LUT button or the Delete key on its row; the tooltip is
+    # the spec ``description``.
     from emtk import i18n
     from emtk.im_core import Style
     from emtk.testing import RecordingPainter

@@ -1,7 +1,7 @@
 """ServiceDispatcher RPC handlers for the TTTR LUT Tools plugin.
 
 Thin adapters: accept JSON-compatible params, delegate to the ``api/`` layer,
-return JSON-safe envelopes. No Qt.
+return JSON-safe envelopes.
 """
 
 from __future__ import annotations

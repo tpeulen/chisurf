@@ -1,4 +1,4 @@
-"""Tests for the photon table: the model, and the Qt-free native app.
+"""Tests for the photon table: the model, and the native app.
 
 The TTTR object is faked with plain numpy attributes — the model reads only
 ``micro_times``, ``macro_times``, ``routing_channels``, ``event_types`` (when

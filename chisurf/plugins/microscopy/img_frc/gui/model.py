@@ -1,4 +1,4 @@
-"""Qt-free model of the emtk FRC window.
+"""Model of the emtk FRC window.
 
 The measurement is :class:`~.view_model.FrcViewModel` ; this adds the action methods the spec's buttons
 call, a status line, the file-dialog requests, the worker hand-off and the imaging hub's adapters running off the draw thread.

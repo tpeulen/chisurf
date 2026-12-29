@@ -6,7 +6,7 @@ import numpy as np
 from emtk.testing import Driver
 
 from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui import app as owner
-from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import NativeAnisotropyModel
+from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import AnisotropyWindowModel
 
 
 def _isolate(tmp_path, monkeypatch):
@@ -18,7 +18,7 @@ def _isolate(tmp_path, monkeypatch):
 def test_native_primary_dimensions_reach_constructor(tmp_path, monkeypatch):
     """Native dimensions come from the panel spec, not the Qt step metadata."""
     _isolate(tmp_path, monkeypatch)
-    app = owner.AnisotropyApp(model=NativeAnisotropyModel())
+    app = owner.AnisotropyApp(model=AnisotropyWindowModel())
     assert app.window_size == (1100, 720)
     Driver(app, app.window_size).draw(2)
 
@@ -35,7 +35,7 @@ def test_authored_primary_dimensions_are_read(tmp_path, monkeypatch):
         return original({**spec, "window": {"width": 960, "height": 680}}, fallback)
 
     monkeypatch.setattr(owner, "window_size", authored)
-    app = owner.AnisotropyApp(model=NativeAnisotropyModel())
+    app = owner.AnisotropyApp(model=AnisotropyWindowModel())
     assert app.window_size == (960, 680)
     assert received == [{"width": 1100, "height": 720}]
 
@@ -43,7 +43,7 @@ def test_authored_primary_dimensions_are_read(tmp_path, monkeypatch):
 def test_normalized_irfs_preserved_across_default_and_narrow(tmp_path, monkeypatch):
     """Adaptive component panels do not mutate loaded counts or spectra."""
     _isolate(tmp_path, monkeypatch)
-    model = NativeAnisotropyModel()
+    model = AnisotropyWindowModel()
     model.first_column_is_time = True
     model.bin_width = 0.1
     x = np.arange(128) * 0.1

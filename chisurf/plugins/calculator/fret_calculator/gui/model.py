@@ -389,9 +389,3 @@ class FretCalculatorModel:
         tab = settings.get("tab")
         if isinstance(tab, int) and not isinstance(tab, bool) and 0 <= tab < len(self.TABS):
             self.tab = tab
-
-
-# Names the migration stream's host and tests import.
-_distribution_series = distribution_series
-_FretModel = HeteroFretModel
-_HomoFretModel = HomoFretModel

@@ -2,9 +2,9 @@
 
 QuEst describes each parameter exactly once, in
 `quest/settings/parameter_catalog.json` — label, unit, description. The docs,
-the web UI and the Qt form are all generated from it. Translating *that* is
+the web UI and the window are all generated from it. Translating *that* is
 therefore the whole job: a German label reaches `doc/parameters.md`, the
-browser and the desktop form without any of them knowing a translation
+browser and the window without any of them knowing a translation
 happened.
 
 A locale file (`quest/settings/locales/<code>.json`) carries two things:

@@ -122,9 +122,7 @@ def test_real_session_roundtrip_when_mmfdb_is_unavailable(tmp_path):
         """
     )
     repo = Path(__file__).resolve().parents[2]
-    env = dict(
-        os.environ, QT_QPA_PLATFORM="offscreen", CHISURF_SETTINGS_DIR=str(tmp_path / "settings")
-    )
+    env = dict(os.environ, CHISURF_SETTINGS_DIR=str(tmp_path / "settings"))
     paths = [
         repo / "modules/mmfdb/src",
         repo / "modules/imp-tricks/src",

@@ -120,9 +120,6 @@ def _load_existing_registry(path: Path) -> tuple[Dict[str, Any], Dict[str, Any]]
     if isinstance(data, dict) and "parameters" in data and isinstance(data["parameters"], dict):
         by_qualified = data.get("by_qualified_id")
         return data["parameters"], (by_qualified if isinstance(by_qualified, dict) else {})
-    if isinstance(data, dict):
-        # Legacy shape: the whole document *is* the bare-name parameters dict.
-        return data, {}
     return {}, {}
 
 
@@ -206,11 +203,10 @@ def _merge_results(
 ) -> tuple[Dict[str, Any], Dict[str, Any]]:
     """Merge discovered call sites into both the bare-name and qualified-id indexes.
 
-    The bare-name ``parameters`` index is kept for backward compatibility (e.g.
-    ``chisurf.core.project.mmfdb_adapter.resolve_parameter_name``) and keeps
-    merging every call site sharing a name, same as before — a parameter name
-    used by unrelated classes (e.g. FRET's ``R0`` vs. an FCS model's own ``R0``)
-    still lands in one bare-name entry here, which is why it is marked
+    The bare-name ``parameters`` index serves lookups that only have a name (e.g.
+    ``chisurf.core.project.mmfdb_adapter.resolve_parameter_name``) and merges
+    every call site sharing a name: a parameter name used by unrelated classes (e.g. FRET's ``R0`` vs. an FCS model's own ``R0``)
+    lands in one bare-name entry here, which is why it is marked
     ``ambiguous`` below rather than trusted blindly.
 
     ``by_qualified_id`` additionally keys every call site by
@@ -297,7 +293,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
         type=str,
         default=None,
         help=(
-            "Output JSON path (defaults to chisurf/settings/constants/"
+            "Output JSON path (defaults to chisurf/core/settings/constants/"
             "parameter_registry.json)."
         ),
     )

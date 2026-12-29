@@ -24,12 +24,4 @@ def hermetic_user_state(tmp_path_factory, monkeypatch):
         monkeypatch.setattr(settings, "chisurf_settings_path", tmp_path / "settings", raising=False)
     except Exception:  # pragma: no cover
         pass
-    try:
-        import chisurf.plugins.fluorescence_decay.maxent_decay.core.settings as mem_settings
-
-        monkeypatch.setattr(
-            mem_settings, "_get_path", lambda name: str(tmp_path / "settings"), raising=False
-        )
-    except Exception:  # pragma: no cover
-        pass
     yield

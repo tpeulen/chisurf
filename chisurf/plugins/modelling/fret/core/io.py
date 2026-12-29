@@ -15,10 +15,7 @@ import os
 
 import numpy as np
 
-#: `compute_rmsd` upstream; the interface pass renamed the free functions to
-#: `get_`/`create_` and this is the survivor. Aliased rather than renamed at
-#: the call sites, because "rmsd between two coordinate sets" is what the
-#: plugin means and `get_rmsd` reads like an accessor.
+# "The rmsd between two coordinate sets": `get_rmsd` alone reads like an accessor.
 from IMP.bff import get_rmsd as compute_rmsd  # noqa: F401
 
 # The readers and writers are IMP.bff's, in C++: an fps.json is a format, and

@@ -10,7 +10,7 @@ Spectra Viewer (item info table) and usable by the Förster-radius calculator
 (via `Quantum Yield` and `Extinction Coefficient`).
 
 Usage (from repo root):
-    python -m chisurf.plugins.spectra_viewer.download.photochemcad_common_compounds
+    python -m chisurf.plugins.spectra_downloader.download.photochemcad_common_compounds
 or simply run it via the Spectra Viewer GUI (Tools → Download Data →
 "Download Photochemcad Common Compounds").
 """

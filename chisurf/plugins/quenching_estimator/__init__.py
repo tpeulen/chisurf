@@ -13,7 +13,7 @@ Peulen, Opanasyuk & Seidel, *J. Phys. Chem. B* **2017**, 121, 8211
 - ``api/`` -- ``local`` is the facade every surface calls; ``client``/``contract`` for host code.
 - ``rpc/`` -- the method table, handlers and the in-process dispatcher; the host registers them.
 - ``cli/`` -- ``csc quest``.
-- ``gui/`` -- the Qt-free project form model, its generated view spec (en/de/fr), the native emtk
+- ``gui/`` -- the project form model, its generated view spec (en/de/fr), the native emtk
   window.
 - ``demo.py`` / ``examples/`` -- T4 lysozyme, so the guided tour runs without the user's files.
 

@@ -114,7 +114,7 @@ def contract_descriptor() -> dict[str, Any]:
     """Return the JSON-compatible Micro-time Shifter workflow contract.
 
     The descriptor is dependency-free so GUI, ZMQ JSON-RPC, and CLI callers
-    can validate payloads without importing Qt or tttrlib.
+    can validate payloads without importing tttrlib.
     """
     return {
         "plugin_id": PLUGIN_ID,

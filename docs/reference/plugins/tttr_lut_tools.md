@@ -104,33 +104,6 @@ analyses use the same photons.
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-### General
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| files | `files` | path_list |  | Flat-illumination files used to compute the lookup table. |
-| Preview channel | `channel` | choice | choices: `channels_options` | Preview / tune THIS routing channel's histogram + region. ‘Add to Detector setup’ computes and assigns a LUT for ALL channels. |
-
-### Parameters
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| Linear start | `linear_start` | int | 0 … 1000000 | First bin of the flat linear region (or drag the orange region). |
-| Linear stop | `linear_stop` | int | 1 … 1000000 | First bin after the flat linear region. |
-| TAC channels required | `ntac_required` | int | 2 … 1000000 | Target number of corrected NTAC bins (defaults to the input bin count). |
-| Noffset | `noffset` | int | 0 … 1000000 | Offset subtracted from corrected NTAC indices (or drag the red line). |
-| Preview photons | `preview_photons` | int | 1000 … 100000000 | How many photons to use for the corrected-preview histogram. |
-| Normalize by region mean | `normalize` | bool |  | Divide histogram counts by the selected region mean before comparing them with the low-count threshold. Bins below that normalized threshold are masked from LUT construction, so this setting can change the LUT and corrected preview. |
-
-### Advanced
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| RNG seed | `seed` | int | 0 … 2147483647 | Seed for the stochastic rebinning (reproducible previews). |
-| Low-count threshold | `threshold` | float | 0.0 … 1000000000.0 | Bins at or below this count are zeroed before building the LUT (or drag the green line). |
-| Mitigate wrap spike (floor + ε) | `mitigate_wrap` | bool |  | Use floor rounding + a small ε to avoid a spike at the wrap boundary. |
-| ε (wrap) | `eps` | float | 0.0 … 0.01 | Epsilon used when 'Mitigate wrap spike' is on. |
-
 ### LUT flow
 
 | Parameter | Attribute | Type | Range / options | Meaning |
@@ -157,6 +130,26 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Free end (ns) | `free_end_ns` | float | 0.0 … 10.0 | ns at the end of the TAC whose widths are fitted code by code, outside the lifetime fit. The end of a TAC often widens steeply (the decay curves up without a LUT); 1.4 ns covers the ~350 codes of an SPC-130. Too short, and the widening pulls the lifetime and the trend. |
 | Split repeats | `split_repeats` | int | 0 … 20 | Halve the photons this many times and fit each half: the scatter gives a statistical error of the lifetime (0: skip; each repeat fits twice). |
 
+### Parameters
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Linear start | `linear_start` | int | 0 … 1000000 | First bin of the flat linear region (or drag the orange region in the plot). For a reference decay: first code the LUT covers (default: the first counted code). |
+| Linear stop | `linear_stop` | int | 1 … 1000000 | First bin after the flat linear region. For a reference decay: end of the range the LUT covers (default: the last counted code; a widening end is fitted in the free end zone). |
+| TAC channels required | `ntac_required` | int | 2 … 1000000 | Target number of corrected NTAC bins (defaults to the input bin count). |
+| Noffset | `noffset` | int | 0 … 1000000 | Offset subtracted from corrected NTAC indices (or drag the red line). |
+| Preview photons | `preview_photons` | int | 1000 … 100000000 | How many photons to use for the corrected-preview histogram. |
+| Normalize | `normalize` | bool |  | Divide histogram counts by the selected region mean before comparing them with the low-count threshold. Bins below that normalized threshold are masked from LUT construction, so this setting can change the LUT and corrected preview. |
+
+### Advanced
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| RNG seed | `seed` | int | 0 … 2147483647 | Seed for the stochastic rebinning (reproducible previews). |
+| Low-count threshold | `threshold` | float | 0.0 … 1000000000.0 | Bins at or below this count are zeroed before building the LUT (or drag the green line). |
+| Mitigate wrap spike (floor + ε) | `mitigate_wrap` | bool |  | Use floor rounding + a small epsilon to avoid a spike at the wrap boundary. |
+| ε (wrap) | `eps` | float | 0.0 … 0.01 | Epsilon used when 'Mitigate wrap spike' is on. |
+
 ### settings.tttr.json
 
 | Parameter | Attribute | Type | Range / options | Meaning |
@@ -180,5 +173,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/tttr/tttr_lut_tools/`
 - Manifest: {src}`chisurf/plugins/tttr/tttr_lut_tools/manifest.json`
-- UI spec: {src}`chisurf/plugins/tttr/tttr_lut_tools/gui/lut_compute.view.json`
-- UI spec: {src}`chisurf/plugins/tttr/tttr_lut_tools/gui/lut_tools_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/tttr/tttr_lut_tools/gui/lut_tools.view.json`

@@ -475,15 +475,6 @@ class SaturationModel:
         """Return the number of molecules in the detection volume."""
         return self.saturation.N
 
-    def view_spec(self):
-        """Provide AutoForm with the layout."""
-        import os
-
-        from chisurf.core.dataspec import load_view_spec
-
-        view_path = os.path.join(os.path.dirname(__file__), "view.json")
-        return load_view_spec(view_path)
-
     def info_text(self) -> str:
         """HTML summary of calculation results."""
         if not self._info_summary:

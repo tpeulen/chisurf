@@ -3,37 +3,22 @@
 This document summarizes the Python-facing API and example notebooks for the
 MaxEnt TCSPC lifetime / FRET plugin.
 
-The implementation lives under the plugin package
-`chisurf.plugins.fluorescence_decay.maxent_decay` and exposes a small, stable
-namespace via the `fmem` subpackage.
+The solvers are in `maxent_decay/core/solver.py`; `maxent_decay/api/helpers.py` holds the functions for scripts and
+notebooks: the grids and `run_*_mem_*`.
 
-## Modules and layout
+`maxent_decay/notebooks/` has one worked example per mode:
 
-- `chisurf.plugins.fluorescence_decay.maxent_decay.fmem.core`
-  Numerical implementation of the low-level solvers.
-
-- `chisurf.plugins.fluorescence_decay.maxent_decay.fmem.api`
-  Convenience helpers for calling the solvers from Python scripts or
-  notebooks (grid builders and `run_*_mem_*` functions).
-
-- `chisurf.plugins.fluorescence_decay.maxent_decay.notebooks/`
-  Example Jupyter notebooks that exercise the Python API:
-  - `maxent_lifetime_example.ipynb`
-  - `maxent_fret_example.ipynb`
+- `maxent_lifetime_example.ipynb`
+- `maxent_fret_example.ipynb`
 
 ## Typical imports
 
 Lifetime mode:
 
 ```python
-from chisurf.plugins.fluorescence_decay.maxent_decay.fmem import (
+from chisurf.plugins.fluorescence_decay.maxent_decay.api.helpers import (
     build_tau_grid,
     run_lifetime_mem_from_arrays,
-)
-
-# or explicitly from the API module
-from chisurf.plugins.fluorescence_decay.maxent_decay.fmem.api import (
-    build_tau_grid,
     run_lifetime_mem_from_files,
 )
 ```
@@ -41,7 +26,7 @@ from chisurf.plugins.fluorescence_decay.maxent_decay.fmem.api import (
 FRET distance mode:
 
 ```python
-from chisurf.plugins.fluorescence_decay.maxent_decay.fmem import (
+from chisurf.plugins.fluorescence_decay.maxent_decay.api.helpers import (
     build_distance_grid,
     run_fret_mem_from_arrays,
 )

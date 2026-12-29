@@ -1,4 +1,4 @@
-"""The correlator step's settings and computation, Qt-free: what the native step app edits.
+"""The correlator step's settings and computation: what the native step app edits.
 
 The preset/channel combos, lifetime-filter buttons and Correlate are drawn by :mod:`.gui.steps`.
 """
@@ -12,7 +12,6 @@ import numpy as np
 import tttrlib
 
 import chisurf as cs
-from chisurf.core.dataspec import load_view_spec
 from chisurf.core.fluorescence.fcs.channel_setups import load_fcs_channel_setups
 from chisurf.core.fluorescence.fcs.correlate import lag_ticks
 
@@ -128,9 +127,6 @@ class CorrelatorSettingsModel:
     def filter_mode(self) -> bool:
         """True when lifetime filters are loaded (species-correlation mode)."""
         return self._lifetime_filters is not None
-
-    def view_spec(self):
-        return load_view_spec(_GUI_DIR / "correlator.view.json")
 
     def get_correlation_settings(self) -> dict:
         return {
@@ -408,7 +404,7 @@ class CorrelatorSettingsModel:
 
         In filter mode the A/B selectors pick species (filter rows): equal
         indices give that species' auto-correlation, distinct indices give the
-        A×B cross-correlation. Delegates to the Qt-free entrypoint
+        A×B cross-correlation. Delegates to the entrypoint
         :func:`chisurf.plugins.fcs.fcs_correlator.core.filtered_correlation_from_tttr`.
         """
         from chisurf.plugins.fcs.fcs_correlator.core import filtered_correlation_from_tttr

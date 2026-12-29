@@ -16,7 +16,7 @@ from chisurf.plugins.misc.games._audio import AUTO, resolve_audio
 from chisurf.plugins.misc.games._base import GameApp
 from chisurf.plugins.misc.games._keys import blocked
 
-from .drawing import pixel_text, text_width
+from .._pixel_font import pixel_text, text_width
 from .model import (
     BALL_SIZE,
     BRICK_COLS,

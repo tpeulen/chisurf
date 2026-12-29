@@ -1,4 +1,4 @@
-"""Qt-free state of the FCS curve merger.
+"""State of the FCS curve merger.
 
 The curves of a correlation folder, which of them are used, the highlighted one, the
 target file and the merge. Reading and averaging are the core's

@@ -2,7 +2,7 @@
 
 The algorithms are covered by test_algorithms.py; these pin the widget: the
 EMTK app renders model state, edits schedule recomputes, and the
-backward-compat surface ``kappa2_helpers`` relies on keeps working.
+names ``kappa2_helpers`` uses are there.
 """
 
 from __future__ import annotations

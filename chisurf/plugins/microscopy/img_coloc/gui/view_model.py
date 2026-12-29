@@ -1,6 +1,6 @@
-"""Qt-free view-model backing the colocalization imaging tool.
+"""View-model backing the colocalization imaging tool.
 
-Holds the analysis settings the AutoForm binds to, runs the Qt-free compute, and
+Holds the analysis settings the AutoForm binds to, runs the compute, and
 exposes the maps / histogram / metric rows the ``coloc.view.json`` sections read.
 """
 
@@ -19,15 +19,12 @@ from .. import core as _core
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "coloc.view.json"
-
 
 class ColocViewModel:
-    """State + logic for the interactive two-channel colocalization tool (no Qt)."""
+    """State + logic for the interactive two-channel colocalization tool."""
 
     def __init__(self) -> None:
         #: The authored view spec (also the anchor for view-relative resources).
-        self._view_json = _VIEW_JSON
         # ── AutoForm-bound settings ──
         #: Detector setup whose named windows become the image channels ("" = raw).
         self.setup_name: str = ""
@@ -98,12 +95,6 @@ class ColocViewModel:
                 cb(event)
             except Exception:
                 logger.debug("colocalization observer failed", exc_info=True)
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── file / channels ──
     def set_filename(self, path: str) -> None:
@@ -662,24 +653,6 @@ class ColocViewModel:
         self._sync_box_gate()
         self.notify("gate")
         self.compute()
-
-    @staticmethod
-    def _to_value(bin_index: float, edges) -> float:
-        """Map a (fractional) histogram bin index to an intensity."""
-        edges = np.asarray(edges, dtype=float)
-        lo, hi = float(edges[0]), float(edges[-1])
-        n = len(edges) - 1
-        return float(lo + (hi - lo) * (float(bin_index) / n)) if n > 0 else lo
-
-    @staticmethod
-    def _to_bin(value: float, edges) -> float:
-        """Map an intensity to a (fractional) histogram bin index."""
-        edges = np.asarray(edges, dtype=float)
-        lo, hi = float(edges[0]), float(edges[-1])
-        n = len(edges) - 1
-        if hi <= lo or n <= 0:
-            return 0.0
-        return float((float(value) - lo) / (hi - lo) * n)
 
     # ── export ──
     def export_csv(self, path: str) -> str:

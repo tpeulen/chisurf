@@ -471,7 +471,6 @@ class ChimolHostApp(ImApp):
     def export_settings(self) -> dict:
         """Nothing of the host's own to remember.
 
-        The Qt window remembered nothing either (``settings_key`` is null):
         chimol keeps its window layout and display configuration itself
         (``enable_persistence``, the display config), the same on every host.
         """

@@ -727,7 +727,7 @@ def _walk(sections):
 
 
 def _spec():
-    return json.loads((GUI / "lut_tools_emtk.view.json").read_text(encoding="utf-8"))
+    return json.loads((GUI / "lut_tools.view.json").read_text(encoding="utf-8"))
 
 
 def test_every_spec_key_exists_on_the_model():

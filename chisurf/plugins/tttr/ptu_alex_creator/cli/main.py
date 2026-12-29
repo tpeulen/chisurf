@@ -1,7 +1,7 @@
 """Command-line interface for ALEX Creator.
 
 Batch-convert or merge ALEX ``.sm`` (and other TTTR) files into micro-time,
-delegating to the Qt-free :mod:`..core` via the :mod:`..api` layer.
+delegating to the :mod:`..core` via the :mod:`..api` layer.
 """
 
 from __future__ import annotations

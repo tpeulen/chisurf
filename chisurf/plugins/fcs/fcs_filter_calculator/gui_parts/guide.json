@@ -1,5 +1,5 @@
 {
-  "_comment": "Guided tour for the filtered-FCS filter calculator. This tool is a plain QWidget wired through attach_help_and_guide, so targets are toolbar actions and dock tab titles. It ships a built-in example decay, so the tour can be walked with no data of the user's own. Read by chisurf.gui.widgets.tools.guided_tour.",
+  "_comment": "Guided tour for the filtered-FCS filter calculator. Targets are toolbar actions and dock tab titles. It ships a built-in example decay, so the tour can be walked with no data of the user's own.",
   "steps": [
     {
       "title": "Separate species by their decay",

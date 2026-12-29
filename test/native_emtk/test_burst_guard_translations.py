@@ -88,7 +88,7 @@ def test_h2mm_tuple_help_is_translated_at_actual_controls_without_changing_fit_o
 def test_header_editor_new_help_and_labels_translate_without_mutating_real_tags(monkeypatch):
     """Translated header actions keep their remembered targets and real tag data."""
     from chisurf.plugins.tttr.tttr_header_edit.gui import app as owner
-    from chisurf.plugins.tttr.tttr_header_edit.gui.native import create_app
+    from chisurf.plugins.tttr.tttr_header_edit.gui.editor import create_app
 
     app = create_app()
     model = app.model

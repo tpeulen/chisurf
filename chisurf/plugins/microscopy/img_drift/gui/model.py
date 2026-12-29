@@ -1,4 +1,4 @@
-"""Qt-free model of the emtk drift-correction window.
+"""Model of the emtk drift-correction window.
 
 The measurement is :class:`~.view_model.DriftViewModel` ; this adds the action methods
 the spec's buttons call, a status line, the file-dialog requests and the worker hand-off.

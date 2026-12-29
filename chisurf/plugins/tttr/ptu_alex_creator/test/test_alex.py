@@ -24,12 +24,6 @@ def test_view_model_defaults_and_options():
     assert m.can_run_batch() is not None  # no batch files
 
 
-def test_view_spec_loads():
-    from chisurf.plugins.tttr.ptu_alex_creator.gui.view_model import AlexViewModel
-
-    assert AlexViewModel().view_spec() is not None
-
-
 def test_manifest_and_cli_and_rpc():
     from pathlib import Path
 

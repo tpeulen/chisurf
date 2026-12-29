@@ -1,4 +1,4 @@
-"""Qt-free view-model for the IRF & BG calibration step.
+"""View-model for the IRF & BG calibration step.
 
 Per detector it holds an **IRF file**, a **convolution range** (micro-time
 start/stop for the fit) and a **background** (kHz), edited against a live decay /
@@ -10,12 +10,9 @@ from __future__ import annotations
 
 import copy
 import logging
-import pathlib
 from collections.abc import Callable
 
 logger = logging.getLogger(__name__)
-
-_VIEW_JSON = pathlib.Path(__file__).parent / "calibration.view.json"
 
 
 def _blank() -> dict:
@@ -37,7 +34,7 @@ def _blank() -> dict:
 
 
 class CalibrationViewModel:
-    """State + logic for the interactive IRF & BG step (no Qt)."""
+    """State + logic for the interactive IRF & BG step."""
 
     def __init__(self) -> None:
         self.detectors: dict[str, dict] = {}
@@ -51,12 +48,6 @@ class CalibrationViewModel:
         #: Cached histograms {(file, det, irf_files): {...}} so interactive
         #: shift/background/region changes never re-histogram the raw photons.
         self._hist_cache: dict = {}
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── observer hook ──
     def add_observer(self, cb: Callable[[str], None]) -> None:

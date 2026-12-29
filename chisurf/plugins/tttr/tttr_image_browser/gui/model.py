@@ -1,4 +1,4 @@
-"""Qt-free model of the native TTTR image browser.
+"""Model of the native TTTR image browser.
 
 Extends :class:`~.view_model.ImageBrowserViewModel` (folder scan, ratings,
 annotations, the detector-window mosaic and its tile labels) with what the emtk window needs: the table rows,
@@ -40,7 +40,7 @@ MAX_SIDE = 512
 
 
 def local_client() -> TTTRImageBrowserClient:
-    """The browser's RPC client wired straight to the service handlers (no server, no Qt)."""
+    """The browser's RPC client wired straight to the service handlers (no server)."""
     from ..api import contract as c
     from ..backend import services as s
 
@@ -89,7 +89,7 @@ class MosaicLoader:
 
 
 class ImageBrowserModel(EmtkModelMixin, ImageBrowserViewModel, WindowsPreflightMixin):
-    """State and actions of the native browser (no Qt)."""
+    """State and actions of the native browser."""
 
     SETTINGS = (
         "recursive",

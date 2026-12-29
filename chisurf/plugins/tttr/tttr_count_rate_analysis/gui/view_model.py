@@ -1,10 +1,9 @@
-"""Qt-free view-model backing the Count Rate Analysis tool.
+"""View-model backing the Count Rate Analysis tool.
 
 :class:`CountRateViewModel` holds the dropped TTTR file list and the per-channel
 count-rate results, and computes count rates through :mod:`tttrlib`. The channel
-definition comes from the (Qt) ``DetectorWizardPage`` via an injected
-``channels_provider`` callable, keeping this model free of Qt so it is unit-
-testable headlessly. The native app (``gui.app``) draws it.
+definition comes from an injected ``channels_provider`` callable. The window
+(``gui.app``) draws this model.
 
 Mirrors :class:`chisurf.plugins.tttr.ptu_alex_creator.gui.view_model.AlexViewModel`.
 """
@@ -13,7 +12,6 @@ from __future__ import annotations
 
 import logging
 import os
-import pathlib
 from collections.abc import Callable
 from typing import Any
 
@@ -24,17 +22,9 @@ from chisurf.plugins.core.formats.photon_views import photons_only
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "count_rate.view.json"
-
 
 class CountRateViewModel:
-    """State + logic for the Count Rate Analysis tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``count_rate.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
+    """State + logic for the Count Rate Analysis tool."""
 
     def __init__(self) -> None:
         self.files: list[str] = []

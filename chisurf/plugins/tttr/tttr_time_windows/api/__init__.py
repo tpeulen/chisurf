@@ -1,6 +1,6 @@
 """Time Window Bins API package.
 
-Pure Python layer with no Qt dependencies. GUI, CLI, and RPC layers
+Pure Python layer. GUI, CLI, and RPC layers
 normalize to :class:`TimeWindowRequest` and return
 :class:`TimeWindowResult` payloads.
 """

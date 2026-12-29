@@ -1,4 +1,4 @@
-"""What every imaging model needs to be driven by an emtk window (no Qt)."""
+"""What every imaging model needs to be driven by an emtk window."""
 
 from __future__ import annotations
 

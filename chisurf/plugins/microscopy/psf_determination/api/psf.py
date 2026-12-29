@@ -1,8 +1,4 @@
-"""Pure PSF computation functions extracted from PSFDeterminationWidget.
-
-All functions are free of Qt dependencies and can be called from headless
-contexts (CLI, tests, RPC services).
-"""
+"""Pure PSF computation functions, for the window, the CLI, tests and RPC services."""
 
 from __future__ import annotations
 

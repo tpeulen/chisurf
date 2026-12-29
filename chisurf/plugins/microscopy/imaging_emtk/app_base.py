@@ -582,7 +582,7 @@ class ImagingToolApp(ImApp):
             self.item_rects[str(section.get("title", name))] = panel.rects["image"]
 
     def _draw_image_pair(self, section: dict) -> None:
-        """Two image panels side by side (Qt: the Before and After docks), each in its own child region."""
+        """Two image panels side by side, each in its own child region."""
         left, right = section["options"]["images"]
         width, height = im.get_content_region_avail()
         x, y = im.get_cursor_screen_pos()

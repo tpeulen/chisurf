@@ -1,4 +1,4 @@
-"""Pong simulation shared by Qt and EMTK; no toolkit or GPU imports."""
+"""Pong simulation; no toolkit or GPU imports."""
 
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ class _AxisInput(Protocol):
 class PongModel:
     """The rules, input actions and scoring.
 
-    Holds no Qt and no GPU objects, so the whole game can be stepped in a test
+    Holds no window and no GPU objects, so the whole game can be stepped in a test
     with a fixed timestep and no window.
     """
 

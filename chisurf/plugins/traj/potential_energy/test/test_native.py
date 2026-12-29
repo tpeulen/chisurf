@@ -1,4 +1,4 @@
-"""Qt-free tests for the native Potential-Energy EMTK app."""
+"""Tests for the Potential-Energy EMTK app."""
 
 from __future__ import annotations
 

@@ -28,7 +28,7 @@
     },
     {
       "title": "Choose a potential",
-      "text": "The list holds the potential types. The fields below it are that type's parameters, with the limits and steps the Qt editors had.",
+      "text": "The list holds the potential types. The fields below it are that type's parameters.",
       "target": {
         "name": "potential_type"
       },

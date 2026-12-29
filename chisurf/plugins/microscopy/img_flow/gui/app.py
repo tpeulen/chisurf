@@ -1,4 +1,4 @@
-"""Native emtk flow-map tool (form and views from ``flow_emtk.view.json``).
+"""Native emtk flow-map tool (form and views from ``flow.view.json``).
 
 The settings form is the spec; the headline numbers, the arrows over the image, the profile across the field and the tile table are the spec's views,
 drawn from what :class:`~.model.FlowModel` computed. The shell (dock windows, file dialogs, worker, help, guide) is
@@ -21,7 +21,7 @@ class ImgFlowApp(ImagingToolApp):
     """Flow maps: one velocity vector per tile, read off where a correlation peak is."""
 
     GUI_DIR = HERE
-    SPEC = "flow_emtk.view.json"
+    SPEC = "flow.view.json"
     TITLE = "Flow maps"
     HELP_TITLE = "Flow maps - Help"
     LAYOUT = Split(

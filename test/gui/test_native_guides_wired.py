@@ -7,11 +7,8 @@ construction test: the Guide button is missing, or the card is shown centred and
 from __future__ import annotations
 
 import importlib
-import os
 
 import pytest
-
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 APPS = {
     "style_manager": "chisurf.plugins.core.style_manager.gui.app:make_style_manager_app",

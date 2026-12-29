@@ -62,14 +62,6 @@ Colours, gamma and levels change the picture only.
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-### Controls
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| TTTR file | `filename` | file |  | PTU/HT3 imaging file (or drop one onto the window); CLSM markers auto-detected. |
-
-### Settings
-
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | TTTR file | `filename` | str |  | PTU/HT3 imaging file with line and frame markers (or drop one onto the window: it is loaded and run). The scanner geometry is read from its header. Press Enter to select a typed path. |
@@ -80,4 +72,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_pixel_intensity/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_pixel_intensity/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_pixel_intensity/gui/intensity.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_intensity/gui/intensity_emtk.view.json`

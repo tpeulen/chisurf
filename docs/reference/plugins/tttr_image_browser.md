@@ -62,20 +62,20 @@ Stars and notes are saved at once in a file in the opened folder, so that others
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-### Files
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| Rating filter | `rating_filter` | choice | choices: `rating_filter_options` | Show only files at/above (or exactly at) a star rating. |
-| Folder | `folder_text` | str |  | The opened folder. Use Open folder, or drop a folder on the window. |
-| Multiple selection | `multi_select` | bool |  | A click on a row adds it to the selection or removes it. Copy raw files and TIFF act on the selection. |
-| Rating | `current_rating` | choice | choices: 0, 1, 2, 3 | Stars for the file shown (0 clears the rating). Saved at once beside the data in .image_browser_meta.json; the filter above uses it. |
-
 ### Toolbar
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | Include subfolders | `recursive` | bool |  | Also list the files of the sub-folders of the opened folder. Switching it lists the folder again. |
+
+### Files
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Folder | `folder_text` | str |  | The opened folder. Use Open folder, or drop a folder on the window. |
+| Rating filter | `rating_filter` | choice | choices: All, ≥ 1  ★ (`≥ 1★`), ≥ 2  ★★ (`≥ 2★★`), ≥ 3  ★★★ (`≥ 3★★★`), Only 0  ★ (`Only 0★`) | Show all files, the files with at least 1, 2 or 3 stars, or only the unrated files. |
+| Multiple selection | `multi_select` | bool |  | A click on a row adds it to the selection or removes it. Copy raw files and TIFF act on the selection. |
+| Rating | `current_rating` | choice | choices: 0, 1, 2, 3 | Stars for the file shown (0 clears the rating). Saved at once beside the data in .image_browser_meta.json; the filter above uses it. |
 
 ### Display
 
@@ -104,4 +104,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/tttr/tttr_image_browser/`
 - Manifest: {src}`chisurf/plugins/tttr/tttr_image_browser/manifest.json`
 - UI spec: {src}`chisurf/plugins/tttr/tttr_image_browser/gui/browser.view.json`
-- UI spec: {src}`chisurf/plugins/tttr/tttr_image_browser/gui/browser_emtk.view.json`

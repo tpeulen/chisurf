@@ -181,10 +181,9 @@ def test_lut_normalize_caption_is_visible_and_real_toggle_round_trip_preserves_a
         app.close()
 
 
-@pytest.mark.parametrize("filename", ["lut_tools_emtk.view.json", "lut_compute.view.json"])
-def test_normalize_help_describes_threshold_masking_and_correction_effect(filename):
+def test_normalize_help_describes_threshold_masking_and_correction_effect():
     """Declaredhelp must explain the actual normalizedthreshold masking behavior."""
-    spec = Path(__file__).parents[2] / "chisurf/plugins/tttr/tttr_lut_tools/gui" / filename
+    spec = Path(__file__).parents[2] / "chisurf/plugins/tttr/tttr_lut_tools/gui/lut_tools.view.json"
 
     def controls(node):
         """Walk nested declarations tofind the unchangednormalizationcontrol."""

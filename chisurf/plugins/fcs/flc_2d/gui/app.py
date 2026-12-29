@@ -1,4 +1,4 @@
-"""Native emtk 2D-FLCS tool (form from ``flc_2d_emtk.view.json``).
+"""Native emtk 2D-FLCS tool (form from ``flc_2d.view.json``).
 
 The spec is drawn by :func:`emtk.view_form.draw_form`; the two lifetime maps, the
 three line plots and the L-curve are the spec's ``custom`` sections, drawn by
@@ -75,7 +75,7 @@ class FlcApp(ImApp):
         self.model = model or FlcModel()
         self.job = SnapshotJob(self.model, stoppable=("run", "simulate"))
         self.model.add_observer(self._on_event)
-        self.spec = json.loads((HERE / "flc_2d_emtk.view.json").read_text(encoding="utf-8"))
+        self.spec = json.loads((HERE / "flc_2d.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (1100, 720))
         self.windows = self.spec["sections"][0]["sections"]
         self.form = FormState()

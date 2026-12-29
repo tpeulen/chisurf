@@ -34,7 +34,6 @@ __all__ = [
     "register_services",
     "local_client",
     "METHODS",
-    "result_payload",
     "simulation_payload",
     "analysis_payload",
 ]
@@ -109,9 +108,6 @@ def simulation_payload(result: Any) -> dict[str, Any]:
 
 
 register_payload_converter("DecaySimulationResult", simulation_payload)
-
-#: Retained under its old name for callers that import it directly.
-result_payload = simulation_payload
 
 
 def _finite(value: Any) -> Any:

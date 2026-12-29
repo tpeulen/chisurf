@@ -66,7 +66,7 @@ def test_two_player_keys_are_independent_and_clamped():
     assert not app.p2.held
 
 
-def test_pause_repeat_guard_and_reset_preserve_legacy_behavior():
+def test_a_held_pause_key_acts_once_and_reset_clears_the_score():
     app = PongApp()
     app.game.player_score = 4
     app.key(ord("P"), "p")
@@ -201,7 +201,7 @@ def test_footer_pause_is_reachable_by_mouse():
     app.clock = lambda: 0
     painter = RecordingPainter()
     app.draw(painter, 0, 0, 820, 640)
-    # The measured legacy footer puts Menu hold around x=330.
+    # The Menu hold of the footer lies around x=330.
     app.pointer_press(330, 621, 1)
     app.draw(painter, 0, 0, 820, 640)
     app.pointer_release(330, 621, 1)

@@ -1,6 +1,6 @@
 """Pure FRET and HomoFRET computation functions.
 
-No Qt, no ZMQ, no GUI dependencies — pure math only.
+No ZMQ, no GUI dependencies — pure math only.
 """
 
 from __future__ import annotations

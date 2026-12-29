@@ -54,7 +54,6 @@ FORM_CONTROLS = frozenset(
         "refine_av_cycles",
         "fixed_body",
         "sigma_da",
-        "av_backend",
         "save_distributions",
         "save_trajectory",
         "continue_from_poses",
@@ -333,7 +332,6 @@ def test_every_fret_dock_form_control_changes_session_after_real_input(inputs):
             ui.type_into(attr, text)
             assert getattr(session, attr) == pytest.approx(expected)
 
-        _select_choice(ui, "av_backend", "imp-bff")
         for attr in ("save_distributions", "save_trajectory", "continue_from_poses"):
             before = getattr(session, attr)
             ui.click(attr)

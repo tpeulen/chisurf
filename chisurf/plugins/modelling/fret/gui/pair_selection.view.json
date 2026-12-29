@@ -1,5 +1,5 @@
 {
-  "_comment": "View scheme of the native pair selection window: the fields of the Qt FRETPairSelectionWindow (same labels, ranges and defaults). The three file rows are a custom section drawn by the window.",
+  "_comment": "View scheme of the pair selection window. The three file rows are a custom section drawn by the window.",
   "sections": [
     {
       "type": "panel", "title": "Input", "n_col": 1, "collapsible": true,

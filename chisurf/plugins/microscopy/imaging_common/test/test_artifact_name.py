@@ -9,11 +9,7 @@ would have renamed the artifact in every file written before it.
 
 from __future__ import annotations
 
-import os
-
 import pytest
-
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 
 def _model(cls_name: str, window_kind=None):

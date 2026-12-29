@@ -15,7 +15,7 @@ pch/
 │   └── services.py         # RPC handlers: pch.load_tttr, pch.compute, pch.fit
 ├── gui/
 │   ├── client.py           # PCHClient wrapping InProcessClient
-│   ├── model.py            # PchModel: Qt-free state and actions
+│   ├── model.py            # PchModel: State and actions
 │   ├── pch.view.json       # the form (drawn by emtk.view_form)
 │   ├── app.py              # PchApp, the native emtk window (entrypoints.emtk)
 │   ├── guide.json          # guided tour

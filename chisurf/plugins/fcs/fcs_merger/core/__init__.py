@@ -1,4 +1,4 @@
-"""Qt-free core for the FCS-Merger plugin (re-exports the shared merge core)."""
+"""Core for the FCS-Merger plugin (re-exports the shared merge core)."""
 
 from chisurf.core.fluorescence.fcs.merge import (
     compute_average_correlations,

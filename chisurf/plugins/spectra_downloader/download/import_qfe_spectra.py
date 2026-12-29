@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Import spectra from qfe_spectraviewer (QuickFit) into ChiSurf spectra_viewer database.
+Import spectra from qfe_spectraviewer (QuickFit) into the spectra database of ChiSurf.
 
 This script imports fluorophores, filters, light sources, and detectors from the
-QuickFit qfe_spectraviewer plugin assets into the ChiSurf spectra_viewer database.
+QuickFit qfe_spectraviewer plugin assets into the spectra database of ChiSurf.
 
 Usage:
     python import_qfe_spectra.py /path/to/qfe_spectraviewer/assets

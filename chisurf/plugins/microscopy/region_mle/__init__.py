@@ -1,7 +1,7 @@
 """Region MLE lifetime analysis for TTTR imaging data.
 
 Segments single molecules from a confocal (CLSM) image and fits each by
-single-lifetime Poisson maximum likelihood (Fit23).  The Qt-free computation core
+single-lifetime Poisson maximum likelihood (Fit23).  The computation core
 lives in :mod:`.core.region_mle`; the native emtk app is in :mod:`.gui.app`.
 """
 

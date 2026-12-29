@@ -1,9 +1,8 @@
 """The docking card's view model: inputs, run control, results and the score traces.
 
-The inputs and the request they build are those of ``_DockingModel`` (``fret/gui/docking_model.py``); the run is
-``dock`` in a terminable child process, repeated docking through ``estimate_errors``, the other operations inline,
-the score traces read from the files the engine writes while it runs. The tests compare
-:meth:`DockingSession.build_params` with ``_DockingModel``'s for the same inputs.
+:meth:`DockingSession.build_params` makes the request; the run is ``dock`` in a terminable child process, repeated
+docking through ``estimate_errors``, the other operations inline, the score traces read from the files the engine
+writes while it runs.
 """
 
 from __future__ import annotations
@@ -26,7 +25,6 @@ from chisurf.emtk.card_shell import Rows
 
 OPERATIONS = ("dock", "refine", "screen", "score")
 METHODS = ("minimize", "mc")
-AV_BACKENDS = ("auto", "labellib", "imp-bff")
 #: Columns of the results table, in order.
 RESULT_KEYS = ("trial", "type", "score", "distances", "best_pdb")
 
@@ -72,7 +70,7 @@ class DockingSession:
     """Everything the docking window edits and shows."""
 
     def __init__(self) -> None:
-        # inputs (``_DockingModel``'s attributes)
+        # inputs
         self.pdb_files: list[str] = []
         self.fps_json = ""
         self.output_dir = ""
@@ -89,7 +87,6 @@ class DockingSession:
         self.ev_weight = 1.0
         self.simulated_annealing = False
         self.save_distributions = False
-        self.av_backend = "auto"
         self.save_trajectory = False
         self.poses: list = []
         self.pose_score: float | None = None
@@ -179,7 +176,6 @@ class DockingSession:
                 "refine_av_cycles": self.refine_av_cycles,
                 "ev_weight": self.ev_weight,
                 "save_distributions": self.save_distributions,
-                "av_backend": self.av_backend,
                 "save_trajectory": self.save_trajectory,
             }
             if int(self.n_repeats) > 1:
@@ -242,7 +238,6 @@ class DockingSession:
         self.ev_weight = float(p.get("ev_weight", self.ev_weight))
         self.simulated_annealing = bool(p.get("simulated_annealing", self.simulated_annealing))
         self.save_distributions = bool(p.get("save_distributions", self.save_distributions))
-        self.av_backend = str(p.get("av_backend", self.av_backend))
         self.save_trajectory = bool(p.get("save_trajectory", self.save_trajectory))
         self.poses = list(proj.poses or [])
         self.pose_score = (proj.pose_meta or {}).get("score")
@@ -276,7 +271,6 @@ class DockingSession:
                     "ev_weight": self.ev_weight,
                     "simulated_annealing": self.simulated_annealing,
                     "save_distributions": self.save_distributions,
-                    "av_backend": self.av_backend,
                     "save_trajectory": self.save_trajectory,
                 },
                 poses=self.poses or None,
@@ -602,7 +596,6 @@ class DockingSession:
         "ev_weight",
         "simulated_annealing",
         "save_distributions",
-        "av_backend",
         "save_trajectory",
         "continue_from_poses",
     )
@@ -628,9 +621,6 @@ class DockingSession:
             elif name == "method":
                 if value in METHODS:
                     self.method = value
-            elif name == "av_backend":
-                if value in AV_BACKENDS:
-                    self.av_backend = value
             elif isinstance(current, bool):
                 if isinstance(value, bool):
                     setattr(self, name, value)
@@ -648,4 +638,4 @@ class DockingSession:
         self._executor.shutdown(wait=False, cancel_futures=True)
 
 
-__all__ = ["AV_BACKENDS", "DockingSession", "METHODS", "OPERATIONS", "RESULT_KEYS", "fmt_eta"]
+__all__ = ["DockingSession", "METHODS", "OPERATIONS", "RESULT_KEYS", "fmt_eta"]

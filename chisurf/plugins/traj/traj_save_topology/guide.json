@@ -1,5 +1,5 @@
 {
-  "_comment": "Guided tour for the Save-Topology tool. Targets are by name: the file rows and the save button live inside the traj_save_topology_io custom section, so no spec key names them; the log is the spec's info section. Read by chisurf.emtk.help_guide (emtk) and chisurf.gui.widgets.tools.guided_tour (Qt).",
+  "_comment": "Guided tour for the Save-Topology tool. Targets are by name: the file rows and the save button live inside the traj_save_topology_io custom section, so no spec key names them; the log is the spec's info section. Read by chisurf.emtk.help_guide.",
   "steps": [
     {
       "title": "Frame 0 as a structure",

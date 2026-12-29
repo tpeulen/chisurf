@@ -3,7 +3,7 @@
 A QuEst *project* is a plain JSON-serialisable mapping describing one
 simulation — structure, labeling site, dye, linker geometry, quenching
 chemistry and photon settings. It is the contract every surface shares (CLI,
-Python API, web UI, Qt GUI), so the code that creates and checks one belongs in
+Python API, window), so the code that creates and checks one belongs in
 the domain rather than in any single surface.
 
 This module owns that logic. Surfaces translate :class:`ProjectValidationError`

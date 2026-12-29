@@ -51,7 +51,6 @@ def test_native_surface_creation():
     app = make_app()
     try:
         assert isinstance(app, FretTrajectoryApp)
-        assert app.model.view_spec().sections
         assert app.form.custom["fret_atom_pairs"]
     finally:
         app.close()

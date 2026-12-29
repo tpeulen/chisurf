@@ -1,7 +1,7 @@
-"""Qt-free core logic for the ALEX Creator plugin.
+"""Core logic for the ALEX Creator plugin.
 
 Every ALEX conversion (single-file, batch-convert and merge) plus the micro-time
-histogram is implemented here as pure :mod:`tttrlib` functions, with no Qt, RPC
+histogram is implemented here as pure :mod:`tttrlib` functions, with no window, RPC
 or CLI dependency. The GUI (:mod:`..gui`), CLI (:mod:`..cli`) and RPC backend
 (:mod:`..backend`) are thin adapters over this module.
 """

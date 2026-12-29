@@ -37,7 +37,7 @@ Use
 ---
 Nothing to run. To compare the WGSL renderer against these images::
 
-    QT_QPA_PLATFORM=offscreen python -m chisurf.plugins.chimol.test.compare_wgsl \
+    python -m chisurf.plugins.chimol.test.compare_wgsl \
         cartoon sticks surface transparency
 """
 

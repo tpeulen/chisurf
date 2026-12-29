@@ -1,4 +1,4 @@
-"""Qt-free model of the emtk particle-tracking window.
+"""Model of the emtk particle-tracking window.
 
 The analysis is :class:`~.view_model.ImgTrackingViewModel` ; this adds
 what a window without a toolbar and a status bar needs: the action methods the spec's buttons call, a status

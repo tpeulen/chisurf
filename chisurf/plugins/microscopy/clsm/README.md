@@ -25,12 +25,12 @@ AutoForm-driven GUI:
 
 | Path | Role |
 |------|------|
-| `core/` | Qt-free algorithms — image representations, decay extraction, setup presets. Safe to import headlessly. |
+| `core/` | Algorithms — image representations, decay extraction, setup presets. Safe to import headlessly. |
 | `api/` | `models.py` dataclasses, `contract.py` RPC contract, and `clsm.py` orchestration returning JSON-safe dicts. |
 | `backend/services.py` | `register_services(dispatcher)` wiring the `clsm.*` RPC methods. |
 | `client.py` | `ClsmClient`, transport-agnostic (in-process dispatcher or ZMQ). |
 | `cli/` | `csc clsm …` Click commands (`setups`, `info`, `representation`, `decay`, `contract`). |
-| `gui/` | `view_model.py` (Qt-free state + logic), `clsm.view.json` (AutoForm layout), `sections.py` (custom imaging widgets), `tool.py` (the tool). |
+| `gui/` | `view_model.py` (state + logic), `clsm.view.json` (AutoForm layout), `sections.py` (custom imaging widgets), `tool.py` (the tool). |
 | `manifest.json` | Plugin id, entrypoints (gui/cli/services) and `rpc_methods`. |
 
 The static settings render as AutoForm fields; the dynamic control bar, the
@@ -48,9 +48,8 @@ csc clsm decay data.ptu --setup "Leica SP5" -c 0,1 --threshold 0.5 -o decay.txt
 ## Requirements
 
 - Python packages:
-  - PyQt5
-  - numpy, scipy
-  - scikit-image (ROI mask import/export)
+  - emtk (the window)
+  - numpy
   - tttrlib (for TTTR/CLSM file handling)
 
 ## Usage

@@ -4,16 +4,16 @@ This plugin provides **3D Point Spread Function (PSF) characterization** for flu
 
 ## Architecture (new-style plugin)
 
-Like `burst_selection` / `flc_2d` / `clsm`, the plugin is split into Qt-free and
+Like `burst_selection` / `flc_2d` / `clsm`, the plugin is split into and
 GUI layers:
 
-- `api/` — pure, Qt-free computation (`gaussian_3d`, `extract_roi`,
+- `api/` — pure, computation (`gaussian_3d`, `extract_roi`,
   `fit_3d_gaussian`, `detect_beads`, `fit_all_beads`) plus dataclasses and the
   RPC contract.
 - `backend/services.py` — ZMQ/JSON-RPC handlers (`psf_determination.fit.run`).
 - `cli/main.py` — the `psf-determination fit-stack` / `contract` command-line
   interface (headless batch fitting).
-- `gui/` — the interactive tool. A Qt-free `PsfViewModel` (`gui/view_model.py`)
+- `gui/` — the interactive tool. A `PsfViewModel` (`gui/view_model.py`)
   is rendered entirely by **AutoForm** from `gui/psf.view.json`: the parameters
   and action bar are dock panels, and the bead stack uses AutoForm's reusable
   **3D `image` section** (z-slider, click-to-pick beads, green detected-bead
@@ -81,9 +81,8 @@ GUI layers:
 ## Requirements
 
 - `numpy`
-- `scipy` (for `least_squares` fitting)
 - `tttrlib` (TIFF loading, via `chisurf.plugins.core.formats.image`)
-- `qtpy` (Qt bindings)
+- `emtk` (the window)
 
 ## Planned Features
 

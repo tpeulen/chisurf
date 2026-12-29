@@ -1,6 +1,6 @@
 """The stepper of a wizard without a toolkit: steps, Back / Next / Finish, completion marks, the navigation list.
 
-The Qt wizard is an AutoForm ``wizard`` section: a navigation list with a check mark for every completed step, a header
+A wizard is a navigation list with a check mark for every completed step, a header
 (title and subtitle) and a page per step, and a Back / Next bar with Finish on the last step. :class:`Stepper` is that
 state as a mixin for a view model; :func:`draw_steps` draws the navigation list. The page of each step is a panel of the
 plugin's own spec drawn by :func:`emtk.view_form.draw_sections`.
@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 
 class Step(NamedTuple):
-    """One wizard step as the plugin's Qt ``*.view.json`` declares it."""
+    """One wizard step as the plugin's ``*.view.json`` declares it."""
 
     id: str
     title: str
@@ -133,7 +133,7 @@ class Stepper:
 
     # -- persistence ------------------------------------------------------------------------------------------------- #
     def export_step(self) -> dict:
-        """What is remembered of the stepper: the current step (the Qt wizard stores ``<key>/step``)."""
+        """What is remembered of the stepper: the current step."""
         return {"step": int(self.step)}
 
     def restore_step(self, settings: dict) -> None:

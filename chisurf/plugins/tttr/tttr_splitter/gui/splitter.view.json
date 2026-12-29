@@ -1,5 +1,5 @@
 {
-  "_comment": "Declarative AutoForm layout for the TTTR Split / Convert tool. Input/Output, Split-options and Batch are rearrangeable dock panels whose arrangement is remembered across sessions (persist); the Convert/Split run bar stays fixed below the docks. File pickers, run/progress bar and batch list are custom sections (drag-drop + tttrlib).",
+  "_comment": "AutoForm layout for the TTTR Split / Convert tool. Input/Output, Split-options and Batch are rearrangeable dock panels whose arrangement is remembered across sessions (persist); the Convert/Split run bar stays fixed below the docks. File pickers, run/progress bar and batch list are custom sections (drag-drop + tttrlib).",
   "sections": [
     {
       "type": "dock_area",

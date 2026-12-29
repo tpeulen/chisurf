@@ -2,7 +2,7 @@
 
 GUI, CLI and RPC layers normalize to :class:`AlexRequest` and return
 :class:`AlexResult` payloads through the helpers here, then delegate to the
-Qt-free :mod:`..core` implementation.
+:mod:`..core` implementation.
 """
 
 from __future__ import annotations

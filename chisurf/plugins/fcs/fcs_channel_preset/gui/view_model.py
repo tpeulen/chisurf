@@ -1,4 +1,4 @@
-"""Qt-free view-model for the FCS channel-definition editor.
+"""View-model for the FCS channel-definition editor.
 
 Holds the editing state (selected detector setup, its logical channels, the
 channel-pair list and the *public* flag) and the load/save logic, exposing the
@@ -22,10 +22,7 @@ import pathlib
 import tempfile
 import typing
 
-from chisurf.core.dataspec import load_view_spec
-
 #: Declarative layout consumed by :meth:`FCSChannelViewModel.view_spec`.
-_VIEW_JSON = pathlib.Path(__file__).with_name("fcs_channel_preset.view.json")
 
 #: Editable keys of a channel-pair record.
 _PAIR_KEYS = ("name", "channel_a", "channel_b", "n_bins", "n_casc", "make_fine")
@@ -35,7 +32,7 @@ Observer = typing.Callable[[str], None]
 
 
 class FCSChannelViewModel:
-    """State + logic behind the FCS channel-definition editor (Qt-free)."""
+    """State + logic behind the FCS channel-definition editor."""
 
     def __init__(self, db_path: str | None = None, *, detector_file=None, preset_file=None) -> None:
         self._db_path = db_path
@@ -452,7 +449,3 @@ class FCSChannelViewModel:
         self.notify("close")
 
     # ── view spec ────────────────────────────────────────────────────
-    def view_spec(self):
-        """Parse the bundled ``view.json`` into a :class:`ModelView`."""
-        spec = json.loads(_VIEW_JSON.read_text(encoding="utf-8"))
-        return load_view_spec(spec)

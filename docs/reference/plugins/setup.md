@@ -23,7 +23,7 @@ All settings of ChiSurf in one window: a list of pages on the left, the chosen p
 | Page | What it sets |
 |---|---|
 | Getting Started | the first settings after the installation, step by step |
-| ChiSurf Settings, Fonts, [Styles](chisurf:settings/style), [Plots](chisurf:settings/plots) | how the program and its plots look and behave |
+| ChiSurf Settings, Theme, Fonts, [Styles](chisurf:settings/style), [Plots](chisurf:settings/plots) | how the program and its plots look and behave |
 | Acquisition | recording photons |
 | [Channel Definition](chisurf:tool/setup_channel_definition), [FCS Definitions](chisurf:tool/fcs_channel_preset), [TTTR LUT Tools](chisurf:tool/tttr_lut_tools) | the detectors of your microscope, the pairs that are correlated, the correction of the time axis |
 | Models, Plugins, Plugin Check | which fit models and tools are offered |
@@ -34,7 +34,7 @@ All settings of ChiSurf in one window: a list of pages on the left, the chosen p
 
 ## When a change takes effect
 
-- **Acquisition** stores every change at once.
+- **Theme**, **Fonts** and **Acquisition** store every change at once.
 - **ChiSurf Settings** and **Plots** wait for **Save** or **Apply**.
 - **Updates** and **Packages** do something only when you press a button.
 
@@ -166,6 +166,12 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Smooth edges | `antialias` | bool |  | Grey-scale anti-aliasing of glyph edges. Off draws hard black-and-white edges, which some people read more easily at small sizes. Hinting cannot be chosen: the rasteriser does not offer it. |
 | Fallback faces | `fallbacks` | str |  | Comma-separated faces tried, in order, for a character the chosen face does not have (CJK, mathematical symbols, subscripts), before the faces the system provides. A face may also be given a chain of its own: Inter, Verdana, prose. |
 
+### Dialogs
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Blur behind dialogs | `modal_blur` | bool |  | While a dialog is open, everything behind it is blurred, so the dialog is the only thing in focus. Kept for the next start. |
+
 ## Source
 
 - Plugin package: `chisurf/plugins/core/setup/`
@@ -173,3 +179,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - UI spec: {src}`chisurf/plugins/core/setup/gui/acq_settings_emtk.view.json`
 - UI spec: {src}`chisurf/plugins/core/setup/gui/app.view.json`
 - UI spec: {src}`chisurf/plugins/core/setup/gui/fonts.view.json`
+- UI spec: {src}`chisurf/plugins/core/setup/gui/theme.view.json`

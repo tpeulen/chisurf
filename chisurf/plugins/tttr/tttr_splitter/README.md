@@ -30,7 +30,7 @@ manageable for subsequent processing steps.
 ## Requirements
 
 - Python packages:
-  - PyQt5/QtPy
+  - emtk (the window)
   - tttrlib
   - numpy
   - chisurf core modules

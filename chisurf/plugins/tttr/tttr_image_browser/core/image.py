@@ -387,7 +387,7 @@ def render_mosaic_array(
     max_side: int = 512,
     tttr_obj: Any = None,
 ) -> tuple[np.ndarray, list[str], int, int, int, int] | None:
-    """Render the mosaic array without Qt dependencies (*tttr_obj*: the file, already open)."""
+    """Render the mosaic array (*tttr_obj*: the file, already open)."""
     if tttrlib is None:
         return None
     try:
