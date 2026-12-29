@@ -26,7 +26,6 @@ def _batch(tmp_path: Path, name: str) -> tuple[AnalysisRequest, list[str]]:
         shutil.copy(BH_SPC_FILE, target)
         files.append(str(target))
     settings = real_data_settings()
-    settings.output_formats = ["pto"]
     out = folder / "analysis"
     request = AnalysisRequest(
         files=files,
@@ -41,12 +40,12 @@ def test_parallel_and_sequential_batches_agree(tmp_path, monkeypatch):
     monkeypatch.setattr(selection, "MIN_PARALLEL_BYTES", 0)
     serial_request, serial_files = _batch(tmp_path, "serial")
     monkeypatch.setenv("CHISURF_BURST_WORKERS", "1")
-    assert selection._search_workers(serial_request, None) == 1
+    assert selection._search_workers(serial_request) == 1
     serial = selection.analyze_request(serial_request)
 
     parallel_request, parallel_files = _batch(tmp_path, "parallel")
     monkeypatch.delenv("CHISURF_BURST_WORKERS")
-    assert selection._search_workers(parallel_request, None) > 1
+    assert selection._search_workers(parallel_request) > 1
     progress: list[int] = []
     parallel = selection.analyze_request(
         parallel_request, progress_callback=lambda done, total, path: progress.append(done)
@@ -70,9 +69,13 @@ def test_parallel_and_sequential_batches_agree(tmp_path, monkeypatch):
         assert Path(parallel.output_paths_by_file[p]["pto"]).is_file()
 
 
-def test_small_files_and_shared_containers_stay_sequential(tmp_path):
+def test_small_files_and_shared_containers_stay_sequential(tmp_path, monkeypatch):
     request, files = _batch(tmp_path, "small")
-    assert selection._search_workers(request, None) == 1  # 1 MB files: a worker start costs more
-    request.container_dirs = {}
-    request.output_dir = None
-    assert selection._search_workers(request, Path(tmp_path)) == 1  # the legacy folder appends
+    assert selection._search_workers(request) == 1  # 1 MB files: a worker start costs more
+    monkeypatch.setattr(selection, "MIN_PARALLEL_BYTES", 0)
+    again = tmp_path / "again" / Path(files[0]).name
+    again.parent.mkdir()
+    shutil.copy(files[0], again)
+    request.files = [files[0], str(again)]
+    request.container_dirs = {}  # both files are m000 of the one output folder
+    assert selection._search_workers(request) == 1

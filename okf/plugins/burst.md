@@ -294,8 +294,8 @@ symmetric, thick zero). (d) rebuild tttrlib on home.
 "do work in background ... speculative processing" and "the display range should be setup in the
 plt dock". Measured on DNA13bp_3 (311 MB, RVZMT150; `scratchpad/spec/timing2.py`, taken on the
 laptop before the heavy-work-on-home rule -- rerun on `ssh home` once its tttrlib has
-`as_micro_time_windows`): the search alone (empty
-`output_formats`) **~12 s**; search + store into a fresh container 28 s, into an existing one 15 s;
+`as_micro_time_windows`): the search alone
+(`store=False`) **~12 s**; search + store into a fresh container 28 s, into an existing one 15 s;
 `store_from_rows` 0.8 s + `write_container` 0.07 s. So the pipeline's step (`gui/speculative.py`)
 searches as soon as files + setup + settings are known (hub `_to_selection` -> `prefetch()`, then
 every 0.25 s a look at `model.search_key()`; a change starts again after 0.8 s still, the old search
@@ -983,7 +983,7 @@ The `burst/` group covers the confocal single-molecule FRET (smFRET) burst workf
 | `burst_mle_analysis` | Burst MLE | Maximum-likelihood (2I*) fluorescence-lifetime analysis of single-molecule bursts, via the shared tttrlib MLE decay-model harness (`chisurf/core/fluorescence/mle/`). |
 | `burst_fcs_correlator` | Burst-wise FCS | Computes correlation functions per burst from Burst-ID (`.bst`)/BUR files. |
 | `burst_browser` | Burst Browser | Inspects burstwise analysis tables and plots. |
-| `bid_to_analysis` | BID→Analysis | Converts Seidel-style BID (Burst ID) files into a burstwise analysis folder (BUR/Info/MTI, optional HDF5/SL5) that ChiSurf and companion tools consume. |
+| `bid_to_analysis` | BID→Analysis | Turns burst lists of other programs (BID files) into burst tables in the containers of their measurements. |
 
 **Calibration speed is a seeding problem, not a fitting one.** `auto_calibrate`
 spent 2.2 of its 2.7 seconds (7 358 bursts) in the k-means that *seeds* its 1-D

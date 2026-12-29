@@ -1,5 +1,5 @@
 {
-  "_comment": "Declarative AutoForm layout for the Burst Fusion step: the source folder and the same-molecule threshold on the left, the P_same curve that the threshold is read off, and the before/after comparison plots and summary table that show what fusing does to the bursts.",
+  "_comment": "Declarative AutoForm layout for the Burst Fusion step: the source run and the same-molecule threshold on the left, the P_same curve that the threshold is read off, and the before/after comparison plots and summary table that show what fusing does to the bursts.",
   "window": {
     "width": 1100,
     "height": 720
@@ -63,7 +63,7 @@
               "description": "Largest number of original bursts one fused burst may contain (0 = no limit). Caps runaway chains in dense data."
             },
             {
-              "description": "Preview and apply the fusion to the burst folder.",
+              "description": "Preview the fusion and write the fused bursts.",
               "type": "custom",
               "key": "fusion_actions"
             },
@@ -159,13 +159,13 @@
                   "type": "toggle",
                   "attr": "pool_measurements",
                   "label": "Pool files",
-                  "description": "Estimate one curve from every measurement of the folder (lags always stay inside a measurement). A single short file rarely has enough burst pairs on its own."
+                  "description": "Estimate one curve from all measurements (lags always stay inside a measurement). A single short file rarely has enough burst pairs on its own."
                 },
                 {
                   "type": "toggle",
                   "attr": "write_source_companion",
                   "label": "Record grouping",
-                  "description": "Write an fg4 companion beside the original bursts giving each one its fused-burst number, so the grouping can be inspected or gated on there."
+                  "description": "Store the number of its fused burst for each original burst, as a table of the original run, to color or select the original bursts by it."
                 }
               ]
             }
@@ -192,7 +192,7 @@
           "y_label": "probability density",
           "legend": true,
           "x_range": [-0.1, 1.1],
-          "description": "Burst proximity ratio before and after fusion. Before the folder is written this is the fragments' own photons; afterwards it is the emitted bursts, which also contain the photons between fragments."
+          "description": "Burst proximity ratio before and after fusion. Before the fused run is written this is the fragments' own photons; afterwards it is the written bursts, which also contain the photons between fragments."
         },
         {
           "type": "plot",

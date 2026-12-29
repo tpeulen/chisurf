@@ -148,35 +148,33 @@ threshold and the effective gap ceiling agree.
 
 Fusion changes *what a burst is*, so it belongs before everything that measures
 one: it is an optional step directly after burst selection and before BVA, 2CDE,
-the per-burst MLE and H2MM. It writes a **new** burst-analysis folder and never
+the per-burst MLE and H2MM. It writes a **new** burst run into the container and never
 modifies the one it read, so a threshold can be tried, inspected and discarded.
 
-Per-burst results already computed on the un-fused folder — BVA, 2CDE, MLE
+Per-burst results already computed on the un-fused run — BVA, 2CDE, MLE
 lifetimes — are deliberately *not* carried across. They have one row per un-fused
-burst, and a burst-analysis folder is
-{doc}`merged column-wise by position </concepts/smfret_bursts>`: copying them
-would not fail, it would silently report one burst's lifetime against another's
-efficiency. They are recomputed on the fused folder instead.
+burst: copied, they would report one burst's lifetime against another's
+efficiency. They are recomputed on the fused run instead.
 
 ## Related
 
 * {doc}`Recurrence analysis (RASP) <recurrence>` — where $P_\text{same}$ comes from.
-* {doc}`Photon bursts in smFRET <smfret_bursts>` — the burst folder and its companions.
+* {doc}`Photon bursts in smFRET <smfret_bursts>` — bursts, their tables and the results per burst.
 * {doc}`Burst variance analysis <bva>` and {doc}`2CDE <burst_2cde>` — steps that
-  read the folder fusion produces.
+  read the run fusion writes.
 
 ## Synthetic workflow check
 
 The [fusion workflow](../guides/58_burst_fusion.md) generates a synthetic
 example of 300 molecules with `make_demo()` (in
 `chisurf.plugins.burst.burst_fusion.demo`), which returns the searched
-burst-analysis folder; `read_demo(folder)` reads its source, search settings
+burst run; `read_demo(run)` reads its source, search settings
 and true molecule count. It is cached under `demos/burst_fusion` in the
 settings folder.
 
 ## See also
 
-- Tools in ChiSurf: **Burst Fusion** (`chisurf/plugins/burst/burst_fusion/`) estimates the same-molecule probability and writes the fused folder.
+- Tools in ChiSurf: **Burst Fusion** (`chisurf/plugins/burst/burst_fusion/`) estimates the same-molecule probability and writes the fused bursts.
 
 ## References
 

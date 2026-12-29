@@ -1,4 +1,4 @@
-"""The Qt-free alternation model (card AS1) on the simulated µs-ALEX measurement, whose answer is planted.
+"""The GUI-free alternation model (card AS1) on the simulated µs-ALEX measurement, whose answer is planted.
 
 The demo stream (:mod:`..demo`) has a 8000-tick period, the donor laser on in [0, 3900) and the acceptor laser in
 [4000, 7900), donor detector 0 and acceptor detector 1, and every micro-time 0. Arriving with it, the model must
@@ -220,7 +220,6 @@ def test_the_strict_background_stores_the_setup_the_container_adopts(converted, 
                 "detectors": setup["detectors"],
                 "settings": settings,
                 "output_dir": None,
-                "legacy_output": False,
             }
         )
     )

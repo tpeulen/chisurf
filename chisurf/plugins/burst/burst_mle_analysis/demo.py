@@ -97,8 +97,8 @@ def make_demo(
     """
     import tttrlib
 
-    from chisurf.plugins.burst.burst_selection.api.io import write_bur
     from chisurf.plugins.burst.burst_selection.api.selection import summarize_bursts
+    from chisurf.plugins.core.formats.fluorescence.burst import write_dataframe_to_bur
 
     folder = Path(folder) if folder is not None else demo_folder()
     raw = folder / "synthetic_mle.ptu"
@@ -168,7 +168,8 @@ def make_demo(
         table = summarize_bursts(
             intervals, raw.name, stream, detectors=settings["setup"]["detectors"]
         )
-        write_bur(table, generated_bur)
+        generated_bur.parent.mkdir(parents=True, exist_ok=True)
+        write_dataframe_to_bur(table, generated_bur)
         info = generated_bur.parent.parent / "Info" / "photon_selection_parameters.json"
         info.parent.mkdir(exist_ok=True)
         info.write_text(

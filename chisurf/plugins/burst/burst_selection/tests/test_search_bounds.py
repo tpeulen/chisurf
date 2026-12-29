@@ -45,7 +45,6 @@ pytestmark = pytest.mark.skipif(not SPC.exists(), reason="no BH SPC test data")
 
 def _count_rate_settings(min_photons: int) -> AnalysisSettings:
     s = AnalysisSettings()
-    s.output_formats = []
     s.photon_filter = PhotonFilterSettings(
         channels=[],
         filter_active=True,
@@ -114,7 +113,6 @@ def _tttrlib_settings(dt_max: float, time_window: float) -> AnalysisSettings:
     from chisurf.plugins.burst.burst_selection.api.models import TttrlibSearchSettings
 
     s = AnalysisSettings()
-    s.output_formats = []
     s.photon_filter = PhotonFilterSettings(
         channels=[],
         filter_active=True,

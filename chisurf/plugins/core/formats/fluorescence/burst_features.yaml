@@ -35,7 +35,7 @@
 # reader infers the setup back from these names), so renaming a column here
 # is a *format change* — the readers' inference patterns must move with it.
 # The trailing blank column and the interleaved zero rows are part of the
-# legacy layout.
+# .bur layout.
 
 groups:
   - scope: static
@@ -72,5 +72,5 @@ groups:
     columns:
       - {column: "Mean Microtime ({detector}) (ns)", source: mean_micro_time_ns, term: _flr_analysis_feature.mean_micro_time_ns}
 
-# The legacy layout ends every row with one unnamed blank column.
+# A .bur file ends every row with one unnamed blank column.
 trailing_blank: true

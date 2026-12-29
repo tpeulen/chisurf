@@ -54,7 +54,7 @@ class FusionController:
             self.progress()
             if action == "fuse":
                 # Finish the writer as one operation; stopping halfway could leave
-                # an incomplete output folder and source grouping companions.
+                # an incomplete run in the container.
                 self.writing = True
                 try:
                     snapshot.write()
@@ -232,33 +232,16 @@ class FusionController:
             self._shown_definition = copy.deepcopy(definition)
 
     def draw_controls(self, remember=None, draw_input=None):
-        """The Input section (the workspace's burst runs), the TTTR file type and the detector
-        definitions."""
+        """The Input section (the workspace's burst runs) and the detector definitions."""
         from emtk import im
-
-        from chisurf.plugins.emtk_layout import TEXT_WIDTH
 
         self.sync_channel_text()
         im.begin_disabled(self.running)
         if callable(draw_input):
             draw_input()
-        im.align_text_to_frame_padding()
-        im.text(tr("TTTR file type"))
-        im.same_line()
-        im.set_next_item_width(TEXT_WIDTH / 2)
-        changed, file_type = im.input_text("##fusion_type", self.model.settings.file_type)
-        im.set_item_tooltip(
-            tr(
-                "Use auto for header detection or specify SPC-130, PTU, HT3 or HDF; a source manifest takes precedence."
-            )
-        )
-        if changed:
-            self.model.settings.file_type = file_type
         expanded = im.collapsing_header("Detector definitions")
         im.set_item_tooltip(
-            tr(
-                "Define detector routing and PIE windows when a legacy source folder has no reading manifest."
-            )
+            tr("Detector routing and PIE windows for bursts that were stored without them.")
         )
         if expanded:
             changed, text = im.input_text_multiline(

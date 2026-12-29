@@ -160,7 +160,7 @@ SWAPPED_BELOW = -0.05
 
 
 class BurstDataSelectionModel:
-    """The raw TTTR files of a burst workflow, what each is, and their MMFDB registration (no Qt, no emtk).
+    """The raw TTTR files of a burst workflow, what each is, and their MMFDB registration (no GUI toolkit).
 
     Every file is assigned to a row of the step's assignment table (:attr:`assignments`,
     ``{path: row key}``): ``measurement`` (searched for bursts), ``buffer``, and per colour of the

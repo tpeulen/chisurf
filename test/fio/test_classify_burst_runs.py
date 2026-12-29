@@ -63,7 +63,7 @@ def test_an_imported_bid_selection_is_a_burst_run_of_its_container(tmp_path: Pat
     (tmp_path / SPC.name).write_bytes(SPC.read_bytes())
     bid = tmp_path / "m000.bid"
     np.savetxt(bid, np.array([[100, 180], [900, 1010], [5000, 5120]]), fmt="%d")
-    convert_bid_file(bid, output_types={"pto"})
+    convert_bid_file(bid)
 
     entries = container_entries(tmp_path / "m000.pto")
     kinds = [kind for kind, _address in entries]

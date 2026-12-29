@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -132,14 +131,6 @@ def test_a_windowed_trace_does_not_start_with_the_empty_run_in_front() -> None:
     assert time_s.tolist() == [5.0, 6.0, 7.0], (
         "the trace stays where it belongs on the file's clock"
     )
-
-
-def test_the_destination_is_always_the_measurement_container() -> None:
-    """Every run goes into the measurement container of its photon dataset (in the project); a
-    folder is an explicit export, never a by-product."""
-    decide = diag.output_formats_for_inputs
-    for files in ([Path("m000.pto")], [Path("m000.spc")], [Path("a.pto"), Path("b.ptu")], []):
-        assert decide(files) == ["pto"], files
 
 
 def test_the_gate_mismatch_is_named() -> None:

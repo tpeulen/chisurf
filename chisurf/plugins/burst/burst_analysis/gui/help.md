@@ -118,9 +118,9 @@ measurement, beside the bursts of the search it was computed from, rather than
 into a file of its own. A result has one row per burst; a burst that the analysis
 skipped has a row without values.
 
-Copy, archive and cite the container as a whole. The burst folder of older
-programs, with one companion file per analysis, is written only on request, by
-**Export legacy (Seidel/Margarita)** in the [PTO Inspector](chisurf:tool/pto_inspector).
+Copy, archive and cite the container as a whole. A burst folder for the
+Seidel-lab programs, with one companion file per analysis, is written by
+[Burst folder export](chisurf:tool/burst_folder_export).
 
 ## The settings that decide the result
 

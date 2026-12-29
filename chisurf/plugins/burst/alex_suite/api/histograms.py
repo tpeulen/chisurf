@@ -6,7 +6,7 @@ correction factor changed. Here they are one pure function over a burst table, s
 the titration analysis, the CSV export and any headless script get the
 same numbers as the interactive ndX view.
 
-Qt-free; the channel columns are recognised with the shared conventions in
+GUI-free; the channel columns are recognised with the shared conventions in
 :mod:`chisurf.core.fluorescence.burst.table` and the corrections applied with
 ``tttrlib.corrected_es``, so nothing about the
 correction algebra is re-implemented here.

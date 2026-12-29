@@ -4,7 +4,7 @@ The fields are declared in ``staging_settings.view.json`` and bound (via
 ``attr``) to :class:`DataLoadingSettingsModel`, whose property setters persist
 each change to ``settings_chisurf.yaml`` and the live ``cs_settings`` dict (see
 :func:`chisurf.core.settings.settings_utils.set_data_loading_settings`). The
-byte-valued core settings are exposed in friendlier units (MB). Qt-free: the
+byte-valued core settings are exposed in friendlier units (MB). GUI-free: the
 Qt dialog (``chisurf/gui/widgets/staged_loading_settings.py``) and the emtk
 shell's *Settings* menu draw the same spec.
 """

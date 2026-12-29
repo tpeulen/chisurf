@@ -4,7 +4,7 @@ Large TTTR files (PTU/HT3/SPC) are read by ``tttrlib`` in a single blocking
 C++ call that offers no progress callback, so loading a multi-GB file from a
 slow network share freezes the caller (and, in the GUI, the whole interface).
 
-This module provides a transport-agnostic, **Qt-free** building block that
+This module provides a transport-agnostic, **GUI-free** building block that
 gives back genuine progress *and* transfer speed for that case:
 
 1. Probe the source throughput by timing a small head read.
@@ -585,7 +585,7 @@ def open_tttr(
         key = _cache_key(
             path,
             selector,
-            container if container is not None or selector else _detected_container(path),
+            container if container is not None or selector else detected_container(path),
             None,
             None,
             False,
@@ -775,10 +775,10 @@ def names_other_format(path, container) -> bool:
     return wrong
 
 
-def _detected_container(path) -> str | None:
-    """The container type tttrlib detects in *path* (a header read), for the cache key only.
+def detected_container(path) -> str | None:
+    """The container type tttrlib detects in *path* (a header read), or ``None``.
 
-    A read that names the type ("PTU") and one that lets tttrlib detect it are the same
+    In the cache key: a read that names the type ("PTU") and one that lets tttrlib detect it are the same
     reading; keyed apart, the burst search re-read the file its own preview had just read.
     """
     import tttrlib

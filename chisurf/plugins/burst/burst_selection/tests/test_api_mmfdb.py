@@ -1,8 +1,8 @@
-"""The raw-input MMFDB helpers live in the api layer (Qt-free).
+"""The raw-input MMFDB helpers live in the api layer (GUI-free).
 
 These helpers used to live in ``gui/tool.py`` (with ``register_result``/``MFDatabase``
 imported into the view). They were moved to ``api/mmfdb.py`` so the GUI calls the api
-only; this module exercises them headlessly (no Qt), which also asserts the api/cli
+only; this module exercises them headlessly (no GUI toolkit), which also asserts the api/cli
 layer imports without a Qt binding.
 """
 

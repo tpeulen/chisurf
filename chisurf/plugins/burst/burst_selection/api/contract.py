@@ -87,10 +87,8 @@ def analysis_request_from_payload(payload: dict[str, Any]) -> AnalysisRequest:
         settings=settings,
         output_dir=payload.get("output_dir"),
         container_dirs={str(k): str(v) for k, v in (payload.get("container_dirs") or {}).items()},
-        legacy_output=bool(payload.get("legacy_output", False)),
-        legacy_output_folder_name=payload.get("legacy_output_folder_name"),
+        store=bool(payload.get("store", True)),
         selected_setup=payload.get("selected_setup"),
-        legacy_parameters=payload.get("legacy_parameters") or {},
         mmfdb=_mmfdb_context_from_payload(payload),
     )
 
@@ -209,10 +207,8 @@ def contract_descriptor() -> dict[str, Any]:
                     "settings": {"$ref": "#/definitions/AnalysisSettings"},
                     "output_dir": {"type": ["string", "null"]},
                     "container_dirs": {"type": "object"},
-                    "legacy_output": {"type": "boolean"},
-                    "legacy_output_folder_name": {"type": ["string", "null"]},
+                    "store": {"type": "boolean"},
                     "selected_setup": {"type": ["string", "null"]},
-                    "legacy_parameters": {"type": "object"},
                     "mmfdb": {"$ref": "#/definitions/MMFDBContext"},
                 },
             },
@@ -286,9 +282,6 @@ def contract_descriptor() -> dict[str, Any]:
                     "photon_filter": {"type": "object"},
                     "burst_detection": {"type": "object"},
                     "gmm": {"$ref": "#/definitions/GMMSettings"},
-                    "output_formats": {"type": "array", "items": {"type": "string"}},
-                    "zip_output": {"type": "boolean"},
-                    "remove_folder": {"type": "boolean"},
                 },
             },
             "GMMSettings": {

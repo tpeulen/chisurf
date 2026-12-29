@@ -195,7 +195,7 @@ histogram's **Bins** sit in the **Histogram** panel.
 The **Burst Selection** tab lists the inputs and says where results go. The window stores the
 burst runs in the project, beside the photons of each measurement; they are saved with it. From
 the command line, `csc burst-selection analyze *.spc` writes them into `m000.pto` beside
-`m000.spc`. The old `bi4_bur/` folder is written only when you ask for it
+`m000.spc`. Programs that read `bi4_bur/` folders get one from **Burst folder export**
 ([Exporting burst data](34_exporting_burst_data.md)).
 The ten files above gave 1130 bursts from 1 791 775 photons (264 806
 selected) in `sliding_window_All 0.1500#60/`; `m000.spc` alone gives 71 bursts

@@ -584,6 +584,18 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Removed
 
+- **Burst searches write containers only.** *Zip output*, *Remove folder* and the choice of output formats are gone, with
+  `--format` and `--legacy-output` of `csc burst-selection` and `output_formats`, `legacy_output` and
+  `legacy_output_folder_name` of the server's method. `--output-dir` names the folder of the containers; `"store": false`
+  searches without writing. **Burst folder export** writes a folder for other programs, and MMFDB registers the container.
+
+- **Burst Fusion has no output folder and no file type to set.** The fused bursts are a new run of the measurement's
+  container, also when the bursts came from a burst folder; that folder is only read. The options `--output` and
+  `--file-type` of `csc burst-fusion` are gone.
+
+- **BID→Analysis writes the container and nothing beside it.** The `Info` folder, *Unique output folder* and *ZIP output*
+  are gone; `convert_bid_file` returns the container and refuses a list that holds no burst of the measurement.
+
 - **ChiSurf no longer patches NumPy on import.** It wrote the NumPy 1 aliases back into the `numpy` module, so every library in the process saw a NumPy that was not the one it was installed against, and code here could be written against names its NumPy does not have. The eight call sites that relied on it (`np.trapz` in the Förster overlap integral and the light-path spectral propagation, `np.bool8` in ndxplorer) use the current spellings.
 
 - **The fake `distutils` for Python 3.12 is gone.** Importing ChiSurf injected stand-in `distutils`, `distutils.version` and `distutils.spawn` modules into `sys.modules`. It was already dead: setuptools ships `_distutils_hack`, so the real import resolves, and `mdtraj` — the package it named as its reason — is not a dependency any more.

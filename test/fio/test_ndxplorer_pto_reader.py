@@ -33,6 +33,7 @@ from chisurf.plugins.burst.burst_selection.api.models import (
     PhotonFilterSettings,
 )
 from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
+from chisurf.plugins.core.formats.fluorescence.burst_folder_export import export_burst_folder
 
 DATA = (
     Path(__file__).resolve().parents[2]
@@ -51,7 +52,6 @@ pytestmark = pytest.mark.skipif(not SPC.exists(), reason="no BH SPC test data")
 
 def _settings(min_photons: int = 60) -> AnalysisSettings:
     s = AnalysisSettings()
-    s.output_formats = ["pto", "bur"]
     s.photon_filter = PhotonFilterSettings(
         channels=[],
         filter_active=True,
@@ -68,16 +68,17 @@ def _settings(min_photons: int = 60) -> AnalysisSettings:
 def analysed(tmp_path: Path) -> dict:
     source = tmp_path / SPC.name
     source.write_bytes(SPC.read_bytes())
-    result = analyze_request(
-        AnalysisRequest(files=[str(source)], settings=_settings(), legacy_output=True)
-    )
-    return result.output_paths
+    result = analyze_request(AnalysisRequest(files=[str(source)], settings=_settings()))
+    container = result.output_paths["pto"]
+    export_burst_folder(container, tmp_path / "folder")
+    run = Path(result.output_paths["output_folder"]).name
+    return {"pto": container, "folder": tmp_path / "folder" / run}
 
 
 def test_the_container_and_the_folder_hold_the_same_bursts(analysed: dict):
     from ndxplorer.io.reader import read_burst_analysis
 
-    from_folder = read_burst_analysis(analysed["output_folder"])
+    from_folder = read_burst_analysis(analysed["folder"])
     from_container = read_burst_analysis(analysed["pto"])
 
     assert from_container.size == from_folder.size
@@ -90,7 +91,7 @@ def test_the_macro_time_column_arrives_in_seconds_either_way(analysed: dict):
     """
     from ndxplorer.io.reader import read_burst_analysis
 
-    from_folder = read_burst_analysis(analysed["output_folder"])
+    from_folder = read_burst_analysis(analysed["folder"])
     from_container = read_burst_analysis(analysed["pto"])
 
     column = "Mean Macro Time (s)"
@@ -104,13 +105,9 @@ def test_a_second_search_does_not_get_merged_into_the_first(tmp_path: Path):
 
     source = tmp_path / SPC.name
     source.write_bytes(SPC.read_bytes())
-    first = analyze_request(
-        AnalysisRequest(files=[str(source)], settings=_settings(20), legacy_output=False)
-    )
+    first = analyze_request(AnalysisRequest(files=[str(source)], settings=_settings(20)))
     container = first.output_paths["pto"]
-    second = analyze_request(
-        AnalysisRequest(files=[container], settings=_settings(200), legacy_output=False)
-    )
+    second = analyze_request(AnalysisRequest(files=[container], settings=_settings(200)))
 
     loaded = read_burst_analysis(container)
     assert loaded.size == second.metadata["n_bursts"]

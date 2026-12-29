@@ -2,19 +2,12 @@
 
 from __future__ import annotations
 
-import zipfile
 from pathlib import Path
 
 import tttrlib
 
-from chisurf.plugins.core.formats.fluorescence.burst import (
-    read_bur_file,
-    write_dataframe_to_bur,
-)
-from chisurf.plugins.core.formats.fluorescence.burst_container import (
-    deinterleave_bursts,
-    write_burst_artifact,
-)
+from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
 
 
 def load_tttr(
@@ -64,7 +57,7 @@ def load_tttr(
 
 
 def read_bur(path: str | Path):
-    """Read a ChiSurf ``.bur`` file into a pandas DataFrame.
+    """Read a ``.bur`` file into a table.
 
     Parameters
     ----------
@@ -73,25 +66,10 @@ def read_bur(path: str | Path):
 
     Returns
     -------
-    pandas.DataFrame
+    tttrlib.DataStore
         Burst summary table.
     """
     return read_bur_file(path)
-
-
-def write_bur(df, path: str | Path) -> None:
-    """Write a burst summary DataFrame as a ChiSurf ``.bur`` file.
-
-    Parameters
-    ----------
-    df : pandas.DataFrame or mapping of str to array
-        Burst summary table.
-    path : str or Path
-        Output path.
-    """
-    target = Path(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    write_dataframe_to_bur(df, target)
 
 
 def write_container(
@@ -106,16 +84,15 @@ def write_container(
 ) -> str:
     """Write the burst table into the measurement's own container.
 
-    One measurement is one file: the instrument data stays where it is, and the
-    bursts found in it become an artifact beside it rather than a `.bur` in a
-    directory whose name encodes the parameters. Re-running with the same
-    settings replaces that artifact in place; changing a setting adds one.
+    One measurement is one file: the bursts found in it become an artifact beside the
+    instrument data. Re-running with the same settings replaces that artifact in place;
+    changing a setting adds one.
 
     Parameters
     ----------
     source : str or Path
         The instrument file the bursts were found in.
-    df : pandas.DataFrame or mapping of str to array
+    df : tttrlib.DataStore or mapping of str to array
         Burst summary table.
     parameters : dict, optional
         The analysis settings. Their hash is the identity of the run.
@@ -132,13 +109,10 @@ def write_container(
         analysis container of the project: the photon dataset itself is linked or embedded by the
         project's own choice, so the container does not copy it a second time).
     run : str, optional
-        Name of this analysis inside the container -- the same string the
-        legacy layout uses for its directory. A container holds several
-        analyses of one measurement and they are addressed the way a folder's
-        are (``m000.pto/countrate_All 0.1500#60``); see
+        Name of this analysis inside the container. A container holds several analyses of
+        one measurement, addressed as ``m000.pto/countrate_All 0.1500#60``; see
         :mod:`chisurf.plugins.core.formats.fluorescence.burst_tree`. Empty stores the table
-        at the top level, which is what a container written before runs were
-        named looks like.
+        at the top level.
 
     Returns
     -------
@@ -150,10 +124,8 @@ def write_container(
     written = write_burst_artifact(
         source,
         df,
-        # The name a `.bur` would have had in the folder, and the table exactly
-        # as that file holds it -- interleave and all. A container mirrors the
-        # tree it replaces, so unpacking reproduces the file and a reader that
-        # has always applied the row stride keeps applying it.
+        # Named and laid out as the `.bur` of a burst folder (one zero row between the
+        # bursts): the burst folder export writes the table as it is.
         name=bur_artifact_name(run, Path(source).stem),
         deinterleave=False,
         artifact_kind="burst_table",
@@ -166,70 +138,6 @@ def write_container(
         raw_data=raw_data,
     )
     return written  # write_burst_artifact told the workspace (container-changed)
-
-
-def get_unique_folder_path(base_path: Path) -> Path:
-    """Return a path unique w.r.t. both the directory and a sibling ``.zip``.
-
-    If *base_path* exists or a sibling ``{base_path.name}.zip`` exists,
-    numeric suffixes (``_0``, ``_1``, …) are tried until a free name is found.
-
-    Parameters
-    ----------
-    base_path : Path
-        Desired output directory path.
-
-    Returns
-    -------
-    Path
-        Unique directory path.
-    """
-
-    def _name_taken(p: Path) -> bool:
-        return p.exists() or (p.parent / f"{p.name}.zip").exists()
-
-    if not _name_taken(base_path):
-        return base_path
-    counter = 0
-    while True:
-        candidate = base_path.parent / f"{base_path.name}_{counter}"
-        if not _name_taken(candidate):
-            return candidate
-        counter += 1
-
-
-def zip_output_folder(output_folder: Path, zip_path: str | Path | None = None) -> Path:
-    """Zip an output folder preserving relative paths, matching legacy format.
-
-    Parameters
-    ----------
-    output_folder : Path
-        Directory to zip.
-    zip_path : str or Path, optional
-        Desired zip path. If not given, ``{output_folder}.zip`` is
-        used (with ``_N`` suffix if that name is taken).
-
-    Returns
-    -------
-    Path
-        Path to the created zip file.
-    """
-    if not output_folder.exists() or not output_folder.is_dir():
-        raise FileNotFoundError(f"Output folder not found: {output_folder}")
-
-    if zip_path is None:
-        zip_path = get_unique_folder_path(output_folder).parent / f"{output_folder.name}.zip"
-
-    zip_path = Path(zip_path)
-    zip_path.parent.mkdir(parents=True, exist_ok=True)
-
-    with zipfile.ZipFile(str(zip_path), "w", zipfile.ZIP_DEFLATED) as zf:
-        for entry in sorted(output_folder.rglob("*")):
-            if entry.is_file():
-                rel = entry.relative_to(output_folder)
-                zf.write(entry, str(rel))
-
-    return zip_path
 
 
 def write_decay_container(

@@ -45,9 +45,6 @@ class BurstWorkflowContext:
     #: estimated. Written into each measurement's container with the bursts.
     calibration_report: dict[str, Any] = field(default_factory=dict)
 
-    if TYPE_CHECKING:  # no field: set by the hub when a search or fusion wrote a legacy tree
-        legacy_burst_folder: Path | None = field(init=False)
-
     def rows(self) -> dict[str, str]:
         """``{path: row}`` as the current setup shows them (:func:`.samples.resolve_row`)."""
         from .samples import resolve_row
@@ -154,87 +151,6 @@ def _without_curves(calibration: Mapping | None) -> dict[str, Any]:
     return out
 
 
-def folder_from_result(result: object) -> Path | None:
-    """The output folder named by a burst-selection result payload (``None`` if it names none that exists)."""
-    if not isinstance(result, dict):
-        return None
-    candidates: list[str] = []
-    for key in ("output_folder", "analysis_folder"):
-        value = result.get(key)
-        if isinstance(value, str):
-            candidates.append(value)
-    for nested_key in ("metadata", "output_paths"):
-        nested = result.get(nested_key) or {}
-        if isinstance(nested, dict):
-            value = nested.get("output_folder")
-            if isinstance(value, str):
-                candidates.append(value)
-    for candidate in candidates:
-        path = Path(candidate)
-        if path.exists() and path.is_dir():
-            return path
-    return None
-
-
-def materialize_handoff(
-    context: BurstWorkflowContext,
-    frames_by_file: Mapping[Any, Any],
-    run_name: str | None = None,
-) -> list[Path] | None:
-    """Give the later steps something to read the bursts from when the search wrote no folder.
-
-    The workflow stores bursts in `.pto` containers, end to end, so the hand-off is the containers
-    themselves — never a folder of `.bur` tables. For a `.pto` source that is the container itself: it
-    already holds the bursts, beside the photons they were found in, and every downstream read goes
-    through ``read_burst_analysis``, which opens one. Anything else gets a container written beside
-    each measurement (a vendor file has nowhere to keep the bursts); a user who needs the old folder
-    layout asks the exporter for it afterwards (the PTO inspector's **Export legacy…**, or
-    ``csc csg_pto_inspect export-burst-folder``), the way every other old format is reached.
-
-    Returns the burst sources to adopt (the first is what the status line and the later steps name),
-    or ``None`` when there is nothing to hand on. *frames_by_file* maps a raw file (path or its
-    string) to its burst table.
-    """
-    if not frames_by_file:
-        return None
-    raw_files = [Path(p) for p in context.raw_files] or [Path(p) for p in frames_by_file.keys()]
-    if not raw_files:
-        return None
-
-    from chisurf.plugins.core.formats.pto import SUFFIX
-
-    containers = [p for p in raw_files if p.suffix.lower() == SUFFIX]
-    if containers and len(containers) == len(raw_files):
-        # One container is one measurement; the later steps take the first and read the rest the same way.
-        return [containers[0]]
-
-    from chisurf.plugins.burst.burst_selection.api.io import write_container
-
-    written: list[Path] = []
-    for raw_path in raw_files:
-        frame = None
-        for key in (raw_path.resolve(), raw_path, str(raw_path.resolve()), str(raw_path)):
-            frame = frames_by_file.get(key)
-            if frame is not None:
-                break
-        if frame is None:
-            continue
-        try:
-            written.append(
-                Path(
-                    write_container(
-                        raw_path,
-                        frame,
-                        parameters=context.to_payload(),
-                        run=run_name or "",
-                    )
-                )
-            )
-        except Exception as exc:  # noqa: BLE001 - a container that will not write leaves no hand-off
-            logger.warning(f"Could not write the container for {raw_path}: {exc}")
-    return written or None
-
-
 def files_without_bursts(files, tables: Mapping[str, Any]) -> list[Path]:
     """The *files* a burst search found nothing in, by its burst *tables* ``{file: table}``."""
     from chisurf.core.datastore import row_count
@@ -318,14 +234,8 @@ def burst_sources(context: BurstWorkflowContext) -> list[Path]:
 
 
 def analysis_path(context: BurstWorkflowContext) -> Path | None:
-    """The burst analysis a folder-taking tool should read: the folder, or the newest usable run of a container.
-
-    While the folder-reading steps are moved onto containers, a search that also wrote
-    a legacy ``.bur`` tree keeps those steps fed: they read ``legacy_burst_folder``.
-    """
-    legacy = getattr(context, "legacy_burst_folder", None)
-    if legacy is not None and Path(legacy).is_dir():
-        return Path(legacy)
+    """The burst analysis the later steps read: the run chosen, or the newest usable run of a
+    container; a burst folder as it is."""
     folder = context.burst_folder
     if folder is None:
         return None
@@ -342,7 +252,5 @@ __all__ = [
     "analysis_path",
     "burst_sources",
     "files_without_bursts",
-    "folder_from_result",
-    "materialize_handoff",
     "searched_runs",
 ]

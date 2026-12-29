@@ -1,4 +1,4 @@
-"""Qt-free view model for the ALEX Suite titration panel.
+"""GUI-free view model for the ALEX Suite titration panel.
 
 Holds the concentration/file table, runs
 :func:`~chisurf.plugins.burst.alex_suite.api.titration.run_titration`, and turns

@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from chisurf.plugins.core.formats.analysis_path import list_runs
+
 
 def test_eb_demo_cache_checks_effective_seed_and_every_member(tmp_path, monkeypatch):
     """A parameter mismatch or damaged bytes regenerates the stacked raw input."""
@@ -47,11 +49,11 @@ def test_eb_failed_writer_preserves_the_previous_complete_cache(tmp_path, monkey
     assert demo._cache_is_good(path, demo.DEMO)
 
 
-@pytest.mark.parametrize("damage", ("raw", "bur", "reading", "seed", "search", "overwrite"))
+@pytest.mark.parametrize("damage", ("raw", "bursts", "seed", "search", "overwrite"))
 def test_fusion_cache_requires_configuration_and_complete_measurement(
     tmp_path, monkeypatch, damage
 ):
-    """The physical stream, BUR and reading manifest all belong to one declared search."""
+    """The photon file and the burst run belong to one declared search."""
     from chisurf.plugins.burst.burst_fusion import demo
 
     settings = {"n_molecules": 30, "duration_s": 2.0}
@@ -62,20 +64,17 @@ def test_fusion_cache_requires_configuration_and_complete_measurement(
     modified = source.stat().st_mtime_ns
     assert demo.make_demo(tmp_path, settings=settings) == folder
     assert source.stat().st_mtime_ns == modified
-    bur = folder / "bi4_bur" / (demo.DEMO_STEM + ".bur")
-    bur_data = bur.read_bytes()
     if damage == "raw":
         source.write_bytes(raw[: len(raw) // 2])
-    elif damage == "bur":
-        bur.unlink()
-    elif damage == "reading":
-        (folder / "Info" / "analysis.json").unlink()
+    elif damage == "bursts":
+        folder.parent.unlink()
     elif damage == "seed":
         settings["seed"] = 7
     elif damage == "search":
         monkeypatch.setitem(demo.SEARCH, "min_photons", 120)
-    assert demo.make_demo(tmp_path, overwrite=damage == "overwrite", settings=settings) == folder
-    after = demo.read_demo(folder)
+    again = demo.make_demo(tmp_path, overwrite=damage == "overwrite", settings=settings)
+    after = demo.read_demo(again)
+    assert list_runs(folder.parent) == [again.name], "one search, one run"
     assert demo._cache_is_good(tmp_path, {**demo.DEMO, **settings}, demo.SEARCH)
     assert after["parameters"] == {**demo.DEMO, **settings}
     assert after["search"] == demo.SEARCH
@@ -84,11 +83,9 @@ def test_fusion_cache_requires_configuration_and_complete_measurement(
     else:
         assert source.read_bytes() == raw
     if damage == "search":
-        assert bur.read_bytes() != bur_data
+        assert after["bursts"] < before["bursts"]
     elif damage != "seed":
-        assert after["bursts"] == before["bursts"], (
-            "Regeneration must not append duplicate BUR rows"
-        )
+        assert again == folder and after["bursts"] == before["bursts"]
 
 
 @pytest.mark.parametrize("failure", ("writer", "search", "cancel"))
@@ -130,18 +127,18 @@ def test_fusion_regeneration_failure_retains_previous_complete_cache(
         str(p.relative_to(tmp_path)): p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()
     } == original
     assert demo._cache_is_good(tmp_path, {**demo.DEMO, **settings}, demo.SEARCH)
-    assert folder.is_dir()
+    assert list_runs(folder.parent) == [folder.name]
 
 
 def test_fusion_default_primary_and_settings_folder(tmp_path, monkeypatch):
-    """The primary input is the ordinary searched analysis folder, not a metadata dict."""
+    """The primary input is the burst run of an ordinary search, not a metadata dict."""
     from chisurf.plugins.burst.burst_fusion import demo
 
     monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path))
     assert demo.demo_folder() == tmp_path / "demos" / "burst_fusion"
     folder = demo.make_demo()
     assert isinstance(folder, Path)
-    assert folder.parent == demo.demo_folder()
+    assert folder.parent.parent == demo.demo_folder()
     record = demo.read_demo(folder)
     assert record["truth"]["n_molecules"] == 300
     assert record["bursts"] == 419

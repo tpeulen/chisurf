@@ -256,7 +256,7 @@ def _write_info(
         describe_tttr_source,
         write_analysis_manifest,
     )
-    from chisurf.plugins.core.formats.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import detected_container, open_tttr
 
     settings = entry["settings"]
     reading = {k: settings[k] for k in (STORED_WINDOWS_KEY, "detectors") if settings.get(k)}
@@ -277,7 +277,11 @@ def _write_info(
             written.append(folder / "Info" / f"{raw.stem}.mti")
         sources.append(
             describe_tttr_source(
-                raw, tttr, settings={**reading, "macro_time_resolution": resolution}
+                raw,
+                tttr,
+                # The type of the file named, not of the container its photons were read from.
+                container_type=detected_container(raw) or "",
+                settings={**reading, "macro_time_resolution": resolution},
             )
         )
     if sources:

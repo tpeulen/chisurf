@@ -126,7 +126,7 @@ Verification evidence and unresolved declaration debt are recorded in
 | Area | Status |
 |---|---|
 | Burst Selection `api/` package | Clean dataclass models, serialization, pure-algorithm core, JSON-safe I/O — the reference template |
-| Burst Selection `gui/tool.py` | Migrated GUI that uses `api/` layer (though still imports it directly) |
+| Burst Selection `gui/native.py` | The window; it calls the search through the RPC client |
 | ZMQ JSON-RPC server | Working transport, `ServiceDispatcher`, session state, event bus |
 | Core "namespace" RPC methods | `dataset.*`, `fit.*`, `parameter.*`, `project.*`, `session.*`, `model.*`, `graph.*` |
 | Plugin discovery | Import-free manifest-first discovery, AST legacy fallback, checked module/parent-package identity and fresh cached snapshots |
@@ -137,13 +137,10 @@ Verification evidence and unresolved declaration debt are recorded in
 | Problem | Detail |
 |---|---|
 | **Manifest completeness and ownership** | A manifest schema and safe loading boundary now exist. Cross-plugin dependency declarations and RPC namespace ownership still have audited inconsistencies; legacy AST metadata remains a compatibility fallback. |
-| **Manual RPC registration** | `server/app.py` hardcodes `register_burst_selection_services(dispatcher)`. Every new plugin would need the same treatment. Methods are not auto-discoverable. |
 | **`SessionState` is not JSON-safe** | Stores real Python objects (`datasets`, `fits` lists). `to_dict()` only returns counts/names, not full state. No plugin namespacing. |
-| **GUI imports core directly** | `gui/tool.py` calls `analyze_file()` directly from `api/selection.py`. No client/server boundary. Even with `--no-deps`, this prevents web frontend. |
 | **Method naming inconsistency** | Resolved for core methods: `server_methods.json` registers dotted names only (`dataset.list`, `fit.run`); the flat snake_case aliases are gone. Burst Selection uses `burst_selection.analyze_files` (dotted) — consistent with the convention but still not auto-registered. |
 | **No state patches** | GUI has no standardized way to learn about state changes. Events exist but aren't used for state sync. |
 | **No schema validation** | RPC method params/results have no formal schemas. `METHOD_SCHEMAS` is incomplete. |
-| **Duplicate legacy code paths** | `gui/legacy/burst_selector.py` (962 lines) is a full second implementation. |
 | **No standard job lifecycle** | Burst Selection's long-running jobs return JSON-RPC results directly. No job_id/progress/cancel contract. |
 | **Plugin template is Qt-only** | The cookiecutter template only generates `__init__.py` with `name`, no `manifest.json`, no `api/`, no `backend/`, no RPC methods. |
 
@@ -297,7 +294,7 @@ Every plugin MUST have a `manifest.json` in its root package directory. This rep
 
   "entrypoints": {
     "emtk": "chisurf.plugins.burst.burst_selection.gui.native:create_app",
-    "cli": "burst-selection=chisurf.plugins.burst.burst_selection.cli:cli",
+    "cli": "burst-selection=chisurf.plugins.burst.burst_selection.cli.main:cli",
     "services": "chisurf.plugins.burst.burst_selection.backend.services:register_services"
   },
 

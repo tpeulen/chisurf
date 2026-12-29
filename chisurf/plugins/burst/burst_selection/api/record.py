@@ -1,7 +1,6 @@
 """What is written down about a burst search, and the settings read back from it.
 
-A run is recorded in the measurement's container, in the ``Info`` file of a legacy folder and in
-the MMFDB database. Each record holds *every* setting of the search that ran, with the defaults
+A run is recorded in the measurement's container and in the MMFDB database. Each record holds *every* setting of the search that ran, with the defaults
 written out: a default is a property of the program, not of the run, and a later version may have
 another one (the search itself changed from the count-rate filter to the sliding window).
 

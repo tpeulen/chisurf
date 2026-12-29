@@ -1,39 +1,37 @@
-"""Fusing the bursts of a burst-analysis folder into a new folder.
+"""Fusing the bursts of a burst run into a new run of the same container.
 
 The step sits between burst selection and everything that consumes bursts. It
-reads a burst-analysis folder, decides which of its bursts the *same molecule*
+reads burst runs, decides which of their bursts the *same molecule*
 produced (via the recurrence ``P_same(tau)`` curve — see
-:mod:`chisurf.core.fluorescence.burst.fusion`), and writes a **new** analysis
-folder in which each such run of bursts is one burst.
+:mod:`chisurf.core.fluorescence.burst.fusion`), and writes a **new** run
+in which each such group of bursts is one burst. The bursts of a burst folder are
+first stored as a run in the container of each measurement, then fused there.
 
 Two properties make it safe to drop into the pipeline:
 
-* **It never edits the source folder's bursts.** The fused bursts go to a new
-  folder, so the un-fused analysis stays exactly as it was and a threshold can
-  be tried, looked at, and thrown away. The only thing written back into the
-  source is an optional ``fu4`` companion recording which fused burst each
-  original burst went into — a per-burst column, the burst-companion contract's
-  own unit, so a browser or ndX can colour the original bursts by their group.
-* **The emitted ``.bur`` is re-derived from the photons**, not arithmetic on the
-  source table. A burst on disk is one ``(first photon, last photon)`` interval,
+* **It never edits the source run's bursts.** The fused bursts are a run of their
+  own, so the un-fused analysis stays exactly as it was and a threshold can
+  be tried, looked at, and thrown away. The only thing added to the
+  source run is an optional table recording which fused burst each
+  original burst went into, so a browser or ndX can colour the original bursts
+  by their group.
+* **The fused burst table is re-derived from the photons**, not arithmetic on the
+  source table. A burst is one ``(first photon, last photon)`` interval,
   so a fused burst is the span across its fragments and *contains the photons
   between them*; every column — durations, per-detector counts, window rates,
   mean micro times — has to be recomputed over that span or the fused table
   would disagree with the photons any downstream step reads. That is what
   :func:`~chisurf.plugins.core.formats.fluorescence.burst.generate_burst_dataframe` does,
-  and it is the same writer burst selection itself uses, so the fused folder is
-  a burst folder in every respect: BVA, 2CDE, the MLE and H2MM read it with no
+  and it is what burst selection itself uses, so the fused run is
+  a burst run in every respect: BVA, 2CDE, the MLE and H2MM read it with no
   idea that fusion happened.
 """
 
 from __future__ import annotations
 
-import json
 import logging
 import pathlib
-import time
 from collections import OrderedDict
-from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
@@ -48,7 +46,6 @@ from chisurf.core.datastore import (
     row_count,
     store_from_arrays,
     take_where,
-    write_csv_table,
 )
 from chisurf.core.fluorescence.burst.fusion import (
     fuse_burst_frame,
@@ -58,39 +55,23 @@ from chisurf.core.fluorescence.burst.fusion import (
     group_slices,
 )
 from chisurf.core.fluorescence.burst.photons import is_sentinel_file_reference
-from chisurf.core.fluorescence.excitation import (
-    STORED_WINDOWS_KEY,
-    applied_windows,
-    stored_micro_time_windows,
-)
+from chisurf.core.fluorescence.excitation import applied_windows, stored_micro_time_windows
 from chisurf.plugins.core.formats.fluorescence.burst import (
     generate_burst_dataframe,
     read_bur_file,
-    write_mti_summary,
 )
 from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
-    describe_tttr_source,
     read_analysis_manifest,
     reading_settings_for,
-    write_analysis_manifest,
 )
 
 from ..api.models import FusionAnalysis, FusionSettings, MeasurementFusion
 
 logger = logging.getLogger(__name__)
 
-#: The run (analysis name inside the container) that holds how each *fused*
-#: burst was assembled. Its rows are on the fused bursts' grid, not the source
-#: bursts', which is why it is a run of its own -- as the legacy layout's new
-#: output folder was.
-FUSED_RUN = "fused"
-
-#: Record of the run, written into the fused folder's ``Info``.
-FUSION_INFO = "fusion.json"
-
 
 class FusionError(RuntimeError):
-    """Raised when a folder cannot be fused or written."""
+    """Raised when bursts cannot be fused or written."""
 
 
 # ── reading a burst folder ──────────────────────────────────────────────────
@@ -174,7 +155,7 @@ def proximity_ratios(frame) -> np.ndarray | None:
 
 def is_run_source(source) -> bool:
     """Whether *source* names a measurement container or a burst run in one (``m000.pto/<run>``)
-    rather than a legacy burst-analysis folder."""
+    rather than a burst folder."""
     from chisurf.plugins.core.formats.analysis_path import is_container_path
 
     return is_container_path(source)
@@ -242,12 +223,12 @@ def analyze_runs(
 def analyze(
     analysis_folder, settings: FusionSettings | None = None, cancel_check=None
 ) -> FusionAnalysis:
-    """Decide which bursts of a folder fuse, without writing anything.
+    """Decide which bursts of a burst run fuse, without writing anything.
 
     Parameters
     ----------
     analysis_folder : path-like
-        A burst-analysis folder (or its ``bi4_bur`` directory).
+        A burst run (``m000.pto/<run>``) or a burst folder (or its ``bi4_bur`` directory).
     settings : FusionSettings, optional
         Fusion settings; defaults are used when omitted.
 
@@ -351,7 +332,7 @@ def capped_window(tau_max_s: float, settings: FusionSettings) -> float:
     The probability answers "same molecule?"; the cap answers "at what cost?".
     At low concentration ``P_same`` stays above any reasonable threshold out to
     tens of milliseconds, and bridging such a gap is *correct* about the molecule
-    while being ruinous for the burst — a ``.bur`` row is one interval, so those
+    while being ruinous for the burst — a burst is one interval, so those
     milliseconds of background end up inside it. Capping keeps the step to the
     case it exists for: a single passage the search cut in two.
     """
@@ -378,28 +359,7 @@ def _ratio_statistics(before, after) -> dict[str, Any]:
     return out
 
 
-# ── writing the fused folder ────────────────────────────────────────────────
-
-
-def default_output_folder(analysis: FusionAnalysis) -> pathlib.Path:
-    """Sibling folder name a fused analysis lands in by default.
-
-    The threshold is in the name because it is the only choice that changes the
-    result, and a run at a second threshold must not silently overwrite the
-    first.
-    """
-    from chisurf.plugins.burst.burst_selection.api.io import get_unique_folder_path
-
-    root = pathlib.Path(analysis.folder)
-    return get_unique_folder_path(
-        root.parent / f"{root.name}_fused_p{analysis.settings.threshold:.2f}"
-    )
-
-
-def reading_settings(analysis_folder, source_name: str) -> dict[str, Any]:
-    """Return the recorded reading settings of one measurement of a burst folder."""
-    manifest = read_analysis_manifest(analysis_root(analysis_folder))
-    return reading_settings_for(source_name, manifest)
+# ── writing the fused run ───────────────────────────────────────────────────
 
 
 def _detector_definition(
@@ -407,17 +367,17 @@ def _detector_definition(
     source_name: str,
     detectors: dict[str, Any] | None,
     windows: dict[str, Any] | None,
-) -> tuple[dict[str, Any], dict[str, Any], float | None, str | None]:
-    """Resolve detectors, the windows record, macro-time resolution and container type.
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The detectors and the windows record of one measurement of a burst folder.
 
-    Explicit arguments win (*windows* is a ``tttrlib.micro_time_windows`` record); otherwise the
-    burst folder's own reading manifest is used -- its windows record, or for a manifest written
-    before the channel width was recorded, its bare windows and gates as a record of unknown
-    width (raw channels; the pre-flight says so). Without either there is nothing to regenerate the per-detector columns
-    from, and a fused table missing them would quietly break every downstream
-    step — so this raises rather than writing a table that only looks right.
+    Explicit arguments win (*windows* is a ``tttrlib.micro_time_windows`` record); otherwise what
+    the folder's ``Info/analysis.json`` records is used. Without either there is nothing to
+    regenerate the per-detector columns from, and a fused table missing them would quietly break
+    every downstream step — so this raises rather than writing a table that only looks right.
     """
-    entry = reading_settings(analysis.folder, source_name)
+    entry = reading_settings_for(
+        source_name, read_analysis_manifest(analysis_root(analysis.folder))
+    )
     recorded = dict(entry.get("settings") or {})
     resolved_detectors = detectors if detectors is not None else recorded.get("detectors") or {}
     resolved_windows = (
@@ -425,16 +385,51 @@ def _detector_definition(
         if windows is not None
         else stored_micro_time_windows(recorded)
     )
-    resolution = recorded.get("macro_time_resolution") or entry.get("macro_time_resolution")
-    container = entry.get("container_type")
     if not resolved_detectors:
         raise FusionError(
-            f"no detector definition for {source_name}: the source folder has no "
-            "reading manifest (Info/analysis.json), so the fused burst table "
+            f"no detector definition for {source_name}: the burst folder has no "
+            "Info/analysis.json, so the fused burst table "
             "cannot be regenerated. Pass the detector setup explicitly (the "
             "workflow's channel definition supplies it in the GUI)."
         )
-    return resolved_detectors, resolved_windows, resolution, container
+    return resolved_detectors, resolved_windows
+
+
+def _photon_file(analysis: FusionAnalysis, source_name: str, data_folder) -> pathlib.Path:
+    """The photon file *source_name* of a burst folder, or the container made from it."""
+    folder = pathlib.Path(data_folder) if data_folder else pathlib.Path(analysis.folder).parent
+    path = folder / source_name
+    for candidate in (path, path.with_suffix(".pto")):
+        if candidate.exists():
+            return candidate
+    raise FusionError(
+        f"raw measurement {path} not found — the fused burst table is "
+        "regenerated from the photons, so the source data must be readable"
+    )
+
+
+def _store_folder_bursts(analysis: FusionAnalysis, detectors, windows, data_folder) -> None:
+    """Store the bursts of a burst folder as a run in the container of each measurement.
+
+    The run has the folder's name and records the detectors and windows. The run addresses go
+    into ``analysis.sources``: from there on the analysis is one of container runs.
+    """
+    from chisurf.plugins.burst.burst_selection.api.io import write_container
+    from chisurf.plugins.core.formats.analysis_path import run_path
+    from chisurf.plugins.core.formats.fluorescence.burst_container import new_run_name
+
+    name = pathlib.Path(analysis.folder).name
+    bursts = [m for m in analysis.measurements if row_count(m.source)]
+    planned = []
+    for measurement in bursts:  # everything is checked before anything is written
+        source_name = str(np.asarray(measurement.source["First File"])[0])
+        det, win = _detector_definition(analysis, source_name, detectors, windows)
+        planned.append((measurement, _photon_file(analysis, source_name, data_folder), det, win))
+    for measurement, photons, det, win in planned:
+        parameters = {"burst_folder": name, "detectors": det, "micro_time_windows": win}
+        run = new_run_name(photons, name, parameters)
+        container = write_container(photons, measurement.source, parameters=parameters, run=run)
+        analysis.sources[measurement.stem] = run_path(container, run)
 
 
 def _merged_intervals(
@@ -497,9 +492,9 @@ def preflight_source(
 ) -> dict[str, Any] | None:
     """The first measurement the writer would regenerate, opened, with the definition it would use.
 
-    Resolved as :func:`write_fused_runs` / :func:`write_fused_analysis` resolve it (explicit
-    arguments, else a legacy folder's reading manifest), so the GUI can run the window pre-flight
-    before anything is written.
+    Resolved as :func:`write_fused_runs` resolves it (explicit arguments, else what a burst
+    folder's ``Info/analysis.json`` records), so the GUI can run the window pre-flight before
+    anything is written.
 
     Returns
     -------
@@ -529,18 +524,10 @@ def preflight_source(
                     "windows": as_micro_time_windows(windows),
                 }
             source_name = str(np.asarray(frame["First File"])[0])
-            det, win, _resolution, container_type = _detector_definition(
-                analysis, source_name, detectors, windows
-            )
-            data_dir = (
-                pathlib.Path(data_folder) if data_folder else pathlib.Path(analysis.folder).parent
-            )
-            path = data_dir / source_name
-            if not path.exists():
-                return None
+            det, win = _detector_definition(analysis, source_name, detectors, windows)
             return {
                 "name": source_name,
-                "tttr": open_tttr(path, container_type or _file_type(analysis)),
+                "tttr": open_tttr(_photon_file(analysis, source_name, data_folder)),
                 "detectors": dict(det),
                 "windows": win,
             }
@@ -549,357 +536,9 @@ def preflight_source(
     return None
 
 
-def _file_type(analysis: FusionAnalysis) -> str | None:
-    """The TTTR container type the settings name (``None``: detect it from the file)."""
-    file_type = analysis.settings.file_type
-    return None if not file_type or file_type.lower() == "auto" else file_type
-
-
-def write_fused_analysis(
-    analysis: FusionAnalysis,
-    output_folder=None,
-    detectors: dict[str, Any] | None = None,
-    windows: dict[str, Any] | None = None,
-    data_folder=None,
-) -> dict[str, Any]:
-    """Write a fused analysis as a new burst-analysis folder.
-
-    Parameters
-    ----------
-    analysis : FusionAnalysis
-        The result of :func:`analyze`.
-    output_folder : path-like, optional
-        Target folder; a threshold-named sibling of the source by default.
-    detectors, windows : dict, optional
-        Detector definition and the windows record (``tttrlib.micro_time_windows``) to
-        regenerate the burst columns with. Default: whatever the source folder's reading
-        manifest recorded.
-    data_folder : path-like, optional
-        Where the raw measurements live. Default: the source folder's parent,
-        the layout burst selection writes.
-
-    Returns
-    -------
-    dict
-        ``output_folder``, the ``bur_files`` written, per-measurement burst
-        counts and the resolved recurrence window.
-    """
-    from chisurf.plugins.core.formats.staging import open_tttr
-
-    target = pathlib.Path(output_folder) if output_folder else default_output_folder(analysis)
-    bur_dir = target / "bi4_bur"
-    bur_dir.mkdir(parents=True, exist_ok=True)
-    data_dir = pathlib.Path(data_folder) if data_folder else pathlib.Path(analysis.folder).parent
-
-    written: list[str] = []
-    per_measurement: dict[str, dict[str, int]] = {}
-    sources: list[dict[str, Any]] = []
-    warnings: list[str] = []
-
-    for measurement in analysis.measurements:
-        frame = measurement.source
-        if len(frame) == 0:
-            continue
-        source_name = str(np.asarray(frame["First File"])[0])
-        det, win, resolution, container = _detector_definition(
-            analysis, source_name, detectors, windows
-        )
-        path = data_dir / source_name
-        if not path.exists():
-            raise FusionError(
-                f"raw measurement {path} not found — the fused burst table is "
-                "regenerated from the photons, so the source data must be readable"
-            )
-        tttr = open_tttr(path, container or _file_type(analysis))
-        warning = window_warning(tttr, source_name, win, det)
-        if warning:
-            warnings.append(warning)
-
-        intervals, kept = _merged_intervals(frame, measurement.labels, len(tttr))
-        applied = applied_windows(win, det, tttr)
-        fused = generate_burst_dataframe(
-            intervals,
-            path,
-            tttr,
-            windows=applied["windows"],
-            detectors=applied["detectors"],
-            include_interleaved_zeros=True,
-            macro_time_resolution=resolution,
-        )
-        bur_path = bur_dir / f"{measurement.stem}.bur"
-        write_csv_table(bur_path, fused)
-        written.append(str(bur_path))
-        per_measurement[measurement.stem] = {
-            "bursts_before": int(len(frame)),
-            "bursts_after": int(len(intervals)),
-        }
-
-        run_parameters = analysis.settings.to_dict()
-        _write_fused_assembly(path, measurement, frame, intervals, kept, fused, run_parameters)
-        if analysis.settings.write_source_companion:
-            _write_source_groups(path, measurement, frame, run_parameters)
-
-        macro_times = tttr.macro_times
-        if len(macro_times):
-            write_mti_summary(
-                path,
-                target,
-                float(macro_times[-1]) * float(resolution or tttr.header.macro_time_resolution),
-                append=True,
-            )
-        sources.append(
-            describe_tttr_source(
-                path,
-                tttr,
-                container_type=container,
-                settings={
-                    STORED_WINDOWS_KEY: win,
-                    "detectors": dict(det),
-                    "macro_time_resolution": resolution,
-                },
-            )
-        )
-
-    _write_info(analysis, target, per_measurement)
-    if sources:
-        import chisurf
-
-        write_analysis_manifest(
-            target,
-            sources,
-            settings={
-                "burst_fusion": analysis.settings.to_dict(),
-                "fused_from": str(analysis.folder),
-                "tau_max_s": float(analysis.window.tau_max_s),
-                "tau_used_s": float(analysis.tau_used_s),
-            },
-            software_version=getattr(chisurf, "__version__", None),
-        )
-
-    logger.info(
-        "Burst fusion: %d -> %d bursts (P_same >= %.2f, gaps <= %.4g ms) -> %s",
-        analysis.statistics["n_bursts_before"],
-        sum(v["bursts_after"] for v in per_measurement.values()),
-        analysis.settings.threshold,
-        analysis.tau_used_s * 1e3,
-        target,
-    )
-    return {
-        "output_folder": str(target),
-        "bur_files": written,
-        "per_measurement": per_measurement,
-        "tau_max_s": float(analysis.window.tau_max_s),
-        "tau_used_s": float(analysis.tau_used_s),
-        "resolved": bool(analysis.window.resolved),
-        "warnings": warnings,
-    }
-
-
-def write_fusion_container(
-    source_path,
-    measurement: MeasurementFusion,
-    frame,
-    fused,
-    *,
-    parameters: dict | None = None,
-) -> str:
-    """Write the fused bursts and how they were assembled, in one container.
-
-    Fusion is the case the positional companion format could not express, in
-    both directions at once. A fused burst is **coarser** than the bursts it was
-    made from, so it does not fit their grid; and it has **several parents**,
-    which a one-row-per-burst companion has no way to name. The legacy writer
-    worked around both by putting the fused bursts in a new folder and writing
-    the membership back into the *source* analysis's directory -- mutating
-    somebody else's output to carry a relation the format could not hold.
-
-    Here the membership is an artifact of its own: one row per source burst
-    naming the fused burst it went into, joined by declared key. Nothing is
-    written outside this measurement.
-
-    Parameters
-    ----------
-    source_path : str or Path
-        The instrument file the original bursts were found in.
-    measurement : MeasurementFusion
-        Carries ``labels`` -- for each source burst, the fused burst it joined.
-    frame : pandas.DataFrame
-        The source bursts.
-    fused : pandas.DataFrame
-        The fused bursts.
-    parameters : dict, optional
-        The fusion settings; their hash is the identity of the run.
-
-    Returns
-    -------
-    str
-        Path of the container written.
-    """
-    from chisurf.plugins.core.formats.fluorescence.burst_container import (
-        deinterleave_bursts,
-        open_measurement,
-    )
-
-    labels = np.asarray(measurement.labels, dtype=int)
-    deinterleave_bursts(frame)
-    mapping = store_from_arrays(
-        {
-            "source_row": np.arange(labels.size, dtype=np.int64),
-            "fused_row": labels.astype(np.int64),
-        }
-    )
-
-    with open_measurement(source_path) as m:
-        bursts = m._f.find("bursts")
-        parents = [p for p in (m.instrument_uid, bursts) if p]
-        fused_uid = m.put_table(
-            "fused bursts",
-            deinterleave_bursts(fused),
-            artifact_kind="burst_table",
-            operation_type="burst_fusion",
-            # Same-molecule probability from the inter-burst lag distribution,
-            # thresholded -- which is what makes two bursts one, and is not
-            # derivable from `operation_type` alone.
-            algorithm="recurrence_probability",
-            row_grain="burst",
-            parameters=parameters,
-            derived_from=parents,
-        )
-        m.put_table(
-            "fusion membership",
-            mapping,
-            artifact_kind="row_mapping",
-            operation_type="burst_fusion",
-            # Same-molecule probability from the inter-burst lag distribution,
-            # thresholded -- which is what makes two bursts one, and is not
-            # derivable from `operation_type` alone.
-            algorithm="recurrence_probability",
-            row_grain="pair",
-            parameters=parameters,
-            derived_from=[bursts, fused_uid] if bursts else [fused_uid],
-            source_row_column="source_row",
-            target_row_column="fused_row",
-        )
-        return str(m.path)
-
-
-def _write_source_groups(source_path, measurement: MeasurementFusion, frame, parameters) -> None:
-    """Record each original burst's fused-burst membership in its container.
-
-    One row per source burst, so it is an ordinary burst-grain result of the
-    measurement. The legacy ``fg4`` companion is what
-    :func:`~chisurf.plugins.core.formats.fluorescence.burst_folder_export.export_burst_folder` makes of it.
-    """
-    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
-
-    labels = np.asarray(measurement.labels, dtype=int)
-    if labels.size == 0:
-        return
-    sizes = np.bincount(labels)
-    times = burst_times_s(frame)
-    lag = np.zeros(labels.size)
-    lag[1:] = np.diff(times) * 1e3
-    write_burst_artifact(
-        source_path,
-        store_from_arrays(
-            {
-                "Fusion Group": labels.astype(float),
-                "Fusion Group Size": sizes[labels].astype(float),
-                "Fusion Lag (ms)": lag,
-            }
-        ),
-        name="fusion groups",
-        artifact_kind="burst_table",
-        operation_type="burst_fusion",
-        row_grain="burst",
-        algorithm="recurrence_probability",
-        parameters=parameters,
-        derived_from="bursts",
-        units={"Fusion Lag (ms)": "milliseconds"},
-        deinterleave=False,
-    )
-
-
-def _write_fused_assembly(
-    source_path,
-    measurement: MeasurementFusion,
-    frame,
-    intervals: Sequence[tuple[int, int]],
-    kept: Sequence[np.ndarray],
-    fused,
-    parameters,
-) -> None:
-    """Record how each fused burst was assembled, as a run of its own.
-
-    ``Fused Bursts`` is 1 for a burst fusion left alone, so the column is a
-    filter downstream: keep only fused bursts, or only untouched ones, without
-    having to diff two folders. ``Fused Gap Photons`` is the price of the
-    span -- the photons that fall between the fragments and are now inside the
-    burst -- which is the number to look at when deciding whether a threshold
-    went too far.
-
-    One row per *fused* burst, so it is not on the source bursts' grid: it is
-    stored under the ``fused`` run, which is the folder the legacy layout wrote
-    these bursts into.
-    """
-    from chisurf.plugins.core.formats.analysis_path import artifact_name
-    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
-
-    if not intervals:
-        return
-    counts = numeric_column(frame, "Number of Photons")
-    rows = []
-    fused_rows = data_rows(fused)
-    span_photons = numeric_column(fused_rows, "Number of Photons")
-    for i, group in enumerate(kept):
-        signal = float(np.nansum(counts[group]))
-        span = float(span_photons[i]) if i < span_photons.size else signal
-        rows.append([float(len(group)), max(span - signal, 0.0)])
-    table = np.asarray(rows, dtype=float)
-    write_burst_artifact(
-        source_path,
-        store_from_arrays({"Fused Bursts": table[:, 0], "Fused Gap Photons": table[:, 1]}),
-        name=artifact_name(FUSED_RUN, "assembly"),
-        artifact_kind="burst_table",
-        operation_type="burst_fusion",
-        row_grain="burst",
-        algorithm="recurrence_probability",
-        parameters=parameters,
-        derived_from="bursts",
-        units={"Fused Gap Photons": "photons", "Fused Bursts": "counts"},
-        deinterleave=False,
-    )
-
-
-def _write_info(analysis: FusionAnalysis, target, per_measurement: dict[str, Any]) -> None:
-    """Write the human-readable record of the run into ``Info/``."""
-    info_dir = pathlib.Path(target) / "Info"
-    info_dir.mkdir(parents=True, exist_ok=True)
-    window = analysis.window
-    payload = {
-        "source_folder": str(analysis.folder),
-        "settings": analysis.settings.to_dict(),
-        "tau_max_s": float(window.tau_max_s),
-        "tau_used_s": float(analysis.tau_used_s),
-        "resolved": bool(window.resolved),
-        "statistics": analysis.statistics,
-        "per_measurement": per_measurement,
-        "p_same_curve": {
-            "tau_s": [float(v) for v in window.tau_s],
-            "p_same": [None if not np.isfinite(v) else float(v) for v in window.p_same],
-            "pairs": [float(v) for v in window.counts],
-        },
-        "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-    }
-    (info_dir / FUSION_INFO).write_text(
-        json.dumps(payload, indent=2, default=str), encoding="utf-8"
-    )
-
-
 def fuse_folder(
     analysis_folder,
     settings: FusionSettings | None = None,
-    output_folder=None,
     detectors: dict[str, Any] | None = None,
     windows: dict[str, Any] | None = None,
     data_folder=None,
@@ -909,19 +548,12 @@ def fuse_folder(
     Returns
     -------
     dict
-        The :func:`write_fused_analysis` payload plus the run statistics.
+        The :func:`write_fused_runs` payload plus the run statistics.
     """
     analysis = analyze(analysis_folder, settings)
-    if analysis.sources:
-        result = write_fused_runs(analysis, detectors=detectors, windows=windows)
-    else:
-        result = write_fused_analysis(
-            analysis,
-            output_folder=output_folder,
-            detectors=detectors,
-            windows=windows,
-            data_folder=data_folder,
-        )
+    result = write_fused_runs(
+        analysis, detectors=detectors, windows=windows, data_folder=data_folder
+    )
     result["statistics"] = analysis.statistics
     return result
 
@@ -929,8 +561,8 @@ def fuse_folder(
 def fused_run_name(source_run: str, settings: FusionSettings) -> str:
     """The run the fused bursts of *source_run* are written as.
 
-    The threshold is in the name, as it was in the legacy folder's, because it is the only choice
-    that changes the result: a fusion at a second threshold is a second run, not a replacement.
+    The threshold is in the name because it is the choice that changes the result: a fusion at a
+    second threshold is a second run, not a replacement.
     """
     return f"{source_run} fused p{settings.threshold:.2f}".strip()
 
@@ -939,8 +571,9 @@ def write_fused_runs(
     analysis: FusionAnalysis,
     detectors: dict[str, Any] | None = None,
     windows: dict[str, Any] | None = None,
+    data_folder=None,
 ) -> dict[str, Any]:
-    """Write a fusion of container runs as a new run of each container.
+    """Write a fusion of burst runs as a new run of each container.
 
     The fused bursts are regenerated from the photons over each fused span -- the same writer the
     burst search uses -- and stored as ``<source run> fused p<threshold>/bursts``, with how each was
@@ -950,6 +583,9 @@ def write_fused_runs(
 
     The detectors and windows are the ones given, else the setup each source run was searched with;
     the fused run records them, so the later steps find its setup as they find a search's.
+
+    The bursts of a burst folder are first stored as a run in the container beside each photon
+    file; *data_folder* is where the photon files are (default: beside the burst folder).
 
     Returns
     -------
@@ -965,6 +601,8 @@ def write_fused_runs(
     from chisurf.plugins.core.formats.fluorescence.burst_tree import TABLE
     from chisurf.plugins.core.formats.staging import open_tttr
 
+    if not analysis.sources:
+        _store_folder_bursts(analysis, detectors, windows, data_folder)
     parameters = analysis.settings.to_dict()
     runs: list[str] = []
     per_measurement: dict[str, dict[str, int]] = {}

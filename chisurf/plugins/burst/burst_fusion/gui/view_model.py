@@ -1,6 +1,6 @@
-"""Qt-free view-model behind the Burst Fusion tool.
+"""GUI-free view-model behind the Burst Fusion tool.
 
-Holds the source folder, the fusion settings and the last analysis, and exposes
+Holds the source run, the fusion settings and the last analysis, and exposes
 the plot/table/summary accessors the ``fusion.view.json`` layout binds to. All
 computation lives in :mod:`..core.fusion`; this class only decides *when* to run
 it and how to phrase the result.
@@ -11,9 +11,8 @@ The split between the two buttons is the point of the tool:
   and answers "what would this threshold do?" — the ``P_same`` curve, the
   window it implies, and what happens to the burst count, the photon counts and
   the proximity ratio. A threshold is meant to be tried several times here.
-* **Write fused folder** reopens the photon streams and emits the new burst
-  folder. That is the slow, irreversible half, and it is deliberately a separate
-  press.
+* **Run (Fuse)** reopens the photon streams and writes the new burst run. That is the slow
+  half, and it is deliberately a separate press.
 """
 
 from __future__ import annotations
@@ -43,7 +42,7 @@ _MARK = "#d62728"
 
 
 class FusionViewModel(WindowsPreflightMixin):
-    """State and logic of the Burst Fusion tool (no Qt)."""
+    """State and logic of the Burst Fusion tool (no GUI toolkit)."""
 
     def view_spec(self):
         """Resolve AutoForm's view spec from the authored ``fusion.view.json``."""
@@ -66,17 +65,17 @@ class FusionViewModel(WindowsPreflightMixin):
         self._demo: dict | None = None
 
         #: Detector definition supplied by the embedding workflow (channel page).
-        #: Without it the fused folder falls back to the source folder's manifest.
+        #: Without it the one recorded with the source run or folder is used.
         self.detectors: dict[str, Any] = {}
         self.windows: dict[str, Any] = {}
         #: The channel width (ps) the windows and gates are in (``None``: not known, raw).
         self.micro_time_resolution_ps: float | None = None
-        #: The definition the writer will regenerate the bursts with (the given one, or a legacy
+        #: The definition the writer will regenerate the bursts with (the given one, or a burst
         #: folder's recorded one), as resolved for the window pre-flight; ``None`` before.
         self._preflight_definition: dict[str, Any] | None = None
         #: The shared window check on the first measurement of the run (``None`` before one).
         self.windows_check = None
-        #: Called with the written folder so an embedding workflow can point its
+        #: Called with the written run so an embedding workflow can point its
         #: downstream steps at the fused bursts instead of the original ones.
         self.folder_written: Callable[[str], None] | None = None
 
@@ -162,7 +161,7 @@ class FusionViewModel(WindowsPreflightMixin):
 
     @property
     def pool_measurements(self) -> bool:
-        """Estimate one P_same curve for the whole folder rather than per file."""
+        """Estimate one P_same curve for all measurements rather than per file."""
         return bool(self.settings.pool_measurements)
 
     @pool_measurements.setter
@@ -202,7 +201,7 @@ class FusionViewModel(WindowsPreflightMixin):
 
     # ── the demo ───────────────────────────────────────────────────────
     def load_demo(self, progress: Callable[[float, str], None] | None = None) -> str:
-        """Generate (or reuse) the demo measurement and select its burst folder.
+        """Generate (or reuse) the demo measurement and select its burst run.
 
         The tour has to be walkable by someone who has not brought data yet, and
         fusion in particular cannot be judged without a number to check the
@@ -232,7 +231,7 @@ class FusionViewModel(WindowsPreflightMixin):
 
     @property
     def demo(self) -> dict | None:
-        """Ground truth of the loaded demo, or ``None`` for a real folder."""
+        """Ground truth of the loaded demo, or ``None`` for a real measurement."""
         if self._demo is None:
             return None
         if str(self._demo.get("folder", "")) != str(self.folder):
@@ -241,7 +240,7 @@ class FusionViewModel(WindowsPreflightMixin):
 
     # ── folder ─────────────────────────────────────────────────────────
     def set_folder(self, folder: str, more: Sequence[str] = ()) -> None:
-        """Point the tool at a burst-analysis folder, or at a burst run and *more* runs, the other
+        """Point the tool at a burst folder, or at a burst run and *more* runs, the other
         measurements of the same data set: one curve is estimated from all of them (or one each,
         :attr:`pool_measurements`), and each gets its own fused run.
 
@@ -327,28 +326,17 @@ class FusionViewModel(WindowsPreflightMixin):
         return self.write()
 
     def write(self) -> str:
-        """Write the fused bursts (a new run of the container, or a legacy folder) and return
-        its address."""
+        """Write the fused bursts as a new run of each container; the address of the first."""
         analysis = self._analysis if self._analysis is not None else self.analyze()
-        from ..core.fusion import write_fused_analysis, write_fused_runs
+        from ..core.fusion import write_fused_runs
 
-        if analysis.sources:
-            # A run of the project's analysis container: the fused bursts are a new run of it.
-            result = write_fused_runs(
-                analysis, detectors=self.detectors or None, windows=self.windows_record()
-            )
-            self._written = str(result["output_folder"])
-            self.written_runs = [str(r) for r in result.get("runs") or []]
-            self._emitted = self._read_runs(result.get("runs") or [])
-            self._register_runs(result.get("runs") or [])
-        else:
-            result = write_fused_analysis(
-                analysis,
-                detectors=self.detectors or None,
-                windows=self.windows_record(),
-            )
-            self._written, self.written_runs = str(result["output_folder"]), []
-            self._emitted = self._read_written(result.get("bur_files") or [])
+        result = write_fused_runs(
+            analysis, detectors=self.detectors or None, windows=self.windows_record()
+        )
+        self._written = str(result["output_folder"])
+        self.written_runs = [str(r) for r in result["runs"]]
+        self._emitted = self._read_runs(self.written_runs)
+        self._register_runs(self.written_runs)
         self._status = f"Fused bursts written to {self._written}"
         for warning in result.get("warnings") or []:
             self._status += f" Warning: {warning}"
@@ -405,7 +393,7 @@ class FusionViewModel(WindowsPreflightMixin):
 
     def windows_record(self) -> dict | None:
         """The windows record the writer applies (``tttrlib.micro_time_windows``); ``None``
-        without a definition (the source folder's reading manifest is used)."""
+        without a definition (the one recorded with the source is used)."""
         if not self.detectors and not self.windows:
             return None
         from tttrlib import micro_time_windows, setup_gates
@@ -477,28 +465,13 @@ class FusionViewModel(WindowsPreflightMixin):
                     "burst fusion: could not add %s to the workspace", run, exc_info=True
                 )
 
-    def _read_written(self, paths) -> list | None:
-        """Read the emitted burst tables back, so the plots show what was written."""
-        from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
-
-        from ..core.fusion import data_rows
-
-        frames = []
-        for path in paths:
-            try:
-                frames.append(data_rows(read_bur_file(path)))
-            except Exception:
-                logger.warning("burst fusion: could not read back %s", path, exc_info=True)
-                return None
-        return frames or None
-
     def _fused_frames(self) -> tuple[str, list]:
         """Return the frames the "after" curves are drawn from, and what to call them.
 
         Before writing, the fused side is the table-level preview: the fragments'
         own photons, summed. After writing it is the emitted table, which also
         counts the photons *between* the fragments — a fused burst is one
-        interval on disk. The label says which is on screen, because the two
+        interval. The label says which is on screen, because the two
         genuinely differ and the difference is the cost of fusing.
         """
         if self._emitted:
@@ -513,7 +486,7 @@ class FusionViewModel(WindowsPreflightMixin):
 
     @property
     def written_folder(self) -> str:
-        """The fused folder written by the last run (empty before the first)."""
+        """The address of the fused run written last (empty before the first)."""
         return self._written
 
     @property
@@ -798,10 +771,9 @@ def demo_run(demo: dict) -> str:
     from chisurf.core.project.analysis import container_dir
     from chisurf.plugins.burst.burst_selection.api.io import write_container
     from chisurf.plugins.core.formats.classify import container_entries
-    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
-    from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
 
-    folder = pathlib.Path(str(demo["folder"]))
+    source_run = pathlib.Path(str(demo["folder"]))
     photons = pathlib.Path(str(demo["source"]))
     uid = ""
     try:
@@ -809,17 +781,16 @@ def demo_run(demo: dict) -> str:
         uid = str(getattr(stream, "unique_identifier", "") or "")
     except Exception:  # noqa: BLE001 - no session: the run is still written and fused
         logger.debug("burst fusion: demo photons not added to the workspace", exc_info=True)
-    bur = sorted((folder / "bi4_bur").glob("*.bur"))[0]
     container = write_container(
         photons,
-        deinterleave_bursts(read_bur_file(bur)),
-        parameters={"demo": folder.name},
+        read_burst_table(source_run),
+        parameters={"demo": source_run.name},
         out_dir=container_dir(uid),
-        run=folder.name,
+        run=source_run.name,
         raw_data="sidecar",
     )
     runs = [address for kind, address in container_entries(container) if kind == "bursts"]
-    run = next((r for r in runs if r.endswith(folder.name)), runs[-1])
+    run = next((r for r in runs if r.endswith(source_run.name)), runs[-1])
     if uid:
         try:
             register_result(run, kind="bursts", result_of=uid)

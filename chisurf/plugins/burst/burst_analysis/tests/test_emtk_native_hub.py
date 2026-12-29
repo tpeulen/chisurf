@@ -231,8 +231,7 @@ def test_the_workflow_hands_every_step_its_input(hub, files):
         settle(drv)
         assert hub.errors.get(role) is None, (role, hub.errors.get(role))
     c = hub.children
-    # The search writes no legacy folder: every step reads the run of the analysis container.
-    assert ctx.legacy_burst_folder is None
+    # Every step reads the run of the analysis container.
     run = analysis_path(ctx)  # the search's run, named as the search names it
     assert run.parent.name == "m000.pto" and run.name.startswith("sliding_window_All 0.1500#60")
     assert c["variance"].model.run_path == canonical_address(run)
@@ -292,7 +291,7 @@ def test_a_fused_run_redirects_the_later_steps(hub, files):
     fusion = hub.children["fusion"]
     assert fusion.model.folder_written is not None
     fusion.model.folder_written(str(fused))  # what the step's Fuse button announces
-    assert hub.context.burst_folder == fused and hub.context.legacy_burst_folder is None
+    assert hub.context.burst_folder == fused
     assert hub.context.bur_files == [fused]  # the MLE steps read the fused run too
     assert hub.children["variance"].model.run_path == canonical_address(
         fused
@@ -425,9 +424,9 @@ print('QT-FREE OK')
     assert done.returncode == 0 and "QT-FREE OK" in done.stdout, (done.stdout + done.stderr)[-3000:]
 
 
-def test_the_pipeline_selection_shows_no_legacy_exports(hub, files):
-    """On the pipeline Burst Selection writes .pto only: no zipped folders, no flrCIF export, no
-    example or Clear (its files are step 1's) -- File > Data > Burst folder export has the legacy formats."""
+def test_the_pipeline_selection_leaves_out_what_step_1_has(hub, files):
+    """On the pipeline Burst Selection shows no flrCIF export, no example and no Clear: its
+    files are step 1's."""
     drv = Driver(hub, (1400, 900))
     hub.set_advanced(True)  # Advanced shows everything the pipeline step has
     hub.context.raw_files = list(files)
@@ -440,8 +439,6 @@ def test_the_pipeline_selection_shows_no_legacy_exports(hub, files):
         "metadata",
         "load_example",
         "toolAction_clear",
-        "zip_output",
-        "remove_folder",
     ):
         assert key not in shown, key
     # the files / runs / Run tab is the standalone tool's: in the pipeline step 1 has the files
@@ -450,9 +447,6 @@ def test_the_pipeline_selection_shows_no_legacy_exports(hub, files):
     hub.set_advanced(False)
     drv.draw(2)
     assert not selection.docks.is_shown("files")
-    selection.model.zip_output = selection.model.remove_folder = True
-    selection.run()
-    assert not selection.model.zip_output and not selection.model.remove_folder
 
 
 def test_the_steps_open_in_order(hub, files):

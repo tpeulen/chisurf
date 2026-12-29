@@ -38,8 +38,8 @@ class BurstRegistrationResult:
         Raw input artifacts keyed by normalized input file path.
     burst_table_artifacts : dict
         Primary burst table artifacts keyed by normalized input file path.
-    sidecar_artifacts : dict
-        Optional convenience outputs keyed by output role.
+    container_artifacts : dict
+        The containers the bursts were written into, keyed by normalized input file path.
     warnings : list
         Non-fatal registration warnings.
 
@@ -47,7 +47,7 @@ class BurstRegistrationResult:
 
     input_artifacts: dict[str, str] = field(default_factory=dict)
     burst_table_artifacts: dict[str, str] = field(default_factory=dict)
-    sidecar_artifacts: dict[str, str] = field(default_factory=dict)
+    container_artifacts: dict[str, str] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
 
@@ -207,7 +207,7 @@ class BurstMMFDBPipeline:
             registration.input_artifacts[input_path] = input_artifact_id
             self._register_burst_table(input_path, input_artifact_id, request, result, registration)
 
-        self._register_sidecars(request, result, registration)
+        self._register_containers(request, result, registration)
         return registration
 
     def _input_artifact_id(
@@ -300,20 +300,10 @@ class BurstMMFDBPipeline:
 
         """
         rows = _rows_for_input(result, input_path)
-        bur_path = _bur_path_for_input(result, input_path)
-        if not bur_path and not rows:
+        if not rows:
             return
-
-        data: str | bytes
-        data_format = ""
-        if bur_path:
-            data = bur_path
-        else:
-            # Use the native, interoperable .bur tabular encoding for in-memory
-            # results too. This keeps API/CLI/GUI output equivalent and avoids
-            # coupling registration to a Python-only dataframe codec.
-            data = write_csv_table(None, rows).encode("utf-8")
-            data_format = "bur"
+        # The .bur text form: any reader of delimited tables opens it.
+        data = write_csv_table(None, rows).encode("utf-8")
 
         from mmfdb.provenance.result_registry import register_result
 
@@ -331,7 +321,7 @@ class BurstMMFDBPipeline:
                 input_path,
                 calibrated_at=calibrated_at,
             ),
-            data_format=data_format,
+            data_format="bur",
             setup_id=request.mmfdb.setup_id,
             setup_version=request.mmfdb.setup_version,
             db=self.db,
@@ -343,13 +333,13 @@ class BurstMMFDBPipeline:
 
         registration.warnings.append(f"MMFDB did not register burst table for {input_path}.")
 
-    def _register_sidecars(
+    def _register_containers(
         self,
         request: AnalysisRequest,
         result: AnalysisResult,
         registration: BurstRegistrationResult,
     ) -> None:
-        """Register optional sidecar outputs after primary tables exist.
+        """Register the container each input's bursts were written into (what ndX opens).
 
         Parameters
         ----------
@@ -361,50 +351,28 @@ class BurstMMFDBPipeline:
             Mutable registration result.
 
         """
-        if not registration.burst_table_artifacts:
-            return
-
-        first_parent = next(iter(registration.burst_table_artifacts.values()))
-        global_roles = {"hdf5", "zip", "output_folder"}
-        for role in global_roles:
-            path = result.output_paths.get(role)
-            if path:
-                self._register_sidecar(role, path, first_parent, request, registration)
-
         for input_path, role_paths in result.output_paths_by_file.items():
             parent_id = registration.burst_table_artifacts.get(_normalize_path(input_path))
-            if not parent_id:
-                continue
-            for role, path in role_paths.items():
-                if role == "bur" or not path:
-                    continue
-                # Per-file directory roles (e.g. the shared ``Info`` / output
-                # folder) all point at the single run-level output directory, so
-                # registering one per file would list a multi-file run as many
-                # duplicate, UUID-named directory entries instead of one group.
-                # The run output folder is registered once above via
-                # ``global_roles``; skip per-file directories here.
-                if Path(path).is_dir():
-                    continue
-                sidecar_key = f"{_normalize_path(input_path)}:{role}"
-                self._register_sidecar(sidecar_key, path, parent_id, request, registration)
+            container = role_paths.get("pto")
+            if parent_id and container and Path(container).is_file():
+                self._register_container(input_path, container, parent_id, request, registration)
 
-    def _register_sidecar(
+    def _register_container(
         self,
-        role: str,
+        input_path: str,
         path: str,
         parent_artifact_id: str,
         request: AnalysisRequest,
         registration: BurstRegistrationResult,
     ) -> None:
-        """Register one optional sidecar path.
+        """Register one container.
 
         Parameters
         ----------
-        role : str
-            Stable output role.
+        input_path : str
+            The input file the bursts were found in.
         path : str
-            Output file or folder path.
+            The container.
         parent_artifact_id : str
             Parent burst-table artifact ID.
         request : AnalysisRequest
@@ -413,16 +381,12 @@ class BurstMMFDBPipeline:
             Mutable registration result.
 
         """
-        sidecar_path = Path(path)
-        is_file = sidecar_path.is_file()
-        kind = "processed_data" if is_file else "external_reference"
-        data = str(sidecar_path) if is_file else None
         calibrated_at = self._resolve_calibrated_at(request)
         metadata = {
             "plugin": "burst_selection",
             "contract_version": CONTRACT_VERSION,
-            "output_role": role,
-            "path": str(sidecar_path),
+            "output_role": "pto",
+            "path": str(path),
             "selected_setup": request.selected_setup,
             "setup_id": request.mmfdb.setup_id,
             "setup_version": request.mmfdb.setup_version,
@@ -431,22 +395,22 @@ class BurstMMFDBPipeline:
         from mmfdb.provenance.result_registry import register_result
 
         artifact_id = register_result(
-            kind=kind,
-            data=data,
+            kind="processed_data",
+            data=str(path),
             sample_id=request.mmfdb.sample_id,
             parent_artifact_id=parent_artifact_id,
             operation_type="burst_selection",
             metadata=metadata,
-            data_format=_sidecar_data_format(sidecar_path) if is_file else "directory",
+            data_format="pto",
             setup_id=request.mmfdb.setup_id,
             setup_version=request.mmfdb.setup_version,
             db=self.db,
             session=self.session,
         )
         if artifact_id:
-            registration.sidecar_artifacts[role] = artifact_id
+            registration.container_artifacts[_normalize_path(input_path)] = artifact_id
             return
-        registration.warnings.append(f"MMFDB did not register sidecar {role!r} at {path}.")
+        registration.warnings.append(f"MMFDB did not register the container {path}.")
 
 
 def extract_burst_parameters(request: AnalysisRequest) -> dict[str, Any]:
@@ -649,51 +613,6 @@ def _rows_for_input(result: AnalysisResult, input_path: str) -> list[dict[str, A
         if _normalize_path(key) == normalized_input:
             return list(rows or [])
     return []
-
-
-def _bur_path_for_input(result: AnalysisResult, input_path: str) -> str:
-    """Return the per-file ``.bur`` path for one input, if any.
-
-    Parameters
-    ----------
-    result : AnalysisResult
-        Analysis result.
-    input_path : str
-        Normalized input file path.
-
-    Returns
-    -------
-    str
-        Burst table path, or ``""``.
-
-    """
-    normalized_input = _normalize_path(input_path)
-    for key, role_paths in result.output_paths_by_file.items():
-        if _normalize_path(key) == normalized_input:
-            return str(role_paths.get("bur") or "")
-    if len(result.files) == 1:
-        return str(result.output_paths.get("bur") or "")
-    return ""
-
-
-def _sidecar_data_format(path: Path) -> str:
-    """Return an MMFDB vocabulary data format for a sidecar file.
-
-    Parameters
-    ----------
-    path : Path
-        Sidecar file path.
-
-    Returns
-    -------
-    str
-        MMFDB data format value.
-
-    """
-    suffix = path.suffix.lower().lstrip(".")
-    if suffix in {"h5", "hdf"}:
-        return "hdf5"
-    return suffix or "unknown"
 
 
 # --- raw-input registration / lookup (moved out of gui/) ---

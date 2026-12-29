@@ -31,7 +31,6 @@ pytestmark = pytest.mark.skipif(not SPC.exists(), reason="no BH SPC test data")
 
 def _settings(min_photons: int) -> AnalysisSettings:
     s = AnalysisSettings()
-    s.output_formats = ["pto"]
     s.photon_filter = PhotonFilterSettings(
         channels=[],
         filter_active=False,
@@ -46,9 +45,7 @@ def _settings(min_photons: int) -> AnalysisSettings:
 def _container(tmp_path: Path, min_photons: int) -> Path:
     source = tmp_path / SPC.name
     source.write_bytes(SPC.read_bytes())
-    analyze_request(
-        AnalysisRequest(files=[str(source)], settings=_settings(min_photons), legacy_output=False)
-    )
+    analyze_request(AnalysisRequest(files=[str(source)], settings=_settings(min_photons)))
     return source.with_suffix(".pto")
 
 
@@ -72,7 +69,6 @@ def test_the_reproduction_uses_the_stored_settings_not_defaults(tmp_path: Path):
     assert report.is_exact, report
 
     defaults = AnalysisSettings()
-    defaults.output_formats = []
     rows = next(iter(analyze_file(container, settings=defaults).dataframes.values()))
     n_default = sum(1 for row in rows if row.get("Number of Photons"))
     assert n_default != report.n_reproduced, "the check would pass with the settings ignored"

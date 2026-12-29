@@ -17,7 +17,7 @@ import pytest
 
 from chisurf.core.datastore import column_names, row_count
 from chisurf.plugins.burst.burst_fusion.api.models import FusionSettings
-from chisurf.plugins.burst.burst_fusion.core.fusion import analyze, read_measurements
+from chisurf.plugins.burst.burst_fusion.core.fusion import analyze
 from chisurf.plugins.burst.burst_fusion.demo import (
     DEMO,
     demo_detectors,
@@ -26,6 +26,7 @@ from chisurf.plugins.burst.burst_fusion.demo import (
     make_demo,
     read_demo,
 )
+from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
 
 
 @pytest.fixture(scope="module")
@@ -34,16 +35,17 @@ def demo(tmp_path_factory):
     return read_demo(make_demo(tmp_path_factory.mktemp("burst_fusion_demo")))
 
 
-def test_demo_writes_a_real_measurement_and_a_real_burst_folder(demo):
+def test_demo_writes_a_real_measurement_and_a_real_burst_run(demo):
+    from chisurf.plugins.burst.workspace_io import run_setup
+    from chisurf.plugins.core.formats.analysis_path import list_runs
+
     source = pathlib.Path(demo["source"])
-    folder = pathlib.Path(demo["folder"])
+    run = pathlib.Path(demo["folder"])
 
     assert source.is_file() and source.suffix == ".ht3"
-    assert (folder / "bi4_bur").is_dir()
-    assert sorted((folder / "bi4_bur").glob("*.bur"))
-    # The reading manifest is what lets the fused folder be regenerated without
-    # anyone supplying a detector definition.
-    assert (folder / "Info" / "analysis.json").is_file()
+    assert run.parent == source.with_suffix(".pto") and list_runs(run.parent) == [run.name]
+    # The run records the detectors, so it is fused without anyone supplying them.
+    assert run_setup(run)["detectors"].keys() == demo_detectors().keys()
 
 
 def test_the_search_really_splits_the_crossings(demo):
@@ -93,7 +95,7 @@ def test_the_gaps_are_inside_the_default_ceiling(demo):
 
 
 def test_the_demo_is_cached_not_rebuilt(demo, tmp_path):
-    """The second press of the button must be instant, and the same folder."""
+    """The second press of the button must be instant, and the same run."""
     again = read_demo(make_demo(pathlib.Path(demo["source"]).parent))
     assert again["folder"] == demo["folder"]
     assert again["bursts"] == demo["bursts"]
@@ -104,11 +106,8 @@ def test_the_demo_is_cached_not_rebuilt(demo, tmp_path):
 
 
 def test_the_demo_bursts_are_readable_by_the_ordinary_reader(demo):
-    frames = read_measurements(demo["folder"])
-    assert frames
-    total = sum(row_count(frame) for frame in frames.values())
-    assert total == demo["bursts"]
-    frame = next(iter(frames.values()))
+    frame = read_burst_table(demo["folder"])
+    assert row_count(frame) == demo["bursts"]
     for detector in demo_detectors():
         assert f"Number of Photons ({detector})" in column_names(frame)
 

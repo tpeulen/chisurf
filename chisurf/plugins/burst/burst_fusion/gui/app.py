@@ -319,7 +319,7 @@ class BurstFusionGui(TourTarget):
                 {
                     "label": "Export fusion report",
                     "key": "export",
-                    "tip": "Export before/after statistics and the output folder path.",
+                    "tip": "Export before/after statistics and the address of the fused run.",
                 },
             ],
             remember=self.remember,

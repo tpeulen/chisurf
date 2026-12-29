@@ -1,20 +1,20 @@
 ---
 type: Guide
 title: Fusing bursts the same molecule produced
-description: A burst folder in which one passage through the confocal spot is one burst, instead of the two or three the burst search cut it into…
+description: A burst run in which one passage through the confocal spot is one burst, instead of the two or three the burst search cut it into…
 tags: [guides, bursts, burst, fusion]
 ---
 
 # Fusing bursts the same molecule produced
 
-**What you get:** a burst folder in which one passage through the confocal spot
+**What you get:** a burst run in which one passage through the confocal spot
 is one burst, instead of the two or three the burst search cut it into — and,
 before you commit to it, a picture of exactly what that does to your proximity
 ratio, your photon counts and your burst durations.
 
-**What you need:** a burst-analysis folder (the one holding `bi4_bur`) and the
-TTTR measurements it points back into. Fusion re-derives the fused burst table
-from the photons, so the raw data must be readable — or nothing at all, if you
+**What you need:** a burst run of a measurement container (`m000.pto/<run>`), as
+Burst Selection writes it. Fusion re-derives the fused burst table
+from the photons, so the photon file must be readable — or nothing at all, if you
 start with the built-in demo.
 
 The theory — where the same-molecule probability comes from and why bridging a
@@ -57,11 +57,10 @@ runs of the Datasets workspace), or use *Open in…* on a run in the Datasets vi
 
 The detector definition matters: the fused burst table is regenerated from the
 photons, which needs to know which routing channels are `G|G` and `R|G`. A
-run records no detector definition beside it: in Burst Analysis the workflow's
-channel page supplies it, and standalone you fill **Detector definitions**
-(**Load example** sets the demo's). A legacy folder written by the current burst
-selection records it in `Info/analysis.json`; for an older folder the CLI takes
-`--detectors` or `--setup`.
+burst search records its detectors with the run, and they are used unless others are
+given: in Burst Analysis the workflow's channel page supplies them, and standalone you
+can fill **Detector definitions** (**Load example** sets the demo's). For bursts
+without recorded detectors the command line takes `--detectors` or `--setup`.
 
 ```{figure} figures/burst_fusion_native_primary_window.png
 :width: 100%
@@ -125,7 +124,7 @@ window. Note that the width keeps falling even where the burst count is already
 wrong — narrower is not the same as better, which is why the mean matters too
 (next section).
 
-The second one deserves a paragraph. A burst on disk is one
+The second one deserves a paragraph. A burst is one
 `(first photon, last photon)` interval, so a fused burst is the span across its
 fragments and **contains the photons between them**. On a dilute sample
 `P_same` stays above 0.5 out to tens of milliseconds — the molecule really is
@@ -159,12 +158,11 @@ which is what the narrower blue curve is. On real data with several populations
 the same narrowing happens *within* each peak, where it is easier to miss and
 just as valuable.
 
-For an older burst folder, check the units of stored rate columns before
+For a burst folder of another program, check the units of its rate columns before
 comparing the **Rate (kHz)** row. The original side reads the input table,
 while the written fused side is regenerated from raw counts and calibrated
-durations. A legacy rate-unit error can therefore appear as a large rate jump
-without representing a physical change. Verify counts divided by duration
-rather than treating that jump as evidence of successful fusion.
+durations. A wrong unit in the input table therefore appears as a large rate jump
+without a physical change. Verify counts divided by duration.
 
 The **Photons per burst** plot shows the same thing as a distribution: fusion
 takes weight out of the short-burst tail, because the tail *was* the fragments.
@@ -208,11 +206,11 @@ Two things to know about the output:
 
 In the workflow, running the step is also what redirects the later steps: from
 that point the pipeline analyses the fused bursts. Re-running burst selection
-supersedes that and takes you back to un-fused bursts.
+takes you back to un-fused bursts.
 
 ```{note}
-Because fusion is optional, **Next** passes over this step without running it. Walk past it and every later step keeps analysing the folder
-burst selection produced; run it and they analyse the fused run. Nothing
+Because fusion is optional, **Next** passes over this step without running it. Walk past it and every later step keeps analysing the bursts of
+burst selection; run it and they analyse the fused run. Nothing
 changes the bursts under your analysis unless you press the button.
 ```
 
@@ -227,16 +225,21 @@ Recompute them on the fused run; that is why fusion sits before those steps.
 
 ```bash
 # What would this threshold do? (writes nothing)
-csc burst-fusion curve "burstwise_All 0.1000#15" --threshold 0.5
+csc burst-fusion curve "m000.pto/sliding_window_All 0.1500#60" --threshold 0.5
 
-# Write the fused folder (a legacy burst-analysis folder, fused into a new folder beside it)
-csc burst-fusion fuse "burstwise_All 0.1000#15" --threshold 0.5 --max-gap 10 -o fused
+# Write the fused bursts: the run "sliding_window_All 0.1500#60 fused p0.50" of m000.pto
+csc burst-fusion fuse "m000.pto/sliding_window_All 0.1500#60" --threshold 0.5 --max-gap 10
 ```
 
 `curve` prints the window, the burst counts and the before/after proximity ratio;
 `--json` gives the full statistics for a scan over thresholds. `fuse` takes the
-same options plus `--detectors channels.json` / `--setup <name>` for a folder
-written before analyses recorded their own reading manifest.
+same options plus `--detectors channels.json` / `--setup <name>` for bursts that record
+no detectors.
+
+Both also take a burst folder of the Seidel-lab programs. `fuse` stores the bursts of the
+folder as a run in the container beside each photon file, and the fused bursts as a second
+run; nothing in the folder changes. The photon files are looked for beside the folder, or in
+`--data-folder`.
 
 From Python:
 
@@ -244,17 +247,15 @@ From Python:
 from chisurf.plugins.burst.burst_fusion.api import FusionSettings
 from chisurf.plugins.burst.burst_fusion.core import analyze, fuse_folder
 
-result = analyze("burstwise_All 0.1000#15", FusionSettings(threshold=0.5))
+run = "m000.pto/sliding_window_All 0.1500#60"
+result = analyze(run, FusionSettings(threshold=0.5))
 print(result.statistics["n_bursts_before"], "->", result.statistics["n_bursts_after"])
 print("fused gaps up to", result.tau_used_s * 1e3, "ms")
 
-fuse_folder("burstwise_All 0.1000#15", FusionSettings(threshold=0.5))
-
-# A run of a measurement container: the fused bursts become a run of the same container.
-# A run carries no detector setup, so pass it (the workflow's channel definition).
-run = "analysis/m000.pto/burstwise_All 0.1000#15"
-result = fuse_folder(run, FusionSettings(threshold=0.5), detectors=detectors, windows=windows)
-print(result["runs"])        # ['analysis/m000.pto/burstwise_All 0.1000#15 fused p0.50']
+# The fused bursts become a run of the same container. The detectors recorded with the
+# source run are used; pass detectors=... and windows=... to use others.
+result = fuse_folder(run, FusionSettings(threshold=0.5))
+print(result["runs"])        # ['m000.pto/sliding_window_All 0.1500#60 fused p0.50']
 ```
 
 The demo is available from a script too, which makes it a convenient example for
@@ -263,13 +264,13 @@ trying settings without any data:
 ```python
 from chisurf.plugins.burst.burst_fusion.demo import make_demo, read_demo
 
-folder = make_demo()          # primary burst-analysis folder; valid cache is reused
-demo = read_demo(folder)      # source, search settings and synthetic truth
+run = make_demo()             # the burst run; a valid cache is reused
+demo = read_demo(run)         # source, search settings and synthetic truth
 print(demo["truth"]["n_molecules"], "molecules ->", demo["bursts"], "bursts")
-analyze(folder, FusionSettings(threshold=0.7))
+analyze(run, FusionSettings(threshold=0.7))
 ```
 
-The source photons, searched folder and parameter/truth sidecar live in
+The photon file, its container and the record of parameters and truth live in
 `demos/burst_fusion` under the ChiSurf settings folder. In the window, **Load
 example** puts the demo into the Datasets workspace: its photons a dataset, the
 search a run of that dataset's analysis container, which is picked. Pass a dedicated folder

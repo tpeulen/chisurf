@@ -30,11 +30,9 @@ def test_client_analyze_files_passes_detector_setup_context() -> None:
         windows={"prompt": [0, 2048]},
         detectors={"G|G": {"chs": [0, 8]}},
         filetype="SPC-130",
-        output_dir=Path("burstwise_All 0.2000#60") / "bi4_bur",
-        legacy_output=True,
-        legacy_output_folder_name="burstwise_All 0.2000#60",
+        output_dir=Path("containers"),
+        store=False,
         selected_setup="Test",
-        legacy_parameters={"decay_coarse": 8},
         mmfdb={
             "enabled": True,
             "sample_id": "sample_1",
@@ -46,11 +44,9 @@ def test_client_analyze_files_passes_detector_setup_context() -> None:
     assert fake.calls[0][1]["filetype"] == "SPC-130"
     assert fake.calls[0][1]["windows"] == {"prompt": [0, 2048]}
     assert fake.calls[0][1]["detectors"] == {"G|G": {"chs": [0, 8]}}
-    assert Path(str(fake.calls[0][1]["output_dir"])) == Path("burstwise_All 0.2000#60/bi4_bur")
-    assert fake.calls[0][1]["legacy_output"] is True
-    assert fake.calls[0][1]["legacy_output_folder_name"] == "burstwise_All 0.2000#60"
+    assert Path(str(fake.calls[0][1]["output_dir"])) == Path("containers")
+    assert fake.calls[0][1]["store"] is False
     assert fake.calls[0][1]["selected_setup"] == "Test"
-    assert fake.calls[0][1]["legacy_parameters"] == {"decay_coarse": 8}
     assert fake.calls[0][1]["mmfdb"] == {
         "enabled": True,
         "sample_id": "sample_1",

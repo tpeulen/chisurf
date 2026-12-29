@@ -160,13 +160,6 @@ def gate_mismatch_warning(tttr, detectors) -> str | None:
     )
 
 
-def output_formats_for_inputs(paths) -> list[str]:  # noqa: ARG001 - one rule for every input
-    """Where a run's results go: ``"pto"``, the measurement container of its photon dataset,
-    which the project carries. The legacy ``bi4_bur/`` folder is written only on an explicit
-    export, never as a by-product of a search."""
-    return ["pto"]
-
-
 def display_frame(frames: list, file_indices: list[int] | None = None):
     """The burst table the GUI shows: the frames stacked, tagged with ``File Idx``, the UI columns first."""
     from chisurf.plugins.core.formats.fluorescence.burst_container import as_table
@@ -202,7 +195,6 @@ __all__ = [
     "histogram_data_from_frame",
     "macro_time_offsets_ms",
     "normalize_filetype",
-    "output_formats_for_inputs",
     "setup_summary",
     "trace_rate_hz",
 ]

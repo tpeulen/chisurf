@@ -351,7 +351,6 @@ class AlexHubApp(BurstAnalysisHubApp):
             if run in runs or (runs and not run):  # a bare container is its newest run
                 return
         self.context.burst_folder = None
-        self.context.legacy_burst_folder = None
         self.context.bur_files = []
         self._fused_folder = None
         self.status = (

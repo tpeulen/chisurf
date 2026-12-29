@@ -9,7 +9,7 @@ documented in `REFERENCE_IMPLEMENTATION.md`.
 
 Keep responsibilities split:
 
-- `api/`: pure Python domain API. No Qt, no RPC transport, no CLI parsing.
+- `api/`: pure Python domain API. No GUI, no RPC transport, no CLI parsing.
 - `api/models.py`: dataclass input/output models.
 - `api/contract.py`: JSON-safe workflow contract, RPC method names, and payload normalization.
 - `api/mmfdb.py`: plugin-owned MMFDB archival for successful analysis results.
@@ -18,8 +18,7 @@ Keep responsibilities split:
 - `cli/`: command-line adapter. It builds the same `AnalysisRequest` used by RPC.
 - `gui/`: presentation only. It calls `BurstSelectionClient`; it should not own analysis behavior.
 
-Future workflow/node systems should call the API or RPC contract. They should
-not depend on PyQt widgets or legacy wizard state.
+Other tools call the API or the RPC contract, never the window.
 
 ## Discovering The Contract
 
@@ -84,13 +83,10 @@ Input payload:
       "min_photons": 60,
       "photon_window": 5,
       "time_window": 0.06
-    },
-    "output_formats": ["bur"],
-    "zip_output": false,
-    "remove_folder": false
+    }
   },
-  "output_dir": "/tmp/output",
-  "legacy_output": true,
+  "output_dir": "/data/analysis",
+  "store": true,
   "selected_setup": "Test",
   "mmfdb": {
     "enabled": true,
@@ -104,6 +100,12 @@ Input payload:
 ```
 
 The adapter normalizes this payload to `AnalysisRequest`.
+
+The bursts go into the container of each measurement, as a run named by the search. A
+`.pto` file is its own container; for a photon file of another format the container is
+made in `output_dir`, or beside the file without one. `container_dirs` (`{file: folder}`)
+names a folder per file. `"store": false` searches without writing;
+`burst_selection.jobs.store_results` writes that result later.
 
 ## Main Analysis Output
 
@@ -120,12 +122,13 @@ The service envelope is always:
     "feature_dataframe": null,
     "gmm_fit": null,
     "output_paths": {
-      "bur": "/tmp/output/m000.bur",
-      "output_folder": "/tmp/burstwise_All 0.2000#60"
+      "pto": "/data/analysis/m000.pto",
+      "output_folder": "/data/analysis/m000.pto/burst_All 0.1500#60"
     },
     "output_paths_by_file": {
       "/data/m000.spc": {
-        "bur": "/tmp/output/m000.bur"
+        "pto": "/data/analysis/m000.pto",
+        "output_folder": "/data/analysis/m000.pto/burst_All 0.1500#60"
       }
     },
     "metadata": {
@@ -141,7 +144,9 @@ The service envelope is always:
       "burst_table_artifacts": {
         "/data/m000.spc": "burst_table_artifact_id"
       },
-      "sidecar_artifacts": {},
+      "container_artifacts": {
+        "/data/m000.spc": "container_artifact_id"
+      },
       "warnings": []
     },
     "warnings": []
@@ -161,14 +166,12 @@ On failure:
 
 ## Supported Methods
 
-- `burst_selection.jobs.analyze_files`: process TTTR files and write configured outputs.
+- `burst_selection.jobs.analyze_files`: search photon files and store the bursts.
+- `burst_selection.jobs.store_results`: store the bursts of a search that ran with `store` off.
 - `burst_selection.results.inspect_bur`: inspect a saved `.bur` file.
-- `burst_selection.gmm.fit`: fit a GMM to `.bur` features.
-- `burst_selection.diagnostics.load`: JSON-safe diagnostics for non-GUI clients.
+- `burst_selection.gmm.fit`: fit a Gaussian mixture to burst features.
+- `burst_selection.diagnostics.load`: what the window's diagnostics show, as JSON.
 - `burst_selection.contract.describe`: return the machine-readable contract descriptor.
-
-No legacy aliases are part of the reference contract. New integrations should
-use only the canonical dotted names.
 
 ## MMFDB Context
 
@@ -201,14 +204,11 @@ Semantics:
 
 GUI behavior:
 
-- MMFDB is an explicit output mode and may be selected without CSV/HDF5 output.
-- When MMFDB output is selected, the GUI checks whether each raw input's content
+- When registration in MMFDB is switched on, the window checks whether each raw input's content
   MD5 is already associated with a sample in the object store.
 - If the raw content has no sample association, the GUI opens the sample
   registration dialog before calling `burst_selection.jobs.analyze_files`.
-- The resulting request contains the selected `sample_id` and any pre-registered
+- The request contains the selected `sample_id` and any pre-registered
   raw artifacts under the nested `mmfdb` object shown above.
 - The selected detector setup is stored in MMFDB before analysis and included as
   `mmfdb.setup_id`, so processed data can be traced to the setup used.
-
-Top-level provenance fields are intentionally not part of the contract.

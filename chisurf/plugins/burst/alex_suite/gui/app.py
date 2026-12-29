@@ -5,7 +5,7 @@ two tools: the µs-ALEX alternation (step 3) and the titration series. Each
 app renders inside the EMTK canvas of the workflow shell — no Qt widgets, no
 modal dialogs — while the panels in :mod:`.alternation` and :mod:`.titration`
 keep the workflow hand-off API (``set_files``, ``set_burst_files``, …) and
-the Qt-free models behind them.
+the GUI-free models behind them.
 """
 
 from __future__ import annotations
@@ -93,7 +93,7 @@ def _typed_number(gui: Any, key: str, label: str, value, minimum, maximum, integ
 
 
 class TitrationGui(TourTarget):
-    """EMTK GUI for the titration step, over the Qt-free view model."""
+    """EMTK GUI for the titration step, over the GUI-free view model."""
 
     def __init__(
         self,

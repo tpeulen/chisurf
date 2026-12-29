@@ -130,20 +130,6 @@ def type_into(app, name, text, size=SIZE, enter=True, greyed=False):
         draw(app, size, frames=2)
 
 
-def type_into_text(app, label, text, size=SIZE, enter=True):
-    """Click the field showing *label*, select all, type, Enter."""
-    click(app, text_rect(draw(app, size), label), size, fx=0.2)
-    assert app.io.want_capture_keyboard
-    app.key(0x41, "a", CTRL_A)
-    draw(app, size, frames=1)
-    for ch in text:
-        app.key(ord(ch), ch)
-        draw(app, size, frames=1)
-    if enter:
-        app.key(keys.KEY_RETURN, "\r")
-        draw(app, size, frames=2)
-
-
 def load_demo(app):
     press(app, "load_example")
     return settle(app)
@@ -166,7 +152,7 @@ def test_demo_click_generates_and_loads_the_demo_with_its_declared_truth(app, tm
     # The demo is a run of its photon dataset's analysis container (the workspace's child row).
     assert (
         app.model.folder.startswith(str(tmp_path / "analysis"))
-        and app.model.folder.endswith(".pto/burstwise_demo")
+        and Path(app.model.folder).parent.name == "burst_fusion_demo.pto"
         and app.model.demo["truth"]["n_molecules"] == 300
     )
     assert "Demo: 300 molecules" in shown(app) and "Press Estimate to compute" in shown(app)
@@ -290,8 +276,11 @@ def test_the_input_section_lists_the_workspace_runs_and_a_click_picks_one(app):
     load_demo(app)
     run = app.model.folder
     app.model.set_folder("")
-    assert "Input" in draw(app).strings and "burstwise_demo" in draw(app).strings
-    pick_row(app, "burstwise_demo", SIZE)
+    strings = draw(app).strings
+    assert "Input" in strings
+    # The column is narrower than the name: the row shows its beginning.
+    row = next(s for s in strings if s.endswith("…") and Path(run).name.startswith(s[:-1]))
+    pick_row(app, row, SIZE)
     assert app.model.folder == run and "Press Estimate to compute" in shown(app)
 
 
@@ -422,12 +411,7 @@ def paste_into(app, area, text):
         clipboard.set_hook(*saved)
 
 
-# -- the file type and the detector definitions ---------------------------------------------------------------------------- #
-
-
-def test_the_tttr_file_type_field_is_typed(app):
-    type_into_text(app, "auto", "PTU")
-    assert app.model.settings.file_type == "PTU" and "PTU" in draw(app).strings
+# -- the detector definitions ---------------------------------------------------------------------------- #
 
 
 def test_detector_definitions_expand_are_edited_applied_and_refused_when_invalid(app):

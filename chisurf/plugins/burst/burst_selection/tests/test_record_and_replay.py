@@ -91,7 +91,6 @@ def _settings(search) -> AnalysisSettings:
     return AnalysisSettings(
         photon_filter=photon_filter,
         burst_detection=BurstDetectionSettings(min_photons=25, photon_window=8, time_window=1e-3),
-        output_formats=[],
     )
 
 
@@ -117,7 +116,11 @@ def _bursts(db, artifact_id: str, tmp_path: Path):
 
 def _record(db, settings: AnalysisSettings, **options) -> str:
     request = AnalysisRequest(
-        files=[str(SPC)], settings=settings, mmfdb=MMFDBContext(enabled=True), **options
+        files=[str(SPC)],
+        settings=settings,
+        store=False,
+        mmfdb=MMFDBContext(enabled=True),
+        **options,
     )
     registered = BurstMMFDBPipeline(db=db, session=db.session_context).register_run(
         request, analyze_request(request)
@@ -146,7 +149,6 @@ def test_a_container_reproduces_its_bursts(tmp_path, search):
     source = tmp_path / SPC.name
     source.write_bytes(SPC.read_bytes())
     settings = _settings(search)
-    settings.output_formats = ["pto"]
     analyze_request(AnalysisRequest(files=[str(source)], settings=settings))
     report = reproduce_burst_search(source.with_suffix(".pto"))
     assert report.n_stored > 0
@@ -167,7 +169,9 @@ def test_the_record_does_not_depend_on_later_defaults(monkeypatch):
 
 
 def test_the_result_says_which_search_ran(tmp_path):
-    result = analyze_request(AnalysisRequest(files=[str(SPC)], settings=_settings("maxtree")))
+    result = analyze_request(
+        AnalysisRequest(files=[str(SPC)], settings=_settings("maxtree"), store=False)
+    )
     search = result.metadata["settings"]["photon_filter"]["tttrlib_search"]
     assert search["algorithm"] == "maxtree"
     assert set(search["parameters"]) == set(tttrlib_search.defaults("maxtree"))
@@ -180,7 +184,6 @@ def test_the_container_names_the_algorithm(tmp_path):
     source = tmp_path / SPC.name
     source.write_bytes(SPC.read_bytes())
     settings = _settings("maxtree")
-    settings.output_formats = ["pto"]
     analyze_request(AnalysisRequest(files=[str(source)], settings=settings))
     with Measurement.open(source.with_suffix(".pto")) as m:
         assert "maxtree" in json.dumps(m.provenance(m._resolve("bursts")), default=str)
@@ -254,7 +257,7 @@ def test_an_old_record_whose_metadata_names_the_search_is_replayed_with_it(db, t
     """The parameters lacked the search, the metadata of the same operation had it."""
     settings = _settings("maxtree")
     want = _bursts(db, _record(db, settings), tmp_path)
-    request = AnalysisRequest(files=[str(SPC)], settings=settings)
+    request = AnalysisRequest(files=[str(SPC)], settings=settings, store=False)
     metadata = build_burst_metadata(request, analyze_request(request), str(SPC))
     raw = register_raw_measurement(str(SPC), db=db, session=db.session_context)
     old = register_result(

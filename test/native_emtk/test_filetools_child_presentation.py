@@ -68,7 +68,7 @@ def test_real_burst_table_has_readable_headers_cells_and_sideways_navigation(tmp
     shutil.copyfile(SPC, source)
     bid = tmp_path / "m000.bid"
     np.savetxt(bid, INTERVALS, fmt="%d")
-    convert_bid_file(bid, output_types={"pto"})
+    convert_bid_file(bid)
     app = PtoInspectorApp()
     try:
         app.model.set_filename(str(bid.with_suffix(".pto")))
