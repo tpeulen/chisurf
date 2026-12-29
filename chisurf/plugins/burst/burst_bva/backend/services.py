@@ -149,7 +149,7 @@ def _resolve_analysis_folder(
     files: list[str] | None,
     workflow_context: dict[str, Any] | None,
 ) -> Path | None:
-    """Resolve the legacy BVA analysis folder from supported inputs."""
+    """The burst run or folder: given, of the workflow context, or that of the files."""
     candidates: list[str] = []
     if analysis_folder:
         candidates.append(analysis_folder)

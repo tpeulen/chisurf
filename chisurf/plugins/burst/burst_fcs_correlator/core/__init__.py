@@ -1,4 +1,4 @@
-"""Qt-free core for the burst-wise FCS correlator."""
+"""GUI-free core for the burst-wise FCS correlator."""
 
 from .algorithms import (
     BurstFcsSettings,

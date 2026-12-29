@@ -1,6 +1,6 @@
 """Backend RPC services for the burst-wise FCS correlator.
 
-Exposes the Qt-free core (:mod:`..core.algorithms`) as transport-agnostic RPC
+Exposes the GUI-free core (:mod:`..core.algorithms`) as transport-agnostic RPC
 handlers under the ``burst_fcs.*`` namespace.
 """
 

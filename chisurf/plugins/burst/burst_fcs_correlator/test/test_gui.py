@@ -1,4 +1,4 @@
-"""The settings model and the plot sources of the native burst-FCS app are Qt-free."""
+"""The settings model and the plot sources of the native burst-FCS app are GUI-free."""
 
 import numpy as np
 

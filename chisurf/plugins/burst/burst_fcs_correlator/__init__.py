@@ -1,7 +1,7 @@
 """Burst-wise FCS Correlator plugin.
 
 Computes fluorescence correlation functions on a per-burst basis from Burst-ID
-``.bst`` / BUR files. The compute core is Qt-free (:mod:`.core`), exposed via
+``.bst`` / BUR files. The compute core is GUI-free (:mod:`.core`), exposed via
 backend RPC services (:mod:`.backend`) and reached from the GUI through
 :class:`.gui.BurstFcsClient`. The window is the native emtk app in :mod:`.gui.app`,
 declared by ``burst_fcs_emtk.view.json``.

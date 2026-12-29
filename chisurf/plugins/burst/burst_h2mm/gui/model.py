@@ -75,7 +75,7 @@ def parse_channels(text: str) -> list[int]:
 
 
 class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
-    """State and actions of the photon-by-photon HMM tool (no Qt, no emtk).
+    """State and actions of the photon-by-photon HMM tool (no GUI toolkit).
 
     The excitation-window pre-flight (:class:`WindowsPreflightMixin`) holds the stream detectors'
     micro-time gates against the excitation pulses of the measurements a fit reads; *Use detected

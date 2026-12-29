@@ -63,8 +63,6 @@ def cli():
     multiple=True,
     help="Acceptor-excitation phase [start, end) in macro ticks.",
 )
-@click.option("--output", "-o", type=click.Path(), help="Output directory root")
-@click.option("--save-settings", is_flag=True, help="Save settings JSON alongside output")
 @plain_errors(FretPairMissing)
 def compute(
     analysis_folder,
@@ -86,8 +84,6 @@ def compute(
     alternation_offset_ticks,
     donor_phase,
     acceptor_phase,
-    output,
-    save_settings,
 ):
     """Compute the 2CDE feature for burst data in ANALYSIS_FOLDER."""
     try:
@@ -202,22 +198,12 @@ def compute(
     valid = int(np.isfinite(numeric_column(df_v, column)).sum())
     click.echo(f"Valid bursts: {valid} / {row_count(df_v)} total")
 
-    out_root = pathlib.Path(output) if output else af
     written = write_2cde_container(
         df_v,
         variant,
         parameters=__import__("dataclasses").asdict(settings),
-        analysis_folder=out_root,
+        analysis_folder=af,
     )
     click.echo(f"Wrote {column} into {len(written)} measurement container(s)")
-
-    if save_settings:
-        from chisurf.plugins.burst.burst_2cde.api.serialization import to_jsonable
-
-        out = out_root / "2cde"
-        out.mkdir(parents=True, exist_ok=True)
-        with open(out / "2cde_settings.json", "w", encoding="utf-8") as f:
-            json.dump(to_jsonable(settings), f, indent=4)
-        click.echo(f"Settings saved to {out / '2cde_settings.json'}")
 
     click.echo("Done")

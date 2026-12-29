@@ -5,7 +5,7 @@ BVA is a technique that analyzes the variance of FRET efficiency within individu
 bursts to distinguish between static and dynamic heterogeneity in the sample.
 
 The window is the native emtk app in :mod:`.gui.app`; importing this package — and with it the
-``api`` / ``core`` / ``backend`` / ``cli`` layers — needs no Qt binding.
+``api`` / ``core`` / ``backend`` / ``cli`` layers — loads no window code.
 """
 
 from __future__ import annotations

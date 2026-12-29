@@ -1,4 +1,4 @@
-"""Foundation tests: Qt-free core + in-process RPC client + manifest."""
+"""Foundation tests: GUI-free core + in-process RPC client + manifest."""
 
 import pathlib
 

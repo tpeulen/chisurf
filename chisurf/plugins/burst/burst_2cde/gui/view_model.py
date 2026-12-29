@@ -1,4 +1,4 @@
-"""Qt-free view-model behind the FRET-2CDE / ALEX-2CDE tool.
+"""GUI-free view-model behind the FRET-2CDE / ALEX-2CDE tool.
 
 Holds the source folder, the 2CDE settings, and the last computed dataframe,
 and produces the plot coordinates for EMTK immediate-mode rendering.

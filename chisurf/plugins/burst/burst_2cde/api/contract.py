@@ -19,23 +19,6 @@ CANONICAL_METHODS = (
 )
 
 
-def two_cde_request_from_payload(payload: dict[str, Any]) -> dict[str, Any]:
-    """Normalize a JSON-compatible payload into a 2CDE request dict."""
-    settings_payload = payload.get("settings", {})
-    if isinstance(settings_payload, TwoCdeSettings):
-        settings = settings_payload
-    elif isinstance(settings_payload, dict):
-        settings = settings_from_dict(TwoCdeSettings, settings_payload)
-    else:
-        settings = TwoCdeSettings()
-    return {
-        "files": [str(p) for p in payload.get("files", [])],
-        "settings": settings,
-        "analysis_folder": payload.get("analysis_folder"),
-        "pattern": payload.get("pattern", "bi4_bur"),
-    }
-
-
 def service_success(result: dict[str, Any] | Any) -> dict[str, Any]:
     """Wrap a result in the standard JSON-RPC service envelope."""
     from .serialization import to_jsonable

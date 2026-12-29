@@ -1,4 +1,4 @@
-"""The Qt-free view model behind the burst-FCS window: what ``burst_fcs_emtk.view.json`` reads and calls.
+"""The GUI-free view model behind the burst-FCS window: what ``burst_fcs_emtk.view.json`` reads and calls.
 
 The controller owns the files, the pairs and the computation; this panel gives the spec forms the settings of the model, the
 tables (inputs, channel pairs, curves) as records, and the actions the app answers (file dialogs, Run, Stop).

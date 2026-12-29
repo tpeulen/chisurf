@@ -1,4 +1,4 @@
-"""The native 2CDE app's plot, status and variant handling (the Qt-free model and controller)."""
+"""The native 2CDE app's plot, status and variant handling (the GUI-free model and controller)."""
 
 from __future__ import annotations
 

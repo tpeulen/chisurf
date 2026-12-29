@@ -1,4 +1,4 @@
-"""Qt-free core for the burst-wise FCS correlator.
+"""GUI-free core for the burst-wise FCS correlator.
 
 Everything here is pure computation (numpy + tttrlib + the ChiSurf MaxEnt
 model) with no GUI dependency, so it can be driven from the backend services /

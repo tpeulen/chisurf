@@ -962,8 +962,8 @@ def create_app(**kwargs):
 def receive_bursts(app: BurstBvaApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``bursts``): analyse the burst run ``payload["folder"]``.
 
-    ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a legacy
-    burst folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it
+    ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a burst
+    folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it
     (``datasets``: its uid). The donor and acceptor streams become the ones the run was searched
     with, where it records them.
     """

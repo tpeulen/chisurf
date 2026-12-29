@@ -100,7 +100,7 @@ def read_burst_analysis(
         if is_companion_dir(path.name):
             suffixes += ("." + path.name.lower(),)
         for fn in sorted(path.glob("*")):
-            # Legacy tables are BUR files or <ending>/<stem>.<ending>
+            # Tables of a burst folder are BUR files or <ending>/<stem>.<ending>
             # companions. Binary PTO caches and metadata beside them are not
             # text tables, even when the containing directory matches pattern.
             if not fn.is_file() or not fn.name.lower().endswith(suffixes):
@@ -302,7 +302,7 @@ def write_bva_container(
 
     One row per burst, joined to the burst table by declared key rather than by
     position, so the `2n+1` grid and the nameless trailing column the `.bv4`
-    needed are not reproduced -- they are what the legacy merge counted against,
+    needed are not reproduced -- they are what the merge of a burst folder counts against,
     and nothing here counts.
 
     Parameters
