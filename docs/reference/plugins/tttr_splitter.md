@@ -24,7 +24,7 @@ One photon file or one photon stream of a container, from the **Input** table. [
 1. Click the file in the [Input table](chisurf:tool/tttr_splitter#input).
 2. Choose the [output folder](chisurf:tool/tttr_splitter#output).
 3. Choose **Input format** (**Auto** reads it from the file) and **Output format**.
-4. To cut the file, tick [Split into files](chisurf:tool/tttr_splitter#split) and set **Photons per file [k]** in thousands of photons. Untick it for one output file.
+4. To cut the file, tick [Split into files](chisurf:tool/tttr_splitter#split) and set **Photons per file (k)** in thousands of photons. Untick it for one output file.
 5. **Micro time binning** joins neighbouring micro-time channels: 2 halves their number. If the output format holds fewer channels than the input, more are joined.
 6. Press [Convert / Split](chisurf:tool/tttr_splitter#run).
 
@@ -53,7 +53,7 @@ The files are in the output folder and in the Datasets, under the file they come
 | Menu path | File → Data → **Split/Convert** |
 | Categories | File, Data |
 | Version | 1.0.0 |
-| Surfaces | emtk, script |
+| Surfaces | emtk |
 
 ## Parameters
 

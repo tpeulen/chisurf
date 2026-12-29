@@ -18,18 +18,18 @@ from chisurf.plugins.core.formats.burst_folders import (
 from chisurf.plugins.core.formats.burst_folders.gui.app import create_app
 from chisurf.plugins.core.formats.burst_folders.gui.view_model import BurstwiseImportViewModel
 
-#: Synthetic stand-in for a legacy burstwise analysis tree (3 stems, the real
+#: Synthetic stand-in for a real burst folder (3 stems, the real
 #: layout and file contract); regenerate with ``data/make_burstwise_sample.py``.
 SAMPLE = pathlib.Path(__file__).resolve().parent / "data" / "burstwise" / "burstwise_All 0.1066#60"
 N_STEMS = 3
 
 
-def test_the_formats_manifest_takes_dropped_legacy_folders():
+def test_the_formats_manifest_takes_dropped_burst_folders():
     """The burst-folder import is part of the formats plugin: its hand-off and RPC are declared there."""
     manifest = load_manifest(Path(__file__).parents[2] / "manifest.json")
     assert manifest.id == "formats"
-    legacy = next(a for a in manifest.accepts if a.name == "legacy_folder")
-    assert legacy.receive == "chisurf.plugins.core.formats.gui.app:receive_burst_folder"
+    accept = next(a for a in manifest.accepts if a.name == "burst_folder")
+    assert accept.receive == "chisurf.plugins.core.formats.gui.app:receive_burst_folder"
     assert {m.name for m in manifest.rpc_methods} >= {
         "formats.burst_folders.import_folder",
         "formats.burst_folders.describe",
@@ -112,7 +112,7 @@ def test_headless_draw_recording_painter(tmp_path):
 
 
 def test_integration_sample_scan_and_dry_run(tmp_path):
-    """Integration test against the committed synthetic legacy burstwise sample."""
+    """Integration test against the committed synthetic burst folder."""
     inv = scan_folder(SAMPLE)
     assert len(inv["tables"]) == N_STEMS
     assert inv["parameters"]["min_photons"] == 60

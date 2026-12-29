@@ -1,17 +1,14 @@
 """Settings resolution for the chinsole console.
 
 Every key is optional. The defaults here are what the console uses when
-``gui.console`` is absent from ``settings_chisurf.yaml`` -- which is the state
-of every installation that predates chinsole, since ChiSurf merges packaged
-defaults *underneath* the user's file and never overwrites it.
+``gui.console`` is absent from ``settings_chisurf.yaml``.
 
-Qt-free: plain data, read by the engine, its head-less tests and the emtk shell's console
+Plain data, read by the engine, its head-less tests and the emtk shell's console
 (:mod:`chisurf.emtk.console`).
 """
 
 from __future__ import annotations
 
-import re
 import typing
 
 __all__ = [
@@ -91,49 +88,13 @@ def console_init_source() -> str:
 
     Notes
     -----
-    The shipped value still contains IPython spellings -- ``%matplotlib
-    inline``, ``%config Completer.use_jedi = False`` and
-    ``get_ipython().cache_size = 0`` -- and so does every user's settings file,
-    which ChiSurf never overwrites. chinsole therefore implements all three
-    rather than asking anyone to edit their settings: see
-    :mod:`chisurf.core.console.magics_builtin` and ``Shell.cache_size``.
-
-    matplotlib is no longer a ChiSurf dependency, but older settings files
-    still start the console with ``%matplotlib inline`` and ``import pylab as
-    p``. Without matplotlib installed those lines only print a traceback into
-    a fresh console, so they are dropped then; with it installed they run as
-    written.
+    A snippet may use IPython spellings such as ``%config`` and
+    ``get_ipython().cache_size = 0``: see :mod:`chisurf.core.console.magics_builtin`
+    and ``Shell.cache_size``.
     """
     try:
         import chisurf.core.settings
 
-        source = str(chisurf.core.settings.gui.get("console_init") or "")
+        return str(chisurf.core.settings.gui.get("console_init") or "")
     except Exception:
         return ""
-    return _without_absent_matplotlib(source)
-
-
-def _without_absent_matplotlib(source: str) -> str:
-    """``source`` minus its matplotlib lines when matplotlib is not installed.
-
-    Parameters
-    ----------
-    source : str
-        A console start-up snippet.
-
-    Returns
-    -------
-    str
-        ``source`` unchanged if matplotlib is importable.
-    """
-    import importlib.util
-
-    try:
-        if importlib.util.find_spec("matplotlib") is not None:
-            return source
-    except (ImportError, ValueError):
-        pass
-    pattern = re.compile(
-        r"^\s*(%matplotlib\b|%pylab\b|import\s+(pylab|matplotlib)\b|from\s+(pylab|matplotlib)\b)"
-    )
-    return "\n".join(line for line in source.splitlines() if not pattern.match(line))

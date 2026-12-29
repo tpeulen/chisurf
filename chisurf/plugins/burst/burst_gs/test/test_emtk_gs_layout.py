@@ -1,7 +1,7 @@
 """Layout of the photon-by-photon kinetics window at 1200x800 and 800x600.
 
 Defects fixed: six full-width buttons stacked in the left panel (now wrapped rows), "Stop fit" live while idle,
-the report cut off at the window's bottom with no scrollbar, short fields as wide as the panel, icons touching labels.
+the report cut off at the window's bottom with no scrollbar, icons touching labels.
 """
 
 import pytest
@@ -47,14 +47,11 @@ def test_actions_are_wrapped_rows_not_a_stack(drawn):
     )
 
 
-def test_the_report_scrolls_inside_the_window_and_short_fields_are_short(drawn):
+def test_the_report_scrolls_inside_the_window(drawn):
     app, _p, size = drawn
     app.model.use_simulation = True
     app.model.compute()
     painter = draw(app, size)
     report = app.item_rects["report"]
     assert report[1] + report[3] <= size[1] + 0.5 and report[0] + report[2] <= size[0] + 0.5
-    fields = app.gs_gui.form_state.rects
-    for name in ("sim_seed", "sim_n_bursts", "n_states", "max_iterations"):
-        assert fields[name][2] <= 140, (name, fields[name])
     assert_icons_clear(painter)

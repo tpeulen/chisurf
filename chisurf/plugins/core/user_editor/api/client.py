@@ -9,11 +9,6 @@ from __future__ import annotations
 
 from typing import Any
 
-# Imported at module load, not inside the functions below. Importing
-# ``chisurf.core.settings`` runs ``env_bootstrap``, which mutates Qt-related
-# environment variables; doing that lazily meant it could happen *after* Qt was
-# loaded but before a QApplication existed, which aborts the macOS platform
-# plugin. Importing here pins it to a predictable moment.
 from chisurf.core.settings import cs_settings
 
 

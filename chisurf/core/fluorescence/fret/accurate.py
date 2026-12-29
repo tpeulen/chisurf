@@ -64,7 +64,7 @@ class AutoCalibration:
     tau_d0 : float
         Donor-only lifetime the lifetime route used (``NaN`` without lifetimes).
     estimated : dict or None
-        The SDK's declared data-identification flags; ``None`` for a legacy
+        The SDK's declared data-identification flags; ``None`` for a
         result whose source was not reported. These describe the final pass,
         not the history of populations or factor estimates.
     factor_provenance : dict

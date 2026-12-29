@@ -7,7 +7,6 @@ import numpy as np
 
 import chisurf.core.base
 import chisurf.core.math
-import chisurf.core.support.decorators
 import chisurf.plugins.core.formats
 import chisurf.plugins.core.formats.ascii
 from chisurf import typing
@@ -478,21 +477,16 @@ class Curve(NCurve):
         remove_protected: bool = True,
         copy_values: bool = True,
         convert_values_to_elementary: bool = False,
-        skip_qt_widgets: bool = False,
     ) -> typing.Dict:
         """Serialize the curve to a dictionary.
 
         Depending on ``convert_values_to_elementary`` the arrays are stored
-        as plain Python lists or NumPy arrays. ``skip_qt_widgets`` is part of
-        :meth:`chisurf.core.base.Base.to_dict`'s contract and must be accepted
-        here too — an override that drops it turns every caller that serializes
-        a curve without its widgets into a ``TypeError``.
+        as plain Python lists or NumPy arrays.
         """
         d = super().to_dict(
             remove_protected=remove_protected,
             copy_values=copy_values,
             convert_values_to_elementary=convert_values_to_elementary,
-            skip_qt_widgets=skip_qt_widgets,
         )
         if convert_values_to_elementary:
             d["x"] = self.x.tolist()
@@ -690,10 +684,6 @@ class CurveGroup:
         if seq is None:
             seq = []
         self._curves = seq
-
-    def clear_curves(self):
-        """Remove all curves from the group."""
-        self._curves.clear()
 
     def get_data_curves(self, *args, **kwargs) -> typing.List[chisurf.core.curve.Curve]:
         """Return the list of curves stored in the group."""

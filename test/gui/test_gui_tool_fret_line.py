@@ -2,9 +2,8 @@
 
 Each press of *Add FRET line* snapshots the current mixture/sweep and appends it
 to a collection that is overlaid on the plots -- successive presses accumulate
-rather than replace. These tests drive that accumulation logic on the emtk app's
-Qt-free model (:class:`chisurf.plugins.fret_line.gui.model.FretLineModel`); they
-drove the retired Qt ``FRETLineTool`` before, and assert the same behaviour.
+rather than replace. These tests drive that accumulation logic on the window's
+model (:class:`chisurf.plugins.fret_line.gui.model.FretLineModel`).
 """
 
 from __future__ import annotations

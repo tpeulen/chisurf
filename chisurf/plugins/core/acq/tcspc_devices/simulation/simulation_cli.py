@@ -178,12 +178,11 @@ def _flatten_rates(matrix: Any, n_species: int) -> list[float]:
     return seq + [0.0] * (needed - len(seq))
 
 
-def _prepare_dll_params(config: dict[str, Any]) -> dict[str, Any]:
+def _prepare_parameters(config: dict[str, Any]) -> dict[str, Any]:
     """Normalize the configuration dictionary for the simulation engine.
 
-    The key names are the Burbulator library's, kept because the config JSON
-    files in the wild use them; the library itself is gone (see
-    ``okf/references/burbulator-simulator.md``).
+    The key names are those of the Burbulator simulator, whose configuration files it reads
+    (``okf/references/burbulator-simulator.md``).
     """
     n_species = int(config.get("N_species", 1))
     if n_species <= 0:
@@ -714,7 +713,7 @@ def run_cmd(
     with open(config_file, encoding="utf-8") as f:
         config = json.load(f)
 
-    dll_params = _prepare_dll_params(config)
+    dll_params = _prepare_parameters(config)
     conv_params = _prepare_conversion_params(config)
 
     if n_ph_max is not None:
@@ -745,7 +744,7 @@ def run_cmd(
     if N_ph_per_file <= 0:
         raise click.ClickException("batch-size / N_ph_per_file must be positive")
 
-    # Native tttrlib Sim* engine (replaces the legacy Burbulator DLL). Every knob in the
+    # Native tttrlib Sim* engine of the simulation. Every knob in the
     # config JSON — including the throughput knobs (coasting, independent-molecule mode,
     # active-margin, analytic focus) — flows through build_engine. SPC files are split by
     # N_ph_per_file by the shared streaming backend (the same one the GUI/RPC use).
@@ -791,17 +790,6 @@ def run_cmd(
 
     n_files = len(glob.glob(os.path.join(spc_output_path, "m*.spc")))
     click.echo(f"Simulation completed, wrote {n_files} SPC file(s) to {spc_output_path}")
-
-
-# ---------------------------------------------------------------------------
-# pipeline subcommand    (import runtime to avoid circular deps at module level)
-# ---------------------------------------------------------------------------
-try:
-    from .pipeline_debug import pipeline_cmd
-
-    main.add_command(pipeline_cmd, "pipeline")
-except ImportError:
-    pass
 
 
 if __name__ == "__main__":

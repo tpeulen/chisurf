@@ -63,10 +63,7 @@ KNOWN_UNCOVERED = {
     # .c/.cpp/.h and .pml are covered now: the AV kernel's bundled C sources
     # went with the move to IMP.bff, and the viewer scripts are packaged.
     ".gnumeric",
-    ".xlsx",
-    ".xlsm",  # potential-energy databases
-    ".pdf",  # reference document beside those databases
-    ".bmp",  # one more icon the installed copy would lack
+    ".xlsx",  # potential-energy databases
 }
 
 

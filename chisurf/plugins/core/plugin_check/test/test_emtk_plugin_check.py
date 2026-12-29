@@ -44,7 +44,7 @@ from chisurf.plugins.emtk_layout import action_caption
 
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
-SPEC = PLUGIN / "gui/plugin_check_emtk.view.json"
+SPEC = PLUGIN / "gui/plugin_check.view.json"
 BIG = (1200, 800)
 SMALL = (800, 600)
 
@@ -70,7 +70,7 @@ def small_catalog(n=12):
             "description": f"Plugin number {i}.",
             "requires": {"p00": ">=1"} if i == 1 else {},
             "optional_requires": {"p02": "*", "p04": "*"} if i == 5 else {},
-            "entrypoints": {"emtk": f"pkg{i}:make_app"} if i % 3 else {"gui": f"pkg{i}:Tool"},
+            "entrypoints": {"emtk": f"pkg{i}:make_app"} if i % 3 else {},
         }
     return catalog
 
@@ -223,7 +223,7 @@ def test_test_all_visits_every_plugin_and_sorts_the_rest_by_what_they_declare(mo
     model.poll()
     assert model.current == model.total == 8
     assert model.status_of("nogui") == "no GUI"
-    assert model.status_of("p00") == "Qt only" and model.status_of("p01") == "pass"
+    assert model.status_of("p00") == "no GUI" and model.status_of("p01") == "pass"
     assert "2 pass" not in model.message and "pass" in model.message
 
 

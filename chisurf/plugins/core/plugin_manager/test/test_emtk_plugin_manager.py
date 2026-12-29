@@ -27,7 +27,7 @@ from chisurf.plugins.emtk_layout import action_caption
 
 HERE = Path(__file__).parent
 GUI = HERE.parent / "gui"
-SPEC_FILE = GUI / "plugins_emtk.view.json"
+SPEC_FILE = GUI / "plugins.view.json"
 TABLE = "plugin_rows"
 DEPS = "dependency_rows"
 PLUGINS_ROOT = HERE.parents[2]  # chisurf/plugins
@@ -219,7 +219,6 @@ def test_rows_columns_and_status_follow_the_planted_plugins(trio):
 
     settings = {
         "disabled_plugins": ["tttr_audifier", "photon_table"],
-        "toolbar_plugins": ["alpha"],
     }
     plant_deprecated(trio)
     model = make_model(settings)
@@ -240,7 +239,6 @@ def test_rows_columns_and_status_follow_the_planted_plugins(trio):
         "required_by",
         "optional",
         "source",
-        "toolbar",
         "state",
     )
     planted = {
@@ -254,7 +252,6 @@ def test_rows_columns_and_status_follow_the_planted_plugins(trio):
             "gamma",
             "",
             "user",
-            "yes",
             "plugin default",
         ),
         "delta": (
@@ -267,7 +264,6 @@ def test_rows_columns_and_status_follow_the_planted_plugins(trio):
             "",
             "",
             "user",
-            "",
             "plugin default",
         ),
         "gamma": (
@@ -280,7 +276,6 @@ def test_rows_columns_and_status_follow_the_planted_plugins(trio):
             "",
             "",
             "user",
-            "",
             "plugin default",
         ),
     }
@@ -323,7 +318,6 @@ def test_rows_status_and_counts_for_the_throwaway_plugins(trio):
         "required_by",
         "optional",
         "source",
-        "toolbar",
         "state",
     }
     total = len(model.rows)
@@ -472,7 +466,6 @@ def test_a_deprecated_plugin_shows_why_it_needs_attention(user_dir):
     assert ("fact", "Status: deprecated") in blocks
     note = [t for k, t in blocks if k == "note"]
     assert note and note[0].startswith("Deprecated — ")
-    assert "> **Deprecated**" in model.details_text()
 
 
 # ── 4. switches and choices: dirty, Save, Revert ────────────────────────
@@ -505,23 +498,19 @@ def test_disabling_a_required_plugin_names_the_dependants(trio):
 def test_every_switch_and_choice_marks_dirty_and_save_writes_the_temp_settings(
     trio, hermetic_settings
 ):
-    block = {"disabled_plugins": [], "toolbar_plugins": []}
+    block = {"disabled_plugins": []}
     model = make_model(block)
     model.select_key("alpha")
     model.selected_disabled = True
-    model.selected_in_toolbar = True
     model.selected_statefulness = "Remember"
     model.statefulness_mode = "Remember for none"
-    model.gui_runtime = "Qt"
     assert model.dirty
-    assert model.selected_in_toolbar and model.selected_statefulness == "Remember"
-    assert model.statefulness_mode == "Remember for none" and model.gui_mode == "qt"
+    assert model.selected_statefulness == "Remember"
+    assert model.statefulness_mode == "Remember for none"
     assert model.save() is True
     written = yaml.safe_load((hermetic_settings / "settings_chisurf.yaml").read_text())["plugins"]
     assert written["disabled_plugins"] == ["alpha"]
-    assert written["toolbar_plugins"] == ["alpha"]
     assert written["statefulness"] == {"mode": "disabled", "per_plugin": {"alpha": True}}
-    assert written["gui_mode"] == "qt"
     assert written["hide_disabled_plugins"] is True
     assert not model.dirty and model.status_text().startswith("Settings saved.")
     # the live dict the model was given is not the file; nothing leaked into the real settings
@@ -534,7 +523,6 @@ def test_revert_asks_first_and_restores_the_saved_state(trio):
     model.ask_revert()
     assert model.dialog == "" and model.status_text() == "Nothing to revert."
     model.selected_disabled = True
-    model.selected_in_toolbar = True
     model.ask_revert()
     assert model.dialog == "confirm_revert"
     assert "Discard every plugin setting" in model.dialog_text
@@ -542,7 +530,7 @@ def test_revert_asks_first_and_restores_the_saved_state(trio):
     assert model.dirty and model.selected_disabled and model.dialog == ""
     model.ask_revert()
     model.dialog_ok()
-    assert not model.dirty and not model.selected_disabled and not model.selected_in_toolbar
+    assert not model.dirty and not model.selected_disabled
     assert [r.plugin_id for r in model.rows if r.disabled] == ["delta"]
     assert model.status_text() == "Unsaved changes discarded."
     model.selected_disabled = True
@@ -636,7 +624,7 @@ def test_rename_cancel_and_bad_names_change_nothing(trio):
     model.ask_rename()
     model.dialog_input = "Whatever"
     model.dialog_ok()
-    assert "no manifest.json" in model.dialog_text
+    assert "manifest.json of this plugin is gone" in model.dialog_text
 
 
 def test_actions_that_need_a_selection_say_so():
@@ -946,15 +934,14 @@ def test_install_refuses_bad_sources_with_the_reason(trio, tmp_path):
     assert not (tmp_path / "escape.txt").exists()
 
 
-def test_install_without_a_manifest_warns_but_proceeds(trio, tmp_path):
-    folder = tmp_path / "src" / "legacy"
+def test_a_folder_without_a_manifest_is_not_installed(trio, tmp_path):
+    folder = tmp_path / "src" / "package"
     folder.mkdir(parents=True)
-    (folder / "__init__.py").write_text('"""legacy"""\n')
+    (folder / "__init__.py").write_text("")
     model = make_model()
     model.choose_install_source(str(folder))
-    assert model.dialog == "confirm_install" and "no manifest.json" in model.dialog_text
-    model.dialog_ok()
-    assert (trio / "legacy" / "__init__.py").is_file()
+    assert model.dialog == "notice" and "no manifest.json" in model.dialog_text
+    assert not (trio / "package").exists()
 
 
 def test_the_install_chooser_asks_for_a_zip_then_a_folder_when_cancelled(trio, tmp_path):
@@ -1152,7 +1139,6 @@ def test_app_draws_populated_and_empty_at_both_sizes(size, trio, monkeypatch):
         action_caption("guide"),
         "Show disabled plugins",
         "Disabled",
-        "Show in main toolbar",
         "Remember window state",
         "Window state (all plugins)",
         "Dependencies",
@@ -1249,7 +1235,7 @@ def test_guide_steps_point_at_controls_the_app_draws(trio):
     app = make_app()
     draw(app)
     steps = json.loads((GUI / "guide.json").read_text())["steps"]
-    assert len(steps) >= 8
+    assert len(steps) >= 7
     for step in steps:
         name = EmTkGuidedTour._target_key(step["target"])
         rect = app.item_rects.get(name) or app.form.rects.get(name)
@@ -1284,7 +1270,6 @@ def test_help_exists_and_its_links_are_live(trio):
         "Copy",
         "Export CSV",
         "Remember window state",
-        "GUI runtime",
     ):
         assert word in help_text, word
     repo = next(p for p in HERE.parents if (p / "pyproject.toml").exists())

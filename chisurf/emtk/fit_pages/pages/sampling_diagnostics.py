@@ -401,17 +401,9 @@ def project_path_for_ndx() -> str:
     import tempfile
     from pathlib import Path
 
-    import chisurf as cs
     from chisurf.core.project import storage
     from chisurf.macros.core_fit import get_project_payload
 
-    window = getattr(cs, "cs", None)
-    document = window._get_project_document() if window is not None else None
-    name = str(getattr(document, "name", "") or "chisurf_project")
-    project = get_project_payload(name)
-    if document is not None and document.path is not None and not document.is_modified(project):
-        return str(document.path)
-    stem = Path(name).name
-    stem = stem[:-7] if stem.lower().endswith(".cs.pto") else stem
-    target = Path(tempfile.mkdtemp(prefix="chisurf-ndx-")) / f"{stem or 'chisurf_project'}.cs.pto"
+    project = get_project_payload("chisurf_project")
+    target = Path(tempfile.mkdtemp(prefix="chisurf-ndx-")) / "chisurf_project.cs.pto"
     return str(storage.save_file(project, target))

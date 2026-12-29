@@ -136,9 +136,7 @@ def test_combined_laser_and_shutter_dock(tmp_path):
         assert laser_win is not None
         assert laser_win.title == "Laser & Shutter"
 
-        # Alias works
-        assert app.docks.window("shutters") is laser_win
-        app.focus_dock("shutters")
+        app.focus_dock("laser")
         assert app.docks.is_shown("laser")
 
         ui = Driver(app, (1500, 950))

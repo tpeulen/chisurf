@@ -9,7 +9,7 @@ threads.)
 
 So throughput for large batches — pixel-wise FLIM images, big burst sets —
 comes from a plain thread pool over row-chunks: no multiprocessing, hence no
-``fork``/``spawn`` fragility and safe to call from inside a Qt GUI.  Each worker
+``fork``/``spawn`` fragility and safe to call from inside a GUI.  Each worker
 thread owns its own :class:`DecayMLE` (and therefore its own fit state), so the
 fits are independent.
 """

@@ -1,7 +1,6 @@
 """Parse ANSI terminal escapes into events a text widget can apply.
 
-Tracebacks are formatted as ANSI-escaped text rather than as Qt formats, and
-this module is why that works. Keeping the escape sequence as the interchange
+Tracebacks are formatted as ANSI-escaped text. Keeping the escape sequence as the interchange
 means the identical bytes go to the widget, to a head-less test assertion and to
 the session log -- and it means third-party output that already emits colour
 (pytest, colorama, anything using ``rich``) renders correctly for free.

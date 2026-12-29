@@ -29,7 +29,6 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
     action_button,
     begin_with_margin,
-    layout_spec,
     tool_header,
 )
 
@@ -48,9 +47,7 @@ class PackagePanel:
         self.job = SnapshotJob(self.model)
         self.model.runner = self.start_job
         spec = json.loads((HERE / "packages.view.json").read_text(encoding="utf-8"))
-        self.panels = {
-            p["name"]: layout_spec(p) if p["name"] in _NAMES else p for p in spec["sections"]
-        }
+        self.panels = {p["name"]: p for p in spec["sections"]}
         self.form = FormState()
         self.form.custom["env_line"] = self._draw_env
         self.form.custom["operation_log"] = self._draw_log
@@ -215,10 +212,6 @@ class PackagePanel:
         if pressed == "close":
             model.dialog_cancel() if model._dialog_cancel else model.dialog_ok()
 
-    def close(self) -> None:
-        """Detach the model's observers."""
-        self.model._observers.clear()
-
 
 class PackageApp(RestsWhenIdle, ImApp):
     """The package manager as a window of its own (and what the Settings panel embeds)."""
@@ -268,9 +261,6 @@ class PackageApp(RestsWhenIdle, ImApp):
     def restore_settings(self, settings: dict) -> None:
         self.model.restore_settings(settings)
         self.panel.select_tab(self.model.tab)
-
-    def close(self) -> None:
-        self.panel.close()
 
 
 def make_package_app() -> PackageApp:

@@ -100,7 +100,6 @@ class ExperimentalData(chisurf.core.base.Data):
         remove_protected: bool = True,
         copy_values: bool = True,
         convert_values_to_elementary: bool = False,
-        skip_qt_widgets: bool = False,
     ):
         """Serialize this dataset, including its reader and experiment, to a dict.
 
@@ -122,7 +121,6 @@ class ExperimentalData(chisurf.core.base.Data):
             remove_protected=remove_protected,
             copy_values=copy_values,
             convert_values_to_elementary=convert_values_to_elementary,
-            skip_qt_widgets=skip_qt_widgets,
         )
         for key, owner in (("data_reader", self.data_reader), ("experiment", self.experiment)):
             to_dict = getattr(owner, "to_dict", None)
@@ -140,40 +138,11 @@ class ExperimentalData(chisurf.core.base.Data):
         return d
 
 
-#: Whether the installed ``IMP.bff`` carries the ``Dataset`` calculus.
-#:
-#: ``DataCurve`` inherits its probability calculus from ``IMP.bff.FitDataset``
-#: where that exists, and works without it where it does not. The check is not
-#: defensive habit: chisurf declares ``imp>=2.25`` and ``Dataset`` is newer
-#: than any release of it, so an environment holding a perfectly good IMP has
-#: no ``Dataset`` -- and naming it in a base-class list evaluates at *import*
-#: time, which turned a missing feature into `chisurf.core.data` failing to
-#: import at all. A curve is not the place to make that trade.
-_HAS_BFF_DATASET = hasattr(_bff, "FitDataset") and hasattr(_bff, "sync_dataset")
-
-
-class _NoFitDataset:
-    """Stand-in third base of :class:`DataCurve` on an IMP.bff without ``Dataset``.
-
-    Empty on purpose: the curve's calculus methods check ``_HAS_BFF_DATASET``
-    and say what is missing (:data:`_NO_BFF_DATASET`).
-    """
-
-
-# A fixed base list the type checker can read, with the third base chosen at
-# import time: bff's Dataset where it exists, an empty stand-in where it does not.
+# A fixed base list the type checker can read.
 if TYPE_CHECKING:
     from IMP.bff import FitDataset as _FitDatasetBase
-elif _HAS_BFF_DATASET:
+else:
     _FitDatasetBase = _bff.FitDataset
-else:  # pragma: no cover - IMP.bff without Dataset
-    _FitDatasetBase = _NoFitDataset
-
-_NO_BFF_DATASET = (
-    "this DataCurve was built against an IMP.bff without Dataset, so it "
-    "carries no probability calculus. Everything else about the curve works; "
-    "objective(), variance() and residuals() need a newer IMP.bff."
-)
 
 
 class DataCurve(chisurf.core.curve.Curve, ExperimentalData, _FitDatasetBase):
@@ -274,8 +243,7 @@ class DataCurve(chisurf.core.curve.Curve, ExperimentalData, _FitDatasetBase):
     ):
         # Before the chisurf half, because `super().__init__` writes the
         # arrays and `set_data` syncs into a Dataset that must already exist.
-        if _HAS_BFF_DATASET:
-            _bff.FitDataset.__init__(self)
+        _bff.FitDataset.__init__(self)
         super().__init__(
             x=x,
             y=y,
@@ -376,7 +344,6 @@ class DataCurve(chisurf.core.curve.Curve, ExperimentalData, _FitDatasetBase):
         remove_protected: bool = False,
         copy_values: bool = True,
         convert_values_to_elementary: bool = False,
-        skip_qt_widgets: bool = False,
     ) -> typing.Dict:
         """Serialize the curve to a dict, including error arrays and mask.
 
@@ -399,7 +366,6 @@ class DataCurve(chisurf.core.curve.Curve, ExperimentalData, _FitDatasetBase):
             remove_protected=remove_protected,
             copy_values=copy_values,
             convert_values_to_elementary=convert_values_to_elementary,
-            skip_qt_widgets=skip_qt_widgets,
         )
         # The FitDataset half is rebuilt from these arrays, not serialized.
         d.pop("this", None)
@@ -674,8 +640,6 @@ class DataCurve(chisurf.core.curve.Curve, ExperimentalData, _FitDatasetBase):
         the same array and produce the same arithmetic. Nothing depends on
         telling them apart today.
         """
-        if not _HAS_BFF_DATASET:
-            return
         # An empty curve is a real thing -- a placeholder before a file is
         # loaded, and the global-fit dataset, which never carries samples of
         # its own -- but it is not a describable `Dataset`: a shape has to
@@ -701,8 +665,7 @@ class DataCurve(chisurf.core.curve.Curve, ExperimentalData, _FitDatasetBase):
 
     def _restored(self, state: dict) -> DataCurve:
         new = self.__class__.__new__(self.__class__)
-        if _HAS_BFF_DATASET:
-            _bff.FitDataset.__init__(new)
+        _bff.FitDataset.__init__(new)
         new.__dict__.update(state)
         chisurf.core.base.Base._uuid_index[str(new.unique_identifier)] = new
         new.lock()
@@ -722,20 +685,14 @@ class DataCurve(chisurf.core.curve.Curve, ExperimentalData, _FitDatasetBase):
     # -- the calculus, synced first so a direct `y = ...` cannot go stale ----
     def objective(self, model):
         self._sync_dataset()
-        if not _HAS_BFF_DATASET:
-            raise NotImplementedError(_NO_BFF_DATASET)
         return _bff.FitDataset.objective(self, model)
 
     def variance(self, model):
         self._sync_dataset()
-        if not _HAS_BFF_DATASET:
-            raise NotImplementedError(_NO_BFF_DATASET)
         return _bff.FitDataset.variance(self, model)
 
     def residuals(self, model, kind):
         self._sync_dataset()
-        if not _HAS_BFF_DATASET:
-            raise NotImplementedError(_NO_BFF_DATASET)
         return _bff.FitDataset.residuals(self, model, kind)
 
     def set_weights(self, w: np.ndarray):
@@ -839,7 +796,6 @@ class DataGroup(chisurf.core.base.Base, MutableSequence[_D]):
         remove_protected: bool = False,
         copy_values: bool = True,
         convert_values_to_elementary: bool = False,
-        skip_qt_widgets: bool = False,
     ) -> typing.Dict:
         """Serialise the group's own state; the members are serialised by the caller.
 
@@ -851,7 +807,6 @@ class DataGroup(chisurf.core.base.Base, MutableSequence[_D]):
             remove_protected=remove_protected,
             copy_values=copy_values,
             convert_values_to_elementary=convert_values_to_elementary,
-            skip_qt_widgets=skip_qt_widgets,
         )
         if d is self.__dict__:
             d = dict(d)
@@ -945,7 +900,6 @@ class DataGroup(chisurf.core.base.Base, MutableSequence[_D]):
         self,
         remove_protected: bool = False,
         convert_values_to_elementary: bool = True,
-        skip_qt_widgets: bool = False,
     ):
         """Serialize the group (including all contained datasets) to a YAML string.
 
@@ -955,8 +909,6 @@ class DataGroup(chisurf.core.base.Base, MutableSequence[_D]):
             Whether to omit protected attributes.
         convert_values_to_elementary : bool
             Whether to convert compound types to elementary types.
-        skip_qt_widgets : bool
-            If True, skip Qt widgets during serialization.
 
         Returns
         -------
@@ -966,13 +918,11 @@ class DataGroup(chisurf.core.base.Base, MutableSequence[_D]):
         d = self.to_dict(
             remove_protected=remove_protected,
             convert_values_to_elementary=convert_values_to_elementary,
-            skip_qt_widgets=skip_qt_widgets,
         )
         data = [
             d.to_dict(
                 remove_protected=remove_protected,
                 convert_values_to_elementary=convert_values_to_elementary,
-                skip_qt_widgets=skip_qt_widgets,
             )
             for d in self
         ]

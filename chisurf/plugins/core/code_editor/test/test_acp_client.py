@@ -1,8 +1,7 @@
 """Tests for the Agent Client Protocol (ACP) client and its use in the code editor (emtk app).
 
 The client is toolkit-free; the editor integration is the emtk assistant (``gui/chat_app.py``
-``ChatModel``) over the editor model, ported from the retired Qt ``CodeEditor`` /
-``AgentPanelWidget`` tests.
+``ChatModel``) over the editor model.
 """
 
 from __future__ import annotations
@@ -250,8 +249,7 @@ class TestCodeEditorAcpIntegration:
     def test_acp_write_updates_open_tab_in_memory(self, tmp_path):
         """fs/write_text_file puts the text into the open tab, left modified for review.
 
-        Deliberate difference from the Qt editor, which also wrote the disk at once: the emtk
-        editor writes the file when the user saves the agent's edit
+        The editor writes the file when the user saves the agent's edit
         (``test_emtk_editor.py::test_acp_buffer_operations_are_queued_to_native_render_thread``).
         """
         editor = EditorModel(project_root=tmp_path)

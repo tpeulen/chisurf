@@ -2,10 +2,10 @@
 
 The window is a shell -- a menu bar, a connection toolbar, a
 searchable rail of panels on the left, the open panel on the right and a status
-bar with Back / Next -- drawn without Qt. Everything a panel shows is declared:
+bar with Back / Next. Everything a panel shows is declared:
 ``admin.view.json`` (the toolbar, the entity panel, every dialog) and
 ``admin_panels.view.json`` (the other panels), drawn by
-:func:`emtk.view_form.draw_sections` over the Qt-free models of ``gui/native``.
+:func:`emtk.view_form.draw_sections` over the GUI-free models of ``gui/native``.
 The entity forms are generated from the mmCIF dictionary
 (:func:`~.entity_values.view_section`). Only what a spec cannot express is drawn
 here: the menu bar, the rail, the status bar, the connection dot, the spectrum
@@ -32,11 +32,13 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.node_editor.control import GraphControl, NodeContentRenderer
 from chisurf.emtk.node_editor.document import GraphDocument
-from chisurf.emtk.side_rail import SideRail
+from chisurf.emtk.side_rail import SideRail, names_width
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
     begin_with_margin,
+    strip_height,
+    window_margin,
     window_size,
 )
 
@@ -46,9 +48,6 @@ from .native.runner import Runner
 
 HERE = Path(__file__).parent
 
-#: Width of the rail and height of the status bar.
-RAIL_W = 230.0
-BAR_H = 30.0
 #: Line styles of the spectrum traces as emtk dash patterns.
 DASHES = {"solid": None, "dash": (8.0, 5.0), "dot": (2.0, 4.0), "dashdot": (8.0, 4.0)}
 
@@ -128,7 +127,17 @@ class MMFDBAdminApp(ImApp):
         #: Fraction of an entity panel (and of the Spectra panel) given to the table.
         self.splits = {"entity": 0.5, "spectra": 0.42, "spectra_plot": 0.45, "provenance": 0.62}
         #: The panel list: resized by its edge, folded to its icons when narrow.
-        self.rail = SideRail("mmfdb_rail", lambda total: min(RAIL_W, total * 0.26))
+        self.rail = SideRail(
+            "mmfdb_rail",
+            lambda total: min(
+                names_width(
+                    self.model.panel_name(value)
+                    for kind, value in self.model.rail()
+                    if kind == "panel"
+                ),
+                total * 0.26,
+            ),
+        )
         self.graph = GraphControl(
             read_only=True, content=ProvenanceContent(), on_select=self._graph_selected
         )
@@ -189,11 +198,12 @@ class MMFDBAdminApp(ImApp):
         width, height = im.get_main_viewport().size
         self._draw_top(width)
         rail_w = self.rail.width_now(width)
-        body_h = max(1.0, height - self.top_h - BAR_H)
+        bar = strip_height()
+        body_h = max(1.0, height - self.top_h - bar)
         self._draw_rail((0.0, self.top_h, rail_w, body_h))
         self._draw_panel((rail_w, self.top_h, width - rail_w, body_h))
         self.rail.draw_grip(rail_w, self.top_h, body_h, width)
-        self._draw_status((0.0, height - BAR_H, width, BAR_H))
+        self._draw_status((0.0, height - bar, width, bar))
         frame = (0.0, 0.0, width, height)
         self._draw_dialogs(frame)
         self._serve_requests()
@@ -289,7 +299,7 @@ class MMFDBAdminApp(ImApp):
         if action_button("guide"):
             self.tour.start()
         self.remember_item("guide")
-        self.top_h = max(48.0, float(im.get_cursor_screen_pos()[1]) + 4.0)
+        self.top_h = float(im.get_cursor_screen_pos()[1]) + window_margin()[1]
         im.end()
 
     def _draw_dot(self) -> None:
@@ -326,7 +336,6 @@ class MMFDBAdminApp(ImApp):
                         model.selected == value,
                         "nav_" + value,
                         model.panel_icon(value) or None,
-                        height=24.0,
                     ):
                         model.select(value)
                     self.remember_item("nav." + value)
@@ -350,7 +359,6 @@ class MMFDBAdminApp(ImApp):
             if im.selectable(
                 f"{model.panel_name(value)}##nav_{value}",
                 model.selected == value,
-                size=(w - 24.0, 24.0),
                 icon=model.panel_icon(value) or None,
             ):
                 model.select(value)

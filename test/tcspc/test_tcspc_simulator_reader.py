@@ -286,7 +286,6 @@ def test_add_fit_over_vvvh_read_creates_polarized_group():
     core_fit.add_fit(
         dataset_indices=[n_datasets_before],
         model_name=for_family("tcspc_polarized").name,
-        _skip_gui_creation=True,
     )
     fit_group = cs.fits[n_fits_before]
     try:

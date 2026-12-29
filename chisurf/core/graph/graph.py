@@ -317,10 +317,6 @@ class Graph:
             f"{type(self).__name__}({self.number_of_nodes()} nodes, {self.number_of_edges()} edges)"
         )
 
-    def has_node(self, node) -> bool:
-        """Return whether ``node`` is in the graph."""
-        return node in self._node
-
     def has_edge(self, u, v) -> bool:
         """Return whether the graph holds an edge between ``u`` and ``v``."""
         return u in self._adj and v in self._adj[u]
@@ -504,12 +500,6 @@ class DiGraph(Graph):
             return [(n, len(self._pred[n])) for n in self._node]
         return len(self._pred[node])
 
-    def out_degree(self, node=None):
-        """Return the out-degree of ``node``, or all ``(node, out-degree)`` pairs."""
-        if node is None:
-            return [(n, len(self._succ[n])) for n in self._node]
-        return len(self._succ[node])
-
     def degree(self, node=None):
         """Return in-degree plus out-degree, for ``node`` or for every node."""
         if node is None:
@@ -519,16 +509,6 @@ class DiGraph(Graph):
     def number_of_edges(self) -> int:
         """Return the number of directed edges."""
         return sum(len(s) for s in self._succ.values())
-
-    def to_undirected(self) -> Graph:
-        """Return an undirected copy, merging opposite edges into one."""
-        out = Graph()
-        for n, a in self._node.items():
-            out.add_node(n, **a)
-        for u, v in self.edges:
-            out.add_edge(u, v, **self._edge_attr(u, v))
-        out.graph.update(self.graph)
-        return out
 
     # -- internals --------------------------------------------------------
 

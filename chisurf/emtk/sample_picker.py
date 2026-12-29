@@ -1,12 +1,10 @@
 """The MMFDB sample a file read in the emtk shell belongs to: asked after the file is chosen.
 
-The Qt readers of FCS, PCH, TTTR and PDA files ask, right after their file
-dialog, which MMFDB sample the measurement is of (``show_sample_picker_dialog``)
-and store the answer on the reader as ``sample_id``; the dataset's provenance
-then names the sample. This is that question in the shell, drawn by emtk: the
+Which MMFDB sample is the measurement of? The answer is stored on the reader
+as ``sample_id``; the dataset's provenance then names the sample. The
 samples come from the MMFDB server (``mmfdb.samples.list``) on a worker, *OK*
 writes the choice onto the reader, *Skip* leaves it unset. *New…* defines a
-sample in place (:class:`NewSampleDialog`, the Qt "New Sample" dialog's fields:
+sample in place (:class:`NewSampleDialog`:
 entity, probes, buffer, UniProt / PDB references and mutations), creates it in
 MMFDB (``mmfdb.samples.create_structured``) and selects it.
 """

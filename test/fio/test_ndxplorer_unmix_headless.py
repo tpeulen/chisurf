@@ -9,9 +9,8 @@ MFD equation/constant files, so it verifies that
   the data source's store that ndx's own equation engine can compute over.
 
 ndxplorer is an optional in-tree submodule; the test puts it on the path (as the
-plugin does at load time) and skips when it is unavailable. It needs no display —
-``DataSource.compute_columns`` works on the tttrlib store — but we force the
-offscreen Qt platform defensively because importing the ndx core pulls pyqtgraph.
+plugin does at load time) and skips when it is unavailable. It needs no display:
+``DataSource.compute_columns`` works on the tttrlib store.
 """
 
 from __future__ import annotations

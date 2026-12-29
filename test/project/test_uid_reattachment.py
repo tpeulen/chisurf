@@ -50,7 +50,7 @@ class TestUIDReattachment(unittest.TestCase):
         model.convolve.get_state.return_value = {}
 
         # 2. Serialize to state
-        state = fit_state._model_to_state(model)
+        state = fit_state.model_to_state(model)
 
         # Verify UIDs are captured in the state
         tcspc_extra = state.get("extra", {}).get("tcspc", {})
@@ -63,7 +63,7 @@ class TestUIDReattachment(unittest.TestCase):
         new_model.generic = MagicMock()
         new_model.convolve = MagicMock()
 
-        fit_state._apply_state_to_model(new_model, state)
+        fit_state.apply_state_to_model(new_model, state)
 
         # 4. Verify reattachment via call recording
         # Property assignment is recorded as a call to the mock attribute if it's not a real object.

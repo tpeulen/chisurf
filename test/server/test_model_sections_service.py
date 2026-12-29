@@ -147,7 +147,7 @@ def test_a_mixture_lists_the_fits_of_its_own_session(session, monkeypatch):
     api, state = session
     lifetime = _fit(state, "Lifetime")
     mixture = _fit(state, "Lifetime mixture")
-    # Fits of another session (the Qt one's chisurf.fits) are not candidates.
+    # Fits of another session (``chisurf.fits`` of this process) are not candidates.
     monkeypatch.setattr(chisurf, "fits", [], raising=False)
     data = _sections(api.model_editor(fit_uid=mixture))["fit_mixer:"]["data"]
     assert [c["uid"] for c in data["candidates"]] == [lifetime]
@@ -206,7 +206,7 @@ def test_rate_matrix_scalar_table_and_global_table():
 
 
 def test_the_described_mixture_state_is_the_same_before_and_after_binding(session):
-    """``capture_session`` with a mixture fit (the Qt shell's history recorded every action so)."""
+    """``capture_session`` with a mixture fit: the history records every action so."""
     from chisurf.core.project.session import capture_session
 
     api, state = session

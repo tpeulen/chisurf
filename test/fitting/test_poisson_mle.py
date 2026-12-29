@@ -141,7 +141,7 @@ def test_poisson_fit_uses_deviance_residuals_and_recovers_parameters():
 
     fit.run()
     fit.run()
-    assert abs(fit.model.parameter_dict["c"].value - true_c) < 8.0
-    assert abs(fit.model.parameter_dict["a"].value - true_a) < 0.2
+    assert abs(fit.model.parameters_dict["c"].value - true_c) < 8.0
+    assert abs(fit.model.parameters_dict["a"].value - true_a) < 0.2
     # A good Poisson fit has reduced 2I* close to 1.
     assert 0.4 < fit.chi2r < 2.0

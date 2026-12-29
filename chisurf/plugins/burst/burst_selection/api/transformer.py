@@ -3,7 +3,7 @@
 Adapts the plugin's pure ``analyze_request`` to the general transformer contract:
 declared typed ports, an ``operation_type`` ("burst_selection") whose parameter
 schema lives in the `.dic` (``mmfdb_operation_parameter_def``), and a pure
-``transform``. No Qt, no DB. The flat declared parameters are mapped back onto the
+``transform``. No GUI, no DB. The flat declared parameters are mapped back onto the
 nested ``AnalysisSettings`` (the inverse of ``extract_burst_parameters``).
 """
 
@@ -158,7 +158,7 @@ class BurstSelectionTransformer:
     output_spec = [PortSpec(name="burst_table", kinds=("burst_table", "processed_data"))]
 
     def transform(self, inputs: TransformInputs, parameters: dict) -> TransformResult:
-        """Pure transform: run burst selection over the input files. No Qt, no DB."""
+        """Pure transform: run burst selection over the input files. No GUI, no DB."""
         request = AnalysisRequest(
             files=list(inputs.files),
             settings=settings_from_parameters(parameters),

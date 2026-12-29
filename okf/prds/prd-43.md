@@ -18,6 +18,10 @@ Done (2026-08-08, cross-cutting phase, STATUS TABLE authoritative). The Definiti
 
 > **Scope:** Inspection of the current history mechanism + incremental alignment plan. Phase 1 is shippable now (no new dependencies); Phases 3–4 ride PRD-21/27 and are deferred until the architecture track lands.
 
+> **State of 2026-12-29:** undo and redo restore the stored science of a step
+> ([Operation History](/subsystems/history.md)). The replay of events (`projection.py`,
+> `replay.py`) and the snapshots described below are not part of the program.
+
 # IMPLEMENTED (2026-06-27) — history is now a projection over MMFDB
 
 The original Phase-1 ("store history as an opaque `history.jsonl` blob") was **superseded** by a stronger design: **MMFDB is the durable source of truth and the in-memory `OperationHistory` is a projection over it.** Delivered in four staged, headless-tested increments (all degrade to a no-op without a database):

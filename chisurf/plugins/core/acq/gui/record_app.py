@@ -1533,7 +1533,7 @@ class RecordModel(
         ``""`` with no such device.
 
         Prefer the driver's declared single-acquisition limit. Current pqusb advertises
-        100 hours; legacy builds without that capability used a one-hour fallback. Neither
+        100 hours; for a build without that capability one hour is assumed. Neither
         finite timer is represented as unlimited, and no timestamp-resetting restarts are
         silently used to extend a recording.
         """
@@ -2598,26 +2598,6 @@ def _plot_correlations(
         implot.end_plot()
 
 
-def _plot_correlation(
-    corr: dict, height: float, fit_tau: np.ndarray | None = None, fit_g: np.ndarray | None = None
-) -> None:
-    """The live correlation curve G(tau) - 1 on a logarithmic lag axis with optional model fit overlay."""
-    from emtk import implot
-
-    tau = np.asarray(corr.get("tau_s", ()), dtype=float)
-    g = np.asarray(corr.get("g", ()), dtype=float)
-    width = im.get_content_region_avail()[0]
-    if implot.begin_plot("##correlation", (width, height), implot.FLAGS_NO_TITLE):
-        implot.setup_axes(tr("lag time τ (s)"), tr("G(τ) − 1"))
-        implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
-        keep = (tau > 0) & np.isfinite(g)
-        if keep.any():
-            implot.plot_line(tr("correlation"), tau[keep], g[keep])
-        if fit_tau is not None and fit_g is not None and len(fit_tau) > 0:
-            implot.plot_line(tr("fit (diffusion + bunching)"), fit_tau, fit_g)
-        implot.end_plot()
-
-
 def _histogram_display_grid(counts, scale: str, cap: float):
     """Return display-only values and upper scale in linear or log10(1+count)."""
     grid = np.maximum(np.asarray(counts, dtype=float), 0.0)
@@ -2793,13 +2773,6 @@ def _rate_text(hz: float) -> str:
     if a >= 0.995e3:
         return f"{hz / 1e3:.1f} kHz"
     return f"{hz:.0f} Hz"
-
-
-def _rate_value(hz: float) -> None:
-    """One count rate in large digits (the dock's point is reading it from the desk)."""
-    im.push_font_scale(1.9)
-    im.text(_rate_text(hz))
-    im.pop_font_scale()
 
 
 def _view_limit(lo: float, hi: float, data_lo: float, data_hi: float) -> tuple[float, float]:
@@ -3094,19 +3067,21 @@ DOCKS = (
     ("video", "Camera", "main"),
     ("quality", "Quality", "main"),
     ("setup_quality", "Setup quality", "main"),
-    ("points", "Points", "main"),
+    ("points", "Points", "side"),
     ("calibration", "Maintenance", "main"),
 )
-#: Height of the run bar above the docks.
-RUN_BAR_H = 34.0
+
+
+def _run_bar_height() -> float:
+    """Height of the run bar above the docks: one row of the theme in the window's padding."""
+    return im.get_frame_height() + 2.0 * im.get_style().window_padding[1]
+
 
 _DOCK_ACCENTS = {
     "acquisition": _style.Accent("#235e85"),
     "laser": _style.Accent("#8a520a"),
-    "shutters": _style.Accent("#8a520a"),
     "analysis": _style.Accent("#694892"),
     "settings": _style.Accent("#167a8c"),
-    "phacq": _style.Accent("#167a8c"),
     "workspace": _style.Accent("#694892"),
     "plot_hist": _style.Accent("#694892"),
     "plot_correlation": _style.Accent("#694892"),
@@ -3123,7 +3098,14 @@ _DOCK_ACCENTS = {
 
 
 def _layout():
-    return Split("h", 0.30, Region("settings"), Region("main", workspace=True))
+    # Points are picked on the image: its panel stands beside it, not in a tab over it. A region with
+    # nothing to show (every measurement but the scan) takes no room.
+    return Split(
+        "h",
+        0.30,
+        Region("settings"),
+        Split("h", 0.62, Region("main", workspace=True), Region("side")),
+    )
 
 
 def _trace_overlap(donor, acceptor):
@@ -3134,20 +3116,35 @@ def _trace_overlap(donor, acceptor):
     )
 
 
+def _round_up(value: float) -> float:
+    """The next of 1, 1.5, 2, 3, 5, 7.5 times a power of ten at or above *value*."""
+    if value <= 0.0:
+        return 0.0
+    decade = 10.0 ** np.floor(np.log10(value))
+    return next(
+        float(step * decade)
+        for step in (1.0, 1.5, 2.0, 3.0, 5.0, 7.5, 10.0, 15.0)
+        if step * decade >= value
+    )
+
+
 def _trace_y_limits(trace: dict) -> tuple[float, float]:
     """Scale from whole-run mean counts, not the largest transient burst.
 
     Twenty times the mean provides headroom for typical bursts; extreme bursts
-    may clip. The floor keeps an empty or very dim run readable.
+    may clip. A steady signal (a dye solution of a reference run) never comes near
+    that: the range then ends at a round number above the highest bin shown, so that
+    it does not jump from frame to frame. The floor keeps an empty or very dim run
+    readable.
     """
-    streams = trace.get("streams", ())
-    positive = sum(
-        max(0.0, float(s.get("run_mean_per_bin", 0.0))) for s in streams if s.get("sign", 1) > 0
-    )
-    negative = sum(
-        max(0.0, float(s.get("run_mean_per_bin", 0.0))) for s in streams if s.get("sign", 1) < 0
-    )
-    return -max(5.0, 20.0 * negative), max(5.0, 20.0 * positive)
+
+    def reach(sign: int) -> float:
+        streams = [s for s in trace.get("streams", ()) if sign * s.get("sign", 1) > 0]
+        mean = sum(max(0.0, float(s.get("run_mean_per_bin", 0.0))) for s in streams)
+        peak = max((float(np.max(np.abs(s["counts"]), initial=0)) for s in streams), default=0.0)
+        return max(5.0, min(20.0 * mean, _round_up(1.1 * peak)))
+
+    return -reach(-1), reach(1)
 
 
 def _plot_mirrored_trace(trace: dict, size, fill: bool = False) -> None:
@@ -3164,6 +3161,11 @@ def _plot_mirrored_trace(trace: dict, size, fill: bool = False) -> None:
 
     if implot.begin_plot("##mirrored_trace", size, implot.FLAGS_NO_TITLE):
         implot.setup_axes(tr("time (s)"), tr("photons per bin"))
+        # above the plot: the trace fills it from edge to edge, no corner stays free
+        implot.setup_legend(
+            implot.LOCATION_NORTH_WEST,
+            implot.LEGEND_FLAGS_OUTSIDE | implot.LEGEND_FLAGS_HORIZONTAL,
+        )
         log = implot.axis_is_log(implot.AXIS_Y1)
         y_min, y_max = _trace_y_limits(trace)
         if log:  # nothing at or below zero: upward from half a photon, room for both signs
@@ -3408,15 +3410,7 @@ from emtk.docking import DockManager, Region, Split
 
 
 class RecordDockManager(DockManager):
-    """The Record tool's dock manager, supporting aliases and unrestricted docking across all regions."""
-
-    @staticmethod
-    def _alias(key: str) -> str:
-        if key == "shutters":
-            return "laser"
-        if key == "phacq":
-            return "settings"
-        return key
+    """The Record tool's dock manager: every window docks in every region."""
 
     def admits(self, key: str, region: str | None) -> bool:
         if region is None or region not in self.regions:
@@ -3425,44 +3419,6 @@ class RecordDockManager(DockManager):
 
     def target_admits(self, key: str | None, target: str) -> bool:
         return True
-
-    def in_workspace(self, key: str) -> bool:
-        k = self._alias(key)
-        win = self.windows.get(k)
-        return bool(win and win.workspace and self.workspace is not None)
-
-    def window(self, key: str):
-        return super().window(self._alias(key))
-
-    def minimize(self, key: str):
-        return super().minimize(self._alias(key))
-
-    def add_window(self, key: str, *args, **kwargs):
-        return super().add_window(self._alias(key), *args, **kwargs)
-
-    def remove_window(self, key: str) -> bool:
-        return super().remove_window(self._alias(key))
-
-    def is_shown(self, key: str) -> bool:
-        return super().is_shown(self._alias(key))
-
-    def is_visible(self, key: str) -> bool:
-        return super().is_visible(self._alias(key))
-
-    def hide(self, key: str):
-        return super().hide(self._alias(key))
-
-    def show(self, key: str):
-        return super().show(self._alias(key))
-
-    def focus(self, key: str):
-        return super().focus(self._alias(key))
-
-    def undock(self, key: str, box=None):
-        return super().undock(self._alias(key), box=box)
-
-    def region_of(self, key: str):
-        return super().region_of(self._alias(key))
 
 
 class RecordApp(ImApp):
@@ -3491,10 +3447,9 @@ class RecordApp(ImApp):
         from chisurf.plugins.core.acq.gui.record_calibration import ReferenceWizard
 
         self.reference_wizard = ReferenceWizard(self)
-        from chisurf.plugins.core.acq.gui.phacq_settings import PhacqSettingsPanel, SettingsPanel
+        from chisurf.plugins.core.acq.gui.phacq_settings import SettingsPanel
 
         self.settings_panel = SettingsPanel(self.model, self)
-        self.phacq_settings = self.settings_panel
         from chisurf.plugins.core.acq.gui.video_panel import VideoPanel, default_camera
 
         self.video = VideoPanel()
@@ -3569,7 +3524,7 @@ class RecordApp(ImApp):
         self.form.on_used = self.tour.notify_used
         self.docks = RecordDockManager(_layout(), name="record_docks")
         for key, title, region in DOCKS:
-            is_ws = region == "main"
+            is_ws = region != "settings"
             self.docks.add_window(
                 key,
                 tr(title),
@@ -3641,10 +3596,6 @@ class RecordApp(ImApp):
 
     def focus_dock(self, key: str) -> None:
         """Show the dock *key* and bring it in front of the tabs it shares its region with."""
-        if key == "shutters":
-            key = "laser"
-        if key == "phacq":
-            key = "settings"
         if key == "analysis":  # the analysis settings live in the Settings menu, on their page
             self.open_settings()
             self.settings_panel.category = "analysis"
@@ -3688,7 +3639,7 @@ class RecordApp(ImApp):
 
     def _dock_drawer(self, dock: str):
         def draw(box) -> None:
-            if dock in ("settings", "phacq"):
+            if dock == "settings":
                 if not (self.model.advanced or getattr(self, "_settings_wanted", False)):
                     return
                 self.settings_panel.draw(width=box[2])
@@ -4266,20 +4217,15 @@ class RecordApp(ImApp):
     def _run_bar(self, box) -> None:
         model = self.model
         im.set_next_window_pos((box[0], box[1]), im.Cond.ALWAYS)
-        im.set_next_window_size((box[2], RUN_BAR_H), im.Cond.ALWAYS)
+        bar_height = _run_bar_height()
+        im.set_next_window_size((box[2], bar_height), im.Cond.ALWAYS)
         flags = (
             im.WindowFlags.NO_DECORATION | im.WindowFlags.NO_MOVE
             | im.WindowFlags.NO_SCROLLBAR | im.WindowFlags.NO_SAVED_SETTINGS
             | im.WindowFlags.NO_BACKGROUND
         )  # fmt: skip
-        im.get_current_context().p.fill_rect(box[0], box[1], box[2], RUN_BAR_H, _style.WINDOW_BG)
-        # one height for the whole bar: every button and choice framed alike, the text
-        # centred on them (align_text_to_frame_padding) -- no item sits higher than another
-        im.push_style_var("frame_padding", (8.0, 4.0))
-        room = max(RUN_BAR_H - im.get_frame_height(), 0.0)
-        im.push_style_var("window_padding", (6.0, room / 2.0))
+        im.get_current_context().p.fill_rect(box[0], box[1], box[2], bar_height, _style.WINDOW_BG)
         shown = im.begin("##record_run_bar", None, flags)
-        im.pop_style_var()
         if shown:
             for action, label, role, tip in (
                 # colour by what the button does: Start green, Pause amber, Stop red
@@ -4522,7 +4468,6 @@ class RecordApp(ImApp):
             im.button(f"{badge}##acq_indicator", role=badge_role)
             im.set_item_tooltip(tip)
             self.form.rects["acq_indicator"] = im.get_item_rect()
-            im.pop_style_var()
         im.end()
 
     # -- custom sections ---------------------------------------------------------------------------
@@ -5678,7 +5623,8 @@ class RecordApp(ImApp):
             im.begin_disabled()
             self._sync_docks_to_mode()
             self._run_bar(box)
-            self.docks.draw((box[0], box[1] + RUN_BAR_H, box[2], max(100.0, box[3] - RUN_BAR_H)))
+            top = _run_bar_height()
+            self.docks.draw((box[0], box[1] + top, box[2], max(100.0, box[3] - top)))
             im.end_disabled()
         self._wizard_background_rects = dict(self.form.rects)
         self.form.rects.clear()
@@ -5700,21 +5646,6 @@ class RecordApp(ImApp):
         if self._video_auto_connect_pending:
             self._video_auto_connect_pending = False
             self.video.connect()
-        # One-time migration of only the old oversized rates split; keep tab placements.
-        if not self.docks.extras.get("compact_rates_v1"):
-            from emtk.docking import Region
-
-            for name, split in self.docks.splits.items():
-                if (
-                    split.axis == "v"
-                    and isinstance(split.first, Region)
-                    and split.first.name == "rates"
-                    and isinstance(split.second, Region)
-                    and split.second.name == "side"
-                    and split.ratio > 0.30
-                ):
-                    self.docks.set_ratio(name, 0.30)
-            self.docks.extras["compact_rates_v1"] = True
         self.model.poll()
         self.model.refresh_shutter_form()
         self._persist_loaded_settings()
@@ -5781,7 +5712,8 @@ class RecordApp(ImApp):
         self._follow_tour()
         self._run_bar(box)
         self._sync_alignment_display(box)
-        self.docks.draw((box[0], box[1] + RUN_BAR_H, box[2], max(100.0, box[3] - RUN_BAR_H)))
+        top = _run_bar_height()
+        self.docks.draw((box[0], box[1] + top, box[2], max(100.0, box[3] - top)))
         self._draw_save_dialog(box)
         self._draw_windows_review(box)
         self.setup_editor.draw(box)

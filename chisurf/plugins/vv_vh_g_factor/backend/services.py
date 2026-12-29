@@ -157,14 +157,9 @@ def archive_g_factor_handler(
         derived_decays = None
         if os.path.exists(file_path):
             try:
-                from chisurf.plugins.core.formats import read_vv_vh as _read_vv_vh
+                from chisurf.plugins.core.formats import read_vv_vh_pair
 
-                if _read_vv_vh is not None:
-                    vv, vh = _read_vv_vh(file_path, split=True)
-                else:
-                    vec = np.loadtxt(file_path)
-                    half = len(vec) // 2
-                    vv, vh = vec[:half], vec[half:]
+                vv, vh = read_vv_vh_pair(file_path)
                 vv = np.asarray(vv, dtype=float)
                 vh = np.asarray(vh, dtype=float)
                 if flip:

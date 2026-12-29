@@ -124,7 +124,6 @@ def _download_model_job(report: Any, model_url: str = LFM3_GGUF_URL) -> dict[str
 
 def setup_web_agent(shell: Any) -> None:
     """Attach WebGuiHost and setup the agent overlay on the shell."""
-    from chisurf.core.agent.tools.gui import GUI_HOST, GuiFollower
     from chisurf.web.agent_gui import WebGuiHost
 
     host = WebGuiHost(shell)

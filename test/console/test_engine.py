@@ -507,14 +507,6 @@ def test_history_round_trips_multiline_cells(tmp_path):
     assert list(second) == ["for i in range(3):\n    print(i)"]
 
 
-def test_history_prefix_search_is_most_recent_first():
-    """Up-arrow filtering returns the newest match first."""
-    history = HistoryManager(path=False)
-    for source in ("print(1)", "x = 2", "print(3)"):
-        history.append(source)
-    assert history.search_prefix("print") == ["print(3)", "print(1)"]
-
-
 # ----------------------------------------------------------------------
 # output formatting
 # ----------------------------------------------------------------------

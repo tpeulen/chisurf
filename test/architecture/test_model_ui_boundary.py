@@ -15,15 +15,11 @@ under ``chisurf/core``. It used to check two packages
 thirty under ``chisurf.core``; it now checks all of them, which is what makes
 "ChiSurf follows MVC" a property of the tree rather than an intention.
 
-**When the model has to tell a view something**, it calls
-:mod:`chisurf.core.runtime.presentation` -- ``notify`` for "this changed", ``defer``
-for "this changed, but rebuild after I have finished". The view installs
-itself as the presenter once, at start-up. Headless there is no presenter and
-the callable runs inline, which is the behaviour the CLI, the server and most
-of this suite depend on.
+**When the model has to tell a view something**, it publishes an event (the server's
+event bus) or calls a callback it was given; the view reads the state and draws itself.
 
 :data:`KNOWN_LEAKS` was the debt register of files that broke the rule; it is
-empty since the Qt shell was retired, and a new entry fails the test.
+empty, and a new entry fails the test.
 """
 
 from __future__ import annotations
@@ -85,9 +81,8 @@ def test_the_model_layer_does_not_import_a_view():
     ]
     assert not new, (
         "chisurf.core is the model layer and must not depend on a view.\n"
-        "When the model has to tell a view something, call\n"
-        "chisurf.core.runtime.presentation.notify (or .defer) and let the view "
-        "install itself.\nOffending imports:\n" + "\n".join(lines)
+        "When the model has to tell a view something, publish an event or call a "
+        "callback it was given.\nOffending imports:\n" + "\n".join(lines)
     )
 
 

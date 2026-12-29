@@ -1,4 +1,4 @@
-"""A model's source files, and applying an edit of them to a live fit (Qt-free).
+"""A model's source files, and applying an edit of them to a live fit.
 
 A fit window's *Code* face shows the source of the fit's model and its
 ``view.json`` and lets the user edit and apply them. What may be opened and
@@ -17,22 +17,7 @@ import pathlib
 import sys
 from typing import Any
 
-__all__ = ["apply_model_code", "compute_model_class", "model_source_files"]
-
-
-def compute_model_class(model: Any) -> type | None:
-    """The most-derived class of *model* that is a ChiSurf model and not a Qt widget."""
-    if model is None:
-        return None
-    from chisurf.core.models.model import Model
-
-    for cls in type(model).__mro__:
-        if not issubclass(cls, Model):
-            continue
-        if any(base.__module__.startswith(("PyQt", "PySide", "qtpy")) for base in cls.__mro__):
-            continue
-        return cls
-    return type(model)
+__all__ = ["apply_model_code", "model_source_files"]
 
 
 def _view_spec_path(cls: type) -> str | None:
@@ -58,7 +43,7 @@ def model_source_files(model: Any) -> dict[str, Any]:
         ``view.json`` or ``None``) and ``files`` (every ``*.py`` and
         ``*.view.json`` of that folder, the allow-list of what may be written).
     """
-    cls = compute_model_class(model)
+    cls = type(model) if model is not None else None
     if cls is None:
         return {"source": None, "view_spec": None, "files": []}
     try:
@@ -96,7 +81,7 @@ def apply_model_code(fit: Any, path: str, code: str) -> dict[str, Any]:
     path = str(path)
     if path not in files["files"]:
         raise ValueError(f"{path!r} is not a file of this fit's model")
-    cls = compute_model_class(model)
+    cls = type(model) if model is not None else None
     if cls is None:  # unreachable: a model-less fit lists no files, so the check above raised
         raise ValueError("this fit has no model")
     is_source = path == files["source"]

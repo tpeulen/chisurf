@@ -1,4 +1,4 @@
-"""Qt-free DEER/PELDOR fitting models.
+"""DEER/PELDOR fitting models.
 
 Native reimplementation (numpy only) of 4-pulse DEER analysis.
 Models operate on the time-domain trace ``V(t)`` stored as the ``DataCurve``

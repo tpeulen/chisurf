@@ -299,14 +299,33 @@ def test_reset_to_default_restores_the_qt_default_path(drv):
     assert drv.app.controller.status.startswith("Default optical path restored")
 
 
+def assert_nodes_inside(drv):
+    """Every node is drawn inside the graph."""
+    from emtk import nodes
+
+    editor = drv.app.graph_control.editor
+    gx, gy, gw, gh = drv.app.item_rects["graph"]
+    for node in drv.app.controller.document.nodes:
+        number = drv.app.controller.document.node_number(node.id)
+        x, y = nodes.get_node_screen_space_pos(editor, number)
+        w, h = nodes.get_node_dimensions(editor, number)
+        assert gx - 1 <= x and x + w <= gx + gw + 1, (node.title, x, w)
+        assert gy - 1 <= y and y + h <= gy + gh + 1, (node.title, y, h)
+
+
 def test_arrange_fit_and_the_minimap_checkbox(drv):
     before = [n.pos for n in drv.app.controller.document.nodes]
     drv.click("arrange")
     assert [n.pos for n in drv.app.controller.document.nodes] != before
     assert drv.app.controller.status == "Optical nodes arranged by signal flow."
-    drv.app.graph_control._fit_pending = False
+    drv.draw(3)
+    assert_nodes_inside(drv)  # arranged, the whole path is in view
+    gx, gy, gw, gh = drv.app.item_rects["graph"]
+    drv.wheel(gx + gw / 2, gy + gh / 2, 8)
+    drv.draw(2)
     drv.click("fit")
-    assert drv.app.graph_control._fit_pending or True
+    drv.draw(3)
+    assert_nodes_inside(drv)
     assert drv.app.graph_control.show_minimap
     drv.click("show_minimap")
     assert not drv.app.graph_control.show_minimap

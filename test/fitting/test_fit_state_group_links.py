@@ -17,7 +17,7 @@ from chisurf.core.data import DataCurve, DataGroup
 from chisurf.core.fitting.fit import Fit, FitGroup
 from chisurf.core.fitting.parameter import FittingParameter
 from chisurf.core.models.model import ModelCurve
-from chisurf.core.project.fit_state import apply_state_to_fit, fit_to_state
+from chisurf.core.project.fit_state import apply_state_to_model, model_to_state
 
 
 class DummyLinearModel(ModelCurve):
@@ -62,7 +62,7 @@ def _p0(fit: Fit) -> FittingParameter:
 
 def _saved_link(fit: Fit) -> tuple:
     """Return the ``(link_target, link_target_fit_uid)`` saved for ``p0``."""
-    state = fit_to_state(fit)
+    state = model_to_state(fit.model)
     for p_state in state["parameters"].values():
         if p_state["name"] == "p0":
             return p_state["link_target"], p_state["link_target_fit_uid"]
@@ -91,13 +91,13 @@ def test_group_links_survive_a_round_trip(linked_group, selected):
     """Applying the saved state re-establishes the links dropped in between."""
     linked_group.selected_fit = selected
     master = _p0(linked_group.grouped_fits[0])
-    states = [fit_to_state(f) for f in linked_group.grouped_fits]
+    states = [model_to_state(f.model) for f in linked_group.grouped_fits]
 
     for local_fit in linked_group.grouped_fits:
         _p0(local_fit).link = None
 
     for local_fit, state in zip(linked_group.grouped_fits, states):
-        apply_state_to_fit(local_fit, state)
+        apply_state_to_model(local_fit.model, state)
 
     assert _p0(linked_group.grouped_fits[0]).link is None
     for follower in linked_group.grouped_fits[1:]:
@@ -108,12 +108,12 @@ def test_a_link_recorded_against_the_group_uid_still_restores(linked_group):
     """Projects saved before the members were addressed individually still load."""
     master = _p0(linked_group.grouped_fits[0])
     follower_fit = linked_group.grouped_fits[1]
-    state = fit_to_state(follower_fit)
+    state = model_to_state(follower_fit.model)
     for p_state in state["parameters"].values():
         if p_state["name"] == "p0":
             p_state["link_target_fit_uid"] = str(linked_group.unique_identifier)
 
     _p0(follower_fit).link = None
-    apply_state_to_fit(follower_fit, state)
+    apply_state_to_model(follower_fit.model, state)
 
     assert _p0(follower_fit).link is master

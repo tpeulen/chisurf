@@ -1,6 +1,6 @@
-"""How a plugin's maturity (``experimental``, ``deprecated`` in its manifest) is shown. Qt-free.
+"""How a plugin's maturity (``experimental``, ``deprecated`` in its manifest) is shown.
 
-One table, read wherever a tool is listed -- the Qt ribbon and panel shell, the emtk shell's
+One table, read wherever a tool is listed -- the shell's
 ribbon, menus and Tools dock -- so the same tool carries the same marker and warning everywhere.
 """
 

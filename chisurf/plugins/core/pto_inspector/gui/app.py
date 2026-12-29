@@ -357,7 +357,7 @@ class PtoInspectorApp(TourTarget, ImApp):
             return None
         manifest = self.tools[min(self.tool_index, len(self.tools) - 1)]
         if not getattr(manifest.entrypoints, "emtk", ""):
-            self.notice = tr("This tool has not been ported to EMTK yet.") + " " + manifest.id
+            self.notice = tr("This plugin has no window:") + " " + manifest.id
             return None
         child = self.tool_loader(manifest.id)
         target = getattr(child, "model", child)

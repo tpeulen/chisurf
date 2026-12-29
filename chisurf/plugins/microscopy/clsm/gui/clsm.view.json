@@ -43,8 +43,6 @@
               "attr": "current_clsm_name",
               "label": "CLSM",
               "options_source": "clsm_image_names",
-              "add_action": "add_clsm",
-              "remove_action": "remove_clsm",
               "description": "CLSM images built for the selected channels (+ to create, − to remove)."
             },
             {
@@ -53,8 +51,6 @@
               "label": "Image",
               "options_source": "representation_names",
               "call": "select_representation",
-              "add_action": "add_representation",
-              "remove_action": "remove_representation",
               "description": "Image representations (+ to create from the current CLSM image)."
             },
             {

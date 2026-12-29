@@ -6,16 +6,14 @@ sampling settings, and the trajectory the run produces. The sampling itself live
 in :mod:`chisurf.core.models.structure.proteinmc`; this class is what an editor,
 a script or a project file addresses.
 
-It is deliberately Qt-free, including the run: the sampler goes into a plain
+The model holds no GUI, and neither does the run: the sampler goes into a plain
 :class:`threading.Thread` and reports through :attr:`sampling_progress` and the
 trajectory attributes, so a headless script can start a run, watch it and stop it
-with the same calls the editor's buttons make. The predecessor put all of this in
-a ``QWidget``, which is why nothing about ProteinMC could be scripted.
+with the same calls the editor's buttons make.
 """
 
 from __future__ import annotations
 
-import json
 import re
 import threading
 from copy import deepcopy
@@ -132,7 +130,7 @@ POTENTIAL_SPECS: dict[str, dict] = {
 #: Term parameters the runner needs as integers, whatever the editor stored.
 _INT_SETTINGS = ("centroid_number", "n_sphere_point")
 
-#: Aliases accepted when restoring a project written by an older version.
+#: The names a saved project calls the energy terms by -> their key.
 _POTENTIAL_ALIASES = {
     "default": "default",
     "clash potential": "default",
@@ -888,7 +886,7 @@ class ProteinMCModel(Model):
         settings = {
             "n_iter": int(self.n_iter),
             "n_out": int(self.n_out),
-            "pdbOut": int(self.n_written),
+            "n_written": int(self.n_written),
             "scale": float(self.scale),
             "kt": float(self.kt),
             "n_runs": max(1, int(self.n_runs)),
@@ -924,39 +922,6 @@ class ProteinMCModel(Model):
             return directory / "proteinmc.rmf3"
         logging.warning(f"ProteinMC: no RMF trajectory file is written: {reason}")
         return None
-
-    def run_sampling(
-        self,
-        output_directory: str | Path | None = None,
-        run_count: int = 1,
-        n_iter: int | None = None,
-    ) -> None:
-        """Start sampling from ChiSurf's generic **Sampling** button.
-
-        The fit controller looks for this name on a model that samples itself,
-        and hands it the folder and the run length its own panel collected.
-
-        Parameters
-        ----------
-        output_directory : str or pathlib.Path, optional
-            Where to write; keeps :attr:`output_directory` when omitted.
-        run_count : int
-            Number of independent runs.
-        n_iter : int, optional
-            MC trials per run; keeps :attr:`n_iter` when omitted.
-        """
-        if output_directory:
-            self.output_directory = str(output_directory)
-        try:
-            self.n_runs = max(1, int(run_count))
-        except (TypeError, ValueError):
-            self.n_runs = 1
-        if n_iter is not None:
-            try:
-                self.n_iter = max(1, int(n_iter))
-            except (TypeError, ValueError):
-                pass
-        self.start_sampling()
 
     def stop_sampling(self) -> None:
         """Ask the running sampler to stop at the next opportunity."""
@@ -1039,7 +1004,6 @@ class ProteinMCModel(Model):
                 "n_iter": int(self.n_iter),
                 "n_out": int(self.n_out),
                 "n_written": int(self.n_written),
-                "pdbOut": int(self.n_written),
                 "scale": float(self.scale),
                 "kt": float(self.kt),
                 "labeling_weight": float(self.labeling_weight),
@@ -1117,8 +1081,7 @@ class ProteinMCModel(Model):
         ----------
         potentials : object
             The ``"potentials"`` entry of a saved project. Term names are matched
-            case-insensitively through :data:`_POTENTIAL_ALIASES`, because they
-            have been spelled several ways across versions.
+            case-insensitively through :data:`_POTENTIAL_ALIASES`.
         """
         if not isinstance(potentials, (list, tuple)):
             return
@@ -1143,7 +1106,3 @@ class ProteinMCModel(Model):
             stored = item.get("settings")
             if isinstance(stored, dict):
                 term["settings"].update(stored)
-
-    def scheme_json(self) -> str:
-        """Return the sampling setup as JSON (for logs and bug reports)."""
-        return json.dumps(self.get_state()["proteinmc"], indent=2, default=str)

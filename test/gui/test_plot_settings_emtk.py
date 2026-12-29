@@ -1,9 +1,7 @@
 """A fit page declares its settings as an AutoForm spec over a plain model.
 
-Pages are not widgets and bring no toolkit controller: ``settings_view`` is drawn by emtk
-(``page.draw_settings``) onto the *Plot settings* dock. The dock's host was a Qt widget and is
-gone with the Qt shell; these drive the page's own settings model and draw it on an emtk
-``ImApp`` with the recording painter.
+``settings_view`` is drawn by emtk (``page.draw_settings``) onto the *Plot settings* dock. These
+drive the page's own settings model and draw it on an emtk ``ImApp`` with the recording painter.
 """
 
 from __future__ import annotations
@@ -64,7 +62,7 @@ def test_a_curve_unticked_in_the_table_is_hidden(lineplot):
     rows = lineplot.settings.curve_rows()
     assert rows and all(row["shown"] for row in rows)
     lineplot.settings.curve_edited(rows[0], "shown", False)
-    assert not lineplot.settings.getCheckState(rows[0]["name"])
+    assert not lineplot.settings.curve_shown(rows[0]["name"])
     assert lineplot.settings.get_state()["curve_visibility"][rows[0]["name"]] is False
 
 

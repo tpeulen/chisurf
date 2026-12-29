@@ -34,13 +34,7 @@
               "action": "open_ndx",
               "label": "ndX",
               "description": "Explore the per-pixel table in ndX, the shared live dataset. A Back button returns to the maps."
-            }
-          ]
-        },
-        {
-          "type": "button_row",
-          "description": "The demo scan and the analog detector calibration.",
-          "buttons": [
+            },
             {
               "action": "calibrate_analog",
               "label": "Calibrate analog",

@@ -1,7 +1,5 @@
 """Registered transactions must use the actual owner's authorization policy."""
 
-from types import SimpleNamespace
-
 import pytest
 
 import chisurf as cs
@@ -14,23 +12,20 @@ from chisurf.server.session import SessionState
 
 
 @pytest.fixture
-def guarded_owner(monkeypatch):
-    """Own a real curve and a rejecting declared GUI without touching user state."""
+def guarded_owner():
+    """Own a real curve and a rejecting policy without touching user state."""
     curve = DataCurve(x=[0.0], y=[7.0])
     state = SessionState(datasets=[curve])
     calls = []
-    gui = SimpleNamespace(_guard_project_transition=lambda: calls.append("guard") or False)
-    state._project_gui = gui
-    state._project_gui_required = True
-    monkeypatch.setattr(cs, "cs", None)
+    state._project_transition_policy = lambda *_: calls.append("guard") or False
     dispatcher = ServiceDispatcher(state)
     register_project_snapshot_services(dispatcher, state)
-    return state, curve, gui, calls, dispatcher
+    return state, curve, calls, dispatcher
 
 
 def test_registered_begin_cannot_stage_a_rejected_owner(guarded_owner):
     """A method name must never grant destructive authority to a public caller."""
-    state, curve, gui, calls, dispatcher = guarded_owner
+    state, curve, calls, dispatcher = guarded_owner
     result = dispatcher.dispatch(
         "project.transition.begin", {"project": capture_session([], []).to_dict()}
     )
@@ -40,49 +35,25 @@ def test_registered_begin_cannot_stage_a_rejected_owner(guarded_owner):
     assert getattr(state, "_project_transition", None) is None
 
 
-@pytest.mark.parametrize("confirmed", [True, 1, {"ok": True}])
-def test_confirmed_cannot_bypass_actual_owner_policy(guarded_owner, confirmed):
-    """A caller's flag and arbitrary truthiness carry no owner authority."""
-    state, curve, gui, calls, dispatcher = guarded_owner
-    result = replace_project(capture_session([], []), owner=state, confirmed=confirmed)
-    assert result == {"ok": False, "cancelled": True}
-    assert calls == ["guard"]
-    assert state.datasets == [curve]
-
-
 @pytest.mark.parametrize("decision", [None, 1, {"ok": True}])
 def test_registered_owner_policy_requires_exact_true(guarded_owner, decision):
     """An ambiguous authorization result cannot stage the owner's real curve."""
-    state, curve, gui, calls, dispatcher = guarded_owner
-    gui._guard_project_transition = lambda: calls.append("guard") or decision
+    state, curve, calls, dispatcher = guarded_owner
+    state._project_transition_policy = lambda *_: calls.append("guard") or decision
     result = dispatcher.dispatch(
         "project.transition.begin", {"project": capture_session([], []).to_dict()}
     )
     assert result == {"ok": False, "cancelled": True}
     assert state.datasets == [curve]
     assert calls == ["guard"]
-
-
-def test_registered_bound_owner_without_gui_fails_closed(guarded_owner):
-    """Remote presentation ownership prevents implicit headless staging."""
-    state, curve, gui, calls, dispatcher = guarded_owner
-    del state._project_gui
-    result = dispatcher.dispatch(
-        "project.transition.begin", {"project": capture_session([], []).to_dict()}
-    )
-    assert result["ok"] is False
-    assert "GUI" in result["error"]
-    assert state.datasets == [curve]
 
 
 def test_registered_capability_is_one_use_and_cross_owner_fails_closed(monkeypatch):
     """Only an already accepted owner operation can carry staging authority."""
-    monkeypatch.setattr(cs, "cs", None)
     state = SessionState(datasets=[DataCurve(x=[0.0], y=[7.0])])
     peer = SessionState(datasets=[DataCurve(x=[0.0], y=[9.0])])
     calls = []
-    gui = SimpleNamespace(_guard_project_transition=lambda: calls.append("guard") or True)
-    state._project_gui = gui
+    state._project_transition_policy = lambda *_: calls.append("guard") or True
     dispatcher, other = ServiceDispatcher(state), ServiceDispatcher(peer)
     register_project_snapshot_services(dispatcher, state)
     register_project_snapshot_services(other, peer)
@@ -114,7 +85,6 @@ def test_authorized_operation_cannot_be_retargeted(monkeypatch):
     """Authorization is bound to the exact project bytes, aliases and path."""
     from chisurf.core.project.project import ResourceContext
 
-    monkeypatch.setattr(cs, "cs", None)
     state = SessionState(datasets=[DataCurve(x=[0.0], y=[7.0])])
     dispatcher = ServiceDispatcher(state)
     register_project_snapshot_services(dispatcher, state)
@@ -138,11 +108,10 @@ def test_authorized_operation_cannot_be_retargeted(monkeypatch):
     assert len(state.datasets) == 1
 
 
-def test_gui_declared_remote_policy_is_not_caller_installable(monkeypatch):
+def test_the_owner_policy_is_not_caller_installable(monkeypatch):
     """A remote owner applies only the policy supplied by its actual bootstrap."""
-    monkeypatch.setattr(cs, "cs", None)
     state = SessionState(datasets=[DataCurve(x=[0.0], y=[7.0])])
-    state._project_gui_required = True
+    state._project_transition_policy = lambda *_: False
     dispatcher = ServiceDispatcher(state)
     register_project_snapshot_services(dispatcher, state)
     project = capture_session([], [])
@@ -171,44 +140,18 @@ def test_gui_declared_remote_policy_is_not_caller_installable(monkeypatch):
     ) == {"ok": True}
 
 
-def test_presentation_finalize_runs_only_after_ack_and_never_rolls_back(monkeypatch):
-    """Retirement errors occur after commitment and cannot resurrect old science."""
-    from chisurf.core.project.transition import PreparedPresentation
-
-    monkeypatch.setattr(cs, "cs", None)
-    state = SessionState(datasets=[DataCurve(x=[0.0], y=[7.0])])
-    events = []
-
-    def present(uids, ui):
-        """Prepare one actual owner publication with explicit retirement."""
-
-        def finalize():
-            """Observe commitment before a disposal failure."""
-            assert state._project_transition is None
-            assert state.datasets == []
-            events.append("finalize")
-            raise RuntimeError("retired resource failure")
-
-        return PreparedPresentation(
-            commit=lambda: events.append("commit"),
-            rollback=lambda: events.append("rollback"),
-            finalize=finalize,
-        )
-
-    with pytest.raises(RuntimeError, match="retired resource failure"):
-        replace_project(capture_session([], []), owner=state, present=present)
-    assert events == ["commit", "finalize"]
-    assert state.datasets == []
-
-
 def test_macro_file_load_uses_one_owner_decision(monkeypatch, tmp_path):
     """Authorized file decoding and publication consume the same operation."""
     from chisurf.core.project.storage import save_file
     from chisurf.macros.core_fit import load_project
 
     calls = []
-    gui = SimpleNamespace(_guard_project_transition=lambda: calls.append("guard") or True)
-    monkeypatch.setattr(cs, "cs", gui)
+    monkeypatch.setattr(
+        cs,
+        "_project_transition_policy",
+        lambda *_: calls.append("guard") or True,
+        raising=False,
+    )
     monkeypatch.setattr(cs, "fits", [])
     monkeypatch.setattr(cs, "imported_datasets", [DataCurve(x=[0.0], y=[7.0])])
     monkeypatch.setattr(cs, "__client__", None, raising=False)
@@ -218,23 +161,8 @@ def test_macro_file_load_uses_one_owner_decision(monkeypatch, tmp_path):
     assert calls == ["guard"]
 
 
-def test_headless_grant_is_invalid_after_gui_ownership_changes(monkeypatch):
-    """Attaching a GUI invalidates previously issued headless operation authority."""
-    monkeypatch.setattr(cs, "cs", None)
-    state = SessionState(datasets=[DataCurve(x=[0.0], y=[7.0])])
-    dispatcher = ServiceDispatcher(state)
-    register_project_snapshot_services(dispatcher, state)
-    request = {"project": capture_session([], []).to_dict()}
-    token = dispatcher.dispatch("project.transition.authorize", request)["authorization"]
-    assert dispatcher.dispatch("project.presentation.attach") == {"ok": True}
-    result = dispatcher.dispatch("project.transition.begin", {**request, "authorization": token})
-    assert result["ok"] is False
-    assert len(state.datasets) == 1
-
-
 def test_capability_rejects_retargeted_history_and_document_path(monkeypatch):
     """History publication and target identity are part of the authorized operation."""
-    monkeypatch.setattr(cs, "cs", None)
     state = SessionState(datasets=[DataCurve(x=[0.0], y=[7.0])])
     dispatcher = ServiceDispatcher(state)
     register_project_snapshot_services(dispatcher, state)
@@ -266,13 +194,12 @@ def test_capability_rejects_retargeted_history_and_document_path(monkeypatch):
 
 
 def test_declared_tcspc_dependencies_publish_at_actual_api_owner(monkeypatch):
-    """An IRF behind the declared model facade must not break registry publication."""
+    """An IRF behind the declared model facade must not break publication."""
     from chisurf.core.api import ChiSurfAPI
     from chisurf.core.base import Base
     from chisurf.core.project.session import _local_fits
     from test.gui.tcspc_fixtures import _simulated_fit
 
-    monkeypatch.setattr(cs, "cs", None)
     fit = _simulated_fit()
     state = SessionState(
         datasets=[m.data for m in fit.grouped_fits],
@@ -288,7 +215,6 @@ def test_declared_tcspc_dependencies_publish_at_actual_api_owner(monkeypatch):
     for member, uid, values in zip(_local_fits(state.fits[0]), irf_uids, expected):
         dependency = member.model.convolve._irf
         assert dependency.unique_identifier == uid
-        assert state.registry._datasets[uid] is dependency
         assert Base._uuid_index[uid] is dependency
         import numpy as np
 
@@ -297,7 +223,6 @@ def test_declared_tcspc_dependencies_publish_at_actual_api_owner(monkeypatch):
 
 def test_direct_registered_begin_scopes_implicit_server_document_path(monkeypatch):
     """Metadata-derived publication paths cannot invalidate a legitimate operation."""
-    monkeypatch.setattr(cs, "cs", None)
     state = SessionState(datasets=[DataCurve(x=[0.0], y=[7.0])])
     dispatcher = ServiceDispatcher(state)
     register_project_snapshot_services(dispatcher, state)
@@ -319,7 +244,6 @@ def test_failed_publication_restores_canonical_history_navigation_state(monkeypa
     """Cursor and scientific history caches survive failed project publication."""
     from chisurf.history.core import OperationHistory
 
-    monkeypatch.setattr(cs, "cs", None)
     history = OperationHistory()
     state = SessionState(datasets=[DataCurve(x=[0.0], y=[7.0])])
     state.history = history
@@ -346,13 +270,10 @@ def test_failed_publication_restores_canonical_history_navigation_state(monkeypa
 
 def test_approval_cannot_destroy_work_created_after_authorization(monkeypatch):
     """Stale approval for old science cannot authorize discarding newly edited work."""
-    monkeypatch.setattr(cs, "cs", None)
     curve = DataCurve(x=[0.0], y=[7.0])
     state = SessionState(datasets=[curve])
     calls = []
-    state._project_gui = SimpleNamespace(
-        _guard_project_transition=lambda: calls.append("guard") or True,
-    )
+    state._project_transition_policy = lambda *_: calls.append("guard") or True
     dispatcher = ServiceDispatcher(state)
     register_project_snapshot_services(dispatcher, state)
     request = {"project": capture_session([], []).to_dict()}
@@ -367,7 +288,6 @@ def test_approval_cannot_destroy_work_created_after_authorization(monkeypatch):
 
 def test_pending_replacement_cannot_issue_another_operation_capability(monkeypatch):
     """An unacknowledged owner stage cannot authorize subsequent destruction."""
-    monkeypatch.setattr(cs, "cs", None)
     state = SessionState(datasets=[DataCurve(x=[0.0], y=[7.0])])
     dispatcher = ServiceDispatcher(state)
     register_project_snapshot_services(dispatcher, state)
@@ -386,9 +306,8 @@ def test_pending_replacement_cannot_issue_another_operation_capability(monkeypat
 
 
 @pytest.mark.parametrize("invalid", [True, False, "approved", {"ok": True}])
-def test_invalid_declared_headless_policy_does_not_mean_consent(monkeypatch, invalid):
+def test_an_invalid_policy_does_not_mean_consent(monkeypatch, invalid):
     """An invalid owning-state policy never falls back to implicit permission."""
-    monkeypatch.setattr(cs, "cs", None)
     state = SessionState(datasets=[DataCurve(x=[0.0], y=[7.0])])
     state._project_transition_policy = invalid
     dispatcher = ServiceDispatcher(state)
@@ -400,27 +319,8 @@ def test_invalid_declared_headless_policy_does_not_mean_consent(monkeypatch, inv
     assert len(state.datasets) == 1
 
 
-def test_failed_public_read_revokes_its_owner_operation(monkeypatch):
-    """Failure before staging must not leave an approved destructive operation live."""
-    from chisurf.server.services.projects import _public_transition
-
-    monkeypatch.setattr(cs, "cs", None)
-    state = SessionState(datasets=[DataCurve(x=[0.0], y=[7.0])])
-    state._project_gui = SimpleNamespace(_guard_project_transition=lambda: True)
-
-    def fail_read():
-        """Reject detached decoding before any owner mutation."""
-        raise ValueError("read failed")
-
-    with pytest.raises(ValueError, match="read failed"):
-        _public_transition(state, fail_read)
-    assert getattr(state, "_project_authorizations", {}) == {}
-    assert len(state.datasets) == 1
-
-
 def test_local_entrypoint_policy_receives_exact_target_identity(monkeypatch):
     """An explicit owning-state policy sees the same target that is published."""
-    monkeypatch.setattr(cs, "cs", None)
     state = SessionState(datasets=[DataCurve(x=[0.0], y=[7.0])])
     project = capture_session([], [], name="approved")
     calls = []
@@ -433,18 +333,15 @@ def test_local_entrypoint_policy_receives_exact_target_identity(monkeypatch):
 
 
 @pytest.mark.parametrize("lost", ["begin", "ack"])
-def test_lost_rpc_reply_reconciles_actual_owner_before_view_retirement(monkeypatch, lost):
+def test_lost_rpc_reply_reconciles_actual_owner(monkeypatch, lost):
     """A real dispatched stage/commit must be reconciled when its reply is lost."""
     from chisurf.core.plugin.client import InProcessClient
-    from chisurf.core.project.transition import PreparedPresentation
 
-    monkeypatch.setattr(cs, "cs", None)
     curve = DataCurve(x=[0.0], y=[7.0])
     state = SessionState(datasets=[curve])
-    state._project_gui = SimpleNamespace(_guard_project_transition=lambda: True)
     dispatcher = ServiceDispatcher(state)
     register_project_snapshot_services(dispatcher, state)
-    events = []
+    presented = []
 
     class LostReplyClient(InProcessClient):
         """Discard one reply only after its actual registered handler executes."""
@@ -461,32 +358,27 @@ def test_lost_rpc_reply_reconciles_actual_owner_before_view_retirement(monkeypat
     client = LostReplyClient(dispatcher)
 
     def present(*args):
-        """Retain old resources until the actual owner's commit is established."""
-        return PreparedPresentation(
-            lambda: events.append("publish"),
-            lambda: events.append("rollback"),
-            lambda: events.append("retire"),
-        )
+        """Note that the staged session was shown."""
+        presented.append(True)
 
     if lost == "begin":
         with pytest.raises(RuntimeError, match="actual reply delivery lost"):
             replace_project(capture_session([], []), client=client, present=present)
         assert state.datasets == [curve]
         assert state._project_transition is None
-        assert events == []
+        assert presented == []
     else:
         result = replace_project(capture_session([], []), client=client, present=present)
         assert result["ok"] is True
         assert state.datasets == []
         assert state._project_transition is None
-        assert events == ["publish", "retire"]
+        assert presented == [True]
 
 
 def test_authorization_observes_live_science_without_reconstructing_it(monkeypatch):
     """Approval to discard live TCSPC science cannot rebuild it as a side effect."""
     from test.project.test_server_project_snapshot import _state_with_real_fit
 
-    monkeypatch.setattr(cs, "cs", None)
     state = _state_with_real_fit()
     model_class = type(state.fits[0].grouped_fits[0].model)
     construct = model_class.__init__

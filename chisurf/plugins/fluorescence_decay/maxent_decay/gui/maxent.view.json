@@ -343,6 +343,7 @@
     {
      "type": "table",
      "source": "result_rows",
+     "fit_rows": true,
      "height": 150,
      "columns": [
       {

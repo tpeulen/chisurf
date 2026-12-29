@@ -3,17 +3,13 @@
 A console has no window to put a figure in; a figure belongs in the transcript,
 under the cell that drew it, as a notebook shows it. :func:`install` arranges
 that when the console starts -- the user writes ``import pylab as plt;
-plt.plot(x, y)`` and sees the plot, with no ``%matplotlib`` line first. The
-shipped ``console_init`` used to carry ``%matplotlib inline``; it was dropped
-with matplotlib as a ChiSurf dependency, and a console that shows nothing for
-``plt.plot`` until the user knows a magic is a broken console.
+plt.plot(x, y)`` and sees the plot, with no ``%matplotlib`` line first.
 
 The mechanism is ``matplotlib_inline``'s: the console's backend
 (:mod:`chisurf.core.console.mpl_backend`) draws to Agg; after each cell the
 figure registry is swept, every figure is published as a PNG and closed;
 ``plt.show()`` and ``fig.show()`` publish at once. ``%matplotlib inline`` selects
-the same backend (older settings files still start with it), ``%matplotlib qt``
-opens windows instead.
+the same backend.
 
 matplotlib is not a ChiSurf dependency. Nothing here imports it unless the
 user's code did or it is installed and the console is starting; without it the
@@ -43,14 +39,8 @@ BACKEND = "module://chisurf.core.console.mpl_backend"
 GUIS = {
     "inline": BACKEND,
     "agg": "agg",
-    "qt": "qtagg",
-    "qt5": "qt5agg",
-    "widget": "qtagg",
     "notebook": BACKEND,
 }
-
-#: Backends after which the console publishes figures itself.
-_INLINE = ("inline", "agg", "notebook")
 
 
 def _figure_managers():
@@ -170,7 +160,7 @@ def flush_figures(shell: typing.Any = None, *, close: bool = True) -> None:
     if not managers:
         return
     shell = _target(shell)
-    if shell is None or getattr(shell, "_matplotlib_backend", None) not in _INLINE:
+    if shell is None or getattr(shell, "_matplotlib_backend", None) not in GUIS:
         return
     for manager in managers:
         figure = manager.canvas.figure
@@ -282,22 +272,11 @@ def enable(shell: typing.Any, gui: str | None = None) -> tuple[str, str]:
         shell.write_err(f"unknown matplotlib backend {gui!r}; known: {known}\n")
         return requested, matplotlib.get_backend()
 
-    if requested == "widget":
-        shell.write_err(
-            "the 'widget' backend needs Jupyter's ipywidgets, which ChiSurf "
-            "does not use; falling back to 'qt'\n"
-        )
-        requested = "qt"
-
     _unregister_flush(shell)
     matplotlib.use(GUIS[requested], force=True)
     import matplotlib.pyplot as pyplot
 
-    if requested in _INLINE:
-        pyplot.ioff()
-        shell._matplotlib_backend = requested
-        _register_flush(shell)
-    else:
-        pyplot.ion()
-        shell._matplotlib_backend = requested
+    pyplot.ioff()
+    shell._matplotlib_backend = requested
+    _register_flush(shell)
     return requested, matplotlib.get_backend()

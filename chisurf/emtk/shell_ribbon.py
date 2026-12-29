@@ -1,13 +1,13 @@
 """The emtk shell's ribbon, plugin menus and Tools tree: one layout, read from the plugin manifests.
 
 A plugin's manifest ``display_name`` is its address (``"Tab:Group:Name"``) and its ``icon`` its
-pictogram. :func:`plugin_tree` places every native plugin the shell offers with the same rules
-the Qt ribbon uses (:mod:`chisurf.core.plugin.ribbon_layout`: tab order, the authored group
+pictogram. :func:`plugin_tree` places every native plugin the shell offers with the rules of
+:mod:`chisurf.core.plugin.ribbon_layout` (tab order, the authored group
 order, ``plugin_order``, ``disabled_plugins``), so the ribbon, the menu bar and the Tools dock
 list the same tools in the same order under the same captions, each with its manifest icon.
 
 :class:`ShellRibbon` is the ribbon itself (:class:`emtk.ribbon.Ribbon`): the plugin tabs, plus
-the Qt ribbon's built-in groups drawn from the shell's own session actions -- *File* (Recent,
+the built-in groups drawn from the shell's own session actions -- *File* (Recent,
 Project, Fits, Application) and *Main* (Window) -- and in its corner the help button and the
 language switch. Its pin (in the tab row) keeps the fold and the tab between sessions.
 """
@@ -33,8 +33,8 @@ __all__ = [
     "plugin_tree",
 ]
 
-#: The File tab's session groups, as the Qt ribbon's ``ribbon_file.FILE_ACTION_GROUPS``, by the
-#: shell's session action keys (``EmtkShellApp.session_menus``). *Recent* comes first and is
+#: The File tab's session groups, by the shell's session action keys
+#: (``EmtkShellApp.session_menus``). *Recent* comes first and is
 #: built from the recent projects.
 FILE_GROUPS = (
     (
@@ -46,7 +46,7 @@ FILE_GROUPS = (
 )
 #: The captions the ribbon gives its built-in tabs and groups (the plugins' come from their manifests).
 BUILT_IN_CAPTIONS = (mark("Main"), mark("Recent"), mark("Window"))
-#: The Main tab's *Window* group: the Qt toolbar's window actions.
+#: The Main tab's *Window* group.
 WINDOW_ACTIONS = ("add_dataset", "tile_windows", "tab_windows", "reset_layout", "screenshot")
 
 #: The pictogram of every session action, in the ribbon and in the menus. The actions every
@@ -99,7 +99,7 @@ def _settings() -> tuple[dict, bool]:
 def plugin_tree(
     entries, settings: dict | None = None, experimental: bool | None = None
 ) -> dict[str, dict[str, list]]:
-    """``{tab: {group: [MenuEntry]}}`` in ribbon order -- the Qt ribbon's placement of *entries*.
+    """``{tab: {group: [MenuEntry]}}`` in ribbon order: where each of *entries* goes.
 
     Parameters
     ----------

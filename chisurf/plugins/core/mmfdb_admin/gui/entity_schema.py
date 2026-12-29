@@ -1,9 +1,4 @@
-"""Derive FieldSpec definitions from the mmCIF dictionary.
-
-The hand-written field lists of :mod:`.legacy_schemas` are only a fallback.
-Every FieldSpec is derived purely from the dictionary - no hardcoded
-field/column lists allowed.
-"""
+"""The form fields of an entity: from :mod:`.field_lists` or from the mmCIF dictionary."""
 
 from __future__ import annotations
 
@@ -259,17 +254,17 @@ def _field_spec_from_item(
     )
 
 
-def legacy_field_specs(spec: Any, registry: dict[str, Any] | None = None) -> list[FieldSpec]:
-    """The :mod:`.legacy_schemas` field list of *spec* as FieldSpecs.
+def listed_field_specs(spec: Any, registry: dict[str, Any] | None = None) -> list[FieldSpec]:
+    """The :mod:`.field_lists` entry of *spec* as FieldSpecs.
 
     A ``*_id`` field (other than the entity's own key) whose stem names a
     registered entity is a foreign key to it.
     """
-    from .legacy_schemas import SCHEMAS
+    from .field_lists import FIELD_LISTS
 
     registry = registry or {}
     result: list[FieldSpec] = []
-    for f in SCHEMAS.get(spec.schema_type, []):
+    for f in FIELD_LISTS[spec.key]:
         name = f.get("name", "")
         fk = None
         if name != spec.id_field and name.endswith("_id") and name != "id":
@@ -297,27 +292,20 @@ def entity_field_specs(
     schema_map: DictionarySchemaMap | None = None,
     registry: dict[str, Any] | None = None,
 ) -> list[FieldSpec]:
-    """The form fields of an entity panel: legacy list if it has one, else the dictionary.
+    """The form fields of an entity panel: its written list if it has one, else the dictionary."""
+    from .field_lists import FIELD_LISTS
 
-    The one rule both renderers (the Qt ``EntityDock`` and the native admin) use: an
-    entity whose ``schema_type`` names a legacy list is described by it (its
-    dictionary category is sparse); every other entity is derived from its
-    dictionary category, falling back to the legacy list when that is empty.
-    """
-    from .legacy_schemas import SCHEMAS
-
-    if spec.schema_type and spec.schema_type in SCHEMAS:
-        return legacy_field_specs(spec, registry)
-    specs: list[FieldSpec] = []
-    if dictionary is not None:
-        specs = field_specs_for_category(
-            dictionary,
-            spec.category,
-            schema_map=schema_map,
-            registry=registry,
-            id_field=spec.id_field,
-        )
-    return specs or legacy_field_specs(spec, registry)
+    if spec.key in FIELD_LISTS:
+        return listed_field_specs(spec, registry)
+    if dictionary is None:
+        return []
+    return field_specs_for_category(
+        dictionary,
+        spec.category,
+        schema_map=schema_map,
+        registry=registry,
+        id_field=spec.id_field,
+    )
 
 
 def entity_columns(spec: Any, field_specs: list[FieldSpec]) -> list[tuple[str, str]]:

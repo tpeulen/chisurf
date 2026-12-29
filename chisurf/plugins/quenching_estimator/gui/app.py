@@ -108,6 +108,7 @@ def make_app():
     from emtk import im
     from emtk.i18n import tr
 
+    from chisurf.plugins.emtk_layout import strip_height
     from chisurf.plugins.quenching_estimator.gui.analysis_card import AnalysisCard
     from chisurf.plugins.quenching_estimator.gui.card import QuestCard
 
@@ -156,7 +157,7 @@ def make_app():
             self.request_frame()
 
         def toolbar_height(self) -> float:
-            return 34.0
+            return strip_height()
 
         def draw_toolbar(self, box) -> None:
             self.draw_pages(self)

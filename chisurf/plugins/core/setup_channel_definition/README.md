@@ -19,9 +19,7 @@ The plugin is particularly useful for multi-detector setups and advanced fluores
 ## Requirements
 
 - Python packages:
-  - PyQt5
   - numpy
-  - json
 
 ## Usage
 

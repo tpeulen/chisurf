@@ -817,7 +817,7 @@ def test_the_channel_plot_of_the_example_is_quick_to_draw(env):
     assert app.model.ws.raw and app.model.ws.log_y
     points = sum(len(counts) for counts in app.model.ws.raw.values())
     drawn = len(frames(app).calls)
-    assert points > 4000
+    assert points == 2 * 1024  # two detectors
     assert drawn < 5 * points
 
 

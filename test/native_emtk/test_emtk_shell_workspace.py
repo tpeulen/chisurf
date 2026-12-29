@@ -317,10 +317,10 @@ def test_escape_closes_the_window_list_while_a_fit_window_has_the_keys():
 def test_right_click_on_the_empty_workspace_offers_its_commands():
     shell, driver = _shell()
     _open_fits(shell, driver)
-    shell.docks.tile_workspace()
+    shell.docks.cascade_workspace()
     driver.frame(2)
     x, y, w, h = shell.workspace_docks.region_boxes["center"]
-    driver.click((x + 40.0, y + 6.0), button=RIGHT_BUTTON)  # its tool bar
+    driver.click((x + w - 20.0, y + h - 20.0), button=RIGHT_BUTTON)  # beside the windows
     driver.frame(2)
     assert len([t for t in driver.painter.texts if t[5].strip() == "Cascade"]) >= 2
 
@@ -393,13 +393,13 @@ def test_the_arrangement_and_the_open_tools_survive_a_restart():
 def test_a_help_link_opens_the_help_browser_as_a_dock_not_a_second_process(monkeypatch):
     import subprocess
 
-    from chisurf.emtk import code_links
+    from chisurf.emtk.main_app import host_in_shell
 
     spawned = []
     monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: spawned.append(a))
     shell, driver = _shell()
     shown = []
-    assert code_links.host_in_open_shell("help", lambda: shown.append(True))
+    assert host_in_shell("help", lambda: shown.append(True))
     for _ in range(200):
         if all(h.build is None for h in shell.hosted.values()):
             break
@@ -410,7 +410,7 @@ def test_a_help_link_opens_the_help_browser_as_a_dock_not_a_second_process(monke
     assert shell.docks.region_of("plugin.help") == TOOL_REGION
     assert not shell.docks.in_workspace("plugin.help")
     shell.close()
-    assert not code_links.host_in_open_shell("help"), "no shell, no hosting: the caller goes on"
+    assert not host_in_shell("help"), "no shell, no hosting: the caller goes on"
 
 
 def test_the_workspace_speaks_german():

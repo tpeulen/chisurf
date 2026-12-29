@@ -1,1 +1,1 @@
-"""Qt-free numeric core: VBEM, empirical Bayes, and Viterbi decoding."""
+"""GUI-free numeric core: VBEM, empirical Bayes, and Viterbi decoding."""

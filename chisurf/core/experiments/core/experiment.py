@@ -8,7 +8,7 @@ from chisurf import typing
 if TYPE_CHECKING:
     import chisurf.core.models
 
-from chisurf.core.experiments.core.reader import ExperimentReader, ExperimentReaderController
+from chisurf.core.experiments.core.reader import ExperimentReader
 
 
 class Experiment(chisurf.core.base.Base):
@@ -88,52 +88,20 @@ class Experiment(chisurf.core.base.Base):
         for model in models:
             self.add_model_class(model)
 
-    def add_reader(
-        self, reader: ExperimentReader, controller: ExperimentReaderController | None = None
-    ):
-        """Register a single reader (optionally with a controller).
+    def add_reader(self, reader: ExperimentReader):
+        """Register a reader; one that is registered stays registered once.
 
         Parameters
         ----------
         reader : ExperimentReader
             The reader instance to register.
-        controller : ExperimentReaderController, optional
-            Associated controller.
         """
-        if reader not in self.readers:
-            # Assigning None would discard a controller factory registered by
-            # the caller for lazy construction, so only set a real controller.
-            if controller is not None:
-                reader.controller = controller
+        if reader not in self._readers:
             self._readers.append(reader)
 
-    def add_readers(
-        self, readers: typing.List[typing.Tuple[ExperimentReader, ExperimentReaderController]]
-    ):
-        """Register multiple reader/controller pairs.
-
-        Parameters
-        ----------
-        readers : list of tuple
-            Each element is ``(reader, controller)``.
-        """
-        for reader, controller in readers:
-            self.add_reader(reader, controller)
-
     def get_readers(self) -> typing.List[ExperimentReader]:
-        """Return all :class:`ExperimentReader` instances for this experiment.
-
-        Internally, ``_readers`` may hold either readers directly or
-        :class:`ExperimentReaderController` objects; in the latter case the
-        underlying :attr:`experiment_reader` is returned.
-        """
-        readers = list()
-        for v in self._readers:
-            if isinstance(v, ExperimentReader):
-                readers.append(v)
-            elif isinstance(v, ExperimentReaderController) and v.experiment_reader is not None:
-                readers.append(v.experiment_reader)
-        return readers
+        """Return all :class:`ExperimentReader` instances for this experiment."""
+        return list(self._readers)
 
     def get_reader_names(self) -> typing.List[str]:
         """Return the names of all registered readers."""
@@ -225,4 +193,4 @@ class Experiment(chisurf.core.base.Base):
         super().__init__(name, *args, **kwargs)
         self.hidden = hidden
         self._model_classes: list[type] = list()
-        self._readers: list[ExperimentReader | ExperimentReaderController] = list()
+        self._readers: list[ExperimentReader] = list()

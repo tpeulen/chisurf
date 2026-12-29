@@ -3,7 +3,7 @@
 The whole form -- the action bar, the searchable plugin table, the Show disabled
 switch, the status line, the switches and window-state choices of the selected
 plugin, its dependency table, and the confirm / rename dialogs -- is the view
-spec ``plugins_emtk.view.json`` drawn by :func:`emtk.view_form.draw_sections`.
+spec ``plugins.view.json`` drawn by :func:`emtk.view_form.draw_sections`.
 Only what a spec cannot express is drawn here: the Markdown details of the
 selected plugin, the icon preview, the Help / Guide buttons and the file
 choosers for Install, Icon and Export CSV. All state and work is in
@@ -42,7 +42,7 @@ DEPENDENCY_TABLE = "dependency_rows"
 
 
 class PluginManagerApp(RestsWhenIdle, ImApp):
-    """Browse, configure, install and remove plugins without a Qt host."""
+    """Browse, configure, install and remove plugins."""
 
     window_title = "ChiSurf Plugin Manager"
 
@@ -51,7 +51,7 @@ class PluginManagerApp(RestsWhenIdle, ImApp):
         self.job = SnapshotJob(self.model)
         self.model.runner = self.start_job
         self.model.displayed_provider = self.displayed
-        spec = json.loads((HERE / "plugins_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "plugins.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1200, 800))
         self.panels = {p["name"]: p for p in spec["sections"]}
         self.form = FormState()
@@ -332,10 +332,6 @@ class PluginManagerApp(RestsWhenIdle, ImApp):
         if key:
             self.model.select_key(key)
         self._last_selected = self.model.selected_key
-
-    def close(self) -> None:
-        """Detach the model's observers."""
-        self.model._observers.clear()
 
 
 def make_app() -> PluginManagerApp:

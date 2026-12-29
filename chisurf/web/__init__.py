@@ -12,8 +12,8 @@ Every :mod:`emtk.web.serve` option works; this only presets the bundle.
 
 What the page carries
 ---------------------
-* **chisurf** (without the Qt GUI package) and **emtk**, as the archive: the
-  whole package tree minus ``chisurf/gui`` (the Qt shell this one replaces) and
+* **chisurf** and **emtk**, as the archive: the
+  whole package tree minus ``chisurf/gui`` (icons and translation catalogues) and
   the plugin template, so the shell's manifests, the plugins' native entrypoint
   modules, the settings, the startup stages, the session's server-side state and
   the macros all come along (:data:`CHISURF_EXCLUDE`);
@@ -34,10 +34,8 @@ What the page carries
 Which plugins
 -------------
 Every plugin directory ships whose ``entrypoints.emtk`` factory imports. That is
-the gate ``test/native_emtk/test_emtk_plugins_are_qt_free.py`` enforces (a
-blocked-Qt import of every declared native factory), so the page's plugin set is
-exactly the shell's menu. Plugins with only a Qt ``gui`` entrypoint are not
-offered by the shell and their modules just ride along unimported. A tool that
+the gate ``test/native_emtk/test_emtk_plugins_are_qt_free.py`` enforces, so the page's plugin set is
+exactly the shell's menu. A tool that
 needs what a page cannot have (an instrument, a server, the measurement
 database, a system shell, other programs) is not offered: see
 :data:`PLUGIN_EXCLUDE` (not packed) and :data:`PLUGIN_NOT_OFFERED` (packed,
@@ -139,8 +137,8 @@ PYODIDE_PACKAGES = (
     "pyodide-http",
 )
 
-#: Entries of the ``chisurf`` package that stay behind: the Qt GUI shell this
-#: page replaces, and the cookiecutter template (no plugin). Everything else
+#: Entries of the ``chisurf`` package that stay behind: ``gui`` (icons and
+#: translation catalogues), and the cookiecutter template (no plugin). Everything else
 #: ships -- ``emtk``, ``plugins``, ``core``, ``settings``, ``startup``,
 #: ``server`` (its state and event bus; its sockets are never touched here),
 #: ``macros``, ``history``.
@@ -675,7 +673,7 @@ def start_web_session(
     server and talks to it over loopback ZMQ; a page cannot bind sockets. This
     runs the same stages against objects in this process:
 
-    1. register the experiments (readers and model classes) without Qt;
+    1. register the experiments (readers and model classes);
     2. make the session state over the live ``chisurf.fits`` /
        ``chisurf.imported_datasets`` lists and an in-process
        :class:`WebEventHost` published on by ``fit.update()`` and friends;

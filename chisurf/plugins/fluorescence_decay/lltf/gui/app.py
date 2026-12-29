@@ -29,7 +29,7 @@ from chisurf.core.plugin.workspace_input import (
     resolve_dataset,
     spec_for,
 )
-from chisurf.core.support.messages import error_line
+from chisurf.core.support.messages import error_line, short_paths
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.residual_plot import ResidualPlot, Residuals
 from chisurf.emtk.status_colours import STATUS
@@ -381,7 +381,11 @@ class LLTFApp(TourTarget, ImApp):
                         im.set_item_tooltip(
                             tr("Clear displayed logs without interrupting the analysis.")
                         )
-                        im.text_unformatted("\n".join(m.output))
+                        shown = short_paths("\n".join(m.output))
+                        im.text_wrapped(shown)
+                        whole = [line for line in m.output if short_paths(line) != line]
+                        if whole:
+                            im.set_item_tooltip("\n".join(whole))  # the whole paths
                     else:
                         if m.result is None:
                             im.text_wrapped(m.results_summary())

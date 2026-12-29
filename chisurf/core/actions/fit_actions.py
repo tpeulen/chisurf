@@ -52,7 +52,7 @@ def add_fit_start():
 
 @action("fit.close_all")
 def close_all_fits():
-    """Close all fit windows."""
+    """Remove every fit from the session."""
     from chisurf.macros import core_fit
 
     return core_fit.close_all_fits()
@@ -60,7 +60,7 @@ def close_all_fits():
 
 @action("fit.close", schema={"idx": int})
 def close_fit(idx: int):
-    """Close a specific fit window."""
+    """Remove one fit from the session."""
     from chisurf.macros import core_fit
 
     return core_fit.close_fit(idx=int(idx))
@@ -81,41 +81,9 @@ def set_fit_data(fit_index: int, dataset_index: int):
     return {"source_uid": str(getattr(fit_obj, "unique_identifier", ""))}
 
 
-@action("fit.run.start")
-def run_fit_start(fit_name: str):
-    """Signify start of a fit run."""
-    return {}
-
-
 @action("fit.run.finish")
 def run_fit_finish(fit_name: str):
     """Signify finish of a fit run."""
-    return {}
-
-
-@action("fit.run.abort")
-def run_fit_abort(fit_name: str):
-    """Signify abortion of a fit run."""
-    return {}
-
-
-@action("fit.run.execute", replayable=False, side_effect_class="execution")
-def run_fit_execute(fit_controller: typing.Any):
-    """Execute the fit controller implementation."""
-    if hasattr(fit_controller, "_run_fit_impl"):
-        fit_controller._run_fit_impl()
-    return {}
-
-
-@action("fit.group_link")
-def link_fit_group(fit_indices: typing.List[int]):
-    """Link a group of fits."""
-    return {}
-
-
-@action("fit.group_unlink")
-def unlink_fit_group(fit_indices: typing.List[int]):
-    """Unlink a group of fits."""
     return {}
 
 
@@ -127,12 +95,6 @@ def auto_link_fit_group(fit_group_name: str = ""):
     audit entry for that step. Undo restores the unlinked state from the
     scientific snapshot taken with the row.
     """
-    return {}
-
-
-@action("fit.group_link_toggle", debounce_ms=200)
-def toggle_fit_group_link(fit_indices: typing.List[int]):
-    """Toggle linking of a group of fits."""
     return {}
 
 

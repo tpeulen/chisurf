@@ -518,7 +518,7 @@ class SettingsPanel:
                 continue
             shown_count += 1
             is_active = self.category == key
-            if im.selectable(tr(label) + f"##grp_{key}", is_active, size=(0, 24)):
+            if im.selectable(tr(label) + f"##grp_{key}", is_active):
                 self.category = key
                 if key == "json":
                     self.source_mode = True
@@ -531,10 +531,6 @@ class SettingsPanel:
             im.text_disabled(tr("No matching groups."))
         im.end_filtered_list()
         im.end_child()
-
-    def _draw_category_selector(self, width: float) -> None:
-        """Compatibility wrapper for category selector."""
-        self._draw_groups_sidebar(width)
 
     def _draw_settings_content(self) -> None:
         """Right side settings content area for the active group."""
@@ -1167,7 +1163,3 @@ class SettingsPanel:
         except Exception as exc:
             self._json_error = f"{tr('Validation error')}: {exc}"
             return False
-
-
-# Backwards compatibility alias
-PhacqSettingsPanel = SettingsPanel

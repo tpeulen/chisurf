@@ -652,9 +652,7 @@ def compute_model_decay(model: Any, lifetime_spectrum: Any | None = None) -> np.
 
     The model evaluates it (``evaluate_lifetime_spectrum``) and restores its own
     state, so detector- and experiment-specific corrections stay authoritative
-    and no TCSPC forward model is duplicated here. This used to call
-    ``update_model(lifetime_spectrum=...)``, which no model has had since the
-    TCSPC models moved to BFF, so every real fit raised.
+    and no TCSPC forward model is duplicated here.
     """
     spectrum = (
         lifetime_spectrum_from_model(model)

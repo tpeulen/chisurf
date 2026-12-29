@@ -299,12 +299,6 @@ class GlobalViewContent(NodeContentRenderer):
     #: Multiplier on every mark's radius, driven by the tool's size slider.
     radius_scale: float = 1.0
 
-    def __init__(self, show_values: bool = False) -> None:
-        #: Kept for callers that want the value drawn under the name. Off,
-        #: because two lines of label under every disc is what made the boxes
-        #: unreadable in the first place.
-        self.show_values = bool(show_values)
-
     def accepts_link(self, source: GraphNode, target: GraphNode) -> bool:
         """Only a parameter may follow a parameter.
 
@@ -341,14 +335,9 @@ class GlobalViewContent(NodeContentRenderer):
             ``(shape, label, radius)``.
         """
         kind = int(node.config.get("kind", NODE_PARAM_FREE))
-        label = node.title
-        if self.show_values:
-            value = node.config.get("value")
-            if isinstance(value, (int, float)):
-                label = f"{node.title} = {value:.4g}"
         radius = KIND_RADIUS.get(kind, 11.0) * self.radius_scale
         shape = emtk_nodes.NodeShape.SQUARE if kind == NODE_FACTOR else emtk_nodes.NodeShape.DISC
-        return (shape, label, radius)
+        return (shape, node.title, radius)
 
     def node_style(self, node: GraphNode) -> tuple | None:
         """Colour the disc by what kind of node this is.

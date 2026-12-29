@@ -29,7 +29,6 @@ def _run(tmp_path) -> Path:
     photons = tmp_path / "m000.spc"
     shutil.copy(DATA, photons)
     settings = real_data_settings()
-    settings.output_formats = ["pto"]
     out = tmp_path / "analysis"
     result = analyze_request(
         AnalysisRequest(

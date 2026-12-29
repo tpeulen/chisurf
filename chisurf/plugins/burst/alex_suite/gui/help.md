@@ -66,10 +66,9 @@ click. Generated photons and their parameter sidecar live in
 | *BVA* | **4.2 Burst variance** (BVA with SVA and anisotropy) |
 | — | **7. Burst cleanup** ([guide](docs/guides/117_burst_sva.md)); burst variance [guide](docs/guides/119_burst_variance.md) |
 
-*Export* (the five CSVs) is not a step: the analysis
-lives in the `.pto` container, and the old files come from the converter
-afterwards — `csc alex-suite export-legacy bursts.bur run` — whenever a script
-or spreadsheet built on that layout needs them.
+*Export* (the five CSVs) is not a step: the analysis lives in the `.pto`
+container, and `csc alex-suite export-csv m000.pto/<run> stem` writes the files
+from it when a script or spreadsheet needs them.
 
 Two things are gone: the **channel
 flip** checkbox (the alternation step works out which detector is which from
@@ -151,7 +150,7 @@ against each other, and both come back precise and wrong.
 ```
 csc alex-suite alternation *.sm --donor 0 --acceptor 1
 csc burst-selection ...            # the ordinary burst search
-csc alex-suite export-legacy bursts.bur run   # the five ALEX-Suite CSVs
+csc alex-suite export-csv bursts.bur run   # the CSV files of ALEX-Suite
 csc alex-suite titration series.csv --populations 2
 ```
 

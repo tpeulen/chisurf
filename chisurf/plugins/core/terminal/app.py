@@ -3,7 +3,7 @@
 The app is the plugin's emtk entrypoint (``entrypoints.emtk`` in the
 manifest): the shell opens it like any core plugin -- a dock window in the
 centre region, listed in the menus, the ribbon and the Tools tree. Inside, it
-is the tmux picture: a row of pane actions above the
+is the tmux picture: the pane actions beside the tabs (or in a row above them) of the
 :class:`~chisurf.plugins.core.terminal.workspace.TerminalWorkspace`'s panes
 (tabs and splits and floating windows, all the dock manager's own).
 
@@ -23,6 +23,7 @@ import os
 import pathlib
 import shlex
 import sys
+from functools import partial
 from typing import Any, Callable
 
 from emtk import im
@@ -32,7 +33,12 @@ from emtk.i18n import tr
 from emtk.keys import KEY_T, KEY_TAB, KEY_W, letter_of
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button
+from chisurf.plugins.emtk_layout import (
+    action_caption,
+    action_tooltip,
+    button_width,
+    strip_height,
+)
 
 from .workspace import TerminalWorkspace
 
@@ -97,6 +103,8 @@ class TerminalApp(ImApp):
         )
         self.status = ""
         self._last_focus: str | None = None
+        #: Actions pressed beside the tabs: done once the panes, which they change, are drawn.
+        self._pressed: list[tuple[str, Callable[[], Any]]] = []
         #: Named rectangles of the last frame's toolbar items (tests, tours).
         self.item_rects: dict[str, tuple] = {}
         self.native_layouts: dict = {}
@@ -211,7 +219,10 @@ class TerminalApp(ImApp):
     def _draw_body(self) -> None:
         viewport = im.get_main_viewport()
         width, height = viewport.size
-        self._toolbar(width)
+        joined = self._join_tabs(width)
+        self._toolbar_h = 0.0 if joined else strip_height()
+        if not joined:
+            self._toolbar(width)
         box = (0.0, self._toolbar_h, width, max(1.0, height - self._toolbar_h))
         if not self.workspace.panes:
             if not self.available:
@@ -232,67 +243,98 @@ class TerminalApp(ImApp):
             if active_pane and active_pane.kind == "python":
                 active_pane.console.focus_input()
         self.workspace.docks.draw(box)
+        if joined:
+            self._remember_title_buttons()
+        while self._pressed:
+            self._press(*self._pressed.pop(0))
         for pane in self.workspace.panes.values():
             if pane.kind == "python" and hasattr(pane.console, "draw_overlays"):
                 pane.console.draw_overlays(box)
 
+    def _actions(self) -> list[tuple[str, str, str, Callable[[], Any], bool]]:
+        """The pane actions: ``(key, caption, tooltip, action, usable)``, left to right."""
+        python_tip = tr("Open a Python console pane (the built-in console engine)")
+        actions = [("new", tr("New"), tr("Open a new pane") + " (Ctrl+T)", self.new_pane, True)]
+        if self.default_kind == "python":
+            tip = tr("Open a terminal CLI pane") if self.available else _no_shell()
+            shell = partial(self.new_pane, "shell")
+            actions.append(("shell", tr("Terminal"), tip, shell, self.available))
+        actions.append(("python", tr("Python"), python_tip, partial(self.new_pane, "python"), True))
+        return actions + [
+            (
+                "split_right",
+                tr("Split ⇥"),
+                tr("Split the active pane side by side"),
+                partial(self.split_pane, "right"),
+                True,
+            ),
+            (
+                "split_down",
+                tr("Split ⇣"),
+                tr("Split the active pane stacked"),
+                partial(self.split_pane, "down"),
+                True,
+            ),
+            (
+                "close",
+                action_caption("close"),
+                action_tooltip("close", tr("Close the active pane"), "Ctrl+W"),
+                self.close_pane,
+                True,
+            ),
+            ("guide", action_caption("guide"), action_tooltip("guide"), self.tour.start, True),
+            ("help", action_caption("help"), action_tooltip("help"), self.help_window.show, True),
+        ]
+
+    def _press(self, key: str, action: Callable[[], Any]) -> None:
+        action()
+        if key in ("new", "split_right", "split_down", "close"):
+            self.tour.notify_used(key)
+
+    def _join_tabs(self, width: float) -> bool:
+        """Put the pane actions at the right end of the panes' tabs. False: they need a row of their
+        own (split panes, a narrow window, a message, a kind of pane this machine cannot open)."""
+        actions, docks = self._actions(), self.workspace.docks
+        windows = list(docks.windows.values())
+        room = width - sum(button_width(w.title) + im.get_frame_height() for w in windows)
+        joined = (
+            bool(windows)
+            and not self.status
+            and all(usable for *_, usable in actions)
+            and len({docks.region_of(key) for key in docks.windows}) == 1
+            and sum(button_width(caption) for _, caption, *_ in actions) < room
+        )
+        for window in windows:
+            window.title_buttons = [
+                (caption, partial(self._pressed.append, (key, action)), tooltip)
+                for key, caption, tooltip, action, _ in reversed(actions if joined else [])
+            ]
+        return joined
+
+    def _remember_title_buttons(self) -> None:
+        """Where the actions beside the tabs were drawn, under the names the row gives them."""
+        window = self.workspace.docks.window(self.workspace.active_key)
+        names = [key for key, *_ in reversed(self._actions())]
+        for index, rect in (window.title_button_rects if window is not None else {}).items():
+            self.item_rects[names[index]] = rect
+
     def _toolbar(self, width: float) -> None:
-        self._toolbar_h = im.get_frame_height() + 6.0
+        """The pane actions in a row above the panes."""
         im.begin(
             "##terminal toolbar",
             (0.0, 0.0, width, self._toolbar_h),
-            im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE,
+            im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE | im.WindowFlags.NO_BACKGROUND,
         )
-        if im.button(tr("New") + "##term_new"):
-            self.new_pane()
-            self.tour.notify_used("new")
-        self.item_rects["new"] = im.get_item_rect()
-        im.set_item_tooltip(tr("Open a new pane") + " (Ctrl+T)")
-        im.same_line()
-        if self.default_kind == "python":
-            im.begin_disabled(not self.available)
-            if im.button(tr("Terminal") + "##term_shell"):
-                self.new_pane("shell")
+        for index, (key, caption, tooltip, action, usable) in enumerate(self._actions()):
+            if index:
+                im.same_line()
+            im.begin_disabled(not usable)
+            pressed = im.button(f"{caption}##term_{key}")
             im.end_disabled()
-            self.item_rects["shell"] = im.get_item_rect()
-            im.set_item_tooltip(tr("Open a terminal CLI pane") if self.available else _no_shell())
-            im.same_line()
-            if im.button(tr("Python") + "##term_python"):
-                self.new_pane("python")
-            self.item_rects["python"] = im.get_item_rect()
-            im.set_item_tooltip(tr("Open a Python console pane (the built-in console engine)"))
-        else:
-            if im.button(tr("Python") + "##term_python"):
-                self.new_pane("python")
-            self.item_rects["python"] = im.get_item_rect()
-            im.set_item_tooltip(tr("Open a Python console pane (the built-in console engine)"))
-        im.same_line()
-        if im.button(tr("Split ⇥") + "##term_split_h"):
-            self.split_pane("right")
-            self.tour.notify_used("split_right")
-        self.item_rects["split_right"] = im.get_item_rect()
-        im.set_item_tooltip(tr("Split the active pane side by side"))
-        im.same_line()
-        if im.button(tr("Split ⇣") + "##term_split_v"):
-            self.split_pane("down")
-            self.tour.notify_used("split_down")
-        self.item_rects["split_down"] = im.get_item_rect()
-        im.set_item_tooltip(tr("Split the active pane stacked"))
-        im.same_line()
-        if action_button(
-            "close", tooltip=tr("Close the active pane"), shortcut="Ctrl+W", id="term_close"
-        ):
-            self.close_pane()
-            self.tour.notify_used("close")
-        self.item_rects["close"] = im.get_item_rect()
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
+            self.item_rects[key] = im.get_item_rect()
+            im.set_item_tooltip(tooltip)
+            if pressed:
+                self._press(key, action)
         if self.status:
             im.same_line()
             im.text(tr(self.status))

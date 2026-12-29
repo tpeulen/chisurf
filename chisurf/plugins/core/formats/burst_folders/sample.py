@@ -1,4 +1,4 @@
-"""A small, deterministic legacy burstwise folder: the importer's example and its test data.
+"""A small, deterministic burst folder: the importer's example and its test data.
 
 It has the layout and file contract the importer parses:
 
@@ -7,9 +7,9 @@ It has the layout and file contract the importer parses:
   ``First File``/``Last File`` string columns in the burst table;
 - ``BIDs/<stem>_0.ht3.bst``: photon start/stop index per burst;
 - ``Info/Paris_info.txt``: ``section<TAB>key:<TAB>value`` lines;
-- ``<name>.mti``: original TTTR path (Windows share) and duration in seconds.
+- ``<name>.mti``: original TTTR path (Windows share) and its length.
 
-Column names are the legacy spellings, including the irregular ones the
+Column names are the spellings of the Seidel-lab programs, including the irregular ones the
 renamer must map (``Mean Macrotime (ms)``, double spaces). The output is
 byte-identical across runs (fixed seed), so the shipped plugin writes it on
 demand instead of shipping a copy, and the committed test fixture is the same
@@ -22,7 +22,7 @@ import pathlib
 
 import numpy as np
 
-#: The analysis folder's name, as the legacy software named it.
+#: The analysis folder's name, as the Seidel-lab programs name it.
 FOLDER = "burstwise_All 0.1066#60"
 STEMS = [f"Split_44_132_75murea_sm-{i:04d}" for i in range(3)]
 N_BURSTS = (6, 5, 7)
@@ -57,14 +57,14 @@ BR4_COLUMNS = [c.replace("green", "red") for c in BG4_COLUMNS]
 
 
 def _fmt(value) -> str:
-    """Format one cell the way the legacy writer did (plain decimal)."""
+    """Format one cell as a plain decimal."""
     if isinstance(value, str):
         return value
     return f"{value:.6g}"
 
 
 def _write_table(path: pathlib.Path, columns: list[str], rows: list[list]) -> None:
-    """Write a zero-interleaved legacy table with a trailing-tab header."""
+    """Write a zero-interleaved table with a trailing-tab header."""
     lines = ["\t".join(columns) + "\t"]
     for row in rows:
         zero = ["" if isinstance(v, str) else "0" for v in row]

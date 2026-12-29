@@ -228,7 +228,7 @@ class SplitterGui(TourTarget):
         if split_open:
             changed_k, v = captioned(
                 im.input_int,
-                "Photons per file [k]",
+                "Photons per file (k)",
                 m.photons_per_file_k,
                 step=100,
                 group="splitter",

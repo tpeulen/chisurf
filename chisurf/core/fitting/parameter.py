@@ -6,7 +6,6 @@ import numpy as np
 
 import chisurf.core.fitting
 import chisurf.core.settings
-import chisurf.core.support.decorators
 from chisurf import typing
 from chisurf.core import base, parameter
 from chisurf.core.fitting.result_mark import ResultMark
@@ -269,13 +268,9 @@ class FittingParameterGroup(chisurf.core.parameter.ParameterGroup):
         Discovery is lazy. ``_parameters`` is ``None`` until :meth:`find_parameters`
         has walked the group once, and reading this property is what triggers that
         first walk. Discovery cannot run in ``__init__`` — a subclass attaches its
-        parameters *after* ``super().__init__`` — so it used to happen only as a
-        side effect of :meth:`chisurf.core.models.model.Model.update` and of
-        :meth:`chisurf.core.fitting.fit.FitGroup.run`. A model that had not been
-        through either reported **no parameters at all** to everything reading it
-        from the outside (the RPC fit DTOs, and through them the parameter link
-        menu and the Global View) while its own widgets, which hold their
-        parameters directly, showed the full set.
+        parameters *after* ``super().__init__`` — so it happens at the first
+        reading, whoever reads: the fit itself, the RPC fit DTOs, the parameter
+        link menu or the Global View.
 
         An empty *list* is a real answer — a group that owns no parameters — and is
         not re-walked. Only ``None`` means "never looked".
@@ -354,14 +349,6 @@ class FittingParameterGroup(chisurf.core.parameter.ParameterGroup):
         return list(dict.fromkeys(groups))
 
     @property
-    def parameter_dict(self) -> typing.Dict[str, chisurf.core.fitting.parameter.FittingParameter]:
-        """Alias for :attr:`parameters_dict` kept for backwards-compatibility."""
-        re = dict()
-        for p in self.parameters:
-            re[p.name] = p
-        return re
-
-    @property
     def parameter_names(self) -> typing.List[str]:
         """Names of all free fitting parameters."""
         frozen = self.__dict__.get("_frozen_structure")
@@ -392,14 +379,12 @@ class FittingParameterGroup(chisurf.core.parameter.ParameterGroup):
         remove_protected: bool = False,
         copy_values: bool = True,
         convert_values_to_elementary: bool = False,
-        skip_qt_widgets: bool = False,
     ) -> typing.Dict:
         """Serialize the group and its parameters to a plain dictionary."""
         s = super().to_dict(
             remove_protected=remove_protected,
             copy_values=copy_values,
             convert_values_to_elementary=convert_values_to_elementary,
-            skip_qt_widgets=skip_qt_widgets,
         )
         parameters: typing.Dict[str, typing.Dict] = dict()
         s["parameter"] = parameters
@@ -470,42 +455,11 @@ class FittingParameterGroup(chisurf.core.parameter.ParameterGroup):
         self.parameters_all.append(p)
 
     def finalize(self):
-        """Finalize parameter controllers, if present.
+        """Hook called after the model was updated.
 
-        This is primarily used by GUI code so that widgets controlling
-        parameters can release resources when the fit is closed.
-
-        Having **no** controller is the ordinary case, not a fault: a headless
-        run has no widgets at all, and a parameter drawn by a table or a
-        rate-matrix section is edited through that section rather than through a
-        controller of its own. This used to log a warning for every such
-        parameter on every update -- six lines per model update for a two-state
-        exchange scheme -- which is how a log stops being read.
+        A group that keeps values derived from its parameters (normalized amplitudes)
+        brings them up to date here.
         """
-        for name, param in self.parameters_all_dict.items():
-            controller = getattr(param, "controller", None)
-            if controller is None:
-                continue
-            try:
-                controller.finalize()
-            except Exception as e:
-                chisurf.logging.warning(f"Failed to finalize controller of parameter '{name}': {e}")
-
-    # def __getattribute__(
-    #         self,
-    #         item_key
-    # ):
-    #     item = chisurf.core.base.Base.__getattribute__(
-    #         self,
-    #         item_key
-    #     )
-    #     if isinstance(
-    #             item,
-    #             chisurf.core.parameter.Parameter
-    #     ):
-    #         return item.value
-    #     else:
-    #         return item
 
     def __len__(self):
         """Return the total number of parameters in the group."""
@@ -604,15 +558,6 @@ class FittingParameterGroup(chisurf.core.parameter.ParameterGroup):
                             p.value = float(p_state["value"])
             except Exception:
                 continue
-
-        # Ensure any attached controllers/widgets see the updated state.
-        try:
-            for p in targets.values():
-                upd = getattr(p, "update", None)
-                if callable(upd):
-                    upd()
-        except Exception:
-            pass
 
     def __init__(
         self,

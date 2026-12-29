@@ -41,8 +41,7 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.emtk_layout import (
     begin_with_margin,
-    cap_widths,
-    group_by_width,
+    strip_height,
     tool_header,
     window_size,
 )
@@ -51,16 +50,14 @@ from .model import ImageBrowserModel, MosaicLoader
 
 HERE = Path(__file__).parent
 
-#: Height of the page tab strip.
-TAB_H = 30.0
 #: Width the file list gets (a share of the window, within these limits).
 LEFT_MIN, LEFT_MAX, LEFT_SHARE = 250.0, 360.0, 0.27
 #: Width of the level histogram beside the mosaic.
 HIST_W = 120.0
 #: Widest the shared setup editor is drawn: its fields take all the width they are given.
 EDITOR_W = 720.0
-#: Height of the annotation box.
-NOTE_H = 66.0
+#: Lines the annotation box shows.
+NOTE_LINES = 4
 
 _FLAGS = None
 
@@ -125,7 +122,7 @@ class TTTRImageBrowserApp(ImApp):
         self._coordinator = coordinator
         #: shown as a step of a workflow (set by the hub)
         self.workflow_step = False
-        self.top = TAB_H
+        self.top = 0.0
         self.setups_file = str(setups_file) if setups_file else None
         self.job = SnapshotJob(self.model)
         self.loader = MosaicLoader(self.model._client)
@@ -134,12 +131,6 @@ class TTTRImageBrowserApp(ImApp):
         self._reported_error = ""
         self.spec = json.loads((HERE / "browser.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (1200, 800))
-        # capped widths everywhere; the Files column also gets one grid per kind of field (the spec file stays as the
-        # AutoForm dialect reads it). The toolbar and the display strip keep their rows of mixed fields.
-        cap_widths(self.spec["sections"])
-        for panel in self.spec["sections"]:
-            if panel["window"] == "files":
-                panel["sections"] = group_by_width(panel["sections"])
         self.panels = {p["window"]: p for p in self.spec["sections"]}
         self.form = FormState()
         self.form.custom["annotation"] = lambda s, m, st, w: self._draw_annotation()
@@ -369,7 +360,7 @@ class TTTRImageBrowserApp(ImApp):
         self.form.rects.clear()
         self._open_requested_dialog()
         # As a step of Imaging Tools the detectors are those of its Setup step: one page, no tabs.
-        self.top = 0.0 if self.workflow_step else TAB_H
+        self.top = 0.0 if self.workflow_step else strip_height()
         if self.workflow_step:
             self.page = "browser"
         else:
@@ -401,8 +392,8 @@ class TTTRImageBrowserApp(ImApp):
             "setup": "Detector routing, PIE windows, reading routine, TAC corrections and optical setup (the shared setup editor).",
         }
         im.set_next_window_pos((0, 0), im.Cond.ALWAYS)
-        im.set_next_window_size((width, TAB_H), im.Cond.ALWAYS)
-        if im.begin("Browser pages", flags=_window_flags()):
+        im.set_next_window_size((width, self.top), im.Cond.ALWAYS)
+        if begin_with_margin("Browser pages", flags=_window_flags()):
             if im.begin_tab_bar("browser_pages"):
                 for key in ("browser", "setup"):
                     flag = im.TabItemFlags.SET_SELECTED if self.pending_page == key else 0
@@ -542,7 +533,8 @@ class TTTRImageBrowserApp(ImApp):
         im.text_unformatted("Annotation")
         self.item_rects["annotation_label"] = im.get_item_rect()
         im.begin_disabled(path is None)
-        changed, text = im.input_text_multiline("##annotation", self.note_text, (0.0, NOTE_H))
+        height = NOTE_LINES * im.get_text_line_height() + 2.0 * im.get_style().frame_padding[1]
+        changed, text = im.input_text_multiline("##annotation", self.note_text, (0.0, height))
         im.set_item_tooltip(
             tr(
                 "A note for the file shown. It is saved at once beside the data in .image_browser_meta.json."

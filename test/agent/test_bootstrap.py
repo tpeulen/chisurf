@@ -58,8 +58,7 @@ def test_registration_is_idempotent():
 def test_a_stale_global_reader_falls_back_to_the_built_in_one(monkeypatch):
     """A user config naming a reader that no longer resolves still yields a usable global fit.
 
-    The Qt shell's ``init_setups`` had this fallback (the ``global`` branch once took the
-    whole startup down on a pre-``core`` class path); the headless bootstrap keeps it.
+    Without the fallback one stale class path takes the whole startup down.
     """
     from chisurf.core.experiments import bootstrap
     from chisurf.core.experiments.globalfit import GlobalFitSetup

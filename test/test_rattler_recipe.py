@@ -14,7 +14,7 @@ Three real ones motivated this file:
 * ``rattler-recipe/build.sh`` and ``build.bat`` were maintained for three months
   after an inline ``script:`` in the recipe made rattler-build ignore them.
 * The recipe's own test invoked ``chisurf --version``, an entry point that takes
-  no arguments and enters the Qt event loop -- it would have hung the build if
+  no arguments and enters the event loop -- it would have hung the build if
   the driver had not been skipping tests.
 """
 
@@ -100,7 +100,7 @@ def _module_path(module: str) -> pathlib.Path | None:
     """Return the file a dotted module name resolves to, without importing it.
 
     ``importlib`` is deliberately not used: resolving a plugin entry point would
-    import its parent packages, and those pull in Qt.
+    import its parent packages, and with them the whole program.
 
     Parameters
     ----------
@@ -251,7 +251,7 @@ def test_recipe_has_no_ignored_build_script():
 def test_recipe_tests_terminate():
     """The recipe's tests are headless and finite.
 
-    A ``script:`` test that runs a GUI entry point blocks the build in the Qt
+    A ``script:`` test that runs a GUI entry point blocks the build in the
     event loop. Every ``gui-scripts`` name is therefore banned from the test
     block; a script test may only run something that exits on its own.
     """

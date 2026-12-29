@@ -65,8 +65,14 @@ def test_native_renders_all_controls():
         assert expected in painter.strings, expected
 
 
+def _walk(sections):
+    for section in sections:
+        yield section
+        yield from _walk(section.get("sections", []))
+
+
 def test_native_every_section_button_and_column_has_a_description():
-    from ..app import _walk, build_spec
+    from ..app import build_spec
 
     spec = build_spec()
     for part in spec.values():

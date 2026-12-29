@@ -316,7 +316,7 @@ class DatasetPicker:
             im.set_item_tooltip(f"Browse {label.lower()} datasets; current scope is {self.scope}.")
             im.same_line()
         im.new_line()
-        # Above the list's own scrolling region, so it stays in sight (emtk >= 0.1.25).
+        # Above the list's own scrolling region, so it stays in sight.
         changed, self.query = im.filter_field(
             "##dataset_search",
             self.query,

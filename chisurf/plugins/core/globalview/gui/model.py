@@ -1,6 +1,6 @@
 """The Global View, as a model: what it shows, what it edits, what its controls do.
 
-Everything the window needs that is not drawing lives here, with no Qt in it:
+Everything the window needs that is not drawing lives here:
 the settings its ``globalview.view.json`` binds, the network or factor graph
 it draws (as a :class:`~chisurf.emtk.node_editor.document.GraphDocument`
 the emtk node editor takes), the records of its two tables, the selection, and

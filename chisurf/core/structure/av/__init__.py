@@ -1,39 +1,9 @@
 """Accessible volumes — computed by ``IMP.bff``, presented in ChiSurf's shape.
 
-**This package no longer implements accessible volumes.** The AV computation, the
-dye-diffusion field model and the distance metrics all live in ``IMP.bff``; what
-is left here is the ChiSurf-facing shape — classes built from a
+The AV computation, the dye-diffusion field model and the distance metrics live
+in ``IMP.bff``. This package holds the ChiSurf-facing shape: classes built from a
 :class:`chisurf.core.structure.Structure` and a labelling site, exposing the
 attribute names the rest of ChiSurf reads.
-
-What went, and why none of it is a loss:
-
-``static.py``
-    ``calculate_1_radius`` / ``calculate_3_radius`` were thin **LabelLib**
-    wrappers — their native paths had been commented out — so ``IMP.bff``'s C++
-    ``AV``/``PathMap`` supersedes them outright.
-``functions.py``
-    ``density2points``, ``random_distances``, ``split_av_acv``, ``RDAMean``,
-    ``RDAMeanE``, ``dRmp``, ``widthRDA`` and ``histogram_rda`` all exist
-    upstream. The grid/diffusion half (``assign_diffusion_to_grid*``,
-    ``create_quenching_map``, ``create_fret_rate_map``, ``DiffusionIterator``)
-    moved to ``IMP.bff.quenching`` with **three defects fixed**: the solver
-    swapped its ping-pong buffers only on odd steps and so threw away half the
-    evolution (⟨x²⟩/2Dt measured 0.503, now 0.9991); the map builders looped
-    ``range(-npm, npm)`` and never wrote the outer slab, which in
-    ``assign_diffusion_to_grid_1`` meant **uninitialised memory** read back as a
-    diffusion coefficient; and the stencil's outer shell kept population from
-    two steps ago, never decaying, in every sum.
-``dynamic.py``
-    ``simulate_trajectory`` raised ``ImportError`` — its ``fps_.pyx`` had not
-    existed for a long time — and ``_quenching_rate_per_frame`` had no caller
-    but its own test. The working model is ``IMP.bff.DynamicAccessibleVolume``.
-``utils.py``
-    ``atoms_in_reach`` served only the LabelLib AV that is gone.
-
-One backend, deliberately. ``IMP.bff`` and LabelLib never agreed — 136 707
-points against 151 869 on the same site — so which one ran silently decided
-every distance downstream.
 """
 
 from __future__ import annotations
@@ -67,16 +37,14 @@ __all__ = ["BasicAV", "ACV", "DynamicAV", "dye_definition", "dye_names"]
 
 
 def _compute_av():
-    """``IMP.bff.get_av`` (``compute_av`` under its earlier name), imported on first use.
+    """``IMP.bff.get_av``, imported on first use; it takes one ``(N, 4)`` xyz+radius array.
 
     Lazy on purpose: importing ``IMP`` pulls a large native stack in, and
-    ``import chisurf.core.structure`` must stay cheap. The upstream imp.bff
-    build moved the builder from the ``IMP.bff.av`` Python subpackage into the
-    ``IMP.bff`` C++ surface, which takes one ``(N, 4)`` xyz+radius array.
+    ``import chisurf.core.structure`` must stay cheap.
     """
-    from IMP.bff import get_av as compute_av
+    from IMP.bff import get_av
 
-    return compute_av
+    return get_av
 
 
 def _link_search_stencil(link_search: str) -> int:
@@ -111,11 +79,7 @@ def av_defaults() -> dict:
         # hop from every node) or "fast" (the hop out of the seed only). The
         # process default: IMP_BFF_AV_LINK_SEARCH, else IMP.bff's "fast"
         # (read here, when the defaults are built, so the variable applies).
-        "link_search": str(
-            IMP.bff.av_default_link_search()
-            if hasattr(IMP.bff, "av_default_link_search")
-            else IMP.bff.AV_DEFAULT_LINK_SEARCH
-        ),
+        "link_search": str(IMP.bff.av_default_link_search()),
         # The allowed sphere around the attachment atom, on by default: FPS's
         # 2.25 A at the default width; ``linker_initial_sphere`` is the same
         # sphere in linker widths (FPS's rule, 0.5 W, for any other width).
@@ -559,11 +523,6 @@ class ACV(BasicAV):
         else:
             self._slow_radius = np.ascontiguousarray(v, dtype=np.float64)
 
-    @property
-    def contact_density(self):
-        """The contact ("slow") part of the density grid."""
-        return self._contact_density
-
     def update_density(self):
         """Re-split the volume into its free and contact parts."""
         if self._slow_centers is None or self._slow_radius is None:
@@ -661,29 +620,9 @@ class DynamicAV(BasicAV):
         return self._dynamic
 
     @property
-    def diffusion_map(self):
-        """Per-voxel diffusion coefficient (Å²/ns)."""
-        return self.dynamic.get_diffusion_map()
-
-    @property
-    def quenching_rate_map(self):
-        """Per-voxel decay rate (1/ns): intrinsic plus exponential PET."""
-        return self.dynamic.get_quenching_rate_map()
-
-    @property
-    def fret_rate_map(self):
-        """Per-voxel effective FRET rate, once an acceptor has been set."""
-        return self.dynamic.get_fret_rate_map()
-
-    @property
     def rate_map(self):
         """Total decay rate per voxel: quenching, plus FRET if set."""
         return self.dynamic.get_rate_map()
-
-    @property
-    def excited_state_map(self):
-        """The equilibrium occupancy of the volume."""
-        return self.dynamic.get_occupancy()
 
     def update_diffusion_map(self, **kwargs):
         return self.dynamic.update_diffusion_map(**kwargs)
@@ -729,55 +668,3 @@ class DynamicAV(BasicAV):
             forster_radius=forster_radius,
             **kwargs,
         )
-
-    def update_equilibrium(self, **kwargs):
-        """Relax the density to its equilibrium occupancy.
-
-        This is what turns a uniform accessible volume into an *occupancy*: with
-        a position-dependent diffusion coefficient the dye dwells where it moves
-        slowly, and the stationary distribution is not flat. Upstream needs the
-        diffusion field in place before the relaxation runs, so make sure of it.
-        """
-        self.update_diffusion_map()
-        self.dynamic.update_occupancy()
-        occupancy = self.excited_state_map
-        self._density = occupancy
-        self._points = None
-        return occupancy
-
-    def get_donor_only_decay(
-        self,
-        t_max: float | None = None,
-        t_step: float = 0.004,
-        n_out: int | None = None,
-        n_it: int | None = None,
-        **kwargs,
-    ):
-        """Integrate the donor decay on the grid.
-
-        :param t_step: integration step in ns; upstream's default 0.004.
-        :param n_it: number of integration steps; ``t_max = n_it * t_step``
-            when ``t_max`` is not given (the spell the AV-decay model uses).
-        :param n_out: number of reported samples, default enough for ``t_max``.
-
-        :returns: ``(time, fluorescence, density)`` — the time axis in ns, the
-            surviving excited-state fraction, and the final density.
-        """
-        if n_it is not None:
-            t_max = n_it * t_step
-        if t_max is None:
-            t_max = 50.0
-        if n_out is None:
-            n_out = int(t_max / t_step) + 1
-        result = self.dynamic.donor_decay(float(t_max), float(t_step), int(n_out))
-        return (
-            np.asarray(result.get_time()),
-            np.asarray(result.get_fluorescence()),
-            np.asarray(result.get_density()),
-        )
-
-    @property
-    def donor_only_fluorescence(self):
-        """``(time, fluorescence)`` of the donor-only decay."""
-        time, fluorescence, _density = self.get_donor_only_decay()
-        return time, fluorescence

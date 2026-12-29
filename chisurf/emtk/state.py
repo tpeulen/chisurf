@@ -1,4 +1,4 @@
-"""Qt-free native preferences and dock-layout persistence.
+"""Preferences and dock-layout persistence of the windows.
 
 Factories stay deterministic. The native launcher binds persistence after
 construction; callers can disable it when loading isolated test controls.

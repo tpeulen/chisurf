@@ -16,6 +16,7 @@ from emtk.view_form import FormState, draw_sections
 
 from chisurf.core.frame_stack import FrameStack
 from chisurf.emtk.image_canvas import ImageCanvas
+from chisurf.plugins.emtk_layout import same_line_or_wrap
 
 #: The playback speed field: a spin box, 1 to 120 fps.
 FPS_SECTION = {
@@ -292,6 +293,7 @@ class ImagePanel:
             self.rects["stop"] = im.get_item_rect()
             im.end_disabled()
             im.begin_disabled(not stack)
+            same_line_or_wrap(tr(FPS_SECTION["label"]) + " " * 24)  # and its field
             draw_sections([FPS_SECTION], self, self.form)
             self.rects["fps"] = self.form.rects.get("fps", (0, 0, 0, 0))
             im.end_disabled()

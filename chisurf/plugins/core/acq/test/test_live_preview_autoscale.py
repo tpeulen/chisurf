@@ -29,6 +29,22 @@ def test_trace_limits_follow_run_means_not_an_extreme_peak():
     assert _trace_y_limits({"streams": streams}) == (lo, hi)
 
 
+def test_the_trace_of_a_steady_signal_fills_the_plot():
+    """A dye solution of 47 photons per bin was drawn on an axis that ran to -950."""
+    from chisurf.plugins.core.acq.gui.record_app import _trace_y_limits
+
+    def limits(peak):
+        steady = [
+            {"sign": 1, "run_mean_per_bin": 0.5, "counts": [0, 1, 2]},
+            {"sign": -1, "run_mean_per_bin": 47.5, "counts": [-40, -peak]},
+        ]
+        return _trace_y_limits({"streams": steady})
+
+    lo, hi = limits(66)
+    assert lo == -75.0 and hi == 5.0
+    assert limits(60) == (lo, hi), "the range stays while the highest bin varies a little"
+
+
 def test_record_app_connects_preview_on_startup(monkeypatch, tmp_path):
     from chisurf.plugins.core.acq.gui import record_app
     from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel

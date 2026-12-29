@@ -2,7 +2,7 @@
 
 :class:`ChimolView` embeds chimol's offscreen renderer (its own chrome included: object list, mouse panel, command
 prompt) where an emtk layout puts it, and hands it the pointer, wheel and keys that land on it. A card draws it like any
-widget, ``view.draw()``, and talks to ``view.viewer`` with the same calls the Qt windows make on their embedded viewer
+widget, ``view.draw()``, and talks to ``view.viewer`` with the viewer's own calls
 (``add_structure``, ``add_surface_overlay``, ``add_sphere``, ``add_measurement``, ``atomSelectionChanged``).
 
 The whole-window host :mod:`chisurf.plugins.chimol.app` is the same embedding for a window that is nothing but the viewer.
@@ -41,6 +41,31 @@ logger = logging.getLogger(__name__)
 _BUTTONS = (LEFT_BUTTON, RIGHT_BUTTON, MIDDLE_BUTTON)
 
 
+def device_scale(painter: Any) -> float:
+    """Device pixels per point of *painter*, also inside another painter (2 on a Retina screen), at least 1."""
+    for _depth in range(8):
+        own = getattr(painter, "__dict__", {})
+        for name in ("_scale", "scale"):
+            value = own.get(name)
+            if isinstance(value, (int, float)) and value > 0:
+                return max(1.0, float(value))
+        painter = own.get("_real") or own.get("painter") or own.get("p")
+    return 1.0
+
+
+def set_pixel_ratio(renderer: Any, ratio: float) -> bool:
+    """Have chimol's offscreen canvas draw *ratio* device pixels per point; whether that changed it."""
+    canvas = getattr(renderer, "_canvas", None)
+    get_ratio = getattr(canvas, "get_pixel_ratio", None)
+    set_ratio = getattr(canvas, "set_pixel_ratio", None)
+    if not callable(get_ratio) or not callable(set_ratio):
+        return False
+    if abs(float(get_ratio()) - ratio) <= 1e-6:
+        return False
+    set_ratio(ratio)
+    return True
+
+
 class ChimolView:
     """An embedded ChiMOL viewer, created on first draw.
 
@@ -49,10 +74,9 @@ class ChimolView:
     min_size : tuple of int, optional
         The smallest size chimol renders at; a smaller region shows the frame scaled down. chimol keeps its chrome at
         full size in a narrow region (its menu bar and toolbar wrap, its mouse block and, when tiny, its object list
-        fold), so this is only the floor below which even that does not fit; it used to be 760x420, which scaled
-        the menus of every embedded view narrower than that down until they could not be read.
+        fold), so this is only the floor below which even that does not fit.
     viewer_options : dict, optional
-        Keyword options for chimol's Viewer, as a Qt host would construct it with.
+        Keyword options for chimol's Viewer.
     skip_idle_frames : bool, optional
         Re-use the last picture while chimol has not asked for a repaint (no camera move, no scene change) and the
         size is unchanged. A still view then costs an emtk frame nothing; leave it off for a scene that animates or
@@ -195,7 +219,9 @@ class ChimolView:
             return True
         # Below the minimum, render larger by one factor on both axes, so the scaled-down picture keeps its aspect.
         k = max(1.0, self.min_size[0] / w, self.min_size[1] / h)
-        self._resize(int(round(w * k)), int(round(h * k)))
+        # In device pixels: a picture in points is blurred on a Retina screen.
+        ratio = max(1.0, device_scale(get_current_context().p) / k)
+        self._resize(int(round(w * k)), int(round(h * k)), ratio)
         renderer = self.app.renderer
         update = getattr(renderer, "update_count", None)
         if not (
@@ -216,18 +242,20 @@ class ChimolView:
             self._input()
         return True
 
-    def _resize(self, w: int, h: int) -> None:
-        """Render at ``w x h``: the offscreen canvas first (it reports no size it was not given), then the renderer."""
-        if (w, h) == self._render_size and self.frame is not None:
-            return
+    def _resize(self, w: int, h: int, ratio: float = 1.0) -> None:
+        """Render at ``w x h`` points, *ratio* device pixels each: the offscreen canvas first (it reports no size it
+        was not given), then the renderer."""
         renderer = self.app.renderer
+        denser = set_pixel_ratio(renderer, ratio)
+        if (w, h) == self._render_size and self.frame is not None and not denser:
+            return
         set_logical = getattr(getattr(renderer, "_canvas", None), "set_logical_size", None)
         if callable(set_logical):
             try:
                 set_logical(w, h)
             except Exception:  # noqa: BLE001 - a fixed-size canvas blits as before
                 logger.debug("chimol canvas did not resize", exc_info=True)
-        renderer.on_resize(w, h, 1.0)
+        renderer.on_resize(w, h, ratio)
         self._render_size = (w, h)
         self._painted_update = None
 

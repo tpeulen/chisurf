@@ -253,10 +253,6 @@ class PtySession:
             self._dead.set()
             self.poll_status()
 
-    def snapshot_lines(self) -> list[str]:
-        """The visible lines as text (a convenience for tests and logging)."""
-        return [text for _i, text in self.screen.visible(0)]
-
 
 class _IncrementalUtf8:
     """A UTF-8 decoder that holds a character split across reads."""

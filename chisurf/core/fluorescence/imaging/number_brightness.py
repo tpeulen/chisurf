@@ -1,6 +1,6 @@
 """Number & Brightness (N&B) analysis of image stacks.
 
-Qt-free estimators for the moment analysis of Digman et al. (2008): the
+Estimators for the moment analysis of Digman et al. (2008): the
 per-pixel mean and variance over the frame (time) axis of an image stack give
 an *apparent* brightness ``B = σ²/⟨k⟩`` and number ``N = ⟨k⟩²/σ²``, and — after
 removing the detector's own noise floor — the *true* molecular brightness ε and

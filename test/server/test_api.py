@@ -155,9 +155,9 @@ class TestChiSurfAPI:
         assert api.mode == "server"
         assert api.client is client
 
-    def test_create_hybrid_mode(self):
-        api = ChiSurfAPI(mode="hybrid")
-        assert api.mode == "hybrid"
+    def test_an_unknown_mode_is_refused(self):
+        with pytest.raises(ValueError, match="local"):
+            ChiSurfAPI(mode="remote")
 
     def test_state_aliases_globals_when_empty(self):
         """The state must alias the globals even if they are empty (RF-718)."""

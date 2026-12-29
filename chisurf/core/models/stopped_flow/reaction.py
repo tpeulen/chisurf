@@ -27,10 +27,8 @@ from chisurf.core.models.model import ModelCurve
 class ReactionModel(ReactionSystem, ModelCurve):
     """Fit a kinetic scheme (species, reactions, rate constants) to a trace.
 
-    The hand-written predecessor (``ReactionWidget``) was **abstract** — it never
-    implemented ``update_model`` — so selecting it in the model menu could only
-    raise. Functional compatibility with it is therefore the bar rather than file
-    compatibility: everything it offered is here, and it computes.
+    The scheme is integrated over the times of the trace; the signal is the sum of the
+    concentrations, each times the brightness of its species.
     """
 
     name = "Reaction-System"

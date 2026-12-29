@@ -218,23 +218,18 @@ def test_open_tool_picks_the_same_manifest_and_says_so_when_none_claims_it(share
     assert app.open_tool() is None and app.notice == "No tool for this operation."
 
 
-def test_open_tool_hands_the_file_to_a_ported_tool_and_reports_an_unported_one(
-    app, shared_container
-):
+def test_open_tool_hands_the_file_to_a_tool_and_reports_one_without_a_window(app, shared_container):
     calls = []
     child = SimpleNamespace(
         model=SimpleNamespace(set_filename=lambda p: calls.append(p)),
         close=lambda: calls.append("closed"),
     )
     app.tool_loader = lambda plugin_id: child
-    app.tools = [SimpleNamespace(id="ported", entrypoints=SimpleNamespace(emtk="x:make_app"))]
+    app.tools = [SimpleNamespace(id="viewer", entrypoints=SimpleNamespace(emtk="x:make_app"))]
     assert app.open_tool() is child and calls == [str(shared_container)] and app.child is child
     app.child = None
-    app.tools = [SimpleNamespace(id="legacy", entrypoints=SimpleNamespace(emtk=None))]
-    assert (
-        app.open_tool() is None
-        and app.notice == "This tool has not been ported to EMTK yet. legacy"
-    )
+    app.tools = [SimpleNamespace(id="library", entrypoints=SimpleNamespace(emtk=None))]
+    assert app.open_tool() is None and app.notice == "This plugin has no window: library"
 
 
 def test_a_broken_file_reports_it_cannot_be_opened(tmp_path):

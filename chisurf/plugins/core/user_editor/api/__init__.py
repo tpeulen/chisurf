@@ -1,4 +1,4 @@
-"""Qt-free user-editor logic: the MMFDB client seam, records and validation."""
+"""GUI-free user-editor logic: the MMFDB client seam, records and validation."""
 
 from chisurf.plugins.core.user_editor.api.client import (
     active_user_id,

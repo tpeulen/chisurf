@@ -38,6 +38,11 @@ def test_hidden_toolbar_actions_are_available_in_emtk():
         assert any("defaults" in text for text in tips)
 
 
+def _uncaptioned(draw, label, *args, **kwargs):
+    """The field alone: these tests have no window to measure its caption in."""
+    return draw(label, *args, **kwargs)
+
+
 def test_microtime_gates_reach_analysis_settings():
     gui = BurstBvaGui()
 
@@ -46,7 +51,10 @@ def test_microtime_gates_reach_analysis_settings():
             return True, "10:20, 30:40"
         return False, value
 
-    with patch("chisurf.plugins.burst.burst_bva.gui.app.im") as im:
+    with (
+        patch("chisurf.plugins.burst.burst_bva.gui.app.im") as im,
+        patch("chisurf.plugins.burst.burst_bva.gui.app.captioned", _uncaptioned),
+    ):
         im.input_text.side_effect = edit
         gui._draw_channel_definitions()
     assert gui.model.bva_settings()["donor_micro_time_ranges"] == [(10, 20), (30, 40)]
@@ -58,7 +66,10 @@ def test_invalid_microtime_gates_preserve_last_valid_settings():
     def edit(label, value, **kwargs):
         return (True, "20:10") if label == "##acceptor_microtime" else (False, value)
 
-    with patch("chisurf.plugins.burst.burst_bva.gui.app.im") as im:
+    with (
+        patch("chisurf.plugins.burst.burst_bva.gui.app.im") as im,
+        patch("chisurf.plugins.burst.burst_bva.gui.app.captioned", _uncaptioned),
+    ):
         im.input_text.side_effect = edit
         gui._draw_channel_definitions()
     assert gui.model.acceptor_micro_time_ranges == [(0, 32768)]

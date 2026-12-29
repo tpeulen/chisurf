@@ -19,7 +19,7 @@ The design (see the calibration OKF concept):
 
 Because the priors are attached to ordinary ``FittingParameter``\\s, the standard
 ChiSurf MAP (``_prior_residuals``) and MCMC (``lnprob``) machinery regularizes
-the fit automatically. The module is Qt-free and array-based so it runs
+the fit automatically. The module is array-based and runs
 head-less, in tests and from the CLI.
 
 The arithmetic -- the reference-sample estimators, the E-S fit, the posterior
@@ -429,7 +429,7 @@ def lightpath_correction_factors(
         rest of this module and ``tttrlib.corrected_es``
         consume — in particular ``alpha = I_DA/I_DD = (gR·cRD)/(gG·cGD)``, the donor
         leakage *relative to the green channel*, matching
-        ``tttrlib.leakage_from_donor_only``. This is **not** the legacy MFD fraction
+        ``tttrlib.leakage_from_donor_only``. This is **not** the MFD fraction
         ``R_D0/(G_D0 + R_D0)`` of ``pda/nusiance.py``. Likewise
         ``delta = I_DA/I_AA = ex[green, A]/ex[red, A]``, the direct acceptor
         excitation *relative to the acceptor-excitation channel*, matching
@@ -841,12 +841,6 @@ def register_calibration(calibration, name: str = "Calibration") -> CalibrationF
     )
     if fit not in cs.fits:
         cs.fits.append(fit)
-    try:
-        from chisurf.core.project import registry
-
-        registry.register_fit(str(fit.unique_identifier), fit)
-    except Exception:
-        pass
     return fit
 
 
@@ -862,12 +856,6 @@ def unregister_calibration(fit: CalibrationFit) -> None:
 
     if fit in cs.fits:
         cs.fits.remove(fit)
-    try:
-        from chisurf.core.project import registry
-
-        registry.unregister_fit(str(fit.unique_identifier))
-    except Exception:
-        pass
 
 
 def link_to_calibration(parameter, calibration, factor: str) -> None:
@@ -997,10 +985,6 @@ def setup_calibration_values(setup: dict | None) -> dict:
     and ``forster_radius`` as almost every GUI field is named — so a caller can
     seed by attribute name without a lookup table of its own.
 
-    Legacy ``"calibration"`` / ``"crosstalk"`` dicts on the setup are read too
-    and may carry keys the calibration proper has no notion of (``g_factor``,
-    ``l1``, ``l2``, ``period_ns``); the canonical field wins where both speak.
-
     Parameters
     ----------
     setup : dict or None
@@ -1026,8 +1010,6 @@ def setup_calibration_values(setup: dict | None) -> dict:
                 seed[str(key)] = value
 
     setup = setup or {}
-    take(setup.get("calibration"))
-    take(setup.get("crosstalk"))
     payload = setup.get(SETUP_CALIBRATION_FIELD)
     if isinstance(payload, dict):
         take(payload.get("values"))

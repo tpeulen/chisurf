@@ -28,20 +28,6 @@ def _verbose_default() -> bool:
         return False
 
 
-def _open_maybe_zipped(filename: str, mode: str = "r"):
-    """
-    Compatibility wrapper for zipped/plain I/O across cs versions.
-    """
-    try:
-        opener = io.open_maybe_zipped
-        used = "io.open_maybe_zipped"
-    except AttributeError:
-        opener = io.zipped.open_maybe_zipped
-        used = "io.zipped.open_maybe_zipped"
-    logging.debug(f"_open_maybe_zipped: using {used} with mode={mode} for filename={filename}")
-    return opener(filename=filename, mode=mode)
-
-
 #: Encoding for reading the numbers of a table: every byte is a character in it, so a header or a
 #: remark in whatever encoding cannot stop the reading, on no system.
 _NUMBERS = "latin-1"
@@ -232,7 +218,7 @@ def _find_table_region(
         non_numeric_in_first = any(
             not _is_number_token(t, decimal_comma=dec_flag) for t in toks_first
         )
-        # By default, assume header is the line *before* the first complete row (legacy behavior)
+        # By default, assume header is the line *before* the first complete row
         header_idx = None
         if first_complete > 0:
             prev = first_complete - 1
@@ -352,7 +338,7 @@ def save_xy(
             )
         except Exception:
             pass
-    with _open_maybe_zipped(filename=filename, mode="w") as fp:
+    with io.open_maybe_zipped(filename=filename, mode="w") as fp:
         if header_string is not None:
             fp.write(header_string)
             if not header_string.endswith("\n"):
@@ -495,7 +481,6 @@ class Csv:
         self.reverse = reverse
         self.error_x_on = error_x_on
         self.directory = directory
-        # keep attribute for compatibility; not automatically applied anymore
         self.skiprows = skiprows
         self.file_type = file_type
         self.verbose = verbose
@@ -604,7 +589,7 @@ class Csv:
             skipped = int(self.skiprows if skiprows is None else skiprows)
             self._header = None
             if use_header:
-                with _open_maybe_zipped(filename=filename, mode="r") as stream:
+                with io.open_maybe_zipped(filename=filename, mode="r") as stream:
                     for _ in range(skipped):
                         stream.readline()
                     line = _decode(stream.readline())
@@ -630,7 +615,7 @@ class Csv:
 
             # ---- Auto-detect table region (column-count logic + header-on-first-row handling) ----
             try:
-                with _open_maybe_zipped(filename=filename, mode="r") as fp:
+                with io.open_maybe_zipped(filename=filename, mode="r") as fp:
                     auto_skip, header_idx, auto_delim, ncols_auto, dec_comma, sniff_sample = (
                         _find_table_region(fp)
                     )
@@ -661,7 +646,7 @@ class Csv:
             self._header = None
             if header_idx is not None:
                 try:
-                    with _open_maybe_zipped(filename=filename, mode="r") as fp:
+                    with io.open_maybe_zipped(filename=filename, mode="r") as fp:
                         for _ in range(header_idx):
                             fp.readline()
                         hdr_line = _decode(fp.readline())

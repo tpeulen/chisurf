@@ -195,6 +195,7 @@
             "row_key": "name",
             "edited_call": "edit_region",
             "editable": false,
+            "fit_rows": true,
             "height": 140,
             "fit_columns": false,
             "min_column_width": 48,

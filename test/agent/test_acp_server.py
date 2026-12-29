@@ -158,30 +158,6 @@ def test_acp_stdio_entrypoint_never_bootstraps_qt(monkeypatch):
     assert attempts == []
 
 
-def test_acp_entrypoint_uses_injected_pure_presenter(monkeypatch):
-    """An embedding view supplies scheduling without a view import in core."""
-    from chisurf.core.agent import acp_server
-    from chisurf.core.runtime import presentation
-
-    calls = []
-    prior = presentation.get_presenter()
-
-    def presenter(callback, *args, **kwargs):
-        calls.append(threading.get_ident())
-        return callback(*args, **kwargs)
-
-    monkeypatch.setattr(
-        acp_server.AcpServer,
-        "run",
-        lambda self: presentation.notify(lambda: calls.append("notified")),
-    )
-    try:
-        assert acp_server.run_acp_server(presenter=presenter) == 0
-        assert calls[-1] == "notified"
-    finally:
-        presentation.set_presenter(prior)
-
-
 def test_acp_server_uses_http_delegate_for_transport_provider(monkeypatch):
     from chisurf.core.agent import acp_server
     from chisurf.core.settings import ai_settings

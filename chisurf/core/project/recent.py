@@ -1,6 +1,4 @@
-"""The recent-projects list both shells offer under *File*: one JSON file in the settings folder.
-
-Qt-free, so the emtk shell and the Qt shell read and write the same list
+"""The recent-projects list under *File*: one JSON file in the settings folder
 (``<settings>/recent_projects.json``, ``{"projects": [path, ...]}``, newest
 first, at most :data:`LIMIT`).
 """

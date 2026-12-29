@@ -1,8 +1,4 @@
-"""Smoke tests of the native Batch Analysis app (the stream's three, kept and moved to the wizard's model).
-
-The app now takes the wizard model :class:`~..gui.model.BatchModel` (steps, tables, threaded run) instead of the bare Qt
-view model; the intent of each test is unchanged.
-"""
+"""Smoke tests of the Batch Analysis app over its model :class:`~..gui.model.BatchModel`."""
 
 from __future__ import annotations
 

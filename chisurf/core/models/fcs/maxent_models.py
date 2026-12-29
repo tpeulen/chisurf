@@ -14,8 +14,6 @@ adapt the model parameters and the fit window to it.
 
 from __future__ import annotations
 
-import logging
-
 import numpy as np
 
 import chisurf.core.fitting
@@ -61,8 +59,7 @@ class _MaxEntFCSBase(ModelCurve):
         A *real* prior in the MaxEnt sense: the distribution the entropy is
         maximised at, so the inversion returns the data's deviations from
         it rather than from flat ignorance. ``prior_kind`` selects it
-        (``uniform`` keeps the historical behaviour bit-for-bit --
-        ``fcs_maxent`` receives ``prior=None``); ``lognormal`` centres the
+        (``uniform``: ``fcs_maxent`` receives ``prior=None``); ``lognormal`` centres the
         prior at ``prior_center`` on the model's own grid with a width of
         ``prior_width`` decades. Both knobs are fixed parameters: they shape
         the prior, the optimiser never varies them.
@@ -260,14 +257,6 @@ class _MaxEntFCSBase(ModelCurve):
         idx = self.l_curve_corner_index()
         if idx is not None:
             self.set_reg_from_lcurve_index(int(idx))
-
-    def on_auto_fit_range_completed(self) -> None:
-        """Sweep the L-curve and adopt its corner after an auto fit-range sweep."""
-        try:
-            self.compute_l_curve(n_points=32, log10_min=-3.0, log10_max=3.0)
-            self.use_l_curve_corner()
-        except Exception as exc:
-            logging.warning(f"{type(self).__name__}: auto L-curve sweep failed: {exc}")
 
     def _fit_window(self) -> tuple[int, int | None]:
         """Return the fit window as ``(xmin, xmax)``, an unset window meaning all.

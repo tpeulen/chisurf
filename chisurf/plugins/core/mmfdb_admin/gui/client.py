@@ -30,11 +30,11 @@ _CLIENT_CONFIG_KEYS = frozenset(_DEFAULT_CLIENT_CONFIG)
 
 
 def client_config(mmfdb_settings: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """Normalize ChiSurf's YAML ``mmfdb.client`` settings.
+    """The connection settings of the MMFDB client from ChiSurf's ``mmfdb`` settings.
 
-    The nested block is the canonical prerelease contract.  Legacy flat keys
-    are read only as fallbacks so existing user settings continue to connect.
-    Passwords are intentionally not part of this configuration.
+    ``mmfdb.client`` comes first. What it leaves out comes from the last sign-in
+    (``last_server``, ``last_port``, ``default_user_id``) and ``fitting_timeout_ms``.
+    Passwords are not part of the settings.
     """
     settings = dict(mmfdb_settings or {})
     nested = settings.get("client", {})
@@ -78,10 +78,7 @@ def client_config(mmfdb_settings: Mapping[str, Any] | None = None) -> dict[str, 
             "host": str(
                 configured.get(
                     "host",
-                    settings.get(
-                        "rpc_host",
-                        settings.get("last_server", _DEFAULT_CLIENT_CONFIG["host"]),
-                    ),
+                    settings.get("last_server", _DEFAULT_CLIENT_CONFIG["host"]),
                 )
             ),
             "cmd_port": int(
@@ -90,12 +87,7 @@ def client_config(mmfdb_settings: Mapping[str, Any] | None = None) -> dict[str, 
                     settings.get("last_port", _DEFAULT_CLIENT_CONFIG["cmd_port"]),
                 )
             ),
-            "pub_port": int(
-                configured.get(
-                    "pub_port",
-                    settings.get("pub_port", _DEFAULT_CLIENT_CONFIG["pub_port"]),
-                )
-            ),
+            "pub_port": int(configured.get("pub_port", _DEFAULT_CLIENT_CONFIG["pub_port"])),
             "base_url": str(configured.get("base_url", _DEFAULT_CLIENT_CONFIG["base_url"])).rstrip(
                 "/"
             ),
@@ -272,15 +264,6 @@ class MMFDBClient:
     def get_sample(self, sample_id: str) -> dict[str, Any] | None:
         return self._call("mmfdb.samples.get", {"sample_id": sample_id}).get("sample")
 
-    def save_sample(self, sample: dict[str, Any]) -> dict[str, Any] | None:
-        return self._call("mmfdb.samples.save", {"sample": sample}).get("sample")
-
-    def delete_sample(self, sample_id: str) -> dict[str, Any]:
-        return self._call("mmfdb.samples.delete", {"sample_id": sample_id})
-
-    def search_samples(self, query: str | None = None) -> list[dict[str, Any]]:
-        return self._call("mmfdb.samples.search", {"query": query or ""}).get("samples", [])
-
     def save_sample_key_values(
         self,
         sample_id: str,
@@ -355,9 +338,6 @@ class MMFDBClient:
             },
         )
 
-    def protocol_for_operation(self, operation_id: str) -> dict[str, Any]:
-        return self._call("mmfdb.protocols.for_operation", {"operation_id": operation_id})
-
     def list_studies(self, scope: str = "all") -> list[dict[str, Any]]:
         return self._call("mmfdb.studies.list", {"scope": scope}).get("studies", [])
 
@@ -419,9 +399,6 @@ class MMFDBClient:
                 "expiry": expiry,
             },
         )
-
-    def expired_reagent_lots(self) -> list[dict[str, Any]]:
-        return self._call("mmfdb.reagents.expired").get("lots", [])
 
     def list_reagents_for(self, target_type: str, target_id: str) -> list[dict[str, Any]]:
         return self._call(
@@ -570,12 +547,6 @@ class MMFDBClient:
     def get_probe(self, probe_id: int) -> dict[str, Any]:
         return self._call("mmfdb.probes.get", {"probe_id": probe_id}).get("probe", {})
 
-    def get_probe_optical_properties(self, probe_id: int) -> dict[str, Any]:
-        return self._call(
-            "mmfdb.probes.optical_properties.get",
-            {"probe_id": probe_id},
-        ).get("optical_properties", {})
-
     def get_sample_full_description(self, sample_id: str) -> dict[str, Any]:
         try:
             return self._call(
@@ -597,82 +568,10 @@ class MMFDBClient:
             {"sample_data": sample_data},
         )
 
-    def list_entities(self, sample_id: str | None = None) -> list[dict[str, Any]]:
-        return self._call(
-            "mmfdb.entities.list",
-            {"sample_id": sample_id},
-        ).get("entities", [])
-
-    def save_entity(self, entity: dict[str, Any]) -> dict[str, Any]:
-        return self._call(
-            "mmfdb.entities.save",
-            {"entity": entity},
-        ).get("entity", {})
-
     def delete_entity(self, entity_id: str) -> dict[str, Any]:
         return self._call(
             "mmfdb.entities.delete",
             {"entity_id": entity_id},
-        )
-
-    def delete_probe(self, probe_id: int) -> dict[str, Any]:
-        """Soft-delete a probe identity row."""
-        return self._call("mmfdb.probes.delete", {"probe_id": probe_id})
-
-    def save_probe(self, probe: dict[str, Any]) -> dict[str, Any]:
-        return self._call(
-            "mmfdb.probes.save",
-            {"probe": probe},
-        ).get("probe", {})
-
-    def save_probe_optical_properties(
-        self,
-        probe_id: int,
-        properties: list[dict[str, Any]],
-    ) -> list[dict[str, Any]]:
-        return self._call(
-            "mmfdb.probes.optical_properties.save",
-            {"probe_id": probe_id, "properties": properties},
-        ).get("optical_properties", [])
-
-    def list_probe_positions(
-        self,
-        sample_id: str | None = None,
-        probe_id: int | None = None,
-    ) -> list[dict[str, Any]]:
-        return self._call(
-            "mmfdb.probes.positions.list",
-            {"sample_id": sample_id, "probe_id": probe_id},
-        ).get("positions", [])
-
-    def list_fret_pairs(self, sample_id: str) -> list[dict[str, Any]]:
-        return self._call(
-            "mmfdb.fret_pairs.list",
-            {"sample_id": sample_id},
-        ).get("fret_pairs", [])
-
-    def save_fret_pair(self, pair: dict[str, Any]) -> dict[str, Any]:
-        return self._call(
-            "mmfdb.fret_pairs.save",
-            {"pair": pair},
-        ).get("fret_pair", {})
-
-    def delete_fret_pair(self, forster_radius_id: str) -> dict[str, Any]:
-        return self._call(
-            "mmfdb.fret_pairs.delete",
-            {"forster_radius_id": forster_radius_id},
-        )
-
-    def suggest_pdbx_keys(self, prefix: str) -> list[dict[str, str]]:
-        return self._call(
-            "mmfdb.pdbx.suggest_keys",
-            {"prefix": prefix},
-        ).get("keys", [])
-
-    def validate_pdbx_value(self, key: str, value: str) -> dict[str, Any]:
-        return self._call(
-            "mmfdb.pdbx.validate_value",
-            {"key": key, "value": value},
         )
 
     def populate_mock_data(self) -> dict[str, Any]:
@@ -699,26 +598,8 @@ class MMFDBClient:
     def list_devices(self) -> list[dict[str, Any]]:
         return self._call("mmfdb.devices.list").get("devices", [])
 
-    def save_device(self, device: dict[str, Any]) -> list[dict[str, Any]]:
-        return self._call("mmfdb.devices.save", {"device": device}).get("devices", [])
-
-    def delete_device(self, device_id: str) -> list[dict[str, Any]]:
-        return self._call("mmfdb.devices.delete", {"device_id": device_id}).get("devices", [])
-
     def list_experiment_types(self) -> list[dict[str, Any]]:
         return self._call("mmfdb.experiment_types.list").get("experiment_types", [])
-
-    def save_experiment_type(self, experiment_type: dict[str, Any]) -> list[dict[str, Any]]:
-        return self._call(
-            "mmfdb.experiment_types.save",
-            {"experiment_type": experiment_type},
-        ).get("experiment_types", [])
-
-    def delete_experiment_type(self, type_id: int) -> list[dict[str, Any]]:
-        return self._call(
-            "mmfdb.experiment_types.delete",
-            {"type_id": type_id},
-        ).get("experiment_types", [])
 
     def list_experiments(
         self,
@@ -739,28 +620,6 @@ class MMFDBClient:
         return self._call(
             "mmfdb.experiments.get",
             {"experiment_id": experiment_id},
-        ).get("experiment")
-
-    def save_experiment(self, experiment: dict[str, Any]) -> dict[str, Any] | None:
-        return self._call(
-            "mmfdb.experiments.save",
-            {"experiment": experiment},
-        ).get("experiment")
-
-    def delete_experiment(self, experiment_id: str) -> dict[str, Any]:
-        return self._call(
-            "mmfdb.experiments.delete",
-            {"experiment_id": experiment_id},
-        )
-
-    def save_experiment_key_values(
-        self,
-        experiment_id: str,
-        key_values: list[dict[str, Any]],
-    ) -> dict[str, Any] | None:
-        return self._call(
-            "mmfdb.experiments.key_values.save",
-            {"experiment_id": experiment_id, "key_values": key_values},
         ).get("experiment")
 
     def save_experiment_data(self, data: dict[str, Any]) -> dict[str, Any] | None:
@@ -985,9 +844,6 @@ class MMFDBClient:
             },
         )
 
-    def backup_to_path(self, target_path: str) -> dict[str, Any]:
-        return self._call("database.backup", {"target_path": target_path})
-
     def export_zip_archive(
         self,
         target_zip_path: str,
@@ -1045,28 +901,6 @@ class MMFDBClient:
             },
         )["branch_uuid"]
 
-    def fork_branch(
-        self,
-        source_branch_uuid: str,
-        name: str,
-        branch_uuid: str | None = None,
-        head_operation_id: str | None = None,
-        created_by_user_id: str | None = None,
-        description: str | None = None,
-    ) -> str:
-        """Create a parallel branch from an existing branch."""
-        return self._call(
-            "mmfdb.v1.branches.fork",
-            {
-                "source_branch_uuid": source_branch_uuid,
-                "name": name,
-                "branch_uuid": branch_uuid,
-                "head_operation_id": head_operation_id,
-                "created_by_user_id": created_by_user_id,
-                "description": description,
-            },
-        )["branch_uuid"]
-
     def get_branch(self, branch_uuid_or_name: str) -> dict[str, Any] | None:
         return self._call(
             "mmfdb.v1.branches.get", {"branch_uuid_or_name": branch_uuid_or_name}
@@ -1080,17 +914,6 @@ class MMFDBClient:
             "mmfdb.v1.branches.update_head",
             {"branch_uuid": branch_uuid, "head_operation_id": head_operation_id},
         )
-
-    def delete_branch(self, branch_uuid: str) -> None:
-        self._call("mmfdb.v1.branches.delete", {"branch_uuid": branch_uuid})
-
-    def set_user_active_branch(self, user_id: str, branch_uuid: str) -> None:
-        self._call(
-            "mmfdb.v1.users.set_active_branch", {"user_id": user_id, "branch_uuid": branch_uuid}
-        )
-
-    def get_user_active_branch(self, user_id: str) -> dict[str, Any] | None:
-        return self._call("mmfdb.v1.users.get_active_branch", {"user_id": user_id}).get("branch")
 
     def jump_user_to_operation(
         self,
@@ -1176,96 +999,9 @@ class MMFDBClient:
         """
         return self._call("mmfdb.security.auth.me", quiet=quiet)
 
-    def sessions_list(self, user_id: str | None = None) -> list[dict[str, Any]]:
-        """List active sessions."""
-        return self._call("mmfdb.security.auth.sessions.list", {"user_id": user_id}).get(
-            "sessions", []
-        )
-
-    def sessions_revoke(self, session_id: str) -> dict[str, Any]:
-        """Revoke a session by ID."""
-        return self._call("mmfdb.security.auth.sessions.revoke", {"session_id": session_id})
-
     # ---- Group methods ----
 
-    def groups_list(self) -> list[dict[str, Any]]:
-        return self._call("mmfdb.groups.list").get("groups", [])
-
-    def groups_get(self, group_id: str) -> dict[str, Any] | None:
-        return self._call("mmfdb.groups.get", {"group_id": group_id}).get("group")
-
-    def groups_create(self, group: dict[str, Any]) -> dict[str, Any]:
-        return self._call("mmfdb.groups.create", {"group": group})
-
-    def groups_update(self, group: dict[str, Any]) -> dict[str, Any]:
-        return self._call("mmfdb.groups.update", {"group": group})
-
-    def groups_delete(self, group_id: str) -> dict[str, Any]:
-        return self._call("mmfdb.groups.delete", {"group_id": group_id})
-
-    def members_list(self, group_id: str) -> list[dict[str, Any]]:
-        return self._call("mmfdb.groups.members.list", {"group_id": group_id}).get("members", [])
-
-    def members_add(self, group_id: str, user_id: str, role: str = "member") -> dict[str, Any]:
-        return self._call(
-            "mmfdb.groups.members.add", {"group_id": group_id, "user_id": user_id, "role": role}
-        )
-
-    def members_remove(self, group_id: str, user_id: str) -> dict[str, Any]:
-        return self._call("mmfdb.groups.members.remove", {"group_id": group_id, "user_id": user_id})
-
     # ---- Permission methods ----
-
-    def permissions_get(self, object_type: str, object_id: str) -> dict[str, Any] | None:
-        return self._call(
-            "mmfdb.permissions.get", {"object_type": object_type, "object_id": object_id}
-        ).get("acl")
-
-    def permissions_chmod(self, object_type: str, object_id: str, mode: int) -> dict[str, Any]:
-        return self._call(
-            "mmfdb.permissions.chmod",
-            {"object_type": object_type, "object_id": object_id, "mode": mode},
-        )
-
-    def permissions_chown(
-        self, object_type: str, object_id: str, owner_user_id: str
-    ) -> dict[str, Any]:
-        return self._call(
-            "mmfdb.permissions.chown",
-            {"object_type": object_type, "object_id": object_id, "owner_user_id": owner_user_id},
-        )
-
-    def permissions_chgrp(
-        self, object_type: str, object_id: str, owner_group_id: str
-    ) -> dict[str, Any]:
-        return self._call(
-            "mmfdb.permissions.chgrp",
-            {"object_type": object_type, "object_id": object_id, "owner_group_id": owner_group_id},
-        )
-
-    def permissions_grant(
-        self,
-        object_type: str,
-        object_id: str,
-        subject_type: str,
-        subject_id: str,
-        permissions: int,
-        effect: str = "allow",
-    ) -> dict[str, Any]:
-        return self._call(
-            "mmfdb.permissions.grant",
-            {
-                "object_type": object_type,
-                "object_id": object_id,
-                "subject_type": subject_type,
-                "subject_id": subject_id,
-                "permissions": permissions,
-                "effect": effect,
-            },
-        )
-
-    def permissions_revoke(self, entry_id: int) -> dict[str, Any]:
-        return self._call("mmfdb.permissions.revoke", {"entry_id": entry_id})
 
     # ---- Object Store ----
 

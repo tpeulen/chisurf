@@ -208,13 +208,8 @@ def propagate_node(node_type, config, input_spectra, db):
     Simulates the physics of a node.
     Returns: { "output_spectra": {port_name: {source_id: spectrum}}, "node_characteristic": spectrum }
 
-    input_spectra is now hierarchical: { port_name: { source_id: data } }
-    For backward compatibility, we'll also check if it's flat.
+    input_spectra by port: { port_name: { source_id: data } }
     """
-    # 1. Normalize input_spectra if it's flat (old style)
-    if input_spectra and not any(isinstance(v, dict) for v in input_spectra.values()):
-        input_spectra = {"In": input_spectra}
-
     output_spectra = {}
     node_char = None
 

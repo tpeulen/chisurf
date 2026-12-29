@@ -23,7 +23,7 @@
           "decimals": 3,
           "minimum": 0.1,
           "maximum": 1000000.0,
-          "description": "Width of the counting time bin [us]; counts per bin are histogrammed."
+          "description": "Width of the counting time bin (µs); counts per bin are histogrammed."
         },
         {
           "type": "value",

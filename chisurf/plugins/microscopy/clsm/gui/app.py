@@ -14,7 +14,7 @@ from emtk.app import ImApp
 from emtk.dialog_window import DialogWindow
 from emtk.docking import DockManager, Region, Split
 from emtk.file_dialog import FileDialog
-from emtk.i18n import tr
+from emtk.i18n import mark, tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
@@ -23,7 +23,7 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.regions import RegionControls
 from chisurf.plugins.emtk_layout import (
     button_row,
-    layout_spec,
+    captioned,
     tool_header,
     window_size,
 )
@@ -62,52 +62,48 @@ def _pointer_masked(active):
         ) = saved
 
 
-CHANNEL_SPEC = layout_spec(
-    {
-        "sections": [
-            {
-                "type": "value",
-                "attr": "channels_text",
-                "kind": "str",
-                "label": "Detector channels",
-                "width": 150,
-                "description": "Comma-separated photon routing channels.",
-            }
-        ]
-    }
-)
-MARKER_SPEC = layout_spec(
-    {
-        "sections": [
-            {
-                "type": "toggle",
-                "attr": "use_pixel_markers",
-                "label": "Use pixel markers",
-                "description": "Use explicit per-pixel marker records instead of time-derived raster positions.",
-            },
-            {
-                "type": "value",
-                "attr": "marker_pixel",
-                "kind": "int",
-                "style": "spin",
-                "label": "Pixel marker",
-                "minimum": 0,
-                "maximum": 255,
-                "description": "Routing marker code for the beginning of a pixel.",
-            },
-            {
-                "type": "value",
-                "attr": "n_lines",
-                "kind": "int",
-                "style": "spin",
-                "label": "Lines/frame",
-                "minimum": 0,
-                "maximum": 65536,
-                "description": "Explicit scanner line count; zero uses pixels/line.",
-            },
-        ]
-    }
-)
+CHANNEL_SPEC = {
+    "sections": [
+        {
+            "type": "value",
+            "attr": "channels_text",
+            "kind": "str",
+            "label": "Detector channels",
+            "width": 150,
+            "description": "Comma-separated photon routing channels.",
+        }
+    ]
+}
+MARKER_SPEC = {
+    "sections": [
+        {
+            "type": "toggle",
+            "attr": "use_pixel_markers",
+            "label": "Use pixel markers",
+            "description": "Use explicit per-pixel marker records instead of time-derived raster positions.",
+        },
+        {
+            "type": "value",
+            "attr": "marker_pixel",
+            "kind": "int",
+            "style": "spin",
+            "label": "Pixel marker",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Routing marker code for the beginning of a pixel.",
+        },
+        {
+            "type": "value",
+            "attr": "n_lines",
+            "kind": "int",
+            "style": "spin",
+            "label": "Lines/frame",
+            "minimum": 0,
+            "maximum": 65536,
+            "description": "Explicit scanner line count; zero uses pixels/line.",
+        },
+    ]
+}
 
 
 #: The schema saved settings carry (a setup of the Datasets workspace).
@@ -356,9 +352,7 @@ class ClsmApp(TourTarget, ImApp):
                         and not sec.get("read_only")
                     ):
                         sec["style"] = "spin"
-                out.append(
-                    (panel["title"] if i == 0 else "", target, layout_spec({"sections": secs}))
-                )
+                out.append((panel["title"] if i == 0 else "", target, {"sections": secs}))
         return out
 
     def controls(self, box):
@@ -431,11 +425,7 @@ class ClsmApp(TourTarget, ImApp):
         index = (
             names.index(self.model.setup.setup_name) if self.model.setup.setup_name in names else 0
         )
-        im.align_text_to_frame_padding()
-        im.text(tr("Setup preset"))
-        im.same_line(150)
-        im.set_next_item_width(-1)
-        changed, index = im.combo("##Setup preset", index, names)
+        changed, index = captioned(im.combo, "Setup preset", index, names)
         self.remember("setup_preset")
         im.set_item_tooltip(
             tr(
@@ -452,16 +442,16 @@ class ClsmApp(TourTarget, ImApp):
                 "current_clsm_name",
                 self.model.clsm_image_names,
                 "remove_clsm",
-                "CLSM image",
-                "Choose among independently reconstructed channel images.",
+                mark("CLSM image"),
+                mark("Choose among independently reconstructed channel images."),
                 "Remove CLSM",
             ),
             (
                 "current_representation_name",
                 self.model.representation_names,
                 "remove_representation",
-                "Representation",
-                "Choose among stored representations.",
+                mark("Representation"),
+                mark("Choose among stored representations."),
                 "Remove representation",
             ),
         ]:
@@ -469,24 +459,22 @@ class ClsmApp(TourTarget, ImApp):
             if not names:
                 continue
             current = getattr(self.model, attr)
-            im.align_text_to_frame_padding()
-            im.text(label)
-            im.same_line(150)
-            narrow = im.get_content_region_avail()[0] < 330.0
-            im.set_next_item_width(-1 if narrow else im.get_content_region_avail()[0] - 90.0)
-            changed, index = im.combo(
-                "##" + attr, names.index(current) if current in names else 0, names
+            changed, index = captioned(
+                im.combo,
+                f"{label}##{attr}",
+                names.index(current) if current in names else 0,
+                names,
+                beside="Remove",
             )
             self.remember(attr)
-            im.set_item_tooltip(tip)
+            im.set_item_tooltip(tr(tip))
             if changed:
                 if attr == "current_representation_name":
                     self.model.select_representation(names[index])
                     self.selection_changed()
                 else:
                     self.model.current_clsm_name = names[index]
-            if not narrow:
-                im.same_line()
+            im.same_line()
             if im.button("Remove##remove_" + attr):
                 getattr(self.model, remove)(getattr(self.model, attr))
                 self.selection_changed()
@@ -548,11 +536,7 @@ class ClsmApp(TourTarget, ImApp):
             self.selection_changed()
         elif pressed == "Save painted region":
             self.model.add_roi(self._roi_name)
-        im.align_text_to_frame_padding()
-        im.text(tr("Region name"))
-        im.same_line(150)
-        im.set_next_item_width(-1)
-        _, self._roi_name = im.input_text("##roi_name", self._roi_name)
+        _, self._roi_name = captioned(im.input_text, "Region name##roi_name", self._roi_name)
         self.remember("roi_name")
         im.set_item_tooltip(tr("Name for the saved painted mask."))
         self.regions.draw()

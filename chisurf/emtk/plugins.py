@@ -1,4 +1,4 @@
-"""Native plugin discovery that does not import the Qt application or plugins."""
+"""Plugin discovery that reads manifests and imports no plugin."""
 
 from __future__ import annotations
 
@@ -117,7 +117,7 @@ def native_factory(plugin_id: str, root: str | Path | None = None) -> str:
         raise KeyError(f"Unknown plugin: {plugin_id}")
     spec = entry.get("entrypoints", {}).get("emtk")
     if not spec:
-        raise ValueError(f"Plugin {plugin_id!r} has no verified native factory declaration yet")
+        raise ValueError(f"Plugin {plugin_id!r} has no window (entrypoints.emtk in its manifest)")
     return spec
 
 

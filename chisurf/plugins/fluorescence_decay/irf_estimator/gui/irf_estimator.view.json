@@ -11,7 +11,7 @@
       "sections": [
         {
           "type": "button_row",
-          "description": "Save or transfer the estimated IRF.",
+          "description": "Save or transfer the estimated IRF; Simple or Advanced.",
           "buttons": [
             {
               "action": "request_save",
@@ -22,13 +22,7 @@
               "action": "request_transfer",
               "label": "🚀  Transfer to ChiSurf",
               "description": "Register the estimated IRF as a TCSPC VV/VH dataset (g = 1, 10 MHz) in ChiSurf."
-            }
-          ]
-        },
-        {
-          "type": "button_row",
-          "description": "Simple or Advanced.",
-          "buttons": [
+            },
             {
               "action": "toggle_advanced",
               "label": "Advanced",
@@ -60,8 +54,7 @@
           "attr": "source",
           "label": "Source",
           "options_source": "source_choices",
-          "description": "What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scattered light: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.",
-          "width": 110
+          "description": "What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scattered light: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction."
         },
         {
           "type": "panel",
@@ -150,8 +143,7 @@
                 "attr": "source",
                 "not_equals": "non_burst"
               },
-              "description": "The pulse fitted to the prompt of the photons outside the bursts. Gaussian or Skewed Gaussian leave the fluorescent tail behind; Measured keeps the floor-free prompt as measured.",
-              "width": 110
+              "description": "The pulse fitted to the prompt of the photons outside the bursts. Gaussian or Skewed Gaussian leave the fluorescent tail behind; Measured keeps the floor-free prompt as measured."
             },
             {
               "type": "value",

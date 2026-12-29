@@ -1,4 +1,4 @@
-"""A fit window's content, drawn by emtk and importable without Qt.
+"""A fit window's content, drawn by emtk.
 
 * :mod:`~chisurf.emtk.fit_pages.surface` -- the window's one emtk surface (pages, tabs, dock
   regions, the Code face toggle);

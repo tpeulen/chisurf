@@ -15,7 +15,6 @@ in the group class without dragging in the plugin-registration machinery of
 from __future__ import annotations
 
 import difflib
-import pathlib
 import typing
 
 import click

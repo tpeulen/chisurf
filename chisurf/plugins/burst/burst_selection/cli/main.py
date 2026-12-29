@@ -38,7 +38,6 @@ def create_settings(
     time_window: float | None = None,
     n_ph_max: int | None = None,
     count_rate_window: float | None = None,
-    output_formats: list[str] | None = None,
     search: str | None = None,
 ) -> AnalysisSettings:
     """Analysis settings: the defaults, then *settings_file*, then the options given (not ``None``)."""
@@ -75,8 +74,6 @@ def create_settings(
         settings.burst_detection.photon_window = photon_window
     if time_window is not None:
         settings.burst_detection.time_window = time_window
-    if output_formats:
-        settings.output_formats = output_formats
     return settings
 
 
@@ -104,15 +101,9 @@ def cli(ctx: click.Context, version: bool) -> None:
     help="JSON file with analysis settings; an option given on the command line wins over it.",
 )
 @click.option(
-    "--output-dir", type=click.Path(file_okay=False), help="Directory for generated .bur files."
-)
-@click.option(
-    "--format",
-    "output_formats",
-    multiple=True,
-    help="Default pto. 'pto' writes the bursts into the measurement's own "
-    "container beside the photons; 'bur' also writes the legacy "
-    "companion folder, for tools that read it.",
+    "--output-dir",
+    type=click.Path(file_okay=False),
+    help="Folder the containers (.pto) with the bursts are written into. Default beside the files.",
 )
 @click.option(
     "--search",
@@ -157,7 +148,7 @@ def cli(ctx: click.Context, version: bool) -> None:
     default=False,
     show_default=True,
     help="Register the run in MMFDB (raw inputs linked to a sample, burst tables, and the "
-    "co-located output folder) so downstream tools such as ndX can open it.",
+    "containers), where ndX can open it.",
 )
 @click.option(
     "--db",
@@ -181,19 +172,11 @@ def cli(ctx: click.Context, version: bool) -> None:
 @click.option(
     "--selected-setup", default=None, help="Detector setup label stored in MMFDB metadata."
 )
-@click.option(
-    "--legacy-output/--no-legacy-output",
-    "legacy_output",
-    default=None,
-    help="Write the legacy burstwise output folder next to the TTTR files "
-    "(default: on when --mmfdb so ndX has a folder to open).",
-)
 def analyze(
     files: list[str],
     filetype: str | None,
     settings_file: str | None,
     output_dir: str | None,
-    output_formats: list[str],
     search: str | None,
     min_photons: int | None,
     photon_window: int | None,
@@ -208,14 +191,13 @@ def analyze(
     sample_id: str | None,
     sample_name: str | None,
     selected_setup: str | None,
-    legacy_output: bool | None,
 ) -> None:
-    """Analyze TTTR FILES with the shared Burst Selection API.
+    """Search the bursts of TTTR FILES and write them into the containers.
 
-    With ``--mmfdb`` the run is archived to MMFDB: raw inputs are registered and
-    linked to a sample (``raw+sample``), burst tables are stored, and the
-    co-located burst output folder is registered as a single group whose
-    artifact ID is reported in the output (consumed by ndX).
+    With ``--mmfdb`` the run is archived to MMFDB: the raw inputs are registered and
+    linked to a sample, and the burst tables and the containers are stored. The
+    output names their artifact IDs. ``csc export-burst-folder`` writes a container
+    as a folder of ``.bur`` tables for other programs.
     """
     if not files:
         click.echo("No files specified. Use --help for usage information.", err=True)
@@ -228,7 +210,6 @@ def analyze(
         time_window=time_window,
         n_ph_max=n_ph_max,
         count_rate_window=count_rate_window,
-        output_formats=list(output_formats),
         search=search,
     )
 
@@ -254,27 +235,14 @@ def analyze(
             windows=window_values,
             detectors=detector_values,
             settings=settings,
+            output_dir=output_dir,
             db_path=db_path,
             token=token,
             sample_id=sample_id,
             sample_name=sample_name,
             selected_setup=selected_setup,
-            legacy_output=legacy_output,
         )
         return
-
-    # A `.bur` companion needs somewhere to be written: either an explicit
-    # --output-dir or the legacy burstwise folder. Without one of the two the
-    # request is honoured for `pto` only and the companion is dropped -- so
-    # resolve it here rather than let the run report success having written
-    # nothing the caller asked for.
-    wants_folder = "bur" in settings.output_formats
-    legacy = legacy_output if legacy_output is not None else (wants_folder and not output_dir)
-    if wants_folder and not legacy and not output_dir:
-        raise click.UsageError(
-            "--format bur needs somewhere to write: pass --output-dir, or "
-            "--legacy-output for the burstwise companion folder."
-        )
 
     request = analysis_request_from_payload(
         {
@@ -284,7 +252,6 @@ def analyze(
             "detectors": detector_values,
             "settings": settings,
             "output_dir": output_dir,
-            "legacy_output": legacy,
         }
     )
     result = analyze_request(request)
@@ -298,18 +265,17 @@ def _analyze_with_mmfdb(
     windows: dict[str, Any],
     detectors: dict[str, Any],
     settings: AnalysisSettings,
+    output_dir: str | None,
     db_path: str | None,
     token: str | None,
     sample_id: str | None,
     sample_name: str | None,
     selected_setup: str | None,
-    legacy_output: bool | None,
 ) -> None:
     """Run analysis with MMFDB registration (``raw+sample -> BS``).
 
     Reuses the backend ``analyze_files_handler`` (the same path the GUI and RPC
-    use) so input registration, burst tables, and the output-folder group are
-    registered identically. Prints the service response, including
+    use) so inputs, burst tables and containers are registered identically. Prints the service response, including
     ``mmfdb_artifacts`` with the artifact IDs ndX can open.
     """
     from dataclasses import asdict
@@ -341,14 +307,13 @@ def _analyze_with_mmfdb(
                     "create it in sample management or pass --sample-id."
                 )
 
-        legacy = True if legacy_output is None else legacy_output
         response = analyze_files_handler(
             files=files,
             filetype=filetype,
             windows=windows or {},
             detectors=detectors or {},
             settings=asdict(settings),
-            legacy_output=legacy,
+            output_dir=output_dir,
             selected_setup=selected_setup,
             mmfdb={
                 "enabled": True,

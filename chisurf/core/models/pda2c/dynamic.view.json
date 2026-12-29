@@ -24,7 +24,7 @@
         {
           "type": "info",
           "wrap": true,
-          "text": "Two exchanging Gaussian-distance states (R, s). x1 is the occupancy of state 1, k_ex = k1+k2 in Hz. One dataset fixes only k_ex\u00d7T, the time bin in units of the relaxation time 1/k_ex: fit several bin widths together to pin the rate."
+          "text": "Two exchanging states with Gaussian distances (R, s). x1 is the occupancy of state 1, k_ex = k1+k2 in Hz.", "description": "One dataset fixes only k_ex×T, the time bin in units of the relaxation time 1/k_ex: fit several bin widths together to pin the rate."
         },
         {
           "type": "parameter_group_table",
@@ -58,7 +58,6 @@
             "Intensity ratio S0/S1 (log)",
             "Distance R [\u00c5]"
           ],
-          "rebuild_on_change": true,
           "description": "Corrected axes (E, R) bin through the model's \u03b3 and R0, so they move with the correction factors; the raw ratios do not."
         },
         {

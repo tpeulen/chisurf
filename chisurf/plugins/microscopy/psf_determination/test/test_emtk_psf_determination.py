@@ -304,7 +304,7 @@ def test_fit_all_lists_every_bead_and_the_profile_tabs_show_the_fit(detected):
     assert m.results_text.count("ok=True") == 5
     detected.click_name("fit_selected")
     detected.settle()
-    for axis, label in (("x", "x [pixels]"), ("y", "y [pixels]"), ("z", "z [slices]")):
+    for axis, label in (("x", "x (px)"), ("y", "y (px)"), ("z", "z (slices)")):
         detected.click_text(f"{axis} profile")
         strings = [t[5] for t in detected.draw(3).texts]
         assert (
@@ -407,10 +407,7 @@ def test_the_colormap_gamma_levels_and_reset_controls_work(demo):
 def test_the_z_slider_browses_slices_by_dragging(demo):
     c = demo.app.canvas
     label = [t[:4] for t in demo.draw().texts if t[5] == "Z slice"][-1]
-    _left = [
-        t for t in demo.draw().texts if t[5] == "Detect"
-    ]  # the controls window ends before the stack window
-    x0 = demo.app.item_rects["stack"][0]
+    x0 = label[0] + label[2]  # the caption stands before the slider
     y = label[1] + label[3] / 2
     before = c.z
     demo.drag((x0 + 10, y), (x0 + 400, y), steps=4)

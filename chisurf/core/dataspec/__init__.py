@@ -18,9 +18,7 @@ asserted in a headless test with no GUI toolkit::
     spec = model.view_spec()
     assert any(s.target == "lifetimes" for s in spec.sections)
 
-It was lifted out of ``chisurf.core.models.view_spec`` so editors for
-models, settings, metadata and tool panels can all be declared the same way;
-``chisurf.core.models.view_spec`` remains as a backwards-compatible shim. The
+Editors for models, settings, metadata and tool panels are all declared this way. The
 model editor (:mod:`chisurf.emtk.model_editor`) is the renderer that consumes
 these descriptors.
 """
@@ -55,20 +53,10 @@ class Section:
     #: this to the widget's tooltip, so every section type can carry inline help
     #: straight from the ``.view.json``.
     description: str = ""
-    #: Only meaningful for a direct child of a :class:`DockAreaSection`: panels
-    #: sharing a ``dock_group`` open as tabs in one split instead of each taking
-    #: a column of its own. They stay separate docks -- draggable, closable and
-    #: individually restorable -- this only decides the initial arrangement.
-    dock_group: str = ""
-    #: Only meaningful for a direct child of a :class:`DockAreaSection`: the
-    #: panel is built and registered but starts hidden, so it is one click away
-    #: in the dock's restore menu without taking room by default.
-    start_hidden: bool = False
     #: Condition that hides the section entirely: ``{target, attr,
-    #: equals|not_equals}``. AutoForm honours it on panels; emtk on any section.
+    #: equals|not_equals}``.
     hidden_when: typing.Optional[typing.Mapping[str, typing.Any]] = None
-    # -- line layout, read by ``emtk.view_form`` (AutoForm lays out with Qt's
-    # -- own size policies and ignores these) ---------------------------------
+    # -- line layout, read by ``emtk.view_form`` -------------------------------
     #: Fixed width of the control, in pixels.
     width: typing.Optional[float] = None
     #: Share of a line's spare width; ``0`` keeps the natural width.
@@ -95,7 +83,7 @@ class ParameterGroupTableSection(Section):
 
     Instead of rendering each parameter as a standalone row of widgets (the
     :class:`ParameterGroupSection` approach), this renders all parameters in a
-    single ``QTableView`` with columns for the name, value, fixed flag, bounds
+    single table with columns for the name, value, fixed flag, bounds
     and error estimate. Each column is editable where it makes sense (value,
     fixed, bounds) and boolean columns use a click-to-toggle checkbox delegate.
 
@@ -217,7 +205,7 @@ class DynamicGroupSection(Section):
     #: rows (default: all of ``parameters_all``). Lets a group with fixed plus
     #: variable parameters expose only the variable ones here.
     rows_source: typing.Optional[str] = None
-    #: Whether the section wraps its rows in a wrapper CollapsibleBox.
+    #: Whether the section wraps its rows in a fold.
     #: Set False when the section sits inside a PanelSection that already provides
     #: the fold chrome (e.g. the Lifetimes and Anisotropy panels).
     collapsible: bool = True
@@ -226,13 +214,13 @@ class DynamicGroupSection(Section):
     #: Optional condition that folds the section: ``{target, attr, equals}``.
     collapsed_when: typing.Optional[typing.Mapping[str, typing.Any]] = None
     #: When set, each ``row_width`` group of params is rendered in its own
-    #: CollapsibleBox titled ``"{component_title} {n}"``.  Requires
+    #: fold titled ``"{component_title} {n}"``.  Requires
     #: ``collapsible=False`` (the outer box is suppressed; components provide
     #: the per-item fold chrome instead).
     component_title: typing.Optional[str] = None
     #: Row-rendering style. ``"grid"`` (default) lays each parameter out as a
     #: standalone spin-box row, ``row_width`` per line. ``"table"`` renders the
-    #: components as a single ``QTableView`` where each ``row_width`` group of
+    #: components as a single table where each ``row_width`` group of
     #: parameters is one row and its columns repeat side by side (an amplitude
     #: block then a lifetime block), so paired parameters stay adjacent while
     #: sharing the compact Value/Fixed/Lo/Hi/Bounds/Error columns of the other
@@ -271,9 +259,8 @@ class CurveInputSection(Section):
     bespoke widget) keeps these inputs authorable in the ``.view.json`` while the
     GUI owns the single generic selector widget.
 
-    The renderer dispatches ``select_action`` with payload
-    ``{index_key: <idx>, name_key: <name>, "fit_index": <i>}`` on selection and
-    ``unload_action`` (if set) on unload.
+    The renderer dispatches ``select_action`` on selection and ``unload_action``
+    (if set) on unload.
     """
 
     #: Label shown next to the selector (e.g. ``"IRF"``).
@@ -282,10 +269,6 @@ class CurveInputSection(Section):
     select_action: str = ""
     #: Action dispatched when the curve is unloaded. Optional.
     unload_action: str = ""
-    #: Payload key carrying the selected curve's dataset index.
-    index_key: str = "idx"
-    #: Payload key carrying the selected curve's name.
-    name_key: str = "name"
     #: Optional attribute (on the target group) holding the current curve, read
     #: to display its name; e.g. ``"irf"``.
     name_attr: typing.Optional[str] = None
@@ -302,18 +285,17 @@ class PanelSection(Section):
     (Convolution, Generic, Corrections, Lifetimes, Anisotropy). Children are
     rendered in declaration order, so authoring the special controls (a curve
     input, a choice) *before* the ``parameter_group`` places them at the top of
-    the panel — matching the hand-written widgets.
+    the panel.
 
     ``collapsed`` sets the initial fold state; ``collapsed_when`` folds the panel
     when a model attribute has a given value (e.g. fold anisotropy under magic
     angle): ``{"target": "anisotropy", "attr": "polarization_type",
     "equals": "vm"}``. Use ``"not_equals"`` instead of ``"equals"`` to fold a
     panel *unless* the attribute has the given value (e.g. a diffusion-mode
-    selector where each mode's panel should be the only one expanded); pair
-    with a ``choice`` section that sets ``rebuild_on_change`` so switching the
-    mode live re-folds every panel bound to it. ``hidden_when`` (same
+    selector where each mode's panel should be the only one expanded).
+    ``hidden_when`` (same
     ``{target, attr, equals|not_equals}`` shape) goes further: the whole panel
-    — header included — is removed from the layout via ``setVisible(False)``
+    — header included — is left out of the layout
     instead of just folding its body. Use it when an "irrelevant" panel should
     disappear entirely rather than sit there collapsed (e.g. only the active
     diffusion-mode panel should even be visible).
@@ -341,7 +323,7 @@ class ChoiceSection(Section):
     convolution type (``per``/``exp``/``full``), the linearization smoothing
     window, the polarization type. Either it binds directly to ``attr`` on the
     ``target`` group (``setattr`` then a model update), or it dispatches
-    ``set_action`` with ``{**action_fixed, value_key: <choice>, "fit_index": i}``.
+    ``set_action`` with ``{**action_fixed, "value": <choice>, "fit_index": i}``.
     Options are listed inline, or sourced from a named list via
     ``options_source`` (e.g. ``"window_function_types"``). A model-backed
     ``options_source`` may return either a flat list of values or a list of
@@ -363,8 +345,6 @@ class ChoiceSection(Section):
     set_action: str = ""
     #: Fixed payload merged into the dispatch (e.g. ``{"correction_type": "..."}``).
     action_fixed: typing.Mapping[str, typing.Any] = dataclasses.field(default_factory=dict)
-    #: Payload key carrying the chosen value.
-    value_key: str = "value"
     #: Render hint: ``"combo"`` or ``"radio"``.
     style: str = "combo"
     #: For combo style: allow free-typing in addition to picking (editable combo).
@@ -374,21 +354,6 @@ class ChoiceSection(Section):
     #: Optional model *method* invoked with the chosen value on change (for tool
     #: view-models that are not in the action registry). Complements ``attr``.
     call: str = ""
-    #: Optional model methods backing an add/remove button pair next to a combo
-    #: (managed/dynamic combos). ``remove`` is called with the current value.
-    add_action: str = ""
-    add_label: str = "+"
-    remove_action: str = ""
-    remove_label: str = "−"
-    #: When ``True``, changing the selection schedules a deferred full rebuild
-    #: of the hosting AutoForm (like a tool-specific host's combo-driven
-    #: ``rebuild()``, generalized here) so sibling panels whose
-    #: ``collapsed_when``/``not_equals`` is bound to this same attribute
-    #: re-fold immediately. Opt-in and scoped to this section only — unlike a
-    #: plain ``call``, it never fires for ``value``/``toggle`` edits, so it is
-    #: safe for a discrete mode selector without risking a rebuild mid-drag on
-    #: a spin box or slider elsewhere in the form.
-    rebuild_on_change: bool = False
 
 
 @dataclasses.dataclass(frozen=True)
@@ -397,7 +362,7 @@ class ToggleSection(Section):
 
     Covers ``do_convolution`` and the on/off correction flags. Like
     :class:`ChoiceSection` it either sets ``attr`` on the ``target`` group or
-    dispatches ``set_action`` with the boolean under ``value_key``.
+    dispatches ``set_action`` with the boolean under ``"value"``.
     """
 
     label: str = "Enabled"
@@ -406,18 +371,16 @@ class ToggleSection(Section):
     call: str = ""
     set_action: str = ""
     action_fixed: typing.Mapping[str, typing.Any] = dataclasses.field(default_factory=dict)
-    value_key: str = "value"
 
 
 @dataclasses.dataclass(frozen=True)
 class ValueSection(Section):
     """A single scalar field (int / float / string) bound to the object.
 
-    The generic typed-field primitive (the ``IntItem`` / ``FloatItem`` /
-    ``StringItem``), selected via ``kind``. Like :class:`ChoiceSection`
+    The type is selected via ``kind``. Like :class:`ChoiceSection`
     and :class:`ToggleSection` it either writes ``attr`` on the ``target`` group
     (``setattr``) or dispatches ``set_action`` with the value under
-    ``value_key``. The numeric bounds/step/decimals/suffix only apply to the
+    ``"value"``. The numeric bounds/step/decimals/suffix only apply to the
     ``int``/``float`` kinds; ``placeholder`` applies to ``str``/``text``. The
     ``text`` kind renders a multi-line editor and ``date`` an ISO-date editor.
     """
@@ -438,8 +401,6 @@ class ValueSection(Section):
     set_action: str = ""
     #: Fixed payload merged into the dispatch.
     action_fixed: typing.Mapping[str, typing.Any] = dataclasses.field(default_factory=dict)
-    #: Payload key carrying the new value.
-    value_key: str = "value"
     #: Numeric constraints (int/float kinds).
     minimum: typing.Optional[float] = None
     maximum: typing.Optional[float] = None
@@ -487,7 +448,7 @@ class ButtonRowSection(Section):
     custom widget.
 
     When ``menu`` is non-empty the row collapses into a single popup
-    ``QToolButton`` labelled ``menu`` (e.g. ``"🛠️ Tools"``); the buttons become its
+    button labelled ``menu`` (e.g. ``"🛠️ Tools"``); the buttons become its
     menu actions. Emoji in the labels act as inline icons, keeping toolbars
     space-efficient.
     """
@@ -564,13 +525,6 @@ class PlotSection(Section):
     source: str = ""
     x_label: str = ""
     y_label: str = ""
-    #: Optional model method returning ``{"x_label", "y_label", "log_x", "log_y"}``
-    #: (any subset), re-read on every refresh. For a plot whose axes depend on the
-    #: data rather than on the spec: a browser showing an FCS lag axis in
-    #: milliseconds on a log scale, then a decay axis in nanoseconds on a linear
-    #: one, cannot state either in JSON, and an axis labelled ``x`` in both is how
-    #: the two get confused.
-    axes_source: str = ""
     #: Maximum plot height in pixels (0 = unconstrained).
     height: int = 0
     log_x: bool = False
@@ -607,10 +561,8 @@ class DockAreaSection(Section):
     #: ``"horizontal"`` places them left-to-right, ``"vertical"`` top-to-bottom.
     #: The user can still drag panels into any tab/split afterwards.
     split: str = ""
-    #: Relative initial size of each split *group*, one entry per group (or per
-    #: child when no child declares a ``dock_group``). Without it every group
-    #: gets an equal share, which turns six panels into six unreadable slivers;
-    #: the numbers are weights, not pixels.
+    #: Relative initial size of each child, one weight per child. Without it every
+    #: child gets an equal share.
     sizes: typing.Tuple[int, ...] = ()
     #: When set, the dock arrangement (splits/tabs/sizes) is remembered across
     #: sessions under this plugin-unique settings key (typically the plugin's
@@ -622,8 +574,7 @@ class DockAreaSection(Section):
 class InfoSection(Section):
     """A read-only rich-text (HTML/Markdown) display block.
 
-    The declarative counterpart of the hand-written ``QTextBrowser`` panels used
-    for help text and live status (settings health, optional-dependency checks).
+    For help text and live status (settings health, optional-dependency checks).
     The content is either the static ``text`` field, or — when ``source`` is set
     — the string returned by that zero-argument model method, re-read whenever the
     form refreshes (so status panels stay live). ``is_markdown`` renders the
@@ -680,7 +631,7 @@ class WizardSection(Section):
     <WizardStepSection>` plus a right content pane and a Back/Next/Finish bar —
     the same two-column arrangement as the Settings tool, but guided. Each step's
     body is authored as ordinary sections, so an entire multi-page wizard is
-    described in a ``.view.json`` with no Qt. Reusable for any wizard, not just
+    described in a ``.view.json``. Reusable for any wizard, not just
     onboarding.
 
     When ``linear`` is set, *Next* is disabled until the current step is complete
@@ -690,8 +641,6 @@ class WizardSection(Section):
 
     #: Ordered steps of the wizard.
     steps: typing.Tuple[WizardStepSection, ...] = ()
-    #: Width (pixels) of the left navigation column.
-    nav_width: int = 200
     #: Gate *Next* on step completion when ``True``.
     linear: bool = False
     #: When set, the last-viewed step index is remembered across sessions under
@@ -883,8 +832,7 @@ class ParameterGroupView:
     without authoring a ``.view.json``.
 
     The group is duck-typed (only ``parameters_all``/``name`` are read), so this
-    stays free of any GUI or fitting-internals import and the module remains
-    Qt-free.
+    stays free of any GUI or fitting-internals import.
 
     Parameters
     ----------
@@ -964,7 +912,7 @@ class SettingsView:
 
     Because the result exposes a :meth:`view_spec` and resolves targets via
     ``getattr``, ``AutoForm(SettingsView(my_dict))`` renders a full settings
-    editor with no authored ``.view.json``. This keeps the module Qt-free.
+    editor with no authored ``.view.json``.
 
     Parameters
     ----------
@@ -1077,20 +1025,13 @@ class FittingParameterSection(Section):
     """A single FittingParameter control: value spinbox + fix/link/bounds row.
 
     The AutoForm renderer resolves ``target`` to a ``FittingParameter`` attribute
-    on the model, then builds a ``FittingParameterWidget`` for it.
-    Per-parameter display options mirror ``FittingParameterWidget`` kwargs.
+    on the model and draws its row.
     """
 
     #: Display label; falls back to the parameter's own name when empty.
     label: str = ""
     #: Hide the name label (useful when the name is shown in a surrounding grid).
     hide_label: bool = False
-    #: Hide the error estimate field.
-    hide_error: bool = False
-    #: Disable bounds controls entirely.
-    hide_bounds: bool = False
-    #: Hide the link checkbox.
-    hide_link: bool = False
     #: Whether the fix checkbox is shown.
     fixable: bool = True
     #: Significant digits shown in the value spinbox.

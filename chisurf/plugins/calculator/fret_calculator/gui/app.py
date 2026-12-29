@@ -24,8 +24,6 @@ from .model import FretCalculatorModel
 
 HERE = Path(__file__).parent
 
-_TAB_BAR_H = 26.0
-
 
 def _rgba(colour) -> tuple:
     """A ``#rrggbb`` series colour as an RGBA tuple."""
@@ -189,12 +187,14 @@ class FretCalcApp(ImApp):
         self.help_window.show()
 
     # -- one frame ----------------------------------------------------------------- #
-    def _tab_bar(self, width: float) -> None:
+    def _tab_bar(self, width: float) -> float:
+        """The two pages; its height: a row of the theme in the window's padding."""
+        bar_height = im.get_frame_height() + 2.0 * im.get_style().window_padding[1]
         im.set_next_window_pos((0.0, 0.0), im.Cond.ALWAYS)
-        im.set_next_window_size((width, _TAB_BAR_H), im.Cond.ALWAYS)
+        im.set_next_window_size((width, bar_height), im.Cond.ALWAYS)
         if im.begin(
             "##fret_tabs",
-            (0.0, 0.0, width, _TAB_BAR_H),
+            (0.0, 0.0, width, bar_height),
             im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE | im.WindowFlags.NO_SCROLLBAR,
         ):
             if im.begin_tab_bar("fret_calc_tabs"):
@@ -215,13 +215,14 @@ class FretCalcApp(ImApp):
                     self.item_rects["tab_" + name.lower()] = im.get_item_rect()
                 im.end_tab_bar()
         im.end()
+        return bar_height
 
     def _render(self) -> None:
         vp = im.get_main_viewport()
         width = float(vp.size[0] or 900.0)
         height = float(vp.size[1] or 620.0)
-        self._tab_bar(width)
-        self.active.draw(0.0, _TAB_BAR_H, width, height - _TAB_BAR_H)
+        top = self._tab_bar(width)
+        self.active.draw(0.0, top, width, height - top)
         self.help_window.draw((0.0, 0.0, width, height))
         self.tour.draw(width, height)
 

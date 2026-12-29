@@ -21,9 +21,9 @@ SHIFT_NAMES = [label for _key, label in engine.SHIFT_PARAMETERS]
 def physical_model(tmp_path):
     """Use the shipped BH measurement, with all exports confined to a private copy."""
     from chisurf.plugins.burst.burst_mle_analysis.tests.conftest import (
-        BURST_TABLE,
         CHANNEL_SETTINGS,
         REPO_DATA,
+        pack_bursts,
     )
 
     target = tmp_path / "measurement"
@@ -31,7 +31,7 @@ def physical_model(tmp_path):
     # the reference numbers were taken with a symmetric Gaussian IRF and the scatter fraction fixed
     session = engine.MleSession(template=engine.MleSettings(irf_model="gaussian", fix_gamma=True))
     session.set_detectors(CHANNEL_SETTINGS["detectors"], "SPC-130")
-    session.add_burst_files([target / BURST_TABLE])
+    session.add_burst_files(pack_bursts(target)[:1])
     session.set_binning(32)  # the setup's binning for this sample (Burst MLE has none of its own)
     session.auto_extract()
     assert session.outcome is not None
@@ -43,6 +43,7 @@ def test_physical_preview_and_worker_match_actual_facade(name, physical_model):
     """Preview and one real burst worker dispatch the chosen model to the same facade."""
     from chisurf.core.datastore import take_rows
     from chisurf.core.fluorescence.mle.decay_mle import DecayMLE
+    from chisurf.plugins.core.formats.pto import Measurement
 
     model = physical_model
     model.fit_model = name
@@ -79,8 +80,9 @@ def test_physical_preview_and_worker_match_actual_facade(name, physical_model):
     session.set_model("fit24" if name != "fit24" else "fit23")
     written = session.export_results()
     assert written
-    settings_file = written[0].parent / "channel_settings.json"
-    payload = json.loads(settings_file.read_text())
+    with Measurement.open(written[0], writable=False) as m:
+        table = next(o for o in m.artifacts() if str(o.name).endswith("/mle G|G"))
+        payload = m.provenance(table.uid)["settings"]
     assert payload["G|G"]["model"] == name
 
 
@@ -90,7 +92,8 @@ def test_fit23_gives_the_reference_numbers_in_preview_and_exports(physical_model
     The photons of the green detector are selected in channels 14 to 115. The model expects light
     in these channels only; with light expected before channel 14 the lifetime came out as 2.324 ns.
     """
-    from chisurf.core.datastore import take_rows
+    from chisurf.core.datastore import numeric_column, take_rows
+    from chisurf.plugins.core.formats.pto import Measurement
 
     session = physical_model.session
     session.set_model("fit23")  # both detectors; PhotonMLE is what they start with
@@ -107,25 +110,29 @@ def test_fit23_gives_the_reference_numbers_in_preview_and_exports(physical_model
     for det in session.detectors:
         session.settings_of(det).min_photons = 10  # small bursts included
     assert len(session.run_batch(max_workers=1)) == 6
-    # photons in the fit window, 2I*, tau, rho of the three bursts; the rows between them are zero
+    # photons in the fit window, 2I*, tau, rho of the three bursts
     expected = {
-        "m000.bg4": [
+        "G|G": [
             (18, 0.426143, 9.595300, 0.0001),
             (5, np.nan, np.nan, np.nan),
             (65, 0.667268, 2.201553, 0.0001),
         ],
-        "m000.br4": [
+        "R|G": [
             (12, 0.274726, 4.139077, 0.0001),
             (11, 0.186238, np.nan, np.nan),
             (90, 0.512096, 1.681007, 0.127608),
         ],
     }
-    written = {path.name: path for path in session.export_results()}
-    assert set(written) == set(expected)
-    for name, rows in expected.items():
-        table = np.genfromtxt(written[name], delimiter="\t", skip_header=1)
-        assert not table[::2, :8].any()
-        np.testing.assert_allclose(table[1::2, [2, 3, 4, 7]], rows, rtol=1e-3)
+    (container,) = session.export_results()
+    with Measurement.open(container, writable=False) as m:
+        names = [str(o.name) for o in m.artifacts()]
+        for det, rows in expected.items():
+            table = m.get_store(next(n for n in names if n.endswith(f"/mle {det}")))
+            columns = [
+                f"{c} ({det})" for c in ("Number of Photons (fit window)", "2I* ", "Tau", "rho")
+            ]
+            values = np.column_stack([numeric_column(table, c) for c in columns])
+            np.testing.assert_allclose(values, rows, rtol=1e-3)
 
 
 def test_the_irf_of_the_non_burst_photons_does_not_scale_vv_against_vh(physical_model):
@@ -506,19 +513,18 @@ def test_same_stem_measurements_keep_physical_file_identity(physical_model, tmp_
 
     import tttrlib
 
+    from chisurf.plugins.burst.burst_mle_analysis.tests.conftest import pack_bursts
+
     session = physical_model.session
     first = session.current_tttr()
-    source_burst = session.bur_files[0]
-    source_root = source_burst.parent.parent.parent
     other = tmp_path / "second-measurement"
-    shutil.copytree(source_root, other)
-    raw = next(iter(session.tttr_paths.values()))
+    shutil.copytree(session.bur_files[0].parent, other, ignore=shutil.ignore_patterns("*.pto"))
     alternate = Path(__file__).resolve().parents[1] / "data/tttr/BH/132/BH_SPC132.spc"
-    target_raw = other / raw.relative_to(source_root)
+    target_raw = other / "m000.spc"
     shutil.copyfile(alternate, target_raw)
     expected = tttrlib.TTTR(str(target_raw), "SPC-130")
     assert len(expected) != len(first)
-    second_burst = other / source_burst.relative_to(source_root)
+    second_burst = pack_bursts(other)[0]
     if not simultaneous:
         session.bur_files.clear()
         session.df_bursts = None

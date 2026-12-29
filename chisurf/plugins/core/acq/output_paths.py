@@ -1,6 +1,6 @@
 """Where acquisition output goes, and what Setup -> Settings -> Acquisition stored.
 
-Qt-free helpers shared by the Record tool and the settings panel: the ``gui.acquisition``
+GUI-free helpers shared by the Record tool and the settings panel: the ``gui.acquisition``
 section of the user's settings and the standard output folder derived from it.
 """
 

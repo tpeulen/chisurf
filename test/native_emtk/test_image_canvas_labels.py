@@ -35,6 +35,15 @@ def test_the_outlines_of_all_regions_are_one_row_of_the_legend():
     assert rows == ["Found (5)"]
 
 
+def test_the_image_of_a_narrow_panel_ends_with_the_panel():
+    """The two halves of the Resolution step, 134 px wide each: the image ran out of its panel."""
+    canvas = ImageCanvas("half")
+    for _ in range(3):
+        with im.frame(RecordingPainter(), (0, 0, 134, 500)):
+            canvas.draw(np.ones((32, 32)))
+    assert canvas.rect[0] + canvas.rect[2] <= 134
+
+
 def test_shared_canvas_translates_axis_and_map_labels_in_all_six_locales():
     from emtk import i18n as toolkit_i18n
 

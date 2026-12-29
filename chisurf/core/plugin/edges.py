@@ -411,23 +411,3 @@ def collect_edges(root: pathlib.Path | None = None) -> list[PluginEdge]:
 
     hard_pairs = {(e.source, e.target) for e in edges if e.kind == "hard"}
     return sorted(e for e in edges if e.kind == "hard" or (e.source, e.target) not in hard_pairs)
-
-
-def declared_form(edges: list[PluginEdge]) -> dict[str, dict[str, dict[str, str]]]:
-    """Fold edges into the manifest shape.
-
-    Returns
-    -------
-    dict
-        ``{source_id: {"requires": {target: "*"}, "optional_requires": {...}}}``,
-        with every bound :data:`~chisurf.core.plugin.manifest.ANY_VERSION`.
-
-    """
-    from chisurf.core.plugin.manifest import ANY_VERSION  # noqa: PLC0415
-
-    out: dict[str, dict[str, dict[str, str]]] = {}
-    for edge in edges:
-        key = "requires" if edge.kind == "hard" else "optional_requires"
-        bucket = out.setdefault(edge.source, {"requires": {}, "optional_requires": {}})
-        bucket[key][edge.target] = ANY_VERSION
-    return out

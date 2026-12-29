@@ -26,7 +26,6 @@ Settings are saved to the ChiSurf settings file, ensuring that your configuratio
 ## Requirements
 
 - Python packages:
-  - PyQt5
   - pyyaml
   - chisurf core modules
 

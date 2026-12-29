@@ -22,10 +22,8 @@ from emtk.view_form import FormState, draw_form
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     begin_with_margin,
-    labelled,
-    layout_spec,
+    strip_height,
     tool_header,
     window_size,
 )
@@ -41,7 +39,6 @@ SPECTRUM_COLOURS = {
     "absorption": (0, 100, 200, 255),
     "transmission": (0, 150, 0, 255),
 }
-HEADER = 0.0
 
 
 def _optical_view():
@@ -123,7 +120,6 @@ class SpectraApp(TourTarget, ImApp):
             owner=self,
             wait_for_controls=True,
         )
-        self.labels = None
         self.overview = Fields()
         self.refresh_overview()
         self.refresh_session()
@@ -165,20 +161,7 @@ class SpectraApp(TourTarget, ImApp):
             "mmfdb": src["mmfdb"],
             "endpoint": {"sections": endpoint["sections"]},
         }
-        out = {}
-        for key, spec in specs.items():
-            out[key] = layout_spec(translated(deepcopy(spec)))
-        labels = LabelColumn()
-        labels.measure(
-            [
-                f["label"]
-                for key in ("endpoint", "download", "browse")
-                for f in labelled(out[key]["sections"])
-            ]
-        )
-        for key in ("endpoint", "download", "browse"):
-            labels.pad(out[key]["sections"])
-        return out
+        return {key: translated(deepcopy(spec)) for key, spec in specs.items()}
 
     @staticmethod
     def _spin_ports(section):
@@ -447,9 +430,7 @@ class SpectraApp(TourTarget, ImApp):
         for panel in PANELS:
             if self.navigation_search.lower() not in tr(panel).lower():
                 continue
-            if im.selectable(
-                tr(panel) + "##nav." + panel, self.panel == panel, size=(width - 8, 24)
-            ):
+            if im.selectable(tr(panel) + "##nav." + panel, self.panel == panel):
                 self.select_panel(panel)
             im.set_item_tooltip(tr(TOOLTIPS.get(panel, panel)))
             self.item_rects["nav." + panel] = im.get_item_rect()
@@ -600,7 +581,7 @@ class SpectraApp(TourTarget, ImApp):
             ctx.request_frame_at(ctx.io.now + 0.1)
         vp = im.get_main_viewport()
         width, height = float(vp.size[0]), float(vp.size[1])
-        left, bar = min(200.0, max(150.0, width * 0.20)), 30.0
+        left, bar = min(200.0, max(150.0, width * 0.20)), strip_height()
         im.set_next_window_pos((0.0, 0.0), im.Cond.ALWAYS)
         im.set_next_window_size((left, height), im.Cond.ALWAYS)
         if begin_with_margin(tr("Spectra")):

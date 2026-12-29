@@ -34,9 +34,7 @@ def poisson_0toN(lam: float, N: int):
     array([8.18730753e-01, 1.63746151e-01, 1.63746151e-02, 1.09164100e-03,
            5.45820502e-05])
 
-    Moved to IMP.bff (`Distributions.h`); this is a thin forwarder. The two
-    implementations were compared before this was written and agreed to better
-    than 1e-15 -- see okf/log.md 2026-09-02 (22).
+    The function is IMP.bff's (`Distributions.h`).
     """
     from IMP.bff import poisson_0toN as _f
 
@@ -77,9 +75,7 @@ def normal_distribution(x: np.ndarray, loc: float = 0.0, scale: float = 1.0, nor
     >>> np.round(normal_distribution(x, loc=0, scale=1, norm=True), 6)
     array([0.274069, 0.451863, 0.274069])
 
-    Moved to IMP.bff (`Distributions.h`); this is a thin forwarder. The two
-    implementations were compared before this was written and agreed to better
-    than 1e-15 -- see okf/log.md 2026-09-02 (22).
+    The function is IMP.bff's (`Distributions.h`).
     """
     from IMP.bff import normal_distribution as _f
 
@@ -127,9 +123,7 @@ def generalized_normal_distribution(
     >>> np.round(generalized_normal_distribution(x, loc=0, scale=1, shape=0, norm=False), 6)
     array([0.004432, 0.129518, 0.398942, 0.129518, 0.004432])
 
-    Moved to IMP.bff (`Distributions.h`); this is a thin forwarder. The two
-    implementations were compared before this was written and agreed to better
-    than 1e-15 -- see okf/log.md 2026-09-02 (22).
+    The function is IMP.bff's (`Distributions.h`).
     """
     from IMP.bff import generalized_normal_distribution as _f
 
@@ -260,52 +254,3 @@ def combine_distributions(
     if normalize:
         y_values /= y_values.sum()
     return y_values
-
-
-def distance_between_gaussian(
-    distances: np.ndarray, separation_distance: float, sigma: float, normalize: bool = False
-) -> np.ndarray:
-    """
-    Calculate the distance distribution between two Gaussian distributions.
-
-    For a positive `separation_distance`, the function computes a weighted difference of two
-    normal distributions (centered at `separation_distance` and `-separation_distance`) scaled
-    by the ratio of the distance value to the separation distance. When `separation_distance`
-    is zero, the distribution corresponds to a single Gaussian modified by a factor of
-    2 * (distances^2 / sigma^2).
-
-    Parameters
-    ----------
-    distances : numpy.array
-        Array of distance values at which to evaluate the distribution.
-    separation_distance : float
-        The separation between the centers of the two Gaussian distributions.
-    sigma : float
-        The standard deviation of the Gaussians.
-    normalize : bool, optional
-        If True, the resulting distribution is normalized so that its sum equals 1
-        (default is False).
-
-    Returns
-    -------
-    numpy.array
-        An array representing the computed distance distribution.
-
-    Examples
-    --------
-    >>> import numpy as np
-    >>> x = np.array([0, 1, 2, 3])
-    >>> # Without normalization
-    >>> np.round(distance_between_gaussian(x, 2, 1, normalize=False), 6)
-    array([0.      , 0.118769, 0.398808, 0.362954])
-    >>> # With normalization, the sum equals 1
-    >>> np.round(distance_between_gaussian(x, 2, 1, normalize=True).sum(), 6)
-    1.0
-
-    Moved to IMP.bff (`Distributions.h`); this is a thin forwarder. The two
-    implementations were compared before this was written and agreed to better
-    than 1e-15 -- see okf/log.md 2026-09-02 (22).
-    """
-    from IMP.bff import distance_between_gaussian as _f
-
-    return _f(np.asarray(distances, dtype=float), float(separation_distance), sigma, normalize)

@@ -2,7 +2,7 @@
 type: Subsystem
 title: Ribbon and hubs
 description: How a plugin's manifest address becomes a ribbon tab, group and button, how hubs (meta tools) host other plugins, and the guards that keep every tool in exactly one place.
-resource: chisurf/gui/widgets/ribbon/, chisurf/core/plugin/ribbon_layout.py, chisurf/emtk/shell_ribbon.py
+resource: chisurf/core/plugin/ribbon_layout.py, chisurf/emtk/shell_ribbon.py
 tags: [gui, ribbon, plugins, hubs, navigation]
 timestamp: '2026-10-20T00:00:00Z'
 ---
@@ -12,20 +12,13 @@ timestamp: '2026-10-20T00:00:00Z'
 The ribbon has **no layout file**. A plugin's manifest `display_name` is its
 address, `"Tab:Group:Name"`: the first segment is the tab, the last the button,
 everything between the group (`"Tab:A:B:Name"` → group `"A › B"`, any depth;
-`"Tab:Name"` → a group named after its tab). The rules live once, Qt-free, in
-`chisurf/core/plugin/ribbon_layout.py` (`split_address`, `is_listed`,
-`group_records`, `plugin_layout`, `TAB_ORDER`). `PluginMethodsMixin._create_plugin_tabs`
-(`ribbon_plugins.py`) builds the tabs from `group_records`, and the layout test reads
-`plugin_layout`. `Setup:` and `Help:` plugins are drawn into the File and Main tabs
-by their own hosts (`ribbon_categories.py`). The menubar "Plugins" menu reads the
-same addresses (`chisurf/gui/__init__.py`, `populate_plugins`).
+`"Tab:Name"` → a group named after its tab). The rules live once, in
+`chisurf/core/plugin/ribbon_layout.py` (`split_address`, `is_listed`, `group_records`, `plugin_layout`,
+`TAB_ORDER`).
 
-The emtk shell (`python -m chisurf`, the default window) builds its ribbon from the same
-function: `chisurf/emtk/shell_ribbon.py::plugin_tree` feeds `plugin_layout` the native
-plugins, and `emtk.ribbon.Ribbon` draws the tabs, groups and buttons. Its menu bar and
-Tools dock read the same tree (`menu_tree`), so all three agree. The maturity markers
-(⚠️, ⛔) come from `chisurf/core/plugin/maturity.py` in both shells. The parity record
-against this ribbon is [Qt retirement (shell)](qt-retirement.md), resume item 5.
+`chisurf/emtk/shell_ribbon.py::plugin_tree` feeds `plugin_layout` the plugins, and `emtk.ribbon.Ribbon` draws the
+tabs, groups and buttons. The menu bar and the Tools dock read the same tree (`menu_tree`), so all three agree.
+The marks for tools under test and for tools to be replaced (⚠️, ⛔) come from `chisurf/core/plugin/maturity.py`.
 
 A **hub** (meta tool) is an ordinary plugin with an address whose window hosts
 other plugins as panels: Image Tools (the imaging pipeline only), Settings, FRET (docking +
@@ -96,8 +89,6 @@ later). Colour key for users: [getting started](../../docs/getting_started/index
 
 - `test/plugins/test_ribbon_layout.py`: pins tab → group → buttons from the shipped
   default settings (`EXPECTED`). A deliberate move updates it in the same change.
-- `test/gui/test_ribbon_layout_build.py`: the real ribbon builds every tab and panel
-  `plugin_layout` computes.
 - `test/plugins/test_hub_membership.py`: every hosted tool is `menu_hidden`, no tool
   is in two hubs, and every hidden tool with a GUI is hosted somewhere. Children are
   read from each hub's own declaration (`panels.json`, registries, panel tables, and
@@ -171,11 +162,6 @@ Moved here unchanged: notes that are history, done work or standing rules rather
    around in `AlexHubApp` only, see known-issues) and the Qt shells
    are still on disk.
 
-2. **Ribbon buttons that still open Qt:** none. MMFDB Admin is native
-   since 2026-10-06 (T-20261005-MMFDBEMTK, `entrypoints.emtk`). (Intensity
-   trace landed as emtk; Screenshot is no longer a plugin but the main window's
-   *Screenshot* action, `chisurf/gui/screenshot_action.py`, shown in Main › Window.)
-
 4. **CLI-only tools have no GUI home:** `fcs_convert`, `proteinmc`. That is correct
    until they gain an app; `test_hub_membership` will then ask for a hub.
 
@@ -187,9 +173,6 @@ Moved here unchanged: notes that are history, done work or standing rules rather
 - **Do not trust the module-level `name` fallback.** Several plugins mirror their
   address in `__init__.py` as `name = ...`. The manifest wins, but a stale fallback
   misleads whoever reads it. They were updated in this regrouping.
-- **The toolbar setting resolves by the last segment** (`gui/main.py`,
-  `plugins.toolbar_plugins`), so a move does not drop a toolbar button. Users'
-  copied settings keep the old addresses, and that is fine.
 
 
 # Where to pick this up

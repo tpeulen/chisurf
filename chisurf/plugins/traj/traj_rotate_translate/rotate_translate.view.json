@@ -1,6 +1,6 @@
 {
   "window": {"width": 1100, "height": 720},
-  "_comment": "AutoForm layout for the Rotate/Translate-Trajectory tool. A single panel with the custom IO section (trajectory picker + 3x3 rotation-matrix grid + 3-field translation row + save button, H5 browse/drag-drop), the read stride, above a live log rendered by the built-in `info` section bound to the view-model's `log_html`.",
+  "_comment": "AutoForm layout for the Rotate/Translate-Trajectory tool. A single panel with the custom IO section (workspace input and the picked paths), the 3x3 rotation matrix, the translation, the read stride and the save button, above a live log rendered by the built-in `info` section bound to the view-model's `log_html`.",
   "sections": [
     {
       "type": "panel",
@@ -12,6 +12,23 @@
           "type": "custom",
           "key": "traj_rotate_translate_io",
           "description": "Choose the input trajectory with its topology and the output file."
+        },
+        {
+          "type": "custom",
+          "key": "rotation_matrix",
+          "label": "Rotation matrix",
+          "description": "The 3x3 rotation matrix every frame is multiplied by."
+        },
+        {
+          "type": "custom",
+          "key": "translation",
+          "label": "Translation (Å)",
+          "description": "Added to every coordinate after the rotation, in Ångström."
+        },
+        {
+          "type": "custom",
+          "key": "rotation_problem",
+          "description": "Says when the matrix is no rotation."
         },
         {
           "type": "value",

@@ -195,7 +195,7 @@ histogram's **Bins** sit in the **Histogram** panel.
 The **Burst Selection** tab lists the inputs and says where results go. The window stores the
 burst runs in the project, beside the photons of each measurement; they are saved with it. From
 the command line, `csc burst-selection analyze *.spc` writes them into `m000.pto` beside
-`m000.spc`. The old `bi4_bur/` folder is written only when you ask for it
+`m000.spc`. Programs that read `bi4_bur/` folders get one from **Burst folder export**
 ([Exporting burst data](34_exporting_burst_data.md)).
 The ten files above gave 1130 bursts from 1 791 775 photons (264 806
 selected) in `sliding_window_All 0.1500#60/`; `m000.spc` alone gives 71 bursts
@@ -263,7 +263,7 @@ A batch of large files is searched in parallel: one worker process per file, as
 many as there are cores (at most 8). The results are merged in file order, so
 they match a sequential run exactly. Files averaging under 32 MB are searched
 one after the other, because starting a worker (about 1 s) would cost more
-than the search. So is a batch writing the legacy burstwise folder.
+than the search.
 `CHISURF_BURST_WORKERS=1` turns the parallel search off; any other number caps
 the workers.
 

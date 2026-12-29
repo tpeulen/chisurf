@@ -22,7 +22,7 @@ from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.typed_field import typed_number_field
-from chisurf.plugins.emtk_layout import action_button, cap_widths, tool_header, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import FretLineModel, hex_rgba
 from .sections import LineSections
@@ -42,7 +42,6 @@ class FRETLineApp(ImApp):
         self.model.on_open_advanced = self.show_advanced
         spec = json.loads((HERE / "fret_line.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (640, 480))
-        cap_widths(spec["sections"])
         self.panels = {p["name"]: p for p in spec["sections"]}
         self.form = FormState()
         self.dialog_form = FormState()
@@ -87,10 +86,10 @@ class FRETLineApp(ImApp):
                 "v",
                 0.9,
                 Split(
-                    "v",
-                    0.58,
-                    Split("h", 0.4, Region("controls"), Region("editor")),
-                    Split("h", 0.5, Region("efficiency"), Region("lifetime")),
+                    "h",
+                    0.45,
+                    Split("v", 0.5, Region("controls"), Region("editor")),
+                    Split("v", 0.5, Region("efficiency"), Region("lifetime")),
                 ),
                 Region("actions"),
             )

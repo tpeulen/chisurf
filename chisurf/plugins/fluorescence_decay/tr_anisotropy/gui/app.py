@@ -24,10 +24,7 @@ from emtk.view_form import FormState, draw_form
 from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, _clean_html_text
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     button_row,
-    labelled,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -70,9 +67,8 @@ class AnisotropyApp(ImApp):
         self.plot_info = {}
         self.item_rects = {}
         panels = primary["panels"]
-        self.panels = {name: layout_spec(copy.deepcopy(spec)) for name, spec in panels.items()}
+        self.panels = {name: copy.deepcopy(spec) for name, spec in panels.items()}
         self.forms = {name: FormState() for name in panels}
-        self.labels = {name: LabelColumn() for name in panels}
         self.dialog = None
         self.file_window = None
         self.file_action = ""
@@ -198,12 +194,8 @@ class AnisotropyApp(ImApp):
 
     # -- one step -------------------------------------------------------------------------------- #
     def form(self, name, model=None):
-        """Draw the panel *name*; its captions share one column."""
-        spec, column = self.panels[name], self.labels[name]
-        if not column.ready:
-            column.measure([f["label"] for f in labelled(spec["sections"])])
-        column.pad(spec["sections"])
-        draw_form(spec, model or self.model, self.forms[name])
+        """Draw the panel *name*."""
+        draw_form(self.panels[name], model or self.model, self.forms[name])
 
     def load_example(self):
         """Fill the four paths and the reader settings from the simulated example (known answer);
@@ -411,9 +403,8 @@ class AnisotropyApp(ImApp):
         im.text(tr(step["title"]))
         im.text_wrapped(tr(step.get("subtitle", "")) if step.get("subtitle") else "")
         im.separator()
-        avail_w, avail_h = im.get_content_region_avail()
-        bar = 34.0
-        if im.begin_child("step_body", (avail_w, max(60.0, avail_h - bar))):
+        avail_w = im.get_content_region_avail()[0]
+        if im.begin_child("step_body", (avail_w, im.stretch_height("step_body", minimum=60.0))):
             if self.step_index == 0:
                 im.text_wrapped(_clean_html_text(m.welcome_html()))
             elif self.step_index == 1:
@@ -431,7 +422,8 @@ class AnisotropyApp(ImApp):
         im.separator()
         back_w = im.calc_text_size(tr("Back"))[0] + 2 * im.get_style().frame_padding[0]
         status_w = max(100.0, avail_w - 2 * (back_w + 24.0) - 30.0)
-        im.begin_child("status", (status_w, 22.0), scrollable=False)
+        im.begin_child("status", (status_w, im.get_frame_height()), scrollable=False)
+        im.align_text_to_frame_padding()
         im.text_disabled(tr(m.status)[:200])
         im.end_child()
         spacing = im.get_style().item_spacing[0]

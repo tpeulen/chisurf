@@ -26,7 +26,7 @@ LOAD_TARGETS = (
 
 
 def open_fits() -> list[Any]:
-    """Read the same process fit registry as the legacy fitting client."""
+    """The open fits of this session."""
     import chisurf
 
     result = []

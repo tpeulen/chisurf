@@ -16,19 +16,6 @@ logger = logging.getLogger(__name__)
 registry = ToolRegistry()
 
 
-def refresh_gui() -> None:
-    """Ask a running ChiSurf main window to refresh, if there is one."""
-    gui = getattr(cs, "cs", None)
-    if gui is None:
-        return
-    # Through the presentation seam, not `import chisurf.gui`: the model must
-    # not need a widget toolkit to be importable. Headless there is no
-    # presenter and this is a no-op on a `gui` that is already None.
-    from chisurf.core.runtime import presentation
-
-    presentation.notify(gui.update)
-
-
 def apply_auto_fit_range(fit: Any) -> list[int] | None:
     """Set a fit's range from its reader's ``autofitrange``, if available.
 
@@ -368,7 +355,6 @@ def create_fit(
                 summary["fit_range"] = fit_range
             created.append(summary)
 
-    refresh_gui()
     if not created:
         raise ToolError(
             "no fit could be created: " + "; ".join(str(f["error"]) for f in failures[:5])
@@ -462,7 +448,6 @@ def run_fit(
             logger.debug("run_fit failed for fit %s", index, exc_info=True)
         results.append(entry)
 
-    refresh_gui()
     succeeded = [entry for entry in results if entry.get("ok")]
     if not succeeded:
         raise ToolError(
@@ -602,7 +587,6 @@ def set_parameter(
                 "origin": "agent",
             },
         )
-    refresh_gui()
     result: dict[str, Any] = {"ok": True, "changed": changed}
     if missing:
         result["fits_without_parameter"] = missing
@@ -661,7 +645,6 @@ def set_fit_range(
         fit_object.update()
     except Exception:
         logger.debug("fit.update after range change failed", exc_info=True)
-    refresh_gui()
     return {"ok": True, "fit": index, "fit_range": applied}
 
 

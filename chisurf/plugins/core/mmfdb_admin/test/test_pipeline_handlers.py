@@ -7,6 +7,12 @@ typed wiring), and list runs with operation counts. An unknown id returns an ``e
 
 from __future__ import annotations
 
+from mmfdb.admin.backend.services import (
+    get_pipeline_handler,
+    list_pipeline_runs_handler,
+    list_pipelines_handler,
+)
+
 from chisurf.core.pipeline import (
     Pipeline,
     PipelineEdge,
@@ -14,11 +20,6 @@ from chisurf.core.pipeline import (
     PipelineRun,
     record_pipeline_run,
     save_pipeline,
-)
-from chisurf.plugins.core.mmfdb_admin.backend.services import (
-    get_pipeline_handler,
-    list_pipeline_runs_handler,
-    list_pipelines_handler,
 )
 
 from .conftest import patch_db

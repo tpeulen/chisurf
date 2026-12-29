@@ -1,10 +1,14 @@
 {
-  "_comment": "The emtk shell's Analysis dock: the current fit, its controller (the Qt fit controller's fitting_controls.view.json, actions bound to chisurf.emtk.fit_docks.AnalysisModel) and, below it, the model's own editor (chisurf.emtk.model_editor). The flat parameter table stands in only for a model without an editor.",
+  "_comment": "The emtk shell's Analysis dock: the current fit, its controller (actions bound to chisurf.emtk.fit_docks.AnalysisModel) and, below it, the model's own editor (chisurf.emtk.model_editor). The flat parameter table stands in only for a model without an editor.",
   "title": "Analysis",
   "sections": [
     {
       "type": "info",
       "source": "fit_title",
+      "hidden_when": {
+        "attr": "one_fit",
+        "equals": "true"
+      },
       "wrap": true
     },
     {
@@ -72,6 +76,10 @@
             {
               "type": "choice",
               "attr": "dataset_index",
+              "hidden_when": {
+                "attr": "several_datasets",
+                "equals": "false"
+              },
               "label": "Dataset",
               "style": "combo",
               "options_source": "dataset_options",
@@ -82,36 +90,14 @@
               "type": "value",
               "attr": "result_index",
               "kind": "int",
+              "hidden_when": {
+                "attr": "several_results",
+                "equals": "false"
+              },
               "label": "Result",
               "minimum": 1,
               "call": "result_changed",
               "description": "Which stored result of this fit is shown."
-            },
-            {
-              "type": "value",
-              "kind": "int",
-              "attr": "xmin",
-              "label": "First point",
-              "minimum": 0,
-              "call": "range_changed",
-              "hidden_when": {
-                "attr": "is_2d",
-                "equals": "true"
-              },
-              "description": "Index of the first data point the fit uses."
-            },
-            {
-              "type": "value",
-              "kind": "int",
-              "attr": "xmax",
-              "label": "Last point",
-              "minimum": 0,
-              "call": "range_changed",
-              "hidden_when": {
-                "attr": "is_2d",
-                "equals": "true"
-              },
-              "description": "End of the range: the index after the last data point the fit uses; the point at this index is not used."
             },
             {
               "type": "value",
@@ -169,8 +155,34 @@
         },
         {
           "type": "panel",
-          "n_col": 2,
+          "n_col": 3,
           "sections": [
+            {
+              "type": "value",
+              "kind": "int",
+              "attr": "xmin",
+              "label": "First point",
+              "minimum": 0,
+              "call": "range_changed",
+              "hidden_when": {
+                "attr": "is_2d",
+                "equals": "true"
+              },
+              "description": "Index of the first data point the fit uses."
+            },
+            {
+              "type": "value",
+              "kind": "int",
+              "attr": "xmax",
+              "label": "Last point",
+              "minimum": 0,
+              "call": "range_changed",
+              "hidden_when": {
+                "attr": "is_2d",
+                "equals": "true"
+              },
+              "description": "End of the range: the index after the last data point the fit uses; the point at this index is not used."
+            },
             {
               "type": "toggle",
               "attr": "local_first",

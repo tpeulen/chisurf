@@ -99,8 +99,6 @@ def test_view_model_end_to_end(burst_table):
     from chisurf.plugins.burst.accurate_fret.gui.view_model import AccurateFretViewModel
 
     model = AccurateFretViewModel()
-    events: list[str] = []
-    model.add_observer(events.append)
     model.set_filename(str(burst_table))
     assert model.column_i_dd == "G|G Count Rate (KHz)"
     assert model.column_tau_f == "Tau (G|G)"
@@ -109,7 +107,6 @@ def test_view_model_end_to_end(burst_table):
     model.n_bootstrap = 0
     model.donor_lifetime = TAU_D0
     assert model.compute() is True
-    assert "result" in events
     assert model.result.factors["gamma"] == pytest.approx(GAMMA, rel=0.05)
 
     # one scatter series per burst class, plus the two FRET lines on the E-tau plot

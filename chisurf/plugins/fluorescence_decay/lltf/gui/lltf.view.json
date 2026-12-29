@@ -60,13 +60,13 @@
       "title": "Results",
       "description": "Fitted lifetimes and amplitudes with the fit report.",
       "sections": [
-        {"type": "table","description": "Fitted lifetime components with species fractions and lifetimes in ns.", "source": "lifetime_rows", "height": 96,
+        {"type": "table","description": "Fitted lifetime components with species fractions and lifetimes in ns.", "source": "lifetime_rows", "fit_rows": true, "height": 96,
          "columns": [
            {"key": "component", "label": "Component", "description": "Component number."},
            {"key": "amplitude", "label": "Amplitude", "format": "%.3f", "description": "Species fraction; the fractions sum to 1 (not intensity fractions)."},
            {"key": "lifetime", "label": "Lifetime (ns)", "format": "%.3f", "description": "Fitted lifetime in ns."}
          ]},
-        {"type": "table", "description": "Fitted rotational correlation times of a VV/VH fit, with r∞ when fitted.", "source": "rotation_rows", "height": 50,
+        {"type": "table", "description": "Fitted rotational correlation times of a VV/VH fit, with r∞ when fitted.", "source": "rotation_rows", "fit_rows": true, "height": 50,
          "hidden_when": {"attr": "mode", "equals": "Magic angle"},
          "columns": [
            {"key": "component", "label": "Rotation", "description": "Rotation number, or r∞."},

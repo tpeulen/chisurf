@@ -10,10 +10,9 @@ it is kept when its core holds at least ``min_photons`` photons and is then wide
 ``plus_minus`` photons on each side.
 
 The search itself lives in tttrlib (``TTTR.burst_search_lee``, registry name ``lee``);
-:func:`tttrlib_lee_mask` runs it. The numpy functions here are its definition and the
-fallback for a tttrlib without it.
+:func:`tttrlib_lee_mask` runs it. The numpy functions here are its definition, for the tests.
 
-Parameters follow the burstwise analysis of the legacy Paris software (Info file:
+Parameters follow the burstwise analysis of the Paris software (Info file:
 ``Lee Filter m``, ``s0``; ``Threshold``; ``min. #``; ``+/- photons``), with times in
 milliseconds. Checked against Paris burst tables of an 8-channel HT3 MFD measurement
 (m = 30, s0 = 10 ms, threshold 0.07 ms, min. 60, +/- 7): 146 bursts vs 145, 116
@@ -25,7 +24,7 @@ from __future__ import annotations
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
-__all__ = ["lee_filter", "lee_bursts", "lee_burst_mask", "tttrlib_has_lee", "tttrlib_lee_mask"]
+__all__ = ["lee_filter", "lee_bursts", "lee_burst_mask", "tttrlib_lee_mask"]
 
 
 def lee_filter(dt: np.ndarray, m: int = 30, s0: float = 10.0) -> np.ndarray:
@@ -75,16 +74,6 @@ def lee_burst_mask(macro_times_ms: np.ndarray, **kw) -> np.ndarray:
     return mask
 
 
-def tttrlib_has_lee() -> bool:
-    """Whether the installed tttrlib provides the 'lee' burst search."""
-    import tttrlib
-
-    try:
-        return "lee" in tttrlib.TTTR.burst_search_algorithms()
-    except AttributeError:
-        return False
-
-
 def tttrlib_lee_mask(
     tttr,
     *,
@@ -94,10 +83,7 @@ def tttrlib_lee_mask(
     min_photons: int = 60,
     plus_minus: int = 7,
 ):
-    """Photon mask of tttrlib's 'lee' search (``s0``, ``threshold`` in ms); ``None`` when
-    the installed tttrlib does not provide it."""
-    if not tttrlib_has_lee():
-        return None
+    """Photon mask of tttrlib's 'lee' search (``s0``, ``threshold`` in ms)."""
     bursts = np.asarray(
         tttr.burst_search_by_name(
             "lee",

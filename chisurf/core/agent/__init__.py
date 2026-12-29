@@ -1,6 +1,6 @@
 """LLM agent that operates ChiSurf in plain language.
 
-The package is deliberately Qt-free so the same harness backs the GUI agent
+The package imports no GUI, so the same harness backs the agent
 panel, the ``python -m chisurf.core.agent`` command line, and the tests.
 
 Layout

@@ -1,4 +1,4 @@
-"""The native MMFDB Admin's shell model: connection, login, the rail, dialogs and jumps (Qt-free).
+"""The native MMFDB Admin's shell model: connection, login, the rail, dialogs and jumps (GUI-free).
 
 :class:`AdminModel` is what the toolbar, the menu bar, the rail and the status
 bar of ``gui/app.py`` are drawn over, and the hub every panel talks through:
@@ -232,7 +232,7 @@ class AdminModel:
         self.login_user = ""
         self.status = "Ready"
         self.summary = ""
-        #: The database line of the last status call (the Qt status bar's permanent text).
+        #: The database line of the last status call.
         self.database_summary = ""
         self.registry = build_registry_dict()
         self._dictionary: Any = None
@@ -294,7 +294,7 @@ class AdminModel:
 
             self._dictionary = MmcifDictionary.load_bundled()
             self._schema_map = build_dictionary_schema_map()
-        except Exception as exc:  # noqa: BLE001 - legacy field lists still work
+        except Exception as exc:  # noqa: BLE001 - the entities with a written field list still work
             self.set_status(f"The mmCIF dictionary could not be loaded: {exc}")
 
     def entity_spec(self, key: str):

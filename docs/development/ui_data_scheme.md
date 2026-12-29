@@ -45,7 +45,7 @@ problems = validate_view_spec(json.loads(path.read_text()))  # empty list: no fa
 
 `validate_guide` does the same for a tour. A message names the place in the
 document: `sections/0/sections/2: Additional properties are not allowed
-('rebuild_on_change' was unexpected)`.
+('hide_label' was unexpected)`.
 
 ## The scheme is made from the code
 
@@ -117,15 +117,6 @@ spec = generate_starter_view_spec(my_model)
 ```
 
 The result passes `validate_view_spec`. Change it into the form you want.
-
-(rebuild-on-change)=
-## `rebuild_on_change` is a key of `choice` only
-
-A form is built again when a `choice` with `rebuild_on_change` gets a new
-value. That is safe for a choice between a few modes. A number field or a
-slider does not have the key: the form would be built again in the middle of a
-drag. When a number decides which parameters exist, use `call` and let the
-host refresh the form.
 
 ## Height: tables and editors take what is left
 

@@ -74,7 +74,7 @@ def test_a_structure_arrives_as_a_structure_and_proteinmc_models_it():
     from chisurf.server.services.fits import fit_create
 
     state = SessionState()
-    _load(state, _reader("Modelling", "StructureReader"), PDB)
+    _load(state, _reader("Modelling", "Structure (PDB/mmCIF)"), PDB)
     dataset = state.datasets[0]
     members = list(dataset)
     assert len(members) == 1 and isinstance(members[0], Structure)
@@ -92,7 +92,7 @@ def test_a_named_reader_without_a_record_reads_the_file_on_the_server():
     from chisurf.core.structure import Structure
     from chisurf.server.services.datasets import add_dataset
 
-    _reader("Modelling", "StructureReader")  # registers the experiments
+    _reader("Modelling", "Structure (PDB/mmCIF)")  # registers the experiments
     state = SessionState()
     result = add_dataset(state, reader_name="StructureReader", filename=str(PDB))
     assert result["ok"], result

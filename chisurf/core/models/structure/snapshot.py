@@ -49,7 +49,7 @@ def capture_structure(structure) -> dict | None:
     from chisurf.core.structure import ProteinCentroid, Structure
 
     if not isinstance(structure, Structure):
-        # Legacy callers may provide an atom-bearing structure facade.
+        # Anything with a structured atom table is a structure here.
         atoms = getattr(structure, "atoms", None)
         if not isinstance(atoms, np.ndarray) or not atoms.dtype.names:
             raise ValueError("structural snapshot requires a structured atom table")

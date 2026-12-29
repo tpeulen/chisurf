@@ -1,11 +1,8 @@
 """Every plugin CLI declared in a manifest must reach the ``csc`` command line.
 
-Plugin CLIs were historically registered from a module-level ``cli_entrypoint``
-assignment that ``chisurf/core/cli.py`` finds by AST scan, while the plugin
-contract (``manifest.json``) declares the same thing under ``entrypoints.cli``.
-Plugins that filled in only the manifest — the majority — were silently absent
-from ``csc``. These tests pin the manifest as the authoritative source so the two
-cannot drift apart again.
+``entrypoints.cli`` of ``manifest.json`` is what ``csc`` reads. Some plugins also name their
+command as ``cli_entrypoint`` in ``__init__.py``: ``rattler-recipe/collect_entry_points.py``
+installs those as programs of their own. The two must not drift apart.
 """
 
 from __future__ import annotations

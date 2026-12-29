@@ -71,7 +71,7 @@ def runtime_session_for_database(db: Any) -> Any | None:
         token = load_runtime_session_token(host, port, user_id) if user_id else None
         if not token:
             # The admin plugin maintains a compatible process cache for
-            # in-process clients. Keep this import local so core remains Qt-free.
+            # in-process clients. Keep this import local: core imports no plugin.
             from chisurf.plugins.core.mmfdb_admin.gui.session import cached_token
 
             token = cached_token(host, port, port + 1)

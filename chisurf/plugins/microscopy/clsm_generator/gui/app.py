@@ -20,7 +20,7 @@ from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
     button_row,
-    layout_spec,
+    captioned,
     path_line,
     tool_header,
     window_size,
@@ -47,7 +47,6 @@ LIFETIME_SPEC = {
                 "row_key": "detector",
                 "selected_call": "select_lifetime",
                 "delete_call": "delete_lifetime",
-                "status": True,
                 "columns": [
                     {
                         "key": "detector",
@@ -181,7 +180,7 @@ class ClsmGeneratorApp(ImApp):
                 if sec.get("kind") == "float" and not sec.get("step"):
                     decimals = int(sec.get("decimals", 2))
                     sec["step"] = 10.0 ** -(decimals if decimals <= 2 else decimals - 1)
-        self.simulation_spec = layout_spec({"sections": [panel]})
+        self.simulation_spec = {"sections": [panel]}
         self.forms = {
             k: FormState(on_used=lambda n: self.tour.notify_used(n))
             for k in ("lifetimes", "simulation")
@@ -407,11 +406,9 @@ class ClsmGeneratorApp(ImApp):
         if pressed:
             self.tour.notify_used(pressed)
         self.draw_input("settings", "Load settings", "Load settings")
-        im.align_text_to_frame_padding()
-        im.text(tr("Output format"))
-        im.same_line(120)
-        im.set_next_item_width(120)
-        _, index = im.combo("##output_format", FORMATS.index(self.output_format), list(FORMATS))
+        _, index = captioned(
+            im.combo, "Output format", FORMATS.index(self.output_format), list(FORMATS)
+        )
         self.output_format = FORMATS[index]
         self.remember("output_format")
         im.set_item_tooltip(
@@ -454,11 +451,7 @@ class ClsmGeneratorApp(ImApp):
         index = next(
             (i for i, entry in enumerate(entries) if entry["id"] == self.model.current_view), 0
         )
-        im.align_text_to_frame_padding()
-        im.text(tr("Map"))
-        im.same_line(80)
-        im.set_next_item_width(-1)
-        edited, index = im.combo("##map", index, [entry["label"] for entry in entries])
+        edited, index = captioned(im.combo, "Map", index, [entry["label"] for entry in entries])
         self.remember("map")
         im.set_item_tooltip(
             tr("Browse input brightness, each detector lifetime and reconstructed photon counts.")

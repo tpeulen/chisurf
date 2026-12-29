@@ -41,8 +41,7 @@ class BurstDriver(SatDriver):
 def make_input_container(folder, ranges, name="measurement"):
     """A measurement ``.pto`` with one burst-search run of *ranges* — the tool's sanctioned input.
 
-    Legacy ``.bst``/``.bur`` layouts are no longer inputs; tests build what the
-    GUI accepts: a stream (the BH SPC-132 sample) packed into a container with
+    A stream (the BH SPC-132 sample) packed into a container with
     one run whose burst table carries *ranges* (``first, last`` photon indices).
     Returns ``(raw_stream, container)``.
     """

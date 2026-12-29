@@ -5,10 +5,6 @@ from __future__ import annotations
 import copy
 from typing import TYPE_CHECKING, Any
 
-from chisurf.plugins.emtk_layout import (
-    layout_spec,  # noqa: F401 - re-exported for apps that lay out their spec
-)
-
 if TYPE_CHECKING:
     # Both mixins go in front of an ImagingToolApp and use its model, tour,
     # docks, windows and item rectangles.

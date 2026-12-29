@@ -1,6 +1,6 @@
 """The editor's AI assistant (emtk ``ChatModel`` / ``ChatGui``) wired to the ChiSurf agent.
 
-Ported from the retired Qt ``AgentPanelWidget`` tests: the modes and their tool tiers, the
+The modes and their tool tiers, the
 greeting, the transcript of a tool run, the provider status, sessions, example prompts.
 """
 

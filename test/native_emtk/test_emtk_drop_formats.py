@@ -147,6 +147,8 @@ def test_an_unclear_file_gets_a_modal_settings_window_that_remembers(shell, tmp_
     assert window.modal and window.path == str(first) and window.queue == [str(second)]
     driver.frame(2)
     assert window.window.modal and window.window.open  # drawn as a modal (washed, blurred)
+    texts = [text[5] for text in driver.painter.texts]
+    assert "File: a.odd" in texts and not any(str(tmp_path) in t for t in texts), "a name, no path"
     assert shell._plugin_at(650, 450) is None  # nothing behind it takes input
     window.experiment, window.reader_name = "TCSPC", "TXT/CSV"
     shared = next(r for r in experiments["TCSPC"].readers if r.name == "TXT/CSV")

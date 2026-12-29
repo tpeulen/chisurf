@@ -392,9 +392,10 @@ device's channels when the run starts (the setup summary says so).
 During a run Record finds the excitation pulses in the live decays (after 5000 photons, and again
 whenever the count has doubled) and holds the windows against them. When they do not match -- a
 window outside the range, a pulse in no window, a boundary inside a pulse, two pulses in one
-window -- a warning appears under **Experiment setup** with **Update windows** (the next run uses
-the detected ones; this run is recorded whole and can be re-analysed) and **Keep** (asked again
-only when the decays show another pulse pattern). Nothing changes silently and the run goes on.
+window -- a warning appears under **Run** in the Acquisition panel, and with its details in the
+Settings under **Experiment setup**, with **Update windows** (the next run uses the detected ones;
+this run is recorded whole and can be re-analysed) and **Keep** (asked again only when the decays
+show another pulse pattern). Nothing changes silently and the run goes on.
 One pulse only is an info line: a donor-only sample or not PIE, windows not checked. The detectors'
 micro-time gates are converted and checked with the windows (a gate that hides a pulse is
 offered opened to the whole range). A **µs-ALEX** run is checked on its first photons' macro

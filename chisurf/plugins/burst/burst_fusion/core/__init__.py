@@ -1,4 +1,4 @@
-"""Qt-free burst-fusion computation."""
+"""GUI-free burst-fusion computation."""
 
 from .fusion import (
     FusionError,
@@ -6,7 +6,7 @@ from .fusion import (
     bur_files,
     fuse_folder,
     read_measurements,
-    write_fused_analysis,
+    write_fused_runs,
 )
 
 __all__ = [
@@ -15,5 +15,5 @@ __all__ = [
     "bur_files",
     "fuse_folder",
     "read_measurements",
-    "write_fused_analysis",
+    "write_fused_runs",
 ]

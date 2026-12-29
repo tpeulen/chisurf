@@ -4,7 +4,7 @@ title: Tool windows, layout and first steps
 description: The order every tool window follows (header, input, settings, run, status, result, export), the helpers that draw it, how a tool behaves as a step of a workflow, how a control that cannot act says why, and the rules the sweep checks.
 resource: chisurf/plugins/emtk_layout.py
 tags: [gui, emtk, autoform, conventions, usability]
-timestamp: '2026-12-28T00:00:00Z'
+timestamp: '2026-12-29T00:00:00Z'
 ---
 
 # Where to pick this up
@@ -112,6 +112,33 @@ model, or by naming the methods of its `SnapshotJob` that may be ended:
 once and shows what it showed before, the thread ends at its next progress message (`notify`). Do not name a
 method that writes one big file or changes a store. The compute sweep reports a job of more than five
 seconds without a Stop (`no stop`).
+
+A model needs observers only when its job reports while it runs: `SnapshotJob` puts its listener into
+`_observers` of the copy, and each `model.notify(...)` moves the model's `status_text` to the busy line
+(the updater's messages). A model without `notify` is merged back and told nothing.
+
+# Room
+
+Corner radii, gaps, paddings and the weight of the text belong to emtk's themes (`emtk.style.METRICS`,
+`im.get_style()`); a number of pixels in a tool is wrong in the next theme.
+
+- A form lays its fields out itself: numbers and short choices stand side by side in even columns, all panels share
+  one caption column. A spec gives a number or a choice no `width`; `chisurf/plugins/emtk_layout.py` has the helpers a tool
+  draws beside its form with (`captioned`, `field_beside`, `number_width`).
+- The height of a bar is `im.get_frame_height()` and the window's padding, never a constant.
+- A table is as high as its rows (`"fit_rows": true`, `height` is its largest height). Two lists in one dock
+  share the height by their rows (`DatasetsModel.share_by_rows`), until the user drags the grip.
+- `"selection_note": false` in a table whose tooltip says the same: the note keeps two empty lines.
+- A single button stands in the row of the field it belongs to (`"type": "row"`, `"n_col": 2`), not in a row of
+  its own. The Input section draws *Use selected* and *Load example* in one row with the hint.
+- A field with one choice is hidden (*Show* with one kind of data, *Result* with one result).
+- A message is written once: the main window's status bar has it, a dock repeats failures only.
+- Buttons take the width of their captions. Nothing is measured with a fixed number of letters or pixels:
+  another language and the bold interface font are wider.
+
+`test/e2e/clipped.py` finds the texts a person cannot read to their end at 1100 x 720 and 1500 x 900; the click test
+runs it in every tool (phase `clipped`). The cells of a table, typed text, dock titles and parts that
+scroll sideways are left out. `test/native_emtk/test_emtk_shell_space.py` holds the rules of the main window.
 
 # Texts
 

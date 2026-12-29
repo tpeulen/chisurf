@@ -26,35 +26,14 @@ This plugin implements MLE-based lifetime analysis specifically optimized for bu
 experiments, allowing researchers to extract reliable lifetime information even from datasets with limited photon 
 statistics.
 
-## Requirements
-
-- Python packages:
-  - numpy
-  - scipy
-  - matplotlib
-  - tttrlib (for TTTR file handling)
-  - lmfit (for optimization algorithms)
-
 ## Usage
 
-1. Launch the plugin from the ChiSurf menu: Single-Molecule > Burst MLE Lifetime Analysis
-2. Load burst data:
-   - Import TTTR files
-   - Load or create burst selection files
-3. Configure analysis parameters:
-   - Select detector channels
-   - Set microtime ranges
-   - Configure IRF handling
-   - Adjust background correction
-4. Set up MLE parameters:
-   - Define lifetime model (single or multi-exponential)
-   - Configure optimization settings
-5. Run the analysis
-6. Visualize and evaluate results:
-   - Lifetime distributions
-   - Fit quality metrics
-   - Parameter confidence intervals
-7. Export results for further analysis or reporting
+1. Open **Spectroscopy → Single-Molecule → Burst Analysis** and its step **Burst MLE**.
+2. Take the bursts from the step before, or add the `.pto` container of a measurement with a stored burst search.
+3. Choose the detector windows, the micro-time range, the IRF and the background.
+4. Choose the fit model and press **Fit bursts**. The results go into the burst run of the container.
+
+The steps with pictures are in the guide `docs/guides/21_lifetime_from_bursts.md`; the window has its own **Help**.
 
 ## Applications
 

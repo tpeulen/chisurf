@@ -6,7 +6,7 @@ are the analysis record, in four tabs: *Analysis* (id, type, sample and
 conditions), *Metadata* (key / value rows), *External data* (where the raw data
 is) and *Export* (the flrCIF preview, copy and save). They are declared in
 ``fitinfo_settings.view.json`` and drawn by emtk; the rows of the two tables
-are the Qt-free models :class:`MetadataRows` and :class:`ExternalRows`.
+are the models :class:`MetadataRows` and :class:`ExternalRows`.
 """
 
 from __future__ import annotations
@@ -233,80 +233,6 @@ class ExternalRows(_Rows):
         )
 
 
-class _ReadOnlyBridge:
-    """The analysis-id line: ``setText`` fills the emtk field, ``text`` reads it."""
-
-    def __init__(self, form, attribute: str) -> None:
-        self._form = form
-        self._attribute = attribute
-
-    def setText(self, text: str) -> None:  # noqa: N802 - Qt's spelling
-        getattr(self._form, f"set_{self._attribute}")(str(text))
-
-    def text(self) -> str:
-        return getattr(self._form, self._attribute).text
-
-
-class _LineBridge:
-    """A one-line field: the Qt ``text``/``setText`` surface on the emtk form."""
-
-    def __init__(self, form, attribute: str, reader: Callable[[], str]) -> None:
-        self._form = form
-        self._attribute = attribute
-        self._reader = reader
-
-    def setText(self, text: str) -> None:  # noqa: N802 - Qt's spelling
-        getattr(self._form, f"set_{self._attribute}")(str(text))
-
-    def text(self) -> str:
-        return self._reader()
-
-
-class _SampleComboBridge:
-    """The editable sample combo: Qt's surface over the emtk EditableComboBox."""
-
-    def __init__(self, page) -> None:
-        self._page = page
-
-    @property
-    def _combo(self):
-        return self._page.analysis_form.sample
-
-    def setEditText(self, text: str) -> None:  # noqa: N802 - Qt's spelling
-        self._combo.set_text(str(text))
-        self._page._update_sample_uuid_display()
-        self._page._on_changed()
-
-    def currentText(self) -> str:  # noqa: N802 - Qt's spelling
-        return self._combo.text
-
-
-class _UuidLabelBridge:
-    """The sample-UUID line: Qt's ``setText``/``text`` on the form's caption."""
-
-    def __init__(self, form) -> None:
-        self._form = form
-
-    def setText(self, text: str) -> None:  # noqa: N802 - Qt's spelling
-        self._form.set_uuid(str(text))
-
-    def text(self) -> str:
-        return self._form.uuid_text
-
-
-class _DetailBridge:
-    """A detail editor: the QPlainTextEdit surface on an emtk detail editor."""
-
-    def __init__(self, detail) -> None:
-        self._detail = detail
-
-    def setPlainText(self, text: str) -> None:  # noqa: N802 - Qt's spelling
-        self._detail.set_text(str(text))
-
-    def toPlainText(self) -> str:  # noqa: N802 - Qt's spelling
-        return self._detail.text
-
-
 class FitInfo(plotbase.Plot):
     """The *Info* page: the fit's report; its settings are the analysis record."""
 
@@ -423,13 +349,6 @@ class FitInfo(plotbase.Plot):
             return self.db.get_analysis_metadata(self.analysis_id)
         return dict(getattr(self.fit, "flr_metadata", self._memory_metadata))
 
-    def _set_metadata(self, metadata):
-        if self.db is not None:
-            self.db.set_analysis_metadata(self.analysis_id, metadata)
-        else:
-            self._memory_metadata = dict(metadata)
-            self.fit.flr_metadata = self._memory_metadata
-
     @staticmethod
     def _is_tttr_stream(stream: dict) -> bool:
         """Check if a photon stream originates from a TTTR file format.
@@ -482,15 +401,6 @@ class FitInfo(plotbase.Plot):
             on_generate_uuid=self._generate_sample_uuid,
             on_changed=self._on_changed,
         )
-        # Bridges: every existing reader/writer keeps its vocabulary.
-        self.analysis_id_edit = _ReadOnlyBridge(self.analysis_form, "analysis_id")
-        self.method_edit = _LineBridge(
-            self.analysis_form, "method", self.analysis_form.method_value
-        )
-        self.sample_combo = _SampleComboBridge(self)
-        self.sample_uuid_label = _UuidLabelBridge(self.analysis_form)
-        self.sample_details_edit = _DetailBridge(self.analysis_form.sample_details)
-        self.condition_details_edit = _DetailBridge(self.analysis_form.condition_details)
         # The model hint prefills the analysis type.
         model = getattr(self.fit, "model", None)
         if model is not None:
@@ -507,34 +417,36 @@ class FitInfo(plotbase.Plot):
 
     def _generate_sample_uuid(self):
         new_uuid = str(uuid.uuid4())
-        self.sample_uuid_label.setText(new_uuid)
+        self.analysis_form.set_uuid(new_uuid)
         self._on_changed()
 
     # -- the Analysis tab's typed-input surface (tests and helpers) ----- #
     def sample_type(self, text: str) -> None:
         """Type a sample id into the emtk combo, as a user would."""
-        self.sample_combo.setEditText(text)
+        self.analysis_form.sample.set_text(str(text))
+        self._update_sample_uuid_display()
+        self._on_changed()
 
     def method_type(self, text: str) -> None:
-        self.method_edit.setText(text)
+        self.analysis_form.set_method(text)
 
     def sample_details_type(self, text: str) -> None:
-        self.sample_details_edit.setPlainText(text)
+        self.analysis_form.sample_details.set_text(text)
 
     def condition_details_type(self, text: str) -> None:
-        self.condition_details_edit.setPlainText(text)
+        self.analysis_form.condition_details.set_text(text)
 
     def method_value(self) -> str:
-        return self.method_edit.text()
+        return self.analysis_form.method.text
 
     def sample_value(self) -> str:
-        return self.sample_combo.currentText()
+        return self.analysis_form.sample.text
 
     def sample_details_value(self) -> str:
-        return self.sample_details_edit.toPlainText()
+        return self.analysis_form.sample_details.text
 
     def condition_details_value(self) -> str:
-        return self.condition_details_edit.toPlainText()
+        return self.analysis_form.condition_details.text
 
     def sample_count(self) -> int:
         return len(self.analysis_form.sample.options)
@@ -548,17 +460,17 @@ class FitInfo(plotbase.Plot):
         self._on_changed()
 
     def _update_sample_uuid_display(self):
-        sid = self.sample_combo.currentText().strip()
+        sid = self.analysis_form.sample.text.strip()
         if not sid:
-            self.sample_uuid_label.setText("")
+            self.analysis_form.set_uuid("")
             return
         if self.db is not None:
             row = self.db.get_sample(sid)
             if row and row.get("sample_uuid"):
-                self.sample_uuid_label.setText(row["sample_uuid"])
+                self.analysis_form.set_uuid(row["sample_uuid"])
                 return
         # New sample: auto-generate UUID
-        self.sample_uuid_label.setText(str(uuid.uuid4()))
+        self.analysis_form.set_uuid(str(uuid.uuid4()))
 
     def _iter_fit_members(self) -> list[Any]:
         """Return grouped fits or the current fit as a one-item list."""
@@ -692,11 +604,6 @@ class FitInfo(plotbase.Plot):
             self.fit.flr_photon_streams = self._memory_streams
         self._update_cif_preview(full=False)
 
-    def add_external_data(self, path: str, file_format: str | None = None) -> None:
-        """Add an external data reference to the external data table."""
-        self.external._add(file_path=str(path), file_format=file_format or "")
-        self._on_external_table_changed()
-
     # ── Export tab ────────────────────────────────────────────────
 
     def export_full_preview(self) -> None:
@@ -707,7 +614,7 @@ class FitInfo(plotbase.Plot):
         """Copy the preview to the clipboard."""
         from emtk import clipboard
 
-        clipboard.copy(self.cif_preview.toPlainText())
+        clipboard.copy(self.cif_preview.text)
 
     def export_save(self) -> None:
         """Ask where to save the preview (an emtk file dialog in the Export tab)."""
@@ -722,9 +629,9 @@ class FitInfo(plotbase.Plot):
 
     def _write_cif(self, path: str) -> None:
         try:
-            Path(path).write_text(self.cif_preview.toPlainText(), encoding="utf-8")
+            Path(path).write_text(self.cif_preview.text, encoding="utf-8")
         except Exception as exc:
-            self.cif_preview.setPlainText(f"(save failed: {exc})")
+            self.cif_preview.set_text(f"(save failed: {exc})")
 
     def _get_tttr_entries_from_data_curve(self) -> dict[str, str]:
         """Parse TTTR header JSON from the first TTTR-sourced data curve.
@@ -766,7 +673,7 @@ class FitInfo(plotbase.Plot):
         tttr_data = self._get_tttr_entries_from_data_curve()
         has_analysis_meta = bool(self._memory_metadata or self._get_metadata())
         if self.db is None and not has_analysis_meta and not tttr_data:
-            self.cif_preview.setPlainText("(no data to export)")
+            self.cif_preview.set_text("(no data to export)")
             return
         if not full:
             lines = ["mmCIF preview (metadata only)", ""]
@@ -787,7 +694,7 @@ class FitInfo(plotbase.Plot):
                 lines.append("(no metadata)")
             lines.append("")
             lines.append(f"Click {Glyphs.REFRESH} to compute full mmCIF with embedded small data.")
-            self.cif_preview.setPlainText("\n".join(lines))
+            self.cif_preview.set_text("\n".join(lines))
             return
         try:
             buf = io.StringIO()
@@ -846,7 +753,7 @@ class FitInfo(plotbase.Plot):
                             )
             text = buf.getvalue()
             if not text.strip():
-                self.cif_preview.setPlainText("(empty — no data to export)")
+                self.cif_preview.set_text("(empty — no data to export)")
                 return
             # Validate with ihm CifTokenReader
             try:
@@ -866,31 +773,33 @@ class FitInfo(plotbase.Plot):
                 valid = False
                 val_msg = str(val_err)
             if valid:
-                self.cif_preview.setPlainText(text + "\n# ✅ mmCIF validates OK")
+                self.cif_preview.set_text(text + "\n# ✅ mmCIF validates OK")
             else:
-                self.cif_preview.setPlainText(text + f"\n# ⚠️ Validation: {val_msg}")
+                self.cif_preview.set_text(text + f"\n# ⚠️ Validation: {val_msg}")
         except Exception as exc:
-            self.cif_preview.setPlainText(f"(preview failed: {exc})")
+            self.cif_preview.set_text(f"(preview failed: {exc})")
 
     # ── Refresh ──────────────────────────────────────────────────
 
     def _reload_record(self):
         self._suppress_change = True
-        self.analysis_id_edit.setText(self.analysis_id)
+        self.analysis_form.analysis_id.set_text(self.analysis_id)
         if self.db is not None:
             row = self.db.conn.execute(
                 "SELECT * FROM flr_fret_analysis WHERE analysis_id = ?", (self.analysis_id,)
             ).fetchone()
             if row:
-                self.method_edit.setText(row["type"] or row["method"] or self.method_edit.text())
-                self.sample_combo.setEditText(row["sample_id"] or self.analysis_id)
-                self.sample_details_edit.setPlainText(row["details"] or "")
+                self.analysis_form.set_method(
+                    row["type"] or row["method"] or self.analysis_form.method.text
+                )
+                self.sample_type(row["sample_id"] or self.analysis_id)
+                self.analysis_form.sample_details.set_text(row["details"] or "")
             condition = self.db.conn.execute(
                 "SELECT * FROM flr_sample_condition WHERE condition_id = ?",
                 (f"condition_{self.analysis_id}",),
             ).fetchone()
             if condition:
-                self.condition_details_edit.setPlainText(condition["details"] or "")
+                self.analysis_form.condition_details.set_text(condition["details"] or "")
         self._update_sample_uuid_display()
         # Metadata table
         metadata = self._get_metadata()
@@ -908,24 +817,24 @@ class FitInfo(plotbase.Plot):
         if not hasattr(self, "_suppress_change") or self._suppress_change:
             return
         if self.db is not None:
-            sample_id = self.sample_combo.currentText().strip() or None
+            sample_id = self.analysis_form.sample.text.strip() or None
             # Ensure sample exists in DB
             if sample_id and self.db.get_sample(sample_id) is None:
-                suuid = self.sample_uuid_label.text().strip() or None
+                suuid = self.analysis_form.uuid_text.strip() or None
                 self.db.add_sample(sample_id, uuid=suuid)
                 self._populate_sample_combo()
             self.db.update_analysis_record(
                 self.analysis_id,
-                type=self.method_edit.text().strip() or None,
-                method=self.method_edit.text().strip() or None,
+                type=self.analysis_form.method.text.strip() or None,
+                method=self.analysis_form.method.text.strip() or None,
                 sample_id=sample_id,
-                details=self.sample_details_edit.toPlainText().strip() or None,
+                details=self.analysis_form.sample_details.text.strip() or None,
             )
             self.db.conn.execute(
                 "INSERT OR REPLACE INTO flr_sample_condition (condition_id, details) VALUES (?, ?)",
                 (
                     f"condition_{self.analysis_id}",
-                    self.condition_details_edit.toPlainText().strip(),
+                    self.analysis_form.condition_details.text.strip(),
                 ),
             )
             self.db.set_analysis_metadata(self.analysis_id, self.metadata_editor.as_dict())
@@ -977,16 +886,16 @@ class FitInfo(plotbase.Plot):
             lines.append("DB-backed metadata")
         else:
             lines.append("In-memory metadata")
-        lines.append(f"  type: {self.method_edit.text().strip() or '?'}")
-        sample_id = self.sample_combo.currentText().strip() or self.analysis_id
+        lines.append(f"  type: {self.analysis_form.method.text.strip() or '?'}")
+        sample_id = self.analysis_form.sample.text.strip() or self.analysis_id
         lines.append(f"  sample: {sample_id}")
-        suuid = self.sample_uuid_label.text().strip()
+        suuid = self.analysis_form.uuid_text.strip()
         if suuid:
             lines.append(f"  uuid: {suuid}")
-        sd = self.sample_details_edit.toPlainText().strip()
+        sd = self.analysis_form.sample_details.text.strip()
         if sd:
             lines.append(f"  details: {sd}")
-        cd = self.condition_details_edit.toPlainText().strip()
+        cd = self.analysis_form.condition_details.text.strip()
         if cd:
             lines.append(f"  condition: {cd}")
         if meta:
@@ -1001,6 +910,6 @@ class FitInfo(plotbase.Plot):
             for s in streams:
                 fp = s.get("file_path") or ""
                 lines.append(f"  path={fp}")
-        self.textedit.setPlainText("\n".join(lines))
+        self.textedit.set_text("\n".join(lines))
         self._reload_record()
         self._update_cif_preview(full=False)

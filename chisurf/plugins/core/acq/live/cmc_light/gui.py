@@ -1,6 +1,6 @@
 """emtk control panel for the cmc-light ALEX source.
 
-    python -m cmc_light            # emtk window; ``run`` puts it in emtk.qt_host, so qtpy + a Qt binding host it
+    python -m cmc_light            # the window (:func:`run`)
     python -m cmc_light --sim      # start connected to the simulator
 
 The GUI thread only draws. Every instrument call goes through ``DeviceWorker``,
@@ -2174,17 +2174,16 @@ class LaserGui:
 # --------------------------------------------------------------------------- #
 TOOLBAR_H = 30.0
 
-QT_KEY_RETURN, QT_KEY_ENTER = 0x01000004, 0x01000005
+KEY_RETURN, KEY_ENTER = 0x01000004, 0x01000005
 
 
-def qt_key_text(key, text):
+def key_text(key, text):
     """Text that should be *typed* for a key press.
 
-    Qt attaches text to editing keys too (Backspace '\\x08', Delete '\\x7f', Tab...).
-    emtk treats any text as typing, so Backspace/Delete did nothing. Special keys
-    carry no text; Return keeps '\\r', which the fields use as 'confirm'.
+    A host attaches text to editing keys too (Backspace '\\x08', Delete '\\x7f', Tab...),
+    which is no typing. Special keys carry no text; Return keeps '\\r', which the fields use as 'confirm'.
     """
-    if int(key) in (QT_KEY_RETURN, QT_KEY_ENTER):
+    if int(key) in (KEY_RETURN, KEY_ENTER):
         return "\r"
     if int(key) >= 0x01000000:
         return ""
@@ -2783,7 +2782,7 @@ class App:
         if (
             top is not None
             and top.key == "table"
-            and self.panel.sheet.key(key, qt_key_text(key, text), modifiers)
+            and self.panel.sheet.key(key, key_text(key, text), modifiers)
         ):
             return True
         if top is not None and top.key == "help" and key in (keys.KEY_PAGE_UP, keys.KEY_PAGE_DOWN):
@@ -2809,7 +2808,7 @@ class App:
                 return True
         target = top.io if top is not None else self.toolbar_io
         target.key = int(key)
-        target.text = qt_key_text(key, text)
+        target.text = key_text(key, text)
         return True
 
 

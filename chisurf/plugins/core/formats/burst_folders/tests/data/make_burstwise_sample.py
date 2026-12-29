@@ -1,4 +1,4 @@
-"""Regenerate the synthetic legacy burstwise sample the plugin tests read.
+"""Regenerate the synthetic burst folder the plugin tests read.
 
 The writer is the shipped :mod:`chisurf.plugins.core.formats.burst_folders.sample`
 (the plugin's Load example writes the same bytes into the settings cache); this

@@ -21,7 +21,7 @@ Four ideas carry it:
 4. **Three composable scoring sources over one model core** — individual bursts,
    marginalized 2D histograms, and pooled per-bin decays.
 
-Qt-free throughout: the GUI, the CLI and the experiment reader are surfaces over
+The GUI, the CLI and the experiment reader are surfaces over
 this package, never the other way round.
 """
 

@@ -44,8 +44,8 @@ Classifier
 The analyses themselves are declared, not coded: ``variance_analyses.yaml`` names each one's
 streams, statistic, slicing, clock, dispersion and stored columns, and :func:`analyse` /
 :func:`analyse_run` compute any of them. The slicing and the bound are ``tttrlib.BurstVariance``
-(C++, parallel over bursts); while the installed tttrlib lacks it, a NumPy implementation of the
-same definitions runs instead and logs a warning once. The theory page is
+(C++, parallel over bursts); masks given without a TTTR object go through a NumPy implementation
+of the same definitions. The theory page is
 ``docs/concepts/burst_variance.md``.
 """
 
@@ -61,11 +61,6 @@ import numpy as np
 if TYPE_CHECKING:
     from chisurf.plugins.core.formats.fluorescence.run_background import RunRates
 
-try:
-    from chisurf import logging
-except ImportError:  # pragma: no cover - standalone use
-    import logging
-
 __all__ = [
     "ANALYSES",
     "AnalysisResult",
@@ -80,7 +75,6 @@ __all__ = [
     "column",
     "columns_of",
     "detectors_of",
-    "native_engine",
     "read",
     "runnable",
     "shot_noise_sd",
@@ -215,36 +209,6 @@ def statistic(a, n, kind: str = "ratio", g_factor: float = 1.0, l1: float = 0.0,
         return (a - g_factor * b) / ((1.0 - 3.0 * l2) * a + (2.0 - 3.0 * l1) * g_factor * b)
 
 
-_WARNED = False
-
-
-def native_engine():
-    """``tttrlib.BurstVariance``, or None when the installed tttrlib predates it."""
-    try:
-        import tttrlib
-    except ImportError:  # pragma: no cover
-        return None
-    return getattr(tttrlib, "BurstVariance", None)
-
-
-def _native_supports(engine, kind: str) -> bool:
-    """Whether *engine* has what a computation needs (statistic and slice durations are newer)."""
-    if engine is None:
-        return False
-    return hasattr(engine, "set_statistic") or kind == "ratio"
-
-
-def _warn_fallback() -> None:
-    global _WARNED
-    if not _WARNED:
-        _WARNED = True
-        logging.warning(
-            "burst variance: the installed tttrlib has no BurstVariance (or not its statistic "
-            "option); the NumPy implementation of the same slicing runs instead (slower; static "
-            "bounds from NumPy's generator). Rebuild tttrlib."
-        )
-
-
 def burst_variance(
     first: np.ndarray,
     last: np.ndarray,
@@ -294,8 +258,7 @@ def burst_variance(
     kind : {"ratio", "anisotropy"}
         The slice statistic (:func:`statistic`); *g_factor*, *l1*, *l2* for the anisotropy.
     native : bool, optional
-        Force (True) or refuse (False) the tttrlib engine; default: tttrlib when it has what the
-        computation needs and *tttr* is given.
+        Force (True) or refuse (False) the tttrlib engine; default: tttrlib when *tttr* is given.
 
     Returns
     -------
@@ -316,25 +279,19 @@ def burst_variance(
             raise ValueError("time slicing needs window_ticks > 0")
     elif int(photons_per_slice) < 1:
         raise ValueError("photons_per_slice must be >= 1")
-    engine = native_engine()
-    capable = _native_supports(engine, kind)
-    use_native = (
-        capable and tttr is not None and mask_a.size > 0 if native is None else bool(native)
-    )
-    if use_native and (not capable or tttr is None):
-        raise RuntimeError("the tttrlib BurstVariance engine (with this statistic) needs a TTTR")
-    if not use_native and native is None and not capable:
-        _warn_fallback()
+    use_native = tttr is not None and mask_a.size > 0 if native is None else bool(native)
+    if use_native and tttr is None:
+        raise RuntimeError("the tttrlib BurstVariance engine needs a TTTR")
     stat: dict[str, Any] = dict(kind=kind, g_factor=float(g_factor), l1=float(l1), l2=float(l2))
     if use_native:
+        import tttrlib
+
+        engine = tttrlib.BurstVariance
         bv = engine(tttr)
         bv.set_masks(np.ascontiguousarray(mask_a, np.uint8), np.ascontiguousarray(mask_b, np.uint8))
         if time_axis is not None:
             bv.set_time_axis(np.ascontiguousarray(time_axis, np.int64))
-        if hasattr(bv, "set_statistic"):
-            bv.set_statistic(
-                1 if kind == "anisotropy" else 0, stat["g_factor"], stat["l1"], stat["l2"]
-            )
+        bv.set_statistic(1 if kind == "anisotropy" else 0, stat["g_factor"], stat["l1"], stat["l2"])
         bv.compute(
             np.ascontiguousarray(np.stack([first, last], axis=1), np.int64),
             int(engine.TIME if mode == "time" else engine.PHOTONS),
@@ -346,16 +303,8 @@ def burst_variance(
             int(min_slices),
             int(ddof),
         )
-        pooled = (
-            np.asarray(bv.get_pooled_statistic(), float)
-            if hasattr(bv, "get_pooled_statistic")
-            else bv.ratio
-        )
-        duration = (
-            np.asarray(bv.get_slice_duration(), float)
-            if hasattr(bv, "get_slice_duration") and time_axis is not None
-            else None
-        )
+        pooled = np.asarray(bv.get_pooled_statistic(), float)
+        duration = None if time_axis is None else np.asarray(bv.get_slice_duration(), float)
         result = VarianceResult(
             mean=bv.mean,
             sd=bv.sd,
@@ -567,10 +516,8 @@ def static_bound(
     """
     native = getattr(result, "_native", None)
     rates = tuple(float(v) for v in background) if background else (0.0, 0.0)
-    if native is not None and (rates == (0.0, 0.0) or hasattr(native, "get_slice_duration")):
-        args = [float(quantile), int(n_mc), int(seed), float(dispersion), int(result.ddof)]
-        if hasattr(native, "get_slice_duration"):
-            args += list(rates)
+    if native is not None:
+        args = [float(quantile), int(n_mc), int(seed), float(dispersion), int(result.ddof), *rates]
         return np.asarray(native.static_bound(*args), dtype=float)
     p = np.asarray(result.ratio, dtype=float)
     bound = np.full(p.size, np.nan)
@@ -966,7 +913,7 @@ def analyse(
                 lasts[rows],
                 mask_a,
                 mask_b,
-                tttr=tttr if native_engine() is not None else None,
+                tttr=tttr,
                 min_photons=int(settings.get("min_photons", 1)),
                 min_slices=int(settings.get("min_slices", 2)),
                 ddof=int(settings["ddof"]),
@@ -1030,7 +977,7 @@ def analyse(
             "dispersion": float(phi0),
             "background_khz": dict(background_khz or {}) or None,
             "clock": clock_info,
-            "engine": "tttrlib" if native_engine() is not None else "numpy",
+            "engine": "tttrlib",
             **{f"class_{k}": v for k, v in summary(classes).items()},
         }
         out[det] = AnalysisResult(
@@ -1148,7 +1095,7 @@ def analyse_run(
     use_background: bool = True,
     file_type: str | None = None,
 ) -> tuple[dict[str, dict[str, AnalysisResult]], list[str]]:
-    """The declared analyses of a burst *run* (a container run, or a legacy burst folder).
+    """The declared analyses of a burst *run* (a container run, or a burst folder).
 
     Parameters
     ----------

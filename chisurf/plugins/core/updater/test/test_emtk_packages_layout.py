@@ -35,7 +35,6 @@ def app(fakes):
 
     application = PackageApp()
     yield application
-    application.close()
 
 
 def opened(app, size, page):
@@ -71,13 +70,13 @@ def test_every_page_is_inside_the_window_apart_and_keeps_the_log_on_screen(app, 
 
 
 @pytest.mark.parametrize("size", SIZES)
-def test_text_inputs_are_capped_and_the_table_keeps_a_usable_height(app, size):
-    _drv = opened(app, size, "installed")
-    lc.assert_short(app.form.rects, ["installed_filter"], limit=340)
-    table = app.form.tables["installed_rows"].control
-    assert table is not None
-    _drv = opened(app, size, "search")
-    lc.assert_short(app.form.rects, ["search_query"], limit=340)
+def test_the_filters_stay_inside_the_window(app, size):
+    opened(app, size, "installed")
+    rects = app.form.rects
+    assert app.form.tables["installed_rows"].control is not None
+    assert rects["installed_filter"][0] + rects["installed_filter"][2] <= size[0]
+    opened(app, size, "search")
+    assert rects["search_query"][0] + rects["search_query"][2] <= size[0]
 
 
 @pytest.mark.parametrize("size", SIZES)

@@ -87,14 +87,11 @@ sends an event.
 |--------|---------|
 | `chisurf.fits` | the fits of this process |
 | `chisurf.imported_datasets` | the datasets of this process |
-| `chisurf.cs` | the main window, when there is one |
 | `chisurf.experiment` | the experiments by name |
 | `chisurf.working_path` | the folder file dialogs start in |
 | `chisurf.history` | the history of the session |
 | `chisurf.settings` | the settings |
 | `chisurf.action_dispatcher`, `chisurf.action_registry` | the dispatcher and the registry of the actions |
-| `chisurf.action_catalog()` | every action with its payload scheme |
-| `chisurf.action_execute(name, payload)` | run an action by name |
 
 Code that needs datasets, fits, parameters or the project uses
 `chisurf.core.api.ChiSurfAPI` or the `PluginContext` it is given, so that it
@@ -110,7 +107,7 @@ without a socket. It imports no window code. Its files are under
 |------|------|
 | `app.py` | `ChiSurfServer` |
 | `__main__.py` | `python -m chisurf.server` |
-| `startup.py` | start and stop of a server in another process |
+| `startup.py` | whether a server answers; the session of the running program |
 | `dispatcher.py` | `ServiceDispatcher`: method name to service function |
 | `server_methods.json` | every core method, its service function and its events |
 | `client_methods.json` | the methods the client offers by name |
@@ -119,8 +116,7 @@ without a socket. It imports no window code. Its files are under
 | `session.py` | `SessionState` |
 | `eventbus.py` | `EventBus`, `InProcessEventBus` |
 | `jobs.py` | `JobManager` for long work |
-| `rpc_logging.py` | `RpcLogWriter`: sends log records to the server (`log.write`) |
-| `services/` | the service functions: `datasets`, `fits`, `parameters`, `models`, `model_svc`, `model_sections`, `projects`, `session_svc`, `graph`, `plot_svc`, `bursts`, `pda`, `detector_setups`, `flr`, `code_editor`, `log_svc`, `agent` |
+| `services/` | the service functions: `datasets`, `fits`, `parameters`, `models`, `model_svc`, `model_sections`, `projects`, `session_svc`, `graph`, `plot_svc`, `bursts`, `pda`, `detector_setups`, `flr`, `code_editor`, `log_svc` |
 | `transport/zmq.py` | sockets: REP and PUB in the server, REQ and SUB in the client |
 | `transport/in_process.py` | the same calls without a socket |
 

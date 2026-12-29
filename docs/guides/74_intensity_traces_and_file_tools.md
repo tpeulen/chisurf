@@ -168,7 +168,7 @@ Split/Convert with an SPC file loaded (183,657 photons), to be written as PTU.
 * *Split options*: **Input format** (*Auto* detects it) and **Output format** — any
   container tttrlib writes; a format different from the input transcodes.
   **Split into files** cuts the stream into files of
-  **Photons per file [k]** × 1000 photons (off: one file, `<stem>_all.<ext>`);
+  **Photons per file (k)** × 1000 photons (off: one file, `<stem>_all.<ext>`);
   **Reset macro times** starts each output at zero; **Keep original** — off
   deletes the input after writing. **Micro time binning** joins that many
   neighbouring micro-time channels into one.

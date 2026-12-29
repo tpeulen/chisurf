@@ -10,7 +10,6 @@
           "attr": "model_name",
           "label": "Transform",
           "options_source": "catalogue_names",
-          "rebuild_on_change": true,
           "description": "Pick a transform; its code and initial parameter values are applied together."
         },
         {

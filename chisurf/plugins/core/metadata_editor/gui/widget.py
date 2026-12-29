@@ -129,6 +129,13 @@ _EXTRAS_SECTION: dict = {
 }
 
 
+#: The same table in a window of its own: down to the lower edge.
+_EXTRAS_FILLING: dict = {
+    **_EXTRAS_SECTION,
+    "options": {**_EXTRAS_SECTION["options"], "expand": True, "min_height": 150},
+}
+
+
 class MetadataEditorWidget:
     """The one metadata editor body: typed fields, free-form extras, Apply.
 
@@ -149,6 +156,7 @@ class MetadataEditorWidget:
         self.on_apply = on_apply
         self.on_cancel = on_cancel
         self.keep_open = keep_open
+        self._safe: _SafeEditor | None = None
         #: told the name of every control the user used (a host's tour listens)
         self.on_used = on_used
         self.editor: EditorModel | None = None
@@ -189,7 +197,10 @@ class MetadataEditorWidget:
         if editor is None:
             im.text_wrapped(tr("Nothing to edit: open the editor with metadata."))
             return
-        safe = _SafeEditor(editor, self._message)
+        if self._safe is None or self._safe._editor is not editor:
+            # one for the whole session: with a new model a table forgets its height, row and scroll
+            self._safe = _SafeEditor(editor, self._message)
+        safe = self._safe
         if editor.schema:
             draw_sections(self._sections, self._values, self.form)
             im.spacing()
@@ -230,7 +241,8 @@ class MetadataEditorWidget:
                 self.on_cancel()
         # The entries table last: a table region takes the pointer over its area,
         # so the buttons stay above it, where their clicks land.
-        draw_sections([_EXTRAS_SECTION], safe, self.form)
+        table = _EXTRAS_FILLING if self.keep_open else _EXTRAS_SECTION
+        draw_sections([table], safe, self.form)
         self.item_rects.update(self.form.rects)
 
     def remember(self, name: str) -> None:

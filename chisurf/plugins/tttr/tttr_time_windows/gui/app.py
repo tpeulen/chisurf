@@ -262,7 +262,6 @@ class TimeWindowGui(TourTarget):
             im.separator()
             im.text_wrapped(tool.message)
 
-        im.spacing()
         im.separator()
         last = tool._last_result
         if last is not None:

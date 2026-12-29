@@ -323,7 +323,7 @@ def _prepare_cached_dataset(payload: Any, _seen: dict[str, Any] | None = None) -
     if not isinstance(payload, dict):
         raise ValueError("cached dataset must be an object")
     seen = {} if _seen is None else _seen
-    kind = payload.get("kind", "legacy")
+    kind = payload.get("kind", "vectors")
     uid = payload.get("uid")
     if uid:
         encoded = _scientific_value(payload)
@@ -373,7 +373,7 @@ def _prepare_cached_dataset(payload: Any, _seen: dict[str, Any] | None = None) -
         if not isinstance(metadata, dict):
             raise ValueError("cached linked dataset metadata must be an object")
         return {**copy.deepcopy(payload), "kind": kind, "reader_inputs": {}}
-    if kind not in {"curve", "structure", "legacy"}:
+    if kind not in {"curve", "structure", "vectors"}:
         raise ValueError("unsupported cached dataset kind")
     arrays = {}
     raw_arrays = payload.get("arrays", {}) if kind == "curve" else payload
@@ -400,13 +400,13 @@ def _prepare_cached_dataset(payload: Any, _seen: dict[str, Any] | None = None) -
                 continue
             array = np.asarray(values, dtype=float)
         allowed_kinds = "biuf" if field == "mask" else "iuf"
-        # A saved curve snapshot is finite by construction; the legacy x/y/ex/ey vectors are
+        # A saved curve snapshot is finite by construction; plain x/y/ex/ey vectors are
         # what a client sends for measured data, which legitimately carries NaN and Inf (they
         # are masked or sanitised on the way out, never refused on the way in).
         if (
             array.dtype.kind not in allowed_kinds
             or array.ndim != 1
-            or (kind != "legacy" and not np.all(np.isfinite(array)))
+            or (kind != "vectors" and not np.all(np.isfinite(array)))
         ):
             raise ValueError("cached arrays must be finite numeric vectors")
         arrays[field] = array.copy()
@@ -694,7 +694,7 @@ def add_dataset(
     name : str, optional
         Display name for the dataset.
     curve_data : dict, optional
-        Legacy x/y/ex/ey vectors or a trusted cached curve/group snapshot.
+        Plain x/y/ex/ey vectors or a trusted cached curve/group snapshot.
         Cached groups are fully validated and appended as one dataset.
     _from_controller : bool
         Internal flag to suppress duplicate event publishing.
@@ -706,7 +706,7 @@ def add_dataset(
         try:
             prepared = _prepare_cached_dataset(curve_data)
             ds = _restore_cached_dataset(prepared, _live_identities(state))
-            if prepared["kind"] == "legacy" and name:
+            if prepared["kind"] == "vectors" and name:
                 ds.name = str(name)
             from chisurf.core.data import ensure_unique_dataset_uids
 

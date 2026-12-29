@@ -271,7 +271,7 @@ TUTORIAL = [
     (
         "3. Set relative powers",
         "In 'Lasers', drag the power sliders: e.g. blue 60 %, green "
-        "100 %, red 35 %. Leave PWM period at 1000 us to start with.",
+        "100 %, red 35 %. Leave PWM period at 1000 µs to start with.",
     ),
     (
         "4. Try computer-driven mode",
@@ -281,7 +281,7 @@ TUTORIAL = [
     (
         "5. Build an ALEX sequence",
         "Select 'programmed sequence'. In the Sequence programmer set "
-        "the ALEX on-window (e.g. 500 us) and dark gap (e.g. 50 us): the Sequence table follows "
+        "the ALEX on-window (e.g. 500 µs) and dark gap (e.g. 50 µs): the Sequence table follows "
         "every change at once, and the timing preview shows exactly what will be played.",
     ),
     (

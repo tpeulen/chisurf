@@ -2,11 +2,14 @@
 
 ## 2026-12-29
 
+- **The pages of the subsystems describe the present window only.** Rewritten: [plotting](subsystems/chiplot.md), [tables](subsystems/gui-tables.md), [GUI layout](architecture/gui-layout.md), [start-up](architecture/gui-startup.md), [help and tours](subsystems/gui-help-and-guides.md), [node editor](subsystems/node-editor.md), [console and csc](subsystems/macros-cli.md), [games](subsystems/games.md) and passages of ten others. The page of the former toolbar buttons is gone; the shared buttons are in [emtk UI action vocabulary](subsystems/ui-vocabulary.md). The history of the port stays in [Qt retirement](subsystems/qt-retirement.md) and in the plans.
+- **No component for old callers in the core.** Gone: `chisurf.cs` and everything that only a main window object used, the class registry and deprecation helpers, `chisurf.action_execute` / `action_catalog`, API mode `hybrid`, the short names of the RPC client, replay and JSON lines of the history, migrations of settings and setup files, widget hooks of parameters and readers, forwarding modules, second names, ignored parameters, about 80 pictures. Rule: `test/test_no_legacy_components.py` with `test/legacy_allowlist.txt`, which may only shrink. Kept on purpose: readers of projects and files that earlier releases wrote ([Project persistence](subsystems/project-persistence.md)), and the manifest keys `deprecated` / `deprecation_message`, which the Plugin Manager shows. Traps: a name can be used only from C++ or from a JSON description of IMP.bff (`fret_efficiency_from_spectra`, `evaluate_with_gradient`), so search there before deleting.
 - **A theme is the whole look, and the look follows Blender (emtk 0.1.63).** Colours, corner radii, spacing, shadows, faces and button colours come from `emtk.theme`; `dark` and `light` are new, the old look is `classic_dark` / `classic_light`. ChiSurf's own style sheets are gone, ndXplorer and ChiMOL draw with the same colours. Rules for drawing code and the traps: [Light and dark theme](subsystems/theme.md).
 - **The screenshots of the documentation show the present look** (emtk 0.1.63), except for twelve of a measurement that is not in the test data: 388 pictures made again by scripts at twice the size, read beside their captions; which script makes which picture, how a round is run without paths and names of the computer, and what was not made again: [Pictures of windows](workflows/documentation-review.md).
 - **Faults the new pictures showed, repaired:** Global View lists the fits again; the live trace of a measured point grows in Acquisition, and the decays there have the colours of their detectors; the line of the selected photons in Burst Selection stops at the end of a burst; labels stand level with their fields in twenty tools (rule test); the edge of a trigger input lay under its arrow.
 - **Two threads that opened their first photon file at the same moment could crash the program**: tttrlib fills its table of formats on the first use without a lock. `staging.supported_container_types` holds a lock and `open_tttr` asks it first; tttrlib needs the lock itself (`TTTR::container_names`).
 - **Every page of the documentation was compared with the program** (menus from a dump of the main window, captions from the form files, commands from `--help`, numbers from runs of the examples): 283 of 452 pages and 101 of 139 help pages read whole, about 30 pages got numbers from runs, 19 finished plans left `docs/development/`, the release notes are regrouped with *Results that change* and *Known limits*. A tool takes its files from the rows of its **Input** section; most pages said Browse or Open. The review records are not renewed (264 stale; one command, the owner's). Faults of the program found, coverage and pictures to make again: [documentation review](workflows/documentation-review.md), "Round of 29 December".
+- **Burst and core plugins without parts kept for earlier programs** (branch r26-legacy-burst). A burst folder has one importer (`core/formats/burst_folders`) and one exporter (`core/formats/fluorescence/burst_folder_export.py`: the window *Burst folder export*, `csc export-burst-folder`, the PTO inspector); no tool writes one beside a container. Every window has one form file `X.view.json`. What the sweep taught: a method that nothing calls by name can still be the override of a base class (`TableModel.column_text`), the hook of a host (`close`, `notify`) or a `source` in a view.json; compare the removed names with emtk's and `chisurf/emtk`'s classes and with every `source`, `action` and `attr` of the specs before the tests run. The `tab` of a guide target is read by the app itself (`burst_selection/gui/native.py`). `Info/<stem>.mti` holds the length of the measurement in ms.
 
 ## 2026-12-28
 
@@ -17462,7 +17465,7 @@ front, not this).
   search shows both. `test/gui/test_tool_buttons.py` now pins the hue spacing
   and the stop-outweighs-clear relation so a future accent cannot quietly
   collide; concept
-  [/subsystems/gui-action-vocabulary.md](subsystems/gui-action-vocabulary.md)
+  `subsystems/gui-action-vocabulary.md`
   updated with the palette and the reasoning.
 
 * **The controls that drive a computation read as media controls.** Run was a
@@ -17480,7 +17483,7 @@ front, not this).
   has `cancel()` and no suspend — so it exists for the first tool that can
   genuinely pause rather than as a dead button. The rocket keeps its one honest
   use, the *Getting Started* onboarding entry. New concept:
-  [/subsystems/gui-action-vocabulary.md](subsystems/gui-action-vocabulary.md),
+  `subsystems/gui-action-vocabulary.md`,
   which also records why `flag_attention` rewrites a stylesheet instead of
   toggling a `[attention="true"]` property (the selector does not re-evaluate on
   a widget carrying its own stylesheet, so the outline silently never drew).

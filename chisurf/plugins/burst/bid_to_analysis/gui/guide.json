@@ -12,7 +12,7 @@
     }
   },
   {
-    "title": "Choose outputs",
+    "title": "What is written",
     "text": "Process imports every selection into its measurement's container in the project: the original BID file and the burst table derived from it, with provenance. The detector setup on the left decides the per-detector columns.",
     "target": "formats"
   },

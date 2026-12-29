@@ -2,10 +2,9 @@
 
 Every burst analysis has the same shape: it takes a burst table, computes
 something per burst (or per dwell, or per fused burst), and has to put the
-answer somewhere that can be joined back. The legacy answer was a `…4`
-directory merged by *counting rows*, which is why six writers grew six copies of
-the same interleave and why anything not one-row-per-burst had to live outside
-the format entirely.
+answer somewhere that can be joined back. In a burst folder that is a `…4`
+directory merged by *counting rows*, which leaves no place for anything that is
+not one row per burst.
 
 This is the one place that shape is implemented. A writer says what its rows
 *are* and what they came from; the join is a declared key, so a result that is
@@ -158,11 +157,10 @@ def units_for(df, extra: Mapping[str, str] | None = None) -> dict[str, str]:
 def deinterleave_bursts(df):
     """Return the real rows from a table carrying the ``.bur`` interleave.
 
-    The legacy format writes ``2N+1`` physical rows — a zero row, a burst, a
+    A ``.bur`` file has ``2N+1`` physical rows — a zero row, a burst, a
     zero row, … — because it is merged with its companions **by position** and
-    needs a fixed grid to count against. That is a property of the file, and it
-    has leaked into the in-memory tables the analyses pass around: the blank
-    trailing column exists only to produce the trailing tab the header needs.
+    needs a fixed grid to count against; the blank trailing column exists only to
+    produce the trailing tab the header needs.
 
     Neither belongs in a container, where relations are declared keys rather
     than row positions, so a skipped row is an absent row and a placeholder
@@ -324,8 +322,8 @@ def new_run_name(
 ) -> str:
     """The name a burst search with *parameters* is stored under: *run*, or a numbered *run*.
 
-    A search is named the way its legacy folder was (``sliding_window_All 0.1500#60``), which does
-    not carry every setting: two searches that differ in, say, the window duration got the same
+    A search is named by its method, channels and photon numbers (``sliding_window_All 0.1500#60``),
+    which does not carry every setting: two searches that differ in, say, the window duration got the same
     name, and the second hid the first. Each search with other settings is a new analysis: when the
     container holds a run of that name with *other* settings, the next free ``run (2)``,
     ``run (3)`` ... is returned. The same settings again keep the name (the run is replaced).
@@ -494,7 +492,7 @@ def write_burst_artifact(
         The instrument file the bursts came from, or the container itself.
     df : tttrlib.DataStore, pandas.DataFrame or mapping of str to array
         The result. Passed through :func:`deinterleave_bursts`, so a table that
-        still carries the legacy padding is accepted and the padding is not
+        still carries the ``.bur`` padding is accepted and the padding is not
         written.
     name : str
         Label for the object.
@@ -620,7 +618,7 @@ def destination_for(analysis_folder: str | Path | None) -> tuple[Path | None, Pa
     """Say where a result computed from *analysis_folder* should be written.
 
     The analysis steps are handed whatever the bursts were read from -- a
-    ``.pto`` (or a run inside one) or a legacy burst folder. This is the one
+    ``.pto`` (or a run inside one) or a burst folder. This is the one
     place that turns that into :func:`write_per_source` arguments.
 
     Parameters

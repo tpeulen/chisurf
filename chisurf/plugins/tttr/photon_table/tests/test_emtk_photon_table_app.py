@@ -153,7 +153,7 @@ def test_summary_and_drawn_cells_are_the_files_numbers(sample, reference):
     n_micro = int(header.get_effective_number_of_micro_time_channels())
     app = loaded(sample)
     m = app.model
-    assert m.file_name == str(sample)
+    assert m.file_name == sample.name and m.file_path == str(sample)
     assert m.summary_text == f"{n:,} photons, {duration:.3g} s, {n_micro} µ-channels"
     used = sorted(int(c) for c in np.unique(reference["routing"]))
     assert m.channels_text == "Routing channels: " + ", ".join(str(c) for c in used)

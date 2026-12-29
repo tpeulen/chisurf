@@ -31,7 +31,8 @@
          "description": "The input files. Select a row and press Remove (or Delete) to unload it. Files can also be dropped on the window.",
          "options": {
            "source": "file_rows", "row_key": "path", "selected_call": "select_file",
-           "delete_call": "delete_file", "tooltip_key": "path", "editable": false, "height": 80,
+           "delete_call": "delete_file", "tooltip_key": "path", "editable": false, "selection_note": false,
+                                                                                   "fit_rows": true, "height": 80,
            "fit_columns": true,
            "columns": [
              {"key": "name", "title": "File", "width": 300, "tooltip": "File name; hover a row for the full path."}
@@ -142,7 +143,7 @@
          "description": "The LUTs available to assign. Select one, then Selected or All.",
          "options": {
            "source": "lut_rows", "row_key": "name", "selected_call": "select_lut", "delete_call": "delete_lut",
-           "editable": false, "height": 80, "fit_columns": true,
+           "editable": false, "fit_rows": true, "height": 80, "fit_columns": true,
            "columns": [
              {"key": "name", "title": "LUT", "width": 120, "tooltip": "Name of the LUT (file name, or chN_lut when computed here)."},
              {"key": "entries", "title": "Entries", "width": 60, "tooltip": "Number of cumulative NTAC entries."},
@@ -164,7 +165,7 @@
          "description": "The routing channels of the preview files. Tick Show to draw a channel; select a row to make it active.",
          "options": {
            "source": "channel_rows", "row_key": "channel", "selected_call": "select_channel", "edited_call": "edit_channel",
-           "editable": false, "height": 100, "fit_columns": true,
+           "editable": false, "fit_rows": true, "height": 100, "fit_columns": true,
            "columns": [
              {"key": "channel", "title": "Channel", "width": 60, "tooltip": "Routing channel number."},
              {"key": "show", "title": "Show", "width": 50, "editable": true, "tooltip": "Draw this channel's histograms in the plot."},

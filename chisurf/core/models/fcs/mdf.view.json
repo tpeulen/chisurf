@@ -40,7 +40,7 @@
           "collapsible": false
         }
       ],
-      "description": "Photophysical bunching terms (triplet, blinking): amplitude and relaxation time (us) each."
+      "description": "Photophysical bunching terms (triplet, blinking): amplitude and relaxation time (µs) each."
     },
     {
       "type": "panel",

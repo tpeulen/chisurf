@@ -1,7 +1,7 @@
 """Contracts for strict BFF-native model search dispatch, through the server service.
 
-The Qt fit controller that used to dispatch the search is gone; ``fit_model_search`` and
-``fit_model_search_available`` in ``chisurf.server.services.fits`` are the one entry point now.
+``fit_model_search`` and ``fit_model_search_available`` in ``chisurf.server.services.fits`` are the
+one entry point.
 """
 
 from __future__ import annotations
@@ -199,5 +199,5 @@ def test_a_real_parse_fit_is_searched_through_bff(monkeypatch):
     result = fits_service.fit_model_search(None, 0)
 
     assert result["ok"] is True, result
-    assert real.model.parameter_dict["offset"].value == pytest.approx(1.5)
-    assert real.model.parameter_dict["slope"].value == pytest.approx(2.25)
+    assert real.model.parameters_dict["offset"].value == pytest.approx(1.5)
+    assert real.model.parameters_dict["slope"].value == pytest.approx(2.25)

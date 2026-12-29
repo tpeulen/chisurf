@@ -413,25 +413,6 @@ class _EnsembleSamplerBase:
         """
         return self.get_value("blobs", **kwargs)
 
-    def get_last_sample(self) -> EnsembleState:
-        """Return the most recently stored state.
-
-        Returns
-        -------
-        EnsembleState
-            The last stored ensemble position with its log-probability and
-            blobs.
-        """
-        if self.iteration <= 0:
-            raise AttributeError("the sampler has not stored a step yet")
-        it = self.iteration
-        blobs = self.get_blobs(discard=it - 1)
-        return EnsembleState(
-            self.get_chain(discard=it - 1)[0],
-            log_prob=self.get_log_prob(discard=it - 1)[0],
-            blobs=None if blobs is None else blobs[0],
-        )
-
     # ----------------------------------------------------------- probability
 
     def compute_log_prob(self, coords: np.ndarray) -> tuple:

@@ -3,7 +3,7 @@ type: Subsystem
 title: The columnar store — the table container underneath ChiSurf's tables
 description: The Qt-free seam that lets a table be held as a typed, masked, dictionary-encoded columnar store instead of a DataFrame — half the memory on a burst table, dtypes and missing values that survive a file, and the container the chitable adapter, the HDF5 writers and the CSV readers are migrating onto.
 resource: chisurf/core/datastore.py
-tags: [tables, storage, dependencies, burst, hdf5, csv, memory, chitable]
+tags: [tables, storage, dependencies, burst, hdf5, csv, memory]
 timestamp: '2026-08-06T00:00:00Z'
 ---
 
@@ -158,7 +158,6 @@ Blanking a cell sets the mask bit instead of writing a sentinel.
 
 | Consumer | State |
 |---|---|
-| `DataStoreSource` in [chitable](gui-tables.md) | landed — a store backs a table widget, with a text column editing as a drop-down of its dictionary |
 | the HDF5 writers | landed — all seven, through `write_table` / `read_table` / `read_table_frame` in this module |
 | the CSV writers | landed, the `.bur` burst table included — **45 of 45 real files byte-identical** to the frame writer; only the three companion writers are excluded, and those belong to `write_companion` |
 | the burst-table layer and its readers | not started, and it is what everything else is now waiting on |
@@ -240,8 +239,7 @@ changed from "pandas as documented interop" to "pandas out of the tree".
 
 .. seealso::
 
-   [chitable](gui-tables.md) — the table widget family whose fourth adapter this
-   store backs.
+   [Tables](gui-tables.md) — how a window shows rows.
    [burst companions](burst-companions.md) — the numpy-only contract that is
    deliberately untouched.
 

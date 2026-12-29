@@ -78,33 +78,6 @@ def test_browser_rejects_wrong_requested_identity_before_loading(field, actual):
     assert document.version_id == "old-v"
 
 
-def test_browser_presentation_reads_canonical_ui(monkeypatch):
-    """Presentation receives the exact canonical UI state."""
-    from chisurf.plugins.core.project_browser.gui.model import restore_fit_windows
-
-    calls = []
-    monkeypatch.setattr(
-        "chisurf.macros.core_fit.restore_gui_from_fits",
-        lambda uids, ui: calls.append((uids, ui)),
-    )
-    restore_fit_windows({"fits": [{"uid": "f1"}], "ui": {"current_fit_index": 0}})
-    assert calls == [(["f1"], {"current_fit_index": 0})]
-
-
-def test_browser_restorer_returns_prepared_presentation_even_without_fits(monkeypatch):
-    """The owner must receive the reversible token for accepting/rolling back windows."""
-    from chisurf.plugins.core.project_browser.gui.model import restore_fit_windows
-
-    prepared = object()
-    calls = []
-    monkeypatch.setattr(
-        "chisurf.macros.core_fit.restore_gui_from_fits",
-        lambda uids, ui: calls.append((uids, ui)) or prepared,
-    )
-    assert restore_fit_windows({"fits": [], "ui": {"current_fit_index": None}}) is prepared
-    assert calls == [([], {"current_fit_index": None})]
-
-
 @pytest.fixture
 def active_session(monkeypatch):
     """Install real science/history with identity and a selected fit."""
@@ -122,8 +95,6 @@ def active_session(monkeypatch):
     document = ProjectDocument(project_id="old", version_id="old-v", backend="mmfdb", name="old")
     context = SimpleNamespace(
         _project_document=document,
-        _get_project_document=lambda: document,
-        _guard_project_transition=lambda: True,
         _current_project_id="old",
         _current_project_version_id="old-v",
         _current_project_path=None,
@@ -136,7 +107,6 @@ def active_session(monkeypatch):
         ("current_fit", fit),
         ("current_fit_idx", 0),
         ("history", history),
-        ("cs", context),
         ("__client__", None),
     ):
         monkeypatch.setattr(cs, name, value, raising=False)
@@ -237,12 +207,12 @@ def test_browser_window_failure_restores_actual_server_owner(active_session, mon
     assert context._project_document.project_id == context._current_project_id == "old"
 
 
-def test_browser_cancel_keeps_active_session(active_session):
-    """Direct browser replacement uses the shared owner's cancellation guard."""
+def test_browser_cancel_keeps_active_session(active_session, monkeypatch):
+    """Direct browser replacement asks the owner's policy."""
     import chisurf as cs
 
     curve, fit, history, context = active_session
-    context._guard_project_transition = lambda: False
+    monkeypatch.setattr(cs, "_project_transition_policy", lambda *_: False, raising=False)
     model = ProjectBrowserModel(
         context=context, window_restorer=lambda payload: pytest.fail("cancelled presentation")
     )

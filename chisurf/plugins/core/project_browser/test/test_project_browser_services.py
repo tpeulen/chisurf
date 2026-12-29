@@ -569,29 +569,7 @@ def test_restore_preserves_global_fit_and_window_state(
         local.model.func = "amp*x+tau"
         local.model.parameters_all[1].link = shared
         local.model.update()
-    from chisurf.core.project import ui_layout
-    from chisurf.core.project.ui_state import get_ui_state
-
-    class Window:
-        """A front end's main window: 1100x700, one dock, the global fit's view."""
-
-    monkeypatch.setattr(ui_layout, "_BACKENDS", {})
-    monkeypatch.setattr(ui_layout, "KNOWN_BACKENDS", ())
-    ui_layout.register_backend(
-        ui_layout.LayoutBackend(
-            "tk",
-            lambda w: isinstance(w, Window),
-            lambda w: {
-                "window": {"x": 10, "y": 20, "width": 1100, "height": 700},
-                "docks": {"datasets": {"visible": True, "area": "left"}},
-                "views": [{"uid": "global-fit", "state": "maximized"}],
-            },
-            lambda w, layout: [],
-            lambda w: {"geometry": "01d9", "dock_state": "00ff"},
-        )
-    )
-    ui = {**get_ui_state(Window()), "current_fit_index": 0, "current_fit_uid": "global-fit"}
-    assert ui["layout"]["window"] and set(ui["backend"]["tk"]) == {"geometry", "dock_state"}
+    ui = {"current_fit_index": 0, "current_fit_uid": "global-fit"}
     payload = capture_session([curves], [group], name="Global Project", ui_state=ui).to_dict()
 
     saved = save_project_handler(
@@ -614,10 +592,6 @@ def test_restore_preserves_global_fit_and_window_state(
         for local in restored_group.grouped_fits
     )
     assert session.ui_state["current_fit_uid"] == "global-fit"
-    assert (
-        session.ui_state["layout"] == ui["layout"]
-    )  # toolkit-neutral; any front end restores from it
-    assert session.ui_state["backend"] == ui["backend"]
 
 
 def test_delete_version_requires_manage_permission(project_db, sample_project_payload):

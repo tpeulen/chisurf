@@ -71,7 +71,7 @@ $$r(t) = \frac{I_{VV}(t) - G\, I_{VH}(t)}{(1 - 3L_2)\, I_{VV}(t) + (2 - 3L_1)\, 
 ## The procedure
 
 1. **Load the VV and VH files.** TCSPC readers accept stacked VV/VH files
-   (`mode='vv/vh'` / `is_vv_vh`); when they are separate files, load both —
+   (`polarization='vv/vh'` / `is_vv_vh`); when they are separate files, load both —
    `load_data(paths=["sample_vv.dat", "sample_vh.dat"])` — and read them back
    with `list_datasets`/`get_curve` to tell which dataset is which channel.
    Name files so the channel is unambiguous (`*_vv.dat`, `*_vh.dat`).

@@ -96,14 +96,14 @@ GEOMETRY = {
 
 #: ``MainWindow.m``'s axis labels and titles.
 SERIES_AXES = (
-    ("signal", "", "Time [Δ t]", "Signal [Efret]"),
-    ("raw", "", "Time [Δ t]", "Donor / Acceptor"),
+    ("signal", "", "Time (Δt)", "Signal (E_FRET)"),
+    ("raw", "", "Time (Δt)", "Donor / Acceptor"),
 )
 ENSEMBLE_AXES = (
-    ("obs", "Histograms", "Signal [Efret]", "Probability"),
-    ("mean", "Centers", "μ [Efret]", ""),
-    ("noise", "Noise", "σ [Efret]", ""),
-    ("dwell", "Dwell Time", "τ  [Δ t]", ""),
+    ("obs", "Histograms", "Signal (E_FRET)", "Probability"),
+    ("mean", "Centers", "μ (E_FRET)", ""),
+    ("noise", "Noise", "σ (E_FRET)", ""),
+    ("dwell", "Dwell Time", "τ (Δt)", ""),
 )
 
 

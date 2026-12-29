@@ -57,6 +57,14 @@ class EditorModel:
             self._app.selected_potential_index = names.index(name)
             self._app.model.selected_potential_index = names.index(name)
 
+    @property
+    def potential_weight(self) -> float:
+        return self._app.model.potential_weight
+
+    @potential_weight.setter
+    def potential_weight(self, value: float) -> None:
+        self._app.model.potential_weight = value
+
     # -- the parameters of the selected type ------------------------------------------------------------ #
     def _param(self, attr: str):
         spec = get_spec(self.potential_type)
@@ -69,7 +77,7 @@ class EditorModel:
         return self._app._editor_values.setdefault(self.potential_type, {}).get(attr, param.default)
 
     def __setattr__(self, attr: str, value: Any) -> None:
-        if attr == "potential_type":
+        if attr in ("potential_type", "potential_weight"):
             object.__setattr__(self, attr, value)  # the property's setter
             return
         param = self._param(attr)
@@ -95,8 +103,47 @@ class EditorModel:
         )  # the added editor belongs to the universe: start a fresh one
 
 
+#: The type of the potential and the button that adds it, above its parameters.
+CHOICE_ROW = {
+    "type": "row",
+    "n_col": 2,
+    "sections": [
+        {
+            "type": "choice",
+            "attr": "potential_type",
+            "label": "Potential",
+            "options": potential_names(),
+            "description": "Type of potential to configure and add.",
+        },
+        {
+            "type": "button_row",
+            "weight": 0,
+            "buttons": [
+                {
+                    "action": "add",
+                    "label": "Add",
+                    "description": "Add the configured potential to the list of used potentials.",
+                }
+            ],
+        },
+    ],
+}
+WEIGHT_FIELD = {
+    "type": "value",
+    "attr": "potential_weight",
+    "label": "Weight",
+    "kind": "float",
+    "style": "spin",
+    "minimum": -1e6,
+    "maximum": 1e6,
+    "step": 1.0,
+    "decimals": 3,
+    "description": "Scaling factor applied to the next potential added.",
+}
+
+
 def editor_spec(name: str) -> dict:
-    """The spec of the parameters of potential type *name*: spin fields, toggles in one row, file rows."""
+    """The spec of the editor of potential type *name*: its spin fields, toggles in one row, file rows."""
     spec = get_spec(name)
     sections: list[dict] = []
     toggles: list[dict] = []
@@ -135,7 +182,7 @@ def editor_spec(name: str) -> dict:
             )
     if toggles:
         sections.append({"type": "panel", "title": "", "n_col": len(toggles), "sections": toggles})
-    return {"sections": sections}
+    return {"sections": [CHOICE_ROW, *sections, WEIGHT_FIELD]}
 
 
 class PotentialEnergyApp(TrajToolApp):
@@ -174,47 +221,6 @@ class PotentialEnergyApp(TrajToolApp):
         for section in self.spec["sections"]:
             if section.get("type") == "table":  # a double click removes a row; so does Delete
                 section.setdefault("delete_call", "remove_potential_activated")
-        self._weight_spec = {
-            "sections": [
-                {
-                    "type": "value",
-                    "attr": "potential_weight",
-                    "label": "Weight",
-                    "kind": "float",
-                    "style": "spin",
-                    "minimum": -1e6,
-                    "maximum": 1e6,
-                    "step": 1.0,
-                    "decimals": 3,
-                    "description": "Scaling factor applied to the next potential added.",
-                }
-            ]
-        }
-        self._choice_spec = {
-            "sections": [
-                {
-                    "type": "choice",
-                    "attr": "potential_type",
-                    "label": "Potential",
-                    "options": potential_names(),
-                    "description": "Type of potential to configure and add.",
-                },
-                {
-                    "type": "button_row",
-                    "weight": 0,
-                    "buttons": [
-                        {
-                            "action": "add",
-                            "label": "Add",
-                            "description": "Add the configured potential to the list of used potentials.",
-                        }
-                    ],
-                },
-            ]
-        }
-        self.layout_spec(self._weight_spec)
-        self.layout_spec(self._choice_spec)
-        self._editors_padded = False
         self._specs: dict[str, dict] = {}
         self._file_rows: dict[str, dict] = {}
 
@@ -238,34 +244,19 @@ class PotentialEnergyApp(TrajToolApp):
         return f" {self.frames_done} frame(s)" if self.frames_done else ""
 
     # -- the potential editor: the type, its parameters, the weight, Add ------------------------------- #
-    def extra_captions(self) -> list[str]:
-        captions = ["Potential", "Weight"]
-        for name in potential_names():
-            spec = get_spec(name)
-            captions += [p.label for p in (spec.params if spec else ())]
-        return captions
-
     def draw_extra_io(self, width: float) -> None:
         self.editor_form.rects.clear()
-        if not self._editors_padded:
-            self._editors_padded = True
-            self.pad_labels(self._choice_spec["sections"])
-            self.pad_labels(self._weight_spec["sections"])
         name = self.editor.potential_type
         spec = self._specs.get(name)
         if spec is None:
-            spec = self._specs[name] = self.layout_spec(editor_spec(name))
-            self.pad_labels(spec["sections"])
+            spec = self._specs[name] = editor_spec(name)
             potential = get_spec(name)
             self.editor_form.custom = {
                 f"file:{p.attr}": self._draw_file_param(p)
                 for p in (potential.params if potential else ())
                 if p.kind == "file"
             }
-        draw_form(self._choice_spec, self.editor, self.editor_form)
-        if spec["sections"]:
-            draw_form(spec, self.editor, self.editor_form)
-        draw_form(self._weight_spec, self.model, self.editor_form)
+        draw_form(spec, self.editor, self.editor_form)
         self.item_rects.update(self.editor_form.rects)
         for key in ("potential_type", "add"):
             if key in self.editor_form.rects:
@@ -280,12 +271,8 @@ class PotentialEnergyApp(TrajToolApp):
 
         def draw(section, model, state, width) -> None:
             values = self._editor_values.setdefault(self.editor.potential_type, {})
-            label_w = self.label_column()
             picker_w = 4.0 * (im.get_frame_height() + 6.0)  # the workspace picker beside the path
-            im.align_text_to_frame_padding()
-            im.text(param.label)
-            im.same_line(label_w)
-            im.set_next_item_width(max(80.0, width - label_w - picker_w - 8.0))
+            im.set_next_item_width(max(80.0, width - picker_w - im.get_style().item_spacing[0]))
             changed, text = im.input_text(
                 f"##{param.attr}", str(values.get(param.attr, param.default)), elide_start=True
             )

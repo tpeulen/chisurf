@@ -14,7 +14,7 @@ import numpy as np
 
 import chisurf.core.settings
 from chisurf.core.math.rand import mc, weighted_choice
-from chisurf.core.models.structure.rmf import ProteinMCRmfWriter
+from chisurf.core.models.structure.rmf import StructureRmfWriter
 from chisurf.core.structure import ProteinCentroid, Structure, Universe
 from chisurf.core.support.insertion_code import residue_mask, site_residue
 
@@ -488,7 +488,7 @@ class ProteinMCRunner:
         """Run ProteinMC and write accepted frames to RMF."""
         if self.settings.get("mc_mode", "simple") != "simple":
             raise ValueError("Only ProteinMC mc_mode='simple' is currently supported.")
-        writer = ProteinMCRmfWriter(self.output_file, self.structure)
+        writer = StructureRmfWriter(self.output_file, self.structure)
         for frame_index, frame in enumerate(self.initial_frames):
             writer.append(frame, name=str(frame_index))
         self.structure.auto_update = False
@@ -590,7 +590,7 @@ class ProteinMCRunner:
 
     def _append_frame(
         self,
-        writer: ProteinMCRmfWriter,
+        writer: StructureRmfWriter,
         energy: float,
         labeling_energy: float,
         *,

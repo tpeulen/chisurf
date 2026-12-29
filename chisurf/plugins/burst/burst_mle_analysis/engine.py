@@ -41,7 +41,7 @@ from .interpolate import interpolate_shift
 # pure steps (the session composes these)
 # --------------------------------------------------------------------------------------------------------------------
 def _is_container(path: Any) -> bool:
-    """Whether *path* names a ``.pto`` (or a run in one) rather than a ``.bur`` file."""
+    """Whether *path* names a ``.pto`` or a run in one."""
     from chisurf.plugins.core.formats.analysis_path import is_container_path
 
     return is_container_path(path)
@@ -61,8 +61,7 @@ def _burst_file_stem(path: Any) -> str:
 def read_burst_container(path: Any) -> tuple[Any, Path]:
     """Read one run of a measurement container into the burst table the session works on.
 
-    The container twin of :func:`read_burst_analysis`: the bursts and the photons are both in the one ``.pto``, so
-    there is no folder to search and the raw file *is* the container.
+    The bursts and the photons are both in the one ``.pto``: the raw file *is* the container.
 
     Parameters
     ----------
@@ -482,8 +481,7 @@ def burst_result_columns(
 ) -> list:
     """Per-detector export columns for ``model`` (matches the worker rows).
 
-    ``fit23`` keeps its historical column order when polarization-resolved so the
-    ``.b?4`` export is unchanged; when not polarization-resolved, anisotropy
+    ``fit23`` has the column order of the ``.b?4`` tables when polarization-resolved; when not polarization-resolved, anisotropy
     and parallel/perpendicular columns are omitted. Other MLE decay models write
     ``Tau`` (the best lifetime) followed by one column per registry free
     parameter, then the flags.
@@ -518,7 +516,7 @@ def burst_result_columns(
             f"2I*: P+2S? ({color})",
             f"r Scatter ({color})",
             f"r Experimental ({color})",
-            # the background count prior, last so the historical layout before it is unchanged
+            # the background count prior, last: the columns before it are those of a ``.b?4`` table
             f"Expected background ({color})",
             f"Background count NLL ({color})",
         ]
@@ -585,93 +583,20 @@ def coerce_float(value) -> float:
         return float("nan")
 
 
-def write_b4_tables(
-    results, files_by_stem, det_meta, channel_settings, *, on_new_folder=None, tick=None
-):
-    """Write the ``b?4`` burst-fit tables (zero-interleaved, one per measurement and detector).
-
-    Parameters
-    ----------
-    results : list of dict
-        Batch rows carrying ``First Stem`` and ``Detector``.
-    files_by_stem : mapping
-        File stem -> the ``.bur`` file; the tables go to ``<analysis>/b<letter>4/<stem>.b<letter>4``.
-    det_meta : mapping
-        Detector -> ``(colour, letter, columns)``.
-    channel_settings : mapping
-        Written once per folder as ``channel_settings.json`` (the instrument description).
-    on_new_folder : callable, optional
-        Called with each output folder the first time it is written to.
-    tick : callable, optional
-        ``tick(done) -> bool``; ``True`` cancels (the function then returns ``None``).
-
-    Returns
-    -------
-    tuple or None
-        ``(files written, {stem: {detector: table}}, folder names)``, or ``None`` when cancelled.
-    """
-    import json
-
-    from chisurf.core.datastore import store_from_arrays
-
-    groups: dict[tuple, list[dict]] = {}
-    for row in results:
-        groups.setdefault((row["First Stem"], row.get("Detector")), []).append(row)
-    written_dirs: set[str] = set()
-    wrote_settings_for: set = set()
-    written_files: list[Path] = []
-    by_stem: dict[str, dict[str, Any]] = {}
-    done = 0
-    for (stem, det), rows_g in groups.items():
-        meta = det_meta.get(det)
-        file_path = files_by_stem.get(stem)
-        if meta is None or file_path is None:
-            done += 1
-            if tick is not None and tick(done):
-                return None
-            continue
-        color, letter, cols = meta
-        out_dir = Path(file_path).parent.parent / f"b{letter}4"
-        out_dir.mkdir(parents=True, exist_ok=True)
-        written_dirs.add(out_dir.name)
-        arr = np.array([[coerce_float(row.get(c)) for c in cols] for row in rows_g], dtype=float)
-        by_stem.setdefault(stem, {})[det] = store_from_arrays(
-            {c: arr[:, i] for i, c in enumerate(cols)}
-        )
-        out = np.zeros((arr.shape[0] * 2 + 1, arr.shape[1]), dtype=float)
-        out[1::2] = arr
-        out_file = out_dir / f"{Path(file_path).stem}.b{letter}4"
-        written_files.append(out_file)
-        with open(out_file, "w", encoding="utf-8", newline="") as f:
-            f.write("\t".join(cols) + "\t\n")  # the trailing tab and newline are part of the format
-            np.savetxt(f, out, delimiter="\t", fmt="%.6f")
-        if out_dir not in wrote_settings_for:
-            with open(out_dir / "channel_settings.json", "w", encoding="utf-8") as sf:
-                json.dump(channel_settings, sf, indent=4, cls=NumpyEncoder)
-            wrote_settings_for.add(out_dir)
-            if on_new_folder is not None:
-                on_new_folder(out_dir)
-        done += 1
-        if tick is not None and tick(done):
-            return None
-    return written_files, by_stem, written_dirs
-
-
 def write_container_tables(
     results, det_meta, parameters, *, state_rows=None, experiment=None, tick=None, background=None
 ):
     """Write the per-burst fits of measurements that live in a ``.pto`` into that container.
 
-    The container twin of :func:`write_b4_tables`: no ``b?4`` folder, no ``channel_settings.json`` -- one object per
-    detector at burst grain (plus the pooled states and the IRF / background curves), in the container the bursts
-    were read from.
+    One object per detector at burst grain (plus the pooled states and the IRF / background curves), in the container
+    the bursts were read from.
 
     Parameters
     ----------
     results : list of dict
         Batch rows carrying ``First Stem`` (the container path) and ``Detector``.
     det_meta : mapping
-        Detector -> ``(colour, letter, columns)``.
+        Detector -> ``(colour, columns)``.
     parameters : mapping
         The fit settings; their hash is the identity of the run.
     state_rows, experiment, background : optional
@@ -696,7 +621,7 @@ def write_container_tables(
     for (container, det), rows_g in groups.items():
         meta = det_meta.get(det)
         if meta is not None:
-            cols = meta[2]
+            cols = meta[1]
             arr = np.array(
                 [[coerce_float(row.get(c)) for c in cols] for row in rows_g], dtype=float
             )
@@ -797,49 +722,6 @@ IRF_MODELS = [
     ("skewed", "Skewed Gaussian"),
     ("experimental", "Experimental"),
 ]
-
-
-def read_burst_analysis(
-    paris_path: Path, pattern: str = "**/*.bur"
-) -> tuple[Any, dict[str, Path], dict | None]:
-    """Read every ``.bur`` under *paris_path* into one burst table.
-
-    Returns the table (tagged with ``burst_file``), the raw-file stem -> path map (raw files sit beside the analysis
-    folder) and the ``setup_info`` of ``Info/photon_selection_parameters.json`` when it has one.
-    """
-    import json
-
-    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
-    from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
-
-    paris_path = Path(paris_path)
-    bur_files = sorted(paris_path.glob(pattern))
-    if not bur_files:
-        raise ValueError(f"No burst files found in {paris_path!s}")
-    setup_info = None
-    info = paris_path / "Info" / "photon_selection_parameters.json"
-    if info.is_file():
-        try:
-            setup_info = (json.loads(info.read_text(encoding="utf-8")) or {}).get("setup_info")
-        except (OSError, ValueError):
-            setup_info = None
-    # deinterleave each file on its own: the zero/data interleave is a per-file property
-    tables = []
-    for fn in bur_files:
-        table = deinterleave_bursts(read_bur_file(fn))
-        set_constant(table, "burst_file", str(fn.name))
-        set_constant(table, "_burst_path", str(fn.resolve()))
-        table["_measurement_path"] = [
-            str((paris_path.parent / Path(str(name).replace("\\", "/")).name).resolve())
-            for name in np.asarray(table["First File"], dtype=object)
-        ]
-        tables.append(table)
-    df = concat_stores(tables)
-    base_dir = paris_path.parent
-    raw: dict[str, Path] = {}
-    for name in dict.fromkeys(str(v) for v in np.asarray(df["First File"], dtype=object)):
-        raw[Path(Path(name).name).stem] = base_dir / Path(name).name
-    return df, raw, setup_info
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -1096,7 +978,7 @@ def _drop_fit_pool() -> None:
 
 
 class LazyTTTRs(collections.abc.MutableMapping):
-    """Canonical physical path -> lazily read TTTR; legacy stems resolve only when unique."""
+    """Canonical physical path -> lazily read TTTR; a stem resolves only when unique."""
 
     def __init__(self, paths: dict[str, Path], file_type: str = "auto", setup=None) -> None:
         self.paths = paths
@@ -1532,9 +1414,18 @@ class MleSession:
         return effective_timing_ns(tttr, binning, self.definition.get("tttr_reading") or {})
 
     def add_burst_files(self, paths: collections.abc.Sequence[str | Path]) -> None:
-        """Add ``.bur`` tables. The analysis folder of the first file is read whole: every ``.bur``
-        under it (``<analysis>/<ending>/<stem>.bur``) becomes rows of the burst table."""
-        for p in map(Path, paths):
+        """Add burst runs: a ``.pto`` (its newest burst search) or a run in one (``m.pto/<run>``).
+
+        A burst folder is imported first (dropped on the ChiSurf window, or
+        :func:`~chisurf.plugins.core.formats.fluorescence.burst_folder_import.import_burst_folder`).
+        """
+        files = [Path(p) for p in paths]
+        refused = [p.name for p in files if not _is_container(p)]
+        if refused:
+            raise ValueError(
+                f"Not a measurement container (.pto): {', '.join(refused[:3])}. Import a burst folder first."
+            )
+        for p in files:
             if p not in self.bur_files:
                 self.bur_files.append(p)
         if not self.bur_files:
@@ -1543,18 +1434,8 @@ class MleSession:
             return
         tables = []
         raw_paths = {}
-        setup_info = None
-        roots = dict.fromkeys(
-            path.parent.parent.resolve() for path in self.bur_files if not _is_container(path)
-        )
-        for index, root in enumerate(roots):
-            table, raw, setup = read_burst_analysis(root)
-            tables.append(table)
-            raw_paths.update({str(path.resolve()): path.resolve() for path in raw.values()})
-            if index == 0:
-                setup_info = setup
         # A run in a container is its own burst table and its own photon source.
-        for path in (p for p in self.bur_files if _is_container(p)):
+        for path in self.bur_files:
             table, container = read_burst_container(path)
             tables.append(table)
             # Keyed by the run read; the photons are the container's, opened once however many runs name it.
@@ -1568,8 +1449,6 @@ class MleSession:
         self.tttr_paths.update(raw_paths)
         if changed_paths:
             self.tttrs = LazyTTTRs(self.tttr_paths, self.file_type, self.definition)
-        if setup_info and setup_info.get("detectors"):
-            self.detectors = {k: dict(v) for k, v in setup_info["detectors"].items()}
         self.current_index = min(self.current_index, max(0, len(self.bur_files) - 1))
 
     def take_ahead(self, tables: dict, key: str, setup: dict | None = None) -> None:
@@ -1773,47 +1652,17 @@ class MleSession:
         if self.df_bursts is None or "_measurement_path" not in column_names(self.df_bursts):
             return {p.stem: p for p in self.bur_files}
         selected = {str(path.resolve()) for path in self.bur_files}
-        # Opening a legacy .bur loads its whole analysis folder, whereas a
-        # container run is an individually selected input. Include every
-        # legacy table that was actually fitted from those loaded folders.
-        roots = {path.parent.parent.resolve() for path in self.bur_files if not _is_container(path)}
-        # Many thousands of bursts refer to the same run. Cache Path objects
-        # while retaining the last matching run for each measurement.
-        paths, allowed, result = {}, {}, {}
-        for raw, burst in zip(self.df_bursts["_measurement_path"], self.df_bursts["_burst_path"]):
-            burst = str(burst)
-            if burst not in allowed:
-                path = Path(burst)
-                allowed[burst] = burst in selected or (bool(roots) and path.parent.parent in roots)
-            if allowed[burst]:
-                if burst not in paths:
-                    paths[burst] = Path(burst)
-                result[str(raw)] = paths[burst]
-        return result
+        return {
+            str(raw): Path(str(burst))
+            for raw, burst in dict.fromkeys(
+                zip(self.df_bursts["_measurement_path"], self.df_bursts["_burst_path"])
+            )
+            if str(burst) in selected
+        }
 
     def state_arrays_by_measurement(self) -> tuple[dict, int, str]:
         """Resolve H2MM states within each analysis, then retain complete raw-file identities."""
-        from . import state_split
-
         arrays, count, messages = {}, 0, []
-        roots = dict.fromkeys(
-            path.parent.parent.resolve() for path in self.bur_files if not _is_container(path)
-        )
-        for root in roots:
-            selected = np.array(
-                [Path(str(path)).parent.parent == root for path in self.df_bursts["_burst_path"]]
-            )
-            identities = dict.fromkeys(
-                str(value)
-                for value in np.asarray(self.df_bursts["_measurement_path"], dtype=object)[selected]
-            )
-            scoped = {Path(identity).stem: self.tttrs[identity] for identity in identities}
-            states, n_states, message = state_split.load_state_arrays(root, scoped)
-            for identity in identities:
-                if Path(identity).stem in states:
-                    arrays[identity] = states[Path(identity).stem]
-            count = max(count, n_states)
-            messages.append(message)
         # A container records its H2MM run beside the bursts: the states of its photons.
         from chisurf.plugins.core.formats.fluorescence.burst_states import container_state_array
 
@@ -3993,11 +3842,11 @@ class MleSession:
 
     # -- export and settings ----------------------------------------------------------------------------------- #
     def channel_settings(self) -> dict:
-        """The per-detector state written beside the tables as ``channel_settings.json``."""
+        """The per-detector settings a batch is fitted with, recorded with its results."""
         return {det: dataclasses.asdict(self.settings_of(det)) for det in self.detectors}
 
     def export_results(self, tick=None) -> list[Path]:
-        """Write the ``b?4`` tables of the last batch beside the burst folders."""
+        """Write the fits of the last batch into the runs they were fitted from; returns the containers."""
         if self.ahead_key:
             raise ValueError("The bursts were searched ahead: there is no run to write into yet.")
         from collections import Counter
@@ -4005,8 +3854,7 @@ class MleSession:
         files_by_stem = self.batch_files_snapshot or self.measurement_files()
         settings = self.batch_settings_snapshot or self.channel_settings()
         # Each detector must have one result row for every burst of every
-        # measurement. A partial batch cannot be written as a successful run:
-        # companions are joined to the burst table by row position.
+        # measurement. A partial batch cannot be written as a successful run.
         if self.df_bursts is not None and settings:
             names = column_names(self.df_bursts)
             identity_column = "_measurement_path" if "_measurement_path" in names else "First File"
@@ -4050,12 +3898,11 @@ class MleSession:
         for det, payload in settings.items():
             st = MleSettings(**payload)
             names, _, _ = st.parameter_state()
-            from ._mp_worker import colour_of, letter_of
+            from ._mp_worker import colour_of
 
             color = colour_of(det)
             det_meta[det] = (
                 color,
-                letter_of(det),
                 state_result_columns(
                     color,
                     st.model,
@@ -4064,64 +3911,42 @@ class MleSession:
                     polarization_resolved=self.polarization_resolved(det),
                 ),
             )
-        # once per measurement, not per burst: parsing a path per row took 2.6 s of a 5.5 k-burst
-        # export, on the thread every other sample of a batch waits for
-        boxed = {stem: _is_container(path) for stem, path in files_by_stem.items()}
-        in_container = [r for r in rows if boxed[r["First Stem"]]]
-        legacy = [r for r in rows if not boxed[r["First Stem"]]]
-        for subset, index, kind in (
-            (in_container, 0, "container artifact"),
-            (legacy, 1, "legacy file"),
-        ):
-            used: dict[str, str] = {}
-            for det in dict.fromkeys(str(row.get("Detector")) for row in subset):
-                if det not in det_meta:
-                    raise ValueError(f"No lifetime export settings for detector {det}")
-                label = str(det_meta[det][index])
-                if label in used and used[label] != det:
-                    raise ValueError(
-                        f"Detectors {used[label]} and {det} have the same {kind} name {label}"
-                    )
-                used[label] = det
-        paths: list[Path] = []
-        if legacy:
-            written = write_b4_tables(legacy, files_by_stem, det_meta, settings, tick=tick)
-            paths = [] if written is None else list(written[0])
-        if in_container:
-            # `First Stem` of a container row is the container itself: one container is one
-            # measurement -- addressed as the run its bursts were read from (``m.pto/<run>``), so
-            # the fits become members of that run, not of whichever search is newest.
-            from chisurf.plugins.core.formats.analysis_path import split_container_path
+        used: dict[str, str] = {}
+        for det in dict.fromkeys(str(row.get("Detector")) for row in rows):
+            if det not in det_meta:
+                raise ValueError(f"No lifetime export settings for detector {det}")
+            label = str(det_meta[det][0])
+            if label in used and used[label] != det:
+                raise ValueError(
+                    f"Detectors {used[label]} and {det} have the same container artifact name {label}"
+                )
+            used[label] = det
+        # One container is one measurement, addressed as the run its bursts were read from
+        # (``m.pto/<run>``): the fits become members of that run, not of whichever search is newest.
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
 
-            run_of: dict[str, str] = {}
-            for path in self.bur_files:
-                box, run = split_container_path(path)
-                if box is not None and run:
-                    run_of.setdefault(str(Path(box).resolve()), str(path))
+        run_of: dict[str, str] = {}
+        for path in self.bur_files:
+            box, run = split_container_path(path)
+            if box is not None and run:
+                run_of.setdefault(str(Path(box).resolve()), str(path))
 
-            @functools.cache
-            def address(first: str) -> str:
-                box = split_container_path(first)[0]
-                key = str(Path(box if box is not None else first).resolve())
-                return run_of.get(key, first)
+        @functools.cache
+        def address(first: str) -> str:
+            box = split_container_path(first)[0]
+            key = str(Path(box if box is not None else first).resolve())
+            return run_of.get(key, first)
 
-            containers = write_container_tables(
-                [dict(r, **{"First Stem": address(str(r["First File"]))}) for r in in_container],
-                det_meta,
-                {**settings, "_provenance": copy.deepcopy(self.batch_provenance_snapshot)},
-                state_rows=self.state_lifetimes or None,
-                experiment=self.experiment_payload(),
-                background=self.background_rates(),
-                tick=tick,
-            )
-            paths += containers or []
-        if self.state_lifetimes:
-            from . import state_split
-
-            roots = {p.parent.parent for p in self.bur_files if not _is_container(p)}
-            if roots:
-                paths += state_split.write_state_lifetimes(self.state_lifetimes, roots)
-        return paths
+        containers = write_container_tables(
+            [dict(r, **{"First Stem": address(str(r["First File"]))}) for r in rows],
+            det_meta,
+            {**settings, "_provenance": copy.deepcopy(self.batch_provenance_snapshot)},
+            state_rows=self.state_lifetimes or None,
+            experiment=self.experiment_payload(),
+            background=self.background_rates(),
+            tick=tick,
+        )
+        return containers or []
 
     def background_rates(self) -> dict[str, dict]:
         """``{detector: {"rate_khz", "source", "seconds"}}``: the background rate each detector's

@@ -1,10 +1,10 @@
-"""The emtk shell's Log dock: the log, the server's calls and the undo history, as the Qt *Logging* dock has them.
+"""The emtk shell's Log dock: the log, the server's calls and the undo history.
 
-The Qt dock (``dockWidgetHistory``) holds three things: the log list with a *Filter* field and a *hide* switch
-(non-matching rows are hidden, else only dimmed), the *RPC Monitor* (every call the server answered, with *Clear*
-and *Pause*), and the *History* browser (the science's undo steps; a click goes to that step, *Clear* forgets
-them). Here they are the three tabs of one ``view.json`` (``views/log.view.json``) over :class:`ShellLog`; the
-tables are the spec's ``table`` sections. The log also has a *Level* choice: records below it are not shown.
+The dock holds three things: the log list with a *Filter* field, a *hide* switch (non-matching rows are hidden,
+else only dimmed) and a *Level* choice (records below it are not shown), the *RPC Monitor* (every call the server
+answered, with *Clear* and *Pause*), and the *History* browser (the science's undo steps; a click goes to that step,
+*Clear* forgets them). They are the three tabs of one ``view.json`` (``views/log.view.json``) over
+:class:`ShellLog`; the tables are the spec's ``table`` sections.
 
 Records arrive on any thread (a logging handler, the server's dispatcher monitor); they are kept in bounded
 deques under a lock and turned into rows on the frame thread.
@@ -138,7 +138,7 @@ class RpcCalls:
 
 
 def _split_method(method: str) -> tuple[str, str, str]:
-    """``("", "fit.run", "run")`` from ``"fit.run"``: as the Qt RPC monitor splits a method name."""
+    """``("", "fit.run", "run")`` from ``"fit.run"``: the parts of a method name."""
     parts = method.split(".")
     if len(parts) == 2:
         return parts[0], method, parts[1]

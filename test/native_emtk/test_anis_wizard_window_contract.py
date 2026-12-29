@@ -16,7 +16,7 @@ def _isolate(tmp_path, monkeypatch):
 
 
 def test_native_primary_dimensions_reach_constructor(tmp_path, monkeypatch):
-    """Native dimensions come from the panel spec, not the Qt step metadata."""
+    """The window opens in the size the panel spec declares."""
     _isolate(tmp_path, monkeypatch)
     app = owner.AnisotropyApp(model=AnisotropyWindowModel())
     assert app.window_size == (1100, 720)

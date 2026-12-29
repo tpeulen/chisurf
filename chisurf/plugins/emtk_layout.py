@@ -1,13 +1,10 @@
-"""Layout helpers the emtk tool windows share: capped field widths, one label column, wrapped button rows.
+"""Layout helpers the emtk tool windows share: rows drawn by hand, wrapped button rows, one vocabulary of actions.
 
-AutoForm's grid gives every row of a column the same width and one label column per run of fields, so a form
-whose fields differ (a stride beside a file name beside a choice) stretches the short ones across the whole
-window and starts each group's fields at its own x. The helpers here work on the spec *after* it is loaded:
+A form lays its fields out itself (their widths, columns and the caption column come from the theme); the
+helpers here are for what a tool draws beside its forms:
 
-- :func:`cap_widths` declares a ``width`` for number, text and choice fields;
-- :func:`group_by_width` puts each run of same-kind fields in a grid of its own so those widths hold;
-- :class:`LabelColumn` pads the captions of every field to the widest one, and gives the hand-drawn rows
-  (file rows, matrices) the same label x;
+- :func:`captioned` and :func:`field_beside` draw a field with its caption on the left, as a form does;
+- :func:`number_width` is the width of a number field, from the digits the theme gives one;
 - :func:`button_row` draws actions in one row that wraps instead of stacking one button per line;
 - :func:`icon_label` sets a pictogram clear of its caption;
 - :data:`ACTIONS`, :func:`action_button` and :func:`sound_toggle` are the one UI vocabulary for the actions
@@ -38,16 +35,13 @@ import re
 from dataclasses import dataclass
 from typing import Any, Callable, Iterator, Sequence
 
-from emtk import im, implot
+from emtk import im, implot, style
 from emtk.i18n import tr
+from emtk.style import METRICS
 from emtk.view_form import icon_caption
 
 from chisurf.core.support.messages import short_address
 
-#: Widest a number field / a choice / a free-text field is drawn (pixels): a stride is a few digits, not a window wide.
-NUMBER_WIDTH = 110.0
-CHOICE_WIDTH = 170.0
-TEXT_WIDTH = 320.0
 #: Between a colour pictogram and its caption (the glyph is drawn wider than the font measures it).
 ICON_GAP = "  "
 
@@ -390,137 +384,6 @@ def action_item(key: str, action: str, description: str | None = None) -> dict:
     return item
 
 
-def labelled(sections: Sequence[dict]) -> Iterator[dict]:
-    """The field sections of a spec that carry a caption the form's grid aligns."""
-    for section in sections:
-        if section.get("type") in ("value", "choice") and section.get("label"):
-            yield section
-        yield from labelled(section.get("sections", []))
-
-
-def cap_widths(sections: Sequence[dict]) -> None:
-    """Declare a width for number, text and choice fields that have none (paths stay as wide as the window)."""
-    for section in sections:
-        kind = section.get("type")
-        if kind == "value" and not section.get("width") and not section.get("read_only"):
-            if section.get("kind") in ("int", "float"):
-                section["width"] = NUMBER_WIDTH
-            elif section.get("kind") not in ("directory", "file"):
-                section["width"] = TEXT_WIDTH
-        elif (
-            kind == "choice"
-            and not section.get("width")
-            and section.get("style") not in ("radio", "radio_list")
-        ):
-            section["width"] = CHOICE_WIDTH
-        cap_widths(section.get("sections", []))
-
-
-def _width_class(section: dict) -> str | None:
-    kind = section.get("type")
-    if kind == "value":
-        if section.get("kind") in ("int", "float"):
-            return "number"
-        return "path" if section.get("kind") in ("directory", "file") else "text"
-    if kind == "choice":
-        return "choice"
-    return None
-
-
-def group_by_width(sections: list, toggles_join: bool = True) -> list:
-    """Wrap each run of same-kind fields in an untitled panel, so each run is a grid of its own.
-
-    A grid gives one width to a whole column, so a number field, a text field and a choice (each its own
-    width) cannot sit in the same grid without all being the widest. A toggle takes no width of its own and
-    joins the run it follows, so it stays indented under the fields' column like the others of its form
-    (*toggles_join* false: a narrow panel keeps them at the left edge, where their caption has room).
-    """
-    sections = [
-        dict(s, sections=group_by_width(s["sections"], toggles_join))
-        if isinstance(s.get("sections"), list)
-        else s
-        for s in sections
-    ]
-
-    def width_class(section):
-        if not toggles_join and section.get("type") in ("toggle", "toggle_row"):
-            return "toggle"
-        return _width_class(section)
-
-    if len({c for c in map(width_class, sections) if c}) < 2:
-        return sections
-    out: list = []
-    run: list = []
-    run_class = None
-    for section in sections + [None]:
-        cls = width_class(section) if section else None
-        joins = (
-            toggles_join and section is not None and section.get("type") in ("toggle", "toggle_row")
-        )
-        if joins and run:
-            run.append(section)
-            continue
-        if run and cls != run_class:
-            out.append({"type": "panel", "title": "", "n_col": 1, "sections": run})
-            run = []
-        if cls:
-            run.append(section)
-            run_class = cls
-        elif section:
-            out.append(section)
-    return out
-
-
-def layout_spec(spec: dict) -> dict:
-    """*spec* laid out as the tool windows are: capped widths, one grid per kind of field."""
-    cap_widths(spec["sections"])
-    spec["sections"] = group_by_width(spec["sections"])
-    return spec
-
-
-class LabelColumn:
-    """One caption column for every field row of a window (needs a live emtk context to measure).
-
-    The first :meth:`measure` takes the widest caption, and :meth:`pad` pads every field caption of a spec to
-    it with trailing spaces (they measure as space), so the fields of separate grids start at the same x as
-    the hand-drawn rows, which read :attr:`x` for theirs.
-    """
-
-    def __init__(self) -> None:
-        self.text_w: float | None = None
-
-    @property
-    def ready(self) -> bool:
-        return self.text_w is not None
-
-    def measure(self, captions: Sequence[str]) -> None:
-        # The column holds what is drawn: the translated captions, not their sources.
-        self.text_w = max((im.calc_text_size(_shown(c))[0] for c in captions), default=0.0)
-
-    @property
-    def x(self) -> float:
-        """Where the fields start, relative to the left edge: the widest caption and the gap the grid leaves.
-
-        The gap is a full item spacing, as emtk's form grid leaves after its label column; with the inner
-        spacing the hand-drawn rows started 4 px left of the grid fields they are meant to align with.
-        """
-        return (self.text_w or 0.0) + im.get_style().item_spacing[0]
-
-    def pad(self, sections: Sequence[dict]) -> None:
-        """Pad the field captions of *sections* to the column (idempotent)."""
-        space = im.calc_text_size(" ")[0] or 1.0
-        for section in labelled(sections):
-            # The source stays the source (the form translates it, keeping the padding);
-            # the padding is measured against the translation that is drawn.
-            text = section["label"].rstrip()
-            gap = (self.text_w or 0.0) - im.calc_text_size(_shown(text))[0]
-            section["label"] = text + " " * max(int(gap // space), 0)
-        self.text_w = max(
-            [self.text_w or 0.0]
-            + [im.calc_text_size(_shown(s["label"]))[0] for s in labelled(sections)]
-        )
-
-
 def path_line(path: Any, template: str = "{name}", empty: str = "") -> None:
     """Draw which file is used: its name, the whole path as tooltip; *empty* without a path.
 
@@ -539,12 +402,26 @@ def path_line(path: Any, template: str = "{name}", empty: str = "") -> None:
 _CAPTION_COLUMNS: dict[str, tuple[int, float, float]] = {}
 
 
-def captioned(draw: Callable[..., Any], label: str, *args: Any, group: str = "", **kwargs: Any):
+def _caption(text: str) -> None:
+    """The caption of the field that follows on the line, in the colour a form gives its captions."""
+    im.align_text_to_frame_padding()
+    im.text_colored(style.LABEL, text)
+
+
+def captioned(
+    draw: Callable[..., Any],
+    label: str,
+    *args: Any,
+    group: str = "",
+    beside: str = "",
+    **kwargs: Any,
+):
     """Draw a hand-written field with its caption on the left, as the form specs do.
 
     ``captioned(im.combo, "Input format", index, options, group="splitter")`` instead of
     ``im.combo("Input format", index, options)``, which puts the caption on the right. The fields
-    of one *group* start at the same x (the widest caption of the frame before). Tooltips set after
+    of one *group* start at the same x (the widest caption of the frame before). *beside* is
+    the caption of a button that follows on the line: the field leaves it room. Tooltips set after
     the call belong to the field.
     """
     text = tr(label.split("##", 1)[0])
@@ -555,10 +432,24 @@ def captioned(draw: Callable[..., Any], label: str, *args: Any, group: str = "",
     own = im.calc_text_size(text)[0]
     widest = max(widest, own)
     _CAPTION_COLUMNS[group] = (frame, widest, column)
-    im.align_text_to_frame_padding()
-    im.text_unformatted(text)
+    _caption(text)
     im.same_line(0.0, max(column - own, 0.0) + im.get_style().item_spacing[0])
-    im.set_next_item_width(max(60.0, im.get_content_region_avail()[0]))
+    after = button_width(beside) + im.get_style().item_spacing[0] if beside else 0.0
+    im.set_next_item_width(max(60.0, im.get_content_region_avail()[0] - after))
+    return draw(f"##{label}", *args, **kwargs)
+
+
+def field_beside(draw: Callable[..., Any], label: str, *args: Any, width: float, **kwargs: Any):
+    """:func:`captioned` for a tool bar: the field is *width* wide and stands behind the last item
+    where the row has room for it, else on a new row."""
+    text = tr(label.split("##", 1)[0])
+    gap = im.get_style().item_spacing[0]
+    im.same_line()
+    if im.get_content_region_avail()[0] < im.calc_text_size(text)[0] + gap + width:
+        im.new_line()
+    _caption(text)
+    im.same_line()
+    im.set_next_item_width(max(min(width, im.get_content_region_avail()[0]), 1.0))
     return draw(f"##{label}", *args, **kwargs)
 
 
@@ -569,6 +460,12 @@ def _shown(caption: str) -> str:
     if not core:
         return text
     return text[: len(text) - len(text.lstrip())] + tr(core) + text[len(text.rstrip()) :]
+
+
+def number_width() -> float:
+    """The width of a number field drawn by hand: the digits the theme gives a number, and its stepper."""
+    digits = int(METRICS["number_digits"]) or 8
+    return button_width("0" * digits) + im.get_frame_height()
 
 
 def button_width(label: str) -> float:
@@ -592,25 +489,57 @@ def same_line_or_wrap(label: str) -> None:
         im.new_line()
 
 
-#: The margin a dock keeps around its content; :func:`begin_with_margin` gives it to a plain window.
+#: The margin of a plain window under a theme that gives windows none (:func:`window_margin`).
 WINDOW_MARGIN = (6.0, 4.0)
 
 
-def begin_with_margin(
-    title: str, box: Any = None, flags: int = 0, margin: tuple[float, float] = WINDOW_MARGIN
-) -> bool:
-    """``im.begin`` for a window that is no dock: its content keeps *margin* from the frame.
+def window_margin() -> tuple[float, float]:
+    """The room between the edge of a plain window and its content, left and right, above and below:
+    the theme's ``window_padding``, or :data:`WINDOW_MARGIN` where the theme has none."""
+    side, top = im.get_style().window_padding
+    return (float(side), float(top)) if side or top else WINDOW_MARGIN
 
-    A window has none of its own, so a heading or a button touches the frame, beside docks whose
-    content does not. Close it with ``im.end()`` as usual.
-    """
-    im.push_style_var("window_padding", margin)
+
+def begin_with_margin(title: str, box: Any = None, flags: int = 0) -> bool:
+    """``im.begin`` for a window that is no dock: its content keeps :func:`window_margin` from the
+    frame, whatever the theme. Close it with ``im.end()`` as usual."""
+    im.push_style_var("window_padding", window_margin())
     try:
         return (
             im.begin(title, box, flags=flags) if box is not None else im.begin(title, flags=flags)
         )
     finally:
         im.pop_style_var()
+
+
+def strip_height() -> float:
+    """The height of a window with one row of buttons: a hub's header, its bar with Back and Next."""
+    return 2.0 * window_margin()[1] + im.get_frame_height()
+
+
+def header_height(name: str, actions: list[str], text: str, width: float) -> float:
+    """The height of a hub's header *width* wide: a row with the open tool's *name* and the buttons of
+    *actions* (keys of :data:`ACTIONS`), and :func:`header_text` beside them, or below where there is
+    no room for it."""
+    gap, below = im.get_style().item_spacing
+    room = width - 2.0 * window_margin()[0]
+    before = im.calc_text_size(name)[0] + gap
+    before += sum(button_width(action_caption(key)) + gap for key in actions)
+    if not text or before + im.calc_text_size(text)[0] <= room:
+        return strip_height()
+    return strip_height() + below + im.calc_text_size(text, wrap_width=max(room, 1.0))[1]
+
+
+def header_text(text: str, colour: Any = None) -> None:
+    """What a hub's header says of the open tool: behind the buttons of the row, or wrapped below them."""
+    im.same_line()
+    if im.calc_text_size(text)[0] > im.get_content_region_avail()[0]:
+        im.new_line()
+    else:
+        im.align_text_to_frame_padding()
+    im.push_style_color(im.Col.TEXT, colour or im.get_style().color(im.Col.TEXT))
+    im.text_wrapped(text)
+    im.pop_style_color(1)
 
 
 def tool_header(
@@ -681,6 +610,7 @@ def tool_header(
         def load() -> None:
             forget_workspace_input(app)
             example()
+            example_in_use(app)
 
         entry("example", "load_example", load, example_tip, enabled)
     if separator:
@@ -711,21 +641,33 @@ def plot_hint(text: str) -> None:
         draw.add_text((left, top + index * step), colour, line)
 
 
-def forget_workspace_input(app: Any) -> None:
-    """The Input section no longer names a dataset as used: the tool works on something else now."""
+def _workspace_inputs(app: Any) -> list[Any]:
+    """The Input sections of *app*: itself, its model, and what either of them holds by name."""
     sections: list[Any] = []
     for owner in (app, getattr(app, "model", None)):
         if not hasattr(owner, "__dict__"):
             continue
         sections.append(owner)
         for value in vars(owner).values():  # a tool with several inputs keeps them by name
-            sections.extend(value.values() if isinstance(value, dict) else [value])
-    for section in sections:
-        if section is None:
-            continue
-        if getattr(section, "workspace_input_plugin", "") and section.workspace_input_status:
+            for held in value.values() if isinstance(value, dict) else [value]:
+                # the model alone, or (model, spec, form)
+                sections.append(held[0] if isinstance(held, tuple) and held else held)
+    return [s for s in sections if getattr(s, "workspace_input_plugin", None)]
+
+
+def forget_workspace_input(app: Any) -> None:
+    """The Input section no longer names a dataset as used: the tool works on something else now."""
+    for section in _workspace_inputs(app):
+        section.workspace_input_example_used = False
+        if section.workspace_input_status:
             section.workspace_input_status = ""
             section.workspace_input_selection = []
+
+
+def example_in_use(app: Any) -> None:
+    """The Input section says that the tool works on its example, until data of the workspace is used."""
+    for section in _workspace_inputs(app):
+        section.workspace_input_example_used = True
 
 
 def explain_greyed(spec: dict, model: Any) -> str:
@@ -836,14 +778,10 @@ __all__ = [
     "DANGER_VERBS",
     "NEUTRAL_CAPTIONS",
     "PRIMARY_VERBS",
-    "CHOICE_WIDTH",
     "caption_verb",
     "row_roles",
     "verb_role",
     "ICON_GAP",
-    "LabelColumn",
-    "NUMBER_WIDTH",
-    "TEXT_WIDTH",
     "action_button",
     "action_caption",
     "action_item",
@@ -851,12 +789,15 @@ __all__ = [
     "button_row",
     "same_line_or_wrap",
     "button_width",
-    "cap_widths",
-    "group_by_width",
+    "captioned",
+    "field_beside",
+    "header_height",
+    "header_text",
     "icon_label",
-    "labelled",
+    "number_width",
     "open_menu_below",
-    "layout_spec",
     "sound_toggle",
+    "strip_height",
     "tool_header",
+    "window_margin",
 ]

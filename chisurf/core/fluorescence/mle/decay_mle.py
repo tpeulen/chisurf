@@ -107,9 +107,8 @@ def parameter_names_of(model: DecayMLEModel | str) -> tuple[str, ...]:
 
     Read from tttrlib's registry rather than restated here, minus whatever
     :data:`_SUPPLIED_BY_FACADE` says this layer fills in on the caller's behalf.
-    A hand-written copy of this list is what previously let the facade and the
-    library disagree about which slot means what — and a disagreement about slot
-    order is silent, because every slot is a ``float``.
+    A disagreement about slot order would be silent, because every slot is a
+    ``float``.
 
     Parameters
     ----------

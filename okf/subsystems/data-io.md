@@ -23,7 +23,7 @@ and the fitting models.
 | `mmcif/` | mmCIF importer + database resolver (feeds [MMFDB](/architecture/mmfdb.md)) |
 | `staging.py` | slow/network-file staging (below) |
 
-# Format registry (`chisurf/core/file_formats.py` + `file_formats.json`)
+# Format registry (`chisurf/core/registry/file_formats.py` + `file_formats.json`)
 
 `FILE_FORMATS` maps an extension to `{name, description, tttrlib_container,
 reading_routine, experiments}`. Extension → experiment routing:
@@ -89,7 +89,7 @@ life of the process, and duplicated format support `tttrlib` already has. The
 chisurf-side multi-tau correlator (`core/fluorescence/fcs/correlate.py`) went
 with it, for the same reason — `tttrlib.Correlator` is the one implementation.
 
-# Slow-storage staging (`chisurf/core/fio/staging.py`)
+# Slow-storage staging (`chisurf/plugins/core/formats/staging.py`)
 
 Because `tttrlib.TTTR(path)` is a single blocking C++ call with **no progress
 hook**, multi-GB reads from a slow share would freeze the caller. `staging`:
@@ -100,9 +100,9 @@ hook**, multi-GB reads from a slow share would freeze the caller. `staging`:
 3. If *fast*, returns the original path unchanged (no copy).
 
 `staged_source(path)` is a context manager (temp is ephemeral, auto-deleted);
-`open_tttr(path)` stages+parses+cleans in one call. It is **Qt-free** — reusable
-from the [server](/architecture/server.md)/CLI; the GUI
-(`chisurf/gui/widgets/staged_loading`) only adds a progress dialog. Tunables live
+`open_tttr(path)` stages+parses+cleans in one call. The windows, the
+[server](/architecture/server.md) and the command line use the same functions; a
+window passes `progress_cb` and shows the progress. Tunables live
 in the `data_loading` settings section; `StagingCancelled` reports user cancel.
 
 See also: [overview](/overview.md), [macros & CLI](/subsystems/macros-cli.md),

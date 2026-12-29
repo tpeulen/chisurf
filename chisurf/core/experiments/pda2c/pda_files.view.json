@@ -28,6 +28,8 @@
           "description": "Where it is; the whole path is shown under the list for the selected entry."
         }
       ],
+      "selection_note": false,
+      "fit_rows": true,
       "height": 150,
       "edited_call": "file_edited",
       "delete_call": "remove_file",

@@ -67,4 +67,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/core/switch_user/`
 - Manifest: {src}`chisurf/plugins/core/switch_user/manifest.json`
-- UI spec: {src}`chisurf/plugins/core/switch_user/switch_user_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/core/switch_user/switch_user.view.json`

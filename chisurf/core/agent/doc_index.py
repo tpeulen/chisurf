@@ -52,9 +52,6 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-#: Bundles that are indexed, in the order a tie is broken.
-BUNDLES: tuple[str, ...] = ("assistant", "docs", "okf")
-
 #: Page kinds that answer a *user's* question about using the program. A
 #: question that is not about the code should not be answered from a
 #: development note, however well it matches.

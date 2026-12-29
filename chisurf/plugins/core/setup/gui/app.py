@@ -15,10 +15,17 @@ from emtk.keys import KEY_ENTER, KEY_RETURN
 from chisurf.emtk.background_build import BackgroundBuild, draw_opening
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.plugin_icons import entry_icon
-from chisurf.emtk.side_rail import SideRail
+from chisurf.emtk.side_rail import SideRail, names_width
 from chisurf.emtk.tool_hub import draw_step_help, mark_step
 from chisurf.emtk.typed_field import parse_number, typed_number_field
-from chisurf.plugins.emtk_layout import begin_with_margin, tool_header, window_size
+from chisurf.plugins.emtk_layout import (
+    action_caption,
+    begin_with_margin,
+    button_width,
+    strip_height,
+    tool_header,
+    window_size,
+)
 
 from .model import (
     DEFAULT_PANEL,
@@ -41,18 +48,6 @@ LANGUAGES = [
     ("pt", "Portugu\u00eas"),
     ("ru", "\u0420\u0443\u0441\u0441\u043a\u0438\u0439"),
 ]
-SIDEBAR_WIDTH = 200.0
-
-
-def _default_rail_width(width: float) -> float:
-    """200 px like the Qt list; narrower windows give the hosted panel the room (the longest label
-    needs ~140 px), plus the rows' icon slot."""
-    left = SIDEBAR_WIDTH if width >= 1100 else (180.0 if width >= 900 else 152.0)
-    return left + im.selectable_icon_width()
-
-
-HEADER_HEIGHT = 34.0
-STATUS_HEIGHT = 34.0
 READY = "Ready"
 
 
@@ -107,7 +102,7 @@ class ConfigurationApp(ImApp):
         self.status = "Language set to " + dict(LANGUAGES)[code] + "; Save keeps it."
 
     def draw_language(self):
-        """The Qt editor's language selector: display name shown, locale code stored."""
+        """The language selector: display name shown, locale code stored."""
         codes = [c for c, _ in LANGUAGES]
         im.align_text_to_frame_padding()
         im.text_unformatted("Language:")
@@ -494,9 +489,18 @@ class UnifiedSettingsApp(ImApp):
         self.status = READY
         self.filter = ""
         self.item_rects = {}
-        self.child_box = (SIDEBAR_WIDTH, HEADER_HEIGHT, 700.0, 500.0)
+        self.child_box = (200.0, 30.0, 700.0, 500.0)  # until the first frame measures it
         #: The destinations: resized by their edge, folded to their icons when narrow.
-        self.rail = SideRail("settings_rail", _default_rail_width)
+        self.rail = SideRail(
+            "settings_rail",
+            lambda total: min(
+                names_width(
+                    [panel.label for panel in self.panels],
+                    [action_caption("help"), action_caption("guide")],
+                ),
+                total * 0.26,
+            ),
+        )
         self._painter = None
         self._child_focus = False
         self._press_in_child = False
@@ -670,7 +674,8 @@ class UnifiedSettingsApp(ImApp):
         vp = im.get_main_viewport()
         width, height = vp.size
         left = self.rail.width_now(width)
-        body = max(1.0, height - STATUS_HEIGHT)
+        bar = strip_height()  # the header with the page's name, and the bar with Back and Next
+        body = max(1.0, height - bar)
         flags = im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE | im.WindowFlags.NO_MOVE
         self.item_rects["destinations"] = (0.0, 0.0, left, body)
 
@@ -685,7 +690,6 @@ class UnifiedSettingsApp(ImApp):
                     self.selected == panel.key,
                     panel.key,
                     entry_icon(panel, panel.plugin, panel.entry),
-                    height=26,
                     tooltip=panel.description or "",
                 ):
                     self.choose(panel.key)
@@ -709,7 +713,6 @@ class UnifiedSettingsApp(ImApp):
                 if im.selectable(
                     panel.label,
                     self.selected == panel.key,
-                    size=(0, 26),
                     icon=entry_icon(panel, panel.plugin, panel.entry),
                 ):
                     self.choose(panel.key)
@@ -722,7 +725,7 @@ class UnifiedSettingsApp(ImApp):
         im.end()
 
         im.set_next_window_pos((left, 0), im.Cond.ALWAYS)
-        im.set_next_window_size((max(1.0, width - left), HEADER_HEIGHT), im.Cond.ALWAYS)
+        im.set_next_window_size((max(1.0, width - left), bar), im.Cond.ALWAYS)
         if begin_with_margin("Settings header", flags=flags):
             im.align_text_to_frame_padding()
             im.text_unformatted(tr(self.panel_of(self.selected).label))
@@ -731,16 +734,18 @@ class UnifiedSettingsApp(ImApp):
         im.end()
 
         im.set_next_window_pos((0, body), im.Cond.ALWAYS)
-        im.set_next_window_size((width, STATUS_HEIGHT), im.Cond.ALWAYS)
+        im.set_next_window_size((width, bar), im.Cond.ALWAYS)
         if begin_with_margin("Settings status", flags=flags):
             avail = im.get_content_region_avail()[0]
             cx = im.get_cursor_pos()[0]
+            im.align_text_to_frame_padding()
             im.text_disabled(self.status)
             self.item_rects["status"] = im.get_item_rect()
             im.same_line()
             through = tr("Stop") if self.fast_forward else tr("Step through")
             captions = (tr("Back"), through, tr("Next"))
-            room = sum(im.calc_text_size(c)[0] + 24.0 for c in captions)
+            gap = im.get_style().item_spacing[0]
+            room = sum(button_width(c) + gap for c in captions)
             im.set_cursor_pos_x(cx + max(0.0, avail - room))
             im.begin_disabled(not self.can_step(-1))
             if im.button(tr("Back") + "##settings_back"):
@@ -769,9 +774,9 @@ class UnifiedSettingsApp(ImApp):
 
         self.child_box = (
             left,
-            HEADER_HEIGHT,
+            bar,
             max(1.0, width - left),
-            max(1.0, body - HEADER_HEIGHT),
+            max(1.0, body - bar),
         )
         self.item_rects["panel"] = self.child_box
         if self.child is not None and self._painter is not None:

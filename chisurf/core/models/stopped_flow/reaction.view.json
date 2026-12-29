@@ -45,6 +45,7 @@
           "type": "table",
           "source": "reaction_rows",
           "selected_attr": "selected_reaction",
+          "fit_rows": true,
           "height": 120,
           "columns": [
             {

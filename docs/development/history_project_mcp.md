@@ -22,7 +22,7 @@ project.
 | `ActionSpec`, `ActionRegistry`, `ActionDispatcher`, the catalogue | `chisurf/core/actions/_infra.py` |
 | The actions | `chisurf/core/actions/dataset_actions.py`, `fit_actions.py`, `model_actions.py`, `parameter_actions.py`, `project_actions.py` |
 | `OperationHistory` | `chisurf/history/core.py` |
-| State of the session at a place in the history | `chisurf/history/projection.py`, `chisurf/history/replay.py` |
+| The science stored with each step, for Undo and Redo | `chisurf/history/science.py` |
 | History in a project file | `chisurf/core/project/history.py` |
 
 ## Write an action
@@ -62,14 +62,13 @@ Rules:
 ## Call an action
 
 ```python
-import chisurf
 import chisurf.core.actions
 
 chisurf.core.actions.dispatch("dataset.remove", {"dataset_indices": [0]})
-chisurf.action_execute("fit.run", {"fit_index": 0})
+chisurf.core.actions.dispatch("fit.run", {"fit_index": 0})
 ```
 
-Both go through the `ActionDispatcher`. It checks the payload against the
+The call goes through the `ActionDispatcher`. It checks the payload against the
 schema, joins equal calls within the debounce time, runs the function and
 writes the event. A name may be written with dots or with underscores
 (`dataset.remove`, `dataset_remove`); the registry finds the same action.
@@ -79,14 +78,14 @@ same way: the decorator sends it through the dispatcher.
 
 ## The catalogue
 
-`chisurf.action_catalog()` returns every action as a dictionary with the keys
+`chisurf.core.actions.get_action_catalog()` returns every action as a dictionary with the keys
 `name`, `schema`, `replayable`, `debounce_ms`, `debounce_keys` and
 `side_effect_class`. The action `action.catalog.export` and the macro
-`chisurf.macros.export_action_catalog` write it to a JSON file. A program that
+`chisurf.macros.export_action_catalog` write it to a JSON or a YAML file. A program that
 steers ChiSurf from outside reads the catalogue to learn what it can call.
 
 A name begins with the thing the action changes: `dataset.`, `fit.`, `model.`,
-`parameter.`, `project.`, `experiment.`, `setup.`, `app.`, `action.`.
+`parameter.`, `project.`, `action.`.
 
 ## The history
 
@@ -97,19 +96,16 @@ dictionary with `event_id`, `timestamp`, `action_type`, `summary`, `payload`,
 | Call | What it does |
 |---|---|
 | `record(action_type, summary, payload, ...)` | add an event |
-| `list_events()`, `tail(n)` | read the events |
+| `list_events()` | read the events |
 | `subscribe(callback)` | be called with every new event |
 | `step_target(direction)`, `navigate(index)` | go one step back or forward, or to an event |
 | `export_state()`, `import_state(state)` | take out and put back the whole history |
-| `save_jsonl(filename)`, `load_jsonl(filename)` | write and read the events as a file |
 
 The window shows the events in its log and steps through them with Undo and
 Redo.
 
-`chisurf.history.projection.build_target_state` gives the state of the session
-at one event: which datasets and fits exist, the values of the parameters, the
-fit ranges, the detector setup and the models. It is a `DomainState` of plain
-dictionaries.
+Undo and Redo do not run the events again. An event holds the session as it
+was after the step, and `navigate` puts that session back.
 
 ## The history in a project
 

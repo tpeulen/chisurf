@@ -1,4 +1,4 @@
-"""Qt-free model of the Zenodo deposit tool: review a record, then upload it.
+"""GUI-free model of the Zenodo deposit tool: review a record, then upload it.
 
 Every record that goes to Zenodo is checked here first. A record is a folder
 with its review state beside it (``<record>.deposit.json``, see

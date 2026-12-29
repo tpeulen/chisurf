@@ -312,7 +312,6 @@ class Walk:
         app.data.adopt(session)
         self.driver = Driver(app, size=(1440, 900))
         self.driver.frame(3)
-        chisurf.cs = app
         chisurf.working_path = str(self.scratch / "work")
         (self.scratch / "work").mkdir(exist_ok=True)
         self.shell = app

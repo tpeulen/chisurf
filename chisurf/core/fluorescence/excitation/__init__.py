@@ -1,6 +1,6 @@
 """Excitation windows: detect PIE / µs-ALEX excitations from the data and check windows against them.
 
-The core of ChiSurf's window handling (Qt-free). One result shape for both schemes
+The core of ChiSurf's window handling. One result shape for both schemes
 (:class:`ExcitationWindows`), one check (:func:`check_windows` / :func:`check_setup`) that the
 Record tool, the setup editor and the burst / PIE analyses all call before they use windows.
 

@@ -81,14 +81,14 @@ def _reaches_the_ribbon(manifest: dict) -> bool:
     -------
     bool
         ``True`` when the plugin is neither ``menu_hidden`` nor CLI-only.
-        ``cli_only`` is derived as "declares no gui, emtk or script entrypoint"
+        ``cli_only`` is derived as "declares no emtk entrypoint"
         (:func:`chisurf.plugins._read_manifest_metadata`), and the ribbon hides
         those outside experimental mode — so neither kind opens a tab.
     """
     if manifest.get("menu_hidden"):
         return False
     entrypoints = manifest.get("entrypoints") or {}
-    return any(entrypoints.get(kind) for kind in ("gui", "emtk", "script"))
+    return bool(entrypoints.get("emtk"))
 
 
 def test_manifests_exist():

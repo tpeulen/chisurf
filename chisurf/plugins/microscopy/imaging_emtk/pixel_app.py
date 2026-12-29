@@ -14,14 +14,11 @@ from typing import Any
 from emtk import im
 from emtk.i18n import tr
 
-from chisurf.plugins.emtk_layout import begin_with_margin, layout_spec
+from chisurf.plugins.emtk_layout import begin_with_margin, strip_height
 
 from .app_base import ImagingToolApp
 from .editors import DetectorEditorMixin, PlaneMixin
 from .pixel_model import HDF5_FILE_FILTER, PHOTON_FILE_FILTER
-
-#: Height of the bar that takes you back from ndX to the maps.
-NDX_BAR = 40.0
 
 
 class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
@@ -67,7 +64,7 @@ class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
         self.ndx: Any | None = None
         self.view_ndx = False
         self._painter = None
-        self._ndx_box = (0.0, NDX_BAR, 1000.0, 700.0)
+        self._ndx_box = (0.0, 0.0, 1000.0, 700.0)
         self.editor = None
         self._editor_busy = False
         self.planes: dict[str, Any] = {}
@@ -84,10 +81,6 @@ class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
         model.pipeline_sink = model.pipeline_sink if callable(model.pipeline_sink) else None
         if self.DETECTOR_EDITOR:
             self._make_editor()
-
-    def prepare_spec(self, spec: dict) -> dict:
-        """Capped field widths and one grid per kind of field (``emtk_layout``)."""
-        return layout_spec(spec)
 
     # -- hub contract ----------------------------------------------------------------- #
     def start(self, method: str = "compute_job", *args: Any) -> bool:
@@ -223,15 +216,16 @@ class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
         self._flush_pending()
         if self.view_ndx and self.ndx is not None:
             x, y, w, h = box
+            bar = strip_height()
             im.set_next_window_pos((x, y), im.Cond.ALWAYS)
-            im.set_next_window_size((w, NDX_BAR), im.Cond.ALWAYS)
+            im.set_next_window_size((w, bar), im.Cond.ALWAYS)
             if begin_with_margin(f"{self.TITLE} navigation", flags=im.WindowFlags.NO_TITLE_BAR):
                 if im.button(tr("Back to the maps")):
                     self.view_ndx = False
                 im.set_item_tooltip(tr("Return to the maps; ndX keeps its selection."))
                 self.item_rects["ndx_back"] = im.get_item_rect()
             im.end()
-            self._ndx_box = (x, y + NDX_BAR, w, max(1.0, h - NDX_BAR))
+            self._ndx_box = (x, y + bar, w, max(1.0, h - bar))
             if self._painter is not None:
                 self.draw_child(self._painter, self.ndx, *self._ndx_box, local_coordinates=True)
         else:

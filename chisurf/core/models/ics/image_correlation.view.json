@@ -6,7 +6,6 @@
       "attr": "structure",
       "label": "Geometry",
       "options_source": "structure_options",
-      "rebuild_on_change": true,
       "description": "Where the particles move: in solution, through the whole depth of the focus, or in a membrane in the focal plane. The number N depends on it by a factor of the square root of 2."
     },
     {

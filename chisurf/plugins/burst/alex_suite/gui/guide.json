@@ -136,7 +136,7 @@
     },
     {
       "title": "Side tools",
-      "text": "Below the line: <b>Burst properties</b>, <b>Background</b> and <b>Titration</b> (a concentration series fitted together, seeded with your bursts and γ / β). The old five-CSV export is <b>csc alex-suite export-legacy</b>.",
+      "text": "Below the line: <b>Burst properties</b>, <b>Background</b> and <b>Titration</b> (a concentration series fitted together, seeded with your bursts and γ / β). The five CSV files of the original program come from <b>csc alex-suite export-csv</b>.",
       "target": {}
     },
     {

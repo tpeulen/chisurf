@@ -1,4 +1,4 @@
-"""The native Burst Selection app (cards BS1 to BS6): emtk over :class:`.model.BurstSelectionModel`, no Qt behind it.
+"""The native Burst Selection app (cards BS1 to BS6): emtk over :class:`.model.BurstSelectionModel`.
 
 Files, output, the burst search, the filter, the display, the histogram, the scatter, the bursts and the summary are
 the spec ``native.view.json`` (tables as ``data_table`` / ``table`` sections); the parameters of the selected search
@@ -34,11 +34,8 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.core.metadata_editor.core import flrcif_schema
 from chisurf.plugins.core.metadata_editor.gui.widget import MetadataEditorWidget
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     action_caption,
     button_row,
-    cap_widths,
-    labelled,
     tool_header,
     window_size,
 )
@@ -59,11 +56,11 @@ ESSENTIAL_SEARCH_PARAMETERS = {
     "coincident": ("channel_groups", "algorithm", "min_groups", "L"),
 }
 
-#: Toolbar buttons a pipeline step does not show: its files are step 1's, and the legacy exports
-#: (flrCIF and its metadata) live in File > Data > Legacy Export.
 #: The histogram's feature when the chosen one does not exist for the setup's detectors.
 FALLBACK_FEATURE = "Duration (ms)"
 
+#: Toolbar buttons a pipeline step does not show: its files are step 1's, and the flrCIF export
+#: (and its metadata) is the standalone tool's.
 PIPELINE_HIDDEN_BUTTONS = frozenset({"toolAction_clear", "export_cif", "metadata"})
 
 if TYPE_CHECKING:
@@ -91,14 +88,6 @@ class _ModelClient:
 
 def _sections(spec: dict, *titles: str) -> list[dict]:
     return [s for s in spec["sections"] if s.get("title") in titles]
-
-
-def _stretch_sliders(sections: list[dict]) -> None:
-    """Drop the field width :func:`cap_widths` gave the sliders of *sections*: a slider stretches."""
-    for sec in sections:
-        if sec.get("style") == "slider":
-            sec.pop("width", None)
-        _stretch_sliders(sec.get("sections") or [])
 
 
 def _without(sections: list[dict], attr: str) -> list[dict]:
@@ -195,7 +184,6 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         self.inner_search_form = FormState()
         spec = load_view_spec(str(HERE / "native.view.json"))
         self.window_size = window_size(spec, (1100, 720))
-        cap_widths(spec["sections"])
         self.files_sections = _sections(spec, "Files")
         self.output_sections = _sections(spec, "Output")
         self.search_sections = _sections(spec, "Burst search")
@@ -203,7 +191,6 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         self.filter_sections = _without(self.filter_sections, "detector")
         #: The visible window and what the plots draw: above the plots, in every mode.
         self.display_sections = _sections(spec, "Display")
-        _stretch_sliders(self.display_sections)  # the window's start takes the width there is
         self.display_form = FormState()
         self.hist_sections = _sections(spec, "Histogram")
         self.gmm_table = _sections(spec, "GMM")
@@ -212,7 +199,6 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         self.gmm_settings_sections = _sections(spec, "GMM settings")
         #: The one metadata editor (core plugin): typed flrCIF fields + extras.
         self.metadata_editor = MetadataEditorWidget(on_apply=self._apply_metadata)
-        self.labels = LabelColumn()
         self.dialog: FileDialog | None = None
         self.dialog_action = ""
         self._dialog_window: DialogWindow | None = None
@@ -359,8 +345,6 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         In the pipeline a search of the same settings that ran ahead (:mod:`.speculative`) is
         used: finished, only its bursts are written; still running, the run waits for it.
         """
-        if self.pipeline:  # the pipeline writes .pto only; zipped folders are Legacy Export's
-            self.model.zip_output = self.model.remove_folder = False
         why = self.model.prepare_run(force=force)
         if why is not None:
             self.model.status_text = why
@@ -771,8 +755,8 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             },
         ]
         if self.pipeline:
-            # Not on the pipeline: its files are step 1's (no example, no Clear), and the legacy
-            # exports (flrCIF + its metadata, zipped folders) are File > Data > Legacy Export's.
+            # Not on the pipeline: its files are step 1's (no example, no Clear), and the flrCIF
+            # export (and its metadata) is the standalone tool's.
             buttons = [b for b in buttons if b["key"] not in PIPELINE_HIDDEN_BUTTONS]
         simple = self.pipeline and not getattr(m, "advanced", True)
         if simple:
@@ -811,11 +795,6 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             for item in nested:
                 if item.get("attr") == "L":
                     item["label"] = "Min photons per detector"
-        static = self.search_sections + self.filter_sections
-        if not self.labels.ready:
-            self.labels.measure([f["label"] for f in labelled(static + params + nested)])
-            self.labels.pad(static)
-        self.labels.pad(params + nested)
         self._search_line()
         im.begin_disabled(busy)
         draw_sections(self.search_sections, target, self.form)

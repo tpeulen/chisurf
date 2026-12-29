@@ -1,8 +1,6 @@
-"""The documentation browser's text follows emtk's type scale, not the Qt font size.
+"""The documentation browser's text follows emtk's type scale.
 
-The reader used to start at ``gui.application_font_size`` (13 Qt points) under an
-interface drawn at emtk's 8 pt, so its prose was half again the size of everything
-around it. Its body is now the interface size, and A-/A+ zoom the whole scale.
+Its body is the interface size, and A-/A+ zoom the whole scale.
 """
 
 from emtk import type_scale

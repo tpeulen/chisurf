@@ -10,7 +10,7 @@ This plugin follows the **new standard architecture** with clean separation:
 help/
   manifest.json         Plugin manifest (source of truth)
   __init__.py           Package init, loads manifest
-  api/                  Pure Python layer (no Qt)
+  api/                  Pure Python layer (no GUI toolkit)
     contract.py         Workflow contract & JSON schemas
     models.py           Dataclass models
     markdown.py         Markdown rendering (with/without `markdown` package)
@@ -18,35 +18,31 @@ help/
   backend/              ZMQ RPC handlers
     services.py         RPC method registration
     state.py            Plugin state dataclass
-  gui/                  Qt GUI layer
-    tool.py             HelpWidget (QMainWindow with toolbar)
+  gui/                  The window (emtk)
+    help_app.py         Contents, reader, search, source editor, Ask Assistant
+    reader.py           Text width, figures and their viewer
+    ask_text.py         Text of the Ask Assistant
     client.py           HelpClient wrapping PluginClient
   cli/                  Click-based CLI
     main.py             CLI commands (list, read, render, search)
   test/                 Pytest tests
-    test_widgets.py     HelpWidget creation test
 ```
 
 ## Features
 
-- **Tree navigation** of user manual, core docs, and per-plugin documentation
-- **Full-text search** across all documents with real-time filter
-- **In-app Markdown editing** with toggle between View/Edit
-- **Toolbar buttons** with emoji icons:
-  - ✏️ Edit / 👁️ View toggle
-  - 💾 Save document edits
-  - 📖 Open Docs — online documentation in browser
-  - 🎬 Video Tutorials — tutorial videos in browser
-  - ❌ Close — dismiss help window
+- **Contents** of the user manual, the reference and the documentation of each plugin
+- **Search** across all documents
+- **Editing** of a page's source in the window
+- **Ask Assistant**: answers from the pages it read, with links to them
 - **Context-sensitive help** from experiments and settings panels
 
 ## CLI Usage
 
 ```bash
-python -m chisurf help list         # List all docs
-python -m chisurf help read <path>  # Read a doc file
-python -m chisurf help render <path> # Render doc to HTML
-python -m chisurf help search <q>   # Search docs
+csc help list         # List all docs
+csc help read <path>  # Read a doc file
+csc help render <path> # Render doc to HTML
+csc help search <q>   # Search docs
 ```
 
 ## RPC Methods

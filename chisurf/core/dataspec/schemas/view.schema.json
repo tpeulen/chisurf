@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://chisurf.org/schemas/view.schema.json",
   "title": "ChiSurf view spec",
-  "description": "Declarative layout for legacy AutoForm and native emtk panels. Generated from section dataclasses and owning reader key contracts by chisurf.core.dataspec.schema -- edit those, not this.",
+  "description": "Declarative layout of AutoForm panels. Generated from section dataclasses and owning reader key contracts by chisurf.core.dataspec.schema -- edit those, not this.",
   "type": "object",
   "properties": {
     "_comment": {
@@ -414,12 +414,6 @@
               "description": {
                 "type": "string"
               },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
-              },
               "hidden_when": {
                 "type": "object"
               },
@@ -549,12 +543,6 @@
               "description": {
                 "type": "string"
               },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
-              },
               "hidden_when": {
                 "type": "object"
               },
@@ -636,9 +624,6 @@
               "action_fixed": {
                 "type": "object"
               },
-              "value_key": {
-                "type": "string"
-              },
               "style": {
                 "type": "string"
               },
@@ -647,21 +632,6 @@
               },
               "call": {
                 "type": "string"
-              },
-              "add_action": {
-                "type": "string"
-              },
-              "add_label": {
-                "type": "string"
-              },
-              "remove_action": {
-                "type": "string"
-              },
-              "remove_label": {
-                "type": "string"
-              },
-              "rebuild_on_change": {
-                "type": "boolean"
               },
               "choices": {},
               "descriptions": {},
@@ -805,12 +775,6 @@
               "description": {
                 "type": "string"
               },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
-              },
               "hidden_when": {
                 "type": "object"
               },
@@ -872,12 +836,6 @@
                 "type": "string"
               },
               "unload_action": {
-                "type": "string"
-              },
-              "index_key": {
-                "type": "string"
-              },
-              "name_key": {
                 "type": "string"
               },
               "name_attr": {
@@ -955,12 +913,6 @@
               },
               "description": {
                 "type": "string"
-              },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
               },
               "hidden_when": {
                 "type": "object"
@@ -1254,21 +1206,14 @@
                         "add": {},
                         "add_folders": {},
                         "add_tip": {},
-                        "allow_duplicates": {},
                         "checkable": {},
                         "database": {},
-                        "dialog_filter": {},
                         "empty": {},
                         "extensions": {},
-                        "folder_expander": {},
-                        "guards": {},
                         "max_height": {},
                         "mmfdb": {},
                         "mmfdb_kinds": {},
                         "mmfdb_scope": {},
-                        "path_filter": {},
-                        "replace_on_drop": {},
-                        "select_first": {},
                         "single": {},
                         "target": {},
                         "title": {},
@@ -1378,12 +1323,6 @@
               },
               "description": {
                 "type": "string"
-              },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
               },
               "hidden_when": {
                 "type": "object"
@@ -1524,12 +1463,6 @@
               },
               "description": {
                 "type": "string"
-              },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
               },
               "hidden_when": {
                 "type": "object"
@@ -1778,12 +1711,6 @@
               "description": {
                 "type": "string"
               },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
-              },
               "hidden_when": {
                 "type": "object"
               },
@@ -1927,12 +1854,6 @@
               },
               "description": {
                 "type": "string"
-              },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
               },
               "hidden_when": {
                 "type": "object"
@@ -2080,12 +2001,6 @@
               "description": {
                 "type": "string"
               },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
-              },
               "hidden_when": {
                 "type": "object"
               },
@@ -2231,12 +2146,6 @@
               },
               "description": {
                 "type": "string"
-              },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
               },
               "hidden_when": {
                 "type": "object"
@@ -2511,12 +2420,6 @@
               "description": {
                 "type": "string"
               },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
-              },
               "hidden_when": {
                 "type": "object"
               },
@@ -2581,9 +2484,6 @@
                 "type": "string"
               },
               "y_label": {
-                "type": "string"
-              },
-              "axes_source": {
                 "type": "string"
               },
               "height": {
@@ -2946,12 +2846,6 @@
               "description": {
                 "type": "string"
               },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
-              },
               "hidden_when": {
                 "type": "object"
               },
@@ -3206,12 +3100,6 @@
               "description": {
                 "type": "string"
               },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
-              },
               "hidden_when": {
                 "type": "object"
               },
@@ -3284,9 +3172,6 @@
               "action_fixed": {
                 "type": "object"
               },
-              "value_key": {
-                "type": "string"
-              },
               "dock": {},
               "enabled_when": {},
               "key": {},
@@ -3352,12 +3237,6 @@
               },
               "description": {
                 "type": "string"
-              },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
               },
               "hidden_when": {
                 "type": "object"
@@ -3484,12 +3363,6 @@
               "description": {
                 "type": "string"
               },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
-              },
               "hidden_when": {
                 "type": "object"
               },
@@ -3577,9 +3450,6 @@
               },
               "action_fixed": {
                 "type": "object"
-              },
-              "value_key": {
-                "type": "string"
               },
               "minimum": {
                 "type": [
@@ -3695,12 +3565,6 @@
               "description": {
                 "type": "string"
               },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
-              },
               "hidden_when": {
                 "type": "object"
               },
@@ -3760,9 +3624,6 @@
                 "items": {
                   "$ref": "#/$defs/section"
                 }
-              },
-              "nav_width": {
-                "type": "integer"
               },
               "linear": {
                 "type": "boolean"
@@ -3837,12 +3698,6 @@
               },
               "description": {
                 "type": "string"
-              },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
               },
               "hidden_when": {
                 "type": "object"
@@ -4055,12 +3910,6 @@
               "points": {
                 "type": "boolean"
               },
-              "dock_group": {
-                "type": "string"
-              },
-              "start_hidden": {
-                "type": "boolean"
-              },
               "field": {
                 "type": [
                   "boolean",
@@ -4096,9 +3945,6 @@
               "action_fixed": {
                 "type": "object"
               },
-              "value_key": {
-                "type": "string"
-              },
               "style": {
                 "type": "string"
               },
@@ -4107,21 +3953,6 @@
               },
               "call": {
                 "type": "string"
-              },
-              "add_action": {
-                "type": "string"
-              },
-              "add_label": {
-                "type": "string"
-              },
-              "remove_action": {
-                "type": "string"
-              },
-              "remove_label": {
-                "type": "string"
-              },
-              "rebuild_on_change": {
-                "type": "boolean"
               },
               "choices": {},
               "descriptions": {},
@@ -4134,12 +3965,6 @@
                 "type": "string"
               },
               "unload_action": {
-                "type": "string"
-              },
-              "index_key": {
-                "type": "string"
-              },
-              "name_key": {
                 "type": "string"
               },
               "name_attr": {
@@ -4222,6 +4047,12 @@
               "persist": {
                 "type": "string"
               },
+              "add_label": {
+                "type": "string"
+              },
+              "remove_label": {
+                "type": "string"
+              },
               "row_width": {
                 "type": "integer"
               },
@@ -4300,9 +4131,6 @@
               },
               "table": {},
               "visible_when": {},
-              "axes_source": {
-                "type": "string"
-              },
               "log_y": {
                 "type": "boolean"
               },
@@ -4383,9 +4211,6 @@
                 "items": {
                   "$ref": "#/$defs/section"
                 }
-              },
-              "nav_width": {
-                "type": "integer"
               },
               "linear": {
                 "type": "boolean"

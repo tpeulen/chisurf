@@ -15,7 +15,6 @@ import pathlib
 import sys
 import threading
 import uuid
-from collections.abc import Callable
 from typing import Any, BinaryIO
 
 from chisurf.core.agent.context import AgentContext
@@ -568,20 +567,12 @@ def run_acp_server(
     cwd: str | pathlib.Path | None = None,
     safety: str = SAFETY_WRITE,
     verbose: bool = False,
-    presenter: Callable | None = None,
 ) -> int:
     """Entry point to launch the ACP server over stdio."""
     if verbose:
         logging.basicConfig(level=logging.DEBUG, stream=sys.stderr)
     else:
         logging.basicConfig(level=logging.INFO, stream=sys.stderr)
-
-    # A server has no GUI lifetime to own. An embedding host may attach its
-    # existing scheduler through the pure presentation seam.
-    if presenter is not None:
-        from chisurf.core.runtime import presentation
-
-        presentation.set_presenter(presenter)
 
     if provider is None or provider == "acp":
         from chisurf.core.settings import ai_settings

@@ -36,22 +36,21 @@ Integration surfaces:
 
 - Python API: `chisurf.plugins.core.globalview.api`
 - GUI: the emtk app `chisurf.plugins.core.globalview.gui.app:make_app` (four docks:
-  Network, Parameters, Selection, View); the Qt `GraphWizard` host is retired
+  Network, Parameters, Selection, View)
 - Canonical RPC methods:
   - `globalview.graph.build` - Build parameter relationship graph
   - `globalview.parameters.list` - List all parameters across fits
   - `globalview.parameters.link` - Link parameters by name
   - `globalview.parameters.unlink` - Unlink a parameter
 
-The GUI is an adapter over `GlobalViewClient`; graph behavior belongs in `api/` and JSON/RPC adaptation belongs in `backend/services.py`.
+Graph behavior belongs in `api/` and JSON/RPC adaptation belongs in `backend/services.py`.
 
 ## Requirements
 
 - Python packages:
-  - PyQt5
   - numpy
   - chinet (`chinet.graph` — graph container and layout algorithms)
-  - emtk (draws the network: `gui/network_widget.py`)
+  - emtk (draws the network)
 
 ## Usage
 

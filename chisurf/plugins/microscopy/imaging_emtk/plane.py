@@ -20,6 +20,7 @@ from emtk.i18n import tr
 from chisurf.core.roi import ROI, EllipseROI, PolygonROI, RectangleROI
 from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.regions import RegionControls
+from chisurf.plugins.emtk_layout import captioned
 
 from .views import muted
 
@@ -122,8 +123,9 @@ class PlanePanel:
         maps = ["magma", "inferno", "viridis", "gray"]
         if colormap in maps:
             self.canvas.colormap = colormap
-        im.text_unformatted("Colormap")
-        _, index = im.combo(f"##{self.key}_colormap", maps.index(self.canvas.colormap), maps)
+        _, index = captioned(
+            im.combo, f"Colormap##{self.key}", maps.index(self.canvas.colormap), maps
+        )
         self.canvas.colormap = maps[index]
         im.set_item_tooltip(tr("Color scale of the density; the counts themselves are unchanged."))
         x0, x1, y0, y1 = self.extent()

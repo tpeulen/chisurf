@@ -324,10 +324,8 @@ class CalibrationViewModel:
     def info_html(self) -> str:
         """Return the status/help text shown above the calibration editor."""
         detail = self.status_text or (
-            "Per detector: add IRF file(s); drag the blue (conv/fit), green (IRF) "
-            "and grey (background) regions on the decay — the grey region estimates "
-            "VV/VH backgrounds from the data. Transferred to Phasor and MLE. Skip "
-            "to use raw data."
+            "Add the IRF files, then drag the blue (fit), green (IRF) and grey "
+            "(background) regions on the decay. Skip this step to use raw data."
         )
         return f"<i>{detail}</i>"
 

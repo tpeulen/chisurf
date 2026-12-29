@@ -243,11 +243,21 @@ def _unique_display_names(rows: list[dict]) -> list[dict]:
     return result
 
 
+def _source_name(address: str, name: str) -> str:
+    """The file at *address*; where the row's *name* is that already, the folder or container it is in."""
+    if address.startswith(SESSION_PREFIX):
+        return ""
+    parts = [part for part in address.replace("\\", "/").split("/") if part]
+    if not parts:
+        return ""
+    return parts[-2] if parts[-1] == name and len(parts) > 1 else parts[-1]
+
+
 def workspace_rows(
     spec: WorkspaceInput, dtos: Iterable[dict] | None = None, *, tree: bool = False
 ) -> list[dict]:
     """The workspace rows *spec* takes: ``uid``, ``name``, ``kind``, ``kind_label``,
-    ``experiment``, ``source`` (file name), ``address`` and ``result_of``.
+    ``experiment``, ``source`` (see :func:`_source_name`), ``address`` and ``result_of``.
 
     With *tree*, a group of datasets (several files dropped together) is one row (``group``:
     its member count, no ``address``) and the members it holds that *spec* takes are its children
@@ -292,7 +302,6 @@ def workspace_rows(
         label = f"{found.icon}  {found.label}" if found else ""
         if dto.get("representation"):
             label = f"{label} · {dto['representation']}"
-        source = "" if address.startswith(SESSION_PREFIX) else address.replace("\\", "/")
         rows.append(
             {
                 "uid": str(dto.get("uid", "")),
@@ -300,7 +309,7 @@ def workspace_rows(
                 "kind": str(dto.get("kind", "")),
                 "kind_label": label,
                 "experiment": str(dto.get("experiment", "")),
-                "source": source.rsplit("/", 1)[-1],
+                "source": _source_name(address, str(dto.get("name", ""))),
                 "address": address,
                 "result_of": str(dto.get("result_of", "") or ""),
             }
@@ -496,6 +505,8 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
             "tree_key": "parent",
             "expanded_attr": "workspace_input_expanded",
             "editable": False,
+            # as high as its rows, and from here on it scrolls
+            "fit_rows": True,
             "height": 110,
             "filter": True,
             "drag_call": "workspace_input_drag",
@@ -523,7 +534,8 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
                     "key": "source",
                     "title": "Source",
                     "width": 160,
-                    "tooltip": "The file it comes from; empty for data that lives in the session.",
+                    "tooltip": "The file it comes from, or the folder or container of a file named like the "
+                    "dataset; empty for data that lives in the session.",
                 },
             ],
         },
@@ -535,69 +547,43 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
         "wrap": True,
         "description": "What is chosen, or how to add data.",
     }
+    buttons: list[dict[str, Any]] = []
     if spec.many:
         table["options"]["selection_attr"] = "workspace_input_selection"
-        section = {
-            "type": "panel",
-            "title": title,
-            "sections": [
-                table,
-                {
-                    # one row: the button as wide as its caption, what to do beside it
-                    "type": "panel",
-                    "title": "",
-                    "n_col": 2,
-                    "sections": [
-                        {
-                            "type": "button_row",
-                            **listed,
-                            "weight": 0,
-                            "buttons": [
-                                {
-                                    "action": "workspace_input_use",
-                                    "label": "Use selected",
-                                    "description": "Hand the selected workspace data to this tool.",
-                                }
-                            ],
-                        },
-                        hint,
-                    ],
-                },
-            ],
-        }
-        return _with_example(spec, section)
-    table["options"]["selected_call"] = "workspace_input_selected"
-    section = {
-        "type": "panel",
-        "title": title,
-        "sections": [
-            table,
-            hint,
-        ],
-    }
-    return _with_example(spec, section)
-
-
-def _with_example(spec: WorkspaceInput, section: dict) -> dict:
-    """*section* with a *Load example* button when the plugin has an example for this input."""
+        buttons.append(
+            {
+                "action": "workspace_input_use",
+                "label": "Use selected",
+                "description": "Hand the selected workspace data to this tool.",
+            }
+        )
+    else:
+        table["options"]["selected_call"] = "workspace_input_selected"
     if spec.example:
         from chisurf.plugins.emtk_layout import ACTIONS
 
-        section["sections"].append(
+        buttons.append(
             {
-                "type": "button_row",
-                "buttons": [
-                    {
-                        "action": "workspace_input_example",
-                        "label": ACTIONS["example"].label,
-                        "icon": ACTIONS["example"].icon,
-                        "description": "Add example data with a known answer to the workspace "
-                        "and use it here.",
-                    }
-                ],
+                "action": "workspace_input_example",
+                "label": ACTIONS["example"].label,
+                "icon": ACTIONS["example"].icon,
+                "description": "Add example data with a known answer to the workspace "
+                "and use it here.",
             }
         )
-    return section
+        listed = {}  # the example is wanted most when the list is empty
+    if buttons:
+        # one row: the buttons as wide as their captions, what to do beside them
+        hint = {
+            "type": "panel",
+            "title": "",
+            "n_col": 2,
+            "sections": [
+                {"type": "button_row", **listed, "weight": 0, "buttons": buttons},
+                hint,
+            ],
+        }
+    return {"type": "panel", "title": title, "sections": [table, hint]}
 
 
 def with_workspace_input(spec: dict, inputs: WorkspaceInput, *, title: str = "Input") -> dict:
@@ -633,6 +619,8 @@ class WorkspaceInputMixin:
     workspace_input_kind: str | None = None
     workspace_input_app: Any = None
     workspace_input_status: str = ""
+    #: The tool works on its built-in example, not on data of the workspace.
+    workspace_input_example_used: bool = False
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """*Use selected* is grey until something is selected, in every tool: the form asks the
@@ -715,13 +703,16 @@ class WorkspaceInputMixin:
             if found and tuple(found[1].kinds) == ("setup",):
                 return "None saved. A settings file dropped on the ChiSurf window is listed here."
             what = described(found[1], " or ") if found else "data"
-            return (
-                f"The workspace has no {what} yet: drop the files on the ChiSurf window, "
-                "or use File, Add data…"
-            )
+            how = "drop the files on the ChiSurf window, or use File, Add data…"
+            if self.workspace_input_example_used:
+                return (
+                    f"The example is in use, the workspace has no {what}. For your own data, {how}"
+                )
+            return f"The workspace has no {what} yet: {how}"
+        example = "The example is in use. " if self.workspace_input_example_used else ""
         if found and found[1].many:
-            return "Select the rows to work on, then press Use selected."
-        return "Click a row to work on it."
+            return f"{example}Select the rows to work on, then press Use selected."
+        return f"{example}Click a row to work on it."
 
     def workspace_input_selected(self, row: Any) -> None:
         """A row picked in a one-dataset Input section: hand it over."""
@@ -799,6 +790,7 @@ class WorkspaceInputMixin:
             log_failure(_log, exc, "workspace data", self.workspace_input_plugin)
             self.workspace_input_status = f"Could not use it: {exc}"
             return
+        self.workspace_input_example_used = False
         names = ", ".join(str(r.get("name", "")) for r in rows[:3])
         self.workspace_input_status = f"Using {names}{'…' if len(rows) > 3 else ''}"
         if callable(self.workspace_input_on_used):
@@ -895,7 +887,7 @@ def register_result(
         pass
 
     if not added_to_emtk:
-        if getattr(cs, "cs", None) is None and getattr(cs, "api", None) is None:
+        if getattr(cs, "api", None) is None:
             # No running session (a script, the agent runtime): the session-less dataset list.
             from chisurf.core.api.live_edit import add_dataset
 

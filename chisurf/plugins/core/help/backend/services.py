@@ -236,9 +236,4 @@ def register_services(dispatcher: Any) -> None:
     dispatcher.register(METHOD_REVIEW_SET, _review_set_handler)
     dispatcher.register(METHOD_REVIEW_CHECK, lambda params: _review_check_handler())
 
-    # Legacy aliases for backward compatibility
-    dispatcher.register("help.list_docs", lambda params: _list_docs_handler())
-    dispatcher.register("help.read_doc", _read_doc_handler)
-    dispatcher.register("help.save_doc", _save_doc_handler)
-
     _log.info("Registered Help plugin services")

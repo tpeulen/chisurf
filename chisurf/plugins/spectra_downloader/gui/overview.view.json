@@ -6,6 +6,7 @@
       "label": "Staging DB",
       "kind": "str",
       "read_only": true,
+      "elide": "start",
       "description": "Path to the staging spectra database being summarised."
     },
     {

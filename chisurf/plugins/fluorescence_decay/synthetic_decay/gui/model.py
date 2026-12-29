@@ -73,6 +73,8 @@ class SyntheticDecayModel:
         self.choose_file = None
         self.fit_sink = None
         self._generated_metadata: dict[str, Any] | None = None
+        #: The last curves are photon counts (shot noise on), not a peak of 1.
+        self._counted = False
 
     # ── view / table binding ─────────────────────────────────────────
     def spectrum_source(self) -> list[dict[str, float]]:
@@ -227,6 +229,7 @@ class SyntheticDecayModel:
                 "photon_count": (float(self.photon_count) if noisy else None),
                 "seed": (int(self.seed) if noisy else None),
             }
+            self._counted = noisy
             self._vv, self._vh = [], []
             if self.is_vv_vh():
                 # Polarized measurement: the VV/VH pair carries the anisotropy;
@@ -291,6 +294,10 @@ class SyntheticDecayModel:
         if not self._y:
             return []
         return [{"x": self._x, "y": self._y, "name": "decay", "color": "#22d3ee"}]
+
+    def decay_label(self) -> str:
+        """The decay plot's axis title: photons with shot noise, else a peak of 1."""
+        return "Counts" if self._counted else "Intensity (peak = 1)"
 
     def aniso_series(self) -> list[dict]:
         """The anisotropy decay r(t) line, plotted in both detection modes."""

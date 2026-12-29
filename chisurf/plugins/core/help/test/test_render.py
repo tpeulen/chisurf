@@ -36,7 +36,7 @@ def test_admonition_becomes_a_box_not_a_fence():
     html = render_body(":::{note}\nMind the gap.\n:::\n")
     assert ":::" not in html
     assert "admonition" in html and "Note" in html
-    # A one-cell table: Qt paints a div's background behind its own line only.
+    # A one-cell table: a div's background is painted behind its own line only.
     assert "<table" in html and "<td" in html
 
 
@@ -199,7 +199,7 @@ def test_a_wide_formula_is_stacked_rather_than_shrunk():
 
     Shrinking is the wrong answer twice over: it leaves one equation on a page
     visibly smaller than the rest, and it is only reached because the formula
-    was going to overflow — which in Qt gives the *whole page* a horizontal
+    was going to overflow — which gives the *whole page* a horizontal
     scrollbar, so every paragraph starts sliding sideways under the reader.
     """
     renderer = MathRenderer(font_size=10.5, max_width=200)
@@ -609,9 +609,7 @@ def test_every_recorded_doi_looks_like_one():
 def test_the_help_modal_renders_like_the_browser():
     """A plugin's `?` shows the same dialect the browser does.
 
-    The modal used Qt's own Markdown, which knows nothing of MyST: a plugin's
-    help page showed `:::{note}`, `{cite}` and raw LaTeX as literal text —
-    exactly the defects fixed in the browser, in the window most readers open.
+    `:::{note}`, `{cite}` and LaTeX are rendered, not shown as literal text.
     """
     from chisurf.plugins.core.help.api.bibliography import expand_citations
     from chisurf.plugins.core.help.api.render import render_document

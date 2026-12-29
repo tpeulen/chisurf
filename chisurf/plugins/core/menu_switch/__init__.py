@@ -19,6 +19,3 @@ This plugin is particularly useful for users who want to quickly switch between
 interfaces for different tasks or for those who are evaluating which interface
 works best for their workflow.
 """
-
-name = "Setup:Menu Switch"
-icon = "🔄"

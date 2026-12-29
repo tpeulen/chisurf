@@ -36,11 +36,6 @@ class Universe:
             self.potentials.pop(potentialNbr)
             self.scaling.pop(potentialNbr)
 
-    def clearPotentials(self) -> None:
-        """Remove all potentials and scaling factors."""
-        self.potentials = list()
-        self.scaling = list()
-
     def getEnergy(self, structure: Structure | None = None) -> float:
         """Calculate total energy as sum of all potentials for a given structure."""
         for p in self.potentials:
@@ -145,8 +140,6 @@ class TrajectoryFile(_Trajectory, chisurf.core.base.Base):
     of the strucutre
 
     """
-
-    parameterNames = ["rmsd", "drmsd", "energy", "chi2"]
 
     def __init__(
         self,
@@ -329,7 +322,6 @@ class TrajectoryFile(_Trajectory, chisurf.core.base.Base):
         filename: str,
         file_type: str = "",
         verbose: bool = False,
-        skip_qt_widgets: bool = False,
     ) -> None:
         """Write the trajectory, or serialise the object as Base does.
 
@@ -341,13 +333,11 @@ class TrajectoryFile(_Trajectory, chisurf.core.base.Base):
             Empty writes the coordinates in the format the suffix names
             (``.pdb``, ``.dcd``); ``"yaml"``/``"json"`` serialise the object's
             state like any other :class:`~chisurf.core.base.Base`.
-        verbose, skip_qt_widgets : bool
+        verbose : bool
             Passed to the serialisation.
         """
         if file_type:
-            chisurf.core.base.Base.save(
-                self, filename, file_type, verbose=verbose, skip_qt_widgets=skip_qt_widgets
-            )
+            chisurf.core.base.Base.save(self, filename, file_type, verbose=verbose)
         else:
             _Trajectory.save(self, filename)
 

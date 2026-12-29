@@ -36,7 +36,7 @@ reference `H2MM_C` library by P. D. Harris.
 ## Architecture (client–server standard)
 
 ```
-core/        Qt-free numeric core
+core/        GUI-free numeric core
   h2mm.py        model types, CSR photon packing, random start model
                  (the EM/Viterbi compute is tttrlib.HMM, via engines.py)
   photons.py     .bur + tttrlib → per-burst (macro_time, stream) arrays

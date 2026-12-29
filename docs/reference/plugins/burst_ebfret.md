@@ -133,9 +133,9 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Donor | `donor` | choice | choices: `column_labels` | Column holding the donor intensity. |
 | Acceptor | `acceptor` | choice | choices: `column_labels` | Column holding the acceptor intensity. |
 | FRET | `fret` | choice | choices: `column_labels` | Column holding the FRET signal. |
-| Clip at Minimum: | `clip_min` | float |  | Signal values below this are clipped to it before analysis. |
-| Clip at Maximum: | `clip_max` | float |  | Signal values above this are clipped to it before analysis. |
-| Exclude when number of Outliers exceeds: | `max_outliers` | int | 0 … | A series with more points outside the range than this is excluded. |
+| Clip at Minimum | `clip_min` | float |  | Signal values below this are clipped to it before analysis. |
+| Clip at Maximum | `clip_max` | float |  | Signal values above this are clipped to it before analysis. |
+| Exclude when number of Outliers exceeds | `max_outliers` | int | 0 … | A series with more points outside the range than this is excluded. |
 | Threshold | `method` | choice | choices: By hand (`Manual`), Auto | By hand: crop where a smoothed channel first falls below its threshold. Auto: detect the bleaching step in donor and acceptor. |
 | Donor | `don` | bool |  | Crop where the donor intensity falls below the value. |
 | don_value | `don_value` | float |  | Donor intensity threshold in counts per frame. |

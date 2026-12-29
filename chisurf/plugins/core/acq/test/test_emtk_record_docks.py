@@ -44,7 +44,7 @@ def test_every_dock_opens_and_closes(app):
     app.model.ui_mode_changed()
     ui = Driver(app, SIZE)
     ui.draw(2)
-    for key, title, _region in DOCKS:
+    for key, title, region in DOCKS:
         app.docks.hide(key)
         ui.draw(1)
         assert not app.docks.windows[key].visible
@@ -53,6 +53,8 @@ def test_every_dock_opens_and_closes(app):
         assert app.docks.windows[key].visible, key
         # a full tab bar elides the last titles ("Calibr…"): their start is what is drawn
         assert title[:6] in " ".join(ui.strings()), title
+        if region == "side":  # beside the tabs: with it open the titles after it have less room
+            app.docks.hide(key)
 
 
 def test_the_layout_round_trips(app):
@@ -184,11 +186,13 @@ def test_record_workspace_tabs_and_controls(app):
         "video",
         "quality",
         "setup_quality",
-        "points",
     )
     for key in ws_keys:
         assert app.docks.windows[key].workspace, f"{key} should be a workspace window"
         assert app.docks.region_of(key) == "main"
+    # the points are picked on the image: beside it, not in a tab over it
+    assert app.docks.windows["points"].workspace
+    assert app.docks.region_of("points") == "side"
 
     setup_keys = ("acquisition", "laser")
     # the analysis settings are a Settings page, not a dock of their own
@@ -246,3 +250,19 @@ def test_record_workspace_tabs_and_controls(app):
     ui.draw(2)
     assert app.docks.windows["plot_image"].visible
     assert not app.docks.windows["plot_polarization"].visible
+
+
+def test_a_scan_shows_the_image_and_its_points_together(app):
+    app.model.mode = "image"
+    app.model.mode_changed()
+    ui = Driver(app, (1100, 720))
+    ui.draw(3)
+    boxes, _bars = app.docks.compute_layout((0, 34, 1100, 686))
+    assert app.docks.is_visible("plot_image") and app.docks.is_visible("points")
+    left, right = boxes["main"], boxes["side"]
+    assert left[0] + left[2] <= right[0] and right[2] >= 250
+    app.model.mode = "point"
+    app.model.mode_changed()
+    ui.draw(3)
+    boxes, _bars = app.docks.compute_layout((0, 34, 1100, 686))
+    assert "side" not in boxes, "without points the plots have the whole width"

@@ -4,8 +4,7 @@ Headless, sqlite-on-disk MMFDB. Pins the core architectural claims:
   - the dictionary-declared ``mmfdb_event_log`` table materializes;
   - ``OperationHistory.record`` dual-writes to the durable log when a DB is
     present, and is a silent no-op (history still works) when it is not;
-  - **projection-equivalence**: rehydrating history from the MMFDB log reproduces
-    the exact same reconstructed ``DomainState`` as the in-memory log;
+  - a history loaded from the MMFDB log holds the same events as the one that wrote it;
   - re-inserting the same ``event_id`` is idempotent (append-only restore/replay).
 """
 
@@ -135,8 +134,8 @@ class TestRecordDualWrite(_DBTestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["action_type"], "dataset.add")
 
-    def test_projection_equivalence(self):
-        """History rehydrated from MMFDB reconstructs the identical DomainState."""
+    def test_a_history_loaded_from_the_database_equals_the_live_one(self):
+        """The events come back in their order, with their payload."""
         set_global_db(self.db)
         live = history.OperationHistory()
         live.record("dataset.add", "add ds", {"loaded_names": ["ds0"], "loaded_uids": ["u0"]})
@@ -151,13 +150,9 @@ class TestRecordDualWrite(_DBTestCase):
         restored = history.OperationHistory()
         restored.load_events(event_log.read_events(db=self.db), replace=True)
 
-        live_state = history.build_target_state(None, live.list_events())
-        restored_state = history.build_target_state(None, restored.list_events())
-        self.assertEqual(restored_state, live_state)
-        # and the events themselves match in order/content where it matters
         self.assertEqual(
-            [e["action_type"] for e in restored.list_events()],
-            [e["action_type"] for e in live.list_events()],
+            [(e["event_id"], e["action_type"], e["payload"]) for e in restored.list_events()],
+            [(e["event_id"], e["action_type"], e["payload"]) for e in live.list_events()],
         )
 
 

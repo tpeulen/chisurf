@@ -1,9 +1,6 @@
 """Bayesian Online Changepoint Detection (BOCPD) for burst detection.
 
-Thin wrapper around tttrlib's C++ BOCPD implementation. The numba-based
-Python implementation has been replaced by the native C++ engine in
-``tttrlib::burst_search_bocpd`` (see ``BurstSearchBOCPD.h``), which is
-~2x faster than the numba version including binning overhead.
+The search is tttrlib's (``burst_search_bocpd``, see ``BurstSearchBOCPD.h``).
 
 The algorithm is Adams & MacKay, *Bayesian Online Changepoint Detection*,
 arXiv:0710.3742 (2007).
@@ -24,7 +21,6 @@ def bocpd_filter(
     changepoint_prob: float = 0.1,
     max_run: int = 256,
     per_channel: bool = True,
-    **deprecated,
 ) -> np.ndarray:
     """Filter photons using BOCPD burst search via tttrlib's C++ engine.
 
@@ -52,18 +48,6 @@ def bocpd_filter(
     np.ndarray
         Boolean mask of selected photons.
     """
-    # accept old kwarg names silently
-    if "alpha" in deprecated and deprecated["alpha"] is not None:
-        prior_count = deprecated["alpha"]
-    if "beta" in deprecated and deprecated["beta"] is not None:
-        prior_duration = deprecated["beta"]
-    if "hazard" in deprecated and deprecated["hazard"] is not None:
-        changepoint_prob = deprecated["hazard"]
-    if "L" in deprecated:
-        min_ph = deprecated["L"]
-    if "min_counts" in deprecated:
-        min_ph = deprecated["min_counts"]
-
     start_stop = tttr.burst_search_bocpd(
         L=min_ph,
         dt=dt,
@@ -78,168 +62,6 @@ def bocpd_filter(
     start_stop[:, 1] += 1
     n = len(tttr)
     return create_array_with_ones(start_stop, n)
-
-
-def bocpd_burst_detection(
-    donor_timestamps: np.ndarray,
-    acceptor_timestamps: np.ndarray,
-    dt: float = 1e-3,
-    prior_count: float = 1.0,
-    prior_duration: float = 1.0,
-    changepoint_prob: float = 0.1,
-    max_run: int = 256,
-    min_counts: int = 20,
-    tttr: tttrlib.TTTR = None,
-    **deprecated,
-) -> tuple:
-    """BOCPD burst detection returning burst dicts and diagnostics.
-
-    When *tttr* is provided, delegates to the C++ engine. Otherwise falls
-    back to constructing a temporary TTTR from the timestamps.
-    """
-    if "alpha" in deprecated and deprecated["alpha"] is not None:
-        prior_count = deprecated["alpha"]
-    if "beta" in deprecated and deprecated["beta"] is not None:
-        prior_duration = deprecated["beta"]
-    if "hazard" in deprecated and deprecated["hazard"] is not None:
-        changepoint_prob = deprecated["hazard"]
-
-    if tttr is None:
-        # construct a minimal TTTR from the union of timestamps
-        all_ts = np.concatenate([donor_timestamps, acceptor_timestamps])
-        idx = np.argsort(all_ts)
-        n = len(all_ts)
-        macro_times = (all_ts * 1e9).astype(np.uint64)
-        micro_times = np.zeros(n, dtype=np.uint16)
-        routing = np.zeros(n, dtype=np.int8)
-        routing[len(donor_timestamps) :] = 1
-        routing = routing[idx]
-        macro_times = np.sort(macro_times)
-        event_types = np.ones(n, dtype=np.int8)
-        tttr = tttrlib.TTTR()
-        tttr.append_events(macro_times, micro_times, routing, event_types)
-        # macro_time_resolution must be set via the reader header normally;
-        # for synthetic data we patch it
-        try:
-            tttr.header.macro_time_resolution = 1e-9
-        except AttributeError:
-            pass
-
-    start_stop = tttr.burst_search_bocpd(
-        L=min_counts,
-        dt=dt,
-        prior_count=prior_count,
-        prior_duration=prior_duration,
-        changepoint_prob=changepoint_prob,
-        max_run=max_run,
-        per_channel=True,
-    )
-    arr = np.asarray(start_stop).reshape((-1, 2))
-
-    mt_res = tttr.header.macro_time_resolution
-    macro_times = np.asarray(tttr.macro_times)
-
-    bursts = []
-    for start_idx, stop_idx in arr:
-        nd = stop_idx - start_idx + 1
-        bursts.append(
-            {
-                "start_bin": 0,
-                "end_bin": 0,
-                "start": macro_times[start_idx] * mt_res,
-                "end": macro_times[stop_idx] * mt_res,
-                "donor": nd,
-                "acceptor": 0,
-                "FRET": 0.0,
-            }
-        )
-
-    # bins/counts not needed for the C++ path but returned for API compat
-    bins = np.array([])
-    D_counts = np.array([])
-    A_counts = np.array([])
-    return bursts, bins, D_counts, A_counts
-
-
-def bocpd_burst_detection_multi(
-    timestamps_list,
-    dt: float = 1e-3,
-    prior_count: float = 1.0,
-    prior_duration: float = 1.0,
-    changepoint_prob: float = 0.1,
-    max_run: int = 256,
-    min_counts: int = 20,
-    tttr: tttrlib.TTTR = None,
-    **deprecated,
-):
-    """Multi-channel BOCPD burst detection.
-
-    When *tttr* is provided, delegates to the C++ engine in one call.
-    """
-    if "alpha" in deprecated and deprecated["alpha"] is not None:
-        prior_count = deprecated["alpha"]
-    if "beta" in deprecated and deprecated["beta"] is not None:
-        prior_duration = deprecated["beta"]
-    if "hazard" in deprecated and deprecated["hazard"] is not None:
-        changepoint_prob = deprecated["hazard"]
-
-    if tttr is not None:
-        start_stop = tttr.burst_search_bocpd(
-            L=min_counts,
-            dt=dt,
-            prior_count=prior_count,
-            prior_duration=prior_duration,
-            changepoint_prob=changepoint_prob,
-            max_run=max_run,
-            per_channel=True,
-        )
-        arr = np.asarray(start_stop).reshape((-1, 2))
-        counts = np.array([])
-        bin_edges = np.array([])
-        bursts = []
-        for s, e in arr:
-            bursts.append(
-                {
-                    "start_bin": 0,
-                    "end_bin": 0,
-                    "counts": [0],
-                    "total_counts": int(e - s + 1),
-                }
-            )
-        return bursts, bin_edges, counts, np.array([]), None
-
-    # fallback: pairwise union (same logic as old Python impl)
-    if not timestamps_list:
-        return [], np.array([]), np.array([]), np.array([]), None
-
-    n_channels = len(timestamps_list)
-    if n_channels == 2:
-        bursts, bins, D, A = bocpd_burst_detection(
-            timestamps_list[0],
-            timestamps_list[1],
-            dt=dt,
-            prior_count=prior_count,
-            prior_duration=prior_duration,
-            changepoint_prob=changepoint_prob,
-            max_run=max_run,
-            min_counts=min_counts,
-        )
-        counts = np.stack([D, A], axis=1) if len(D) > 0 else np.array([])
-        return bursts, bins, counts, np.array([]), None
-
-    # general case: pool timestamps and run single-channel
-    all_ts = np.concatenate(timestamps_list)
-    bursts, bins, D, A = bocpd_burst_detection(
-        all_ts,
-        np.array([]),
-        dt=dt,
-        prior_count=prior_count,
-        prior_duration=prior_duration,
-        changepoint_prob=changepoint_prob,
-        max_run=max_run,
-        min_counts=min_counts,
-    )
-    return bursts, bins, np.array([]), np.array([]), None
 
 
 def convert_bursts_to_start_stop(bursts, tttr: tttrlib.TTTR) -> np.ndarray:

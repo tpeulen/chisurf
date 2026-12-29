@@ -35,13 +35,9 @@ from chisurf.core.plugin.workspace_input import (
     spec_for,
 )
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     action_caption,
     button_row,
-    cap_widths,
-    group_by_width,
     icon_label,
-    labelled,
     plot_hint,
     tool_header,
     window_size,
@@ -123,8 +119,6 @@ class BurstFusionGui(TourTarget):
             if section.get("type") == "table":
                 section["expand"] = False
                 section["height"] = 210  # the nine summary rows, none cut off
-        cap_widths(self.fusion_panel.get("sections", []))
-        self.labels = LabelColumn()
 
         # Register custom sections
         self.form_state.custom["fusion_actions"] = self._draw_fusion_actions
@@ -187,17 +181,12 @@ class BurstFusionGui(TourTarget):
 
             target = copy.copy(self.model)
             target.settings = copy.deepcopy(self.model.settings)
-            target._observers = []
-        if not self.labels.ready:
-            fields = [s for s in labelled(self.fusion_panel.get("sections", []))]
-            self.labels.measure([f["label"] for f in fields])
-            self.labels.pad(self.fusion_panel.get("sections", []))
         sections = self.fusion_panel.get("sections", [])
         at = next(
             (i for i, s in enumerate(sections) if s.get("key") == "fusion_actions"), len(sections)
         )
         im.begin_disabled(running)
-        draw_sections(group_by_width(sections[:at]), target, self.form_state, n_col=1, titles=True)
+        draw_sections(sections[:at], target, self.form_state, n_col=1, titles=True)
         im.end_disabled()
         self._draw_fusion_actions(
             None, self.model, self.form_state, 0.0
@@ -319,7 +308,7 @@ class BurstFusionGui(TourTarget):
                 {
                     "label": "Export fusion report",
                     "key": "export",
-                    "tip": "Export before/after statistics and the output folder path.",
+                    "tip": "Export before/after statistics and the address of the fused run.",
                 },
             ],
             remember=self.remember,
@@ -542,11 +531,6 @@ class BurstFusionApp(ImApp):
     @property
     def output_folder(self):
         return self.model.written_folder
-
-    def process_bursts(self):
-        if self.controller.running:
-            raise RuntimeError("Fusion is already running.")
-        return self.model.fuse()
 
     def close(self):
         self.controller.close()

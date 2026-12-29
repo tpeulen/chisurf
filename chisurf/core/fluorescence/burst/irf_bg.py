@@ -21,7 +21,7 @@ scatter or buffer-only acquisition. This module isolates the non-burst photons
 
 The IRF is deliberately per detector: each detection channel (colour) has its own
 response, so a shared IRF must not silently replace distinct detector responses
-(see :mod:`chisurf.core.fluorescence` design notes). Qt-free.
+(see :mod:`chisurf.core.fluorescence` design notes).
 
 The main entry point is :func:`extract_irf_background`, re-exported via
 :mod:`chisurf.core.fluorescence.burst`.

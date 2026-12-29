@@ -171,7 +171,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Power (log) | `power_log` | float | -3.0 … 2.0 | The same power on a logarithmic scale from 0.001 to 100 mW (the exponent is shown), because the interesting range spans decades. |
 | Excitation λ | `wavelength_nm` | float | 200.0 … 1200.0 (step 1.0) | Excitation wavelength. It sets the photon energy, so the same power delivers more photons at longer wavelengths, and the extinction read from a chosen dye. |
 | Dye (MMFDB) | `dye` | choice | choices: `dye_options` | Read the extinction coefficient at the excitation wavelength from the dye's stored absorption spectrum in MMFDB. Leave empty to type the extinction in the Optics table. |
-| Rate units | `rate_unit` | choice | choices: 1/s, 1/ms, 1/us, 1/ns | Time base of the dark transition rates. Changing it rescales the entered values, it does not reinterpret them. |
+| Rate units | `rate_unit` | choice | choices: 1/s, 1/ms, 1/µs (`1/us`), 1/ns | Time base of the dark transition rates. Changing it rescales the entered values, it does not reinterpret them. |
 | Bunching dynamics | `include_bunching` | bool |  | Include the photokinetic bunching factor in the saturated curve: the relaxation of the scheme on the diffusion timescale. |
 | Number of states | `n_states` | int | 2 … 6 (step 1) | Number of states of the scheme. Two is the minimum (ground and excited); add one for each dark, isomeric or bleached state. |
 

@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import json
 import logging
-import shutil
-import time
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
@@ -13,8 +11,6 @@ from typing import Any
 import numpy as np
 import tttrlib
 
-import chisurf
-import chisurf.core.fluorescence.burst.kalman as kalman_mod
 from chisurf.core.datastore import rows_from_table, store_from_rows
 from chisurf.core.fluorescence.burst import (
     burst_filter,
@@ -28,21 +24,13 @@ from chisurf.core.math.signal import find_bursts as signal_find_bursts
 from chisurf.plugins.core.formats.analysis_path import run_path
 from chisurf.plugins.core.formats.fluorescence.burst import (
     generate_burst_dataframe,
-    write_mti_summary,
 )
 from chisurf.plugins.core.formats.fluorescence.burst_container import new_run_name
-from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
-    describe_tttr_source,
-    write_analysis_manifest,
-)
 
 from .contract import RESULT_TABLES
 from .io import (
-    get_unique_folder_path,
     load_tttr,
-    write_bur,
     write_container,
-    zip_output_folder,
 )
 from .models import (
     AnalysisRequest,
@@ -53,7 +41,7 @@ from .models import (
     DeltaMacroTimeFilterSettings,
     PhotonFilterSettings,
 )
-from .record import recorded_settings, search_that_runs
+from .record import recorded_settings
 
 
 def _recorded_alex(tttr) -> dict:
@@ -100,7 +88,7 @@ _FILTER_ALGORITHM = {
 def _selection_algorithm(photon_filter: PhotonFilterSettings) -> str:
     """The mmfdb term for the search *photon_filter* leads to, or "" if it has none."""
     try:
-        used = search_that_runs(photon_filter)
+        used = BurstFilterMode(photon_filter.used_filter)
     except (AttributeError, ValueError):  # no mode, or one this version does not know
         return ""
     if used == BurstFilterMode.TTTRLIB:
@@ -149,26 +137,7 @@ def _run_burst_search(
     what lets the search run on a *reduced* photon stream (the delta-macro-time
     pre-filter) rather than the whole file.
     """
-    len(tttr)
-    used_filter = search_that_runs(settings)
-
-    # A registry-driven tttrlib search needs the tttrlib burst-search registry.
-    # When the installed tttrlib does not publish it, fall back to the built-in
-    # sliding-window burst search instead of aborting the whole analysis (which
-    # would leave every downstream plot empty). Warn once so the substitution is
-    # visible; the user can upgrade tttrlib or pick a built-in mode explicitly.
-    if used_filter != BurstFilterMode(settings.used_filter):
-        if tttrlib_search.SEARCH_DETECTORS in (settings.tttrlib_search.parameters or {}):
-            raise RuntimeError(
-                "Detector-scoped burst search requires a tttrlib burst-search registry."
-            )
-        import chisurf
-
-        chisurf.logging.warning(
-            "burst_selection: the installed tttrlib publishes no burst-search "
-            "registry; falling back to the built-in sliding-window burst search. "
-            "Upgrade tttrlib or choose a built-in filter mode to silence this."
-        )
+    used_filter = BurstFilterMode(settings.used_filter)
 
     if used_filter == BurstFilterMode.LEE:
         from chisurf.core.fluorescence.burst.lee import lee_burst_mask, tttrlib_lee_mask
@@ -218,69 +187,29 @@ def _run_burst_search(
         return np.asarray(selection, dtype=bool)
 
     if used_filter == BurstFilterMode.BOCPD:
-        # BOCPD now lives in tttrlib (burst_search_bocpd). The settings
-        # and mode name are unchanged, so saved projects keep working.
         bocpd_settings = settings.bocpd_filter
-        min_counts = burst_detection.min_photons if burst_detection else 20
-        if tttrlib_search.is_available():
-            selection = tttrlib_burst_filter(
-                tttr=tttr,
-                algorithm="bocpd",
-                parameters=dict(
-                    L=min_counts,
-                    dt=bocpd_settings.dt,
-                    prior_count=bocpd_settings.prior_count,
-                    prior_duration=bocpd_settings.prior_duration,
-                    changepoint_prob=bocpd_settings.changepoint_prob,
-                    max_run=256,
-                    per_channel=True,
-                ),
-            )
-            return np.asarray(selection, dtype=bool)
-        # fallback: direct call on timestamps
-        from chisurf.core.fluorescence.burst.bocpd import bocpd_filter
-
-        return bocpd_filter(
-            tttr,
-            min_ph=min_counts,
-            dt=bocpd_settings.dt,
-            prior_count=bocpd_settings.prior_count,
-            prior_duration=bocpd_settings.prior_duration,
-            changepoint_prob=bocpd_settings.changepoint_prob,
+        selection = tttrlib_burst_filter(
+            tttr=tttr,
+            algorithm="bocpd",
+            parameters=dict(
+                L=burst_detection.min_photons if burst_detection else 20,
+                dt=bocpd_settings.dt,
+                prior_count=bocpd_settings.prior_count,
+                prior_duration=bocpd_settings.prior_duration,
+                changepoint_prob=bocpd_settings.changepoint_prob,
+                max_run=256,
+                per_channel=True,
+            ),
         )
+        return np.asarray(selection, dtype=bool)
 
     if used_filter == BurstFilterMode.KALMAN:
-        # The Kalman detector now lives in tttrlib (burst_search_kalman), so
-        # this mode runs the C++ implementation rather than the numba one that
-        # used to live in chisurf.core.fluorescence.burst.kalman. The settings
-        # and the mode name are unchanged, so saved projects keep working.
-        #
-        # ``is_available`` tests the *registry*, which is what the generic
-        # ``algorithm=`` call below goes through. A tttrlib too old to publish
-        # it still has the search itself, so the fallback calls that method
-        # directly rather than reimplementing the recursion in Python.
         kalman_settings = settings.kalman_filter
-        min_counts = burst_detection.min_photons if burst_detection else 60
-        if tttrlib_search.is_available():
-            selection = tttrlib_burst_filter(
-                tttr=tttr,
-                algorithm="kalman",
-                parameters=dict(
-                    L=min_counts,
-                    dt=kalman_settings.dt,
-                    q=kalman_settings.q,
-                    r_scale=kalman_settings.r_scale,
-                    z_thresh=kalman_settings.z_thresh,
-                    min_len=kalman_settings.min_len,
-                    merge_gap=kalman_settings.merge_gap,
-                    per_channel=True,
-                ),
-            )
-            return np.asarray(selection, dtype=bool)
-        return np.asarray(
-            kalman_mod.kalman_filter(
-                tttr,
-                min_ph=min_counts,
+        selection = tttrlib_burst_filter(
+            tttr=tttr,
+            algorithm="kalman",
+            parameters=dict(
+                L=burst_detection.min_photons if burst_detection else 60,
                 dt=kalman_settings.dt,
                 q=kalman_settings.q,
                 r_scale=kalman_settings.r_scale,
@@ -289,8 +218,8 @@ def _run_burst_search(
                 merge_gap=kalman_settings.merge_gap,
                 per_channel=True,
             ),
-            dtype=bool,
         )
+        return np.asarray(selection, dtype=bool)
 
     if used_filter == BurstFilterMode.CUSUM:
         cusum_settings = settings.cusum_filter
@@ -306,9 +235,7 @@ def _run_burst_search(
 
     if used_filter == BurstFilterMode.TTTRLIB:
         # The algorithm and its parameters come from tttrlib's registry, so this
-        # one branch covers every search tttrlib offers, present and future.
-        # (Unavailable-registry is handled by the fallback above, so reaching
-        # here means the registry is present.)
+        # one branch covers every search tttrlib offers.
         tttrlib_settings = settings.tttrlib_search
         selection = tttrlib_burst_filter(
             tttr=tttr,
@@ -328,23 +255,18 @@ def _search_and_apply_interval(
 ) -> np.ndarray:
     """Search the whole stream, then let the delta-macro-time interval remove.
 
-    The interval used to be applied the other way round -- as a *pre-filter*,
-    building a reduced ``tttrlib`` object from the photons inside it and
-    searching that. The reasoning was that a photon the interval excluded should
-    not be able to seed a burst, which is true; the consequence was not
-    anticipated. Every burst search is ultimately a statement about
+    The interval is not a pre-filter. Every burst search is a statement about
     inter-photon times, and the interval is the same kind of statement, so on
-    the reduced stream the search can find that *every* photon qualifies: a
+    the stream of the photons inside it the search can find that *every* photon
+    qualifies: a
     sliding window asking for ``m`` consecutive photons inside ``T`` is
     guaranteed to say yes once the interval has bounded the gap below ``T/m``,
     and a search scoring against an estimated background has no background left
     to estimate.
 
-    That does not fail. It returns two or three enormous "bursts" covering the
+    That does not fail: it returns two or three enormous "bursts" covering the
     measurement, with a burst count, a mean size and a mean duration that all
-    look like an analysis. A real session produced **8 bursts** in the written
-    table while the panel above it said 866 -- and the panel was right, because
-    the photon-filter wizard has always done it this way round.
+    look like an analysis.
 
     Measured on the bundled DNA measurement (sliding window, dT <= 0.0101 ms,
     60-photon minimum): searching first gives **801 bursts of mean 136.5
@@ -353,7 +275,7 @@ def _search_and_apply_interval(
     survives when it is not.
 
     The interval keeps its meaning: a photon outside it is not selected, so it
-    cannot extend a burst. What it can no longer do is invent one.
+    cannot extend a burst, and it cannot invent one.
     """
     selection = np.asarray(_run_burst_search(tttr, settings, burst_detection), dtype=bool)
     return selection & np.asarray(delta_mask, dtype=bool)
@@ -404,11 +326,8 @@ def apply_photon_filters(
         selected = np.logical_and(selected, mask.get_mask())
 
     # The delta-macro-time interval is a mask AND-ed onto the burst-search
-    # result, and the search runs on the whole stream. It used to be the other
-    # way round -- the interval reduced the stream first and the search saw only
-    # what survived -- on the reasoning that an excluded photon should not be
-    # able to seed a burst. See :func:`_search_and_apply_interval` for what that
-    # did instead. With no search running, the interval is the selection itself.
+    # result, and the search runs on the whole stream (:func:`_search_and_apply_interval`
+    # says why). With no search running, the interval is the selection itself.
     delta_mask = _delta_macro_time_mask(tttr, settings.delta_macro_time_filter)
 
     used_filter = BurstFilterMode(settings.used_filter)
@@ -523,8 +442,8 @@ def summarize_bursts(
     )
 
 
-def legacy_output_folder_name(settings: AnalysisSettings) -> str:
-    """Return the legacy output folder name for analysis settings."""
+def search_run_name(settings: AnalysisSettings) -> str:
+    """The name a search with *settings* gives its run: search, channels, ``dT_max``, photons."""
     channels = settings.photon_filter.channels
     channel_text = ",".join(str(channel) for channel in channels) if channels else "All"
     mode = BurstFilterMode(settings.photon_filter.used_filter)
@@ -568,63 +487,6 @@ def _one_line_per_problem(warnings: Iterable[str], files: Iterable[Any]) -> list
     return one_line_per_problem(of_file, len(names)) + others
 
 
-def _all_containers(paths) -> bool:
-    """Return whether every input is already a `.pto` measurement container.
-
-    The test for "does this run need a folder at all". A container is the
-    measurement *and* everything computed from it, so results belong inside it;
-    a vendor file has nowhere to put them and still needs the legacy layout for
-    the tools that read one.
-
-    Parameters
-    ----------
-    paths : sequence
-        The analysis inputs.
-
-    Returns
-    -------
-    bool
-        ``False`` for an empty list -- nothing to decide about, and defaulting
-        to "container" there would silently suppress a folder someone asked for.
-    """
-    from chisurf.plugins.core.formats.pto import SUFFIX
-
-    paths = list(paths or [])
-    return bool(paths) and all(Path(p).suffix.lower() == SUFFIX for p in paths)
-
-
-def _prepare_legacy_output_folder(request: AnalysisRequest) -> Path | None:
-    """Resolve and create the legacy output folder for a request."""
-    if not request.files or not request.settings.output_formats:
-        return None
-    first_file = Path(request.files[0]).resolve()
-    folder_name = request.legacy_output_folder_name or legacy_output_folder_name(request.settings)
-    output_folder = get_unique_folder_path(first_file.parent / folder_name)
-    output_folder.mkdir(parents=True, exist_ok=True)
-    return output_folder
-
-
-def _write_legacy_output_info(request: AnalysisRequest, output_folder: Path) -> None:
-    """Write legacy ``Info`` files for a request."""
-    info_dir = output_folder / "Info"
-    info_dir.mkdir(parents=True, exist_ok=True)
-    payload = recorded_settings(request.settings)
-    payload.update(request.legacy_parameters)
-    payload.update(
-        {
-            "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "selected_setup": request.selected_setup,
-            "channels": request.settings.photon_filter.channels,
-            "microtime_ranges": request.settings.photon_filter.microtime_ranges,
-            "files": [Path(file_name).name for file_name in request.files],
-        }
-    )
-    with (info_dir / "photon_selection_parameters.json").open("w", encoding="utf-8") as fp:
-        json.dump(payload, fp, indent=4, default=str)
-    with (info_dir / "datetime.txt").open("w", encoding="utf-8") as fp:
-        fp.write(f"Date: {time.strftime('%Y-%m-%d')}\nTime: {time.strftime('%H:%M:%S')}\n")
-
-
 def _measurement_name(path) -> Path:
     """Return the name a burst table should record for *path*.
 
@@ -666,8 +528,6 @@ def analyze_file(
     filetype: str | None = None,
     windows: dict[str, Any] | None = None,
     detectors: dict[str, dict[str, Any]] | None = None,
-    output_dir: str | Path | None = None,
-    mti_output_dir: str | Path | None = None,
     macro_time_resolution: float | None = None,
     rows: bool = True,
 ) -> AnalysisResult:
@@ -687,10 +547,6 @@ def analyze_file(
         applied in the measurement's own channels.
     detectors : dict, optional
         Detector definitions (routing channels; the gates are the record's).
-    output_dir : str or Path, optional
-        Directory for ``.bur`` output.
-    mti_output_dir : str or Path, optional
-        Legacy analysis directory where the ``Info/*.mti`` sidecar is written.
     macro_time_resolution : float, optional
         Macro-time resolution override for output durations.
     rows : bool
@@ -787,53 +643,6 @@ def analyze_file(
         )
         n_selected = int(np.count_nonzero(selected))
 
-    output_paths: dict[str, str] = {}
-    # An explicit `output_dir` is a request for the legacy folder, and the
-    # folder is defined by its `.bur` plus `Info/` sidecars -- the same
-    # "the request implies the format" rule the request path applies for
-    # `legacy_output`. Without this, `analyze_file(..., output_dir=...)`
-    # under the `["pto"]` default returned success and wrote nothing.
-    # An explicitly *empty* `output_formats` still means "write nothing".
-    formats = list(analysis_settings.output_formats)
-    if output_dir is not None and formats and "bur" not in formats:
-        formats.append("bur")
-    if "bur" in formats and output_dir is not None:
-        bur_path = Path(output_dir) / f"{Path(path).stem}.bur"
-        write_bur(df, bur_path)
-        output_paths["bur"] = str(bur_path)
-        if mti_output_dir is not None:
-            max_macro_time = float(tttr.macro_times[-1]) * output_resolution
-            write_mti_summary(Path(path), Path(mti_output_dir), max_macro_time, append=True)
-            output_paths["mti_dir"] = str(Path(mti_output_dir) / "Info")
-
-            # Record *how* the source was read, not only that it was. A burst
-            # table is a set of pointers back into a photon stream, so anything
-            # that later wants those photons has to reopen the file — and with
-            # nothing written down it has to guess the container type, which is
-            # how ".spc" came to be opened as a type tttrlib does not have.
-            from chisurf.core.fluorescence.excitation import STORED_WINDOWS_KEY
-
-            try:
-                write_analysis_manifest(
-                    Path(mti_output_dir),
-                    [
-                        describe_tttr_source(
-                            path,
-                            tttr,
-                            settings={
-                                STORED_WINDOWS_KEY: record,
-                                "detectors": dict(detectors or {}),
-                                "macro_time_resolution": output_resolution,
-                                "alex_phase": alex,
-                            },
-                        )
-                    ],
-                    settings=recorded_settings(analysis_settings),
-                    software_version=getattr(chisurf, "__version__", None),
-                )
-            except Exception:
-                logging.exception("could not write the burst reading manifest")
-
     result = AnalysisResult(
         files=[str(path)],
         dataframes={str(path): rows_from_table(df)} if rows else {},
@@ -844,8 +653,7 @@ def analyze_file(
             "macro_time_resolution": output_resolution,
             "alex_phase": alex,
         },
-        output_paths=output_paths,
-        output_paths_by_file={normalized_path: dict(output_paths)},
+        output_paths_by_file={normalized_path: {}},
         warnings=[f"{Path(path).name}: {window_warning}"] if window_warning else [],
     )
     # The table itself, for the caller that stores it (:func:`_search_file`): rebuilding it from
@@ -861,16 +669,15 @@ MAX_SEARCH_WORKERS = 8
 MIN_PARALLEL_BYTES = 32 * 1024 * 1024
 
 
-def _search_workers(request: AnalysisRequest, legacy_output_folder: Path | None) -> int:
+def _search_workers(request: AnalysisRequest) -> int:
     """How many processes search *request*'s files: one per file, never more than the cores.
 
-    A batch writing the legacy folder stays sequential (its ``Info`` sidecars are appended
-    file by file), and so does one where two files would land in the same container.
+    A batch where two files would land in the same container stays sequential.
     """
     import os
 
     files = list(request.files)
-    if len(files) < 2 or legacy_output_folder is not None:
+    if len(files) < 2:
         return 1
     try:
         size = sum(Path(f).stat().st_size for f in files)
@@ -894,8 +701,6 @@ def _search_workers(request: AnalysisRequest, legacy_output_folder: Path | None)
 def _search_file(
     path,
     request: AnalysisRequest,
-    bur_output_dir,
-    legacy_output_folder: Path | None,
     keep_table: bool = False,
 ) -> tuple[AnalysisResult, dict[str, str]]:
     """Search one file of *request* and store its bursts; the result and where they went.
@@ -903,12 +708,11 @@ def _search_file(
     With *keep_table* the result carries no rows: its table stays on ``result._table`` (an
     in-process caller only -- a table does not cross a process boundary).
     """
-    store = "pto" in request.settings.output_formats
     out_dir = request.container_dirs.get(str(path)) or request.output_dir
     raw_data = "sidecar" if str(path) in request.container_dirs else "embed"
     # A new container hashes (or embeds) the whole photon file -- 1.5 s for 300 MB, outside the
     # GIL -- so it is made while the search runs rather than after it.
-    preparing = _prepare_container(path, out_dir, raw_data) if store else None
+    preparing = _prepare_container(path, out_dir, raw_data) if request.store else None
     try:
         result = analyze_file(
             path,
@@ -916,8 +720,6 @@ def _search_file(
             filetype=request.filetype,
             windows=request.windows,
             detectors=request.detectors,
-            output_dir=bur_output_dir,
-            mti_output_dir=legacy_output_folder if legacy_output_folder is not None else None,
             rows=not keep_table,
         )
     finally:
@@ -925,7 +727,7 @@ def _search_file(
             preparing.join()
     table = getattr(result, "_table", None) if keep_table else result.__dict__.pop("_table", None)
     stored: dict[str, str] = {}
-    if store:
+    if request.store:
         stored = _store_file(
             path,
             request,
@@ -951,7 +753,7 @@ def _store_file(path, request: AnalysisRequest, table, alex_phase: dict) -> dict
     }
     # A search with other settings is a new analysis ("... (2)"), never hidden under
     # the run of the same name; the same settings again replace that run.
-    run = new_run_name(path, legacy_output_folder_name(request.settings), parameters, out_dir)
+    run = new_run_name(path, search_run_name(request.settings), parameters, out_dir)
     container = write_container(
         path,
         table,
@@ -959,24 +761,21 @@ def _store_file(path, request: AnalysisRequest, table, alex_phase: dict) -> dict
         algorithm=_selection_algorithm(request.settings.photon_filter),
         out_dir=out_dir,
         raw_data=raw_data,
-        # Named the way the folder layout names its directory, so a container holding
-        # several analyses of one measurement is addressed exactly as a folder of them
-        # is: `m000.pto/countrate_All 0.1500#60`.
+        # A container holds several analyses of one measurement, each addressed by its name:
+        # `m000.pto/countrate_All 0.1500#60`.
         run=run,
     )
-    # The path a downstream step is pointed at. It reads like a folder because that is
-    # the point; `burst_tree` resolves it.
+    # The address a downstream step is pointed at; `burst_tree` resolves it.
     return {"pto": container, "output_folder": run_path(container, run) if run else container}
 
 
 def store_results(request: AnalysisRequest, result: dict[str, Any]) -> AnalysisResult:
     """Write the bursts of a search that wrote nothing into the measurements' containers.
 
-    The second half of :func:`analyze_request`, for a search run ahead of time with an empty
-    ``output_formats`` (the pipeline searches while the user still looks at the settings, and
-    keeps the result only when they go on): *result* is that search's result (its
-    ``dataframes`` per file and ``metadata["alex_phase_by_file"]``), *request* the one the
-    search would have run with -- same settings, now with ``output_formats`` ``["pto"]``.
+    The second half of :func:`analyze_request`, for a search run ahead of time with ``store``
+    off (the pipeline searches while the user still looks at the settings, and keeps the result
+    only when they go on): *result* is that search's result (its ``dataframes`` per file and
+    ``metadata["alex_phase_by_file"]``), *request* the one the search would have run with.
     Writes each file's run exactly as the search would have; returns where they went (the
     paths, the metadata) -- *without* the burst rows, which the caller already holds: sending
     20 000 bursts back through the service envelope took 6 s, writing them 0.3 s. An in-process
@@ -986,12 +785,8 @@ def store_results(request: AnalysisRequest, result: dict[str, Any]) -> AnalysisR
     Raises
     ------
     ValueError
-        When *request* asks for anything but containers (a legacy folder or ``.bur`` tables
-        are written by the search itself), or a file of *request* has no bursts in *result*.
+        When a file of *request* has no bursts in *result*.
     """
-    formats = list(request.settings.output_formats)
-    if formats != ["pto"] or request.legacy_output:
-        raise ValueError("only containers can be written after the search; search again instead")
     frames = dict(result.get("dataframes") or {})
     tables = dict(result.get(RESULT_TABLES) or {})
     metadata = dict(result.get("metadata") or {})
@@ -1045,7 +840,7 @@ def _prepare_container(path, out_dir, raw_data: str):
     return thread
 
 
-def _search_in_parallel(request, workers, bur_output_dir, progress_callback):
+def _search_in_parallel(request, workers, progress_callback):
     """``{path: (result, stored)}`` of every file, searched in *workers* processes.
 
     Spawned, not forked: the GUI process holds threads and a GL context a fork would copy
@@ -1057,10 +852,7 @@ def _search_in_parallel(request, workers, bur_output_dir, progress_callback):
     done: dict[str, tuple[AnalysisResult, dict[str, str]]] = {}
     context = multiprocessing.get_context("spawn")
     with ProcessPoolExecutor(max_workers=workers, mp_context=context) as pool:
-        futures = {
-            pool.submit(_search_file, path, request, bur_output_dir, None): str(path)
-            for path in request.files
-        }
+        futures = {pool.submit(_search_file, path, request): str(path) for path in request.files}
         for future in as_completed(futures):
             done[futures[future]] = future.result()
             if progress_callback is not None:
@@ -1108,38 +900,8 @@ def analyze_request(
         # what a later :func:`store_results` records with each file's run
         "alex_phase_by_file": {},
     }
-    # A measurement that is already a container gets **no folder at all**. The
-    # container holds the photons and every result computed from them, which is
-    # the whole point of it; writing a parameter-named directory beside it puts
-    # the same bursts in two places, freshly numbered on every run, and the two
-    # then disagree the moment one of them is re-run. `.pto` in, `.pto` out.
-    legacy_output = request.legacy_output and not _all_containers(request.files)
-    if request.legacy_output and not legacy_output:
-        chisurf.logging.info(
-            "burst selection: the source is a .pto container, so the results go "
-            "into it rather than into a burstwise folder beside it"
-        )
-    # Where a folder *is* written, the legacy layout is the `.bur` plus its
-    # `Info/` sidecars -- that is what a reader (ndX) opens the folder for.
-    # Asking for the folder while asking for no format that goes in it produced
-    # a directory holding two Info files and nothing else, which ndX refused
-    # with "No .bur files in 'bi4_bur' or 'bur'". So the request implies the
-    # format.
-    if legacy_output and "bur" not in request.settings.output_formats:
-        request.settings.output_formats = list(request.settings.output_formats) + ["bur"]
-    # Only where a folder was asked for and suppressed: the results still have
-    # to land somewhere, and for a container that somewhere is the container. An
-    # explicitly empty `output_formats` means "write nothing" and stays that.
-    if request.legacy_output and not legacy_output and "pto" not in request.settings.output_formats:
-        request.settings.output_formats = list(request.settings.output_formats) + ["pto"]
     # The search that runs, complete; whoever keeps the result keeps this with it.
     metadata["settings"] = recorded_settings(request.settings)
-    legacy_output_folder = _prepare_legacy_output_folder(request) if legacy_output else None
-    bur_output_dir = (
-        legacy_output_folder / "bi4_bur"
-        if legacy_output_folder is not None and "bur" in request.settings.output_formats
-        else request.output_dir
-    )
     total_files = len(request.files)
     warnings: list[str] = []
 
@@ -1158,37 +920,19 @@ def analyze_request(
             metadata[key] += int(result.metadata.get(key, 0))
         metadata["alex_phase_by_file"][str(path)] = result.metadata.get("alex_phase", {}) or {}
 
-    workers = _search_workers(request, legacy_output_folder)
+    workers = _search_workers(request)
     if workers > 1:
         # Every file is searched and stored on its own: one process per file, the
         # results merged in file order so the outcome is the sequential one.
-        done = _search_in_parallel(request, workers, bur_output_dir, progress_callback)
+        done = _search_in_parallel(request, workers, progress_callback)
         for path in request.files:
             merge(path, *done[str(path)])
     else:
         for file_index, path in enumerate(request.files):
-            result, stored = _search_file(
-                path,
-                request,
-                bur_output_dir,
-                legacy_output_folder,
-                keep_table=keep_tables,
-            )
+            result, stored = _search_file(path, request, keep_table=keep_tables)
             merge(path, result, stored)
             if progress_callback is not None:
                 progress_callback(file_index + 1, total_files, str(path))
-
-    if legacy_output_folder is not None:
-        _write_legacy_output_info(request, legacy_output_folder)
-        output_paths["output_folder"] = str(legacy_output_folder)
-        metadata["output_folder"] = str(legacy_output_folder)
-        if request.settings.zip_output:
-            zip_path = zip_output_folder(legacy_output_folder)
-            output_paths["zip"] = str(zip_path)
-            if request.settings.remove_folder:
-                shutil.rmtree(legacy_output_folder)
-                output_paths["output_folder"] = str(zip_path)
-                metadata["output_folder"] = str(zip_path)
 
     combined = AnalysisResult(
         files=request.files,

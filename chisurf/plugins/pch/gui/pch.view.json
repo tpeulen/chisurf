@@ -13,7 +13,7 @@
          "description": "Write the histogram, the fit and the results text as NPZ, CSV and TXT files plus two PNG pictures."}
       ]}
     ]},
-    {"type": "panel", "title": "Data settings", "description": "File, detector channels and bin time (us) from which the photon counting histogram is built.", "sections": [
+    {"type": "panel", "title": "Data settings", "description": "File, detector channels and bin time (µs) from which the photon counting histogram is built.", "sections": [
       {"type": "custom", "key": "workspace_input",
        "description": "Pick the photon stream from the Datasets workspace (drop TTTR files on the ChiSurf window to add them there)."},
       {"type": "value", "attr": "filename", "label": "File", "kind": "str",
@@ -38,7 +38,7 @@
        "minimum": 1, "maximum": 10, "step": 1, "style": "spin", "call": "set_n_components",
        "description": "Number of molecular species in the model. Each species has a brightness ε and a mean occupancy ⟨N⟩."},
       {"type": "table", "name": "species", "description": "Starting values and fitted brightness epsilon and mean molecule number per species.", "source": "species", "editable": true,
-       "edited_call": "edit_species", "height": 150,
+       "edited_call": "edit_species", "fit_rows": true, "height": 150,
        "columns": [
          {"key": "component", "label": "#", "width": 40, "editable": false,
           "description": "Species number."},

@@ -88,7 +88,7 @@ def _resolve(path):
 
 @pytest.mark.parametrize("model_path", PDA_MODELS)
 def test_pda_model_spec_resolves_and_computes(model_path):
-    from chisurf.core.models import view_spec as vs
+    from chisurf.core import dataspec as vs
     from chisurf.emtk.fit_pages.plots import model_plot_specs
 
     model_class = _resolve(model_path)

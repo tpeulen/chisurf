@@ -252,7 +252,9 @@ class SyntheticDecayApp(ImApp):
             implot.end_plot()
 
     def decay_plot(self, box):
-        self._plot("Synthetic TCSPC decay", self.model.decay_series(), "Counts", log=True)
+        self._plot(
+            "Synthetic TCSPC decay", self.model.decay_series(), self.model.decay_label(), log=True
+        )
 
     def anisotropy_plot(self, box):
         self._plot("Sample anisotropy", self.model.aniso_series(), "r(t)")

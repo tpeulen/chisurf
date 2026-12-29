@@ -103,9 +103,7 @@ def diffusion_reference_component(
     return term * (1.0 + x / (s * s * td)) ** (-0.5)
 
 
-def fcs_diffusion_reference(
-    x: np.ndarray, params: dict[str, float], b_default: float = 1.0
-) -> np.ndarray | None:
+def fcs_diffusion_reference(x: np.ndarray, params: dict[str, float]) -> np.ndarray | None:
     """Return the diffusion-only FCS reference curve including ``1/N``.
 
     The baseline ``b`` is intentionally *not* included. Plotting callbacks
@@ -118,8 +116,6 @@ def fcs_diffusion_reference(
         Correlation-time axis.
     params : dict
         Fitted parameter values with keys 'N', 'td', 's'.
-    b_default : float, optional
-        Accepted for API compatibility; not used in the reference.
 
     Returns
     -------

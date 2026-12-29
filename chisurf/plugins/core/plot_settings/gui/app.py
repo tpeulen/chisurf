@@ -1,6 +1,6 @@
-"""Settings ▸ Plots: how every fit plot looks, with a live preview (emtk, Qt-free).
+"""Settings ▸ Plots: how every fit plot looks, with a live preview (emtk, GUI-free).
 
-The controls are ``plot_settings_emtk.view.json`` drawn by
+The controls are ``plot_settings.view.json`` drawn by
 :func:`emtk.view_form.draw_sections` over :class:`~.model.PlotSettingsModel`;
 every change applies at once and is saved once the mouse is released, as in
 Settings ▸ Fonts. Only the **preview** is drawn here -- a plot is not something
@@ -34,7 +34,7 @@ from chisurf.plugins.emtk_layout import (
 from .model import PlotSettingsModel
 
 HERE = Path(__file__).parent
-VIEW_JSON = HERE / "plot_settings_emtk.view.json"
+VIEW_JSON = HERE / "plot_settings.view.json"
 
 #: Below this width the preview goes above the controls instead of beside them.
 _SIDE_BY_SIDE_MIN_WIDTH = 620.0
@@ -171,7 +171,7 @@ class PlotSettingsApp(ImApp):
             flags = implot.FLAGS_NO_TITLE | implot.FLAGS_NO_MENUS
             flags |= 0 if legend else implot.FLAGS_NO_LEGEND
             implot.push_style_color(implot.COL_AXIS_GRID, grid_rgba)
-            x_label = tr("time / ns") if preview["labels"] and panel == "data" else ""
+            x_label = tr("time (ns)") if preview["labels"] and panel == "data" else ""
             y_label = names[panel] if preview["labels"] else ""
             shown = implot.begin_plot(f"##preview_{panel}", (-1.0, avail_h * share - 4.0), flags)
             if shown:

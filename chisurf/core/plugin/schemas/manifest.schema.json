@@ -250,7 +250,7 @@
     "entrypoints": {
       "type": "object",
       "properties": {
-        "gui": {
+        "emtk": {
           "type": [
             "string",
             "null"
@@ -263,18 +263,6 @@
           ]
         },
         "services": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "script": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "emtk": {
           "type": [
             "string",
             "null"
@@ -312,19 +300,7 @@
           },
           "then": {
             "properties": {
-              "gui": {
-                "enum": [
-                  null,
-                  ""
-                ]
-              },
               "emtk": {
-                "enum": [
-                  null,
-                  ""
-                ]
-              },
-              "script": {
                 "enum": [
                   null,
                   ""

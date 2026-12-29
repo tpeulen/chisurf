@@ -324,6 +324,7 @@ class LightPathPanel:
 
     def arrange(self) -> None:
         self._try("Arrange Failed", self.controller.arrange)
+        self.graph_control.fit()
 
     def fit(self) -> None:
         self.graph_control.fit()

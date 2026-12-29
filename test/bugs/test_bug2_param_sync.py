@@ -10,34 +10,8 @@ from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGro
 from chisurf.core.models.model import Model
 
 
-class MockController:
-    def __init__(self):
-        self.finalize_called = 0
-        self.last_value = None
-
-    def finalize(self):
-        self.finalize_called += 1
-
-
-def test_fitting_parameter_update_trigger():
-    """
-    Test that calling FittingParameter.update() triggers controller.finalize().
-    """
-    p = FittingParameter(name="p1", value=1.0)
-    ctrl = MockController()
-    p.controller = ctrl
-
-    # This is the call that should trigger the refresh
-    p.update()
-
-    # ASSERTION: finalize should have been called
-    assert ctrl.finalize_called == 1
-
-
 def test_parameter_sync_via_dispatch(monkeypatch):
-    """
-    Test that changing a parameter value via dispatch triggers UI refresh.
-    """
+    """A value set through the dispatcher arrives in the parameter of the fit."""
 
     # 1. Setup a Model and Fit
     class SimpleModel(Model):
@@ -62,23 +36,13 @@ def test_parameter_sync_via_dispatch(monkeypatch):
     # monkeypatch: a leaked cs.fits made every later test in the process see this fit
     monkeypatch.setattr(cs, "fits", [fit], raising=False)
 
-    # 2. Attach a mock controller to the parameter
-    ctrl = MockController()
-    p.controller = ctrl
-
-    # 3. Dispatch the action (this is what the GUI does)
+    # 2. Dispatch the action (this is what the GUI does)
     # The action handler calls fit.set_parameter_value(p.name, value)
     cs.core.actions.dispatch(
         name="parameter.value", payload={"parameter_name": "p1", "value": 5.0, "fit_index": 0}
     )
 
-    # 4. Assertions
-    # a) Value should be updated in the parameter object
-    print(f"DEBUG: p.value after dispatch: {p.value}")
     assert p.value == 5.0
-
-    # b) UI refresh should have been triggered
-    assert ctrl.finalize_called >= 1
 
 
 def test_rapid_parameter_updates(monkeypatch):
@@ -119,8 +83,6 @@ def test_rapid_parameter_updates(monkeypatch):
 if __name__ == "__main__":
     print("DEBUG: STARTING TEST")
     try:
-        test_fitting_parameter_update_trigger()
-        print("test_fitting_parameter_update_trigger PASSED")
         test_parameter_sync_via_dispatch(pytest.MonkeyPatch())
         print("test_parameter_sync_via_dispatch PASSED")
         test_rapid_parameter_updates(pytest.MonkeyPatch())

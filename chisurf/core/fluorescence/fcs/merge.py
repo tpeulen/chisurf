@@ -1,7 +1,6 @@
-"""Qt-free helpers for merging / averaging FCS correlation curves.
+"""Helpers for merging / averaging FCS correlation curves.
 
-These primitives back both the shared ``WizardFcsMerger`` widget and the
-FCS-Merger plugin (its core / backend RPC). A "correlation" is a plain dict with
+These primitives back the FCS-Merger plugin (its core / backend RPC). A "correlation" is a plain dict with
 keys ``x`` (lag times), ``y`` (G), ``duration`` (s), ``count_rate`` (kHz),
 optional ``ey`` and per-channel ``channel_a`` / ``channel_b`` count dicts.
 """
@@ -94,7 +93,7 @@ def _correlation_from_cor_array(arr: np.ndarray) -> dict[str, Any]:
 
 
 def parse_correlation_folder(folder: pathlib.Path) -> list[dict[str, Any]]:
-    """Load all ``.cor`` (and legacy ``.json.gz``) correlation chunks in a folder."""
+    """Load all ``.cor`` and ``.json.gz`` correlation chunks in a folder."""
     return [curve for curve, _path in parse_correlation_folder_with_paths(folder)]
 
 

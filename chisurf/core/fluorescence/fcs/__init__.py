@@ -8,13 +8,6 @@ import chisurf.core.fluorescence.fcs.correlate
 import chisurf.logging
 from chisurf.core.fluorescence.fcs import normalization
 
-weightCalculations = ["Koppel", "none"]
-
-#: Correlation normalizations ``tttrlib`` implements. ``wahl`` is its default;
-#: ``laurence`` normalizes each lag by the count rate in the overlapping
-#: sub-intervals, which removes the long-lag upturn near the chunk duration.
-correlationMethods = ["wahl", "felekyan", "laurence", "default"]
-
 # Re-export normalization functions for convenient access
 resolve_total_mean_count_rate = normalization.resolve_total_mean_count_rate
 diffusion_reference_component = normalization.diffusion_reference_component

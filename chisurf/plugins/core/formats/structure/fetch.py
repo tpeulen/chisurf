@@ -119,7 +119,3 @@ def download_structure(
         return target_path
 
     raise FileNotFoundError(f"PDB ID not found at RCSB: {normalized_id}")
-
-
-# Backwards-compatible alias for the FPS JSON editor's original name.
-download_pdb_file = download_structure

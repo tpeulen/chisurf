@@ -1,8 +1,8 @@
 """A tool's own settings or project file drops into the workspace as a ``setup``.
 
 Tools read their settings back from the Datasets workspace (the one input entry point), so the
-drop must recognise them: by the ``chisurf.tool/`` schema a tool now writes, or -- files written
-before -- by keys only that tool writes together.
+drop must recognise them: by the ``chisurf.tool/`` schema, or in a file without one by keys only
+that tool writes together.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ def test_a_tool_schema_makes_a_settings_file_a_setup(tmp_path):
     assert classify(path) == "setup"
 
 
-def test_legacy_tool_settings_are_setups_by_their_keys(tmp_path):
+def test_tool_settings_without_a_schema_are_setups_by_their_keys(tmp_path):
     calc = _write(tmp_path, "calc.json", {"fix_mode": "conc", "shape_type": "Sphere", "w0": 0.2})
     proj = _write(tmp_path, "proj.json", {"species_patterns": [], "total_path": [], "x": 1})
     assert classify(calc) == "setup" and classify(proj) == "setup"

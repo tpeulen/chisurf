@@ -2,23 +2,14 @@ import dataclasses
 
 import numpy as np
 
-from chisurf.core.fluorescence.detector_names import canonical, is_default, role
-
-#: The legacy ``b?4`` folder letter of each FRET role (``bg4`` / ``br4`` / ``by4``).
-_ROLE_LETTER = {"donor": "g", "acceptor": "r", "acceptor_direct": "y"}
+from chisurf.core.fluorescence.detector_names import canonical, is_default
 
 
 def colour_of(det: str) -> str:
     """How detector *det* names its result columns (``Tau (G|G)``): a detector name as it is,
-    any other name lower-cased, as before."""
+    any other name lower-cased."""
     name = canonical(det)
     return name if is_default(name) else str(det).lower()
-
-
-def letter_of(det: str) -> str:
-    """The ``b?4`` table letter of *det*: by its role (``G|G`` g, ``R|G`` r, ``R|R`` y), else its first
-    character -- ``R|G`` and ``R|R`` share their first letter."""
-    return _ROLE_LETTER.get(role(det) or "") or colour_of(det)[0]
 
 
 def _hist2_split_core_classlut(
@@ -582,102 +573,6 @@ def pool_state_counts(job: BurstJob) -> dict:
                 arr[state, 1] += cs.sum(axis=0)
         pooled[det] = arr
     return pooled
-
-
-# -- a job in shared memory (one process of its own) ------------------------------------------ #
-def _shared_job(names, bursts, det_order, perdet, fname="", shift=0, state_info=None):
-    """``(BurstJob, blocks)`` of arrays in shared memory, attached by name (*names*:
-    ``(rc_name, rc_shape, rc_dtype, mt_name, mt_shape, mt_dtype)``); close the blocks after."""
-    rc_name, rc_shape, rc_dtype, mt_name, mt_shape, mt_dtype = names
-    if rc_name is None or mt_name is None:
-        return BurstJob(
-            fname, list(bursts), None, None, list(det_order), perdet or {}, int(shift or 0)
-        ), []
-    from multiprocessing import shared_memory as _shm  # a web page has none, and needs none
-
-    blocks = [_shm.SharedMemory(name=rc_name), _shm.SharedMemory(name=mt_name)]
-    rc = np.ndarray(rc_shape, dtype=np.dtype(rc_dtype), buffer=blocks[0].buf)
-    mt = np.ndarray(mt_shape, dtype=np.dtype(mt_dtype), buffer=blocks[1].buf)
-    states, n_states = None, 0
-    if state_info is not None:
-        st_name, st_shape, st_dtype, n_states = state_info
-        blocks.append(_shm.SharedMemory(name=st_name))
-        states = np.ndarray(st_shape, dtype=np.dtype(st_dtype), buffer=blocks[2].buf)
-    job = BurstJob(
-        fname, list(bursts), rc, mt, list(det_order), perdet, int(shift or 0), states, int(n_states)
-    )
-    return job, blocks
-
-
-def process_one_file_worker(args):
-    """:func:`fit_jobs` of one file whose arrays are in shared memory (a process of its own);
-    returns ``(rows, n_bursts)``.
-
-    args = (fname, bursts, rc_name, rc_shape, rc_dtype_str, mt_name, mt_shape, mt_dtype_str,
-            det_order, perdet_cfg, shift_int, state_info)
-    """
-    (
-        fname,
-        bursts,
-        rc_name,
-        rc_shape,
-        rc_dtype,
-        mt_name,
-        mt_shape,
-        mt_dtype,
-        det_order,
-        perdet,
-        shift,
-        state_info,
-    ) = args
-    job, blocks = _shared_job(
-        (rc_name, rc_shape, rc_dtype, mt_name, mt_shape, mt_dtype),
-        bursts,
-        det_order,
-        perdet,
-        fname,
-        shift,
-        state_info,
-    )
-    try:
-        return fit_jobs([job]), len(bursts)
-    finally:
-        for block in blocks:
-            block.close()
-
-
-def pool_states_worker(args):
-    """:func:`pool_state_counts` of one file whose arrays are in shared memory.
-
-    args = (bursts, rc_name, rc_shape, rc_dtype_str, mt_name, mt_shape, mt_dtype_str,
-            det_order, perdet_cfg, state_info)
-    """
-    (
-        bursts,
-        rc_name,
-        rc_shape,
-        rc_dtype,
-        mt_name,
-        mt_shape,
-        mt_dtype,
-        det_order,
-        perdet,
-        state_info,
-    ) = args
-    if state_info is None:
-        return {}
-    job, blocks = _shared_job(
-        (rc_name, rc_shape, rc_dtype, mt_name, mt_shape, mt_dtype),
-        bursts,
-        det_order,
-        perdet,
-        state_info=state_info,
-    )
-    try:
-        return pool_state_counts(job)
-    finally:
-        for block in blocks:
-            block.close()
 
 
 def warm() -> None:

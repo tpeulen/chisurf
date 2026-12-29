@@ -43,23 +43,11 @@ def _parse_footer_metadata(footer_text: str) -> dict[str, Any]:
     return metadata
 
 
-def _normalize_vv_vh_array(data: ArrayLike) -> np.ndarray:
-    """
-    Normalize input into a 1D numpy array.
-
-    For backward compatibility, supports legacy format where first half is VV
-    and second half is VH. For the new format, channels are stored sequentially.
-    """
-    arr = np.asarray(data, dtype=float)
-    return arr.reshape(-1)
-
-
 def write_vv_vh(
     filename: str | Path,
     vv: ArrayLike | None = None,
     vh: ArrayLike | None = None,
     vm: ArrayLike | None = None,
-    data: ArrayLike | None = None,
     g_factor: float | None = None,
     metadata: dict[str, Any] | None = None,
     fmt: str | None = None,
@@ -78,9 +66,7 @@ def write_vv_vh(
     filename : str or Path
         Output file path.
     vv, vh, vm : array-like, optional
-        Individual channel data. At least one must be provided unless using 'data'.
-    data : array-like, optional
-        Legacy format: concatenated array (for backward compatibility).
+        The decay of each channel, at least one.
     g_factor : float, optional
         G-factor used for anisotropy calculations.
     metadata : dict, optional
@@ -102,16 +88,8 @@ def write_vv_vh(
     if vm is not None:
         channels["VM"] = np.asarray(vm, dtype=float)
 
-    # Handle legacy data parameter
-    if data is not None:
-        if channels:
-            raise ValueError("Cannot specify both 'data' and individual channels (vv/vh/vm)")
-        arr = _normalize_vv_vh_array(data)
-        half = len(arr) // 2
-        channels = {"VV": arr[:half], "VH": arr[half:]}
-
     if not channels:
-        raise ValueError("At least one channel (vv, vh, vm) or data must be provided")
+        raise ValueError("At least one channel (vv, vh, vm) must be provided")
 
     # Validate lengths
     lengths = [len(v) for v in channels.values()]
@@ -209,8 +187,8 @@ def read_vv_vh(
     split: Literal[True],
     return_metadata: Literal[False] = False,
     **kwargs,
-) -> dict[str, np.ndarray] | tuple[np.ndarray, np.ndarray]:
-    """Overload: a channel dict, or ``(vv, vh)`` for a legacy (format 1.0) VV/VH file."""
+) -> dict[str, np.ndarray]:
+    """Overload: a channel dict."""
 
 
 @overload
@@ -258,8 +236,7 @@ def read_vv_vh(
     """
     path = Path(filename)
 
-    # Read file with legacy function
-    arr, footer_text = _read_vv_vh_legacy(path, return_footer=True, **kwargs)
+    arr, footer_text = _read_column(path, **kwargs)
 
     # Parse metadata from footer
     metadata = _parse_footer_metadata(footer_text)
@@ -267,11 +244,8 @@ def read_vv_vh(
     # Get channel list from metadata or infer from array length
     channel_list = metadata.get("channels", None)
     if channel_list is None:
-        # Legacy format: try to infer channels
-        if len(arr) % 2 == 0:
-            channel_list = ["VV", "VH"]  # Default legacy format
-        else:
-            channel_list = ["VM"]  # Single channel if odd length
+        # A file without a footer: VV stacked on VH, one channel if the length is odd.
+        channel_list = ["VV", "VH"] if len(arr) % 2 == 0 else ["VM"]
 
     # Handle case where channel_list is a string
     if isinstance(channel_list, str):
@@ -308,50 +282,24 @@ def read_vv_vh(
         # Return dictionary of channels
         result = channel_data
 
-    # Backward compatibility: return tuple for VV/VH if in legacy format.
-    # The version compares numerically: the footer parser converts "1.0" to
-    # the int 1, and a string compare against '1.0' would then misread a
-    # format-1.0 file as "2.0-ish" and hand back a dict instead of the
-    # legacy (vv, vh) tuple.
-    version = metadata.get("format_version", "1.0")
-    try:
-        is_legacy_version = float(version) == 1.0
-    except (TypeError, ValueError):
-        is_legacy_version = str(version).strip() == "1.0"
-    if (
-        not return_metadata
-        and split
-        and set(channel_list) == {"VV", "VH"}
-        and channels is None
-        and is_legacy_version
-    ):
-        return channel_data["VV"], channel_data["VH"]
     if return_metadata:
         return result, metadata
     return result
 
 
-def _read_vv_vh_legacy(
-    filename: str | Path,
-    split: bool = False,
-    dtype=float,
-    delimiter: str | None = None,
-    comments: str = "#",
-    return_footer: bool = False,
-):
-    """
-    Original read_vv_vh implementation, now for internal use.
-    """
-    path = Path(filename)
+def read_vv_vh_pair(filename: str | Path) -> tuple[np.ndarray, np.ndarray]:
+    """The VV and the VH decay of a file; ``ValueError`` if it holds no such pair."""
+    channels = read_vv_vh(filename, split=True)
+    if not {"VV", "VH"} <= set(channels):
+        raise ValueError(f"{Path(filename).name} holds no VV and VH decay.")
+    return channels["VV"], channels["VH"]
 
-    # Read raw lines
-    try:
-        with path.open("r", encoding="utf-8", errors="replace") as fh:
-            lines = fh.readlines()
-    except UnicodeDecodeError:
-        # Fallback without explicit encoding
-        with path.open("r", encoding="utf-8", errors="replace") as fh:
-            lines = fh.readlines()
+
+def _read_column(
+    path: Path, dtype=float, delimiter: str | None = None, comments: str = "#"
+) -> tuple[np.ndarray, str]:
+    """The numbers of a stacked file and the text of its footer."""
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines(keepends=True)
 
     # Detect the first non-comment row that contains a negative number
     sep_idx = None
@@ -411,9 +359,4 @@ def _read_vv_vh_legacy(
     else:
         arr = np.array([], dtype=dtype)
 
-    # Normalize to 1D array
-    arr = _normalize_vv_vh_array(arr)
-
-    if return_footer:
-        return arr, footer_text
-    return arr
+    return arr.reshape(-1), footer_text

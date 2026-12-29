@@ -66,41 +66,41 @@ marker and is still compiled.
 | 43 | `text` | Three AV-to-distance measures | 4 | — | [docs/concepts/accessible_volume.md](/concepts/accessible_volume.md) |
 | 44 | `text` | 3. The donor lifetime and the static FRET line | 7 | — | [docs/concepts/accurate_fret.md](/concepts/accurate_fret.md) |
 | 45 | `text` | The rotational-correlation-time decay | 4 | — | [docs/concepts/anisotropy.md](/concepts/anisotropy.md) |
-| 46 | `text` | The shot-noise floor: a static molecule's expected scatter | 4 | — | [docs/concepts/bva.md](/concepts/bva.md) |
-| 47 | `text` | Choosing what $p(R)$ to fit | 3 | — | [docs/concepts/distance_distributions.md](/concepts/distance_distributions.md) |
-| 48 | `text` | Choosing what $p(R)$ to fit | 4 | — | [docs/concepts/distance_distributions.md](/concepts/distance_distributions.md) |
-| 49 | `text` | Relevance: the objective costs what moved | 6 | — | [docs/concepts/factor_graphs.md](/concepts/factor_graphs.md) |
-| 50 | `text` | What treewidth means | 1 | — | [docs/concepts/factor_graphs.md](/concepts/factor_graphs.md) |
-| 51 | `python` | Reading the structure report | 4 | compiled | [docs/concepts/factor_graphs.md](/concepts/factor_graphs.md) |
-| 52 | `text` | Reading the structure report | 13 | — | [docs/concepts/factor_graphs.md](/concepts/factor_graphs.md) |
-| 53 | `text` | Reading the structure report | 5 | — | [docs/concepts/factor_graphs.md](/concepts/factor_graphs.md) |
-| 54 | `text` | The anatomy of a correlation curve | 4 | — | [docs/concepts/fcs_correlation.md](/concepts/fcs_correlation.md) |
-| 55 | `text` | Excitation rate | 4 | — | [docs/concepts/fcs_saturation.md](/concepts/fcs_saturation.md) |
-| 56 | `text` | From the scheme to G(τ) | 1 | — | [docs/concepts/fcs_saturation.md](/concepts/fcs_saturation.md) |
+| 46 | `text` | The burst folder | 7 | — | [docs/concepts/burst_folder_export.md](/concepts/burst_folder_export.md) |
+| 47 | `text` | The shot-noise floor: a static molecule's expected scatter | 4 | — | [docs/concepts/bva.md](/concepts/bva.md) |
+| 48 | `text` | Choosing what $p(R)$ to fit | 3 | — | [docs/concepts/distance_distributions.md](/concepts/distance_distributions.md) |
+| 49 | `text` | Choosing what $p(R)$ to fit | 4 | — | [docs/concepts/distance_distributions.md](/concepts/distance_distributions.md) |
+| 50 | `text` | Relevance: the objective costs what moved | 6 | — | [docs/concepts/factor_graphs.md](/concepts/factor_graphs.md) |
+| 51 | `text` | What treewidth means | 1 | — | [docs/concepts/factor_graphs.md](/concepts/factor_graphs.md) |
+| 52 | `python` | Reading the structure report | 4 | compiled | [docs/concepts/factor_graphs.md](/concepts/factor_graphs.md) |
+| 53 | `text` | Reading the structure report | 13 | — | [docs/concepts/factor_graphs.md](/concepts/factor_graphs.md) |
+| 54 | `text` | Reading the structure report | 5 | — | [docs/concepts/factor_graphs.md](/concepts/factor_graphs.md) |
+| 55 | `text` | The anatomy of a correlation curve | 4 | — | [docs/concepts/fcs_correlation.md](/concepts/fcs_correlation.md) |
+| 56 | `text` | Excitation rate | 4 | — | [docs/concepts/fcs_saturation.md](/concepts/fcs_saturation.md) |
 | 57 | `text` | From the scheme to G(τ) | 1 | — | [docs/concepts/fcs_saturation.md](/concepts/fcs_saturation.md) |
-| 58 | `text` | Reading the radial profile | 1 | — | [docs/concepts/fcs_saturation.md](/concepts/fcs_saturation.md) |
-| 59 | `python` | Determining a scheme: fit the power series, not one curve | 10 | compiled | [docs/concepts/fcs_saturation.md](/concepts/fcs_saturation.md) |
-| 60 | `yaml` | What ChiSurf uses, and how to change it | 4 | — | [docs/concepts/fitting_objectives.md](/concepts/fitting_objectives.md) |
-| 61 | `python` | Per-fit override | 2 | compiled | [docs/concepts/fitting_objectives.md](/concepts/fitting_objectives.md) |
-| 62 | `text` | Which threshold? | 4 | — | [docs/concepts/frc_resolution.md](/concepts/frc_resolution.md) |
-| 63 | `text` | Transfer rate and efficiency | 4 | — | [docs/concepts/fret.md](/concepts/fret.md) |
-| 64 | `text` | Worked numbers | 6 | — | [docs/concepts/image_correlation.md](/concepts/image_correlation.md) |
-| 65 | `text` | The universal semicircle | 4 | — | [docs/concepts/imaging_flim_phasor.md](/concepts/imaging_flim_phasor.md) |
-| 66 | `text` | Fitting and inference | 7 | — | [docs/concepts/index.md](/concepts/index.md) |
-| 67 | `text` | Fluorescence decays (TCSPC) | 8 | — | [docs/concepts/index.md](/concepts/index.md) |
-| 68 | `text` | FRET and distances | 7 | — | [docs/concepts/index.md](/concepts/index.md) |
-| 69 | `text` | Correlation and counting (FCS, PCH) | 6 | — | [docs/concepts/index.md](/concepts/index.md) |
-| 70 | `text` | Single-molecule bursts (smFRET) | 18 | — | [docs/concepts/index.md](/concepts/index.md) |
-| 71 | `text` | Dynamics and kinetics | 7 | — | [docs/concepts/index.md](/concepts/index.md) |
-| 72 | `text` | Imaging | 16 | — | [docs/concepts/index.md](/concepts/index.md) |
-| 73 | `text` | Structure and modelling | 11 | — | [docs/concepts/index.md](/concepts/index.md) |
-| 74 | `text` | Exploration and selection | 4 | — | [docs/concepts/index.md](/concepts/index.md) |
-| 75 | `text` | Data and provenance | 12 | — | [docs/concepts/index.md](/concepts/index.md) |
-| 76 | `text` | Simulation | 4 | — | [docs/concepts/index.md](/concepts/index.md) |
-| 77 | `text` | Recreational tools | 3 | — | [docs/concepts/index.md](/concepts/index.md) |
-| 78 | `text` | Application information | 8 | — | [docs/concepts/index.md](/concepts/index.md) |
-| 79 | `text` | Which average applies | 9 | — | [docs/concepts/kappa2_orientation.md](/concepts/kappa2_orientation.md) |
-| 80 | `text` | The burst folder | 5 | — | [docs/concepts/legacy_export.md](/concepts/legacy_export.md) |
+| 58 | `text` | From the scheme to G(τ) | 1 | — | [docs/concepts/fcs_saturation.md](/concepts/fcs_saturation.md) |
+| 59 | `text` | Reading the radial profile | 1 | — | [docs/concepts/fcs_saturation.md](/concepts/fcs_saturation.md) |
+| 60 | `python` | Determining a scheme: fit the power series, not one curve | 10 | compiled | [docs/concepts/fcs_saturation.md](/concepts/fcs_saturation.md) |
+| 61 | `yaml` | What ChiSurf uses, and how to change it | 4 | — | [docs/concepts/fitting_objectives.md](/concepts/fitting_objectives.md) |
+| 62 | `python` | Per-fit override | 2 | compiled | [docs/concepts/fitting_objectives.md](/concepts/fitting_objectives.md) |
+| 63 | `text` | Which threshold? | 4 | — | [docs/concepts/frc_resolution.md](/concepts/frc_resolution.md) |
+| 64 | `text` | Transfer rate and efficiency | 4 | — | [docs/concepts/fret.md](/concepts/fret.md) |
+| 65 | `text` | Worked numbers | 6 | — | [docs/concepts/image_correlation.md](/concepts/image_correlation.md) |
+| 66 | `text` | The universal semicircle | 4 | — | [docs/concepts/imaging_flim_phasor.md](/concepts/imaging_flim_phasor.md) |
+| 67 | `text` | Fitting and inference | 7 | — | [docs/concepts/index.md](/concepts/index.md) |
+| 68 | `text` | Fluorescence decays (TCSPC) | 8 | — | [docs/concepts/index.md](/concepts/index.md) |
+| 69 | `text` | FRET and distances | 7 | — | [docs/concepts/index.md](/concepts/index.md) |
+| 70 | `text` | Correlation and counting (FCS, PCH) | 6 | — | [docs/concepts/index.md](/concepts/index.md) |
+| 71 | `text` | Single-molecule bursts (smFRET) | 18 | — | [docs/concepts/index.md](/concepts/index.md) |
+| 72 | `text` | Dynamics and kinetics | 7 | — | [docs/concepts/index.md](/concepts/index.md) |
+| 73 | `text` | Imaging | 16 | — | [docs/concepts/index.md](/concepts/index.md) |
+| 74 | `text` | Structure and modelling | 11 | — | [docs/concepts/index.md](/concepts/index.md) |
+| 75 | `text` | Exploration and selection | 4 | — | [docs/concepts/index.md](/concepts/index.md) |
+| 76 | `text` | Data and provenance | 12 | — | [docs/concepts/index.md](/concepts/index.md) |
+| 77 | `text` | Simulation | 4 | — | [docs/concepts/index.md](/concepts/index.md) |
+| 78 | `text` | Recreational tools | 3 | — | [docs/concepts/index.md](/concepts/index.md) |
+| 79 | `text` | Application information | 8 | — | [docs/concepts/index.md](/concepts/index.md) |
+| 80 | `text` | Which average applies | 9 | — | [docs/concepts/kappa2_orientation.md](/concepts/kappa2_orientation.md) |
 | 81 | `text` | Entropy as the criterion | 10 | — | [docs/concepts/maximum_entropy.md](/concepts/maximum_entropy.md) |
 | 82 | `json` | File format | 6 | — | [docs/concepts/metadata_editor.md](/concepts/metadata_editor.md) |
 | 83 | `text` | Photons do not sample a burst uniformly in time | 1 | — | [docs/concepts/mfd_fitting.md](/concepts/mfd_fitting.md) |
@@ -371,11 +371,11 @@ marker and is still compiled.
 | 348 | `python` | In ChiSurf | 17 | compiled | [docs/guides/33_timestamps_and_bursts.md](/guides/33_timestamps_and_bursts.md) |
 | 349 | `text` | In ChiSurf | 12 | — | [docs/guides/33_timestamps_and_bursts.md](/guides/33_timestamps_and_bursts.md) |
 | 350 | `text` | Result | 7 | — | [docs/guides/33_timestamps_and_bursts.md](/guides/33_timestamps_and_bursts.md) |
-| 351 | `text` | Legacy Export | 7 | — | [docs/guides/34_exporting_burst_data.md](/guides/34_exporting_burst_data.md) |
-| 352 | `text` | Legacy Export | 5 | — | [docs/guides/34_exporting_burst_data.md](/guides/34_exporting_burst_data.md) |
-| 353 | `bash` | Legacy Export | 5 | — | [docs/guides/34_exporting_burst_data.md](/guides/34_exporting_burst_data.md) |
-| 354 | `python` | Legacy Export | 5 | compiled | [docs/guides/34_exporting_burst_data.md](/guides/34_exporting_burst_data.md) |
-| 355 | `python` | Legacy Export | 20 | compiled | [docs/guides/34_exporting_burst_data.md](/guides/34_exporting_burst_data.md) |
+| 351 | `text` | Burst folder export | 7 | — | [docs/guides/34_exporting_burst_data.md](/guides/34_exporting_burst_data.md) |
+| 352 | `text` | Burst folder export | 5 | — | [docs/guides/34_exporting_burst_data.md](/guides/34_exporting_burst_data.md) |
+| 353 | `bash` | Burst folder export | 4 | — | [docs/guides/34_exporting_burst_data.md](/guides/34_exporting_burst_data.md) |
+| 354 | `python` | Burst folder export | 9 | compiled | [docs/guides/34_exporting_burst_data.md](/guides/34_exporting_burst_data.md) |
+| 355 | `python` | Burst folder export | 20 | compiled | [docs/guides/34_exporting_burst_data.md](/guides/34_exporting_burst_data.md) |
 | 356 | `text` | Result | 14 | — | [docs/guides/34_exporting_burst_data.md](/guides/34_exporting_burst_data.md) |
 | 357 | `text` | In ChiSurf | 9 | — | [docs/guides/35_combining_repeats.md](/guides/35_combining_repeats.md) |
 | 358 | `python` | In ChiSurf | 17 | compiled | [docs/guides/35_combining_repeats.md](/guides/35_combining_repeats.md) |
@@ -618,7 +618,7 @@ marker and is still compiled.
 | 595 | `text` | 5. Write the fused run | 3 | — | [docs/guides/58_burst_fusion.md](/guides/58_burst_fusion.md) |
 | 596 | `text` | 5. Write the fused run | 4 | — | [docs/guides/58_burst_fusion.md](/guides/58_burst_fusion.md) |
 | 597 | `bash` | From the command line | 5 | — | [docs/guides/58_burst_fusion.md](/guides/58_burst_fusion.md) |
-| 598 | `python` | From the command line | 14 | compiled | [docs/guides/58_burst_fusion.md](/guides/58_burst_fusion.md) |
+| 598 | `python` | From the command line | 12 | compiled | [docs/guides/58_burst_fusion.md](/guides/58_burst_fusion.md) |
 | 599 | `python` | From the command line | 6 | compiled | [docs/guides/58_burst_fusion.md](/guides/58_burst_fusion.md) |
 | 600 | `text` | Driving ChiSurf from its console | 5 | — | [docs/guides/59_console.md](/guides/59_console.md) |
 | 601 | `python` | The first thing to know | 1 | compiled | [docs/guides/59_console.md](/guides/59_console.md) |

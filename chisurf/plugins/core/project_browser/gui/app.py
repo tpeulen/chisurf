@@ -22,9 +22,7 @@ from .controller import ProjectJobs
 from .model import ProjectBrowserModel, status_of
 from .panel import ProjectPanel
 
-SPEC = json.loads(
-    Path(__file__).with_name("project_browser_emtk.view.json").read_text(encoding="utf-8")
-)
+SPEC = json.loads(Path(__file__).with_name("project_browser.view.json").read_text(encoding="utf-8"))
 DETAIL_TABS = (
     ("Summary", "summary"),
     ("Artifacts", "artifacts"),
@@ -233,7 +231,7 @@ class ProjectBrowserApp(ImApp):
         self.tour.notify_used("versions")
 
     def open_context_menu(self, record, position):
-        """The Qt-less tree's right-click menu: restore, inspect, export, delete (a project row offers the first two)."""
+        """The right-click menu: restore, inspect, export, delete (a project row offers the first two)."""
         project = not record.get("parent_id")
         entries = [
             ("Open / Restore", "Restore this selection.", self.panel.open),

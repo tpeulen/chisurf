@@ -1,4 +1,4 @@
-"""Qt-free writes to live in-process parameter and fit objects.
+"""Writes to live in-process parameter and fit objects.
 
 GUI code must not poke ``param.value = ...`` or ``fit.update()`` itself: those
 edits go through this one seam.  A parameter edit here is the *local echo* of an
@@ -82,15 +82,6 @@ def set_parameter_array(parameter: Any, values: Any) -> None:
 def run_fit(fit: Any) -> Any:
     """Run a fit's optimiser and return what ``fit.run()`` returns."""
     return fit.run()
-
-
-def set_current_fit(fit: Any) -> None:
-    """Point the session's current fit at *fit* (no-op when no session exists)."""
-    import chisurf as cs
-
-    session = getattr(cs, "cs", None)
-    if session is not None:
-        session.current_fit = fit
 
 
 def add_dataset(dataset: Any) -> None:

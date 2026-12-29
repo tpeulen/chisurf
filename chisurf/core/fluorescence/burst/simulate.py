@@ -73,7 +73,7 @@ distribution over (channel, micro time) exactly, including the depolarization of
 the anisotropy over the fluorescence lifetime.
 
 The engine's own ``r0``/``D_rot`` parameters are deliberately unused: they are
-described in its source as reviving a legacy rotational-diffusion model, and they
+described in its source as a rotational-diffusion model of its own, and they
 route VV/VH into channels 0/1 *instead of* by colour, whereas
 MFD needs colour × polarization. The general encoding — a species is any emitting
 state, carrying its own per-channel brightness and micro-time pattern — is
@@ -613,7 +613,7 @@ class SmfretParameters:
                 # Polarization is a *state*, not a parameter: each emission mode
                 # carries its own polarized spectrum and emits only into its own
                 # detectors, which reproduces the (channel, micro time) joint
-                # exactly. The legacy r0/D_rot path cannot be used here because it
+                # exactly. The engine's r0/D_rot path cannot be used here because it
                 # routes VV/VH into channels 0/1 *instead of* by
                 # colour. See okf/references/simengine-species-encoding.md.
                 vv, vh = self.polarized_spectra(amplitudes, lifetimes)
@@ -812,10 +812,6 @@ class SimulatedSmfret:
             labels = labels[labels >= 0]
             rows["species"].append(int(np.bincount(labels).argmax()) if labels.size else -1)
         return {k: np.asarray(v) for k, v in rows.items()}
-
-    def with_parameters(self, **changes) -> SmfretParameters:
-        """Return the parameter set with ``changes`` applied (for a rerun)."""
-        return replace(self.parameters, **changes)
 
     # ── burst definition ──
     def true_bursts(self, *, min_photons: int = 20, gap_ms: float = 0.5) -> np.ndarray:
@@ -1056,9 +1052,8 @@ def simulate_smfret(parameters: SmfretParameters | None = None, **overrides) -> 
     Raises
     ------
     RuntimeError
-        If the installed tttrlib has no simulator, or if its photon order stops
-        matching the engine's own arrays (the assumption that lets the laser be
-        recovered per photon).
+        If the photon order does not match the engine's own arrays (the
+        assumption that lets the laser be recovered per photon).
 
     Examples
     --------
@@ -1068,9 +1063,6 @@ def simulate_smfret(parameters: SmfretParameters | None = None, **overrides) -> 
     ['duration', 'i_aa', 'i_ad']
     """
     import tttrlib
-
-    if not hasattr(tttrlib, "SimEngine"):
-        raise RuntimeError("the installed tttrlib has no SimEngine simulator")
 
     params = parameters or SmfretParameters()
     if overrides:

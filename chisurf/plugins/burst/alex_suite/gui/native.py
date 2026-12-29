@@ -16,7 +16,7 @@ adds is what only µs-ALEX has, and the defaults it wants:
 
 No Burst MLE, H2MM or IRF step: under µs-ALEX the micro time is the alternation phase, not a lifetime.
 So a user gets from files to an E–S histogram and a cleaned population with Next presses
-only. Nothing here imports Qt.
+only.
 """
 
 from __future__ import annotations
@@ -351,7 +351,6 @@ class AlexHubApp(BurstAnalysisHubApp):
             if run in runs or (runs and not run):  # a bare container is its newest run
                 return
         self.context.burst_folder = None
-        self.context.legacy_burst_folder = None
         self.context.bur_files = []
         self._fused_folder = None
         self.status = (
@@ -615,7 +614,8 @@ class AlexHubApp(BurstAnalysisHubApp):
         need = self.need(self.selected or "")
         if width < 1000:
             return need or super().summary(width)
-        context = super().summary(width)
+        # with what the step needs before it, the name of the bursts' run asks for a wider window
+        context = super().summary(width if width >= 1400 or not need else 999.0)
         return f"{need} · {context}" if need else context
 
     def render(self):

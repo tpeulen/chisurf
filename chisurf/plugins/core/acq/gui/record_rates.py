@@ -213,10 +213,6 @@ class CountRateSettingsMixin(CurveColoursMixin):
             chosen.append(key)
         self.rates_selected = chosen
 
-    def rates_plot_reset(self) -> None:
-        """The trace's own curves again (the measurement type's)."""
-        self.rates_plot = None
-
     def run_trace_streams(self) -> list | None:
         """The running trace's curves for a run: one per plotted rate (the setup's first
         detector up, the others down), each in its colour; None for the measurement type's

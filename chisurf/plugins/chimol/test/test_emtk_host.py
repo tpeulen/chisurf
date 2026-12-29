@@ -62,25 +62,30 @@ def test_native_resize_rerenders_at_the_window_size(app):
     mean anything.
     """
     canvas = app._chimol.renderer._canvas
+    app.draw(RecordingPainter(), 0, 0, 1400, 900)  # measures the strip
     app.draw(RecordingPainter(), 0, 0, 1400, 900)
+    strip = round(app.status_height)
     logical = canvas.get_logical_size()
-    assert (int(logical[0]), int(logical[1])) == (1400, 900 - ChimolHostApp.STATUS_H)
-    assert app._frame.shape == (900 - ChimolHostApp.STATUS_H, 1400, 4)
+    assert (int(logical[0]), int(logical[1])) == (1400, 900 - strip)
+    assert app._frame.shape == (900 - strip, 1400, 4)
+    assert app.item_rects["viewport"] == (0, 0, 1400, 900 - strip), "the viewer has the whole width"
     # and back down again, the direction the 760 px clamp exercises
     app.draw(RecordingPainter(), 0, 0, 700, 500)
     logical = canvas.get_logical_size()
-    assert (int(logical[0]), int(logical[1])) == (760, 500 - ChimolHostApp.STATUS_H)
+    assert (int(logical[0]), int(logical[1])) == (760, 500 - strip)
 
 
 def test_hosted_frame_uses_the_host_pixel_ratio(app):
     painter = RecordingPainter()
     painter.scale = 2.0
+    app.draw(painter, 0, 0, 900, 620)  # measures the strip
     app.draw(painter, 0, 0, 900, 620)
+    strip = round(app.status_height)
     assert app._chimol.renderer._canvas.get_pixel_ratio() == 2.0
-    assert app._frame.shape == (2 * (620 - ChimolHostApp.STATUS_H), 2 * 900, 4)
-    assert app._to_frame(450, (620 - ChimolHostApp.STATUS_H) / 2) == (
+    assert app._frame.shape == (2 * (620 - strip), 2 * 900, 4)
+    assert app._to_frame(450, (620 - strip) / 2) == (
         450,
-        (620 - ChimolHostApp.STATUS_H) / 2,
+        (620 - strip) / 2,
     )
 
 

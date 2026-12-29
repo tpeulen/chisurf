@@ -22,8 +22,7 @@ import chisurf as cs
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # The modules that call ``record_action`` directly (the audit-row writers),
-# discovered rather than listed: a fixed list went stale when the Qt shell
-# (``chisurf/gui/main.py`` and the Qt fitting widgets) was deleted.
+# discovered rather than listed: a fixed list goes stale.
 RECORD_SITES = tuple(
     sorted(
         str(path.relative_to(ROOT))

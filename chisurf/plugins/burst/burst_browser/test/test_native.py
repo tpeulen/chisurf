@@ -4,6 +4,7 @@ from concurrent.futures import CancelledError
 
 import numpy as np
 import pandas as pd
+from emtk.testing import RecordingPainter
 
 from chisurf.core.datastore import row_count
 from chisurf.plugins.burst.burst_browser.gui.app import create_app
@@ -40,17 +41,7 @@ def test_native_load_gates_selection_and_exports(tmp_path, caplog):
         exported = pd.read_csv(output, sep="\t")
         np.testing.assert_allclose(exported["E"], [0.5])
 
-        class Painter:
-            def text_width(self, text):
-                return len(str(text)) * 7
-
-            def line_height(self):
-                return 14
-
-            def __getattr__(self, name):
-                return lambda *args, **kwargs: None
-
-        app.draw(Painter(), 0.0, 0.0, 1200.0, 800.0)
+        app.draw(RecordingPainter(), 0.0, 0.0, 1200.0, 800.0)
         assert not [record for record in caplog.records if record.levelno >= 40]
         previous = app.table
         app.controller.load(path)

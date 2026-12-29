@@ -37,7 +37,7 @@ from emtk.i18n import tr
 
 from chisurf.plugins.emtk_layout import action_button, button_width, plot_hint
 
-#: Columns of a ``scalar_table`` (the Qt section's Name / Value).
+#: Columns of a ``scalar_table`` (Name / Value).
 SCALAR_COLUMNS = [
     {
         "key": "label",
@@ -54,7 +54,7 @@ SCALAR_COLUMNS = [
     },
 ]
 
-#: Columns of the ``global_parameter_table`` (the Qt section's, in its order).
+#: Columns of the ``global_parameter_table``.
 #: Short of width it drops, as the parameter tables do, the bounds first, then
 #: the error, then the link columns, then Fixed; owner, parameter and value stay.
 GLOBAL_COLUMNS: list[dict[str, Any]] = [
@@ -1109,7 +1109,7 @@ class SectionViews:
         return self.data.get(str((section.get("options") or {}).get("id", ""))) or {}
 
     def _draw_table_tools(self, section, model, state, width) -> None:
-        """Under the global parameter table: re-read, export and shading, as the Qt table's toolbar."""
+        """Under the global parameter table: re-read, export and shading."""
         options = section.get("options") or {}
         ident = str(options.get("id", ""))
         if im.button(f"🔄##tools-refresh-{ident}"):

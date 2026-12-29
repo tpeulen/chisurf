@@ -6,7 +6,7 @@ two different questions and a tool needs both — ``?`` says what a control
 well-documented settings is still unusable without the second one.
 
 A tool ships ``help.md`` and ``guide.json`` beside the module its
-``entrypoints.emtk`` (else ``entrypoints.gui``) names, and its app draws the ``?`` and
+``entrypoints.emtk`` names, and its app draws the ``?`` and
 **Guide** buttons (see :func:`test_shipped_help_is_drawn`). Shipping the files without
 drawing them is the failure that left tools with help nobody could open.
 
@@ -51,20 +51,8 @@ class GuiPlugin:
         self.manifest = manifest
         self.id = str(data.get("id") or manifest.parent.name)
         entrypoints = data.get("entrypoints") or {}
-        # The emtk surface is the one a user opens, so it is the one whose ``?`` and
-        # Guide are checked. Only a plugin with no emtk entry is anchored on ``gui`` --
-        # or one whose emtk module is not on disk (a factory declared ahead of its module).
-        candidates = [str(entrypoints.get(key) or "") for key in ("emtk", "gui")]
-        candidates = [entry for entry in candidates if entry]
-        self.gui, self.directory = "", None
-        for entry in candidates:
-            directory = self._module_directory(entry)
-            if directory is not None:
-                self.gui, self.directory = entry, directory
-                break
-        else:
-            self.gui = candidates[0] if candidates else ""
-        self.native = bool(entrypoints.get("emtk"))
+        self.gui = str(entrypoints.get("emtk") or "")
+        self.directory = self._module_directory(self.gui)
 
     @staticmethod
     def _module_directory(entry: str) -> pathlib.Path | None:
@@ -109,12 +97,12 @@ class GuiPlugin:
         return self.directory.relative_to(_ROOT).as_posix()
 
     def _resource(self, name: str) -> pathlib.Path | None:
-        """Resolve an emtk plugin's resources; a Qt-only plugin's sit beside its module."""
+        """Resolve a help file of the plugin."""
         if self.directory is None:
             return None
         direct = self.directory / name
-        if self.native and not direct.is_file():
-            # An emtk-only plugin: the app module may sit at the plugin root or in
+        if not direct.is_file():
+            # The app module may sit at the plugin root or in
             # ``gui/``, and its help/guide live in the plugin root, ``gui/`` or
             # ``gui_parts/``. The files must still exist.
             root = self.manifest.parent
@@ -178,7 +166,7 @@ def gui_plugins(*, revision: str | None = "HEAD") -> list[GuiPlugin]:
         if any(marker in manifest.as_posix() for marker in _SKIP_MARKERS):
             continue
         data = json.loads(source)
-        if not any((data.get("entrypoints") or {}).get(surface) for surface in ("gui", "emtk")):
+        if not (data.get("entrypoints") or {}).get("emtk"):
             continue
         found.append(GuiPlugin(manifest, data))
     return found

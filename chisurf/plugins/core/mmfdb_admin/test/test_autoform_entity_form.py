@@ -1,9 +1,9 @@
-"""The dictionary-driven entity form of the native admin (ported from the Qt ``EntityForm`` tests).
+"""The dictionary-driven entity form of the native admin.
 
 The form's sections are generated from :class:`~..gui.entity_schema.FieldSpec` lists
 (:func:`~..gui.entity_values.view_section`), its values coerced in and out by
 :mod:`~..gui.entity_values`, and a foreign key is a choice of ``(id, label)`` pairs
-fetched with the rows -- the behaviour the Qt AutoForm wrapper had.
+fetched with the rows.
 """
 
 from __future__ import annotations

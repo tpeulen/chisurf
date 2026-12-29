@@ -16,7 +16,6 @@ class TestSessionState:
         assert state.current_experiment is None
         assert state.current_setup is None
         assert state.current_fit_uid is None
-        assert state.registry is not None
 
     def test_create_with_initial_values(self):
         state = SessionState(

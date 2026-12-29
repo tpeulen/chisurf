@@ -1,4 +1,4 @@
-"""Qt-free orchestration behind the Gopich-Szabo plugin.
+"""GUI-free orchestration behind the Gopich-Szabo plugin.
 
 Turns burst tables and TTTR files into :class:`PhotonBursts`, runs the fit, the
 transition-time scan and the H2MM cross-check, and packages the result for the
@@ -100,7 +100,7 @@ def load_photons(
     ----------
     bur_paths : sequence of path-like
         One burst run of a measurement container (``m000.pto/<run>``, as the Datasets workspace
-        hands it over), or legacy ``.bur`` burst tables.
+        hands it over), or the ``.bur`` tables of a burst folder.
     data_dir : path-like
         Directory the ``First File`` entries resolve against.
     streams : sequence, optional
@@ -394,7 +394,7 @@ class GsAnalysis:
             f"{self.fit.n_photons:,} photons, {n} states"
         )
         lines.append("")
-        lines.append("Rates (s^-1):")
+        lines.append("Rates (1/s):")
         for source in range(n):
             for target in range(n):
                 if source == target:
@@ -411,7 +411,7 @@ class GsAnalysis:
                 lines.append(f"  E({i + 1}) = {e:.4f}")
         if self.fit.relaxation_times.size:
             lines.append("")
-            times = ", ".join(f"{t * 1e6:,.1f} us" for t in self.fit.relaxation_times)
+            times = ", ".join(f"{t * 1e6:,.1f} µs" for t in self.fit.relaxation_times)
             lines.append(f"Relaxation time(s): {times}")
         lines.append("")
         lines.append(f"logL = {self.fit.log_likelihood:,.2f}")
@@ -428,13 +428,13 @@ class GsAnalysis:
                 bound = self.transit_upper_bound()
                 lines.append(
                     "  No support for a finite transition time. The scan bounds it "
-                    f"below ~{bound * 1e6:,.2f} us (longest crossing within 1.92 log units "
+                    f"below ~{bound * 1e6:,.2f} µs (longest crossing within 1.92 log units "
                     "of the best, 95 %); a crossing faster than the photon rate is "
                     "invisible, so read this as an upper limit."
                 )
             else:
                 lines.append(
-                    f"  Best at {self.transit_times[best] * 1e6:,.2f} us, "
+                    f"  Best at {self.transit_times[best] * 1e6:,.2f} µs, "
                     f"gaining {gain:,.1f} log units over the instantaneous model."
                 )
         if self.h2mm:

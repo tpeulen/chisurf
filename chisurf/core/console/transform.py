@@ -36,7 +36,6 @@ ESC_MAGIC = "%"
 ESC_CELL_MAGIC = "%%"
 ESC_SHELL = "!"
 ESC_SHELL_CAP = "!!"
-ESC_HELP = "?"
 
 #: Name the rewritten escapes call through. Bound in the user namespace by
 #: :class:`~chisurf.core.console.shell.Shell`. A dunder-ish name rather than

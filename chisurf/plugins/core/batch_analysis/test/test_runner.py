@@ -1,4 +1,4 @@
-"""Headless tests for the batch runner (no Qt, no live ChiSurf session)."""
+"""Headless tests for the batch runner (no live ChiSurf session)."""
 
 from __future__ import annotations
 

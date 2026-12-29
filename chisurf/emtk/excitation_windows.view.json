@@ -33,6 +33,7 @@
             "source": "window_rows",
             "row_key": "window",
             "editable": false,
+            "fit_rows": true,
             "height": 96,
             "fit_columns": true,
             "min_column_width": 60,

@@ -19,7 +19,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.card_shell import CardShell
 from chisurf.emtk.chimol_view import ChimolView
-from chisurf.plugins.emtk_layout import action_caption, action_tooltip, layout_spec, tool_header
+from chisurf.plugins.emtk_layout import action_caption, action_tooltip, tool_header
 
 from .docking_session import DockingSession
 
@@ -91,7 +91,6 @@ RESULT_TABLE = {
                 "row_key": "key",
                 "selected_call": "select_result",
                 "sort": {"key": "score", "descending": False},
-                "status": True,
                 "columns": [
                     {
                         "key": "trial",
@@ -186,7 +185,7 @@ class DockingCard(CardShell):
         self.tab = TABS[0]
         spec = json.loads(FRET_SPEC.read_text(encoding="utf-8"))
         _spin(spec["sections"])
-        self.spec = layout_spec(spec)
+        self.spec = spec
         super().__init__("FRET Docking", RES, "dock")
         self.view = DockingView(self)
         self.form = FormState(on_used=self.used)

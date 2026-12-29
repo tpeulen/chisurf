@@ -3,7 +3,7 @@
 An installer may leave out ``test/`` and ``tests/`` folders, and a *Load example*
 that imports a test module or reads a test-data path then breaks on exactly the
 installs a user has. batch_analysis once built its example session from
-``test/fakes.py`` and burstwise_import read its folder from ``tests/data``. This
+``test/fakes.py`` and the burst-folder import read its folder from ``tests/data``. This
 reads every shipped ``demo.py`` / ``demo_*.py`` (outside test folders) with ``ast``
 and fails on an import from a test package or a path built from a ``test``/``tests``
 component.

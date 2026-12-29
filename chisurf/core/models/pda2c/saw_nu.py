@@ -54,9 +54,6 @@ class Pda2cSawNuDistances(FittingParameterGroup):
     def pop(self) -> None:
         pass
 
-    def finalize(self) -> None:
-        pass
-
     def __init__(self, name: str = "pda_saw_nu", **kwargs):
         self._r_rms = FittingParameter(
             value=55.0,
@@ -90,10 +87,9 @@ class Pda2cSawNuModel(Pda2cGaussianDistanceModel):
         fit: cs.core.fitting.fit.Fit,
         nuisance=None,
         distances: Pda2cSawNuDistances | None = None,
-        kw_hist: dict | None = None,
         **kwargs,
     ):
         """Initialize the SAW-ν PDA model (reuses the Gaussian-model machinery)."""
         if distances is None:
             distances = Pda2cSawNuDistances(name="pda_saw_nu", fit=fit, **kwargs)
-        super().__init__(fit, nuisance=nuisance, distances=distances, kw_hist=kw_hist, **kwargs)
+        super().__init__(fit, nuisance=nuisance, distances=distances, **kwargs)

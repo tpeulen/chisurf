@@ -20,13 +20,13 @@ def archive_fit_to_mmfdb(db: Any, fit: Any, operation_id: str, **kwargs: Any) ->
     """Archive a ChiSurf fit through MMFDB's explicitly injected host boundary."""
     from mmfdb.adapters.fit_archive import archive_fit_to_mmfdb as archive
 
-    from chisurf.core.project.fit_state import fit_to_state
+    from chisurf.core.project.fit_state import model_to_state
 
     return archive(
         db,
         fit,
         operation_id,
-        fit_serializer=fit_to_state,
+        fit_serializer=lambda fit: model_to_state(fit.model),
         parameter_name_resolver=resolve_parameter_name,
         **kwargs,
     )

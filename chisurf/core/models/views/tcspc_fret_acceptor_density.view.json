@@ -11,8 +11,6 @@
           "label": "IRF",
           "select_action": "model.change_irf",
           "unload_action": "model.unload_irf",
-          "index_key": "irf_idx",
-          "name_key": "irf_name",
           "name_attr": "irf"
         },
         {
@@ -47,8 +45,6 @@
           "label": "Background",
           "select_action": "model.set_background_curve",
           "unload_action": "model.unload_background_curve",
-          "index_key": "idx",
-          "name_key": "curve_name",
           "name_attr": "background_curve"
         },
         {
@@ -70,8 +66,7 @@
           "label": "Lin. table",
           "select_action": "model.set_linearization",
           "unload_action": "model.unload_lintable",
-          "index_key": "idx",
-          "name_key": "lin_name", "name_attr": "lintable"
+          "name_attr": "lintable"
         },
         {
           "type": "choice",

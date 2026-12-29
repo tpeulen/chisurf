@@ -1,7 +1,7 @@
-"""Native plugin checker: every plugin's startup check, its details and a guided tour, without Qt.
+"""Native plugin checker: every plugin's startup check, its details and a guided tour.
 
 The sweep actions, the two sweep options, the progress bar, the status line and the plugin table are the view spec
-``plugin_check_emtk.view.json`` drawn by :func:`emtk.view_form.draw_sections` over
+``plugin_check.view.json`` drawn by :func:`emtk.view_form.draw_sections` over
 :class:`~.model.PluginCheckModel`. Only what a spec cannot draw is drawn here: the selected plugin's details, the
 selectable error text, and the Help / Guide buttons.
 """
@@ -20,7 +20,7 @@ from emtk.view_form import FormState, draw_sections
 from emtk.widgets.text_editor import TextEditor
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, cap_widths, tool_header, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import PluginCheckModel
 
@@ -31,13 +31,11 @@ DETAILS_MIN = 280.0
 
 
 def _load_spec() -> dict:
-    spec = json.loads((HERE / "plugin_check_emtk.view.json").read_text(encoding="utf-8"))
-    cap_widths(spec["sections"])
-    return spec
+    return json.loads((HERE / "plugin_check.view.json").read_text(encoding="utf-8"))
 
 
 class PluginCheckApp(ImApp):
-    """Start startup sweeps, read the results per plugin, without a Qt host."""
+    """Start startup sweeps, read the results per plugin."""
 
     window_title = "ChiSurf Plugin Check"
 

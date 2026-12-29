@@ -1,14 +1,10 @@
-"""The ChiSurf main window as one emtk surface (the default: ``python -m chisurf``).
+"""The ChiSurf main window as one emtk surface (``python -m chisurf``).
 
-The Qt shell (``chisurf/gui/main.py``, ``python -m chisurf --qt``) is kept as the reference this surface is measured
-against until it reaches parity; the parity ledger is in the OKF concept ``okf/subsystems/qt-retirement.md``.
-
-What this slice provides:
+What it provides:
 
 * a **menu bar** built from the plugin manifests: ``display_name`` is the menu path (``"Spectroscopy:Correlation:FCS"``
-  sits under *Spectroscopy*, group *Correlation*), ``menu_hidden`` plugins are left out, exactly as the Qt plugin
-  menus read it;
-* the **ribbon** under it (:mod:`chisurf.emtk.shell_ribbon`): the Qt ribbon's tabs, groups and buttons from the same
+  sits under *Spectroscopy*, group *Correlation*), ``menu_hidden`` plugins are left out;
+* the **ribbon** under it (:mod:`chisurf.emtk.shell_ribbon`): tabs, groups and buttons from the same
   manifests, the *File* and *Main* tabs' session groups, a search field, folding, and the help and language buttons;
 * a **Tools** dock listing the same entries as a tree with a filter; every plugin row, menu item and ribbon button
   shows the plugin's manifest icon;
@@ -19,10 +15,10 @@ What this slice provides:
 * a **Log** dock showing the ``chisurf`` log records;
 * the **Read data**, **Datasets**, **Analysis** and **Plot settings** docks and one dock window per fit
   (:mod:`chisurf.emtk.fit_docks`), working through :class:`chisurf.core.api.ChiSurfAPI` against an in-process
-  server whose events arrive through a Qt-free subscriber (:mod:`chisurf.emtk.session`). A file dropped onto the
+  server whose events arrive through a subscriber (:mod:`chisurf.emtk.session`). A file dropped onto the
   shell, with no tool taking it, is read with the selected file type.
 * the **session menus** -- *File* (datasets, project files, fits, recent projects, quit), *View* (docks, window
-  arrangements, undo and redo), *Macro* (record, run) and *Settings* -- with the Qt shell's shortcuts, the project
+  arrangements, undo and redo), *Macro* (record, run) and *Settings* -- with their shortcuts, the project
   dialogs, the unsaved-changes guard on close and the autosave (:mod:`chisurf.emtk.shell_session`);
 * the **Console** dock: ChiSurf's Python console on emtk's TextEditor (:mod:`chisurf.emtk.console`), which is
   also where ``chisurf.run(...)`` runs while the shell is open.
@@ -33,8 +29,7 @@ and dropped files go to the child under the pointer (keys to the one pressed las
 
 A plugin whose manifest declares only an ``action`` entrypoint (*Menu Switch*) is a command, not a window: its
 menu item, ribbon button and Tools row run the action with the shell as its main window
-(:func:`chisurf.core.plugin.registry.execute_plugin_action`). Plugins with only a Qt ``gui`` entrypoint are not
-offered here.
+(:func:`chisurf.core.plugin.registry.execute_plugin_action`).
 """
 
 from __future__ import annotations
@@ -62,8 +57,6 @@ if TYPE_CHECKING:
 
 #: Settings id of the shell's own layout and preferences (``<settings>/emtk/emtk_shell.*.json``).
 SHELL_ID = "emtk_shell"
-#: Height of the menu bar strip.
-MENU_BAR = 20.0
 #: The region tools open in (tabbed docks beside the workspace in the central region).
 TOOL_REGION = "center"
 #: Prefix of a hosted plugin's dock window key.
@@ -71,6 +64,11 @@ PLUGIN_KEY = "plugin."
 _log = logging.getLogger("chisurf.emtk.shell")
 #: The shell open in this process (a weak reference), for :func:`host_in_shell`.
 _ACTIVE_SHELL: Any = None
+
+
+def menu_bar_height() -> float:
+    """The strip of the menu bar: a row of the theme and the line under it."""
+    return im.get_frame_height() + 1.0
 
 
 def active_shell() -> Any:
@@ -88,7 +86,7 @@ def active_shell() -> Any:
 def parse_shortcut(text: str) -> tuple[int, int] | None:
     """``"Ctrl+Shift+S"`` as ``(key, modifiers)`` of :mod:`emtk.keys` / :mod:`emtk.events`.
 
-    ``Ctrl`` is Command on a Mac (emtk swaps them, as Qt does).
+    ``Ctrl`` is Command on a Mac (emtk swaps them).
     """
     from emtk.events import ALT_MODIFIER, CONTROL_MODIFIER, SHIFT_MODIFIER
 
@@ -113,7 +111,7 @@ class MenuEntry:
     deprecated: bool = False
     #: The manifest's pictogram.
     icon: str = ""
-    #: A command-line tool: listed only in experimental mode, as the Qt ribbon does.
+    #: A command-line tool: listed only in experimental mode.
     cli_only: bool = False
     #: A command (an ``entrypoints.action``), run instead of opened as a window.
     action: bool = False
@@ -403,33 +401,6 @@ class ShellDockManager(DockManager):
             self._app.workspace_docks.restore(state["_workspace"])
         super().restore(state)
 
-    def _sync_order(self, ctx, names: list[str], before: set) -> None:
-        wanted = set(names)
-        by_name = {w.name: w for w in ctx.windows if w.name in wanted}
-        ws_prefix = (
-            f"##{self._app.workspace_docks.name}."
-            if hasattr(self._app, "workspace_docks")
-            else None
-        )
-        ws_windows = [w for w in ctx.windows if ws_prefix and w.name.startswith(ws_prefix)]
-        mine = []
-        for n in names:
-            if n in by_name:
-                mine.append(by_name[n])
-                if n == f"##{self.name}.region.center":
-                    mine.extend(ws_windows)
-
-        def is_ws(w) -> bool:
-            return bool(ws_prefix and w.name.startswith(ws_prefix))
-
-        earlier = [
-            w for w in ctx.windows if w.name not in wanted and not is_ws(w) and id(w) in before
-        ]
-        later = [
-            w for w in ctx.windows if w.name not in wanted and not is_ws(w) and id(w) not in before
-        ]
-        ctx.windows[:] = earlier + mine + later
-
 
 def _watch_containers(docks: Any, app: Any = None) -> None:
     """Refresh *docks*' dataset list after every analysis-container write (held weakly).
@@ -586,7 +557,7 @@ class EmtkShellApp(ImApp):
         self.docks = ShellDockManager(
             Split(
                 "h",
-                # A third, as wide as the Qt window's left dock (474 of 1440 px): narrower, the
+                # A third of the width: narrower, the
                 # model editor's parameter tables drop Lo / Hi / Bounds for width (collapse_order).
                 0.33,
                 Split("v", 0.5, Region("left"), Region("left_lower")),
@@ -606,7 +577,7 @@ class EmtkShellApp(ImApp):
             Region("center", workspace=True),
             name="workspace",
         )
-        # The machine and versions, faint behind the fit windows (emtk >= 0.1.15).
+        # The machine and versions, faint behind the fit windows.
         self.workspace_docks.workspace_background = self._draw_workspace_background
         # ``core``: the shell's own docks, which "Close all panels" / "Close other panels" leave
         # open -- only the hosted tools (and what the user opened) go.
@@ -623,12 +594,11 @@ class EmtkShellApp(ImApp):
         self.docks.add_window(
             "workspace",
             mark("Workspace"),
-            self._draw_workspace_dock,
+            nested=self.workspace_docks,
             dock="center",
             closable=False,
             core=True,
             scrollable=False,
-            padding=0.0,
         )
         #: The Start page's model, spec and form state, made when it is first drawn.
         self._start_model: Any = None
@@ -662,7 +632,7 @@ class EmtkShellApp(ImApp):
         from chisurf.emtk.status_strip import StatusStrip
 
         #: The line along the bottom: message, *Ready*, the operation under way
-        #: (:mod:`chisurf.emtk.status_strip`, the Qt main window's status bar).
+        #: (:mod:`chisurf.emtk.status_strip`).
         self.status_strip = StatusStrip(wake=self.request_frame)
         self.status_strip.install()
         #: The startup stage under way while the session starts (its ``label`` / ``progress``).
@@ -791,9 +761,8 @@ class EmtkShellApp(ImApp):
         hosted = HostedPlugin(entry, instance=instance)
         plugin_id = hosted.instance_id
         # A tool the user has placed before (docked or floated, this run or a saved layout)
-        # goes back there; only a tool never placed gets a first place chosen (_place_wide_tool).
-        remembers = getattr(self.docks, "remembers", None)  # emtk >= 0.1.14
-        hosted.extra["placed"] = bool(callable(remembers) and remembers(hosted.key))
+        # goes back there; only a tool never placed gets a first place chosen.
+        hosted.extra["placed"] = bool(self.docks.remembers(hosted.key))
         hosted.build = BackgroundBuild(wake=self.request_frame)
         loader = self.loader
         hosted.build.start(
@@ -1007,10 +976,6 @@ class EmtkShellApp(ImApp):
             self.status = str(exc)
             return None
 
-    def _place_wide_tool(self, hosted: HostedPlugin) -> None:
-        """Deprecated: tools always land docked in their region without auto-floating."""
-        hosted.extra["placed"] = True
-
     #: The region a tool asking for ``"dock_side": "right"`` opens in, and its share of the width.
     RIGHT_REGION, RIGHT_SHARE = "center_right", 0.38
 
@@ -1056,7 +1021,7 @@ class EmtkShellApp(ImApp):
         """Show (*enabled*) or hide the ribbon, or swap; the choice is the user's ``gui.use_ribbon_interface``.
 
         The menu bar stays either way: every session command is in it, and the ribbon's tabs are
-        the same plugin menus. The preference is the one the Qt window reads, so both start alike.
+        the same plugin menus.
         """
         from chisurf.core.settings.settings_utils import set_use_ribbon_interface
 
@@ -1246,12 +1211,12 @@ class EmtkShellApp(ImApp):
             self._draw_tool_only(hosted, width, height)
             return
         self._draw_menu_bar(width)
-        top = MENU_BAR + self._draw_ribbon(width)
+        top = menu_bar_height() + self._draw_ribbon(width)
         self._colour_docks()
-        from chisurf.emtk.status_strip import HEIGHT as STRIP
-        from chisurf.emtk.status_strip import draw_strip
+        from chisurf.emtk.status_strip import draw_strip, strip_rect
 
-        self.docks.draw((0.0, top, width, max(1.0, height - top - STRIP)))
+        bottom = strip_rect(width, height)[1]
+        self.docks.draw((0.0, top, width, max(1.0, bottom - top)))
         draw_strip(self.status_strip, width, height)
         self.item_rects.update(self.status_strip.item_rects)
         self.data.draw_file_dialog((0.0, 0.0, width, height))
@@ -1312,12 +1277,12 @@ class EmtkShellApp(ImApp):
         """The ribbon under the menu bar; returns its height (none while *Menu Switch* hid it)."""
         if not self._ribbon_enabled:
             return 0.0
-        height = self.ribbon.height()
-        im.set_next_window_pos((0.0, MENU_BAR), im.Cond.ALWAYS)
+        top, height = menu_bar_height(), self.ribbon.height()
+        im.set_next_window_pos((0.0, top), im.Cond.ALWAYS)
         im.set_next_window_size((width, height), im.Cond.ALWAYS)
         flags = im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         if im.begin("shell ribbon", flags=flags):
-            self.ribbon.draw((0.0, MENU_BAR, width, height))
+            self.ribbon.draw((0.0, top, width, height))
             self._menu_open = self._menu_open or self.ribbon.menu_open()
         im.end()
         return height
@@ -1356,7 +1321,7 @@ class EmtkShellApp(ImApp):
 
     def _draw_menu_bar(self, width: float) -> None:
         im.set_next_window_pos((0.0, 0.0), im.Cond.ALWAYS)
-        im.set_next_window_size((width, MENU_BAR), im.Cond.ALWAYS)
+        im.set_next_window_size((width, menu_bar_height()), im.Cond.ALWAYS)
         self._menu_open = False
         flags = im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE | im.WindowFlags.MENU_BAR
         if im.begin("shell menu bar", flags=flags):
@@ -1404,7 +1369,7 @@ class EmtkShellApp(ImApp):
                 continue
 
             if action.group != group:
-                # A group is a captioned section (Qt's submenus: Project, Fits, Recent Projects, Docks).
+                # A group is a captioned section (Project, Fits, Recent Projects, Docks).
                 if action.group:
                     im.separator_text(action.group)
                 elif group:
@@ -2161,8 +2126,8 @@ class EmtkShellApp(ImApp):
     def _draw_tools(self, box) -> None:
         """The Tools tree: one section per menu, its groups as captions, each tool with its icon.
 
-        Each tool carries a bar of its task colour and each caption is written in it; a menu whose tools
-        are all one kind (Help, Structure) has its header tinted with that colour, the others neutral.
+        The caption of a group is written in the colour of its task; a menu whose tools are all one
+        kind (Help, Structure) has its header tinted with that colour, the others neutral.
         The filter stays at the top while the tree scrolls under it.
         """
         changed, value = im.begin_filtered_list("tools", self.filter, tr("Filter tools"))
@@ -2189,6 +2154,10 @@ class EmtkShellApp(ImApp):
         def matches(entry: MenuEntry) -> bool:
             return not words or entry.plugin_id in hits
 
+        names = [entry_label(e) for groups in self.menus.values() for e in sum(groups.values(), [])]
+        gap = im.get_style().item_spacing[0]
+        widest = max((im.calc_text_size(name)[0] for name in names), default=0.0)
+        widest += im.selectable_icon_width() + 2.0 * im.get_style().frame_padding[0]
         shown = 0
         for menu, groups in self.menus.items():
             found = {
@@ -2205,17 +2174,11 @@ class EmtkShellApp(ImApp):
             if not is_open:
                 continue
             for caption, entries in found.items():
-                im.indent(10.0)
                 if caption:
                     accents.caption(tr(caption), colour_of(groups[caption]))
                     self.item_rects[f"tools.group.{menu}.{caption}"] = im.get_item_rect()
-                    im.indent(10.0)
-                for entry in entries:
-                    shown += 1
-                    self._draw_tool_row(entry, entry_label(entry))
-                if caption:
-                    im.unindent(10.0)
-                im.unindent(10.0)
+                shown += len(entries)
+                self._draw_tool_columns(entries, widest, gap)
         # A step of a workflow and a page of the settings have no menu entry of their own; who types
         # their name finds them here, with the tool they belong to.
         listed = {entry.plugin_id for entry in self.entries}
@@ -2244,34 +2207,44 @@ class EmtkShellApp(ImApp):
             found = self._filter_hits = (key, find_tools(tools, self.filter, tr))
         return found[1]
 
-    def _draw_tool_row(self, entry: MenuEntry, label: str) -> None:
+    def _draw_tool_columns(self, entries: list, widest: float, gap: float) -> None:
+        """The tools of a group, in as many columns as the panel has room for, read down each."""
+        from chisurf.emtk.shell_ribbon import entry_label
+
+        room = im.get_content_region_avail()[0]
+        columns = min(max(1, int((room + gap) // (widest + gap))), len(entries))
+        width = (room + gap) / columns - gap
+        rows = -(-len(entries) // columns)
+        for row in range(rows):
+            for i in range(row, len(entries), rows):
+                if i != row:
+                    im.same_line(0.0, gap)
+                self._draw_tool_row(entries[i], entry_label(entries[i]), width)
+
+    def _draw_tool_row(self, entry: MenuEntry, label: str, row_w: float = 0.0) -> None:
         """One tool of the list: a press opens it."""
         from chisurf.emtk.shell_ribbon import entry_tooltip
-        from chisurf.emtk.task_colors import accent
 
         # a row scrolled out of the list is a gap of its height: drawing all ~90 tools
         # every frame cost ~18 ms of each shell frame
-        row_w = getattr(self, "_tool_row_w", 0.0)
+        row_w = row_w or im.get_content_region_avail()[0]
         row_h = getattr(self, "_tool_row_h", 0.0)
-        if row_h > 0 and not im.is_rect_visible((1.0, row_h)):
+        if row_h > 0 and not im.is_rect_visible((row_w, row_h)):
             x, y = im.get_cursor_screen_pos()
             # where the row is (a dummy records no item rect of its own)
             self.item_rects["tools." + entry.plugin_id] = (x, y, row_w, row_h)
-            im.dummy(1.0, row_h)
+            im.dummy(row_w, row_h)
             return
         if im.selectable(
             f"{label}##{entry.plugin_id}",
             bool(self.instances(entry.plugin_id)),
+            size=(row_w, 0.0),
             icon=entry.icon or None,
         ):
             self.open_plugin(entry.plugin_id, new=True)
         self.item_rects["tools." + entry.plugin_id] = im.get_item_rect()
-        self._tool_row_w, self._tool_row_h = (float(v) for v in im.get_item_rect()[2:])
-        accents.mark_item(accent(self.task_categories.get(entry.plugin_id)))
+        self._tool_row_h = float(im.get_item_rect()[3])
         im.set_item_tooltip(entry_tooltip(entry))
-
-    def _draw_workspace_dock(self, box) -> None:
-        self.workspace_docks.draw(box)
 
     def _draw_start(self, box) -> None:
         # The watermark sits in the workspace's top-right corner (_draw_workspace_background):
@@ -2285,6 +2258,26 @@ class EmtkShellApp(ImApp):
         finally:
             im.end_child()
 
+    @staticmethod
+    def _equal_start_buttons(sections: list) -> None:
+        """Every button of the Start page as wide as its longest caption, in the language shown."""
+        from chisurf.plugins.emtk_layout import button_width, icon_label
+
+        def rows(sections: list):
+            for section in sections:
+                if section.get("type") == "button_row":
+                    yield section
+                yield from rows(section.get("sections", []))
+
+        widest = max(
+            button_width(icon_label(button["icon"], tr(button["label"])))
+            for row in rows(sections)
+            for button in row["buttons"]
+        )
+        gap = im.get_style().item_spacing[0]
+        for row in rows(sections):
+            row["width"] = len(row["buttons"]) * (widest + gap) - gap
+
     def _draw_start_page(self) -> None:
         """What to do first (``views/start.view.json``), then the project's state."""
         from emtk.view_form import FormState, draw_form
@@ -2296,6 +2289,7 @@ class EmtkShellApp(ImApp):
             self._start_model = StartModel(self)
             self._start_spec = load_view("start")
             self._start_form = FormState()
+        self._equal_start_buttons(self._start_spec["sections"])
         draw_form(self._start_spec, self._start_model, self._start_form)
         for key, rect in self._start_form.rects.items():
             self.item_rects[f"start.{key}"] = rect
@@ -2315,7 +2309,7 @@ class EmtkShellApp(ImApp):
             im.text_wrapped(self.project.status)
             self.item_rects["project.status"] = im.get_item_rect()
 
-    #: The watermark's samples of CPU and memory use (one a second), as the Qt sparklines kept.
+    #: The watermark's samples of CPU and memory use (one a second).
     WATERMARK_SAMPLES = 60
 
     def _read_usage(self) -> None:
@@ -2347,8 +2341,7 @@ class EmtkShellApp(ImApp):
     def _draw_workspace_background(self, rect) -> None:
         """The system-info watermark, faint in the workspace's top-right corner, under the fits.
 
-        Where the Qt window painted it over its MDI area (``system_info_watermark.py``): a
-        translucent panel 10 px from the corner with the CPU and memory sparklines and the
+        A translucent panel 10 px from the corner with the CPU and memory sparklines and the
         machine, version and environment lines. Draw-list only: it takes no input.
         """
         import time
@@ -2780,10 +2773,9 @@ class EmtkShellApp(ImApp):
         return super().key(key, text, modifiers)
 
     def key_release(self, key, text="", modifiers=0):
-        """A key came up: tell the child that took its press, as the native and Qt hosts tell a tool.
+        """A key came up: tell the child that took its press, as a native host tells a tool.
 
-        Without it a game docked here never saw a key go up -- the key stayed held, so Tetris
-        auto-repeated the move and Pong's paddle kept going after release. The press's owner gets
+        A game docked here needs it: a key that never comes up stays held. The press's owner gets
         it even when the focus moved on meanwhile; a release with no recorded press goes to the
         focused child.
         """
@@ -2799,7 +2791,7 @@ class EmtkShellApp(ImApp):
         return False
 
     def focus_lost(self):
-        """The window lost the keyboard (the Qt host says so; no releases follow): release held keys."""
+        """The window lost the keyboard (no releases follow): release held keys."""
         owners, self._key_owners = self._key_owners, {}
         for key, child in owners.items():
             release = getattr(child, "key_release", None)
@@ -2833,7 +2825,7 @@ class EmtkShellApp(ImApp):
         return super().ime_caret()
 
     def _shortcut(self, key, modifiers, child) -> bool:
-        """Run the session menu item bound to this key, as Qt's application-wide shortcuts do.
+        """Run the session menu item bound to this key, wherever the keyboard is.
 
         Undo and redo are left to a text field that has the keyboard (its own undo), in the
         shell or in the focused child.
@@ -2846,7 +2838,7 @@ class EmtkShellApp(ImApp):
             and self.console.control.has_focus
             and self.console.claims(key, modifiers)
         ):
-            return False  # Ctrl+R searches the console's history there, as in the Qt console
+            return False  # Ctrl+R searches the console's history there
         letter = int(key)
         if 65 <= letter <= 90:
             letter += 32
@@ -3079,7 +3071,7 @@ class EmtkShellApp(ImApp):
         self.request_frame()
 
     def begin_task(self, message: str, maximum: int = 0, cancel=None):
-        """Show an operation on the status strip (the progress-host contract of the Qt status bar)."""
+        """Show an operation on the status strip (the progress-host contract)."""
         return self.status_strip.begin_task(message, maximum, cancel=cancel)
 
     def feed_status_strip(self) -> None:
@@ -3126,13 +3118,13 @@ class EmtkShellApp(ImApp):
                 held = (identity, strip.begin_task(text, maximum, cancel=cancel))
                 self._strip_tasks[kind] = held
             task = held[1]
-            task.setLabelText(text)
+            task.set_text(text)
             if kind == "startup":
-                task.setValue(int(stage.get("progress") or 0))
+                task.set_value(int(stage.get("progress") or 0))
             elif kind == "sampling":
-                task.setValue(int(data.sampling_progress))
+                task.set_value(int(data.sampling_progress))
             elif kind == "post_show":
-                task.setValue(int(late.get("progress") or 0))
+                task.set_value(int(late.get("progress") or 0))
 
     def _cancel_sampling(self) -> None:
         """✕ on a sampling job: ask the server to stop it."""
@@ -3221,10 +3213,8 @@ class EmtkShellApp(ImApp):
 def host_in_shell(plugin_id: str, then: Callable[[], Any] | None = None) -> bool:
     """Open *plugin_id* as a dock of the shell open in this process; ``then()`` once it is built.
 
-    The help browser and the code editor used to open as a second process with its own OS window, which
-    went behind the main window on the next click into it. With the shell open they are its docks
-    instead (tools are docks, never windows of the workspace). Returns ``False`` when no shell is open (or it does not offer the plugin), and the caller
-    goes on as before.
+    Returns ``False`` when no shell is open or it does not offer the plugin; the caller then opens the
+    tool as a program of its own.
     """
     shell = _ACTIVE_SHELL() if _ACTIVE_SHELL is not None else None
     if shell is None or getattr(shell, "_shell_closed", False) or plugin_id not in shell.by_id:

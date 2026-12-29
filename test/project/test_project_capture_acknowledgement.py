@@ -35,8 +35,6 @@ def test_capture_rejects_nonexplicit_acknowledgement(monkeypatch, route, ack):
             return super().call(method, params, timeout)
 
     client = FaultReplyClient(dispatcher)
-    monkeypatch.setattr(cs, "cs", None, raising=False)
-    monkeypatch.setattr(cs, "_project_gui", None, raising=False)
     monkeypatch.setattr(cs, "__client__", client, raising=False)
     monkeypatch.setattr(cs, "imported_datasets", ProxyDatasetList(client))
     monkeypatch.setattr(cs, "fits", ProxyFitList(client))

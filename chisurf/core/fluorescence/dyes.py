@@ -196,7 +196,7 @@ def dye_names(refresh: bool = False) -> list[str]:
 
 
 def get_dye(name: str) -> dict[str, Any] | None:
-    """Look up a display name or legacy alias without normalizing source IDs.
+    """Look up a display name or an alias without normalizing source IDs.
 
     Parameters
     ----------

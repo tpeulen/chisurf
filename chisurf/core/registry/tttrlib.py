@@ -3,21 +3,12 @@
 tttrlib publishes what it can do as JSON: which burst searches exist, which file
 containers it reads, and for anything callable a JSON Schema of its parameters
 with types, defaults, units and ranges (``tttrlib.registry()``, see
-``include/Registry.h`` in tttrlib). Before that existed, chisurf hard-coded those
-lists in several places and drifted out of step whenever tttrlib gained a feature.
+``include/Registry.h`` in tttrlib).
 
-This module is the single point where chisurf reads that registry, so nothing
-else needs to know which tttrlib version is installed or what its accessor is
-called. Two things follow from routing everything through here:
-
-* **Generality.** The registry is not burst-specific. Any category tttrlib adds —
-  file containers today, correlators or filters tomorrow — is reachable through
-  the same functions, and :func:`entry_form_view` builds a Qt form for any of
-  them without new code.
-* **Version tolerance.** Older tttrlib builds published only burst searches,
-  through a different accessor. :func:`categories` falls back to it, and returns
-  an empty result rather than raising on a build with no registry at all, so
-  chisurf degrades to its own implementations instead of failing to import.
+This module is the single point where chisurf reads that registry. The registry is
+not burst-specific: any category tttrlib adds is reachable through the same
+functions, and :func:`entry_form_view` builds a form for any of them without new
+code.
 
 The schema is standard JSON Schema rather than a bespoke format, which is what
 lets :class:`~chisurf.core.dataspec.rpc.RpcMethodView` render it directly — see
@@ -34,21 +25,15 @@ BURST_SEARCH = "burst_search"
 FILE_CONTAINER = "file_container"
 #: The registry category holding the MLE lifetime fit models (fit23/24/25/26).
 FIT_MODEL = "fit"
-#: The registry category holding the shared DecayMLE construction inputs.
-FIT_SETUP = "fit_setup"
 
 
 def registry() -> dict[str, dict[str, typing.Any]]:
     """The whole registry as ``{category: {name: entry}}``.
 
-    Not only tttrlib's any more: IMP.bff publishes its registry with the same
-    mechanism, and chisurf registers what only it implements in the same shape,
-    so this is :func:`chisurf.core.registry.catalog.registry` -- every function in
+    IMP.bff publishes its registry with the same mechanism as tttrlib, and chisurf
+    registers what only it implements in the same shape, so this is :func:`chisurf.core.registry.catalog.registry` -- every function in
     this module (``entries``, ``describe``, ``defaults``, ``entry_form_view``) works
     for an entry from any of them.
-
-    Returns an empty dict when no library publishes a registry, so callers can offer
-    the registry-driven features when available and fall back otherwise.
     """
     from chisurf.core.registry import catalog
 

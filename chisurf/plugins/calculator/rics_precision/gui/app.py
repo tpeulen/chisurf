@@ -167,7 +167,7 @@ class RicsPrecisionApp(ImApp):
         sweep = self.model.sweep
         series = self.model.sweep_series() if sweep is not None else []
         if implot.begin_plot("##sweep", (-1, -1)):
-            implot.setup_axes(tr("pixel dwell / µs"), tr("predicted error / %"))
+            implot.setup_axes(tr("pixel dwell (µs)"), tr("predicted error (%)"))
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             implot.setup_legend()

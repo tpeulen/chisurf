@@ -20,12 +20,12 @@ from emtk.testing import RecordingPainter
 
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
-SPEC_FILE = PLUGIN / "boarding_emtk.view.json"
+SPEC_FILE = PLUGIN / "boarding.view.json"
 GUIDE_FILE = PLUGIN / "guide.json"
 REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
 SIZES = [(1200, 800), (800, 600)]
 
-#: The steps of the wizard as ``boarding.view.json`` declares them.
+#: The titles of the steps in their order.
 STEPS = [
     "Welcome",
     "Settings",
@@ -111,16 +111,22 @@ def click(app, label, size=(1200, 800), nth=0):
 
 
 # ---------------------------------------------------------------- the steps
-def test_steps_are_the_declared_steps_in_order(model):
-    """The model's steps are the wizard section of ``boarding.view.json`` (read through the view model)."""
-    from chisurf.plugins.core.boarding.view_model import BoardingViewModel
+def test_every_step_has_its_panel_and_its_condition(model):
+    assert [s.title for s in model.steps] == STEPS
+    panels = {s.get("name") for s in json.loads(SPEC_FILE.read_text(encoding="utf-8"))["sections"]}
+    assert {s.id for s in model.steps} <= panels
+    for step in model.steps:
+        if step.complete_when:
+            assert isinstance(getattr(model, step.complete_when), bool), step.id
 
-    declared_spec = BoardingViewModel().view_spec().sections[0]
-    assert [s.title for s in model.steps] == STEPS == [s.title for s in declared_spec.steps]
-    assert [s.subtitle for s in model.steps] == [s.subtitle for s in declared_spec.steps]
-    assert [s.optional for s in model.steps] == [bool(s.optional) for s in declared_spec.steps]
-    declared = [(s.complete_when or {}).get("attr") for s in declared_spec.steps]
-    assert [s.complete_when for s in model.steps] == declared
+
+def test_the_settings_step_waits_for_the_settings_folder(model, monkeypatch, tmp_path):
+    from chisurf.plugins.core.boarding import utils
+
+    paths = {**utils.settings_paths(), "user_settings_dir": tmp_path / "missing"}
+    monkeypatch.setattr(utils, "settings_paths", lambda: paths)
+    model.refresh_completion()
+    assert model.step_complete(1) is False
 
 
 def test_back_next_finish_walk_the_steps(model):
@@ -205,23 +211,38 @@ def test_back_next_and_finish_states_by_step(model):
         assert model.is_last == (index == last)
 
 
-def test_status_table_rows_are_the_rows_of_the_status_html(model):
-    from chisurf.plugins.core.boarding import utils
-
-    html = utils.build_status_html()
+def test_the_status_tables_list_the_settings_files_and_the_packages(model):
     rows = model.status_rows()
     assert [r["item"] for r in rows][:3] == [
         "User settings directory",
         "settings_chisurf.yaml",
         "settings_colors.yaml",
     ]
-    assert len(rows) == html.count("<tr>")
-    for row in rows:
-        assert row["item"] in html and row["status"] in html
-        assert row["detail"].replace("&", "&amp;") in html or not row["detail"]
+    assert all(row["status"] for row in rows)
     deps = model.deps_rows()
     assert [r["module"] for r in deps] == ["tttrlib", "markdown", "chimol"]
-    assert len(deps) == utils.build_deps_html().count("<tr>")
+
+
+def test_setups_in_the_database_are_counted_and_an_empty_store_is_not_missing(monkeypatch):
+    from chisurf.plugins.core.boarding import utils
+
+    monkeypatch.setattr(utils, "mmfdb_info", lambda: {"connected": True, "path": "/tmp/x.db"})
+    monkeypatch.setattr(
+        utils,
+        "detector_setups_summary",
+        lambda: {"count": 2, "store": "mmfdb", "detail": "in MMFDB"},
+    )
+    monkeypatch.setattr(
+        utils, "fcs_setups_summary", lambda: {"count": 0, "store": "mmfdb", "detail": "in MMFDB"}
+    )
+    rows = {row["item"]: row for row in utils.status_cells()}
+    assert "detector_setups.json" not in rows
+    assert (rows["Detector setups"]["status"], rows["Detector setups"]["detail"]) == (
+        "OK",
+        "2 setups in MMFDB",
+    )
+    assert rows["FCS channel setups"]["status"] == "none yet"
+    assert utils._setups_cells("D", {"count": None, "store": "unknown"})["status"] == "—"
 
 
 # ---------------------------------------------------------------- the actions
@@ -259,7 +280,6 @@ def test_restore_defaults_asks_and_declining_changes_nothing(model, hermetic):
     model.confirm_yes()
     assert model.confirm == "" and target.read_text() != "mine: 1\n"
     assert model.repair_ok and "overwrite" in model.repair_message
-    assert "overwrite" in model.repair_status_html()
     # only the overwrite path writes the main settings file
     assert (hermetic / "settings_chisurf.yaml").is_file() and model.step_complete(1) is True
 

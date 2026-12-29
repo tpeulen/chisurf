@@ -25,8 +25,7 @@
     }
   ],
   "entrypoints": {
-    "emtk": "chisurf.plugins.tttr.intensity_trace.gui.app:make_app",
-    "script": "__init__.py"
+    "emtk": "chisurf.plugins.tttr.intensity_trace.gui.app:make_app"
   },
   "optional_requires": {
     "hmm": "*",

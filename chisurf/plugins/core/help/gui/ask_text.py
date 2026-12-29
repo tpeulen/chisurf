@@ -1,7 +1,6 @@
 """What the *Ask Docs* pane says: the empty-state text and the text of an answer.
 
-Toolkit-free, so the emtk pane draws it and a test reads it. The behaviour is the one the
-retired Qt ``AskPanel`` had, and each rule has been got wrong before:
+Toolkit-free, so the emtk pane draws it and a test reads it. The rules:
 
 * the empty pane says what it is for, and that the assistant only *reads* documentation;
 * an answer lists the pages it was actually taken from, as links that open them;

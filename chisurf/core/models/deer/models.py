@@ -1,4 +1,4 @@
-"""Thin compute wrappers for the DEER models (Qt-free).
+"""Thin compute wrappers for the DEER models.
 
 These build the distance distribution and the time-domain signal from plain
 numbers, delegating the physics to :mod:`chisurf.core.models.deer.kernel` and
@@ -13,18 +13,6 @@ import numpy as np
 
 from .kernel import dd_gauss_multi, dd_rice, deer_signal, dipolar_kernel
 from .tikhonov import tikhonov_distance_distribution
-
-
-def default_distance_axis(t_max: float, n: int = 150) -> np.ndarray:
-    """Return a sensible distance grid (Å) for a trace of length ``t_max`` µs.
-
-    The reliably resolvable upper distance scales as ``(t_max)**(1/3)``; the
-    classic DEER rule of thumb ``r_max = 5 * (t_max/2)**(1/3)`` nm is used,
-    expressed here in Ångström (× 10).
-    """
-    t_max = max(float(t_max), 1e-3)
-    r_max = float(np.clip(50.0 * (t_max / 2.0) ** (1.0 / 3.0), 30.0, 120.0))
-    return np.linspace(15.0, r_max, int(n))
 
 
 def gaussian_signal(

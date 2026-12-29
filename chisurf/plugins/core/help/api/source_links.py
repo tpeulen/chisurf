@@ -23,8 +23,8 @@ Address forms, all resolved by :func:`resolve`:
 ``src:chisurf/core/fitting/fit.py#Fit.get_score``
     the same, written with an explicit scheme where the context needs one.
 
-Nothing here needs Qt: resolution is reading a file and parsing it, and the
-same answer serves the browser, the ``?`` modal and any tooling.
+Resolution is reading a file and parsing it: the same answer serves the browser,
+the ``?`` modal and any tooling.
 """
 
 from __future__ import annotations

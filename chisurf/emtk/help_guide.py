@@ -1,8 +1,7 @@
 """Reusable in-EMTK Help Window and Guided Tour.
 
 Provides rich, responsive Help and Step-by-Step Guided Tours completely inside
-the EMTK immediate-mode canvas. Zero external Qt dialogs, zero modal event loops,
-and zero separate windows that could cause OpenGL context lockups or hangs.
+the EMTK immediate-mode canvas: no window of its own and no modal event loop.
 """
 
 from __future__ import annotations
@@ -30,8 +29,8 @@ logger = logging.getLogger(__name__)
 def _clean_html_text(text: str) -> str:
     """Convert common HTML formatting like <br/> and <b> to plain text.
 
-    Entities are decoded after the tags are gone: a tour written for Qt's rich text spells ``&`` as
-    ``&amp;``, and drawn verbatim it read "Docking &amp; Screening".
+    Entities are decoded after the tags are gone: a tour spells ``&`` as
+    ``&amp;``, and drawn verbatim it would read "Docking &amp; Screening".
     """
     s = re.sub(r"<\s*br\s*/?>|<\s*p\s*/?>", "\n", text, flags=re.IGNORECASE)
     s = re.sub(r"<[^>]+>", "", s)
@@ -556,9 +555,6 @@ class EmTkGuidedTour:
         if name == self._target_key(self.steps[self.step_idx].get("target")):
             self._step_used = True
             _safe_request_frame()
-
-    next_step = next
-    prev_step = prev
 
     def _open_link(self, link: dict[str, Any]) -> bool:
         """Open a step's link: a documentation page, a paper, a source file or a program link."""

@@ -30,7 +30,9 @@ column.
 - **Photon streams** — the **Input** table lists the photon streams of the Datasets workspace (TTTR files, or the
   streams of a `.pto` container); files enter ChiSurf by dropping them on the ChiSurf window. Select streams -- and a
   detector setup row, to use that definition -- then **Use selected**; *Open in…* on a dataset or dragging it onto
-  this window does the same. Tick a queued stream to include it; **All / None / Remove / Clear** act on the list
+  this window does the same. A stream of a container that an ALEX Suite run or a burst search has analysed brings the
+  detector setup stored there, unless you have chosen one.
+  Tick a queued stream to include it; **All / None / Remove / Clear** act on the list
   (right-click a row to remove it). Headerless SPC files need their subtype in *TTTR format*.
 - **Burst selections** — pick burst runs of the workspace (`m000.pto/<run>`, a burst search's bursts in the
   measurement's provenance); photon bounds are inclusive, overlaps are counted once and bounds are clipped to the
@@ -43,7 +45,8 @@ column.
 - **Detector and channels** — the detector chooses the interleaved routing channels (VV, VH, ...) and
   the G-factor; **VV** and **VH** can be edited. Switching *Polarization resolved* merges or splits the current
   ordered routes and synchronizes the working detector definition, retaining the time step, G-factor and shifts.
-  Without polarization resolution the export contains one selected stream, with no VH photons appended.
+  Without polarization resolution the plot shows one curve, *Decay*, and the export contains one selected stream, with
+  no VH photons appended.
 - **Reading and gates** — *Excitation window* applies a half-open micro-time window `[start, stop)` (the setup's windows and gates), *Binning* groups adjacent bins.
 - **Time step, G-factor and shifts** — **Channel width (ns)** is read from the file header (typing a value keeps it); a µs-ALEX
   container whose micro time is the folded alternation phase counts macro ticks, so the channel width is the macro-time tick

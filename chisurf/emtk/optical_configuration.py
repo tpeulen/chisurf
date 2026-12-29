@@ -16,6 +16,7 @@ from chisurf.core.optical_configuration import (
 )
 from chisurf.core.settings.path_utils import get_path
 from chisurf.core.support.messages import error_line
+from chisurf.plugins.emtk_layout import captioned
 
 
 class OpticalConfigurationWidget:
@@ -74,7 +75,7 @@ class OpticalConfigurationWidget:
         )
         self.template_index = 0
         #: What the template list shows: a packaged template's ``name`` ("Template: 2-color (2 detector)"),
-        #: a saved preset's file name ("Preset: …"), as the Qt Easy Mode's preset list did.
+        #: a saved preset's file name ("Preset: …").
         self.template_labels = [self._template_label(p) for p in self.templates]
 
     def _template_label(self, path):
@@ -120,8 +121,7 @@ class OpticalConfigurationWidget:
             self.changed()
         finally:
             self._quiet = False
-        # The PDA models read the last simulated configuration as their default light path; the retired Qt
-        # Easy Mode (and its dialog in the Detector Wizard) wrote it after every simulation.
+        # The PDA models read the last simulated configuration as their default light path.
         from chisurf.plugins.core.lightpath_simulator.core.easy_config import save_last_config
 
         save_last_config(self.config)
@@ -234,7 +234,7 @@ class OpticalConfigurationWidget:
 
     @staticmethod
     def _section(title):
-        """A collapsible group of the form, open at first (the Qt Easy Mode's four sections)."""
+        """A collapsible group of the form, open at first."""
         from emtk import im
 
         is_open = im.collapsing_header(tr(title) + "##optical_section_" + title, 32)
@@ -265,9 +265,9 @@ class OpticalConfigurationWidget:
             lambda: self.browse("save"),
         )
         if self.templates:
-            im.text(tr("Built-in template:"))
-            changed, index = im.combo(
-                "##optical_template",
+            changed, index = captioned(
+                im.combo,
+                "Built-in template##optical_template",
                 self.template_index,
                 ["Choose template"] + self.template_labels,
             )
@@ -276,9 +276,10 @@ class OpticalConfigurationWidget:
             if changed and index > 0:
                 self._action(self.load, self.templates[index - 1])
         if self._section("Optical components"):
-            im.text(tr("Laser lines wavelength:power:"))
-            changed, value = im.input_text(
-                "##optical_lasers", self.config.get("lasers", "488:1.0, 640:1.0")
+            changed, value = captioned(
+                im.input_text,
+                "Laser lines (nm:power)##optical_lasers",
+                self.config.get("lasers", "488:1.0, 640:1.0"),
             )
             im.set_item_tooltip(
                 tr(
@@ -325,8 +326,9 @@ class OpticalConfigurationWidget:
                 )
                 im.pop_id()
         if self._section("Detectors"):
-            im.text(tr("New optical detector name:"))
-            _, self.new_detector = im.input_text("##new_optical_detector", self.new_detector)
+            _, self.new_detector = captioned(
+                im.input_text, "New optical detector name##new_optical_detector", self.new_detector
+            )
             im.set_item_tooltip(tr("Name of the optical detector channel to add."))
             self._button(
                 "Add optical detector",

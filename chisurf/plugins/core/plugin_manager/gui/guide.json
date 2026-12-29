@@ -4,18 +4,18 @@
     {
       "title": "Everything ChiSurf found",
       "text": "This table is one row per plugin. It is sorted and searchable: click a column header to sort, type in the <b>filter</b> box to narrow it down, and right-click the header to show columns that start hidden — <b>Id</b>, <b>Source</b> and <b>Window state</b> among them.",
-      "target": {"name": "plugin_rows", "key": "data_table"}
+      "target": {"name": "plugin_rows"}
     },
     {
       "title": "Pick one",
       "text": "Select any row. The right-hand window fills in with what that plugin is, which folder it lives in, and how it is wired to the rest.",
-      "target": {"name": "row_selected", "key": "data_table"},
+      "target": {"name": "row_selected"},
       "await": {"hint": "Click any row in the table."}
     },
     {
       "title": "What it needs, and what needs it",
       "text": "The <b>Requires</b> column is what must load <i>before</i> this plugin — a module-level import. <b>Required by</b> is the reverse, and it is the one that matters before you switch anything off: those plugins stop working.<br><br>The <b>Dependencies</b> table on the right shows both directions at once, with the version bound and whether the plugin at the other end is actually installed.",
-      "target": {"name": "dependency_rows", "title": "Dependencies"}
+      "target": {"name": "dependency_rows"}
     },
     {
       "title": "Switching a plugin off",
@@ -23,25 +23,20 @@
       "target": {"attr": "selected_disabled"}
     },
     {
-      "title": "Putting one to hand",
-      "text": "<b>Show in main toolbar</b> pins the selected plugin to the main window's toolbar, so you do not have to walk the menus to reach the tool you use every day.",
-      "target": {"attr": "selected_in_toolbar"}
-    },
-    {
       "title": "Installing something new",
       "text": "<b>Install…</b> takes a <code>.zip</code> (cancel the file chooser to pick a plugin folder instead). The manifest is validated first, so a broken plugin is refused with a reason instead of being copied in and silently ignored, and you are asked before anything is copied. It lands in your personal plugin directory (<code>~/.chisurf/plugins</code>), which needs no administrator rights.",
-      "target": {"name": "ask_install", "action": "📥 Install…"}
+      "target": {"name": "ask_install"}
     },
     {
       "title": "Nothing is saved until you say so",
       "text": "Changes here live in a working copy. Press <b>Save</b> to write them, or <b>Revert</b> to throw them away (it asks first). Menu changes appear the next time ChiSurf starts.<br><br>Try it now.",
-      "target": {"name": "save", "action": "💾 Save"},
+      "target": {"name": "save"},
       "await": {"hint": "Press <b>Save</b>."}
     },
     {
       "title": "Where to read more",
       "text": "The <b>Help</b> button explains every control on this panel, and how plugin dependencies are declared in a manifest.",
-      "target": {"name": "help", "action": "?"},
+      "target": {"name": "help"},
       "links": [
         {"text": "Plugin architecture", "doc": "docs/development/plugin_architecture.md"}
       ]

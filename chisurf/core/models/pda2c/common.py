@@ -58,10 +58,10 @@ def mask_zero_photon_bins(fit, xmin: int, wres: np.ndarray) -> np.ndarray:
 def get_pda_distance_distribution(fit) -> list:
     """Return the P(R) distance-distribution curves for a PDA fit.
 
-    Qt-free accessor for the data-driven (AutoForm) ``distribution`` plot. The
+    Accessor for the data-driven (AutoForm) ``distribution`` plot. The
     first curve is always the summed distribution the model actually uses; one
     curve per Gaussian component follows when the distance group exposes
-    components (restoring the per-component overlay of the legacy widget).
+    components.
     A group holding a single continuous distribution — the SAW-ν polymer model,
     which has no ``means``/``sigmas``/``amplitudes`` — yields the summed curve
     alone instead of nothing.
@@ -111,7 +111,7 @@ def get_pda_distance_distribution(fit) -> list:
 def get_pda_residual_image(fit_group, weighted: bool = True):
     """Return a 2D S1S2 residual image ``(image, x_axis, y_axis)`` for a PDA fit.
 
-    Qt-free accessor for the data-driven (AutoForm) ``residual2d`` plot. Compares
+    Accessor for the data-driven (AutoForm) ``residual2d`` plot. Compares
     the experimental S1S2 histogram (``fit.data.pda['s1s2']``) with the model
     S1S2 matrix (``fit.model.pda.s1s2``). With ``weighted=True`` the residual is
     counting-noise weighted, ``(data - model) / sqrt(max(data, 1))``.
@@ -619,43 +619,16 @@ class Pda2cFitSettings:
         return d
 
 
-def resolve_fit_settings(model, kw_hist: dict | None = None) -> Pda2cFitSettings:
-    """Return the :class:`Pda2cFitSettings` a PDA model should be fitted with.
-
-    Models constructed before this group existed took a bare ``kw_hist`` dict;
-    that form is still accepted and folded into the settings object so old
-    call sites and saved sessions keep working.
-
-    Parameters
-    ----------
-    model : object
-        PDA model, possibly carrying ``fit_settings``.
-    kw_hist : dict, optional
-        Legacy histogram-settings dict, may carry a ``histogram`` axis key.
-
-    Returns
-    -------
-    Pda2cFitSettings
-    """
+def resolve_fit_settings(model) -> Pda2cFitSettings:
+    """The :class:`Pda2cFitSettings` *model* is fitted with; the defaults when it carries none."""
     settings = getattr(model, "fit_settings", None)
-    if isinstance(settings, Pda2cFitSettings):
-        return settings
-    kw = dict(kw_hist or {})
-    axis = kw.pop("histogram", "S1/(S0+S1)")
-    return Pda2cFitSettings(
-        axis=axis,
-        **{
-            k: v
-            for k, v in kw.items()
-            if k in ("n_bins", "n_min", "n_max", "x_min", "x_max", "log_x")
-        },
-    )
+    return settings if isinstance(settings, Pda2cFitSettings) else Pda2cFitSettings()
 
 
 def get_pda_distribution(fit, kw_hist: dict | None = None) -> list:
     """Return data/model/residual 1D-histogram curves for a PDA fit.
 
-    Qt-free accessor used by the data-driven (AutoForm) ``distribution`` plot.
+    Accessor used by the data-driven (AutoForm) ``distribution`` plot.
     ``kw_hist`` carries the usual ``tttrlib`` histogram settings plus a
     ``histogram`` key naming the x-axis (see :data:`_PDA_HISTOGRAM_AXES`), so
     the whole plot stays authorable in JSON (no GUI lambdas).
@@ -867,7 +840,7 @@ def pda_1d_residual_size(fit, pda_obj, settings: Pda2cFitSettings | None = None)
     if not isinstance(pda_meta, dict) or pda_meta.get("s1s2") is None:
         return 0
     if settings is None:
-        settings = resolve_fit_settings(getattr(fit, "model", None), None)
+        settings = resolve_fit_settings(getattr(fit, "model", None))
     try:
         assign_pda_histogram_function(pda_obj, getattr(fit, "model", None), settings.axis)
         s1s2_data, _mask, nmin, nmax = _experimental_s1s2(fit, pda_meta, settings)
@@ -879,7 +852,6 @@ def pda_1d_residual_size(fit, pda_obj, settings: Pda2cFitSettings | None = None)
 def pda_1d_residuals_from_s1s2(
     fit,
     pda_obj,
-    kw_hist: dict | None = None,
     settings: Pda2cFitSettings | None = None,
 ) -> np.ndarray:
     """Compute 1D PDA histogram residuals from S1S2 data.
@@ -895,9 +867,6 @@ def pda_1d_residuals_from_s1s2(
         Fit carrying the experimental ``data.pda`` metadata.
     pda_obj : tttrlib.Pda
         Engine holding the current model S1S2 matrix.
-    kw_hist : dict, optional
-        Legacy histogram-settings dict, used when ``settings`` is ``None``
-        and the model carries no ``fit_settings``.
     settings : Pda2cFitSettings, optional
         Axis / binning / statistic to fit with. Defaults to the model's
         ``fit_settings``.
@@ -914,7 +883,7 @@ def pda_1d_residuals_from_s1s2(
         return np.zeros(0, dtype=np.float64)
 
     if settings is None:
-        settings = resolve_fit_settings(getattr(fit, "model", None), kw_hist)
+        settings = resolve_fit_settings(getattr(fit, "model", None))
     kw_hist = settings.kw_hist
     kw_hist["n_min"] = settings.photon_range(pda_meta)[0]
     assign_pda_histogram_function(pda_obj, getattr(fit, "model", None), settings.axis)
@@ -948,7 +917,6 @@ def pda_1d_residuals_from_s1s2(
 
 
 if TYPE_CHECKING:
-    from chisurf.core.fitting.parameter import FittingParameterGroup
     from chisurf.core.models.model import ModelCurve
 
     _Host = ModelCurve

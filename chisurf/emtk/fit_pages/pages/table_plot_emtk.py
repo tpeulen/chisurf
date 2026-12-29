@@ -8,7 +8,7 @@ routed back through the fitting client so the fit recomputes.
 
 The page is no widget. It draws itself on the fit window's emtk surface
 (:meth:`FitTablePlotEmtk.emtk_draw`): the toolbar and the table are one retained
-control (:meth:`FitTablePlotEmtk.draw_content`), and what used to be Qt dialogs
+control (:meth:`FitTablePlotEmtk.draw_content`), and the page's dialogs
 -- the model-parameter editor, the CSV file chooser -- are drawn in the page's
 place while they are open. A hidden page does not re-read the fit: an update
 only marks it stale, and the next frame that shows it reads it.
@@ -27,6 +27,7 @@ from chisurf.core.api.fitting_client import get_fitting_client
 from chisurf.core.datastore import row_count, rows_from_table, store_from_rows
 from chisurf.core.support.i18n import tr
 from chisurf.emtk.fit_pages.pages import plotbase
+from chisurf.emtk.fit_quality import is_fitted, start_is_far
 
 if TYPE_CHECKING:
     from emtk.widgets.data_table import DataTable
@@ -110,7 +111,7 @@ class FitTablePlotEmtk(plotbase.Plot):
 
         self.btn_show_model = SmallButton("Model")
         self.btn_copy = SmallButton("Copy table")
-        # The table tools the Qt page carried beside its search field.
+        # The table tools.
         self.btn_columns = SmallButton("Columns")
         self.btn_empty = SmallButton("Hide empty")
         self.btn_shade = SmallButton("Shade")
@@ -384,11 +385,13 @@ class FitTablePlotEmtk(plotbase.Plot):
         self.table.set_arrays({k: display[k] for k in keys})
 
         chi2r = getattr(self.fit, "chi2r", float("nan"))
-        self._info_text = f"N={np.asarray(x).size}  |  χ²ᵣ={chi2r:.4g}"
+        far = start_is_far(chi2r, is_fitted(self.fit))
+        quality = tr("not fitted yet") if far else f"χ²ᵣ={chi2r:.4g}"
+        self._info_text = f"N={np.asarray(x).size}  |  {quality}"
         self._request_repaint()
 
     def _on_table_edit(self, index: int, key: str, value) -> None:
-        """Route an emtk cell edit to the fit, like the Qt page's ``_on_cell_set``."""
+        """Route a cell edit to the fit."""
         if self._applying_edit:
             return
         if getattr(self.fit.model, "fits", None):

@@ -6,7 +6,6 @@ or the network (the updater's fakes stand in for every system action).
 
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 
@@ -52,9 +51,9 @@ def prepare(root, monkeypatch=None):
                 monkeypatch.delenv(name)
             else:
                 del os.environ[name]
-    (folder / "detector_setups.json").write_text(
-        json.dumps({"setups": {"Bench A": SETUP, "Bench B": SETUP}}), encoding="utf-8"
-    )
+    from chisurf.core.data_io.detector_setups import save_detector_setups
+
+    save_detector_setups({"setups": {"Bench A": SETUP, "Bench B": SETUP}})
     (folder / "settings_chisurf.yaml").write_text(SETTINGS_YAML, encoding="utf-8")
     client = seeded_db.admin_client()
     seeded_db.seed(client)

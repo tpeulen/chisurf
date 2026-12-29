@@ -4,6 +4,36 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## The Project Browser opens a project past the main window (found 2026-12-29)
+
+status: open — read in the code, not tried. It can cost a user unsaved work.
+
+*Open / Restore* in the Project Browser asks nothing when the open project has unsaved changes, and the main window does not
+learn that another project is open: it keeps the name, the file and the database identity of the former one. *Save Project*
+(Ctrl+S) then writes the restored project over the former file, or as a new version of the former database project.
+
+What to do until then: save first, and save under a new name (*Export Project…*) after a restore.
+
+**Where to pick this up.** The browser keeps its own document at the `chisurf` module (`current_context`,
+`_project_document`, `_publish_current` in `chisurf/plugins/core/project_browser/gui/model.py`) and asks a function
+`_guard_project_transition` that nothing provides (`gui/app.py`, `open_selected`). The main window has both:
+`chisurf.emtk.main_app.active_shell().project` with `guard(then)` and `document` (`chisurf/emtk/shell_session.py`). Let the
+browser call `guard` before it fetches the version, and adopt the identity in that document. The *file* branch of
+`save_remote` in the same model asks for `_save_project_snapshot`, which nothing provides either: it always fails.
+
+## A project does not keep the plot settings, the panel split and the zoom (found 2026-12-29)
+
+status: open — with the owner. Nothing of the science is lost: data, fits, parameters, links and the current fit come back.
+
+A user sets a logarithmic axis or a plot option in a fit window, drags the split between the panels or zooms in, saves the
+project and opens it again: the fit windows open with the default settings.
+
+**Where to pick this up.** The pages have the functions: `get_settings_state` / `set_settings_state`
+(`chisurf/emtk/fit_pages/pages/plotbase.py`) and `get_state` / `set_state` of the line plot
+(`chisurf/emtk/fit_pages/pages/lineplot/lineplot.py`). Nothing calls them. `chisurf/macros/core_fit.py` writes `ui_state` with
+the number of the current fit only; it is the place for one record per fit, and `chisurf/emtk/shell_session.py` reads it after
+it has opened the fit windows. Recommendation: do it, one record per page, and leave out what a page does not know.
+
 ## A modelled response leaves an error in the lifetimes (found 2026-12-28)
 
 status: open — a limit of the approximation, visible as a χ²r above 1; nothing is planned.
@@ -1044,19 +1074,8 @@ change to `dyes.py`.
 
 ## Project restore: what "reopens 1:1" covers (2026-10-05)
 
-status: withdrawn 2026-12-28 — a description of what is restored, not a defect; `test/gui/test_project_window_restore.py` holds it.
-
-Measured by `test/gui/test_project_window_restore.py` (save in one process, open in
-a fresh one, compare widget-level facts; plain, one window maximized, and tabbed
-view mode): main geometry and docks, MDI view mode, active window and stacking,
-each fit window's geometry, maximized/minimized state, plot tab, code view, plot
-dock layout, every plot's and controller's state, and on-screen panel ranges
-including a mouse zoom -- all equal. Out of scope by the owner's decision
-(2026-10-05, "omitting plugins is fine", "no need to restore all"): open
-tool/plugin windows and scroll positions inside the Analysis dock editors.
-The Fit page's ~1.4e16 counts axis (an IRF tail underflowed to 1e-313 on a log
-axis) is fixed in chiplot (`LOG_AUTOSCALE_DECADES`, 12); the IRF tail still fills
-the lower part of that panel -- a tighter cap is a judgment call, not a defect.
+status: withdrawn 2026-12-28 — a description of a former window, not a defect. What a project keeps of a fit window is in "A
+project does not keep the plot settings, the panel split and the zoom" above.
 
 ## ndX recovery: intermittent mixed-Qt test-process crash (2026-10-03)
 
@@ -3396,12 +3415,12 @@ the five channel-definition failures.
 
 ## `plugins.toolbar_plugins` pins nothing in the emtk shell (found 2026-10-19, branch `mcts-native-baseline`)
 
-status: open — with the owner; recommendation: remove the setting and its column in the plugin manager.
+status: open — with the owner; recommendation: remove the setting.
 
-The setting is still read (the plugin manager's *Toolbar* column edits it), but no emtk toolbar
-or ribbon is built from it, so a plugin pinned there appears nowhere. Measure: add a plugin
-address to `plugins.toolbar_plugins`, start the shell, look for it. Either the ribbon gains a
-pinned group read from it, or the key and the column go. `docs/reference/settings.md` says so.
+No toolbar or ribbon is built from the setting, so a plugin named there appears nowhere. The Plugin
+Manager has no column for it (removed 2026-12-29). Left: the key itself in
+`chisurf/core/settings/settings_chisurf.yaml`, its address migration in
+`chisurf/core/settings/settings_utils.py`, `docs/reference/settings.md` and the tests that read it.
 
 ## PTO explanation marker sits past 64 KiB (found 2026-10-18, branch `mcts-native-baseline`)
 
@@ -3436,25 +3455,11 @@ cluster).
 
 ## Qt-shell leftovers after S6 (found 2026-10-14, branch `s6-retire-qt-shell`)
 
-status: open — dead code and texts; nothing a user meets. 39 places still ask for `chisurf.cs`.
+status: open — texts and tests; nothing a user meets. `chisurf.cs`, `skip_qt_widgets`, the manifest entry `gui` and
+`controller_class` are gone since 2026-12-29 (guard: `test/test_no_legacy_components.py`).
 
-Nothing here imports Qt (`test/test_no_qt_imports.py` is green); these are dead or degraded paths the Qt
-shell's deletion left, recorded rather than widened into the S6 change.
+Nothing here imports Qt (`test/test_no_qt_imports.py` is green); this is what the deletion of the Qt shell left.
 
-- **`chisurf.cs` is never assigned.** It was the Qt main window. The duck-typed presenter paths that read it
-  are dead: `macros/core_fit.py` (`restore_gui_from_fits`, `change_selected_fit_of_group`, `save_fit_project`'s
-  MDI lookup), `macros/core_data.py` (`reinitialize_application`'s window steps),
-  `core/actions/project_actions.py`, `core/project/{transition,ui_state}.py`, `server/services/projects.py`'s
-  `present`. Measure: `grep -rn 'getattr(cs, "cs"' chisurf | wc -l`. Delete them with a review of what the
-  emtk shell's own session paths already cover (`chisurf/emtk/shell_session.py`).
-- **`skip_qt_widgets`** still threads through `core/base.py`, `core/data.py`, `core/parameter.py`
-  (`to_elementary`, `save`, `to_yaml`/`to_json`); with no Qt objects it never skips anything.
-- **Manifest `entrypoints.gui`** is still a schema field (`core/plugin/manifest.py`, `plugins/__init__.py`,
-  `plugin_manager/api/install.py`); one manifest still uses it (`spectra_downloader`, pointing at a Qt-free
-  launcher). **`controller_class`** in `experiment_configs.yaml` is null everywhere and read by nothing.
-- **`boarding.view.json`** still declares two `embed` sections naming deleted Qt widgets
-  (`DetectorWizardPage`, `FCSChannelEmbed`); it is the frozen declaration of the Qt wizard that
-  `test_emtk_boarding_parity.py` reads, the emtk wizard is `boarding_emtk.view.json`.
 - **Style Manager** still edits `.qss` files and converts them to emtk palette entries (`convert_qss`); its
   default folder (`chisurf/gui/styles`) is gone, so it starts empty. Decide: emtk themes only, or keep `.qss` as
   an import format.
@@ -3470,7 +3475,7 @@ shell's deletion left, recorded rather than widened into the S6 change.
   through the app (`test/e2e/test_release_scenario.py` drove the Qt Main; each step is covered elsewhere, the
   walk is not -- Part D gate 3 needs an emtk-shell version); sample picker / Förster calculator "MMFDB
   unavailable" messages; the PDA fit-settings Axis commit writing `x_max`; MDI arrangement restore (no emtk
-  counterpart); `toolbar_plugins` legacy names; level-histogram, image and state-table sections in emtk.
+  counterpart); level-histogram, image and state-table sections in emtk.
 - **Possibly lost product code**, deleted with Qt and without a Qt-free twin found: the parse-model equation
   LaTeX preview (`convert_python_expression_to_latex`, `expression_preview_png`), the LUT thumbnail renderer
   (`render_lut_png`), `SyntheticDecayEditorModel`, the parameter link-menu figure
@@ -3574,12 +3579,8 @@ which now states the current behaviour.
 
 status: resolved 2026-10-14
 
-Resolved 2026-10-14. `chisurf/core/fluorescence/general.py::calc_transfer_matrix` documents
-that the `n_donor_bins` (default 10) longest distances get rate 0 (donor-only), but did
-`rates[-1:-n_donor_bins] = 0.0` -- an empty slice, so nothing was zeroed. It now zeroes
-`rates[-n_donor_bins:]` (none for `n_donor_bins=0`). Its only caller is `et2pRDA`, which
-nothing in the tree calls; no test held the old values. Pinned from first principles by
-`test/fluorescence/test_transfer_matrix_donor_only.py`. Found with it: `gaussian2rates`
+The donor-only bins are zeroed since 2026-10-14. The function and `et2pRDA`, its only
+caller, are gone since 2026-12-29: nothing used them. Found with it: `gaussian2rates`
 ignored its `kappa2` argument (hard-coded 0.66667); its doctest values were regenerated.
 
 ## mmfdb: `AnalysisReconstructor` has never been run against a real container
@@ -3742,9 +3743,8 @@ status: open — only the packaging: the IMP.bff that ChiSurf installs from its 
 The IRF/background half resolved 2026-10-13: the control dock is 0.42 of the window (was 0.40), so at 800x600 the five short fields sit beside their labels (render read before and after; same controls). The HmmSurrogate packaging half stays open.
 
 **Measured 2026-10-13** by the gate's test-failure lane, one file at a time.
-`chisurf/plugins/burst/burst_irf_bg/test/test_emtk_irf_bg_layout.py::test_short_fields_icons_and_texts[800x600]`
-fails: `min_photons` is stacked at full width under its label. It fails without the lane's `LabelColumn.x` change too,
-and looks like the narrow control dock the PSF, histogram and shifter tools had (fixed there by widening the dock).
+In `burst_irf_bg` at 800x600 `min_photons` was stacked at full width under its label: the control dock was as narrow
+as the PSF, histogram and shifter tools had it (fixed there by widening the dock).
 Separately, the pixi `test` env's IMP.bff is built without tttrlib, so `IMP.bff.HmmSurrogate` is missing. The H2MM
 surrogate features fall back to EM there, and four tests in `burst_h2mm/tests/test_surrogate.py` skip with that reason.
 The owner's `arm64` build has it. *Next:* widen the IRF/background dock and re-read its 800x600 render; build the
@@ -4103,10 +4103,10 @@ Found by `test_emtk_plugin_real_use[lang_de-*|lang_fr-*]`:
 
 * A plot's title and axis labels were never passed through `tr` ("Counts", "Micro-time (ns)" in
   `synthetic_decay`). Fixed in emtk `e443eed` (`implot.setup_axis`, `Plot.set_title`).
-* A caption padded to a shared label column (`chisurf/plugins/emtk_layout.py::LabelColumn`, used by 19 tools) was
-  in no catalogue, so every padded caption drew English ("Regularization" in `irf_estimator`). Fixed in emtk
-  `571952a` (`view_form._tr_label` keeps the padding and translates the words), and `LabelColumn` now measures the
-  translated captions. Guard: `test/native_emtk/test_padded_captions_translated.py`.
+* A caption padded with spaces to a shared label column was in no catalogue, so every padded caption drew English
+  ("Regularization" in `irf_estimator`). Fixed in emtk `571952a` (`view_form._tr_label` keeps the padding and
+  translates the words); the tools pad no caption, the form aligns them. Guard:
+  `test/native_emtk/test_captions_translated.py`.
 * Layouts measured the English source and drew the translation, so "Suivant" was clipped at the anisotropy wizard's
   right edge. The same pattern was in `tttr_count_rate_analysis`, `user_editor`, `mmfdb_admin` and `fcs_correlator`
   (`_same_line_if_fits`). All five are fixed. Guard: `test/test_measured_text_is_translated.py`.
@@ -4382,7 +4382,7 @@ Still open (counted, not fixed): the remaining 69 hits are real writes to fit pa
 
 ## The run picker cannot tell the burst analyses apart (found 2026-10-10)
 
-status: resolved 2026-10-10 — MLE, H2MM and burst FCS each write a run of their own (`mle <hash>`, `h2mm <hash>`, `burst fcs <hash>`, via `burst_container.analysis_run`) with `derived_from` the burst table they read, so lineage runs result -> `.bur` -> photons and the picker lists 4 runs (search, MLE incl. IRFs, H2MM, FCS). `export_legacy` takes a parent burst table as grid. Guard: `test/fio/test_legacy_export.py::test_mle_h2mm_fcs_are_runs_of_their_own_derived_from_the_burst_table`; e2e `run_picker` is now a plain assertion. Open remainder: batch rows do not carry the burst run, so the parent is the container's most recent search unless the source is `m.pto/<run>`.
+status: resolved 2026-10-10 — MLE, H2MM and burst FCS each write a run of their own (`mle <hash>`, `h2mm <hash>`, `burst fcs <hash>`, via `burst_container.analysis_run`) with `derived_from` the burst table they read, so lineage runs result -> `.bur` -> photons and the picker lists 4 runs (search, MLE incl. IRFs, H2MM, FCS). `export_burst_folder` takes a parent burst table as grid. Guard: `test/fio/test_burst_folder_export.py::test_mle_h2mm_fcs_are_runs_of_their_own_derived_from_the_burst_table`; e2e `run_picker` is now a plain assertion. Open remainder: batch rows do not carry the burst run, so the parent is the container's most recent search unless the source is `m.pto/<run>`.
 
 After selection → MLE → H2MM → sub-ensemble decay → burst-wise FCS on the Burst Selection demo, the container holds every
 table (`mle green`/`mle red`, `h2mm`, `burst fcs`, `<run>/sub-ensemble decay`), each with `lineage()` ending at the

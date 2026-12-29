@@ -228,3 +228,12 @@ class TestStandaloneApp:
         drv = Driver(app, (1000, 800))
         drv.draw(2)
         assert app.editor.item_rects  # something was laid out
+
+    def test_the_entries_reach_the_lower_edge_of_the_window(self, app):
+        """Eight rows stood above an empty half of the window."""
+        from chisurf.plugins.core.metadata_editor.core import freeform_schema
+
+        app.editor.open(freeform_schema(), {f"key {i:02d}": str(i) for i in range(30)})
+        drv = Driver(app, (1000, 800))
+        rows = [t[1] for t in drv.draw(4).texts if t[5].startswith("key ")]
+        assert max(rows) > 800 - 45

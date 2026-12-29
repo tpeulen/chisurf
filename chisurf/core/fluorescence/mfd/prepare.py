@@ -9,13 +9,12 @@ so this module's job is to read them consistently and to say loudly when it cann
 Three things here are deliberate rather than incidental.
 
 **The photon sources are resolved, not guessed.** The chain is the recorded manifest
-(``Info/analysis.json``, written while the file was open), then the legacy
+(``Info/analysis.json``, written while the file was open), then the
 ``Info/*.mti`` sidecar, then a look for a file of that name beside the analysis
 folder. Every open goes through :func:`chisurf.plugins.core.formats.staging.open_tttr`, the one
 seam that resolves container types and applies per-channel corrections. **A read that
-yields zero photons raises** :class:`UnresolvedPhotonSource`. That is the one
-deliberate behaviour change: the failure this replaces was not an error at
-all, but an analysis that ran on nothing and looked like a measurement with no signal.
+yields zero photons raises** :class:`UnresolvedPhotonSource`: an analysis that runs on
+nothing would look like a measurement with no signal.
 
 **The photon-index convention is detected, not assumed.** ``Number of Photons``
 should equal ``Last Photon − First Photon + 1``, and in folders written by the
@@ -577,7 +576,7 @@ def photon_index_convention(frame) -> PhotonIndexConvention:
 # Photon sources
 # ──────────────────────────────────────────────────────────────────────────────
 def _mti_entries(analysis_dir: pathlib.Path) -> dict[str, pathlib.Path]:
-    """Return ``{file name: path}`` from the legacy ``Info/*.mti`` sidecars."""
+    """Return ``{file name: path}`` from the ``Info/*.mti`` sidecars."""
     out: dict[str, pathlib.Path] = {}
     info = analysis_dir / "Info"
     if not info.is_dir():
@@ -602,10 +601,9 @@ def resolve_sources(
 ) -> SourceResolution:
     """Locate the measurement each burst table points back into.
 
-    The chain is manifest → legacy ``.mti`` sidecar → a file of that name beside the
-    analysis folder. It deliberately stops there: the step that used to follow was
-    mapping an extension onto a container type, which is how ``.spc`` became
-    ``"SPC"`` — a type ``tttrlib`` does not accept and does not reject either.
+    The chain is manifest → ``.mti`` sidecar → a file of that name beside the
+    analysis folder. It stops there: a container type is never guessed from an
+    extension, because ``tttrlib`` takes an unknown type without an error.
 
     Parameters
     ----------
@@ -1113,7 +1111,7 @@ def prepare_burst_folder(
     ----------
     folder : path-like
         A burst run of a measurement container (``m000.pto/<run>``, or the container for its
-        newest run), or a legacy analysis folder, its ``bi4_bur`` directory, or a single ``.bur``
+        newest run), or a folder of burst tables, its ``bi4_bur`` directory, or a single ``.bur``
         file.
     streams : sequence, optional
         Channel definitions, as :class:`~chisurf.core.fluorescence.burst.photons.StreamDef`

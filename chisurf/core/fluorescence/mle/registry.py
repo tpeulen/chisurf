@@ -19,9 +19,6 @@ from chisurf.core.registry import tttrlib as tttrlib_registry
 def fit_models() -> dict[str, dict[str, typing.Any]]:
     """Return the lifetime fit models tttrlib advertises, keyed by model name.
 
-    Returns an empty dict when the installed tttrlib publishes no fit registry,
-    so callers can fall back to a hand-authored fit-parameter form.
-
     Returns
     -------
     dict
@@ -31,8 +28,3 @@ def fit_models() -> dict[str, dict[str, typing.Any]]:
         a class.
     """
     return tttrlib_registry.entries(tttrlib_registry.FIT_MODEL)
-
-
-def is_available() -> bool:
-    """Whether the installed tttrlib publishes the fit-model registry."""
-    return bool(fit_models())

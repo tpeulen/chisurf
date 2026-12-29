@@ -9,15 +9,9 @@ from pathlib import Path
 import numpy as np
 
 import chisurf.core.base
-import chisurf.core.support.decorators
 from chisurf import typing
 
-# The parameter runtime is IMP.bff's Port (phase 3 of removing chinet from
-# chisurf: bff absorbed chinet's Port/Node/Session and reads/writes chinet's
-# session format, so old projects open unchanged). The vendored chinet module
-# is gone; every layer that used it -- the node editor, the graph layer, the
-# model decorator, the parameter transform and the macros -- runs on bff now,
-# and a :class:`Parameter`'s backing port is an ``IMP.bff.GraphPort``.
+# The port behind a :class:`Parameter` is an ``IMP.bff.GraphPort``.
 #
 # IMP.bff is not a dependency of an environment that never fits anything,
 # so the import is guarded rather than hard: this module imports cleanly
@@ -40,16 +34,6 @@ except ImportError as _exc:  # pragma: no cover - env without IMP
 
 
 T = typing.TypeVar("T", bound="Parameter")
-
-
-class ParameterController(typing.Protocol):
-    """What a :class:`Parameter` asks of the widget that displays it."""
-
-    def set_linked(self, is_linked: bool) -> None:
-        """Show whether the parameter follows another one."""
-
-    def finalize(self) -> None:
-        """Repaint from the parameter's current state."""
 
 
 def _bump_fit_structure_version() -> None:
@@ -96,7 +80,6 @@ def _owning_class_name() -> typing.Optional[str]:
     return None
 
 
-@chisurf.core.support.decorators.register
 class Parameter(chisurf.core.base.Base):
     """Scalar parameter backed by a low-level :mod:`IMP.bff` port.
 
@@ -127,7 +110,6 @@ class Parameter(chisurf.core.base.Base):
     _name: str
     _callable: typing.Optional[typing.Callable[[], typing.Any]]
     _link: typing.Optional[Parameter]
-    controller: typing.Optional[ParameterController]
 
     @staticmethod
     def check_recursive_link(current, target):
@@ -438,9 +420,6 @@ class Parameter(chisurf.core.base.Base):
             # This parameter becomes a follower (slave) of the target.
             self._link = link
             self.is_link_master = False
-            if self.controller is not None:
-                # Followers show the partially-checked link state.
-                self.controller.set_linked(True)
             self._port.link = link._port
         elif link is None:
             # Unlink this parameter from any target. The is_link_master flag
@@ -448,8 +427,6 @@ class Parameter(chisurf.core.base.Base):
             # fit-group linking) can control master semantics explicitly.
             self._link = None
             self._port.unlink()
-            if self.controller is not None:
-                self.controller.set_linked(False)
         # Linking rewires which datasets a parameter reaches, so every cached
         # factor graph describing this fit is now stale.
         _bump_fit_structure_version()
@@ -654,17 +631,6 @@ class Parameter(chisurf.core.base.Base):
         """Return a new parameter whose value is ``round(self)``."""
         return self.__class__(value=self.value.__round__())
 
-    def update(self) -> None:
-        """Notify an attached controller without changing pull-based scalar evaluation."""
-        controller = getattr(self, "controller", None)
-        if controller is not None and hasattr(controller, "finalize"):
-            try:
-                controller.finalize()
-            except Exception as e:
-                import chisurf.logging
-
-                chisurf.logging.error(f"Failed to finalize parameter controller: {e}")
-
     def __init__(
         self,
         value: float | typing.Callable[[], float] = 1.0,
@@ -760,7 +726,6 @@ class Parameter(chisurf.core.base.Base):
         self._link = link
         if isinstance(link, Parameter):
             self._port.link = link._port
-        self.controller = None
         # Live prior object. Serialisable priors also mirror their spec onto the
         # port (so they persist); callback priors live only here. Box
         # bounds are surfaced as a UniformPrior by the :attr:`prior` property,
@@ -798,11 +763,7 @@ class Parameter(chisurf.core.base.Base):
         return state
 
     def set_state(self, state: dict) -> None:
-        """Restore parameter state from :meth:`get_state` output.
-
-        After restoring the core scalar attributes, :meth:`update` is called
-        so any attached GUI controller can refresh itself.
-        """
+        """Restore parameter state from :meth:`get_state` output."""
         if not isinstance(state, dict):
             return
 
@@ -832,12 +793,6 @@ class Parameter(chisurf.core.base.Base):
                     self._port.prior = None
         except Exception:
             return
-
-        try:
-            self.update()
-        except Exception:
-            # Parameters without a concrete update hook simply ignore this.
-            pass
 
     def _file_payload(self) -> dict:
         """Build a standalone scalar file, never a repr of its live native port."""
@@ -954,7 +909,6 @@ class Parameter(chisurf.core.base.Base):
         sort_keys: bool = True,
         d: typing.Optional[dict] = None,
         remove_protected: bool = False,
-        skip_qt_widgets: bool = False,
     ) -> str:
         """Encode public scalar state and identity without serializing live graph objects."""
         if d is not None:
@@ -983,7 +937,6 @@ class Parameter(chisurf.core.base.Base):
         self,
         remove_protected: bool = True,
         convert_values_to_elementary: bool = True,
-        skip_qt_widgets: bool = False,
     ) -> str:
         """Encode the same standalone scalar payload as safe YAML."""
         import yaml
@@ -1058,25 +1011,13 @@ class ParameterGroup(chisurf.core.base.Base):
             return {}
 
     def set_state(self, state: dict) -> None:
-        """Restore group/parameter state from :meth:`get_state` output.
-
-        This forwards to :meth:`from_dict` and then asks each contained
-        parameter to :meth:`update`, allowing any associated UI controllers to
-        refresh.
-        """
+        """Restore group/parameter state from :meth:`get_state` output."""
         if not isinstance(state, dict):
             return
         try:
             self.from_dict(state)
         except Exception:
             return
-        try:
-            for p in getattr(self, "parameters", []):
-                upd = getattr(p, "update", None)
-                if callable(upd):
-                    upd()
-        except Exception:
-            pass
 
     def __setattr__(self, k: str, v: typing.Any):
         """Route attribute writes to contained Parameter objects when possible.

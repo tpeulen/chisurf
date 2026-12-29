@@ -12,7 +12,7 @@ from emtk.i18n.testing import isolated
 from emtk.testing import RecordingPainter
 
 from chisurf.core.setup_channel_definition import ChannelDefinition
-from chisurf.plugins.core.setup_channel_definition.gui.app import create_app
+from chisurf.plugins.core.setup_channel_definition.gui.app import make_app
 
 EXPECTED = {
     "de": {"Löschen", "G berechnen", "PIE-Fenster", "TTTR-Leseroutine", "Mikrozeit-Bereiche"},
@@ -34,7 +34,7 @@ def test_table_buttons_and_sections_are_translated_and_not_clipped(language, tmp
 
     with isolated(language=None):
         register_catalogues().set_language(language)
-        app = create_app(model=ChannelDefinition(file_path=tmp_path / "setups.json"))
+        app = make_app(model=ChannelDefinition(file_path=tmp_path / "setups.json"))
         try:
             app.io.wall_clock = False
             app.page.add_detector()

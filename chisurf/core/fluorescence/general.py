@@ -35,67 +35,6 @@ def fretrate_to_distance(fretrate, forster_radius, tau0, kappa2=2.0 / 3.0):
     return forster_radius * (fretrate * tau0 / kappa2 * 2.0 / 3.0) ** (-1.0 / 6)
 
 
-def combine_interleaved_spectra(
-    lifetime_spectra: typing.List[np.ndarray],
-    fractions: typing.List[float] | None = None,
-    normalize_fractions: bool = True,
-    normalize_spectra: bool = False,
-) -> np.ndarray:
-    """Combines a list of lifetime spectra in a joint spectrum
-
-    Takes an array of lifetime spectra and an array of fractions and returns an
-    mixed array of lifetimes whereas the amplitudes are multiplied by the
-    fractions. `normalize_fractions` is True the fractions are normalized to one.
-
-    Parameters
-    ----------
-    lifetime_spectra: a list of lifetime spectra
-    fractions: numpy-array
-        amplitudes / fraction that by which the spectra will be multiplied
-    normalize_fractions: bool
-        If set to True the fractions will be normalized to one
-    normalize_spectra: bool
-        If set to True the amplitudes of the spectra will be normalized to one
-        before they are scaled by the fractions and combined.
-
-    Returns
-    -------
-    lifetime spectrum: numpy-array
-
-    See Also
-    --------
-
-    scikit_fluorescence.math.datatools.two_column_to_interleaved :
-
-    """
-    f = (
-        np.ones(len(lifetime_spectra), dtype=np.float64)
-        if fractions is None
-        else np.asarray(fractions, dtype=np.float64)
-    )
-    fn = f / np.sum(f) if normalize_fractions else f
-    scale = 1.0
-    re = list()
-    for i, ls in enumerate(lifetime_spectra):
-        ls = np.copy(ls)
-        if normalize_spectra:
-            scale = np.sum(ls[::2])
-        if scale > 0.0:
-            ls[::2] = ls[::2] * fn[i] / scale
-        re.append(ls)
-    return np.hstack(re)
-
-
-def fret_induced_donor_decay(fd0: np.ndarray, fda: np.ndarray) -> np.ndarray:
-    """Calculates the FRET induced donor decay
-
-    :param fd0: the fluorescence decay of the donor in the absence of FRET
-    :param fda: the fluorescence decay of the donor in the presence of FRET
-    :return:
-    """
-    return fda / fd0
-
-
 def species_averaged_lifetime(
     fluorescence, normalize: bool = True, is_lifetime_spectrum: bool = True
 ) -> float:
@@ -134,7 +73,8 @@ def fret_efficiency_from_spectra(fret_lifetime_spectrum, donor_lifetime_spectrum
     """The FRET efficiency ``1 - <tau>x(DA) / <tau>x(D0)`` of two lifetime spectra.
 
     The contrast of the species-averaged lifetimes, which is what ChiSurf's FRET
-    models report as ``fret_efficiency``.
+    models report as ``fret_efficiency``. IMP.bff's model descriptions name this
+    function as a ``statistic``.
     """
     donor = species_averaged_lifetime(donor_lifetime_spectrum)
     if not donor > 0.0:
@@ -234,21 +174,12 @@ def distance_to_fret_rate_constant(
 def kappa2_to_distance_ratio(k2_amp: np.ndarray, k2_val: np.ndarray, n_bins: int = 32) -> tuple:
     """Transform a κ² distribution to an R_app/R_DA distance-ratio distribution.
 
-    Moved to IMP.bff. See chisurf/okf/references/imp-ecosystem.md.
-
-    Kappa-squared belongs to IMP.bff, whole: its purpose is an R0/distance
-    correction used when scoring a structure, so it follows its consumer
-    rather than its input. This thin forwarder keeps the ChiSurf call sites
-    working; it needs IMP, which is optional here.
-
     The relationship is R_app/R_DA = (⟨κ²⟩/κ²)^(1/6): lower κ² gives a
     larger apparent distance, higher κ² a smaller one. ``IMP.bff``'s
     ``kappa2_distance_ratio_transform`` applies the change of variable with
     its Jacobian, resamples onto a uniform axis by linear interpolation, and
     returns one flat buffer -- the axis (``n_bins``), the interpolated
-    weights (``n_bins``), then ⟨κ²⟩ as a trailing value -- which this
-    forwarder splits into the ``(r_ratio, weights, k2_mean)`` tuple callers
-    expect.
+    weights (``n_bins``), then ⟨κ²⟩ as a trailing value.
 
     Parameters
     ----------
@@ -471,93 +402,6 @@ def fret_efficiency_to_lifetime(fret_efficiency: float, tau0: float) -> float:
     return (1 - fret_efficiency) * tau0
 
 
-def transfer_space(
-    transfer_efficiency_min: float,
-    transfer_efficiency_max: float,
-    n_steps: int,
-    forster_radius: float = 52.0,
-):
-    """
-    Generates distances with equally spaced transfer efficiencies
-
-    :param transfer_efficiency_min: float
-        minimum transfer efficency
-    :param transfer_efficiency_max: float
-        maximum transfer efficency
-    :param n_steps: int
-        number of distances
-    :param forster_radius: float
-        Forster-radius
-    :return:
-    """
-    es = np.linspace(transfer_efficiency_min, transfer_efficiency_max, n_steps)
-    rdas = fret_efficiency_to_distance(es, forster_radius)
-    return rdas
-
-
-def calc_transfer_matrix(
-    times: np.ndarray,
-    rDA_min: float = 1.0,
-    rDA_max: float = 200.0,
-    n_steps: int = 200,
-    kappa2: float = 0.667,
-    space: str = "lin",
-    **kwargs,
-):
-    """
-    Calculates a matrix converting a distance distribution to an E(t)-model_decay
-
-    :param times:
-    :param rDA_min:
-    :param rDA_max:
-    :param n_steps:
-    :param kappa2:
-    :param log_space:
-    :param kwargs:
-        tau0 - lifetime,
-        R0 - Forster-radius,
-        n_donor_bins: int (default 10)
-            the number of bins with rate 0.0 (Donor-only). The longest distances are
-            replaced by zero-rates
-
-    Examples
-    --------
-
-    >>> times = np.arange(0, 20, 0.0141)
-    >>> m, r_da = calc_transfer_matrix(times)
-
-    .. plot:: plots/e_transfer_matrix.py
-
-    """
-    R0 = kwargs.get("R0", 52.0)
-    tau0 = kwargs.get("tau0", 4.0)
-    r_DA = kwargs.get("r_DA", None)
-    n_donor_bins = kwargs.get("n_donor_bins", 10)
-
-    if r_DA is None:
-        if space == "lin":
-            r_DA = np.linspace(rDA_min, rDA_max, n_steps)
-        elif space == "log":
-            lmin = np.log10(rDA_min)
-            lmax = np.log10(rDA_max)
-            r_DA = np.logspace(lmin, lmax, n_steps)
-        elif space == "trans":
-            e_min = distance_to_fret_efficiency(rDA_min, R0)
-            e_max = distance_to_fret_efficiency(rDA_max, R0)
-            r_DA = transfer_space(e_min, e_max, n_steps, R0)
-        else:
-            raise ValueError(f"unknown distance spacing {space!r}; use 'lin', 'log' or 'trans'")
-
-    rates = np.array(distance_to_fret_rate_constant(r_DA, R0, tau0, kappa2), dtype=np.float64)
-    # The last (longest-distance) bins stand for donor-only: no transfer. The
-    # former ``rates[-1:-n_donor_bins]`` was an empty slice and zeroed nothing.
-    if n_donor_bins > 0:
-        rates[-n_donor_bins:] = 0.0
-    m = np.outer(rates, times)
-    M = np.nan_to_num(np.exp(-m))
-    return M, r_DA
-
-
 def calc_decay_matrix(
     times: np.ndarray,
     tau_min: float = 0.01,
@@ -597,65 +441,6 @@ def calc_decay_matrix(
     m = np.outer(rates, times)
     M = np.nan_to_num(np.exp(-m))
     return M, taus
-
-
-def et2pRDA(ts, et, t_matrix=None, r_DA=None, **kwargs):
-    """Calculates the distance distribution given an E(t) model_decay
-    Here the amplitudes of E(t) are passed as well as the time-axis. If no transfer-matrix is provided it will
-    be calculated in a range from 5 Ang to 200 Ang assuming a lifetime of 4 ns with a Forster-radius of 52 Ang.
-    These parameters can be provided by *kwargs*
-
-    :param t:
-    :param et:
-    :param t_matrix:
-    :param r_DA:
-    :param kwargs: tau0 donor-lifetime in absence of quenching, R0 - Forster-Radius
-    :return: a distance and probability array
-
-    Examples
-    --------
-
-    First calculate an E(t)-model_decay
-
-    >>> rda_mean = [45.1, 65.0]
-    >>> rda_sigma = [8.0, 8.0]
-    >>> amplitudes = [0.6, 0.4]
-    >>> rates = gaussian2rates(rda_mean, rda_sigma, amplitudes, interleaved=False)
-    >>> a = rates[:,0]
-    >>> kFRET = rates[:,1]
-    >>> ts = np.logspace(0.1, 3, 18000)
-    >>> et = np.array([np.dot(a, np.exp(-kFRET * times)) for times in ts])
-
-    """
-    if t_matrix is None or r_DA is None:
-        t_matrix, r_DA = calc_transfer_matrix(ts, 5, 200, 200, **kwargs)
-    from chisurf.core.math.numerics import nnls
-
-    p_rDA = nnls(t_matrix.T, et)[0]
-    return r_DA, p_rDA
-
-
-stack_lifetime_spectra = combine_interleaved_spectra
-# def stack_lifetime_spectra(
-#         lifetime_spectra,
-#         fractions,
-#         normalize_fractions: bool = True
-# ):
-#     """
-#     Takes an array of lifetime spectra and an array of fractions and returns an mixed array of lifetimes
-#     whereas the amplitudes are multiplied by the fractions. `normalize_fractions` is True the fractions
-#     are normalized to one.
-#
-#     :return: numpy-array
-#
-#     """
-#     fn = np.array(fractions, dtype=np.float64) / sum(fractions) if normalize_fractions else fractions
-#     re = list()
-#     for i, ls in enumerate(lifetime_spectra):
-#         ls = np.copy(ls)
-#         ls[::2] = ls[::2] * fn[i]
-#         re.append(ls)
-#     return np.hstack(re)
 
 
 def distribution2rates(
@@ -840,43 +625,7 @@ def gaussian2rates(
         return np.dstack((ps, ls))[0]
 
 
-def rates2lifetimes_old(rates, donors, x_donly: float = 0.0):
-    """
-    Converts an interleaved rate spectrum to an interleaved lifetime spectrum
-    given an interleaved donor spectrum and the fraction of donor-only
-
-    :param rates: numpy-array
-    :param donors: numpy-array
-    :param x_donly: float
-
-    """
-    n_donors = donors.shape[0] / 2
-    n_rates = rates.shape[0] / 2
-
-    pd, ld = donors.reshape((n_donors, 2)).T
-    pr, r = rates.reshape((n_rates, 2)).T
-
-    # allocated memory
-    ls = np.empty((n_donors, n_rates), dtype=np.float64)
-    ps = np.empty_like(ls)
-
-    x_fret = 1.0 - x_donly
-    ## Quench donor ##
-    for i in range(n_donors):
-        ps[i] = pd[i] * pr * x_fret
-        ls[i] = rate_constant_to_lifetime(r, ld[i])
-    ls = ls.ravel()
-    ps = ps.ravel()
-
-    gl = np.dstack((ps, ls)).ravel()
-    if x_donly > 0.0:
-        donor = np.dstack((pd * x_donly, ld)).ravel()
-        return np.hstack([gl, donor])
-    else:
-        return gl
-
-
-def rates2lifetimes_new(
+def rates2lifetimes(
     fret_rate_spectrum: np.ndarray, donor_rate_spectrum: np.ndarray, x_donly: float = 0.0
 ):
     """Converts an interleaved rate spectrum to an interleaved lifetime spectrum
@@ -892,9 +641,6 @@ def rates2lifetimes_new(
     scaled_donor = chisurf.core.math.datatools.e1tn(np.copy(donor_rate_spectrum), x_donly)
     rs = np.append(scaled_fret, scaled_donor)
     return chisurf.core.math.datatools.invert_interleaved(rs)
-
-
-rates2lifetimes = rates2lifetimes_new
 
 
 def calculate_fluorescence_decay(
@@ -937,70 +683,3 @@ def calculate_fluorescence_decay(
     rates = 1.0 / lifetimes[contributing]
     decay = np.exp(-np.outer(time_axis, rates)) @ amplitudes[contributing]
     return time_axis, decay
-
-
-def compute_mean_fret(
-    lifetime_spectrum: np.ndarray,
-    lifetime_spectrum_donor_only: np.ndarray,
-    forster_radius: float,
-    fluorescence_lifetime_donor: float,
-    use_longest_donor_lifetime: bool = True,
-    verbose: bool = False,
-) -> typing.Tuple[float, float]:
-    """Compute mean FRET efficiency and standard deviation from lifetime spectra
-
-    Parameters
-    ----------
-    lifetime_spectrum : np.ndarray
-        Interleaved lifetime spectrum of the donor in the presence of FRET
-    lifetime_spectrum_donor_only : np.ndarray
-        Interleaved lifetime spectrum of the donor in the absence of FRET
-    forster_radius : float
-        Forster radius
-    fluorescence_lifetime_donor : float
-        Fluorescence lifetime of the donor in the absence of FRET
-    use_longest_donor_lifetime : bool
-        If True, use the longest lifetime in the donor-only spectrum as the reference lifetime
-    verbose : bool
-        If True, print debug information
-
-    Returns
-    -------
-    mean_distance : float
-        Mean distance
-    std_distance : float
-        Standard deviation of the distance
-    """
-    # Extract amplitudes and lifetimes from the interleaved spectra
-    da_amplitudes, da_lifetimes = chisurf.core.math.datatools.interleaved_to_two_columns(
-        lifetime_spectrum
-    )
-    d0_amplitudes, d0_lifetimes = chisurf.core.math.datatools.interleaved_to_two_columns(
-        lifetime_spectrum_donor_only
-    )
-
-    # Normalize amplitudes
-    da_amplitudes = da_amplitudes / np.sum(da_amplitudes)
-    d0_amplitudes = d0_amplitudes / np.sum(d0_amplitudes)
-
-    # Determine reference lifetime
-    if use_longest_donor_lifetime:
-        tau0 = d0_lifetimes[np.argmax(d0_lifetimes)]
-    else:
-        tau0 = fluorescence_lifetime_donor
-
-    # Calculate FRET efficiencies
-    fret_efficiencies = 1.0 - da_lifetimes / tau0
-
-    # Calculate distances
-    distances = forster_radius * (1.0 / fret_efficiencies - 1.0) ** (1.0 / 6.0)
-
-    # Calculate mean and standard deviation
-    mean_distance = np.sum(da_amplitudes * distances)
-    std_distance = np.sqrt(np.sum(da_amplitudes * (distances - mean_distance) ** 2))
-
-    if verbose:
-        print(f"-- Mean distance: {mean_distance:.1f}")
-        print(f"-- Std distance: {std_distance:.1f}")
-
-    return mean_distance, std_distance

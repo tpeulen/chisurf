@@ -96,7 +96,7 @@ def test_analyze_populates_dwells_path_and_measured_es():
     assert int(ana.path.max()) < ana.best.n_states
     # No acceptor-excitation stream → stoichiometry is all-NaN.
     assert not np.isfinite(ana.stoichiometry).any()
-    # Every dwell is accounted for and the legacy duration mapping matches.
+    # Every dwell is accounted for and the duration mapping matches.
     assert len(ana.dwells) == sum(len(v) for v in ana.dwell_times.values())
     # Measured dwell E tracks the model per-state E: the low-E state's dwells have
     # a lower mean measured E than the high-E state's.
@@ -267,7 +267,7 @@ def test_contract_describe_rpc():
     assert res["result"]["plugin_id"] == "burst_h2mm"
 
 
-def test_load_tttrs_resolves_legacy_burst_folder_parent(tmp_path, monkeypatch):
+def test_load_tttrs_resolves_the_parent_of_a_burst_folder(tmp_path, monkeypatch):
     """CUSUM/burstwise .bur folders reference TTTR files in the dataset root."""
     from chisurf.plugins.burst.burst_h2mm.backend import services
     from chisurf.plugins.core.formats import staging

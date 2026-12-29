@@ -30,7 +30,6 @@
           "label": "Score set",
           "options_source": "score_set_names",
           "call": "reload_distances",
-          "rebuild_on_change": true,
           "description": "Which χ² group of the labelling file is scored — it selects the subset of distances used as restraints, and therefore which distances are reported below."
         },
         {
@@ -85,6 +84,7 @@
           "selected_attr": "selected_potential",
           "editable": true,
           "update_call": "set_potential_field",
+          "fit_rows": true,
           "height": 110,
           "columns": [
             {
@@ -134,6 +134,7 @@
           "source": "potential_setting_rows",
           "editable": true,
           "update_call": "set_potential_setting",
+          "fit_rows": true,
           "height": 110,
           "columns": [
             {

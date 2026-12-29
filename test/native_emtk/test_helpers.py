@@ -51,7 +51,6 @@ def test_catalog_language_switching():
     from chisurf.emtk import i18n
 
     previous_locale = toolkit_i18n.get_locale()
-    previous_backend = core_i18n._backend
     try:
         i18n.install("de")
         translations = {
@@ -73,7 +72,6 @@ def test_catalog_language_switching():
             assert expected in painter.strings
     finally:
         toolkit_i18n.set_locale(previous_locale)
-        core_i18n.set_translation_backend(previous_backend)
 
 
 def test_shared_image_and_region_controls_use_all_six_locales():

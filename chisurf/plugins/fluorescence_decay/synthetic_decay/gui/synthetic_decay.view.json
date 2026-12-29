@@ -14,6 +14,7 @@
           "selected_attr": "selected_row",
           "editable": true,
           "update_call": "update_spectrum",
+          "fit_rows": true,
           "height": 120,
           "columns": [
             {"key": "amp", "label": "Amplitude", "description": "Amplitude (relative weight) of this lifetime component."},
@@ -65,7 +66,6 @@
           "options": ["vm", "vv/vh"],
           "labels": ["VM (magic angle)", "VV/VH (polarized)"],
           "style": "radio",
-          "rebuild_on_change": true,
           "description": "Detection mode. VM: magic angle — the decay carries no anisotropy. VV/VH: VV and VH channels generated with the rotation spectrum below; both share one photon budget when Noise is on."
         },
         {
@@ -95,6 +95,7 @@
           "selected_attr": "selected_rotation_row",
           "editable": true,
           "update_call": "update_rotation",
+          "fit_rows": true,
           "height": 90,
           "columns": [
             {"key": "b", "label": "b", "description": "Amplitude of this rotational correlation component. The b amplitudes sum to the fundamental anisotropy r0."},

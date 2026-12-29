@@ -15,10 +15,10 @@ import chisurf.core.math.statistics
 import chisurf.core.plotting.appearance as appearance
 import chisurf.core.plotting.transforms as plot_transforms
 import chisurf.core.settings
-import chisurf.core.support.decorators
 from chisurf import typing
 from chisurf.core.support.i18n import tr
 from chisurf.emtk.fit_pages.pages import native, plotbase
+from chisurf.emtk.fit_quality import is_fitted, start_is_far
 from chisurf.emtk.residual_plot import ZERO_LINE_WIDTH, symmetric_limit, zero_line_colour
 
 _BUILTIN_PRESETS_PATH = Path(__file__).parent / "reference_presets.json"
@@ -89,14 +89,22 @@ def _fmt_metric(value, nd: int = 3) -> str:
     return f"{v:.{int(nd)}e}"
 
 
+def _quality_line(fit) -> str:
+    """χ²ᵣ and the Durbin-Watson statistic of *fit*, or that nothing has been fitted yet."""
+    chi2r = getattr(fit, "chi2r", None)
+    if start_is_far(chi2r, is_fitted(fit)):
+        return tr("not fitted yet")
+    durbin_watson = _fmt_metric(getattr(fit, "durbin_watson", None))
+    return f"\u03c7\u00b2\u1d63 {_fmt_metric(chi2r)}   DW {durbin_watson}"
+
+
 class LinePlotSettings:
     """The *Plot settings* of a :class:`LinePlot`: plain state, drawn by emtk.
 
     Drawn from ``lineplot_settings.view.json``; what the spec cannot say -- the
     parameters of the selected reference transform, which change with the mode
     -- is the ``reference_parameters`` custom section (:meth:`draw_reference_parameters`).
-    The attribute names the drawing code reads (``data_logy``, ``xmin`` as
-    ``None`` while unticked, ``getCheckState``) are kept.
+    A limit (``xmin``, ``ymax``, ...) reads ``None`` while its box is not ticked.
     """
 
     @property
@@ -268,7 +276,7 @@ class LinePlotSettings:
     def ymax(self, v: float) -> None:
         self.ymax_value = float(v)
 
-    def getCheckState(self, name: str) -> bool:  # noqa: N802 - the drawing code's spelling
+    def curve_shown(self, name: str) -> bool:
         """Whether the curve *name* is drawn."""
         return bool(self.curve_visibility.get(name, True))
 
@@ -446,7 +454,7 @@ class LinePlotSettings:
     # -- project state -------------------------------------------------------
 
     def get_state(self) -> dict:
-        """The settings, for the project file (the old controller's keys)."""
+        """The settings, for the project file."""
         return {
             "data_logy": self.data_logy,
             "scale_x": self.scale_x,
@@ -1065,11 +1073,7 @@ class LinePlot(plotbase.Plot):
         self.settings.set_reference_modes(modes)
 
     def _build_metrics_overlay_text(self, current_fit) -> str:
-        """Build a plain-text variant of the metrics overlay.
-
-        Using plain text avoids Qt rich-text parsing paths that have shown
-        instability in some Windows save/switch workflows.
-        """
+        """The metrics overlay as plain text."""
         grouped_fits = getattr(self.fit, "grouped_fits", None) or []
         show_group = (
             bool(self.settings.display_group)
@@ -1091,16 +1095,13 @@ class LinePlot(plotbase.Plot):
             lines = [header]
             for idx, f in enumerate(grouped_fits):
                 marker = "\u25b8" if idx == current_idx else "  "
-                chi2r = _fmt_metric(getattr(f, "chi2r", None))
-                dw = _fmt_metric(getattr(f, "durbin_watson", None))
-                lines.append(f"{marker} {idx + 1}  \u03c7\u00b2\u1d63 {chi2r}   DW {dw}")
+                lines.append(f"{marker} {idx + 1}  {_quality_line(f)}")
             return "\n".join(lines)
 
         return "\n".join(
             [
                 header,
-                f"\u03c7\u00b2\u1d63 {_fmt_metric(getattr(current_fit, 'chi2r', None))}"
-                f"   DW {_fmt_metric(getattr(current_fit, 'durbin_watson', None))}",
+                _quality_line(current_fit),
             ]
         )
 
@@ -1430,7 +1431,7 @@ class LinePlot(plotbase.Plot):
             else:
                 x_plot, y_plot = x, y
             line.set_data(x_plot, y_plot)
-            line.visible = bool(self.settings.getCheckState(curve_key))
+            line.visible = bool(self.settings.curve_shown(curve_key))
 
     def _plot_group_curves(self, fit, data_log_x, data_log_y, director, x_shift, y_shift):
         """Plot curves for all fits in the group with highlighting"""
@@ -1530,7 +1531,7 @@ class LinePlot(plotbase.Plot):
             alpha = appearance.fit_opacity(fit_index == current_fit_index)
             line.opacity = alpha
             line.set_data(x_plot, y_plot)
-            line.visible = bool(self.settings.getCheckState(curve_key))
+            line.visible = bool(self.settings.curve_shown(curve_key))
 
         # The single-fit lines are not drawn in group mode.
         for curve_key in fit.get_curves():

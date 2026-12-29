@@ -5,6 +5,7 @@ import sys
 from concurrent.futures import CancelledError
 
 import numpy as np
+from emtk.testing import RecordingPainter
 
 from chisurf.plugins.burst.burst_gs.gui.app import create_app
 
@@ -17,15 +18,12 @@ class Fail(logging.Handler):
         if record.levelno >= logging.ERROR:
             raise AssertionError(record.getMessage())
 logging.getLogger().addHandler(Fail())
-class Painter:
-    def text_width(self, text): return len(str(text))*7
-    def line_height(self): return 14
-    def __getattr__(self,name): return lambda *a, **kw: None
+from emtk.testing import RecordingPainter
 from chisurf.plugins.burst.burst_gs.gui.app import create_app as gs
 from chisurf.plugins.burst.burst_fcs_correlator.gui.app import create_app as fcs
 for factory in (gs, fcs):
     app = factory()
-    app.draw(Painter(), 0., 0., 1000., 700.)
+    app.draw(RecordingPainter(), 0., 0., 1000., 700.)
     app.close()
 qt = [m for m in sys.modules if m.startswith(('qtpy','PyQt','PySide'))]
 assert not qt, qt
@@ -51,17 +49,7 @@ def test_native_real_simulation_fit_exports_numerical_rates(tmp_path, caplog):
         assert np.isfinite(model.analysis.fit.log_likelihood)
         assert model.analysis.fit.rate_matrix.shape == (2, 2)
 
-        class Painter:
-            def text_width(self, text):
-                return len(str(text)) * 7
-
-            def line_height(self):
-                return 14
-
-            def __getattr__(self, name):
-                return lambda *args, **kwargs: None
-
-        app.draw(Painter(), 0.0, 0.0, 1000.0, 700.0)
+        app.draw(RecordingPainter(), 0.0, 0.0, 1000.0, 700.0)
         assert not [record for record in caplog.records if record.levelno >= 40]
 
         out = tmp_path / "kinetics.csv"

@@ -108,7 +108,6 @@ def burst_search(pto: str | pathlib.Path, setup: dict, background_cps: float | N
             "detectors": setup["detectors"],
             "settings": settings_from_dict(base),
             "output_dir": None,
-            "legacy_output": False,
         }
     )
     from chisurf.plugins.core.formats.analysis_path import run_path

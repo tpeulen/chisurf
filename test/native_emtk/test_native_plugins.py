@@ -5,17 +5,20 @@ import pytest
 from chisurf.emtk.plugins import manifests, native_factory
 
 
-def test_native_discovery_keeps_pending_ports_explicit(tmp_path):
-    for key, entrypoints in [("native", {"emtk": "demo:make_app"}), ("qt", {"gui": "demo:Tool"})]:
+def test_a_plugin_without_a_window_has_no_factory(tmp_path):
+    for key, entrypoints in [
+        ("native", {"emtk": "demo:make_app"}),
+        ("command", {"cli": "demo:cli"}),
+    ]:
         directory = tmp_path / key
         directory.mkdir()
         (directory / "manifest.json").write_text(
             json.dumps({"id": key, "version": "1", "entrypoints": entrypoints})
         )
-    assert set(manifests(tmp_path)) == {"native", "qt"}
+    assert set(manifests(tmp_path)) == {"native", "command"}
     assert native_factory("native", tmp_path) == "demo:make_app"
-    with pytest.raises(ValueError, match="no verified native factory"):
-        native_factory("qt", tmp_path)
+    with pytest.raises(ValueError, match="has no window"):
+        native_factory("command", tmp_path)
     with pytest.raises(KeyError, match="Unknown plugin"):
         native_factory("missing", tmp_path)
 

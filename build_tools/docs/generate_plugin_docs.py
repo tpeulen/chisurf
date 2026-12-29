@@ -470,8 +470,7 @@ def _plugin_page(manifest: dict, plugin_dir: pathlib.Path, registry_params: dict
         # A hidden plugin has a display path but no menu entry; printing the path
         # as a "menu path" sends the reader looking for an entry that is not there.
         entry = manifest.get("entrypoints") or {}
-        where = " (opened from a hub or another tool)" if (
-            entry.get("emtk") or entry.get("gui")) else ""
+        where = " (opened from a hub or another tool)" if entry.get("emtk") else ""
         out.append(f"| Menu path | not in the menus{where}; "
                    f"display name {category} → **{leaf}** |")
     else:
@@ -534,7 +533,7 @@ def _plugin_page(manifest: dict, plugin_dir: pathlib.Path, registry_params: dict
         out += ["This plugin's window is an EMTK app without declarative parameter sections: "
                 "its controls are described in the plugin's guide. Any fit/model parameter it "
                 "edits is defined in the [parameter glossary](../parameters.md).", ""]
-    elif not (manifest.get("entrypoints") or {}).get("gui"):
+    else:
         # No window at all: a command-line tool, or a library other plugins import.
         cli = (manifest.get("entrypoints") or {}).get("cli")
         if cli:
@@ -544,12 +543,6 @@ def _plugin_page(manifest: dict, plugin_dir: pathlib.Path, registry_params: dict
         else:
             out += ["This plugin opens no window and has no parameters: it is shared code "
                     "that other plugins import.", ""]
-    else:
-        out += ["This plugin builds its interface from custom Qt widgets (no "
-                "declarative `*.view.json` parameter sections were found). Its "
-                "controls are shown in the plugin's guide; the fit/model "
-                "parameters it edits are defined in the "
-                "[parameter glossary](../parameters.md).", ""]
 
     rpc = manifest.get("rpc_methods", [])
     if rpc:

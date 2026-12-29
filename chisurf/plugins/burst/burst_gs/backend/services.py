@@ -2,7 +2,7 @@
 
 The fit is the heavy part and runs on the backend; a client sends per-burst
 photon times and colours and receives rates, efficiencies and the report as
-plain JSON-able values. No Qt and no file access on the client side.
+plain JSON-able values. No file access on the client side.
 """
 
 from __future__ import annotations

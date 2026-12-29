@@ -23,8 +23,9 @@ first, the single entries follow.
   work that has no project yet is kept in a temporary one.
 - File dialogs list name, size and date, sort and search, and keep favourite and recent folders;
   the working folder is one click away.
-- Analyses are written into the `.pto` container of the measurement. Burst folders of earlier
-  versions and of other programs are still read, and *File → Data → Legacy Export* writes them.
+- Analyses are written into the `.pto` container of the measurement. Burst folders
+  (`.bur`, `.bg4`, …) are the exchange with other programs: *File → Data → Formats* reads them and
+  *File → Data → Burst folder export* writes them.
 - A part of the tools runs in the browser.
 - An AI agent (*Help → AI Agent*) works with a local or a remote model. The same functions are
   open to scripts through `csc` and to other agents through an MCP server.
@@ -631,16 +632,48 @@ names development versions, no released version had the error.
 
 ### Changed
 
+- **Burst folder export** (*File → Data*, was *Legacy Export*) is the one place that writes a burst folder, also with
+  `csc export-burst-folder m000.pto folder`. It writes one `.bur` per photon file and the `Info` folder. The CSV files of
+  ALEX-Suite come from the same window or from `csc alex-suite export-csv`.
 - **Units in round brackets** and written-out labels in all tools; fits are listed by the name of their
   model; the detector setup has one name.
 - **Messages are sentences**; files are shown by name, with the path as the tooltip.
+- **More room for data.** Tables are as high as their rows, the lists of datasets and fits share their dock by
+  their rows, *First point*, *Last point* and *Search fit settings too* are one row, the plots of a fit stand a few
+  pixels apart, the buttons of the console stand beside its tabs, *Tools* has two columns where they fit.
+- **Trace Browser:** the y axis shows the range of the data until limits are typed.
 - **The legend of a plot** takes the corner with the least data.
 - **The log is quiet:** the level is WARNING (`log_level: 30`). A settings file or `CHISURF_LOG_LEVEL` sets
   another one.
+- **A `settings_chisurf.yaml` written by ChiSurf before 26.1** holds every former default as if it had been chosen.
+  Rename it once to get the new ones.
+- **A settings file that cannot be read stays in place.** ChiSurf starts with the defaults and says so in the log. Saving
+  a setting keeps the unreadable file beside the new one.
 - **Hidden-Markov fits** use the compiled recursions of tttrlib: 1.1 to 1.6 times faster, same results.
 
 ### Removed
 
+- **Burst searches write containers only.** *Zip output*, *Remove folder* and the choice of output formats are gone, with
+  `--format` and `--legacy-output` of `csc burst-selection` and `output_formats`, `legacy_output` and
+  `legacy_output_folder_name` of the server's method. `--output-dir` names the folder of the containers; `"store": false`
+  searches without writing. **Burst folder export** writes a folder for other programs, and MMFDB registers the container.
+- **Burst Fusion has no output folder and no file type to set.** The fused bursts are a new run of the measurement's
+  container, also when the bursts came from a burst folder; that folder is only read. The options `--output` and
+  `--file-type` of `csc burst-fusion` are gone.
+- **BID→Analysis writes the container and nothing beside it.** The `Info` folder, *Unique output folder* and *ZIP output*
+  are gone; `convert_bid_file` returns the container and refuses a list that holds no burst of the measurement.
+- **Burst MLE reads and writes containers only.** `MleSession.add_burst_files` takes a `.pto` or a run in one and refuses
+  a `.bur` table: import the burst folder first (drop it on the ChiSurf window). The fits go into the run; **Burst folder
+  export** writes `bg4`, `br4` and `by4` for other programs. *Split by H2MM state* reads the states of the container.
+- **`csc burst-bva` and `csc burst-2cde` have no `--output` and no `--save-settings`.** The table goes into the burst run, with its
+  settings. The server methods `burst_fcs.parse_bst` and `burst_fcs.parse_bur` are gone: burst FCS reads burst runs.
+- **One name for each function of the core tools' interfaces.** Help pages are read and saved with `help.docs.list`,
+  `help.docs.read` and `help.docs.save` (not `help.list_docs`, `help.read_doc`, `help.save_doc`); `read_vv_vh(path, split=True)`
+  returns the channels by name, and `read_vv_vh_pair(path)` returns VV and VH; `download_structure` replaces
+  `download_pdb_file`; the light-path simulation takes a light-path graph only. The connection of MMFDB Admin is read from
+  `mmfdb.client` in the settings, not from `mmfdb.rpc_host` and `mmfdb.pub_port`.
+- **Plugin Manager: only plugins with a `manifest.json` are listed and installed.** The pin to a toolbar and the choice of the
+  window kind are gone; neither had an effect. *Plugin Check* names a plugin without a window *no GUI*.
 - **VV/VH Anisotropy Decay is gone.** *VV/VH G-Factor Calculator* does its work: G from the tails, typed backgrounds, a
   table of many files, and **Save sample...** writes VV and VH as a decay that the anisotropy fits read.
 - **FRET docking and screening compute accessible volumes with IMP.bff only.** The field *AV backend* is gone, and with it
@@ -653,6 +686,28 @@ names development versions, no released version had the error.
   import error finds the function in the module that defines it: `tttr_lut_tools.api.lut` for the linearisation tables,
   `spectra_downloader.gui.app.SpectraApp` for the spectra window, `tttr_header_edit.gui.editor.HeaderEditor` for the header
   editor.
+- **Setups of an installation without the database are not taken over on their own.** *Import setups library* (detector
+  setups) and *Import JSON* (FCS pairs) read `detector_setups.json` and `fcs_channel_setups.json`.
+- **Settings of development versions in an old form are not read:** light-path presets with
+  `emission_splitter_probe_id`, detector setups with the fields `calibration` and `crosstalk`, and AI settings in one flat
+  list or with old provider names. Set them again.
+- **A project holds no arrangement of windows.** The main window keeps its own in the settings folder. Projects that hold
+  one open as before.
+- **`--emtk-shell`** is gone; the main window needs no option. In the console `%matplotlib qt` and `%matplotlib widget`
+  are gone; figures appear in the text.
+- **For scripts:** `chisurf.cs` (the main window), `chisurf.action_execute` and `chisurf.action_catalog` are gone. Use
+  `chisurf.core.actions.dispatch(name, payload)` and `get_action_catalog()`. `ChiSurfAPI` has the modes `local` and
+  `server`. The Python client of the server calls each method by its one name, `client.dataset__list()` and
+  `client.fit__run(...)`; the short names `list_datasets`, `run_fit` and so on are gone. Undo and redo use
+  `history.navigate(index)`; the replay of events and the `.jsonl` files of the history are gone.
+- **For plugins:** a plugin is what its `manifest.json` declares. `name`, `icon` and `gui` in `__init__.py` do nothing.
+- **Second names, ignored parameters, modules that only forwarded and functions that nothing used** are gone from the
+  core: a TCSPC reader takes `polarization` (not `mode`), region properties have one name each (`area`, not scikit-image's
+  older synonyms), the fit range of a decay comes from `get_analysis_range` (not `initial_fit_range`).
+  `test/test_no_legacy_components.py` keeps them out.
+- **View specs (`*.view.json`):** the scheme refuses options that no part of the program reads, among them
+  `rebuild_on_change`, `dock_group`, `axes_source`, `nav_width` and the `guards` of a file list. The setting
+  `data_loading: drop_guards` is gone with them.
 - **GROMACS XTC trajectories are not read.** ChiSurf reads and writes DCD; a trajectory that exists only as
   `.xtc` has to be converted by the program that wrote it.
 - **pdb2pqr is not needed:** ProteinMC builds the amide hydrogen of the backbone itself.
@@ -663,12 +718,26 @@ names development versions, no released version had the error.
 
 #### The program, its windows and its help
 
+- **Plugin Manager: *Move up* and *Move down* change the order in the ribbon**, and a plugin that is switched off is gone from
+  the ribbon, whichever way the settings name it.
+- **Welcome wizard:** the step *Settings* has its check mark when the settings folder exists; it was always ticked.
 - **Datasets:** the header *Experiment* and numbers of members like 3.1 are shown in full.
 - **Plugins you install yourself** with the Plugin Manager are in the menus after the next start and open.
   The window listed only the plugins shipped with ChiSurf. Plugin Check tests them too.
 - **Spectra Downloader** opens where the program folder is read-only. Its database `spectra.db` lies in the
   settings folder now, not in the program folder.
 - **Light theme**: measured curves that were white are visible.
+- **Cut texts:** headers of tables, buttons and axis titles are whole at 1100 x 720; every tool is tested for it.
+- **Input section:** with an example in use it says so, instead of asking for files.
+- **Before the first fit** a start far from the data is called *not fitted yet*; it was given as a χ²ᵣ of 1e10.
+- **Global fit:** the intervals of the *Info* tab stand under the names of the parameters; *Add*, *Remove* and *Clear*
+  stand above the list of local fits.
+- **Acquisition:** the trace axis follows a steady signal, the legend stands above the plot, *Points* opens beside the
+  image.
+- **Burst MLE** shows the background share of the fit beside the one expected from the rate outside the bursts.
+- **Microtime Histogram** takes the detector setup of an ALEX Suite run and lists only curves that are drawn.
+  **FCS Merger** marks the row of the highlighted curve.
+- **ChiMOL inside ChiSurf** is sharp on a Retina screen.
 - **Fit plots are calmer.** The curves keep their hues and lose the glare; the model is drawn at the full line width, the
   data, the IRF, the residuals and their autocorrelation at half of it; the shade of the fit range is fainter. Colours and
   width that you chose in *Settings → Plots* stay.
@@ -713,6 +782,17 @@ names development versions, no released version had the error.
 
 #### Projects, files and containers
 
+- **Burst folders keep their analyses on the way out and back.** An imported folder could not be written again
+  ("ambiguous"), because every table came in as a lifetime fit. Each table is now taken in as what it is (lifetimes,
+  BVA, 2CDE, H2MM, burst FCS, fusion), and the detectors and micro-time windows of `Info/analysis.json` come with it.
+  Bursts that an analysis skipped keep their place: the column *Burst Index* says which burst a row belongs to.
+- **Burst folders written from containers of the acquisition or of the AI agent** had a `.bur` without the zero rows of
+  the format, beside tables with them. A program that joins them by position gave a burst the BVA, 2CDE or
+  lifetime of another one. Export such folders again; the containers are right.
+- **Burst folders of several photon files:** the bursts of the second file and the following were read from the photons
+  of the first file. Import such folders again.
+- **`Info/*.mti`** of a burst folder gives the length of the measurement in ms, as ndXplorer reads it; it was written
+  in s.
 - **Projects** are loaded from the path they were saved to, also with a dot in the name, and a damaged
   node graph no longer keeps a whole project closed.
 - **A project over 1 MiB can be saved to a separate MMFDB server.** The server takes 1 MiB in one request;
@@ -818,7 +898,7 @@ names development versions, no released version had the error.
   held the numbers of the count-rate search but not which search ran, so a replay always ran the
   count-rate search: with the sliding window, max-tree or any other search it gave other bursts than
   the run it repeats. Every record of a burst search (the measurement's `.pto`, the `Info` file of a
-  legacy folder, MMFDB, the result returned to the CLI, RPC and Python) now names the search and
+  burst folder, MMFDB, the result returned to the CLI, RPC and Python) now names the search and
   holds all of its settings, defaults written out, and the windows and detectors; replay,
   `reproduce_burst_search` and what-if replays read them. An older record without a search is
   replayed as the count-rate search with the settings of that time, and the log says so; if its

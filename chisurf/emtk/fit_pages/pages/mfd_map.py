@@ -151,7 +151,7 @@ class MfdMapPlot(plotbase.Plot):
 
     def emtk_draw(self, box) -> None:
         """The selectors above the map, then the map."""
-        from emtk import im, implot
+        from emtk import im
 
         channels = self.channels()
         if channels:

@@ -7,7 +7,7 @@ field refuses a fraction rather than rounding what the user did not type.
 
 The field acts as a spinbox -- clamped entry, a step -- so it is drawn as one:
 up/down arrows beside the text, and the arrow keys step the focused field.
-The stepping itself is pyqtgraph's (:func:`emtk.im_widgets.spin_step_by`).
+The stepping itself is emtk's (:func:`emtk.im_widgets.spin_step_by`).
 """
 
 from __future__ import annotations
@@ -83,7 +83,7 @@ def typed_number_field(
     im.set_item_tooltip(tooltip)
     ctx = get_current_context()
     # A click on an arrow, or the arrow keys on the focused field, steps by
-    # pyqtgraph's SpinBox logic: a hundredth of the value's own magnitude for
+    # a hundredth of the value's own magnitude for
     # a float, a whole 1 for an integer, clamped to the bounds.
     from emtk.im_widgets import spin_step_by
 

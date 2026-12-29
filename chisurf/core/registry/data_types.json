@@ -313,7 +313,9 @@
       "readers": [
         {
           "class": "chisurf.core.experiments.modelling.StructureReader",
-          "params": {}
+          "params": {
+            "name": "Structure (PDB/mmCIF)"
+          }
         }
       ],
       "models": [

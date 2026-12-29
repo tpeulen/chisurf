@@ -1,6 +1,6 @@
 """A native tool hub: a searchable rail of tools on the left, the selected tool's own emtk app on the right.
 
-The emtk counterpart of the Qt ``NavigationPanelTool`` shell (FCS, Image Tools, ...). Each panel names a child app by
+The shell of FCS, Image Tools and other tools of several panels. Each panel names a child app by
 a factory: ``"factory"`` (a callable) or ``"plugin"`` (a plugin folder under ``chisurf/plugins``, whose manifest's
 ``entrypoints.emtk`` is the factory). Children are made on first selection and kept, so a tool keeps its state while
 the user looks at another one. ``{"separator": true, "name": "Tools"}`` groups the rail under a caption.
@@ -16,7 +16,6 @@ to the step being opened).
 
 from __future__ import annotations
 
-import copy
 import functools
 import importlib
 import json
@@ -31,26 +30,24 @@ from emtk.i18n import tr
 
 from chisurf.emtk.background_build import BackgroundBuild, draw_opening
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.emtk.side_rail import SideRail
+from chisurf.emtk.side_rail import SideRail, names_width
 from chisurf.plugins.emtk_layout import (
-    WINDOW_MARGIN,
     action_button,
     action_caption,
     begin_with_margin,
     button_width,
+    example_in_use,
+    header_height,
+    header_text,
     same_line_or_wrap,
+    strip_height,
     window_size,
 )
 
 PLUGINS = Path(__file__).resolve().parents[1] / "plugins"
-#: Least height of the window naming the selected tool; a description of more lines makes it taller.
-HEADER = 40.0
-#: Height of the status bar with Back / Next.
-BAR = 30.0
-#: The rail's (the steps') width until the user drags its edge (:class:`~chisurf.emtk.side_rail.SideRail`).
+#: The width of the rail (the steps) before the first frame has measured its names.
 RAIL_WIDTH = 230.0
-#: What a row has beside its name: the icon and the margins; and how wide the rail grows for a long name.
-RAIL_AROUND = 48.0
+#: How wide the rail grows for a long name.
 RAIL_WIDEST = 290.0
 
 
@@ -66,7 +63,7 @@ def plugin_factory(panel: dict) -> tuple[Callable[[], Any] | None, str]:
     return getattr(importlib.import_module(module), attribute), spec
 
 
-#: The maturity flags a plugin manifest may set, with the default banner of each (the Qt rail's markers).
+#: The maturity flags a plugin manifest may set, with the default banner of each.
 MATURITY = {
     "experimental": ("⚠", "This tool is experimental: validate its results on known controls."),
     "deprecated": ("⛔", "This tool is deprecated and will be removed."),
@@ -83,8 +80,8 @@ def _with_icon(panel: dict) -> dict:
 
 
 def _with_maturity(panel: dict) -> dict:
-    """Copy the ``experimental`` / ``deprecated`` flags (and messages) of a panel's plugin manifest onto it, as the Qt
-    ``apply_manifest_flags`` does: the flag lives in the manifest, not in every host that embeds the tool."""
+    """Copy the ``experimental`` / ``deprecated`` flags (and messages) of a panel's plugin manifest onto it:
+    the flag lives in the manifest, not in every host that embeds the tool."""
     if panel.get("separator") or not panel.get("plugin"):
         return panel
     try:
@@ -164,6 +161,14 @@ def start_step_guide(child) -> None:
     start()
 
 
+def step_help_actions(child) -> list[str]:
+    """The buttons :func:`draw_step_help` draws for *child*."""
+    window = getattr(child, "help_window", None) or getattr(child, "help", None)
+    return (["step_help"] if hasattr(window, "show") else []) + (
+        ["step_guide"] if getattr(child, "tour", None) is not None else []
+    )
+
+
 def draw_step_help(child, item_rects: dict, example: bool = False) -> None:
     """Step help and Step guide beside the name of the step a collection shows (:func:`mark_step`:
     the step draws none); with *example* also its Load example, where the collection has none."""
@@ -183,6 +188,7 @@ def draw_step_help(child, item_rects: dict, example: bool = False) -> None:
         im.same_line()
         if action_button("example", enabled=not getattr(child, "running", False)):
             load()
+            example_in_use(child)
         item_rects["load_example"] = im.get_item_rect()
 
 
@@ -274,7 +280,7 @@ class ToolHubApp(ImApp):
         self.status = "Ready"
         self.item_rects: dict[str, tuple] = {}
         self.resolver = resolver
-        self.child_box = (230.0, HEADER, 970.0, 688.0)
+        self.child_box = (RAIL_WIDTH, 40.0, 970.0, 688.0)  # until the first frame measures it
         self._painter = None
         self._child_focus = False
         #: Key -> the tool that took its press: the release goes there, even after a switch.
@@ -477,9 +483,8 @@ class ToolHubApp(ImApp):
         from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 
         editors = []
-        # A step may keep its editor one nesting level deep (BVA's native app inside
-        # its compatibility wrapper), so search the child, its tool/controller and
-        # every object it directly holds.
+        # A step may keep its editor one nesting level deep, so search the child, its
+        # tool/controller and every object it directly holds.
         owners = [child, getattr(child, "tool", None), getattr(child, "controller", None)]
         if hasattr(child, "__dict__"):
             owners += [v for v in vars(child).values() if hasattr(v, "__dict__")]
@@ -565,7 +570,7 @@ class ToolHubApp(ImApp):
         if 0 <= index < len(roles):
             self.select(roles[index])
 
-    # ── Next runs the step, >> walks the rest (the Qt rail's Next and fast-forward) ─────────────────────────────────
+    # ── Next runs the step, >> walks the rest ────────────────────────────────────
 
     def _busy(self) -> bool:
         return bool(self.child and getattr(self.child, "running", False))
@@ -813,7 +818,11 @@ class ToolHubApp(ImApp):
                 self._rail(left)
         im.end()
 
-        header = self._header_height(width - left)
+        bar = strip_height()
+        text, warning = self._header_text()
+        actions = ["step_help"] + (["step_guide"] if self.child_has_guide() else [])
+        name = tr(self.panel["name"]) if self.panel else ""
+        header = header_height(name, actions, text, width - left)
         im.set_next_window_pos((left, 0), im.Cond.ALWAYS)
         im.set_next_window_size((width - left, header), im.Cond.ALWAYS)
         if begin_with_margin(
@@ -821,7 +830,8 @@ class ToolHubApp(ImApp):
             flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE,
         ):
             if self.panel:
-                im.text_unformatted(tr(self.panel["name"]))
+                im.align_text_to_frame_padding()
+                im.text_unformatted(name)
                 im.same_line()
                 if action_button("step_help", id="tool_help"):
                     self.show_child_help()
@@ -831,18 +841,14 @@ class ToolHubApp(ImApp):
                     if action_button("step_guide", id="tool_guide"):
                         self.start_child_guide()
                     self.item_rects["tool_guide"] = im.get_item_rect()
-                text, warning = self._header_text()
+                if text:
+                    header_text(text, _style.TEXT_WARNING if warning else None)
                 if warning:
-                    im.push_style_color(im.Col.TEXT, _style.TEXT_WARNING)
-                    im.text_wrapped(text)
-                    im.pop_style_color(1)
                     self.item_rects["maturity"] = im.get_item_rect()
-                else:
-                    im.text_wrapped(text)
         im.end()
-        self.child_box = (left, header, max(1.0, width - left), max(1.0, height - header - BAR))
-        im.set_next_window_pos((left, height - BAR), im.Cond.ALWAYS)
-        im.set_next_window_size((width - left, BAR), im.Cond.ALWAYS)
+        self.child_box = (left, header, max(1.0, width - left), max(1.0, height - header - bar))
+        im.set_next_window_pos((left, height - bar), im.Cond.ALWAYS)
+        im.set_next_window_size((width - left, bar), im.Cond.ALWAYS)
         if begin_with_margin(
             f"{self.title} status", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
@@ -854,6 +860,7 @@ class ToolHubApp(ImApp):
             gap = im.get_style().item_spacing[0]
             row = sum(button_width(text) + gap for text in captions)
             buttons_x = max(120.0, im.get_content_region_avail()[0] - row)
+            im.align_text_to_frame_padding()
             im.text_ellipsis(tr(self.status), buttons_x - 2.0 * im.get_style().item_spacing[0])
             self.item_rects["status"] = im.get_item_rect()
             im.same_line(buttons_x)
@@ -897,7 +904,7 @@ class ToolHubApp(ImApp):
             draw_opening(tr(self.panel["name"]), self.child_box, f"{self.title} opening")
         elif self.selected in self.errors:
             im.set_next_window_pos((left, header), im.Cond.ALWAYS)
-            im.set_next_window_size((width - left, height - header - BAR), im.Cond.ALWAYS)
+            im.set_next_window_size((width - left, height - header - bar), im.Cond.ALWAYS)
             if im.begin(f"{self.title} tool unavailable", flags=im.WindowFlags.NO_RESIZE):
                 im.text_wrapped(tr("The selected tool could not be opened."))
                 im.text_wrapped(tr(self.errors[self.selected]))
@@ -924,26 +931,16 @@ class ToolHubApp(ImApp):
             return f"{MATURITY[flags[0]][0]} {tr(message)}", True
         return tr(panel.get("description", "")), False
 
-    def _header_height(self, width: float) -> float:
-        """The header's height in a pane *width* wide: the name's row and the whole description."""
-        side, top = WINDOW_MARGIN
-        text = im.calc_text_size(
-            self._header_text()[0] or " ", wrap_width=max(1.0, width - 2.0 * side)
-        )[1]
-        return max(HEADER, 2.0 * top + im.get_frame_height_with_spacing() + text)
-
     def _names_width(self) -> float:
         """The rail's width in which every step's name can be read, also with its check behind it.
 
         Over the steps of both modes, so that Advanced does not move the tool."""
-        longest = max(
-            (
-                im.calc_text_size(self._step_name(p["role"]) + _marker(p) + " ✓")[0]
-                for p in self.tools
-            ),
-            default=0.0,
+        buttons = ["help", "guide"] + (["example"] if hasattr(self, "load_example") else [])
+        width = names_width(
+            [self._step_name(p["role"]) + _marker(p) + " ✓" for p in self.tools],
+            [action_caption(key) for key in buttons],
         )
-        return min(max(RAIL_WIDTH, longest + RAIL_AROUND), RAIL_WIDEST)
+        return min(width, RAIL_WIDEST)
 
     def _rail(self, left: float) -> None:
         """The rail unfolded: help, guide, example, mode, the search field and the steps by name."""
@@ -999,7 +996,7 @@ class ToolHubApp(ImApp):
             if im.selectable(
                 tr(panel["name"]) + _marker(panel) + "##" + panel["role"],
                 self.selected == panel["role"],
-                size=(im.get_content_region_avail()[0], 28),
+                size=(im.get_content_region_avail()[0], 0.0),
                 icon=panel.get("icon"),
             ):
                 self.select(panel["role"])
@@ -1218,4 +1215,4 @@ class ToolHubApp(ImApp):
         self._setup_handed.clear()
 
 
-__all__ = ["BAR", "HEADER", "ToolHubApp", "plugin_factory"]
+__all__ = ["ToolHubApp", "plugin_factory"]

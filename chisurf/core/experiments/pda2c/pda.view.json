@@ -18,8 +18,7 @@
             "2 \u2014 PDA (S1S2 histogram)",
             "3 \u2014 PDA3c (burst table)"
           ],
-          "description": "Defaults to the number of configured detection-channel groups, so a three-colour setup selects PDA3c on its own. Changing it rebuilds the detector rows and re-derives the micro-time windows, because a window is a detector's photon selection at two colours and an excitation period at three.",
-          "rebuild_on_change": true
+          "description": "Defaults to the number of configured detection-channel groups, so a three-colour setup selects PDA3c on its own. Changing it rebuilds the detector rows and re-derives the micro-time windows, because a window is a detector's photon selection at two colours and an excitation period at three."
         }
       ]
     },

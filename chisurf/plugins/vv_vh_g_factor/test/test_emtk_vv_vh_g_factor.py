@@ -586,6 +586,16 @@ def test_the_trace_checkboxes_hide_and_show_traces(ui, files):
     )
 
 
+def test_the_rows_of_trace_checkboxes_follow_each_other(ui, files):
+    """An empty line stood between the two rows of check boxes, and another below them."""
+    loaded(ui, files)
+    at = {t[5]: t[1] for t in ui.draw().texts}
+    labels = ("Fast reference", "Slow reference", "Sample", "Raw", "Corrected", "Log counts")
+    rows = sorted({at[label] for label in labels})
+    assert len(rows) > 1  # the window is too narrow for one row
+    assert max(np.diff(rows)) < 1.5 * min(np.diff(rows)) and max(np.diff(rows)) < 27
+
+
 def test_the_wheel_zooms_the_decay_plot(ui, files):
     loaded(ui, files)
     ui.draw(3)

@@ -1,4 +1,4 @@
-"""The Qt-free view model behind the project browser window: what the specs of ``project_browser_emtk.view.json`` read and call."""
+"""The GUI-free view model behind the project browser window: what the specs of ``project_browser.view.json`` read and call."""
 
 from __future__ import annotations
 
@@ -69,9 +69,6 @@ class ProjectPanel:
         lambda s: s.app.column_shown("show_status"),
         lambda s, v: setattr(s.app, "show_status", bool(v)),
     )
-
-    def columns_changed(self, *_value) -> None:
-        """The Show ID / Show status toggles: the table re-reads :meth:`browser_columns` on the next frame."""
 
     def browser_columns(self) -> list[dict]:
         """The columns of the project table; ID and Status only while their toggles are on."""

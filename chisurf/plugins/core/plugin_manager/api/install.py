@@ -196,7 +196,6 @@ def _archive_package_name(tree: pathlib.Path, candidate: str) -> str:
         return candidate
     names: set[str] = set()
     for entrypoint in (
-        manifest.entrypoints.gui,
         manifest.entrypoints.cli,
         manifest.entrypoints.services,
         manifest.entrypoints.emtk,
@@ -273,22 +272,19 @@ def _inspect_folder(
 
     manifest_path = tree / "manifest.json"
     if not manifest_path.is_file():
-        plan.warnings.append(
-            "no manifest.json -- the plugin will be read through the legacy "
-            "__init__.py scan and cannot declare dependencies or maturity"
-        )
-    else:
-        try:
-            data = json.loads(manifest_path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-            plan.problems.append(f"manifest.json is not readable JSON: {exc}")
-            return plan
-        from chisurf.core.plugin.manifest import validate_manifest
+        plan.problems.append("not a plugin: no manifest.json in the chosen folder")
+        return plan
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        plan.problems.append(f"manifest.json is not readable JSON: {exc}")
+        return plan
+    from chisurf.core.plugin.manifest import validate_manifest
 
-        errors = validate_manifest(data)
-        if errors:
-            plan.problems.append("manifest.json is invalid: " + "; ".join(errors))
-            return plan
+    errors = validate_manifest(data)
+    if errors:
+        plan.problems.append("manifest.json is invalid: " + "; ".join(errors))
+        return plan
 
     plan.overwrites = plan.destination.exists()
     try:

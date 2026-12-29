@@ -66,7 +66,7 @@ effect when that sweep returns. Closing the tool also requests cancellation.
 | Menu path | Spectroscopy → Single-Molecule → **Intensity trace** |
 | Categories | Spectroscopy, Single-Molecule |
 | Version | 1.0.0 |
-| Surfaces | emtk, script |
+| Surfaces | emtk |
 
 ## Parameters
 

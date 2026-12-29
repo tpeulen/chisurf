@@ -530,20 +530,3 @@ class SetupQualityModel:
                 }
             )
         return rows
-
-    def history_graph_data(self):
-        """Extract historical calibration metrics across dates for plotting."""
-        records = self.history.records()
-        dates, cpm_bright, v_eff, dyes = [], [], [], []
-        for i, r in enumerate(records):
-            ts = r.get("timestamp_utc", "")[:10]
-            dates.append(f"{ts} (#{i + 1})")
-            cpm_bright.append(r.get("brightness_cps", 0) / 1000.0)
-            prov = r.get("provenance", {})
-            v = prov.get("v_eff_fl")
-            if v is None:
-                tau_ms = r.get("tau_diff_s", 0) * 1000.0
-                _, _, v = compute_confocal_parameters(r.get("dye", "Rh110"), 22.0, tau_ms, 5.0)
-            v_eff.append(float(v) if v is not None and math.isfinite(v) else 0.0)
-            dyes.append(r.get("dye", ""))
-        return dates, cpm_bright, v_eff, dyes

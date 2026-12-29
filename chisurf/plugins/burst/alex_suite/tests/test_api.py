@@ -1,8 +1,8 @@
 """The ALEX Suite's own analyses, against data whose answer is known.
 
-Nothing here touches Qt. The three things this plugin computes that no other
+The three things this plugin computes that no other
 ChiSurf tool does — the ALEX period, the shared-shape titration fit and the
-legacy CSV layout — are checked against synthetic data with a planted answer,
+CSV files of ALEX-Suite — are checked against synthetic data with a planted answer,
 because "it produced numbers" is not a test of any of them.
 """
 
@@ -16,7 +16,7 @@ import pytest
 from chisurf.plugins.burst.alex_suite.api import (
     Condition,
     Corrections,
-    LegacyExport,
+    CsvParts,
     Metadata,
     Thresholds,
     build_stack,
@@ -24,7 +24,7 @@ from chisurf.plugins.burst.alex_suite.api import (
     fit_binding,
     fit_shared_gaussians,
     run_titration,
-    write_legacy_export,
+    write_alex_csvs,
 )
 
 
@@ -193,19 +193,19 @@ def test_a_titration_needs_more_than_one_condition():
         build_stack(_series(concentrations=(0.0,)))
 
 
-# ── the legacy export ───────────────────────────────────────────────────
+# ── the CSV files of ALEX-Suite ───────────────────────────────────────────────
 
 
-def test_legacy_export_writes_the_five_files_with_their_section_headers(tmp_path):
+def test_the_csv_export_writes_the_five_files_with_their_section_headers(tmp_path):
     """The layout is the contract: five files, quoted, with the old headers."""
     table = burst_table(2000, 0.45)
     histograms = es_histograms(table, thresholds=Thresholds(total_min=0), bins=(51, 51))
-    written = write_legacy_export(
+    written = write_alex_csvs(
         tmp_path / "run",
         histograms,
         metadata=Metadata(sample_name="dsDNA", buffer="TE"),
         search_parameters={"min_photons": 30},
-        parts=LegacyExport(original_bursts=True),
+        parts=CsvParts(original_bursts=True),
         burst_table=table,
     )
     names = [p.name for p in written]
@@ -239,15 +239,15 @@ def test_legacy_export_writes_the_five_files_with_their_section_headers(tmp_path
     assert len(rows) == 1 + histograms.hist_2d.shape[0]
 
 
-def test_legacy_export_pads_a_fit_computed_on_another_grid(tmp_path):
+def test_the_csv_export_pads_a_fit_computed_on_another_grid(tmp_path):
     """A short fit column pads rather than truncating the histogram beside it."""
     histograms = es_histograms(
         burst_table(500, 0.5), thresholds=Thresholds(total_min=0), bins=(31, 31)
     )
-    write_legacy_export(
+    write_alex_csvs(
         tmp_path / "run",
         histograms,
-        parts=LegacyExport(metadata=False, s_histogram=False, histogram_2d=False),
+        parts=CsvParts(metadata=False, s_histogram=False, histogram_2d=False),
         e_fit=np.ones(5),
     )
     with open(tmp_path / "run_hist_E.csv", newline="") as handle:
@@ -256,14 +256,14 @@ def test_legacy_export_pads_a_fit_computed_on_another_grid(tmp_path):
     assert rows[-1][2] == "0.0"
 
 
-def test_legacy_export_refuses_to_invent_a_burst_table(tmp_path):
+def test_the_csv_export_refuses_to_invent_a_burst_table(tmp_path):
     """Asking for the bursts without giving them is an error, not an empty file."""
     histograms = es_histograms(burst_table(100, 0.5), thresholds=Thresholds(total_min=0))
     with pytest.raises(ValueError, match="original_bursts"):
-        write_legacy_export(
+        write_alex_csvs(
             tmp_path / "run",
             histograms,
-            parts=LegacyExport(
+            parts=CsvParts(
                 metadata=False,
                 e_histogram=False,
                 s_histogram=False,

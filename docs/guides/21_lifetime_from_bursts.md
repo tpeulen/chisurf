@@ -617,8 +617,8 @@ background wherever available.
 
 The input of the tool alone is the `.pto` container of a measurement, with the
 bursts that Burst Selection stored in it: drop it on the ChiSurf window, select it in
-the **Input** section and press **Use selected**. A `.bur` folder is no input: open the
-photon file in Burst Analysis and search the bursts there. The **Runs** table under the burst files lists the burst
+the **Input** section and press **Use selected**. A burst folder of another program (`.bur`
+files) is imported first: drop it on the ChiSurf window, and its bursts are in a container. The **Runs** table under the burst files lists the burst
 searches stored in the container; the run you click is the burst table that is
 fitted, over the photons stored in the same file (a bare container opens its
 newest run). Every finished **Fit bursts** writes the per-detector fits at once
@@ -629,8 +629,8 @@ with the pooled states and the IRF/background curves (`<run>/irf G|G`). So ndX
 opens the run with `Tau (G|G)`, `Tau (R|G)`, `Tau (R|R)`, `gamma`, `r0`, `2I*`
 ... beside the burst columns, the workspace lists them under that run, and a new
 search (another run) does not inherit them; a refit replaces them. **Save
-results** writes them again. **Export legacy...** in the PTO inspector makes
-`bg4`/`br4` folders on request. **Split by H2MM state** reads
+results** writes them again. **File → Data → Burst folder export** writes them as
+`bg4`/`br4` tables for other programs. **Split by H2MM state** reads
 the H2MM run that is stored in the container.
 
 Saved detector definitions carry LUTs and channel shifts to the photon reader.
@@ -644,10 +644,10 @@ so **Save results** cannot relabel earlier results as a different model.
 from chisurf.plugins.burst.burst_mle_analysis.demo import SETUP, make_demo
 from chisurf.plugins.burst.burst_mle_analysis.engine import MleSession
 
-bur = make_demo("/tmp/burst-mle-demo")
+run = make_demo("/tmp/burst-mle-demo")  # synthetic_mle.pto/demo
 session = MleSession()
 session.set_definition(SETUP)
-session.add_burst_files([bur])
+session.add_burst_files([run])
 session.set_model("fit24")
 session.auto_extract()
 rows = session.run_batch(max_workers=1)
@@ -690,7 +690,7 @@ estimated IRF and background leave over. Measure them before reading more into i
 **Load example** (16 synthetic bursts, 2 ns input lifetime), then **Auto
 IRF/background** and **Fit bursts** with the model the window starts with
 (PhotonMLE): the decay fit gives 2.014 ns, the lifetimes of the single bursts
-have a median of 2.07 ns. Finite counts, the fit
+have a median of 2.00 ns. Finite counts, the fit
 window and the estimated IRF keep the recovery from being exact. The photons of
 the example are not polarised: r0 is 0, and rho is held fixed.
 ```
@@ -814,7 +814,8 @@ Two practical points:
 * A burst split by colour *and* state holds far fewer photons than the whole
   burst, so the per-state passes have their own floor, **State min photons**. Below it the
   row is still written, with the photon counts and an empty fit — never omitted,
-  because a missing row would shift every later burst against the `.bur` grid.
+  because the exported tables of a burst folder are matched to the bursts by their
+  row, and a missing row would shift every later burst.
 * Photons H2MM did not assign to any state (outside a burst, or dropped by its
   stream definitions) take part in the all-photon fit only.
 

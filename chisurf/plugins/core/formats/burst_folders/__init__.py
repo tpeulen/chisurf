@@ -1,4 +1,4 @@
-"""The formats plugin's burst-folder import: legacy burstwise analysis folders
+"""The formats plugin's burst-folder import: burst folders
 (bi4_bur/bg4/br4/BIDs/Info/.mti) into one .pto per measurement, its TTTR files included."""
 
 from __future__ import annotations
@@ -7,14 +7,14 @@ import re
 from pathlib import Path
 from typing import Callable
 
-from chisurf.plugins.core.formats.fluorescence.burstwise_import import (
-    BurstwiseImportError,
+from chisurf.plugins.core.formats.fluorescence.burst_folder_import import (
+    BurstFolderImportError,
     ImportReport,
     convert_folder,
     dictionary_columns,
     parse_info,
     parse_mti,
-    read_legacy_table,
+    read_burst_folder_table,
     rename_columns,
     scan_folder,
 )
@@ -172,7 +172,7 @@ def create_auto_resolver(
 
 
 __all__ = [
-    "BurstwiseImportError",
+    "BurstFolderImportError",
     "ImportReport",
     "convert_folder",
     "create_auto_resolver",
@@ -181,7 +181,7 @@ __all__ = [
     "dictionary_columns",
     "parse_info",
     "parse_mti",
-    "read_legacy_table",
+    "read_burst_folder_table",
     "rename_columns",
     "scan_folder",
 ]

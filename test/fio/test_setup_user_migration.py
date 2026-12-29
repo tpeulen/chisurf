@@ -1,23 +1,20 @@
-"""Tests for per-user detector-setup migration and ownership (PRD-04 Sidequest S1-S5).
+"""Tests for the ownership of detector setups (PRD-04 Sidequest S1-S5).
 
 Ensures:
 - S5-1: Two users with same-named setups keep distinct, non-colliding rows.
-- S5-2: Per-user migration from ``detector_setups.json`` is idempotent.
 - S5-3: ``load_detector_setups()`` for user A excludes user B's private setups.
 - S5-4: A setup saved by a logged-in user records that user as owner.
-- S5-5: No-login/default-user path still migrates and loads setups.
+- S5-5: A save without a logged-in user works.
 """
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from mmfdb.repository import MFDatabase
 
 from chisurf.core.data_io.detector_setups import (
     _load_mmfdb_detector_setups,
-    _migrate_json_setups_to_mmfdb,
     _save_setup_row,
     save_detector_setups,
     setup_id_for_name,
@@ -32,14 +29,6 @@ def _fresh_db(tmp_path: Path, name: str = "test.db") -> MFDatabase:
     """Open a fresh MFDatabase at a temporary path."""
     db = MFDatabase(str(tmp_path / name))
     return db
-
-
-def _write_legacy_json(path: Path, setups: dict, last_used: str = "") -> None:
-    """Write a fake ``detector_setups.json`` file."""
-    data: dict = {"setups": setups}
-    if last_used:
-        data["last_used"] = last_used
-    path.write_text(json.dumps(data, indent=2))
 
 
 # ---------------------------------------------------------------------------
@@ -86,69 +75,6 @@ def test_same_name_different_users_no_collision(tmp_path: Path) -> None:
         assert alice_row["created_by_user_id"] == alice
         assert bob_row["created_by_user_id"] == bob
         assert alice_row["setup_id"] != bob_row["setup_id"]
-    finally:
-        db.close()
-
-
-# ---------------------------------------------------------------------------
-# S5-2: Per-user migration is idempotent
-# ---------------------------------------------------------------------------
-
-
-def test_per_user_migration_idempotent(tmp_path: Path) -> None:
-    """Re-running migration for the same user adds nothing."""
-    db = _fresh_db(tmp_path)
-    try:
-        user_id = "user_default"
-        legacy = tmp_path / "detector_setups.json"
-        _write_legacy_json(
-            legacy,
-            {"My Setup": {"detectors": {"green": {"chs": [0]}}, "windows": {"p": (0, 1)}}},
-            last_used="My Setup",
-        )
-
-        # First migration
-        _migrate_json_setups_to_mmfdb(db, legacy, user_id=user_id)
-        count_after_first = len(db.list_setups())
-
-        # Second migration — should be idempotent
-        _migrate_json_setups_to_mmfdb(db, legacy, user_id=user_id)
-        count_after_second = len(db.list_setups())
-
-        assert count_after_first == count_after_second, (
-            f"Migration added {count_after_second - count_after_first} extra rows"
-        )
-        assert count_after_first >= 1
-    finally:
-        db.close()
-
-
-def test_different_user_gets_separate_migration(tmp_path: Path) -> None:
-    """Migrating for user B when user A already imported adds user B's setups."""
-    db = _fresh_db(tmp_path)
-    try:
-        alice = "user_alice"
-        bob = "user_bob"
-        for uid in (alice, bob):
-            db.conn.execute(
-                "INSERT OR IGNORE INTO flr_sample_users (user_id, user_uuid, display_name) "
-                "VALUES (?, ?, ?)",
-                (uid, f"00000000-0000-0000-0000-{uid.replace('user_', '')}", uid),
-            )
-
-        legacy = tmp_path / "detector_setups.json"
-        _write_legacy_json(legacy, {"Shared": {"detectors": {}, "windows": {}}})
-
-        _migrate_json_setups_to_mmfdb(db, legacy, user_id=alice)
-        alice_count = len([s for s in db.list_setups() if s.get("created_by_user_id") == alice])
-
-        _migrate_json_setups_to_mmfdb(db, legacy, user_id=bob)
-        bob_count = len([s for s in db.list_setups() if s.get("created_by_user_id") == bob])
-        total = len(db.list_setups())
-
-        assert alice_count >= 1, "Alice should have imported setups"
-        assert bob_count >= 1, "Bob should have imported setups"
-        assert total >= 2, "Both users' setups should coexist"
     finally:
         db.close()
 
@@ -272,34 +198,6 @@ def test_save_records_owner(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 # S5-5: No-login / default-user path still works
 # ---------------------------------------------------------------------------
-
-
-def test_default_user_migration_and_load(tmp_path: Path) -> None:
-    """Single-user / no-login install still migrates and loads setups."""
-    db = _fresh_db(tmp_path)
-    try:
-        user_id = "user_default"
-        legacy = tmp_path / "detector_setups.json"
-        _write_legacy_json(
-            legacy,
-            {"Default": {"detectors": {}, "windows": {"p": (0, 1)}}},
-        )
-
-        # Migrate via the internal function (simulates the default-user path)
-        _migrate_json_setups_to_mmfdb(db, legacy, user_id=user_id)
-        loaded = _load_mmfdb_detector_setups(db, user_id=user_id)
-
-        assert "Default" in loaded.get("setups", {}), (
-            "Default user should be able to load setups after migration"
-        )
-
-        # Verify owner is recorded as user_default
-        setup_id = setup_id_for_name("Default", user_id=user_id)
-        row = db.get_setup(setup_id)
-        assert row is not None
-        assert row["created_by_user_id"] == user_id
-    finally:
-        db.close()
 
 
 def test_save_no_login_still_works(tmp_path: Path) -> None:

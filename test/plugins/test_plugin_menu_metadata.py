@@ -1,7 +1,7 @@
 """Tree-wide guards on the menu path a plugin manifest declares.
 
-``display_name`` is the one live identity field: the manifest wins over the
-legacy module-level ``name`` (:func:`chisurf.plugins._read_manifest_metadata`),
+``display_name`` is the one identity field
+(:func:`chisurf.plugins._read_manifest_metadata`),
 and its ``:``-separated segments are what the ribbon and the generated plugin
 catalogue group by. A manifest that omits the path does not fail — it lands in
 a fallback bucket (``Main`` in the ribbon, ``Uncategorized`` in the catalogue),

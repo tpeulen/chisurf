@@ -373,7 +373,7 @@ def test_the_wheel_steps_a_shift_field(computed):
 def test_the_output_name_is_typed_and_polarization_and_autosave_are_set(loaded):
     loaded.type_into("output", "/tmp/x_decay.dat")
     assert loaded.app.model.output == "/tmp/x_decay.dat"
-    loaded.pick("polarization", "vv")
+    loaded.pick("polarization", "VV")
     assert loaded.app.model.polarization == "vv"
     loaded.click("auto_save")
     assert loaded.app.model.auto_save is False

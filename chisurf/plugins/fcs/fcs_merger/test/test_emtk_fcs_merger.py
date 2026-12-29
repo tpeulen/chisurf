@@ -369,3 +369,23 @@ def test_every_control_has_a_tooltip():
     assert all(b.get("description") for s in sections for b in s.get("buttons") or [])
     table = next(s for s in sections if s.get("key") == "data_table")
     assert all(c.get("tooltip") for c in table["options"]["columns"])
+
+
+def test_the_table_marks_the_curve_the_plot_highlights(folder):
+    """The first curve is drawn thick after loading; its row was not marked."""
+    app = _loaded(folder)
+    try:
+        table = app.form.tables["curve_rows"].control
+        assert app.model.selected == 0
+        assert table.selected_indices() == [0]
+        x, y = _cell(app, 3, "file")
+        _press(app, x, y)
+        assert app.model.selected == 3 and table.selected_indices() == [3]
+        app.selected = 1  # the host may choose too
+        _draw(app)
+        assert table.selected_indices() == [1]
+        app.model.toggle_curve(app.model.curve_rows()[1])  # new rows keep the mark
+        _draw(app)
+        assert table.selected_indices() == [1] and not app.model.use[1]
+    finally:
+        app.close()

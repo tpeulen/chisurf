@@ -1,15 +1,15 @@
-"""Reusable native detector setup / channel definition editor: one page, as the Qt page.
+"""Reusable native detector setup / channel definition editor: one page.
 
-The page is what the Qt ``DetectorWizardPage`` is, in one scroll and no tabs:
+The page, in one scroll and no tabs:
 
 * the **Setup row** (Setup choice, Save, Rename, Delete, Public, Calibration, ``?``): state and prompts in
   :class:`chisurf.emtk.channel_setup_bar.SetupToolbar`;
-* **TTTR Reading routine**: File Type (all container formats of tttrlib, as Qt lists them) with Read, macro and
+* **TTTR Reading routine**: File Type (all container formats of tttrlib) with Read, macro and
   micro time resolution, binning and the effective micro time in a two-column label/field grid, and the Plot
   toggle that opens the micro-time decay preview;
 * **PIE Windows** (folded at first) and **Detectors** (with the *Polarization resolved* switch in its header):
   real ``data_table`` tables (:class:`emtk.widgets.data_table.TableBinding`) whose cells are typed with Enter or a
-  click elsewhere to commit, read with the Qt range-text rules (``20:10``, ``5:5``, ``0:10;20:30``);
+  click elsewhere to commit, read with the range-text rules (``20:10``, ``5:5``, ``0:10;20:30``);
 * **LUT handling (TAC linearization)**: the gate, the Channel / LUT / Shift table, and Assign LUT..., Configure
   LUTs..., Adjust shifts...;
 * **Optical Setup...** at the bottom right.
@@ -44,7 +44,7 @@ from chisurf.emtk.channel_setup_bar import (
 )
 from chisurf.plugins.emtk_layout import action_button, action_caption
 
-#: The File Type choices, in the Qt order: Auto, then every container tttrlib reads.
+#: The File Type choices: Auto, then every container tttrlib reads.
 FILE_TYPES = (
     "Auto",
     "PTU",
@@ -62,16 +62,16 @@ FILE_TYPES = (
     "FLIMLABS-ITT1",
     "PTO",
 )
-#: The Microtime binning choices of the Qt combo.
+#: The Microtime binning choices.
 BINNINGS = ("1", "2", "4", "8", "16", "32", "64", "128")
-#: The collapsible sections, in drawing order, and whether each starts open (the Qt page folds PIE Windows).
+#: The collapsible sections, in drawing order, and whether each starts open.
 SECTIONS = (
     ("reading", mark("TTTR Reading routine"), True),
     ("windows", mark("PIE Windows"), False),
     ("detectors", mark("Detectors"), True),
     ("lut", mark("LUT handling (TAC linearization)"), True),
 )
-#: What the Qt page's help button shows.
+#: What the help button shows.
 HELP_TEXT = mark("""You can either load an existing detector Pulsed-Interleaved Excitation (PIE) window definition by choosing a saved setup, or define your own PIE and detector settings by editing the tables. New PIE windows and detectors are added with the Add buttons. Save stores the current configuration as a named setup; the Setup choice restores one.
 
 The TTTR Reading routine section sets the file type and the time resolution used when reading TTTR files; these settings are saved with the setup. Read loads a measurement and takes its timing from the header.
@@ -90,10 +90,10 @@ MIN_FIELD_W = 60.0
 
 
 # --------------------------------------------------------------------------- #
-# Qt's text rules
+# Text rules of ranges and channels
 # --------------------------------------------------------------------------- #
 def parse_ranges(text):
-    """Micro-time ranges from text, as the Qt table reads them.
+    """Micro-time ranges from text.
 
     Segments are split at ``,`` or ``;``; a segment is ``a:b``, ``a-b`` or a single ``a`` (the range ``a:a``);
     one that is not two integers is skipped; a reversed range is swapped.
@@ -127,7 +127,7 @@ def parse_ranges(text):
 
 
 def format_ranges(ranges):
-    """Micro-time ranges as the Qt table shows them: ``0:10, 20:30``."""
+    """Micro-time ranges as the table shows them: ``0:10, 20:30``."""
     try:
         return ", ".join(f"{int(low)}:{int(high)}" for low, high in ranges or [])
     except (TypeError, ValueError):
@@ -135,7 +135,7 @@ def format_ranges(ranges):
 
 
 def parse_channels(text):
-    """Routing channels from text, as the Qt table reads them: integers split at ``,`` or ``;``; any other text gives ``[]``."""
+    """Routing channels from text: integers split at ``,`` or ``;``; any other text gives ``[]``."""
     try:
         return [
             int(part.strip()) for part in str(text).replace(";", ",").split(",") if part.strip()
@@ -881,7 +881,6 @@ class ChannelDefinitionWidget:
     # ------------------------------------------------------------------ setup row
     def _setup_row(self):
         from emtk import im
-        from emtk.im_core import Col
 
         if not self.is_visible("setup_selection"):
             return
@@ -1193,7 +1192,7 @@ class ChannelDefinitionWidget:
         self._window_sig = _signature([self.model.data["windows"], self._compact])
 
     def edit_detector(self, record, key, value):
-        """A Detectors cell was committed: apply it with the Qt rules; a value Qt refuses keeps the old one."""
+        """A Detectors cell was committed: apply it with the text rules; a value they refuse keeps the old one."""
         name = record["id"]
         detectors = self.model.data["detectors"]
         info = detectors.get(name)
@@ -1295,8 +1294,6 @@ class ChannelDefinitionWidget:
         """Remember the Preview G target; calculator and delete buttons retain their row."""
         self._preview_detector = record["id"]
 
-    select_window = select_detector
-
     def select_lut(self, record):
         """Remember the channel Assign LUT and the LUT tools act on."""
         self.selected_channel = int(record["id"]) if isinstance(record, dict) else None
@@ -1331,7 +1328,7 @@ class ChannelDefinitionWidget:
         return [n for n in dn.DEFAULT_NAMES if n not in used]
 
     def add_window(self):
-        """Add a PIE window 0:2048 under an unused name, as Qt does."""
+        """Add a PIE window 0:2048 under an unused name."""
         windows = self.model.data["windows"]
         name, count = "New Window", 1
         while name in windows:
@@ -1953,7 +1950,7 @@ class ChannelDefinitionWidget:
             self._used(pressed)
 
     def assign_lut_dialog(self):
-        """Choose a LUT file for the selected channel row (Qt: 'Select a channel row first')."""
+        """Choose a LUT file for the selected channel row."""
         if self.selected_channel is None:
             self.status = tr("Assign LUT: select a channel row first.")
             return

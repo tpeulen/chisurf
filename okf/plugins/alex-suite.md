@@ -336,10 +336,10 @@ recovered 52.1 nM, Hill 1.05, populations at E = 0.212 / 0.671 (planted 0.22 /
 
 ```
 chisurf/plugins/burst/alex_suite/
-  api/         histograms.py, titration.py, convert.py, legacy_export.py  (Qt-free)
-  cli/main.py  csc alex-suite {alternation, histogram, titration}
+  api/         histograms.py, titration.py, convert.py, csv_export.py
+  cli/main.py  csc alex-suite {alternation, histogram, export-csv, titration}
   gui/         tool.py (the shell), alternation.py, titration*.py,
-               legacy_export_panel.py, help.md, guide.json
+               help.md, guide.json
   tests/
 ```
 

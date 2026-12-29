@@ -19,10 +19,7 @@ from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     button_row,
-    labelled,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -85,7 +82,6 @@ class PsfDeterminationApp(TourTarget, ImApp):
         self.window_size = window_size(spec, (1100, 720))
         self.panels = self.build_panels()
         self.forms = {n: FormState() for n in self.panels}
-        self.columns = {n: LabelColumn() for n in self.panels}
         self.help_window = EmTkHelpWindow(
             title="PSF determination: Help", resource=HERE / "help.md", owner=self
         )
@@ -151,31 +147,29 @@ class PsfDeterminationApp(TourTarget, ImApp):
                 "psf": "Pixel size, z step and the ROI cut around a bead for the 3-D Gaussian fit.",
                 "detection": "Thresholds that decide which bright regions count as beads.",
             }[key]
-            out[key] = layout_spec({"sections": [panel]})
-        out["beads"] = layout_spec(
-            {
-                "sections": [
-                    {
-                        "type": "panel",
-                        "title": "Beads",
-                        "description": "Walk through the detected beads; selecting one fits it and opens its z slice.",
-                        "sections": [
-                            {
-                                "type": "value",
-                                "attr": "bead_index",
-                                "label": "Bead index",
-                                "kind": "int",
-                                "style": "spin",
-                                "minimum": 0,
-                                "maximum": 100000,
-                                "step": 1,
-                                "description": "Zero-based index of the detected bead; selecting a bead fits it and opens its z slice.",
-                            }
-                        ],
-                    }
-                ]
-            }
-        )
+            out[key] = {"sections": [panel]}
+        out["beads"] = {
+            "sections": [
+                {
+                    "type": "panel",
+                    "title": "Beads",
+                    "description": "Walk through the detected beads; selecting one fits it and opens its z slice.",
+                    "sections": [
+                        {
+                            "type": "value",
+                            "attr": "bead_index",
+                            "label": "Bead index",
+                            "kind": "int",
+                            "style": "spin",
+                            "minimum": 0,
+                            "maximum": 100000,
+                            "step": 1,
+                            "description": "Zero-based index of the detected bead; selecting a bead fits it and opens its z slice.",
+                        }
+                    ],
+                }
+            ]
+        }
         return out
 
     def data(self, box):
@@ -242,11 +236,8 @@ class PsfDeterminationApp(TourTarget, ImApp):
         self.file_window.show()
 
     def form(self, name):
-        spec, column = self.panels[name], self.columns[name]
-        if not column.ready:
-            column.measure([f["label"] for f in labelled(spec["sections"])])
-        column.pad(spec["sections"])
-        draw_form(spec, self.model if name != "beads" else self.beads, self.forms[name])
+        model = self.model if name != "beads" else self.beads
+        draw_form(self.panels[name], model, self.forms[name])
 
     def do(self, key):
         _m = self.model
@@ -362,7 +353,7 @@ class PsfDeterminationApp(TourTarget, ImApp):
             im.end_tab_bar()
         axis = self.profile_axis
         if implot.begin_plot(axis + " profile", (-1, -1)):
-            implot.setup_axes(axis + (" [slices]" if axis == "z" else " [pixels]"), "Intensity")
+            implot.setup_axes(axis + (" (slices)" if axis == "z" else " (px)"), "Intensity")
             implot.setup_legend()
             for series in getattr(self.model, axis + "_profile_series")():
                 if series.get("no_line"):

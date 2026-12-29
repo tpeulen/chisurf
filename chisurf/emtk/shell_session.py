@@ -1,16 +1,15 @@
 """The emtk shell's session menus: project files, undo and redo, settings, and the close guard.
 
-What the Qt shell's *File*, *View*, *Macro* and *Settings* menus do, over the
-same project services:
+What the *File*, *View*, *Macro* and *Settings* menus do, over the project services:
 
 * **Project files** (:class:`ShellProject`): save, save under a new name, open,
   import, close, recent projects and the silent autosave, all as ``.cs.pto``
   through :mod:`chisurf.core.project.storage` and the session server's
   ``project.*`` RPCs (``project.capture``, ``project.load``,
   ``project.restore_payload``, ``session.restore``). The document identity and
-  the "is it modified?" baseline are the Qt shell's
+  the "is it modified?" baseline are a
   :class:`~chisurf.core.project.lifecycle.ProjectDocument`; a configured MMFDB
-  deployment saves versions instead, as there.
+  deployment saves versions instead.
 * **The close guard**: closing the window, *Quit*, *Open*, *Close Project* and
   *Reinitialize* ask **once** -- *Save* / *Don't Save* / *Cancel* when the
   session holds unsaved work, otherwise (on quit, with
@@ -21,7 +20,7 @@ same project services:
   added) records one step once the server is idle; a capture that equals the
   last one records nothing.
 * **The fit window's ×** asks, then removes the fit (with
-  ``gui.confirm_close_fit``), as the Qt fit window does.
+  ``gui.confirm_close_fit``).
 
 Questions are :class:`emtk.message_dialog.MessageDialogs`, which tests answer
 with :func:`emtk.message_dialog.auto_answer`.
@@ -100,7 +99,7 @@ def escape_pressed() -> bool:
     """Whether Escape was pressed this frame: it cancels the shell's modal file dialog.
 
     ``DialogWindow`` closes on Escape only under the pointer (right for a tool's window
-    among others); a file dialog over the whole shell is modal and, like Qt's, is
+    among others); a file dialog over the whole shell is modal and is
     cancelled by Escape wherever the pointer is.
     """
     from emtk import im_core
@@ -121,10 +120,8 @@ class _Job:
 
 def _goes_to_the_downloads(path: Path) -> bool:
     """Whether this is a web page, whose browser gets what is written to *path* as a download."""
-    try:
-        from emtk.web.outbox import expect
-    except ImportError:  # an emtk without it
-        return False
+    from emtk.web.outbox import expect
+
     return expect(str(path))
 
 
@@ -695,7 +692,7 @@ class ShellProject:
         """Run *then* once unsaved work is saved or given up -- after at most **one** question.
 
         *quitting* also asks "Quit ChiSurf?" (or the --app's name) for an empty session when
-        ``gui.confirm_close_program`` is on (the Qt close event's second branch).
+        ``gui.confirm_close_program`` is on.
         """
         if self.channel is None:
             then()
@@ -1291,7 +1288,7 @@ class ShellProject:
         self._quitting = False
 
     def guard_fit_windows(self) -> None:
-        """A fit window closed with its ×: ask, then remove the fit (Qt's fit window does this).
+        """A fit window closed with its ×: ask, then remove the fit.
 
         Runs before the data docks see the closed window. With
         ``gui.confirm_close_fit`` off the window just closes and the fit stays.
@@ -1447,7 +1444,7 @@ class ShellProject:
         return True
 
     def close_all_fits(self) -> bool:
-        """*Close all fits*: every fit leaves the session (no question, as in the Qt shell)."""
+        """*Close all fits*: every fit leaves the session (no question)."""
         uids = [row["uid"] for row in self.data.datasets.fits]
         if not uids:
             return False

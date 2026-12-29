@@ -11,8 +11,8 @@ from chisurf.core.experiments.tcspc import TCSPCReader
 from chisurf.emtk.reader_settings import ReaderSettingsApp
 
 
-def test_full_native_csv_view_renders_every_meaningful_legacy_control():
-    """No custom Qt leakage section or duplicate empty column combo is required."""
+def test_the_whole_csv_view_draws_every_control():
+    """Every control of the declaration is drawn, each once."""
     reader = TCSPCReader(record_provenance=False)
     app = ReaderSettingsApp(reader)
     driver = Driver(app, (900, 1050))

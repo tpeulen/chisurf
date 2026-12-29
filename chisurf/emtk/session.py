@@ -1,7 +1,7 @@
 """The emtk shell's session: an in-process ChiSurf server, the API facade over it and its event stream.
 
-The shell does not touch fits, datasets or parameters itself. It starts the same
-server the Qt shell embeds (:class:`chisurf.server.app.ChiSurfServer`, on a
+The shell does not touch fits, datasets or parameters itself. It starts
+the server (:class:`chisurf.server.app.ChiSurfServer`, on a
 thread, on ports nobody else listens on), talks to it through
 :class:`chisurf.core.api.ChiSurfAPI` in ``server`` mode -- every change is a
 JSON-RPC call -- and hears what changed through
@@ -37,7 +37,7 @@ import chisurf.core.server_events
 import chisurf.server.app
 import chisurf.server.session
 import chisurf.server.startup  # noqa: F401
-import chisurf.startup.services
+import chisurf.startup.services  # noqa: F401
 
 _log = logging.getLogger("chisurf.emtk.session")
 
@@ -102,7 +102,7 @@ class ShellSession:
         return None
 
     def ensure_global_dataset(self) -> bool:
-        """Add the global-fit pseudo-dataset the Qt session always holds, unless it is there.
+        """Add the global-fit pseudo-dataset, unless it is there.
 
         A global fit is made on it (the *Global* experiment's models link the fits of
         other datasets). Returns whether one was added.
@@ -183,15 +183,14 @@ def start_session(
 
     The work is the ``surface="emtk"``, ``phase="splash"`` stage set declared in
     ``chisurf/startup/services.d/25_emtk_splash.json`` (the stage functions below), run by
-    the same :class:`~chisurf.startup.services.AppStartupServiceManager` that runs the Qt
-    window's splash stages; the shell's splash shows each stage's label and progress.
+    :class:`~chisurf.startup.services.AppStartupServiceManager`; the shell's splash shows
+    each stage's label and progress.
 
     Parameters
     ----------
     state : SessionState, optional
         The session the server owns; by default one sharing the process's
-        ``chisurf.fits`` / ``chisurf.imported_datasets`` lists, as the Qt shell's
-        embedded server does (plugins that still read those see the same data).
+        ``chisurf.fits`` / ``chisurf.imported_datasets`` lists (plugins that read those see the same data).
     host : str
         Loopback address.
     cmd_port, pub_port : int, optional
@@ -240,7 +239,7 @@ def start_session(
 
 
 def stage_experiments(context: Any) -> None:
-    """Register the experiments (readers and model classes) without their Qt widgets."""
+    """Register the experiments (readers and model classes)."""
     from chisurf.core.experiments.bootstrap import ensure_experiments_registered
 
     ensure_experiments_registered()

@@ -1,4 +1,4 @@
-"""Qt-free view-model backing the Burst Browser (AutoForm) tool.
+"""GUI-free view-model backing the Burst Browser (AutoForm) tool.
 
 :class:`BurstBrowserViewModel` reads burstwise ``.bur`` tables (merging the ``…4``
 companions — BVA ``bv4``, 2CDE ``2c4`` … — via
@@ -40,8 +40,6 @@ from chisurf.plugins.core.formats.fluorescence import burst_tree
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "gui" / "burst_browser.view.json"
-
 _ALL = "All"
 
 
@@ -53,13 +51,7 @@ def _stream_counts(values) -> np.ndarray:
 
 
 class BurstBrowserViewModel:
-    """State + logic for the Burst Browser (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``burst_browser.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
+    """State + logic for the Burst Browser (no GUI toolkit)."""
 
     def __init__(self) -> None:
         # Data state.

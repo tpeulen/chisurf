@@ -1,4 +1,3 @@
-import html
 import os
 import pathlib
 import shutil
@@ -49,10 +48,6 @@ def settings_paths() -> dict[str, pathlib.Path]:
     }
 
 
-def _html_code(text: object) -> str:
-    return f"<code>{html.escape(str(text))}</code>"
-
-
 def _close_db(db) -> None:
     """Best-effort close of an MMFDB handle opened for a read-only probe."""
     try:
@@ -66,8 +61,8 @@ def mmfdb_info() -> dict:
     """Return ``{'connected': bool, 'path': str}`` for the metadata database.
 
     The MMFDB is the authoritative store for detector/FCS setups (and more); when
-    it is reachable, the legacy JSON files are expected to be absent, so their
-    absence must not be reported as an error.
+    it is reachable, the JSON files that hold them without it are expected to be
+    absent, so their absence must not be reported as an error.
     """
     path = ""
     try:
@@ -91,8 +86,8 @@ def mmfdb_info() -> dict:
 def detector_setups_summary() -> dict:
     """Return ``{'count', 'store', 'detail'}`` for detector setups (read-only).
 
-    Prefers MMFDB (the authoritative store) and falls back to the legacy JSON
-    file, counting quietly without triggering the file-missing warning dialog or
+    Prefers MMFDB (the authoritative store) and falls back to the JSON file that
+    is used without it, counting quietly without triggering the file-missing warning dialog or
     any migration side effect.
     """
     try:
@@ -142,7 +137,7 @@ def fcs_setups_summary() -> dict:
 
     # The FCS loader is MMFDB-first with a quiet JSON fallback (no dialogs).
     try:
-        data = load_fcs_channel_setups(skip_migration=True)
+        data = load_fcs_channel_setups()
         n = len((data or {}).get("setups", {}) or {})
     except Exception:
         n = None
@@ -171,34 +166,11 @@ def _status_cells(label: str, status: str, color: str, detail: str = "") -> dict
     }
 
 
-def _cells_html(cells: dict) -> str:
-    """Render one status row (see :func:`_status_cells`) as an HTML table row."""
-    detail_cell = _html_code(cells["detail"]) if cells["detail"] else ""
-    return (
-        "<tr>"
-        f"<td style='padding:4px 10px 4px 0'>{html.escape(cells['item'])}</td>"
-        f"<td style='padding:4px 10px 4px 0; color:{cells['color']}; font-weight:600'>"
-        f"{html.escape(cells['status'])}</td>"
-        f"<td style='padding:4px 0 4px 0'>{detail_cell}</td>"
-        "</tr>"
-    )
-
-
-def _status_row(label: str, status: str, color: str, detail: str = "") -> str:
-    """Render one table row with a coloured status word and an optional detail cell."""
-    return _cells_html(_status_cells(label, status, color, detail))
-
-
 def _file_cells(label: str, ok: bool, detail: str = "") -> dict:
     """An OK/MISSING row, as data, for a genuinely file-backed setting."""
     return _status_cells(
         label, "OK" if ok else "MISSING", _OK_COLOR if ok else _MISSING_COLOR, detail
     )
-
-
-def _file_row(label: str, ok: bool, detail: str = "") -> str:
-    """Render an OK/MISSING row for a genuinely file-backed setting."""
-    return _cells_html(_file_cells(label, ok, detail))
 
 
 def _user_settings_cells(path) -> dict:
@@ -240,17 +212,11 @@ def _setups_cells(label: str, summary: dict) -> dict:
     return _status_cells(label, "none yet", _NEUTRAL_COLOR, "define one when needed")
 
 
-def _setups_row(label: str, summary: dict) -> str:
-    """Render an MMFDB-aware row for a setup type."""
-    return _cells_html(_setups_cells(label, summary))
-
-
 def status_cells() -> list[dict]:
     """Return the settings-files and setup-store status as rows of data.
 
     Setup types that live in the MMFDB (detectors, FCS channels) are reported by
-    their actual availability — not by the presence of a legacy JSON file — so a
-    connected MMFDB with setups never shows a misleading "MISSING" file.
+    their count in the store: an empty store is "none yet", never "MISSING".
     """
     p = settings_paths()
     mmfdb = mmfdb_info()
@@ -275,7 +241,7 @@ def status_cells() -> list[dict]:
         _file_cells("logs/", p["logs_dir"].is_dir(), str(p["logs_dir"])),
     ]
 
-    # Metadata store + the setup types it now backs (not plain files anymore).
+    # Metadata store and the setup types it holds.
     if mmfdb["connected"]:
         rows.append(_status_cells("Metadata store (MMFDB)", "connected", _OK_COLOR, mmfdb["path"]))
     else:
@@ -293,16 +259,6 @@ def status_cells() -> list[dict]:
 
     rows.append(_file_cells("Runtime settings", ok, "loaded" if ok else "not loaded"))
     return rows
-
-
-def build_status_html() -> str:
-    """Return an HTML table describing the settings files and setup stores."""
-    return (
-        "<h3>Settings status</h3>"
-        "<table style='border-collapse:collapse'>"
-        + "".join(_cells_html(row) for row in status_cells())
-        + "</table>"
-    )
 
 
 #: The optional dependencies the wizard reports: ``(module, what it is for)``.
@@ -328,29 +284,6 @@ def deps_cells() -> list[dict]:
             }
         )
     return rows
-
-
-def build_deps_html() -> str:
-    """Return an HTML table describing which optional dependencies are importable."""
-    rows = []
-    for cell in deps_cells():
-        extra = html.escape(cell["purpose"])
-        if cell["detail"]:
-            extra = f"{extra}<br/><span style='color:#666'>{html.escape(cell['detail'])}</span>"
-        rows.append(
-            "<tr>"
-            f"<td style='padding:4px 10px 4px 0'><code>{html.escape(cell['module'])}</code></td>"
-            f"<td style='padding:4px 10px 4px 0; color:{cell['color']}; font-weight:600'>"
-            f"{cell['status']}</td>"
-            f"<td style='padding:4px 0 4px 0'>{extra}</td>"
-            "</tr>"
-        )
-
-    return (
-        "<h3>Optional dependencies</h3>"
-        "<table style='border-collapse:collapse'>" + "".join(rows) + "</table>"
-        "<p style='color:#666'>Missing optional dependencies do not necessarily prevent ChiSurf from running, but some features may be disabled.</p>"
-    )
 
 
 def copy_defaults(overwrite: bool) -> tuple[bool, str]:

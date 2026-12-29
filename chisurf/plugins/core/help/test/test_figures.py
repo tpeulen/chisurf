@@ -1,6 +1,6 @@
 """How a figure is sized in the page, and opened out of it (emtk help browser).
 
-Ported from the retired Qt viewer's tests. Two defects this covers, both of which a construction
+Two defects this covers, both of which a construction
 test cannot see:
 
 * a plot narrower than the reading column was drawn at its own pixel size, so a 470-pixel figure

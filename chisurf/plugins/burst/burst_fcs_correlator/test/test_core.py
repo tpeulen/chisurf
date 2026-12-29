@@ -1,4 +1,4 @@
-"""Foundation tests: Qt-free core + in-process RPC client + manifest."""
+"""Foundation tests: GUI-free core, RPC services and manifest."""
 
 import pathlib
 
@@ -31,16 +31,22 @@ def test_settings_roundtrip():
     assert s2 == s
 
 
-def test_inprocess_rpc_client():
-    from chisurf.plugins.burst.burst_fcs_correlator.gui.client import BurstFcsClient
+def test_the_services_fit_a_curve():
+    from chisurf.core.plugin.client import InProcessClient
+    from chisurf.plugins.burst.burst_fcs_correlator.backend.services import register_services
+    from chisurf.server.dispatcher import ServiceDispatcher
+    from chisurf.server.session import SessionState
 
+    dispatcher = ServiceDispatcher(SessionState())
+    register_services(dispatcher)
+    client = InProcessClient(dispatcher)
     tau, g = _synthetic_curve(1.0)
-    client = BurstFcsClient()
-    r = client.fit_simple(tau.tolist(), g.tolist())
+    curve = {"tau": tau.tolist(), "g": g.tolist()}
+    r = client.call("burst_fcs.fit_simple", curve)
     assert r.get("ok") is True
     assert 0.5 < r["result"]["td"] < 2.0
 
-    r2 = client.fit_curve(tau.tolist(), g.tolist(), {"fit_mode": "simple"})
+    r2 = client.call("burst_fcs.fit_curve", {**curve, "settings": {"fit_mode": "simple"}})
     assert r2.get("ok") is True
     assert r2["result"]["fit_mode"] == "simple"
 
@@ -54,16 +60,6 @@ def test_manifest_loads_with_rpc_methods():
     assert m.id == "burst_fcs_correlator"
     names = {rpc.name for rpc in m.rpc_methods}
     assert {"burst_fcs.correlate_file", "burst_fcs.fit_simple"} <= names
-
-
-def test_legacy_helpers_shim_reexports():
-    from chisurf.plugins.burst.burst_fcs_correlator.helpers import (  # noqa: F401
-        correlate_single_burst,
-        open_tttr,
-        parse_bst_file,
-        parse_bur_file,
-        parse_channel_list,
-    )
 
 
 def test_the_simple_fit_is_finer_than_its_grid():

@@ -1,4 +1,4 @@
-"""Behaviour contracts of the native MMFDB Admin's eLabFTW panel (ported from the Qt ``ELabFTWView`` tests).
+"""Behaviour contracts of the native MMFDB Admin's eLabFTW panel.
 
 The app runs over a seeded temporary MMFDB; the eLabFTW calls of its client are replaced by
 a recording fake (no network), and the panel is typed into and pressed through the emtk

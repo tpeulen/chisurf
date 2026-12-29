@@ -1,10 +1,7 @@
-"""The Provenance Graph panel: a seed, its upstream / downstream / full graph, the export (Qt-free).
+"""The Provenance Graph panel: a seed, its upstream / downstream / full graph, the export (GUI-free).
 
-The Qt panel showed the edge table and the read-only node graph but kept the
-seed controls on a hidden legacy tab, and *Use as provenance seed* only switched
-panels without loading. Here the seed type and ID, the three loads and the two
-exports are in the panel, and a seed handed over from another panel loads the
-full graph at once. The graph is converted by
+The seed type and ID, the three loads and the two exports are in the panel; a seed
+handed over from another panel (*Use as provenance seed*) loads the full graph at once. The graph is converted by
 :func:`~..provenance_graph.mmfdb_graph_to_node_editor_graph` and drawn by the app.
 """
 

@@ -39,7 +39,6 @@ def _publish(controller, action, definition=None, error=None):
     if definition is not None:
         snapshot.detectors = copy.deepcopy(definition["detectors"])
         snapshot.windows = copy.deepcopy(definition["windows"])
-    snapshot._observers = []
     snapshot._written = "written-folder" if action == "fuse" else ""
     future = Future()
     if error is None:
@@ -68,20 +67,13 @@ def test_actual_demo_worker_replaces_measured_definition_and_apply_uses_demo(con
 
 
 @pytest.mark.parametrize("action", ["estimate", "fuse"])
-def test_successful_publication_refreshes_replaced_definition_before_notification(
-    controller, action
-):
+def test_successful_publication_refreshes_replaced_definition(controller, action):
     """Routing unchanged but new microtime gates/windows still replace the draft."""
     replacement = copy.deepcopy(MEASURED)
     replacement["detectors"]["G|G"]["micro_time_ranges"] = [[100, 400]]
     replacement["windows"] = {"prompt": [100, 400]}
-    observed = []
-    controller.model.add_observer(
-        lambda event: observed.append(json.loads(controller.channel_text))
-    )
     _publish(controller, action, replacement)
     assert json.loads(controller.channel_text) == replacement
-    assert observed == [replacement]
 
 
 @pytest.mark.parametrize("action", ["estimate", "fuse"])

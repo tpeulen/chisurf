@@ -130,18 +130,6 @@ class PQResReader:
         """Return non-internal tag names."""
         return [k for k in self.tags if not k.startswith("_")]
 
-    def read_raw_data(self):
-        """Read raw binary data starting at the data offset.
-
-        Returns
-        -------
-        bytes
-            Raw data after the header.
-        """
-        with open(self.filepath, "rb") as f:
-            f.seek(self.data_offset)
-            return f.read()
-
     def get_curves(self) -> dict[str, dict[str, Any]]:
         """Extract named X/Y curve data from the tag dictionary.
 

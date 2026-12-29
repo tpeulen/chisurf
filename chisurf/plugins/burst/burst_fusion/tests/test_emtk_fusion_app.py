@@ -69,7 +69,7 @@ def _check_summary(model):
         "Fused groups",
         "Largest fused",
         "Bursts fused",
-        "Window, ms",
+        "Window (ms)",
     ]
     stats = model.analysis.statistics
     assert rows["Bursts"]["before"] == str(stats["n_bursts_before"])
@@ -88,8 +88,7 @@ def test_the_demo_fuses_towards_the_declared_molecules(tmp_path, monkeypatch):
 
     from chisurf.plugins.burst.burst_fusion import demo
 
-    # A demo of its own: the cached one already holds fused folders from earlier runs, and the
-    # writer then picks a new name ("…_0") instead of overwriting.
+    # A demo of its own, in the test's folder.
     monkeypatch.setattr(
         demo, "make_demo", functools.partial(demo.make_demo, folder=tmp_path / "own")
     )

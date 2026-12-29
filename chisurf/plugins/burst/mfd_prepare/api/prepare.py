@@ -11,11 +11,11 @@ logger = logging.getLogger(__name__)
 
 
 def prepare_folder(request: PrepareRequest) -> PrepareResult:
-    """Prepare a burst run (``m000.pto/<run>``) or a legacy burst folder; return a JSON-serializable
+    """Prepare a burst run (``m000.pto/<run>``) or a burst folder; return a JSON-serializable
     result.
 
     Calls :func:`~chisurf.core.fluorescence.mfd.prepare.prepare_burst_folder`
-    and extracts the key diagnostics. No Qt, no DB.
+    and extracts the key diagnostics.
     """
     if not request.folder:
         return PrepareResult(error="No folder specified")

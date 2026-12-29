@@ -11,35 +11,6 @@ That is the ``1/2 chi2 - alpha S`` spelling of the weight, i.e.
 inversion seam, *with* the probability-simplex constraint. The solve runs in
 the shared compiled engine; the weight selection (a discrepancy criterion or
 an L-curve corner) stays here.
-
-This module carried its own damped exponential fixed-point iteration
-(``p = m * exp(-grad/alpha)``, renormalised) until 2026-09-02. It did not
-converge to the minimiser of the objective above at the weights this module
-actually sweeps: measured against an independent optimiser on a 120x60
-dipolar problem, the iteration at its shipped settings overshot the optimal
-``Q`` by **+187%** at ``alpha = 0.1``, **+990%** at ``0.01`` and **+4760%**
-at ``0.001``, agreeing only near ``alpha = 1``. Since the automatic weight
-grid is ``logspace(-3, 1.3)``, most of every sweep was scored on
-badly-solved inversions. The engine lands within 0.1% of the same referee
-across that whole grid.
-
-**It costs time, and the cost is the honest reason to read this twice.**
-Re-measured on that same 120x60 fixture: the engine is *slower* per solve
-(61 ms against 14 ms at ``alpha = 1e-3``, 16 ms against 0.6 ms at
-``alpha = 1``, where the old iteration hit its tolerance almost at once),
-and end-to-end ``maxent_distance_distribution`` is **2.1x slower** (414 ms
-against 196 ms for the discrepancy sweep, 450 ms against 223 ms for the
-L-curve sweep). That is a regression in wall-clock, taken deliberately:
-unlike the FCS MEM loop -- which is *correct* and merely runs a fixed count,
-and whose default therefore stays put under the owner's standing decision --
-this iteration was returning a different answer than the objective it
-documents, so the trade here is a wrong answer for a slower right one, not
-speed for tidiness.
-
-One user-visible consequence beyond the fix: with the sweep now scored on
-properly-solved inversions, ``method='lcurve'`` selects a different corner
-(``alpha = 0.18`` against ``0.0017`` on the fixture above). The
-``'discrepancy'`` default is unaffected (``alpha = 0.001`` either way).
 """
 
 from __future__ import annotations
@@ -57,9 +28,7 @@ def maxent_inversion(
     weights: np.ndarray | float,
     alpha: float,
     prior: np.ndarray | None = None,
-    p_init: np.ndarray | None = None,
     n_iter: int = 1000,
-    damping: float = 0.3,
     tol: float = 1e-10,
 ) -> np.ndarray:
     """Return MaxEnt probability masses ``p`` (``sum(p) = 1``) for ``K @ p = b``.
@@ -77,14 +46,8 @@ def maxent_inversion(
         Entropy regularisation weight (larger -> smoother/flatter).
     prior : numpy.ndarray, optional
         Prior masses ``m`` (the entropy reference measure); uniform when ``None``.
-    p_init : numpy.ndarray, optional
-        Accepted for call compatibility and ignored: the engine does not take
-        a warm start, and warm-starting the iteration this replaced made it
-        *worse* rather than better (it walked away from a good point), which
-        is part of how its non-convergence was found.
-    n_iter, damping, tol : int, float, float
+    n_iter, tol : int, float
         Iteration budget and convergence tolerance for the engine.
-        ``damping`` belonged to the replaced fixed point and is ignored.
 
     Returns
     -------
@@ -179,10 +142,8 @@ def maxent_distance_distribution(
         alphas = np.logspace(-3, 1.3, int(n_alpha))  # small -> large smoothing
         rho = np.empty(alphas.size)
         eta = np.empty(alphas.size)
-        masses: list[np.ndarray] = []
         for i, a in enumerate(alphas):
             p_i = maxent_inversion(K, b, w, a, prior=prior, n_iter=n_iter)
-            masses.append(p_i)
             rho[i] = float(np.linalg.norm(K @ p_i - b))
             eta[i] = float(np.linalg.norm(L @ p_i))
 
@@ -201,8 +162,8 @@ def maxent_distance_distribution(
             idx = int(ok.max()) if ok.size else int(np.argmin(rho))
 
         alpha = float(alphas[idx])
-        # Refine the chosen alpha with a longer, warm-started solve.
-        p = maxent_inversion(K, b, w, alpha, prior=prior, p_init=masses[idx], n_iter=n_iter * 3)
+        # Refine the chosen alpha with a longer solve.
+        p = maxent_inversion(K, b, w, alpha, prior=prior, n_iter=n_iter * 3)
         info = {"alphas": alphas, "rho": rho, "eta": eta, "corner": idx}
 
     # masses (sum=1) -> density, area-normalised on r with the trapezoidal rule

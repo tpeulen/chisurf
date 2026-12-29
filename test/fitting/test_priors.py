@@ -253,36 +253,36 @@ def test_plain_lsq_recovers_truth():
     fit = _make_linear_fit()
     fit.run()
     fit.run()
-    assert fit.model.parameter_dict["a"].value == pytest.approx(1.2, abs=1e-4)
-    assert fit.model.parameter_dict["c"].value == pytest.approx(3.1, abs=1e-4)
+    assert fit.model.parameters_dict["a"].value == pytest.approx(1.2, abs=1e-4)
+    assert fit.model.parameters_dict["c"].value == pytest.approx(3.1, abs=1e-4)
 
 
 def test_tight_gaussian_prior_biases_estimate():
     """A strong Gaussian prior far from the truth pulls the MAP estimate."""
     fit = _make_linear_fit(a_value=1.2)
-    a = fit.model.parameter_dict["a"]
+    a = fit.model.parameters_dict["a"]
     # Very tight prior centred at 2.0 (true value is 1.2).
     a.prior = _priors.NormalPrior(mu=2.0, sigma=1e-3)
     fit.run()
     fit.run()
     # The estimate is dragged strongly toward the prior mean.
-    assert fit.model.parameter_dict["a"].value == pytest.approx(2.0, abs=0.05)
+    assert fit.model.parameters_dict["a"].value == pytest.approx(2.0, abs=0.05)
 
 
 def test_loose_gaussian_prior_recovers_truth():
     """A very wide prior contributes negligibly; the data wins."""
     fit = _make_linear_fit(a_value=1.2)
-    a = fit.model.parameter_dict["a"]
+    a = fit.model.parameters_dict["a"]
     a.prior = _priors.NormalPrior(mu=2.0, sigma=1e6)
     fit.run()
     fit.run()
-    assert fit.model.parameter_dict["a"].value == pytest.approx(1.2, abs=1e-3)
+    assert fit.model.parameters_dict["a"].value == pytest.approx(1.2, abs=1e-3)
 
 
 def test_prior_does_not_change_reported_chi2_shape():
     """Reported chi² reflects data misfit only (priors excluded from get_chi2)."""
     fit = _make_linear_fit(a_value=1.2)
-    a = fit.model.parameter_dict["a"]
+    a = fit.model.parameters_dict["a"]
     a.prior = _priors.NormalPrior(mu=2.0, sigma=1e-3)
     fit.run()
     fit.run()
@@ -296,7 +296,7 @@ def test_prior_does_not_change_reported_chi2_shape():
 
 def test_lnprior_uses_parameter_priors():
     fit = _make_linear_fit(a_value=1.2)
-    a = fit.model.parameter_dict["a"]
+    a = fit.model.parameters_dict["a"]
     a.prior = _priors.NormalPrior(mu=0.0, sigma=1.0)
     values = fit.model.parameter_values
     lp = chisurf.core.fitting.fit.lnprior(values, fit)
@@ -400,12 +400,12 @@ def test_callback_prior_is_runtime_only_on_parameter():
 def test_callback_prior_enters_map_objective():
     """A callback prior contributes residuals to the fit like a distribution prior."""
     fit = _make_linear_fit(a_value=1.2)
-    a = fit.model.parameter_dict["a"]
+    a = fit.model.parameters_dict["a"]
     # Tight Gaussian-shaped callback centred at 2.0 (true value 1.2).
     a.prior = _priors.CallablePrior(lambda x: -0.5 * ((x - 2.0) / 1e-3) ** 2, mode=2.0)
     fit.run()
     fit.run()
-    assert fit.model.parameter_dict["a"].value == pytest.approx(2.0, abs=0.05)
+    assert fit.model.parameters_dict["a"].value == pytest.approx(2.0, abs=0.05)
 
 
 # --------------------------------------------------------------------------
@@ -416,8 +416,8 @@ def test_callback_prior_enters_map_objective():
 def test_prior_summary_separates_informative_from_bounds():
     """A bound is a uniform prior, but it contributes nothing to the objective."""
     fit = _make_linear_fit()
-    a = fit.model.parameter_dict["a"]
-    c = fit.model.parameter_dict["c"]
+    a = fit.model.parameters_dict["a"]
+    c = fit.model.parameters_dict["c"]
     a.prior = _priors.NormalPrior(mu=2.0, sigma=0.5)
     c.bounds = (0.0, 10.0)
     c.bounds_on = True
@@ -439,7 +439,7 @@ def test_posterior_summary_uses_the_covariance_when_no_scan_exists():
 
     assert a["method"] == "laplace"
     assert a["low"] < a["value"] < a["high"]
-    err = fit.model.parameter_dict["a"].error_estimate
+    err = fit.model.parameters_dict["a"].error_estimate
     # the 68 % interval of a normal distribution: +/- 0.99446 standard deviations
     assert a["high"] - a["low"] == pytest.approx(2.0 * 0.99446 * err, rel=1e-4)
 
@@ -447,7 +447,7 @@ def test_posterior_summary_uses_the_covariance_when_no_scan_exists():
 def test_posterior_summary_skips_fixed_parameters():
     fit = _make_linear_fit()
     fit.run()
-    fit.model.parameter_dict["c"].fixed = True
+    fit.model.parameters_dict["c"].fixed = True
 
     assert "c" not in {e["name"] for e in fit.posterior_summary()}
 
@@ -457,7 +457,7 @@ def test_posterior_summary_prefers_a_scan_over_the_covariance():
     fit = _make_linear_fit()
     fit.run()
     fit.run()
-    a = fit.model.parameter_dict["a"]
+    a = fit.model.parameters_dict["a"]
     a.scan_result = {
         "parameter_values": np.linspace(1.0, 1.4, 21),
         "chi2r": 1.0 + ((np.linspace(1.0, 1.4, 21) - 1.2) / 0.05) ** 2,
@@ -475,7 +475,7 @@ def test_posterior_summary_prefers_a_scan_over_the_covariance():
 
 def test_fit_str_reports_priors_and_intervals():
     fit = _make_linear_fit()
-    fit.model.parameter_dict["a"].prior = _priors.NormalPrior(mu=2.0, sigma=0.5)
+    fit.model.parameters_dict["a"].prior = _priors.NormalPrior(mu=2.0, sigma=0.5)
     fit.run()
     fit.run()
 

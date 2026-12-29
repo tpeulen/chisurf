@@ -501,19 +501,6 @@ class TCSPCSimulatorSetup(TCSPCReader):
             seed=self.seed,
         )
 
-    def simulate_aniso(
-        self,
-    ) -> typing.Tuple[np.ndarray, np.ndarray]:
-        """Return the ideal anisotropy decay r(t) of the rotation spectrum.
-
-        Returned on the simulation time axis; plotted next to the channels
-        (the VM decay itself carries no anisotropy, but r(t) is the sample's).
-        """
-        from chisurf.core.fluorescence.anisotropy.decay import anisotropy_rt
-
-        x = np.arange(int(max(1, self.n_tac)), dtype=float) * float(self.dt)
-        return x, anisotropy_rt(x, self.rotation_spectrum)
-
     def read(
         self, filename: str | None = None, *args, **kwargs
     ) -> chisurf.core.data.DataCurveGroup:

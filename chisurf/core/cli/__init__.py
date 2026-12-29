@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import ast
 import importlib
 import logging
 import pathlib
@@ -161,73 +160,17 @@ def _forward_plugin_cli(
     raise click.ClickException(f"Plugin CLI target '{module_path}:{attr_name}' is not callable")
 
 
-def _read_plugin_metadata(init_py: pathlib.Path) -> tuple[str | None, str | None, str | None]:
-    if not init_py.exists():
-        return None, None, None
-    # Parse the raw bytes so the PEP 263 coding cookie decides the encoding, the
-    # way the interpreter does on import; decoding as UTF-8 here dropped any
-    # plugin declaring another source encoding from ``csc`` without a word.
-    try:
-        source = init_py.read_bytes()
-    except Exception:
-        return None, None, None
-    try:
-        tree = ast.parse(source, filename=str(init_py))
-    except Exception:
-        return None, None, None
-    description = ast.get_docstring(tree) or "No description available."
-    plugin_name = None
-    cli_entrypoint = None
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Assign):
-            continue
-        for target in getattr(node, "targets", []):
-            if not isinstance(target, ast.Name):
-                continue
-            value = node.value
-            # A string literal is an ``ast.Constant``; the ``ast.Str`` alias has
-            # not been produced since 3.8 and is scheduled for removal.
-            if not (isinstance(value, ast.Constant) and isinstance(value.value, str)):
-                continue
-            if target.id == "name":
-                plugin_name = value.value
-            elif target.id == "cli_entrypoint":
-                cli_entrypoint = value.value.strip()
-    return plugin_name, description, cli_entrypoint
-
-
-def _read_manifest_cli(plugin_dir: pathlib.Path) -> tuple[str | None, str | None, str | None]:
-    """Return ``(cli_entrypoint, plugin_id, display_name)`` from a plugin manifest.
-
-    ``manifest.json`` is the plugin contract, so its ``entrypoints.cli`` and
-    ``display_name`` are the authoritative declarations; the module-level
-    ``cli_entrypoint`` and ``name`` assignments are the older, AST-scanned
-    convention kept as a fallback for plugins that ship no manifest. Reading the
-    manifest is a plain filesystem read — no plugin package is imported.
-    """
-    from chisurf.core.plugin.manifest import load_manifest
-
-    manifest = load_manifest(plugin_dir / "manifest.json")
-    if manifest is None:
-        return None, None, None
-    entry = manifest.entrypoints.cli
-    return (
-        entry.strip() if entry and entry.strip() else None,
-        manifest.id,
-        manifest.display_name or None,
-    )
-
-
 def _discover_plugin_metadata() -> Iterable[dict[str, object]]:
     """Yield metadata for built-in and user plugins **without importing packages**.
 
-    This function performs a pure filesystem + AST scan over the built-in
-    plugin tree (``chisurf/plugins``) and the user plugin directory
-    (``plugins`` in the settings folder). It never imports ``chisurf.plugins`` or any
-    individual plugin modules, so CLI startup does not trigger any GUI
-    initialization or heavy dependencies.
+    This function reads the ``manifest.json`` files of the built-in plugin tree
+    (``chisurf/plugins``) and the user plugin directory (``plugins`` in the
+    settings folder). It never imports ``chisurf.plugins`` or any individual
+    plugin modules, so CLI startup does not trigger any GUI initialization or
+    heavy dependencies.
     """
     from chisurf.core.plugin.discovery import PackageResolver
+    from chisurf.core.plugin.manifest import load_manifest
     from chisurf.core.settings.path_utils import get_path
 
     built_in_root = pathlib.Path(__file__).resolve().parents[2] / "plugins"
@@ -295,52 +238,30 @@ def _discover_plugin_metadata() -> Iterable[dict[str, object]]:
                 )
                 continue
 
-            plugin_name, description, cli_entrypoint = _read_plugin_metadata(init_py)
-            manifest_cli, plugin_id, display_name = _read_manifest_cli(init_py.parent)
-            if plugin_id:
-                if plugin_id in seen_ids:
-                    _LOG.warning(
-                        "Duplicate plugin id %r at %s ignored; using %s",
-                        plugin_id,
-                        init_py.parent,
-                        seen_ids[plugin_id],
-                    )
-                    continue
-                seen_ids[plugin_id] = init_py.parent
-            if plugin_id:
-                if cli_entrypoint and cli_entrypoint != manifest_cli:
-                    _LOG.warning(
-                        "Plugin '%s' declares two different CLI entry points "
-                        "(manifest %r, module %r); using the manifest.",
-                        module_path,
-                        manifest_cli,
-                        cli_entrypoint,
-                    )
-                cli_entrypoint = manifest_cli
-            # The manifest is the contract for the display name too, exactly as it
-            # is for the entry point above and as GUI discovery already reads it
-            # (``chisurf.plugins._read_manifest_metadata``). The module-level
-            # ``name`` literal is the older convention and only fills in for a
-            # plugin that ships no manifest.
-            plugin_name = display_name or plugin_name
-
-            # For CLI purposes we only care about packages that either
-            # advertise a human-readable plugin name or explicitly opt into
-            # the CLI (manifest ``entrypoints.cli`` or a module-level
-            # ``cli_entrypoint``). Plain namespace packages are skipped
-            # entirely so they are never touched during CLI startup.
-            if not plugin_name and not cli_entrypoint:
+            # A package without a manifest is not a plugin: a namespace package, a test
+            # folder, or a plugin its author has not finished.
+            manifest = load_manifest(init_py.parent / "manifest.json")
+            if manifest is None:
                 continue
+            if manifest.id in seen_ids:
+                _LOG.warning(
+                    "Duplicate plugin id %r at %s ignored; using %s",
+                    manifest.id,
+                    init_py.parent,
+                    seen_ids[manifest.id],
+                )
+                continue
+            seen_ids[manifest.id] = init_py.parent
 
             yield {
                 "module_path": module_path,
                 "module_name": parts[-1],
                 "package_dir": init_py.parent,
                 "source": source,
-                "plugin_name": plugin_name,
-                "description": description,
-                "cli_entrypoint": cli_entrypoint,
-                "plugin_id": plugin_id,
+                "plugin_name": manifest.display_name or None,
+                "description": manifest.description,
+                "cli_entrypoint": (manifest.entrypoints.cli or "").strip() or None,
+                "plugin_id": manifest.id,
             }
 
 
@@ -387,10 +308,8 @@ def _register_plugin_clis() -> None:
             )
             continue
 
-        # Derive a short help text from the plugin's docstring without
-        # importing the plugin. We use the first non-empty line of the
-        # description parsed from ``__init__.py``; if that is missing, fall
-        # back to the human-readable plugin name or the module name.
+        # The help text is the first line of the manifest's description; without
+        # one, the plugin's name.
         raw_desc = str(metadata.get("description") or "").strip()
         if raw_desc:
             summary_line = raw_desc.splitlines()[0].strip()

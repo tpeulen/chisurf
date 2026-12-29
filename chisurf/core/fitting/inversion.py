@@ -323,7 +323,7 @@ def _engine():
     Raises
     ------
     RuntimeError
-        If IMP.bff is not importable or predates ``maxent_invert``.
+        If IMP.bff is not importable.
     """
     try:
         import IMP.bff as bff
@@ -331,10 +331,6 @@ def _engine():
         raise RuntimeError(
             "regularised inversion needs IMP.bff, which is not importable"
         ) from error
-    if not hasattr(bff, "maxent_invert"):
-        raise RuntimeError(
-            "the installed IMP.bff has no maximum-entropy inversion (maxent_invert); rebuild it"
-        )
     return bff.maxent_invert
 
 

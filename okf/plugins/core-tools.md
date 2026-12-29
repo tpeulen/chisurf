@@ -272,30 +272,17 @@ the linking machinery itself belongs to [parameters](/subsystems/parameters.md).
 
 ### One emtk surface
 
-Since 2026-09-23 the whole window is **one emtk control** in a Qt host, on the
-same pattern as ndXplorer:
+The whole window is **one emtk control**, on the same pattern as ndXplorer:
 
 | file | is |
 | --- | --- |
 | `gui/globalview.view.json` | every control: the toolbar, **View**, **Selection** and **Parameters** panels -- the tables are `data_table` sections |
-| `gui/model.py` | `GlobalViewModel`, Qt-free: the settings the spec binds, the graph document, the table records, the selection, one method per button |
+| `gui/model.py` | `GlobalViewModel`: the settings the spec binds, the graph document, the table records, the selection, one method per button |
 | `gui/surface.py` | `GlobalViewSurface` (`emtk.app.ImApp`): the toolbar form, an `emtk.docking.DockManager` (Network + Parameters, Selection + View), the status line |
 | `gui/emtk_view.py` | what a node and an edge look like: kinds, colours, disc or square, the legend |
-| `gui/tool.py` | `GraphWizard`: the Qt host -- file dialogs, warnings, help, the guided tour, fit events |
+| `gui/app.py` | the window: file dialogs, warnings, help, the guided tour, fit events |
 
-It replaced four hand-built Qt panels around the emtk network (a
-`QToolBar`, a `QFormLayout`, a scroll area of per-parameter editor widgets, and
-an AutoForm-hosted Qt table). The before/after pair is in
-`chisurf/plugins/core/globalview/tests/renders/` with both control inventories;
-re-take the after-half with `test/gui/globalview_parity_capture.py`. Deliberate
-differences: glyph buttons became words (the emtk atlas has no emoji); the
-Selection panel's per-parameter editors became one table with a *Role* column;
-the Qt table's per-column filter row became one filter box.
-
-The guided tour spotlights emtk controls through a host hook added to
-`chisurf/gui/widgets/tools/guided_tour.py`: a host may define
-`tour_target(target) -> (widget, rect)` and a `tour_used(name)` signal, and
-`GraphWizard` answers from the surface's `FormState.rects`.
+The Selection panel is one table with a *Role* column; one filter box filters its rows.
 
 ### One enumeration: rows, network, factor graph
 

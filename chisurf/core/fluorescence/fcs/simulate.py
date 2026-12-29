@@ -3,7 +3,7 @@
 Wraps ``tttrlib.SimEngine`` to generate a confocal single-molecule photon stream of
 several **diffusing** species, each with its own fluorescence lifetime and (optionally)
 spontaneous interconversion between states. The output arrays plug straight into the
-Qt-free FLCS core :mod:`chisurf.core.fluorescence.fcs.filtered`
+FLCS core :mod:`chisurf.core.fluorescence.fcs.filtered`
 (:func:`~chisurf.core.fluorescence.fcs.filtered.calc_ffcs_filters` +
 :func:`~chisurf.core.fluorescence.fcs.filtered.species_filtered_correlation`), so the
 loop closes: simulate species with distinct lifetimes and diffusion/kinetics, then

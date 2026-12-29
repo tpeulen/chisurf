@@ -260,4 +260,3 @@ def test_help_links_resolve():
 
     for target in re.findall(r"\]\((docs/[^)]+)\)", text):
         assert (REPO / target).is_file(), target
-    assert ChimolHostApp.STATUS_H > 0

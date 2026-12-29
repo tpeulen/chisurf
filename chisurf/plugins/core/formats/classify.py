@@ -15,7 +15,7 @@ sorted here by what it holds, not by which reader happens to be selected:
   detector/channel setup, a kinetic scheme or an IRF/background pattern (:data:`SETUP_JSON_KEYS`);
 * ``"companion"`` — a file that only exists beside a primary one (an SPC's ``.set``): taken with
   its primary, never on its own;
-* ``"burst_folder"`` — a legacy burstwise analysis folder (``bi4_bur/*.bur``): handed to
+* ``"burst_folder"`` — a burst folder (``bi4_bur/*.bur``): handed to
   burstwise import, which brings its runs into the project's analysis containers.
 * ``"trace"`` — a single-molecule FRET time-series file of the trace tools (a MATLAB ``.mat``
   session or SMD file, an SF-Tracer ``.tsv``, an SMD ``.json``/``.json.gz``): linked into the
@@ -41,7 +41,7 @@ __all__ = [
     "TRAJECTORY_EXTENSIONS",
     "SETUP_JSON_KEYS",
     "TOOL_SCHEMA_PREFIX",
-    "LEGACY_TOOL_SETTINGS_KEYS",
+    "TOOL_SETTINGS_KEYS",
     "STRUCTURE_EXTENSIONS",
     "BURST_RUN_OPERATIONS",
     "classify",
@@ -95,9 +95,9 @@ ACQUISITION_SCHEMA_PREFIX = "chisurf.acquisition/"
 #: (``chisurf.tool/<plugin id>/<version>``): such a file is a setup the tool reads back.
 TOOL_SCHEMA_PREFIX = "chisurf.tool/"
 
-#: Settings files tools wrote before they carried :data:`TOOL_SCHEMA_PREFIX`, recognised by keys
-#: only that tool writes together (all of a set must be present).
-LEGACY_TOOL_SETTINGS_KEYS: tuple[frozenset[str], ...] = (
+#: Settings and project files without :data:`TOOL_SCHEMA_PREFIX`, recognised by keys only that
+#: tool writes together (all of a set must be present).
+TOOL_SETTINGS_KEYS: tuple[frozenset[str], ...] = (
     frozenset({"fix_mode", "shape_type"}),  # FCS calculator settings
     frozenset({"species_patterns", "total_path"}),  # FCS filter calculator project
     frozenset({"fret_docking_project_version", "pdb_paths"}),  # FRET docking project
@@ -171,7 +171,7 @@ def _is_setup_json(path: Path) -> bool:
     return (
         bool(SETUP_JSON_KEYS & keys)
         or schema.startswith((ACQUISITION_SCHEMA_PREFIX, TOOL_SCHEMA_PREFIX))
-        or any(signature <= keys for signature in LEGACY_TOOL_SETTINGS_KEYS)
+        or any(signature <= keys for signature in TOOL_SETTINGS_KEYS)
     )
 
 
@@ -210,7 +210,7 @@ def _suffix(path: Path) -> str:
 
 
 def is_burst_folder(path: str | Path) -> bool:
-    """Whether *path* is a legacy burstwise analysis folder: one holding ``.bur`` burst tables
+    """Whether *path* is a burst folder: one holding ``.bur`` burst tables
     (in ``bi4_bur/``, ``bur/``, itself, or a nested ``burstwise_*`` folder),
     or ALEX/smFRET burst CSV files (*_alex.csv, *_apbs*.csv)."""
     folder = Path(path)

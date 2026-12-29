@@ -29,12 +29,8 @@ from chisurf.core.plugin.workspace_input import (
 )
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     button_row,
-    cap_widths,
-    group_by_width,
     icon_label,
-    labelled,
     path_line,
     plot_hint,
     tool_header,
@@ -106,10 +102,6 @@ class BurstGsGui:
             self.tables, (150, 110)
         ):  # compact: the report text stays under them
             section["height"] = height
-        cap_widths(
-            list(self._fields.values())
-        )  # a seed or a state count is a few digits, not the panel wide
-        self.labels = LabelColumn()  # one caption column for every group of fields
         self.tour = EmTkGuidedTour(
             steps=guide_resource,
             get_target_rect=lambda k: self.item_rects.get(k) or self.form_state.rects.get(k),
@@ -149,11 +141,8 @@ class BurstGsGui:
         return found
 
     def _group(self, *attrs: str) -> list[dict]:
-        """The fields *attrs* for ``draw_sections``: runs of one kind of field are a grid of their own."""
-        if not self.labels.ready:
-            self.labels.measure([f["label"] for f in labelled(list(self._fields.values()))])
-            self.labels.pad(list(self._fields.values()))
-        return group_by_width([self._fields[a] for a in attrs], toggles_join=False)
+        """The fields *attrs* for ``draw_sections``."""
+        return [self._fields[a] for a in attrs]
 
     def remember(self, name: str, rect: tuple[float, float, float, float] | None = None) -> None:
         r = rect if rect is not None else im.get_item_rect()
@@ -263,7 +252,6 @@ class BurstGsGui:
             import copy
 
             target = copy.copy(self.model)
-            target._observers = []
         im.begin_disabled(running)
 
         # Simulation Mode Toggle
@@ -538,4 +526,3 @@ def receive_bursts(app: BurstGsApp, payload: dict) -> None:
     if setup.get("detectors"):
         app.model.apply_channel_settings(setup)
     app.model.use_simulation = False
-    app.model.notify("use_simulation")

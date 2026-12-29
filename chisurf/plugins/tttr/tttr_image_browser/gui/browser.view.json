@@ -230,7 +230,6 @@
               "maximum": 5.0,
               "decimals": 2,
               "step": 0.1,
-              "width": 90,
               "description": "Lift dim structures with a gamma above one. Display only: the pixel values and the exports are unchanged."
             },
             {
@@ -256,7 +255,6 @@
               "maximum": 254.0,
               "decimals": 0,
               "step": 1.0,
-              "width": 90,
               "description": "Lower display level (0 to 254). Needs Auto levels off."
             },
             {
@@ -269,7 +267,6 @@
               "maximum": 255.0,
               "decimals": 0,
               "step": 1.0,
-              "width": 90,
               "description": "Upper display level (1 to 255). Needs Auto levels off."
             },
             {

@@ -42,7 +42,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.core.support.messages import plain_message
 from chisurf.emtk.card_shell import CardShell, Rows
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import tool_header
+from chisurf.plugins.emtk_layout import strip_height, tool_header
 
 _LOG = logging.getLogger(__name__)
 
@@ -788,7 +788,7 @@ class AnalysisCard(CardShell):
     # ---- frame
 
     def toolbar_height(self) -> float:
-        return 34.0 if self.page_bar is not None else 0.0
+        return strip_height() if self.page_bar is not None else 0.0
 
     def draw_toolbar(self, box) -> None:
         if self.page_bar is not None:

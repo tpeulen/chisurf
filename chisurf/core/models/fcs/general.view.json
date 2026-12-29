@@ -1,5 +1,5 @@
 {
-  "_comment": "Editor layout for the general composable FCS model (GeneralFCSModel). Pick a diffusion type (Gauss, a sum of Gauss components, MDF, or two-focus Gauss, each also taking bunching/anticorrelation relaxation terms). The diffusion_mode choice carries rebuild_on_change, so picking a mode schedules a deferred AutoForm.rebuild(); each diffusion panel's hidden_when (not_equals its own mode) then hides the whole panel (header included) live — only the active mode's panel is even visible.",
+  "_comment": "Editor layout for the general composable FCS model (GeneralFCSModel). Pick a diffusion type (Gauss, a sum of Gauss components, MDF, or two-focus Gauss, each also taking bunching/anticorrelation relaxation terms). Each diffusion panel's hidden_when (not_equals its own mode) hides the whole panel, header included: only the active mode's panel is visible.",
   "sections": [
     {
       "type": "panel",
@@ -23,7 +23,6 @@
             "Two-focus"
           ],
           "style": "radio",
-          "rebuild_on_change": true,
           "description": "MDF = Enderlein Gauss-Lorentz molecule-detection function (accurate absolute Veff/concentration). Gauss = classic single-focus 3D-Gaussian PSF approximation (the default). Components = the sum of two or more Gauss terms with different D in one focus. Two-focus = classic Dertinger dual-focus technique (same 3D-Gaussian term, known inter-focus distance yields an absolute D).",
           "descriptions": ["Gauss-Lorentz molecule detection function (absolute volume and concentration).", "Single-focus 3-D Gaussian PSF approximation.", "Sum of diffusion components in one 3-D Gaussian focus: free dye beside a labelled molecule, or a saturated focus.", "Dual-focus 3-D Gaussian with known inter-focus distance (absolute D)."]
         }

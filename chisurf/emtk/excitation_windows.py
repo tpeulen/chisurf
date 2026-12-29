@@ -142,24 +142,6 @@ class WindowsReview:
         if detect:
             self.detect()
 
-    def set_histograms(
-        self,
-        histograms: Mapping[str, Any],
-        resolution_s: float,
-        label: str = "",
-        detection: ExcitationWindows | None = None,
-    ) -> None:
-        """Use per-detector micro-time histograms the caller already has, and detect."""
-        from chisurf.core.fluorescence.excitation import detect_pie_windows
-
-        self.measurement = ""
-        self._asked = None  # a detection still running is of what was here before
-        self.histograms = {str(k): np.asarray(v, dtype=float) for k, v in histograms.items()}
-        self.source_text = label or tr("Micro-time decays of the loaded measurement")
-        n = max((v.size for v in self.histograms.values()), default=0)
-        det = detection or detect_pie_windows(self.histograms, resolution_s, n_channels=n)
-        self._judge(det)
-
     def set_setup(self, setup: Mapping | None) -> None:
         """Review the windows of another setup (re-checks the detection there is)."""
         self.setup = dict(setup or {})

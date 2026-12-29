@@ -12,7 +12,7 @@ listed in the result (``usability``) for a person to look at.
 ``path``            a whole folder path where the name says it (the path belongs in the tooltip)
 ``exception``       the name of a Python exception in a message
 ``empty example``   after Load example the window still says how to get data ("No image yet: pick one,
-                    or load the example.")
+                    or load the example.", "The workspace has no photons yet")
 ``no next step``    a tool that opens with nothing to press but Help
 ``hidden step``     the button that computes is reached by scrolling only
 ``header``          Help, Guide or Load example away from the top of the tool
@@ -59,7 +59,9 @@ _COMPUTE = re.compile(
 
 #: A tool without data tells how to get some: "No image yet: pick one, or load the example."
 _WANTS_EXAMPLE = re.compile(
-    r"^(?:No|Nothing|Not run|Pick|Choose|Drop|Press)\b.*\bload (?:the )?example\b", re.I
+    r"^(?:(?:No|Nothing|Not run|Pick|Choose|Drop|Press)\b.*\bload (?:the )?example\b"
+    r"|(?-i:The workspace has no\b))",  # a wrapped line may end before "yet"
+    re.I,
 )
 
 

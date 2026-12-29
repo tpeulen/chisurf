@@ -175,12 +175,7 @@
               "action": "new_sample",
               "label": "➕  New sample…",
               "description": "Create a sample with its full structured definition."
-            }
-          ]
-        },
-        {
-          "type": "button_row",
-          "buttons": [
+            },
             {
               "action": "register",
               "label": "🗄  Register shifts in MMFDB",

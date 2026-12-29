@@ -31,11 +31,6 @@ import warnings
 
 import numpy as np
 
-try:
-    from numpy import trapezoid as _trapz
-except ImportError:  # NumPy < 2, where the function still had its old name
-    _trapz = getattr(np, "trapz")
-
 logger = logging.getLogger(__name__)
 
 #: Factor converting a stored dark-rate value from its display unit to Hz (s^-1).
@@ -372,10 +367,6 @@ def emission_profile(
     return profile
 
 
-#: Backwards-compatible alias; :func:`emission_profile` is the intended spelling.
-steady_state_population_matrix = emission_profile
-
-
 def effective_volume(r: np.ndarray, z: np.ndarray, profile: np.ndarray) -> float:
     """Compute the FCS effective volume ``V_eff = (int F)^2 / int F^2``.
 
@@ -395,8 +386,8 @@ def effective_volume(r: np.ndarray, z: np.ndarray, profile: np.ndarray) -> float
     """
     R = r[:, None]
     r_element = 2.0 * np.pi * R
-    int_f = float(_trapz(_trapz(profile * r_element, r, axis=0), z))
-    int_f2 = float(_trapz(_trapz(profile**2 * r_element, r, axis=0), z))
+    int_f = float(np.trapezoid(np.trapezoid(profile * r_element, r, axis=0), z))
+    int_f2 = float(np.trapezoid(np.trapezoid(profile**2 * r_element, r, axis=0), z))
     if int_f <= 0.0 or int_f2 <= 0.0:
         return 0.0
     return int_f**2 / int_f2
@@ -544,9 +535,9 @@ def fcs_numerical_g_diff(
         raise ValueError("the (r, z) grid needs at least two points per axis")
 
     r_element = 2.0 * np.pi * r[:, None]
-    int_a = float(_trapz(_trapz(profile * r_element, r, axis=0), z))
-    int_b = float(_trapz(_trapz(profile_b * r_element, r, axis=0), z))
-    int_ab = float(_trapz(_trapz(profile * profile_b * r_element, r, axis=0), z))
+    int_a = float(np.trapezoid(np.trapezoid(profile * r_element, r, axis=0), z))
+    int_b = float(np.trapezoid(np.trapezoid(profile_b * r_element, r, axis=0), z))
+    int_ab = float(np.trapezoid(np.trapezoid(profile * profile_b * r_element, r, axis=0), z))
     if int_a <= 0.0 or int_b <= 0.0 or int_ab == 0.0:
         return np.zeros_like(tau)
 

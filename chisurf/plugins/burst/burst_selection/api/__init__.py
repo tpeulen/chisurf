@@ -20,13 +20,7 @@ from .contract import (
     service_success,
 )
 from .features import extract_features, fit_gmm
-from .io import (
-    get_unique_folder_path,
-    load_tttr,
-    read_bur,
-    write_bur,
-    zip_output_folder,
-)
+from .io import load_tttr, read_bur
 from .mmfdb import (
     BurstMMFDBPipeline,
     BurstRegistrationResult,
@@ -87,7 +81,6 @@ __all__ = [
     "find_bursts",
     "fit_gmm",
     "from_jsonable",
-    "get_unique_folder_path",
     "load_tttr",
     "read_bur",
     "registration_result_to_payload",
@@ -96,6 +89,4 @@ __all__ = [
     "summarize_bursts",
     "summarize_dataframes",
     "to_jsonable",
-    "write_bur",
-    "zip_output_folder",
 ]

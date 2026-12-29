@@ -1,4 +1,4 @@
-"""Plugin startup checks without Qt: what is installed, how it is wired, and a sweep that constructs each native app.
+"""Plugin startup checks: what is installed, how it is wired, and a sweep that constructs each native app.
 
 The list is ``chisurf.plugins.iter_plugins`` (built-in and user plugins, their dependency
 maps, the dependency problems the resolver reports), joined with each plugin's manifest for the native entry point.
@@ -33,7 +33,6 @@ STATUS_WORDS = {
     "pass": "pass",
     "fail": "fail",
     "skipped": "skipped",
-    "pending": "Qt only",
     "non_gui": "no GUI",
     "cancelled": "cancelled",
 }
@@ -335,12 +334,7 @@ class PluginCheckModel:
                 if self.skip_blacklisted and key in self.blacklisted:
                     result = {"status": "skipped", "error": "Blacklisted after repeated failures"}
                 elif not entry.get("emtk"):
-                    result = {
-                        "status": "pending"
-                        if entry.get("gui") or entry.get("script")
-                        else "non_gui",
-                        "error": "No native factory declared",
-                    }
+                    result = {"status": "non_gui", "error": "The plugin has no window"}
                 else:
                     result = self._check(
                         entry["emtk"], min(self.timeout, SAFE_TIMEOUT) if safe else self.timeout

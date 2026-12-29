@@ -2,8 +2,8 @@
 
 The form is ``forster_calculator.view.json`` beside this file, drawn by
 :func:`emtk.view_form.draw_form` over
-:class:`chisurf.core.fluorescence.fret.forster_calculator.ForsterCalculatorModel`
--- the same model the Qt ``ForsterCalculatorWidget`` draws. Picking a donor or
+:class:`chisurf.core.fluorescence.fret.forster_calculator.ForsterCalculatorModel`.
+Picking a donor or
 an acceptor fills its quantum yield or extinction coefficient from MMFDB and
 recomputes R0; every edit of an input recomputes it too. *Apply R₀ to model*
 hands the R0 (Å) to ``on_close`` and closes; *Close*, × and Escape hand over

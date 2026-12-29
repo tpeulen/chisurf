@@ -27,3 +27,15 @@ def test_the_summary_table_is_cells():
     for cell in ("population", "0.218", "0.680", "1.00 → 0.02"):
         assert any(s.strip() == cell for s in painter.strings), cell
     assert "K_d = 49.8 nM" in joined and "Three concentrations are needed." in joined
+
+
+def test_no_text_of_the_table_is_cut_in_a_narrow_panel():
+    io, storage, painter = emtk.IO(), {}, None
+    for _ in range(3):
+        painter = RecordingPainter()
+        with emtk.frame(painter, (0, 0, 330, 300), io=io, storage=storage):
+            im.begin("t", (0, 0, 330, 300))
+            _draw_summary(SUMMARY)
+            im.end()
+    assert "fraction (low → high)" in painter.strings
+    assert not [text[5] for text in painter.texts if text[0] + text[2] > 330 or "…" in text[5]]

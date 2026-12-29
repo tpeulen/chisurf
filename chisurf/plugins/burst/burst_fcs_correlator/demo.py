@@ -2,11 +2,10 @@
 
 ``make_demo(folder)`` writes one container (``burst_fcs_demo.pto``): the photon stream (a Becker & Hickl SPC-130
 file, embedded) with one burst-search run, so the tool, its guide and its tests have something to correlate without
-the user's own files. The tool reads containers; the legacy ``.bst``/``.bur`` layouts are reached only through the
-legacy import/export plugins, so the demo is what a real input looks like. The photons are drawn from a seeded
-generator: eight bursts, each an inhomogeneous Poisson process whose rate has a Gaussian envelope (a molecule
-crossing the focus, 1 ms wide) on a weak background, split at random between two detectors with a 4 ns fluorescence
-decay. Nothing here is a measurement.
+the user's own files. The photons are drawn from a seeded
+generator: eight bursts, each a molecule that diffuses through a Gaussian focus (diffusion time 1 ms, axial ratio 3.5,
+the model of the Simple fit), on a background of 2 kHz that runs on between the bursts, split at random between two
+detectors with a 4 ns fluorescence decay. Nothing here is a measurement.
 """
 
 from __future__ import annotations
@@ -21,7 +20,7 @@ from typing import TypedDict
 
 import numpy as np
 
-SEED = 20261002
+SEED = 20261037
 N_BURSTS = 8
 PHOTONS_PER_BURST = 1500
 #: Macro-time tick (s) and micro-time channel count of the written file (a 13.5 ns / 3.3 ps SPC-130 header, so the file reads back by itself).
@@ -51,11 +50,10 @@ class DemoConfig(TypedDict):
     micro_channels: int
     lifetime_s: float
     initial_ticks: int
-    centre_ticks: int
-    width_ticks: int
-    width_base: float
-    width_range: float
-    signal_fraction: float
+    diffusion_time_s: float
+    axial_ratio: float
+    step_ticks: int
+    background_hz: float
     burst_span_ticks: int
     gap_ticks: int
     routing_channels: int
@@ -71,11 +69,10 @@ DEMO: DemoConfig = {
     "micro_channels": N_MICRO,
     "lifetime_s": LIFETIME_S,
     "initial_ticks": 5000000,
-    "centre_ticks": 370000,
-    "width_ticks": 74000,
-    "width_base": 0.7,
-    "width_range": 0.6,
-    "signal_fraction": 0.8,
+    "diffusion_time_s": 1.0e-3,
+    "axial_ratio": 3.5,
+    "step_ticks": 200,
+    "background_hz": 2000.0,
     "burst_span_ticks": 740000,
     "gap_ticks": 3700000,
     "routing_channels": 2,
@@ -92,37 +89,42 @@ def photon_stream(seed: int = SEED, n_bursts: int = N_BURSTS, *, config: DemoCon
     routing: list[np.ndarray] = []
     ranges: list[tuple[int, int]] = []
     t0, index = values["initial_ticks"], 0
+    n = values["photons_per_burst"]
+    span, gap, step = values["burst_span_ticks"], values["gap_ticks"], values["step_ticks"]
+    background = values["background_hz"] * values["macro_resolution_s"]  # photons per tick
+    n_burst_background, n_gap = round(background * span), round(background * gap)
+    # the path in units of the focus' waist: a step's variance is 2 D t with D = w²/(4 τ_D)
+    spread = np.sqrt(step * values["macro_resolution_s"] / (2.0 * values["diffusion_time_s"]))
     for _ in range(n_bursts):
-        centre = (
-            t0 + values["centre_ticks"]
-        )  # a burst 10 ms (370 000 ticks) long, its envelope 1 ms wide
-        width = values["width_ticks"] * (
-            values["width_base"] + values["width_range"] * rng.random()
+        # a burst 10 ms (740 000 ticks) long, the molecule at the centre of the focus in its middle
+        steps = rng.normal(0.0, spread, (span // step, 3))
+        half = len(steps) // 2
+        path = np.concatenate([np.cumsum(steps[half:], 0)[::-1], np.cumsum(steps[:half], 0)])
+        rate = np.exp(
+            -2.0 * (path[:, 0] ** 2 + path[:, 1] ** 2)
+            - 2.0 * (path[:, 2] / values["axial_ratio"]) ** 2
         )
-        n = values["photons_per_burst"]
-        times = np.sort(
-            np.concatenate(
-                [
-                    rng.normal(centre, width, int(values["signal_fraction"] * n)),
-                    rng.uniform(
-                        t0, t0 + values["burst_span_ticks"], n - int(values["signal_fraction"] * n)
-                    ),
-                ]
-            )
+        at = np.searchsorted(np.cumsum(rate) / rate.sum(), rng.random(n - n_burst_background))
+        inside = np.concatenate(
+            [
+                at * step + rng.integers(0, step, len(at)),
+                rng.integers(0, span, n_burst_background),
+            ]
         )
-        times = np.clip(times, t0, t0 + values["burst_span_ticks"]).astype(np.uint64)
-        macro.append(times)
+        between = span + rng.integers(0, gap, n_gap)  # 50 ms of background to the next burst
+        times = t0 + np.concatenate([np.sort(inside), np.sort(between)])
+        macro.append(times.astype(np.uint64))
         micro.append(
             np.clip(
-                rng.exponential(values["lifetime_s"] / values["micro_resolution_s"], n),
+                rng.exponential(values["lifetime_s"] / values["micro_resolution_s"], len(times)),
                 0,
                 values["micro_channels"] - 1,
             ).astype(np.uint16)
         )
-        routing.append(rng.integers(0, values["routing_channels"], n).astype(np.int8))
+        routing.append(rng.integers(0, values["routing_channels"], len(times)).astype(np.int8))
         ranges.append((index, index + n - 1))
-        index += n
-        t0 += values["burst_span_ticks"] + values["gap_ticks"]  # 50 ms of nothing between bursts
+        index += len(times)
+        t0 += span + gap
     return (np.concatenate(macro), np.concatenate(micro), np.concatenate(routing), ranges)
 
 

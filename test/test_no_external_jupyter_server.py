@@ -45,7 +45,7 @@ def test_packaged_settings_do_not_declare_jupyter_startup():
 def test_jupyter_entrypoints_are_gone_from_source():
     """No startup entrypoint or launch helper for the external server remains.
 
-    Source scanning rather than importing keeps this Qt-free and fast, and the
+    Source scanning rather than importing keeps this fast, and the
     ``_populate_notebooks_menu`` in the code editor is deliberately not matched
     (that one opens the in-tree editor, not a server).
     """
@@ -55,8 +55,7 @@ def test_jupyter_entrypoints_are_gone_from_source():
         "def start_jupyter(",
         "def populate_notebooks(",
     )
-    # The Qt shell (and its ``startup/gui_services.py``) is gone; scan whatever
-    # the startup package holds now, so a deleted file cannot break the guard.
+    # Whatever the startup package holds, so a deleted file cannot break the guard.
     sources = [REPO_ROOT / "chisurf" / "gui" / "__init__.py"]
     sources += sorted((REPO_ROOT / "chisurf" / "startup").rglob("*.py"))
     offenders = []

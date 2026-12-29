@@ -14,7 +14,7 @@ timestamp: '2026-07-05T00:00:00Z'
 3. Measure: Add dependency version bounds only against an actual required sibling version. Before considering consolidation of the other Kahn sorts, measure the recorded import-cost and resolver-contract differences.
 4. Open: Address the recorded settings schema, obsolete-key discovery and whole-tree writer gaps; `update_settings_section` is the existing writer route identified below.
 5. Open: Resolve duplicate password-dialog/backend ownership and the settings-versus-token identity mismatch using the concrete call sites in the recorded follow-up details.
-6. Open: Complete the plugin-manager concept/guide coverage and review duplicate `read_module_docstring` implementations while preserving other owners' source edits.
+6. Open: Complete the plugin-manager concept/guide coverage.
 7. Measure: When re-deriving dependency edges, retain `collect_edges()` exclusions for `test`/`tests` and resolve manifest IDs rather than inferring them from directory names; otherwise the recorded test-only edge becomes a false runtime cycle.
 
 # Recorded history and follow-up details
@@ -79,10 +79,7 @@ findings were repaired and parent-tested.
 9. **The plugin manager's own leftovers.** Its `manifest.json` still has no
    `docs/concepts` page or numbered `docs/guides/NN_*.md` (the house rule wants
    both for a substantially changed plugin); only `help.md` + `guide.json` +
-   the reference page exist. And `read_module_docstring` is still defined three
-   times in the tree (`chisurf/gui/__init__.py`, `chisurf/gui/main.py`, and now
-   `plugin_manager/api/records.py`) -- the other two were left alone because
-   those files carry another instance's uncommitted work.
+   the reference page exist.
 6. **The trap when re-deriving the graph.** `collect_edges()` deliberately skips
    `test`/`tests` directories: a test importing the plugin it exercises is not a
    runtime dependency, and counting it invents cycles that do not exist
@@ -142,8 +139,8 @@ changed to manufacture acceptance. See
 # Discovery
 
 Plugins live under `chisurf/plugins/` and are discovered via `manifest.json`
-files; the plugin infrastructure lives in `chisurf/core/plugin/`. Migrated
-plugins receive a `PluginContext` (API + client + main window) rather than
+files; the plugin infrastructure lives in `chisurf/core/plugin/`. Plugins
+receive a `PluginContext` (API + client + main window) rather than
 reaching for [runtime globals](/architecture/runtime-globals.md).
 
 # Scale
@@ -262,8 +259,7 @@ sort, column-picking and CSV export come for free.
 
 # Discovery cost
 
-`iter_plugins()` walks the whole tree and parses every plugin `__init__.py` and
-`manifest.json`, so its result is memoized; mutating the plugin set requires
+`iter_plugins()` walks the whole tree and parses every `manifest.json`, so its result is memoized; mutating the plugin set requires
 `invalidate_plugin_cache()`. Menus are built from manifest metadata and on-disk
 icons **without importing plugin code** — see
 [GUI Startup](/architecture/gui-startup.md) for why both matter.
@@ -272,10 +268,9 @@ icons **without importing plugin code** — see
 
 Plugin CLIs reach the `csc` command line through the **manifest**:
 `entrypoints.cli` (`"alias=module:attr"`) is the authoritative declaration, read
-by `chisurf/core/cli.py` in the same filesystem+AST scan that finds plugin names —
-still without importing any plugin. The older module-level `cli_entrypoint`
-assignment remains a fallback for plugins without a manifest, and when a plugin
-carries both they must agree (a guardrail test enforces it).
+by `chisurf/core/cli/__init__.py` in the same scan that finds plugin names, without
+importing any plugin. A package without a manifest is not a plugin and has no
+command.
 
 Two consequences worth knowing: a manifest whose entry omits the `alias=` prefix
 registers under the plugin id instead of being dropped, and a plugin's command is

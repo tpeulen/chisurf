@@ -95,7 +95,6 @@ _READER_FIELDS = {
         "l1",
         "l2",
         "rebin",
-        "matrix_columns",
         "skiprows",
         "use_header",
         "col_x",
@@ -368,8 +367,6 @@ def _reader_state(reader: Any) -> dict[str, Any] | None:
     if reader is None:
         return None
     key = (type(reader).__module__, type(reader).__name__)
-    if key == ("chisurf.gui.widgets.experiments.tcspc.bh_sdt", "TCSPCSetupSDTWidget"):
-        key = ("chisurf.core.experiments.tcspc.sdt_reader", "SDTReader")
     fields = _READER_FIELDS.get(key)
     if fields is None:
         raise SessionCodecError(f"reader {key[0]}.{key[1]} is not trusted")
@@ -415,7 +412,7 @@ def apply_reader_fields(reader: Any, values: dict[str, Any]) -> None:
     for field, value in values.items():
         if field in {"is_vv_vh", "n_colors"}:
             continue
-        if field in {"rebin", "matrix_columns"}:
+        if field == "rebin":
             value = tuple(value)
         if field in {"channel_luts", "channel_shifts"}:
             value = {int(k): v for k, v in value.items()}
@@ -437,6 +434,9 @@ def _restore_reader(state: Any, experiment: Any, cache: dict[str, Any]) -> Any:
     if fields is None:
         raise SessionCodecError(f"reader {key[0]}.{key[1]} is not trusted")
     values = state.get("state")
+    if isinstance(values, dict):
+        # Earlier projects repeat col_x and col_y under this name.
+        values = {name: value for name, value in values.items() if name != "matrix_columns"}
     allowed = {*_COMMON_READER_FIELDS, *fields}
     if not isinstance(values, dict) or set(values) - allowed:
         raise SessionCodecError("invalid reader configuration fields")

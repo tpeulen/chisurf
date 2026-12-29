@@ -267,7 +267,7 @@ def write_burst_bcif(
                     burst[item] = format(burst[item], ".17g")
             loop.write(id=i + 1, **burst)
     from chisurf.core.support.units import canonical
-    from chisurf.plugins.core.formats.fluorescence.burstwise_import import dictionary_columns
+    from chisurf.plugins.core.formats.fluorescence.burst_folder_import import dictionary_columns
 
     terms = dictionary_columns()
     import re

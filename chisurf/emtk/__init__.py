@@ -1,4 +1,4 @@
-"""Shared helpers for native EMTK tools, independent of the Qt GUI package."""
+"""The emtk program window and the helpers every emtk tool shares."""
 
 from typing import Any
 

@@ -1,4 +1,4 @@
-"""The workflow hand-off is plain data (no Qt): JSON-ready payload, and a storage mode mmfdb accepts."""
+"""The workflow hand-off is plain data (no GUI toolkit): JSON-ready payload, and a storage mode mmfdb accepts."""
 
 from __future__ import annotations
 
@@ -13,14 +13,14 @@ def test_workflow_context_payload_is_json_ready(tmp_path: Path) -> None:
         raw_files=[tmp_path / "a.spc"],
         burst_folder=tmp_path / "burstwise",
         bur_files=[tmp_path / "burstwise" / "bi4_bur" / "a.bur"],
-        mmfdb_artifacts={"sidecar_artifacts": {"output_folder": "artifact-1"}},
+        mmfdb_artifacts={"container_artifacts": {"a.spc": "artifact-1"}},
         raw_mmfdb_artifacts={"imports": {"a.spc": {"object_result": {"ok": True}}}},
     )
     payload = context.to_payload()
     assert payload["raw_files"] == [str(tmp_path / "a.spc")]
     assert payload["burst_folder"] == str(tmp_path / "burstwise")
     assert payload["bur_files"] == [str(tmp_path / "burstwise" / "bi4_bur" / "a.bur")]
-    assert payload["mmfdb_artifacts"]["sidecar_artifacts"]["output_folder"] == "artifact-1"
+    assert payload["mmfdb_artifacts"]["container_artifacts"]["a.spc"] == "artifact-1"
     assert payload["raw_mmfdb_artifacts"]["imports"]["a.spc"]["object_result"]["ok"] is True
 
 

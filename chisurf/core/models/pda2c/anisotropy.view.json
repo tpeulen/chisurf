@@ -45,7 +45,6 @@
             "Polarization P (G-corrected)",
             "Anisotropy r (G, l1, l2-corrected)"
           ],
-          "rebuild_on_change": true,
           "description": "Switch the fitted histogram between the raw channel fraction or ratio and the polarization / anisotropy axes. Changing the axis resets the range to that axis' defaults."
         },
         {

@@ -32,11 +32,8 @@ from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     action_caption,
     button_row,
-    cap_widths,
-    labelled,
     tool_header,
     window_size,
 )
@@ -133,13 +130,10 @@ class MleNativeApp(TourTarget, ImApp):
         self.tables = [s for s in sections if s.get("type") == "table"]
         for table in self.tables:
             table["height"] = 90
-        cap_widths(self.sections + self.burst_sections + self.irf_sections + self.pattern_sections)
-        self.labels = LabelColumn()
         #: The Decay and fit panel: the weighted residuals in a strip over the decay, one x axis.
         from chisurf.emtk.residual_plot import ResidualPlot
 
         self._decay_view = ResidualPlot("mle_decay", fraction=0.22)
-        self._measured = False
         self.dialog = None
         self.dialog_action = ""
         self._dialog_window: Any = None
@@ -523,11 +517,6 @@ class MleNativeApp(TourTarget, ImApp):
 
     # -- drawing ------------------------------------------------------------------------------------------ #
     def _fields(self):
-        if not self._measured:
-            fields = list(labelled(self.sections + self.irf_sections + self.pattern_sections))
-            self.labels.measure([f["label"] for f in fields])
-            self.labels.pad(fields)
-            self._measured = True
         if getattr(self, "pipeline", False):
             if getattr(self, "_pipeline_sections", None) is None:
                 self._pipeline_sections = pipeline_sections(self.sections)

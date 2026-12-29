@@ -12,10 +12,8 @@ import hashlib
 import inspect
 import json
 import sys
-import threading
 from collections.abc import Callable
 from contextlib import nullcontext
-from dataclasses import dataclass
 from types import ModuleType, SimpleNamespace
 from typing import Any
 from uuid import uuid4
@@ -43,128 +41,36 @@ class ProjectTransitionCancelled(ProjectTransitionError):
     """The actual owner's policy declined destructive replacement."""
 
 
-def _bound_project_gui(owner: Any) -> Any:
-    """Resolve declared presentation ownership and actual shared Main collections."""
-    import chisurf as cs
-
-    bound = getattr(owner, "_project_gui", None)
-    if bound is not None:
-        return bound
-    gui = getattr(cs, "cs", None)
-    if owner is cs:
-        return gui
-    datasets = getattr(owner, "datasets", None)
-    if gui is not None and owner.fits is cs.fits and datasets is cs.imported_datasets:
-        return gui
-    return None
-
-
-def _assert_gui_thread(gui: Any) -> None:
-    """Reject RPC workers before accessing any QWidget or QObject affinity API."""
-    if gui is not None and hasattr(gui, "thread"):
-        if threading.current_thread() is not threading.main_thread():
-            raise ProjectTransitionError("Project replacement requires its owning GUI thread")
-        # The owner's own QThread class: this module is the model layer and names no view toolkit.
-        owning = gui.thread()
-        if owning != type(owning).currentThread():
-            raise ProjectTransitionError("Project replacement requires its owning GUI thread")
-
-
 def check_project_owner(
-    owner: Any,
-    *,
-    gui: Any = None,
-    client: Any = None,
-    project: Project | None = None,
-    project_path: str | None = None,
-) -> tuple[Any, Any, Any]:
-    """Apply the owner's declared policy without minting staging authority.
+    owner: Any, *, project: Project | None = None, project_path: str | None = None
+) -> Any:
+    """Ask the owner's policy whether the session may be replaced; returns the policy.
 
-    GUI policy runs on its owning thread. A remotely presented owner must declare
-    a callable ``_project_transition_policy`` at application bootstrap to approve
-    requests through its own channel; a public caller cannot install that policy.
+    An owner without a ``_project_transition_policy`` accepts. A caller cannot install one.
     """
-    import chisurf as cs
-
     if getattr(owner, "_project_transition", None) is not None:
         raise ProjectTransitionError("A project replacement is awaiting acknowledgement")
-    bound = _bound_project_gui(owner)
-    if bound is not None and gui is not None and bound is not gui:
-        raise ProjectTransitionError("Authorization belongs to a different GUI owner")
-    gui = bound if bound is not None else gui
-    if (
-        bound is None
-        and gui is not None
-        and not hasattr(gui, "thread")
-        and not hasattr(gui, "_guard_project_transition")
-    ):
-        # A headless operation may supply an ordinary presentation context.
-        # It does not declare GUI ownership or alter the owning-state policy.
-        gui = None
     policy = getattr(owner, "_project_transition_policy", None)
     if policy is not None and not callable(policy):
         raise ProjectTransitionError("Invalid project owner authorization policy")
-    if gui is not None:
-        _assert_gui_thread(gui)
-        if callable(getattr(gui, "_project_has_content", None)):
-            if client is None:
-                datasets = getattr(owner, "datasets", getattr(owner, "imported_datasets", None))
-                attached = owner.fits is cs.fits and datasets is cs.imported_datasets
-            else:
-                attached = (
-                    getattr(cs.fits, "_client", None) is client
-                    and getattr(cs.imported_datasets, "_client", None) is client
-                )
-            if not attached:
-                raise ProjectTransitionError(
-                    "GUI is not attached to this project's scientific owner"
-                )
-        if owner is not cs or hasattr(gui, "thread"):
-            owner._project_gui = gui
-        guard = getattr(gui, "_guard_project_transition", None)
-        if not callable(guard):
-            raise ProjectTransitionError("GUI project owner has no transition guard")
-        accepted = guard()
-    elif getattr(owner, "_project_gui_required", False):
-        if not callable(policy):
-            raise ProjectTransitionError(
-                "Project replacement requires its owning GUI authorization"
-            )
-        accepted = policy(project, project_path)
-    else:
-        # Explicit headless owners retain their declared replacement policy.
-        accepted = policy(project, project_path) if callable(policy) else True
-    if accepted is not True:
+    if policy is not None and policy(project, project_path) is not True:
         raise ProjectTransitionCancelled("Project owner declined replacement")
-    binding = gui if gui is not None and (owner is not cs or hasattr(gui, "thread")) else bound
-    current = _bound_project_gui(owner)
-    if current is not binding:
+    if getattr(owner, "_project_transition_policy", None) != policy:
         raise ProjectTransitionError("Project authorization policy changed")
-    return gui, guard if gui is not None else policy, binding
+    return policy
 
 
 def authorize_project_owner(
-    owner: Any,
-    *,
-    gui: Any = None,
-    client: Any = None,
-    project: Project | None = None,
-    project_path: str | None = None,
+    owner: Any, *, project: Project | None = None, project_path: str | None = None
 ) -> str:
     """Issue a one-use capability after this actual scientific owner accepts."""
-    gui, policy, binding = check_project_owner(
-        owner,
-        gui=gui,
-        client=client,
-        project=project,
-        project_path=project_path,
-    )
+    policy = check_project_owner(owner, project=project, project_path=project_path)
     token = str(uuid4())
     grants = getattr(owner, "_project_authorizations", None)
     if grants is None:
         grants = owner._project_authorizations = {}
     scope = _authorization_scope(project, project_path) if project is not None else None
-    grants[token] = (gui, policy, scope, _owner_content(owner), binding)
+    grants[token] = (policy, scope, _owner_content(owner))
     return token
 
 
@@ -245,34 +151,13 @@ def _consume_authorization(
     grants = getattr(owner, "_project_authorizations", {})
     if not isinstance(token, str) or token not in grants:
         raise ProjectTransitionError("Missing, invalid or cross-owner project authorization")
-    gui, policy, scope, source, binding = grants.pop(token)
-    import chisurf as cs
-
-    bound = _bound_project_gui(owner)
-    if bound is not binding:
-        raise ProjectTransitionError("Project authorization policy changed")
+    policy, scope, source = grants.pop(token)
     if source != _owner_content(owner):
         raise ProjectTransitionError("Project owner changed after authorization")
     if scope is not None and scope != _authorization_scope(project, project_path):
         raise ProjectTransitionError("Project authorization does not match the approved operation")
-    if gui is not None:
-        if getattr(gui, "_guard_project_transition", None) != policy:
-            raise ProjectTransitionError("Project authorization policy changed")
-    elif getattr(owner, "_project_transition_policy", None) != policy:
+    if getattr(owner, "_project_transition_policy", None) != policy:
         raise ProjectTransitionError("Project authorization policy changed")
-
-
-@dataclass
-class PreparedPresentation:
-    """Reversible window publication prepared by a synchronous view callback.
-
-    ``commit`` must retain original windows, so ``rollback`` remains valid until
-    the runtime owner acknowledges success. Dispose old resources after return.
-    """
-
-    commit: Callable[[], None]
-    rollback: Callable[[], None]
-    finalize: Callable[[], None] | None = None
 
 
 class _MutableSnapshot:
@@ -344,15 +229,9 @@ class _Attributes:
 
 _HISTORY_ATTRIBUTES = (
     "_events",
-    "_checkpoints",
     "_lock",
     "_subscribers",
-    "_checkpoint_capture_fn",
-    "_checkpoint_interval",
-    "_max_checkpoints",
-    "_recording_suppressed",
     "_max_events",
-    "_auto_compact_threshold",
     "events",
     "runtime",
     "_recording_context",
@@ -621,12 +500,6 @@ class OwnerTransaction:
         self.uid_installed: dict[str, Any] = {}
         self.native_previous: Any = None
         self.native_installed: Any = None
-        self.registry = getattr(owner, "registry", None)
-        self.registry_state = (
-            _Attributes(self.registry, ("_datasets", "_fits", "_parameters"))
-            if self.registry is not None
-            else None
-        )
 
     def _publish_identities(self) -> None:
         """Publish owned UID mappings and native science without clearing peers."""
@@ -637,28 +510,6 @@ class OwnerTransaction:
         old = _transition_science(self.owner)
         new = _transition_science(self.restored)
         self.old_science = old
-        if self.registry is not None:
-            with self.registry._lock:
-                for field in ("_datasets", "_fits", "_parameters"):
-                    index = getattr(self.registry, field)
-                    for uid in list(index):
-                        if uid in old and index[uid] is old[uid]:
-                            del index[uid]
-                for uid in self.project.datasets:
-                    self.registry._datasets[uid] = new[uid]
-                for layout in self.project.ui_state.get("dataset_layout", []):
-                    if layout["kind"] == "group":
-                        self.registry._datasets[layout["uid"]] = new[layout["uid"]]
-                for record in self.project.fits:
-                    self.registry._fits[record["uid"]] = new[record["uid"]]
-                    for member in record["members"]:
-                        self.registry._fits[member["uid"]] = new[member["uid"]]
-                    models = [m["model"] for m in record["members"]]
-                    if record.get("aggregate_model"):
-                        models.append(record["aggregate_model"])
-                    for model in models:
-                        for parameter in model["parameters"]:
-                            self.registry._parameters[parameter["uid"]] = new[parameter["uid"]]
         for uid in old.keys() | new.keys():
             previous = Base._uuid_index.get(uid)
             self.uid_previous[uid] = previous
@@ -878,8 +729,6 @@ class OwnerTransaction:
                     if uid in peer.uid_previous and peer.uid_previous[uid] is installed:
                         peer.uid_previous[uid] = self.uid_previous[uid]
             self._rollback_identities()
-            if self.registry_state is not None:
-                self.registry_state.restore()
             self.attributes.restore()
             if self.runtime_state is not None:
                 self.runtime_state.restore()
@@ -917,58 +766,70 @@ def _rpc_result(result: Any) -> dict[str, Any]:
     return result
 
 
+def _authorize_replacement(
+    project: Project, project_path: str | None, *, owner: Any, client: Any
+) -> str:
+    """The owner's one-use capability for this replacement."""
+    if client is None:
+        return authorize_project_owner(owner, project=project, project_path=project_path)
+    from chisurf.core.plugin.client import InProcessClient
+
+    if isinstance(client, InProcessClient):
+        return authorize_project_owner(
+            client._dispatcher._state, project=project, project_path=project_path
+        )
+    reply = client.call(
+        "project.transition.authorize",
+        {
+            "project": project.to_dict(),
+            "resources": project.resources.to_transport_dict(),
+            "project_path": project_path,
+        },
+    )
+    if reply.get("cancelled") is True:
+        raise ProjectTransitionCancelled("Project owner declined replacement")
+    return _rpc_result(reply)["authorization"]
+
+
 def replace_project(
     project: Project,
     *,
-    gui: Any = None,
     document: ProjectDocument | None = None,
     target_identity: ProjectDocument | None = None,
     present: Callable[[list[str], dict[str, Any]], Any] | None = None,
-    confirmed: bool = False,
     owner: Any = None,
     client: Any = None,
     project_path: str | None = None,
-    authorization: str | None = None,
 ) -> dict[str, Any]:
-    """Replace a canonical project through its runtime owner and synchronous view.
+    """Replace the session by a canonical project through its runtime owner.
 
     Parameters
     ----------
     project : Project
         Canonical scientific snapshot, reconstructed before any live mutation.
-    gui : object, optional
-        Guard, selection and document context. The callback owns window staging.
     document : ProjectDocument, optional
-        Live document; defaults to the GUI's document when available.
+        Live document that takes *target_identity*.
     target_identity : ProjectDocument, optional
-        Validated, staged identity to publish after successful presentation.
+        Validated, staged identity to publish once the science is in place.
     present : callable, optional
-        Synchronous callback receiving normalized fit UIDs and canonical UI state.
-    confirmed : bool, optional
-        Compatibility argument with no authorization effect.
+        Called with the normalized fit UIDs and the project's ``ui`` part before the
+        owner accepts; ``False`` or an exception puts the old session back.
     owner : object, optional
         Explicit authoritative SessionState; defaults to the process runtime.
     client : object, optional
         RPC client for an authoritative remote owner; inferred for installed proxies.
-
     project_path : str, optional
-        File identity to publish at a headless owner; staged document path takes precedence.
-    authorization : str, optional
-        One-use operation capability previously issued by the actual owner.
+        The project's file; the path of *target_identity* takes precedence.
 
     Returns
     -------
     dict
-        Normalized UID/count result, or ``ok=False, cancelled=True`` on cancellation.
+        Normalized UID/count result, or ``ok=False, cancelled=True`` when the owner declined.
     """
     import chisurf as cs
 
-    del confirmed  # Compatibility input carries no destructive authority.
-    _assert_gui_thread(gui)
     if not isinstance(project, Project):
         raise TypeError("Project replacement requires a canonical Project")
-    if document is None and gui is not None:
-        document = getattr(gui, "_get_project_document", lambda: None)()
     if target_identity is not None and document is None:
         raise ValueError("A target identity requires a live ProjectDocument")
     if target_identity is not None and not isinstance(target_identity, ProjectDocument):
@@ -987,60 +848,11 @@ def replace_project(
         if target_identity is not None and target_identity.path is not None
         else project_path
     )
-    if authorization is None:
-        try:
-            if client is None:
-                authorization = authorize_project_owner(
-                    owner, gui=gui, project=project, project_path=path
-                )
-            else:
-                from chisurf.core.plugin.client import InProcessClient
-
-                if isinstance(client, InProcessClient):
-                    authority = client._dispatcher._state
-                    authorization = authorize_project_owner(
-                        authority,
-                        gui=gui,
-                        client=client,
-                        project=project,
-                        project_path=path,
-                    )
-                else:
-                    if gui is not None:
-                        # Local presentation authorization does not establish
-                        # remote owner authority; its policy must also accept.
-                        check_project_owner(cs, gui=gui, client=client)
-                    reply = client.call(
-                        "project.transition.authorize",
-                        {
-                            "project": project.to_dict(),
-                            "resources": project.resources.to_transport_dict(),
-                            "project_path": path,
-                        },
-                    )
-                    if reply.get("cancelled") is True:
-                        return {"ok": False, "cancelled": True}
-                    authorization = _rpc_result(reply)["authorization"]
-        except ProjectTransitionCancelled:
-            return {"ok": False, "cancelled": True}
-    gui_state = (
-        _Attributes(
-            gui,
-            (
-                "_current_project_path",
-                "_current_project_id",
-                "_current_project_version_id",
-                "_current_project_name",
-                "current_fit",
-                "_fit_idx",
-                "_current_dataset",
-            ),
-        )
-        if gui is not None
-        else None
-    )
+    try:
+        authorization = _authorize_replacement(project, path, owner=owner, client=client)
+    except ProjectTransitionCancelled:
+        return {"ok": False, "cancelled": True}
     document_state = _MutableSnapshot(document.__dict__) if document is not None else None
-    prepared = None
     transaction = None
     token = None
     try:
@@ -1069,8 +881,6 @@ def replace_project(
             raise ProjectTransitionError("Owner did not return normalized fit_uids")
         if present is not None:
             presented = present(fit_uids, project.ui_state)
-            if isinstance(presented, PreparedPresentation):
-                prepared = presented
             if inspect.isawaitable(presented):
                 if inspect.iscoroutine(presented):
                     presented.close()
@@ -1080,13 +890,6 @@ def replace_project(
         if target_identity is not None:
             assert document is not None
             document.adopt(target_identity)
-            if gui is not None:
-                gui._current_project_path = document.path
-                gui._current_project_id = document.project_id
-                gui._current_project_version_id = document.version_id
-                gui._current_project_name = document.name
-        if prepared is not None:
-            prepared.commit()
         if client is not None:
             try:
                 _rpc_result(
@@ -1111,31 +914,17 @@ def replace_project(
                         "project.transition.finish", {"transaction_id": token, "commit": False}
                     )
                 )
-            elif client is not None and authorization is not None:
+            elif client is not None:
                 _rpc_result(
                     client.call("project.transition.abort", {"authorization": authorization})
                 )
             elif transaction is not None and transaction.active:
                 transaction.finish(commit=False)
         finally:
-            try:
-                # Restoring windows may synchronously emit Qt activation signals.
-                # Their handlers must see the original owner/document selection.
-                if document_state is not None:
-                    document_state.restore()
-                if gui_state is not None:
-                    gui_state.restore()
-                if prepared is not None:
-                    prepared.rollback()
-            finally:
-                if document_state is not None:
-                    document_state.restore()
-                if gui_state is not None:
-                    gui_state.restore()
+            if document_state is not None:
+                document_state.restore()
         raise
     finally:
-        if client is None and isinstance(authorization, str):
+        if client is None:
             getattr(owner, "_project_authorizations", {}).pop(authorization, None)
-    if prepared is not None and prepared.finalize is not None:
-        prepared.finalize()
     return {key: value for key, value in result.items() if key != "transaction_id"}

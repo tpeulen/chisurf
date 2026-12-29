@@ -343,6 +343,8 @@ class DropSettings:
         from emtk.keys import KEY_ENTER, KEY_RETURN
         from emtk.view_form import FormState, draw_form
 
+        from chisurf.plugins.emtk_layout import path_line
+
         waiting = f" (+{len(self.queue)} waiting)" if self.queue else ""
         title = f"Read {pathlib.Path(self.path).name}{waiting}"
         if self.window is None or self.window.title != title:
@@ -351,7 +353,7 @@ class DropSettings:
         if self.chooser_form is None:
             self.chooser_form = FormState()
         pressed = self.window.begin(box)
-        im.text(str(self.path))
+        path_line(self.path, tr("File: {name}"))
         draw_form(self.CHOOSER, self, self.chooser_form)
         if self.app is not None:
             im.separator()

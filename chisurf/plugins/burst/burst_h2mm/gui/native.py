@@ -32,12 +32,8 @@ from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     action_caption,
     button_row,
-    cap_widths,
-    group_by_width,
-    labelled,
     path_line,
     tool_header,
     window_size,
@@ -113,9 +109,6 @@ class H2mmNativeApp(TourTarget, ImApp):
         self.tables = [s for s in sections if s.get("type") == "table"]
         for table, height in zip(self.tables, (110, 90)):
             table["height"] = height
-        cap_widths(self.settings_sections + self.burst_sections)
-        self.labels = LabelColumn()
-        self._measured = False
         self.dialog = None
         self.dialog_action = ""
         self._dialog_window: DialogWindow | None = None
@@ -224,7 +217,6 @@ class H2mmNativeApp(TourTarget, ImApp):
         try:
             from chisurf.plugins.ndxplorer.gui.app import show_table_in_ndx
 
-            # The ndX dock of the emtk shell, else the ndX window of the --qt shell.
             self._ndx_window = show_table_in_ndx(table)
         except Exception as exc:
             self.model.status_text = f"ndX could not be opened: {exc}"
@@ -325,14 +317,6 @@ class H2mmNativeApp(TourTarget, ImApp):
         fig.save(path)
 
     # -- drawing ------------------------------------------------------------------------------------------- #
-    def _fields(self):
-        if not self._measured:
-            fields = list(labelled(self.settings_sections))
-            self.labels.measure([f["label"] for f in fields])
-            self.labels.pad(fields)
-            self._measured = True
-        return self.settings_sections
-
     def set_advanced(self, advanced: bool) -> None:
         """The pipeline's mode: the detector setup is step 0's -- a tab behind the settings in
         Advanced (not shown by default), not there in Simple."""
@@ -477,10 +461,7 @@ class H2mmNativeApp(TourTarget, ImApp):
             target = copy.copy(self.model)
             target._observers = []
         im.begin_disabled(running)
-        fields = self._fields()
-        if im.get_content_region_avail()[0] < 340:
-            fields = group_by_width(fields, toggles_join=False)
-        draw_sections(fields, target, self.form)
+        draw_sections(self.settings_sections, target, self.form)
         im.end_disabled()
 
     def _model_event(self, event: str) -> None:
@@ -605,8 +586,8 @@ def receive_settings(app: H2mmNativeApp, payload: dict) -> None:
 def receive_bursts(app: H2mmNativeApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``bursts``): fit the burst run ``payload["folder"]``.
 
-    ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a legacy
-    burst folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it. The
+    ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a burst
+    folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it. The
     detectors become the ones the run was searched with, where it records them.
     """
     from chisurf.plugins.burst.workspace_io import is_burst_source, run_setup

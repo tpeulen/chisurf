@@ -176,8 +176,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
         # -- trace view ------------------------------------------------
         #: Bin window of the trace in milliseconds.
         self.window_ms = 10.0
-        self.y_min = 0.0
-        self.y_max = 1000.0
+        self.y_min = self.y_max = 0.0  # equal: the range of the data
         #: Paths (str) of the selected rows.
         self.selected_files: list[str] = []
         #: The file whose trace is shown.
@@ -1895,9 +1894,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
                 )
                 if len(tttr) > 0 and res > 0:
                     max_macro_time = float(tttr.macro_times.max()) * res
-                burstio.write_mti_summary(
-                    src, analysis_dir, max_macro_time=max_macro_time, append=True
-                )
+                burstio.write_mti_summary(src, analysis_dir, length_s=max_macro_time, append=True)
             except Exception as exc:
                 logger.debug("TraceBrowser: MTI write skipped: %s", exc)
         except Exception as exc:

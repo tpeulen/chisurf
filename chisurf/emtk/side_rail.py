@@ -14,11 +14,12 @@ leaves the grip zone out of the box it hands its hosted tool (:meth:`SideRail.on
 
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Iterable
 
-from emtk import im
+from emtk import im, style
 
 from chisurf.core.support.i18n import tr
+from chisurf.plugins.emtk_layout import button_width, window_margin
 
 #: Below this width the rail folds to its icons.
 FOLD = 150.0
@@ -26,6 +27,17 @@ FOLD = 150.0
 FOLDED = 44.0
 #: Half the grip's width on each side of the edge.
 GRIP = 6.0
+
+
+def names_width(labels: Iterable[str], buttons: Iterable[str] = ()) -> float:
+    """The width of a rail in which each of *labels* can be read beside its icon and the scroll bar,
+    and the *buttons* over the list (their captions) stand in one row."""
+    look = im.get_style()
+    names = max((im.calc_text_size(label)[0] for label in labels), default=0.0)
+    names += im.selectable_icon_width() + 2.0 * look.frame_padding[0]
+    names += style.METRICS["scrollbar_size"] + look.item_spacing[0]
+    row = sum(button_width(caption) + look.item_spacing[0] for caption in buttons)
+    return max(names, row) + 2.0 * window_margin()[0]
 
 
 class SideRail:
@@ -128,7 +140,6 @@ class SideRail:
         selected: bool,
         key: str,
         icon: str | None = None,
-        height: float = 28.0,
         tooltip: str = "",
     ) -> bool:
         """One row of the rail: the icon and *label*, or folded the icon alone.
@@ -138,12 +149,12 @@ class SideRail:
         """
         if not self.folded:
             clicked = im.selectable(
-                label + "##" + key, selected, size=(self._left - 8.0, height), icon=icon
+                label + "##" + key, selected, size=(self._left - 8.0, 0.0), icon=icon
             )
             im.set_item_tooltip(tooltip or label)
             return clicked
         clicked = im.selectable(
-            "##" + key, selected, size=(self._left - 8.0, height), icon=icon or label.strip()[:2]
+            "##" + key, selected, size=(self._left - 8.0, 0.0), icon=icon or label.strip()[:2]
         )
         im.set_item_tooltip(f"{label}\n{tooltip}" if tooltip else label)
         return clicked

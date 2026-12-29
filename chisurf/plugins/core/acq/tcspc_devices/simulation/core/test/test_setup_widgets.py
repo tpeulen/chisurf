@@ -1,10 +1,7 @@
 """The acquisition simulator setup dialog (species grid, kinetics, decay editor) on emtk.
 
-These behaviours were asserted against the Qt ``EnhancedSimulationSetupDialog`` /
-``DecaySettingsDialog`` before those were retired; they now drive the emtk dialog of the
-``chisurf.plugins.core.acq.gui.sim_setup`` (hosted by ``acq/test/sim_setup_host.py``) -- through the pointer and
-keyboard where a control is involved, through its edit model where the Qt test set a value
-programmatically too.
+The dialog of ``chisurf.plugins.core.acq.gui.sim_setup`` (hosted by ``acq/test/sim_setup_host.py``) is
+driven through the pointer and keyboard where a control is involved, else through its edit model.
 """
 
 from __future__ import annotations

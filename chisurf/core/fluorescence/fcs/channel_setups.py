@@ -155,15 +155,13 @@ def _fcs_row_to_data(row: dict, db) -> dict:
 def load_fcs_channel_setups(
     file_path: str | pathlib.Path | None = None,
     db_path: str | None = None,
-    skip_migration: bool = False,
     user_id: str | None = None,
 ) -> dict[str, Any]:
     """Load FCS channel-pair setups from MMFDB (preferred) or JSON fallback.
 
     When using the canonical path and MMFDB is available, data is loaded
-    from the database with user-scoped filtering and automatic migration
-    of legacy JSON data.  A custom ``file_path`` bypasses MMFDB and reads
-    the JSON file directly.
+    from the database with user-scoped filtering.  A custom ``file_path``
+    bypasses MMFDB and reads the JSON file directly.
 
     Parameters
     ----------
@@ -172,8 +170,6 @@ def load_fcs_channel_setups(
     db_path : str or None
         Override the resolved MMFDB path (injection seam for tests so they
         never touch the real database).
-    skip_migration : bool
-        If True, skip legacy JSON migration into the database.
     user_id : str or None
         If provided, load setups for this specific user. If None, resolves the
         currently active user.
@@ -193,15 +189,6 @@ def load_fcs_channel_setups(
             try:
                 if user_id is None:
                     user_id = resolve_active_user_id()
-                if not skip_migration:
-                    imported = _migrate_json_to_mmfdb(db, path, user_id=user_id)
-                    # Only remove the legacy file when we actually imported data.
-                    if imported:
-                        try:
-                            if path.exists():
-                                path.unlink()
-                        except Exception:
-                            pass
                 result = load_mmfdb_setups(db, _fcs_config(), user_id, row_to_data=_fcs_row_to_data)
                 return {
                     "version": 1,
@@ -272,27 +259,15 @@ def save_fcs_channel_setups(
         return False
 
 
-def _migrate_json_to_mmfdb(db, path: pathlib.Path, user_id: str | None = None) -> bool:
-    """Per-user idempotent migration from fcs_channel_setups.json to MMFDB.
-
-    Returns ``True`` when at least one setup was imported.
-    """
-    from chisurf.plugins.core.formats.setup_store import (
-        migrate_json_to_mmfdb as _migrate,
-    )
-
-    return _migrate(db, _fcs_config(), path, user_id=user_id, save_row_fn=_save_setup_row)
-
-
 # ---------------------------------------------------------------------------
-# Legacy channel builder (no MMFDB changes needed)
+# Channel builder
 # ---------------------------------------------------------------------------
 
 
 def build_channels_from_setup(
     windows: dict[str, tuple[int, int]], detectors: dict[str, dict[str, Any]]
 ) -> dict[str, list[dict[str, Any]]]:
-    """Recreate the channel mapping used by DetectorWizardPage.channels().
+    """The channel mapping of a detector setup: window and detector to its detector ranges.
 
     Parameters
     ----------

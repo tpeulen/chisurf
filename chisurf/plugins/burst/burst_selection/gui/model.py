@@ -9,7 +9,7 @@ as arrays, and the emtk app only draws them.
 defaults, and the parameters recorded with a run are this run's (``dT_min``, ``use_gap_fill``). The registry search
 reads none of them.
 
-Nothing here imports Qt, emtk or ``chisurf.gui``.
+Nothing here imports emtk or ``chisurf.gui``.
 """
 
 from __future__ import annotations
@@ -136,13 +136,10 @@ _DISPLAY_ATTRS = (
 
 
 def search_algorithms() -> dict[str, dict[str, Any]]:
-    """tttrlib's burst searches (``{name: registry entry}``); empty when tttrlib publishes none."""
-    try:
-        from chisurf.core.fluorescence.burst import tttrlib_search
+    """tttrlib's burst searches (``{name: registry entry}``)."""
+    from chisurf.core.fluorescence.burst import tttrlib_search
 
-        return tttrlib_search.algorithms()
-    except Exception:  # noqa: BLE001 - an old tttrlib has no registry; the app says so
-        return {}
+    return tttrlib_search.algorithms()
 
 
 def search_defaults(algorithm: str) -> dict[str, Any]:
@@ -382,8 +379,6 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         self.search = SearchParameters(self)
         self.inner_search = SearchParameters(self, ("parameters",))
         # -- output ---------------------------------------------------------------------------------------- #
-        self.zip_output = False
-        self.remove_folder = False
         self.mmfdb_output = False
         self.sample_id = ""
         self.metadata: dict[str, str] = {}
@@ -813,9 +808,6 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         return schema_sections(self.nested_schema())
 
     # -- settings -------------------------------------------------------------------------------------------- #
-    def output_formats(self) -> list[str]:
-        return diag_mod.output_formats_for_inputs(self.files)
-
     #: Which workspace dataset each file is (its analysis container is that dataset's), by path.
     sources: dict | None = None
 
@@ -840,13 +832,9 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         return "Results go to: the project (each measurement's runs, beside its photons)"
 
     def enabled(self, name: str) -> bool:
-        """Spec hook: the zip options apply to a companion folder only."""
+        """Spec hook: whether the control *name* applies to the settings chosen."""
         if name == "window" and self.algorithm == "coincident":
             return False  # DCBS applies each checked detector's own gate
-        if name == "zip_output":
-            return "bur" in self.output_formats()
-        if name == "remove_folder":
-            return bool(self.zip_output) and "bur" in self.output_formats()
         if name == "dt_min":
             return bool(self.dt_min_active)
         if name == "dt_max":
@@ -938,7 +926,6 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             max_gap=int(self.merge_gap) if self.use_gap_fill else 0,
             use_gap_fill=bool(self.use_gap_fill),
         )
-        formats = self.output_formats()
         return AnalysisSettings(
             photon_filter=filter_settings,
             burst_detection=BurstDetectionSettings(
@@ -946,9 +933,6 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
                 photon_window=int(self.photon_window),
                 time_window=float(self.dt_max) / 1000.0,
             ),
-            output_formats=formats,
-            zip_output=bool(self.zip_output) and "bur" in formats,
-            remove_folder=bool(self.remove_folder) and bool(self.zip_output) and "bur" in formats,
         )
 
     def request(self) -> dict[str, Any]:
@@ -960,10 +944,9 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             channel_settings=copy.deepcopy(self.channel_settings),
             filetype=self.file_type,
             # Each run goes into its photon dataset's analysis container, which the project
-            # carries embedded; the legacy bi4_bur/ folder is an explicit export, not a by-product.
+            # carries embedded.
             container_dirs=self.container_dirs(),
             selected_setup=self.setup_name,
-            legacy_parameters=self.burst_selection_parameters(),
         )
 
     def blocked_reason(self) -> str | None:
@@ -1261,18 +1244,11 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
 
     def search_ahead_request(self) -> dict[str, Any] | None:
         """The request a search run ahead of time makes -- :meth:`request` writing nothing --
-        or ``None`` when a run cannot be split into search and store (MMFDB archival, a
-        legacy folder or ``.bur`` tables are written by the search itself)."""
+        or ``None`` when a run cannot be split into search and store (MMFDB archival is part
+        of the search)."""
         if not (self.files and self.detectors and self.algorithms) or self._registers_in_mmfdb():
             return None
-        request = self.request()
-        if list(request["settings"].get("output_formats") or []) != ["pto"]:
-            return None
-        if request["settings"].get("zip_output"):
-            return None
-        request = copy.deepcopy(request)
-        request["settings"]["output_formats"] = []
-        return request
+        return {**self.request(), "store": False}
 
     def search_key(self) -> str:
         """What identifies a search: the files and the request (two equal keys find the same bursts).
@@ -2020,11 +1996,6 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             "dt_max": float(self.dt_max) if self.dt_max_active else None,
         }
 
-    # -- output ---------------------------------------------------------------------------------------------- #
-    def combined_frame(self):
-        frames = [f for f in self.frames_by_file.values() if f is not None and row_count(f)]
-        return concat_stores(frames) if frames else None
-
     def export_flr_cif(self, path) -> Path:
         """Write burst data and recorded settings with MMFDB dictionary categories."""
         if self.display_frame is None or row_count(self.display_frame) == 0:
@@ -2076,9 +2047,6 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         self.status_text = f"Exported to {path}"
         return target
 
-    def metadata_rows(self) -> list[dict[str, str]]:
-        return [{"key": k, "value": str(v)} for k, v in self.metadata.items()]
-
     def set_metadata(self, key: str, value: str) -> None:
         key = str(key).strip()
         if not key:
@@ -2096,15 +2064,6 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         except Exception:  # noqa: BLE001
             extra = []
         return COMMON_METADATA_KEYS + [k for k in extra if k not in COMMON_METADATA_KEYS]
-
-    def add_metadata(self, *_args) -> None:
-        """Add (or replace) the entry ``metadata_key`` = ``metadata_value``."""
-        self.set_metadata(self.metadata_key, self.metadata_value)
-        self.status_text = f"Metadata updated. {len(self.metadata)} entries."
-
-    def remove_metadata_row(self, record: dict) -> None:
-        """``data_table`` delete hook of the metadata table."""
-        self.delete_metadata(str((record or {}).get("key", "")))
 
     def burst_table_columns(self) -> list[dict[str, str | int]]:
         """Columns of the bursts table (the UI columns the table has)."""
@@ -2217,18 +2176,15 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         return self.status_text
 
     def output_path(self) -> str | None:
-        """Folder or file of the last run's output (what ndX opens)."""
+        """The run the last search wrote (what ndX opens)."""
         result = self.result or {}
         paths = result.get("output_paths") or {}
-        for key in ("output_folder", "bur", "zip"):
-            if paths.get(key):
-                return str(paths[key])
+        if paths.get("output_folder"):
+            return str(paths["output_folder"])
         for roles in (result.get("output_paths_by_file") or {}).values():
-            for key in ("output_folder", "bur"):
-                if roles.get(key):
-                    return str(roles[key])
-        meta = result.get("metadata") or {}
-        return str(meta["output_folder"]) if meta.get("output_folder") else None
+            if roles.get("output_folder"):
+                return str(roles["output_folder"])
+        return None
 
     # -- persistence ----------------------------------------------------------------------------------------- #
     def export_settings(self) -> dict[str, Any]:
@@ -2240,8 +2196,6 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         }
         data.update({a: getattr(self, a) for a in _FILTER_ATTRS + _DISPLAY_ATTRS})
         data.update(
-            zip_output=self.zip_output,
-            remove_folder=self.remove_folder,
             mmfdb_output=self.mmfdb_output,
             sample_id=self.sample_id,
             gmm_settings=dict(self.gmm_settings),
@@ -2254,11 +2208,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             raise ValueError(f"Not a Burst Selection settings file (kind {data.get('kind')!r}).")
         if "selected_detectors" not in data:
             self.selected_detectors = None  # older saved single-detector selection
-        for attr in (
-            _FILTER_ATTRS
-            + _DISPLAY_ATTRS
-            + ("zip_output", "remove_folder", "mmfdb_output", "sample_id")
-        ):
+        for attr in _FILTER_ATTRS + _DISPLAY_ATTRS + ("mmfdb_output", "sample_id"):
             if attr in data:
                 current = getattr(self, attr)
                 value = data[attr]
@@ -2315,7 +2265,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
     # -- workflow hand-off --------------------------------------------------------------------------------- #
     def output_folder(self) -> Path | None:
         """The burst run the later workflow steps read (``None`` before a run): its address in the
-        measurement container (``<container>/<run>``), or a legacy folder."""
+        measurement container (``<container>/<run>``), or a burst folder."""
         from chisurf.plugins.core.formats.fluorescence.burst_tree import is_container_path
 
         result = self.result or {}

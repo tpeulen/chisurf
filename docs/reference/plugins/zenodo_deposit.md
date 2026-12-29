@@ -184,4 +184,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/core/zenodo_deposit/`
 - Manifest: {src}`chisurf/plugins/core/zenodo_deposit/manifest.json`
-- UI spec: {src}`chisurf/plugins/core/zenodo_deposit/gui/zenodo_deposit_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/core/zenodo_deposit/gui/zenodo_deposit.view.json`

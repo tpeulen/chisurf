@@ -1,7 +1,7 @@
 """Live plots of the native acquisition window, driven by pipeline snapshots.
 
 :class:`LivePlots` is the *model* of ``live_plots.view.json``: every per-plot
-control of the legacy Qt tool (decay channel map, correlation channel pairs,
+control (decay channel map, correlation channel pairs,
 count-rate binning and "Set to mean", MCS bin width, update frequency, macro-time
 plot type) is a declared attribute of it. It never touches the pipeline's
 photons: the only input is :meth:`LivePlots.set_snapshot`, fed with
@@ -103,7 +103,7 @@ class LivePlots:
     macro_every: int
 
     def __init__(self) -> None:
-        """Build with the legacy tool's defaults and no data."""
+        """Build with the defaults and no data."""
         for name, value in DEFAULTS.items():
             setattr(self, name, value)
         self.sections = json.loads((HERE / "live_plots.view.json").read_text("utf-8"))["sections"]

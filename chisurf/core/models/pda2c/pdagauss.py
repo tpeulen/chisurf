@@ -1,10 +1,8 @@
 """Gaussian-distance PDA models.
 
 This module contains PDA models that use Gaussian distance distributions
-for donor–acceptor separations. The core classes
-:class:`Pda2cGaussianDistances` and :class:`Pda2cGaussianDistanceModel`
-were previously defined in :mod:`cs.core.models.pda2c.simple` and have
-been moved here for clarity.
+for donor–acceptor separations: :class:`Pda2cGaussianDistances` and
+:class:`Pda2cGaussianDistanceModel`.
 """
 
 from __future__ import annotations
@@ -23,10 +21,10 @@ from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGro
 from chisurf.core.fluorescence.general import distance_to_fret_efficiency
 from chisurf.core.models.model import ModelCurve
 from chisurf.core.models.pda2c.common import (
+    Pda2cFitSettings,
     Pda2cModelMixin,
     mask_zero_photon_bins,
     pda_1d_residuals_from_s1s2,
-    resolve_fit_settings,
 )
 from chisurf.core.models.pda2c.nusiance import Pda2cFretNuisance
 
@@ -103,17 +101,6 @@ class Pda2cGaussianDistances(FittingParameterGroup):
             True,
         )
         return np.vstack((r, p))
-
-    def finalize(self):
-        """Finalize controllers without renormalizing persisted raw amplitudes.
-
-        :attr:`amplitudes` already supplies normalized non-negative mixture
-        weights to the computation.  Mutating the underlying fit parameters
-        during a GUI/model refresh changes canonical scientific state merely by
-        opening a project, so only the base controller finalization belongs
-        here.
-        """
-        super().finalize()
 
     def _distance_parameter_rows(self) -> list:
         """Return components interleaved as (mean_i, sigma_i, amplitude_i) triples.
@@ -246,7 +233,6 @@ class Pda2cGaussianDistanceModel(Pda2cModelMixin, ModelCurve):
         fit: cs.core.fitting.fit.Fit,
         nuisance: Pda2cFretNuisance | None = None,
         distances: DistanceComponents | None = None,
-        kw_hist: dict | None = None,
         **kwargs,
     ):
         """Initialize the Gaussian-distance PDA model.
@@ -260,8 +246,6 @@ class Pda2cGaussianDistanceModel(Pda2cModelMixin, ModelCurve):
         distances : DistanceComponents, optional
             Distance components; Gaussian (:class:`Pda2cGaussianDistances`)
             when omitted.
-        kw_hist : dict, optional
-            Histogram settings for 1D residuals.
         **kwargs
             Forwarded to the parent constructor.
         """
@@ -275,7 +259,7 @@ class Pda2cGaussianDistanceModel(Pda2cModelMixin, ModelCurve):
         self.distances: DistanceComponents = distances
 
         # Bootstrap one Gaussian component so the editor/model have something
-        # to show before the user adds components (previously done by widget).
+        # to show before the user adds components.
         if len(self.distances) == 0:
             self.distances.append()
 
@@ -284,7 +268,7 @@ class Pda2cGaussianDistanceModel(Pda2cModelMixin, ModelCurve):
         # Which 1D projection of the S1S2 matrix the fit runs on, how it is
         # binned, and under which counting statistic. Editable in the model
         # editor ("Fit histogram & statistic" panel of pdagauss.view.json).
-        self.fit_settings = resolve_fit_settings(None, kw_hist)
+        self.fit_settings = Pda2cFitSettings()
 
         kw_pda = {
             "hist2d_nmax": fit.data.pda["maximum_number_of_photons"],

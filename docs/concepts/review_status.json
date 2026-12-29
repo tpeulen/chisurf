@@ -335,7 +335,7 @@
     "sha256": "68868c8ac335f789d6145de459623cd9d70bf3fdc4563e1ed2f0ab8a55632f14",
     "status": "ai-reviewed"
   },
-  "legacy_export.md": {
+  "burst_folder_export.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",

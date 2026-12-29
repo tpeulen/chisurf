@@ -5,7 +5,7 @@ Burst Selection demo (twelve planted bursts, so every count below is known in ad
 
     start app -> load the demo ``.pto`` -> burst selection -> MLE -> H2MM -> sub-ensemble decay
     -> burst-wise FCS -> run picker -> sampling -> Chain-diagnostics page -> autosave
-    -> reload -> "Open in ndX" -> legacy export
+    -> reload -> "Open in ndX" -> burst folder export
 
 Every step asserts something a user could check: a row count, the analyses inside the container
 (read back through :class:`chisurf.plugins.core.formats.pto.Measurement`), ``lineage()`` reaching the photon
@@ -52,7 +52,7 @@ STEPS = [
     "autosave",
     "reload",
     "open_in_ndx",
-    "legacy_export",
+    "burst_folder_export",
 ]
 
 #: Sampling small enough to be quick, long enough for the diagnostics page (>= 8 draws).
@@ -177,14 +177,6 @@ class Scenario:
         driver = Driver(app, size=(1440, 900))
         driver.frame(3)
 
-        from types import SimpleNamespace
-
-        chisurf.cs = app
-        app.modelLayout = None
-        app.plotOptionsLayout = None
-        app.mdiarea = SimpleNamespace(setUpdatesEnabled=lambda *a: None)
-        app._open_fit_subwindow = lambda *a: None
-        app._get_project_document = lambda: app.project.document
         chisurf.working_path = str(self.scratch / "work")
         (self.scratch / "work").mkdir(exist_ok=True)
 
@@ -502,16 +494,18 @@ class Scenario:
             "png": png,
         }
 
-    def legacy_export(self):
-        """The container unpacks to a folder the legacy readers open: ``.bur`` plus ``.bg4``."""
+    def burst_folder_export(self):
+        """The container is written as the folder other programs open: ``.bur`` plus ``.bg4``."""
         self.need("run")
         from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
         from chisurf.plugins.core.formats.fluorescence.burst_companion import read_companion
-        from chisurf.plugins.core.legacy_export.core import export_burst_folder as export_legacy
+        from chisurf.plugins.core.formats.fluorescence.burst_folder_export import (
+            export_burst_folder,
+        )
 
         demo = self.state["demo"]
-        out = self.scratch / "legacy"
-        written = export_legacy(self.state["pto"], out)
+        out = self.scratch / "folder"
+        written = export_burst_folder(self.state["pto"], out)
         bur = out / self.state["run"] / "bi4_bur" / "bs_demo.bur"
         bg4 = out / self.state["run"] / "bg4" / "bs_demo.bg4"
         assert bur in written and bg4 in written, written

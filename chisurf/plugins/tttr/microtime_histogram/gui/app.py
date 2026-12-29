@@ -31,11 +31,8 @@ from chisurf.core.support.i18n import tr
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     action_button,
     button_row,
-    labelled,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -181,16 +178,12 @@ class HistogramApp(TourTarget, ImApp):
         self.add_dataset = add_dataset
         self.item_rects = {}
         self.fields = HistogramFields(self)
-        spec = layout_spec(json.loads((HERE / "histogram.view.json").read_text(encoding="utf-8")))
+        spec = json.loads((HERE / "histogram.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1100, 720))
         self.run_spec = {
             "sections": [p for p in spec["sections"] if p.get("title") == "Run"]
         }  # always on top
         self.spec = {"sections": [p for p in spec["sections"] if p.get("title") != "Run"]}
-        for section in self.walk(self.spec["sections"]):
-            if section.get("kind") in ("text", "str"):
-                section.pop("width", None)  # a text field takes the dock's width, never more
-        self.labels = LabelColumn()
         self.form = FormState()
         self.help = EmTkHelpWindow(
             title="Micro-time histogram — Help",
@@ -244,12 +237,6 @@ class HistogramApp(TourTarget, ImApp):
         )
         self.native_layouts = {"main": self.docks}
         super().__init__(gui=self.render, continuous=False)
-
-    @staticmethod
-    def walk(sections):
-        for section in sections:
-            yield section
-            yield from HistogramApp.walk(section.get("sections", ()))
 
     def animating(self):
         return self.job.running or self.editor._future is not None or super().animating()
@@ -315,15 +302,26 @@ class HistogramApp(TourTarget, ImApp):
             self.model.add_paths(paths)
             self.sources.update({str(k): str(v) for k, v in (sources or {}).items() if v})
 
-    def add_bursts(self, paths):
+    def add_bursts(self, paths, note=""):
+        """Queue burst runs; *note* follows the message (what is known of their setup)."""
         if not self.job.running:
             self.model.add_paths(paths, bursts=True)
-            self.model.message = f"{len(self.model.burst_files)} burst selection(s) queued."
+            queued = f"{len(self.model.burst_files)} burst selection(s) queued."
+            self.model.message = f"{queued} {note}".strip()
             if not self.model.files:  # the photons the bursts were made on, when none are queued
                 self.find_sources()
 
     def set_setup(self, setup):
-        """Use the detector *setup* (a workspace setup row's definition) for the histogram."""
+        """Use the detector *setup* (a workspace setup row's definition) for the histogram.
+
+        A setup that does not say whether it resolves the polarization (the one an ALEX Suite run
+        records) resolves it when a detector has VH channels."""
+        if "polarization_resolved" not in setup:
+            detectors = setup.get("detectors") or {}
+            resolved = not detectors or any(
+                vv_vh_channels(detector, True)[1] for detector in detectors.values()
+            )
+            setup = {**setup, "polarization_resolved": resolved}
         self.editor.load_definition(setup)
 
     def load_example(self):
@@ -508,7 +506,6 @@ class HistogramApp(TourTarget, ImApp):
         params = {
             "is_vv_vh": self.model.polarized,
             "use_header": False,
-            "matrix_columns": [],
             "g_factor": self.model.g_factor,
             "polarization": self.model.polarization,
             "rep_rate": 10.0,
@@ -521,8 +518,6 @@ class HistogramApp(TourTarget, ImApp):
             else:
                 from chisurf.core.actions import dispatch
 
-                dispatch(name="experiment.set", payload={"name": "TCSPC"})
-                dispatch(name="setup.params.set", payload={"params": params})
                 dispatch(
                     name="dataset.add",
                     payload={"filename": self.model.output, "experiment_reader": None},
@@ -667,9 +662,7 @@ class HistogramApp(TourTarget, ImApp):
         draw_form(self.run_spec, self.fields, self.form)
         self.item_rects.update(self.form.rects)
         im.end_disabled()
-        im.text(
-            f"FWHM (VV + 2G VH): {self.model.fwhm_ns:.3g} ns ({self.model.fwhm_bins:g} channels)"
-        )
+        im.text(self.fwhm_text())
         self.remember("fwhm")
         self.draw_photon_list()
         open_bursts = im.collapsing_header(
@@ -684,16 +677,37 @@ class HistogramApp(TourTarget, ImApp):
         self.remember("burst_header")
         if open_bursts:
             self.draw_burst_list()
-        if not self.labels.ready:
-            self.labels.measure(
-                [f["label"] for f in labelled(self.spec["sections"] + self.run_spec["sections"])]
-            )
-            self.labels.pad(self.spec["sections"])
         im.begin_disabled(self.job.running or self.dialog is not None)
         self.form.rects.clear()
         draw_form(self.spec, self.fields, self.form)
         self.item_rects.update(self.form.rects)
         im.end_disabled()
+
+    def fwhm_text(self):
+        """The width of the drawn decay's peak; a dash while there is no histogram."""
+        name = "FWHM (VV + 2G VH)" if self.model.polarized else "FWHM"
+        if self.model.combined is None:
+            return f"{name}: –"
+        return f"{name}: {self.model.fwhm_ns:.3g} ns ({self.model.fwhm_bins:g} channels)"
+
+    def curves(self):
+        """The curves of the plot: ``[(option, label, counts), ...]``.
+
+        VV, VH and their sum when the detector resolves the polarization and counted photons in
+        both, else the one decay there is. The option (``show_vv``, ...) is the check box that
+        shows or hides the curve; ``None``: always shown.
+        """
+        model = self.model
+        vv, vh = model.cumulative_parallel, model.cumulative_perpendicular
+        if vv is None:
+            return []
+        if not model.polarized:
+            return [(None, "Decay", vv)]
+        named = [("show_vv", "VV", vv), ("show_vh", "VH", vh)]
+        counted = [curve for curve in named if np.any(curve[2])]
+        if len(counted) == 2:
+            counted.append(("show_combined", "VV + 2G VH", model.combined))
+        return counted
 
     def draw_photon_list(self):
         self.draw_queue("Photon streams", "photon", self.model.files, self.model.enabled, [])
@@ -717,6 +731,10 @@ class HistogramApp(TourTarget, ImApp):
             ("show_vh", "VH", "Show or hide the cumulative VH decay."),
             ("show_combined", "VV + 2G VH", "Show or hide the combined decay."),
         ]
+        curves = self.curves()
+        if curves:  # a check box only for a curve there is
+            there = {"log_y", *(option for option, _, _ in curves)}
+            flags = [flag for flag in flags if flag[0] in there]
         for i, (attr, label, tip) in enumerate(flags):
             if i:
                 im.same_line()
@@ -728,12 +746,12 @@ class HistogramApp(TourTarget, ImApp):
             implot.setup_axes("Time (ns)", "Counts")
             if self.log_y:
                 implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
-            vectors = [
-                ("VV", self.model.cumulative_parallel, self.show_vv),
-                ("VH", self.model.cumulative_perpendicular, self.show_vh),
-                ("VV + 2G VH", self.model.combined, self.show_combined),
+            shown = [
+                (label, counts)
+                for option, label, counts in curves
+                if option is None or getattr(self, option)
             ]
-            existing = [np.asarray(v) for _, v, on in vectors if v is not None and on]
+            existing = [np.asarray(counts) for _, counts in shown]
             if existing:
                 peak = max(float(np.max(v)) for v in existing)
                 n = max(map(len, existing))
@@ -748,10 +766,9 @@ class HistogramApp(TourTarget, ImApp):
                     else implot.COND_ONCE,
                 )
                 self.plot_signature = signature
-                for label, vector, on in vectors:
-                    if vector is not None and on:
-                        values = np.where(vector > 0, vector, np.nan) if self.log_y else vector
-                        implot.plot_line(label, np.arange(len(vector)) * self.model.dt_ns, values)
+                for label, vector in shown:
+                    values = np.where(vector > 0, vector, np.nan) if self.log_y else vector
+                    implot.plot_line(label, np.arange(len(vector)) * self.model.dt_ns, values)
             elif not self.model.original_histograms:
                 implot.setup_axes_limits(0, 12.5, 0, 100, cond=implot.COND_ONCE)
             pos, size = implot.get_plot_pos(), implot.get_plot_size()
@@ -807,8 +824,12 @@ def receive_photons(app: HistogramApp, payload: dict) -> None:
 
     The values are addresses as the workspace hands them (a TTTR file or a container's photon
     stream); a ``setup`` row's address, when chosen with them, loads that detector definition.
+    Without one, and while the tool has no detectors, the setup stored in the photons' container
+    (an ALEX Suite run, a burst search) is used.
     """
     from chisurf.core.plugin.workspace_input import read_address
+    from chisurf.plugins.burst.workspace_io import container_run_setup
+    from chisurf.plugins.core.formats.address import container_of
     from chisurf.plugins.tttr.workspace_io import read_setup
 
     if app.job.running:
@@ -817,11 +838,22 @@ def receive_photons(app: HistogramApp, payload: dict) -> None:
     addresses = [read_address(str(a)) for a in ([given] if isinstance(given, str) else given)]
     if payload.get("setup"):
         app.set_setup(read_setup(str(payload["setup"])))
+    stored = ""
+    if not app.model.setup.get("detectors"):
+        for container in dict.fromkeys(container_of(address) for address in addresses):
+            setup = container_run_setup(container)
+            if setup:
+                app.set_setup(setup)
+                stored = container.name
+                break
     uids = [str(u) for u in payload.get("datasets") or []]
     app.add_files(addresses, sources=dict(zip(addresses, uids)))
-    app.model.message = tr("{n} photon stream(s) queued. Press Compute.").format(
-        n=len(app.model.files)
-    )
+    queued = tr("{n} photon stream(s) queued. Press Compute.")
+    if stored:
+        queued = tr(
+            "{n} photon stream(s) queued, with the detector setup stored in {file}. Press Compute."
+        )
+    app.model.message = queued.format(n=len(app.model.files), file=stored)
     app.docks.focus("inputs")
 
 
@@ -852,7 +884,11 @@ def receive_bursts(app: HistogramApp, payload: dict) -> None:
         app.set_setup({"detectors": {}, "windows": {}, "tttr_reading": {}})
     ranges = payload.get("ranges") or {}
     if not ranges:
-        app.add_bursts(addresses)
+        if setup:
+            note = tr("Their detector setup is loaded.")
+        else:
+            note = tr("They record no detector setup: choose one on Detector definition.")
+        app.add_bursts(addresses, note)
         app.docks.focus("inputs")
         return
     model = app.model

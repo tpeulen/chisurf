@@ -1,16 +1,14 @@
-"""Headless tests for the AutoForm F-test / χ²-max calculator.
+"""Tests of the F-test / χ²-max calculator.
 
-These pin the *properties* that define the F-test rather than the exact
-expression the tool happens to evaluate. The previous version of this file
-asserted equality with the shipped formulas and therefore locked in BUG-05:
-``recompute_conf`` and ``recompute_chi2_2`` were supposed to be inverses but
-were not, so asking for 95% confidence returned a χ² the tool itself scored at
-0.09%.
+These pin the *properties* that define the F-test, not the expression the tool
+evaluates: ``recompute_conf`` and ``recompute_chi2_2`` are inverses of each other.
 """
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 
 import pytest
 from scipy.stats import f as fdist
@@ -122,17 +120,16 @@ def test_default_state_is_self_consistent():
 
 def test_view_spec_declares_all_fields():
     """ftest.view.json binds exactly the model's editable + output fields."""
-    from chisurf.plugins.core.f_test.gui.model import FTestModel as _FTestModel
-
-    spec = _FTestModel().view_spec()
+    from chisurf.plugins.core.f_test.gui import app
 
     def _attrs(sections):
         for s in sections:
-            if getattr(s, "attr", None):
-                yield s.attr
-            yield from _attrs(getattr(s, "sections", []) or [])
+            if s.get("attr"):
+                yield s["attr"]
+            yield from _attrs(s.get("sections", []))
 
-    attrs = set(_attrs(spec.sections))
+    spec = json.loads(Path(app.__file__).with_name("ftest.view.json").read_text(encoding="utf-8"))
+    attrs = set(_attrs(spec["sections"]))
     assert attrs == {
         "chi2_1",
         "n1",
@@ -148,10 +145,7 @@ def test_view_spec_declares_all_fields():
 
 
 def test_tool_builds_and_edit_recomputes():
-    """The window builds headlessly and an edit triggers a coupled recompute.
-
-    Ported from the retired Qt ``FTestTool`` to the emtk app that replaced it.
-    """
+    """An edit in the window recomputes the coupled fields."""
     from chisurf.plugins.core.f_test.gui.app import make_app
 
     app = make_app()

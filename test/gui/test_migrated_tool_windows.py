@@ -8,10 +8,7 @@ from __future__ import annotations
 
 
 def test_project_browser_constructs_without_touching_the_store():
-    """Opening the window must not open a project database; its first frame may.
-
-    Ported from the retired Qt ``ProjectBrowserTool`` to the emtk app that replaced it.
-    """
+    """Opening the window must not open a project database; its first frame may."""
     from types import SimpleNamespace
 
     from chisurf.plugins.core.project_browser.gui.app import ProjectBrowserApp

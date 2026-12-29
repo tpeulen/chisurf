@@ -10,7 +10,6 @@ import numpy
 from numpy import *
 
 import chisurf.core.parameter
-import chisurf.core.support.decorators
 import chisurf.logging
 import chisurf.plugins.core.formats
 from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
@@ -147,14 +146,6 @@ class ParseModel(EquationCatalogueMixin, ModelCurve, FittingParameterGroup):
                 # so `eval()` picks them up from the `from numpy import *` at
                 # the top of this module, which is also how the C++ engine
                 # resolves them -- both reserve `pi` and `e`.
-                #
-                # They were previously rewritten to `a[i]` like any other free
-                # name, which made `pi` a **fit parameter initialised to 1.0**.
-                # Three shipped equations use it (the dye-diffusion quenching
-                # models, `...-4*pi*Rdye*Ddye*Nq**2/Vav*x*...`), so those were
-                # computing with pi = 1 unless a user noticed the stray
-                # parameter and typed 3.14159 into it. models.yaml gives it no
-                # `initial:`, so nothing corrected it.
                 #
                 # Found by test/fitting/test_parse_uses_bff.py, which compares
                 # the names this scanner finds against the ones the engine

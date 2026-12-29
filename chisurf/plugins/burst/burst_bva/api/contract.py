@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .models import BvaSettings
-from .serialization import settings_from_dict, to_jsonable
+from .serialization import to_jsonable
 
 PLUGIN_ID = "burst_bva"
 CONTRACT_VERSION = "1.0.0"
@@ -17,23 +16,6 @@ CANONICAL_METHODS = (
     METHOD_COMPUTE_BVA,
     METHOD_DESCRIBE_CONTRACT,
 )
-
-
-def bva_request_from_payload(payload: dict[str, Any]) -> dict[str, Any]:
-    """Normalize a JSON-compatible payload into a BVA request dict."""
-    settings_payload = payload.get("settings", {})
-    if isinstance(settings_payload, BvaSettings):
-        settings = settings_payload
-    elif isinstance(settings_payload, dict):
-        settings = settings_from_dict(BvaSettings, settings_payload)
-    else:
-        settings = BvaSettings()
-    return {
-        "files": [str(p) for p in payload.get("files", [])],
-        "settings": settings,
-        "analysis_folder": payload.get("analysis_folder"),
-        "pattern": payload.get("pattern", "bi4_bur"),
-    }
 
 
 def service_success(result: dict[str, Any] | Any) -> dict[str, Any]:

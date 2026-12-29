@@ -4,7 +4,7 @@ The emtk shell's Console dock hosts the Terminal app
 (:mod:`chisurf.plugins.core.terminal`); its Python panes are this console, and the app's strip
 carries the dock's ``?`` and *Guide*.
 
-The console is the Qt-free engine :mod:`chisurf.core.console` (the interpreter, magics, completion,
+The console is the engine :mod:`chisurf.core.console` (the interpreter, magics, completion,
 history and output capture) under an emtk view. Its behaviours are driven with keys in
 ``test/native_emtk/test_emtk_shell_console.py``:
 
@@ -42,12 +42,11 @@ shell), ``api`` (the session's :class:`~chisurf.core.api.ChiSurfAPI`, once the s
 and ``os``. Fits and datasets are reached through ``api``, which goes through the session server
 like every dock does.
 
-Deliberate differences from the Qt console: the input is its own box under the transcript (Qt types
-at an inline prompt in one document); ``text/html`` is shown as its text; ``input()`` raises
-``EOFError`` (there is no line to wait for); a cell runs on a worker thread where the Qt console
-ran it on the GUI thread, so ``signal.signal`` (main thread only) raises in a cell.
+The input is its own box under the transcript; ``text/html`` is shown as its text; ``input()`` raises
+``EOFError`` (there is no line to wait for); a cell runs on a worker thread, so ``signal.signal``
+(main thread only) raises in a cell.
 
-Images are drawn in the transcript as they are in the Qt console: a matplotlib figure after the cell
+Images are drawn in the transcript: a matplotlib figure after the cell
 that drew it (or at ``plt.show()``), anything with ``_repr_png_`` / ``_repr_svg_`` (emtk figures,
 PIL images), and ``display(array)`` for a numpy image. An image is narrowed to the console's width
 with its aspect kept, scrolls with the text, and its right-click menu copies or saves it.
@@ -90,7 +89,7 @@ from emtk.widgets.text_editor import DARK_PALETTE, LIGHT_PALETTE, Language, Pos,
 
 _log = logging.getLogger("chisurf.emtk.console")
 
-#: The Qt console's prompts (``ConsoleConfig.prompt`` / ``continuation``).
+#: The prompts (``ConsoleConfig.prompt`` / ``continuation``).
 PROMPT = "In [{n}]: "
 CONTINUATION = "   ...: "
 #: The ``item_rects`` key of the console's drawn rectangle.
@@ -393,47 +392,6 @@ class Transcript:
     def text(self) -> str:
         """The scrollback as one string."""
         return "\n".join(line[0] for line in self.lines)
-
-
-class _TranscriptScreenAdapter:
-    """Duck-typed screen adapter over Transcript for terminal pane compatibility."""
-
-    def __init__(self, transcript: Transcript, control: ConsoleControl) -> None:
-        self._transcript = transcript
-        self._control = control
-
-    @property
-    def total_lines(self) -> int:
-        return len(self._transcript.lines) + 1
-
-    @property
-    def scrollback_lines(self) -> int:
-        return len(self._transcript.lines)
-
-    @property
-    def revision(self) -> int:
-        return self._transcript.revision
-
-    @property
-    def columns(self) -> int:
-        return 80
-
-    @property
-    def rows(self) -> int:
-        return max(1, len(self._transcript.lines))
-
-    @property
-    def cursor(self) -> tuple[int, int]:
-        return (len(self._transcript.lines), len(self._control.input_text))
-
-    def line_text(self, index: int) -> str:
-        if 0 <= index < len(self._transcript.lines):
-            line = self._transcript.lines[index]
-            return line[0] if isinstance(line, list) else str(line)
-        if index == len(self._transcript.lines):
-            prompt = PROMPT.format(n=self._control.console.engine.execution_count)
-            return prompt + self._control.input_text
-        return ""
 
 
 class ConsoleControl:
@@ -830,7 +788,7 @@ class ConsoleControl:
             return True
         editor = self._editor()
         if editor is not self.input and text and text.isprintable() and not _chord(modifiers):
-            # Typing over the transcript types at the prompt, as in the Qt console.
+            # Typing over the transcript types at the prompt.
             self.target = "input"
             editor = self.input
         editor.key(int(key), text, int(modifiers))
@@ -865,11 +823,6 @@ class ConsoleControl:
     def close(self) -> None:
         """Close this control and its console."""
         self.console.close()
-
-    @property
-    def screen(self) -> _TranscriptScreenAdapter:
-        """Duck-typed screen view over transcript for callers that expect a screen model."""
-        return _TranscriptScreenAdapter(self.console.transcript, self)
 
 
 def _as_bytes(payload: Any) -> bytes:
@@ -1502,11 +1455,6 @@ class ShellConsole:
             return
         self._log_code(str(code))
 
-    #: The Qt console's spellings, used across ChiSurf (``chisurf.console.execute_on_gui_thread``).
-    execute_on_gui_thread = run_threadsafe
-    execute_threadsafe = run_threadsafe
-    log_on_gui_thread = log_threadsafe
-
     def poll(self) -> None:
         """Once per frame: serve the running cell (its calls, its output), run what workers queued."""
         self._serve()
@@ -1562,23 +1510,12 @@ class ShellConsole:
         """The code recorded so far."""
         return self._macro
 
-    def save_macro(self, filename: str | os.PathLike) -> str:
-        """Write the recorded macro to *filename* (zipped when it ends in ``.zip``); its path."""
-        import chisurf.plugins.core.formats as io
-
-        self.stop_recording()
-        with io.zipped.open_maybe_zipped(filename=str(filename), mode="w") as handle:
-            handle.write(self._macro)
-        return str(filename)
-
     def run_file(self, path: str | os.PathLike, *, wait: bool = False) -> Any:
         """Run a Python file in the console's namespace (``%run -i``), as *Run Macro…* does.
 
         Like a typed cell it runs on the worker; *wait* as :meth:`execute` takes it.
         """
         return self.execute(f"%run -i {pathlib.Path(path).as_posix()!r}", wait=wait)
-
-    run_macro = run_file
 
     # ── keys ──────────────────────────────────────────────────────────────
 
@@ -1634,7 +1571,7 @@ class ShellConsole:
         editor = control.input
         pos = editor.cursors.main.end
         if key in _ENTER:
-            # Ctrl+Enter is Enter, as in the Qt console; Shift+Enter always adds a line.
+            # Ctrl+Enter is Enter; Shift+Enter always adds a line.
             self.submit(force_newline=shift and not chord)
             return True
         if key == KEY_TAB:
@@ -1849,22 +1786,13 @@ class ShellConsole:
         """Add *variables* to the console's namespace (window objects as :class:`FrameProxy`)."""
         self.engine.push(self._marshalled(variables))
 
-    pushVariables = push  # noqa: N815 - the Qt console's historic spelling
-
     def append_output(self, text: str, *, kind: str = "stdout") -> None:
         """Write *text* to the transcript."""
         self.transcript.append(str(text), kind)
 
-    def append_message(self, text: str) -> None:
-        """Write an informational line."""
-        self.append_output(text if text.endswith("\n") else text + "\n", kind="message")
-
     def append_error(self, text: str) -> None:
         """Write an error line."""
         self.append_output(text if text.endswith("\n") else text + "\n", kind="stderr")
-
-    printText = append_output  # noqa: N815 - historic spelling
-    clearTerminal = clear  # noqa: N815 - historic spelling
 
     # ── drawing ───────────────────────────────────────────────────────────
 

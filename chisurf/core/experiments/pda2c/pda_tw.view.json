@@ -44,6 +44,7 @@
           "description": "Minimum photons and time window of each dataset the read makes."
         }
       ],
+      "fit_rows": true,
       "height": 96,
       "delete_call": "remove_tw",
       "activated_call": "remove_tw",

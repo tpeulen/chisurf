@@ -99,6 +99,9 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
+| Trajectory | `trajectory` | str |  | The trajectory to select pairs from, picked in the Input section above. |
+| Topology (optional) | `topology` | str |  | The PDB that names the atoms; a DCD stores coordinates only, so it needs one. |
+| FPS JSON (optional) | `fps_json` | str |  | Labelling positions and distances: when given they are the candidate sites and pairs (the residue fields are then not used). |
 | Stride | `stride` | int | 1 … 1000000 | Read every n-th frame of the trajectory (1 = all frames). |
 
 ### Candidate sites from residues

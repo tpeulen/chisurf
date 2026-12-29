@@ -41,22 +41,13 @@ def _compiled() -> tuple[tuple[str, dict[str, dict[str, dict]]], ...]:
     try:
         import tttrlib
 
-        getter = getattr(tttrlib, "registry", None)
-        if getter is not None:
-            out.append(("tttrlib", getter()))
-        else:
-            legacy = getattr(getattr(tttrlib, "TTTR", None), "burst_search_algorithms", None)
-            if legacy is not None:
-                # tttrlib older than the general registry published burst searches only
-                out.append(("tttrlib", {"burst_search": legacy()}))
+        out.append(("tttrlib", tttrlib.registry()))
     except Exception:
         pass
     try:
         import IMP.bff as bff
 
-        getter = getattr(bff, "registry", None)
-        if getter is not None:
-            out.append(("imp.bff", getter()))
+        out.append(("imp.bff", bff.registry()))
     except Exception:
         pass
     return tuple(out)

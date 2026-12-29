@@ -43,9 +43,6 @@ data_loading:
   # of a thousand pixels wide, so this is already ~100 samples per pixel;
   # raising it costs repaint time without changing what is drawn.
   max_plot_points: 150000
-  # Per-guard "stop asking" answers for the drop guards, keyed by guard name
-  # (e.g. tttr_to_pto). Written by the guard's dialog, not by hand.
-  drop_guards: {}
 
 database:
   compression_data_limit: 102400
@@ -102,9 +99,7 @@ gui:
     oversample: 1.0
     antialias: true
     fallbacks: []
-  console_init: "%config Completer.use_jedi = False
-
-    get_ipython().cache_size = 0
+  console_init: "get_ipython().cache_size = 0
 
     "
   editor:
@@ -118,7 +113,7 @@ gui:
     font_size: 0
     colors:
       # Opacity of the selected fit's curves and of the other fits of a group
-      # (0-1). The keys keep their historical names; the values are opacities.
+      # (0-1); 0 is invisible.
       active_transparency: 1
       auto_corr: "#b07be0"
       data: "#f2a33a"
@@ -179,12 +174,6 @@ log_level: 30
 # pre-set values in the OS.
 env:
   # Example:
-  # QT_FATAL_WARNINGS: "1"
-  # PYTHONFAULTHANDLER: "1"
-  # QT_DEBUG_PLUGINS: "1"
-  # QT_LOGGING_RULES: "qt.core.*=true;qt.qpa.*=true;qt.gui.*=true"
-  # QT_OPENGL: "software"
-  # QT_ASSUME_STDERR_HAS_CONSOLE: "1"
   # PYTHONFAULTHANDLER: "1"
 env_override_existing: true
 # NDxplorer stability and crash mitigation
@@ -222,7 +211,6 @@ mc_settings:
   pOmega: 0
   pPhi: 0.7
   pPsi: 0.3
-  pdbOut: 500
   scale: 0.0025
 mmfdb:
   fitting_timeout_ms: 5000  # max ms to wait for a fit.run RPC response; raise for slow models
@@ -356,9 +344,8 @@ plugins:
   statefulness:
     mode: plugin_default
     per_plugin: {}
-  # Full display names, as `iter_plugins` reports them. A renamed plugin drops
-  # its button here silently, so these are resolved leniently at load; keep them
-  # exact anyway, because leniency refuses to guess between two candidates.
+  # Full display names, as `iter_plugins` reports them; the Toolbar column of the
+  # Plugin Manager. The main window builds no toolbar from it yet.
   toolbar_plugins:
     - Spectroscopy:Decay:Histogram-Microtime
     - Spectroscopy:Correlation:Correlator

@@ -7,9 +7,9 @@ import numpy as np
 import chisurf.core.curve
 import chisurf.logging
 
-#: Selectable noise models for the fit objective.  ``"default"`` keeps the
-#: historical behaviour (Gaussian/weighted-least-squares residuals divided by
-#: the data error column, i.e. Neyman chi-square for ``sqrt(counts)`` errors).
+#: Selectable noise models for the fit objective.  ``"default"`` is
+#: Gaussian/weighted least squares: residuals divided by the data error column,
+#: i.e. Neyman chi-square for ``sqrt(counts)`` errors.
 #: ``"poisson"`` switches to the Poisson maximum-likelihood ``2I*`` objective.
 NOISE_MODELS = ("default", "poisson")
 
@@ -47,8 +47,7 @@ def default_noise_model(data=None, model_class=None) -> str:
 
     Both values come from settings (``tcspc.noise_model`` and
     ``optimization.noise_model``) rather than being hard-coded, so an
-    installation changes estimator with one key and a historical fit stays
-    reproducible. **Both ship as** ``default``: `poisson` is the better
+    installation changes estimator with one key. **Both ship as** ``default``: `poisson` is the better
     estimator for counts and does not yet converge as reliably from a poor
     start, which the settings file explains at the key. See
     ``docs/concepts/fitting_objectives.md``.
@@ -340,7 +339,7 @@ def find_fit_idx_of_parameter(
                     found = True
                     break
                 # Secondary: port-object identity (stable across list rebuilds,
-                # safe against cross-fit confusion unlike the old name match)
+                # safe against cross-fit confusion)
                 try:
                     if id(p._port) == id(parameter._port):
                         fit_idx.append(idx)
@@ -351,23 +350,6 @@ def find_fit_idx_of_parameter(
             if found:
                 break
     return fit_idx
-
-
-def find_fit_idx_of_model(
-    model: chisurf.core.models.Model, fits: typing.Sequence[typing.Any] | None = None
-) -> int:
-    """Returns index of the fit of a model in chisurf.fits array
-
-    :param model:
-    :param fits:
-    :return: the index, or -1 when no fit holds *model* (it returned None)
-    """
-    if fits is None:
-        fits = chisurf.fits
-    for idx, f in enumerate(fits):
-        if f.model is model:
-            return idx
-    return -1
 
 
 def __getattr__(name: str):

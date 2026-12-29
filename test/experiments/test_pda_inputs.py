@@ -1,10 +1,9 @@
 """The PDA reader's inputs and settings, without a window.
 
-What the 2,000-line Qt panel used to own -- which detector a colour row takes,
-what a channel or micro-time field means, the time-window list, the file list,
-and how ``.bur`` tables and burst folders become photon intervals -- lives in
-``chisurf.core.experiments.pda2c.inputs`` and ``.settings`` now. These tests pin
-it where it lives, so both the Qt panel and the emtk form inherit it.
+Which detector a colour row takes, what a channel or micro-time field means, the
+time-window list, the file list, and how ``.bur`` tables and burst folders become
+photon intervals: ``chisurf.core.experiments.pda2c.inputs`` and ``.settings``. The
+form over them has no rule of its own.
 """
 
 from __future__ import annotations

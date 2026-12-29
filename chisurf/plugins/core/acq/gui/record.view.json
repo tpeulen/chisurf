@@ -1401,6 +1401,36 @@
           "type": "custom",
           "key": "run_status",
           "description": "What the run is doing, and where it was saved (hover for the full path)."
+        },
+        {
+          "type": "info",
+          "source": "window_check_text",
+          "wrap": true,
+          "hidden_when": {
+            "attr": "window_check_asking",
+            "equals": false
+          },
+          "description": "The excitation windows of the setup do not hold the pulses of this run. The details are in the Settings, under Experiment setup."
+        },
+        {
+          "type": "button_row",
+          "hidden_when": {
+            "attr": "window_check_asking",
+            "equals": false
+          },
+          "buttons": [
+            {
+              "label": "Update windows",
+              "action": "update_windows_from_check",
+              "role": "primary",
+              "description": "Take the detected windows. The next run uses them; this run is recorded whole and can be re-analysed with them."
+            },
+            {
+              "label": "Keep",
+              "action": "keep_windows",
+              "description": "Keep the windows as they are. The check asks again only when the decays show another pulse pattern."
+            }
+          ]
         }
       ],
       "dock": "acquisition",
@@ -1915,14 +1945,14 @@
               },
               {
                 "key": "x_um",
-                "title": "x µm",
+                "title": "x (µm)",
                 "format": "%.2f",
                 "tooltip": "Stage position, fast axis.",
                 "width": 44
               },
               {
                 "key": "y_um",
-                "title": "y µm",
+                "title": "y (µm)",
                 "format": "%.2f",
                 "tooltip": "Stage position, slow axis.",
                 "width": 44
@@ -1973,7 +2003,7 @@
               },
               {
                 "key": "lifetime_ns",
-                "title": "τ ns",
+                "title": "τ (ns)",
                 "format": "%.2f",
                 "tooltip": "Fast lifetime: the mean arrival time of the photons before the bleach, after the decay's peak.",
                 "collapse_order": 1,

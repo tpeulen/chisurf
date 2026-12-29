@@ -55,9 +55,7 @@ def _spectrum(center: float, width: float, start: float = 400.0, stop: float = 7
 def seed(folder: Path, client=None) -> dict:
     """Write the admin's demo state into the database of *folder*; return the ids used.
 
-    The records are the ones the retired Qt window's interaction tests seeded
-    (``sample_gui``, ``exp_gui``, ``raw_gui`` -> ``proc_gui`` -> ``prod_gui``,
-    ``analysis_gui`` ...), so those tests ported to the native app kept their rows.
+    ``sample_gui``, ``exp_gui``, ``raw_gui`` -> ``proc_gui`` -> ``prod_gui``, ``analysis_gui`` ...
     """
     from mmfdb.repository import MFDatabase
     from mmfdb.store.database_resolver import resolve_database_path

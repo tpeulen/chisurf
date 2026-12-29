@@ -29,26 +29,6 @@ class TestImportCheck:
         assert msg == "ok"
 
 
-class TestHtmlCode:
-    """Tests for the _html_code function."""
-
-    def test_plain_text(self) -> None:
-        """Test escaping plain text."""
-        result = utils._html_code("hello")
-        assert result == "<code>hello</code>"
-
-    def test_html_special_chars(self) -> None:
-        """Test escaping HTML special characters."""
-        result = utils._html_code("<script>alert('xss')</script>")
-        assert "<script>" not in result
-        assert "&lt;" in result
-
-    def test_non_string(self) -> None:
-        """Test handling non-string input."""
-        result = utils._html_code(123)
-        assert "<code>123</code>" in result
-
-
 class TestSettingsPaths:
     """Tests for the settings_paths function."""
 
@@ -78,35 +58,3 @@ class TestSettingsPaths:
         result = utils.settings_paths()
         for key, value in result.items():
             assert isinstance(value, pathlib.Path)
-
-
-class TestBuildStatusHtml:
-    """Tests for the build_status_html function."""
-
-    def test_returns_html_string(self) -> None:
-        """Test that build_status_html returns an HTML string."""
-        result = utils.build_status_html()
-        assert isinstance(result, str)
-        assert "<h3>" in result
-        assert "</table>" in result
-
-    def test_contains_settings_status(self) -> None:
-        """Test that the HTML contains settings status header."""
-        result = utils.build_status_html()
-        assert "Settings status" in result
-
-
-class TestBuildDepsHtml:
-    """Tests for the build_deps_html function."""
-
-    def test_returns_html_string(self) -> None:
-        """Test that build_deps_html returns an HTML string."""
-        result = utils.build_deps_html()
-        assert isinstance(result, str)
-        assert "<h3>" in result
-        assert "</table>" in result
-
-    def test_contains_optional_dependencies(self) -> None:
-        """Test that the HTML contains optional dependencies header."""
-        result = utils.build_deps_html()
-        assert "Optional dependencies" in result

@@ -18,7 +18,7 @@ from emtk.widgets.view_spec import load_view_spec
 from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import path_line, tool_header, window_size
+from chisurf.plugins.emtk_layout import captioned, path_line, tool_header, window_size
 
 from .controller import AccurateFretController
 from .view_model import AccurateFretViewModel
@@ -283,8 +283,9 @@ class AccurateFretGui(TourTarget):
                 "List saved light-path simulations that can supply calibration priors.",
                 lambda: controller._start("lightpaths"),
             )
-            im.text(tr("Spectra database path:"))
-            changed, path = im.input_text("##accurate_db", self.model.database_path or "")
+            changed, path = captioned(
+                im.input_text, "Spectra database path##accurate_db", self.model.database_path or ""
+            )
             im.set_item_tooltip(
                 tr(
                     "Optional MMFDB database path for dyes and saved optical priors; empty uses the configured database."

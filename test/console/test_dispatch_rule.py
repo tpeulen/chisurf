@@ -1,19 +1,9 @@
 """The command-or-Python rule itself, away from any prompt.
 
-The companion file drives the Qt console. This one tests the rule directly,
-because the rule is not the Qt console's -- it was written out once per prompt
-(the widget, the ptpython binding, the ``input()`` fallback) and the three
-copies had drifted into three different rules:
-
-* the widget's was correct;
-* the ptpython binding asked only whether the line compiles, so every
-  no-argument command was evaluated as a name and answered ``NameError`` -- the
-  defect the widget had already fixed;
-* the ``input()`` fallback asked nothing about Python at all, so ``set`` reached
-  chimol's ``set`` instead of the builtin -- the opposite defect.
-
-Nothing here needs Qt, so the rule is testable at the level it exists at, and
-the last test refuses to let a fourth copy appear.
+Every prompt asks the same rule. Written out once per prompt it drifts: a prompt that
+asks only whether the line compiles evaluates every no-argument command as a name and
+answers ``NameError``; one that asks nothing about Python sends ``set`` to chimol's
+``set`` instead of the builtin. The last test refuses a second copy of the rule.
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
-"""The ALEX Suite's own steps as native emtk apps (no Qt): files with demo data, alternation, titration.
+"""The ALEX Suite's own steps as native emtk apps (no GUI toolkit): files with demo data, alternation, titration.
 
 Each app reuses the view of :mod:`.app` (``AlexAlternationGui``, ``TitrationGui``) over a
-Qt-free model (:mod:`.alternation_model`, :mod:`.titration_view_model`), and adds what the
+GUI-free model (:mod:`.alternation_model`, :mod:`.titration_view_model`), and adds what the
 native hub needs: the export chooser drawn in the app (``emtk.file_dialog.FileDialog``), the background job's ``running``
 flag (Next waits for it), and frames while it runs. The files step is Burst Analysis's data step with the ALEX
 Suite's simulated measurement (the hub's *Load example*).
@@ -135,7 +135,7 @@ class AlternationStepApp(AlexAlternationApp):
 
 # -- Titration ---------------------------------------------------------------------------------------------- #
 class TitrationStep:
-    """What the titration view reads beside its model: the file choosers and the workflow hand-off (no Qt)."""
+    """What the titration view reads beside its model: the file choosers and the workflow hand-off (no GUI toolkit)."""
 
     def __init__(self, model: TitrationViewModel | None = None) -> None:
         self.model = model if model is not None else TitrationViewModel()
@@ -177,7 +177,6 @@ class TitrationStep:
             self.model.gamma = float(gamma)
         if beta is not None:
             self.model.beta = float(beta)
-        self.model.notify("changed")
 
 
 class TitrationStepApp(TitrationApp):

@@ -74,7 +74,6 @@ SYNONYMS = {
 #: Files held by another lane while this vocabulary landed: path -> why it still differs.
 HELD: dict[str, str] = {}
 
-_QT_ONLY = re.compile(r"^\s*(from|import) (qtpy|PyQt5|PySide)", re.M)
 _KEY = re.compile(r"^[a-z_][a-z0-9_]*$")
 _WIDGETS = {"button", "small_button", "checkbox", "selectable", "toggle_button"}
 _TR = {"tr", "_tr", "_"}
@@ -123,8 +122,6 @@ def python_findings(path: pathlib.Path) -> list[str]:
         tree = ast.parse(source)
     except (SyntaxError, UnicodeDecodeError):
         return []
-    if _QT_ONLY.search(source) and "emtk" not in source:
-        return []  # a legacy Qt surface: not drawn by emtk (see gui-action-vocabulary for its toolbar)
     found = []
     for node in ast.walk(tree):
         caption = None
@@ -254,7 +251,6 @@ def test_held_files_still_need_their_edit():
         ('pairs = [("Help", "help"), ("Save", 3)]', 0),
         ('rows = [("Save", lambda: save(), tip)]', 1),
         ('rows = [("guide", self.start_guide)]', 0),
-        ('from qtpy import QtWidgets\nQtWidgets.QPushButton("Help"); im.button("Help")', 0),
     ],
 )
 def test_python_scan_sees_hand_drawn_variants(tmp_path, source, expected):
@@ -469,7 +465,7 @@ def test_the_example_takes_the_used_line_from_every_input():
     """The Input section said "Using m000.ptu" while the tool showed its example."""
     from types import SimpleNamespace
 
-    from chisurf.plugins.emtk_layout import forget_workspace_input
+    from chisurf.plugins.emtk_layout import example_in_use, forget_workspace_input
 
     def section():
         return SimpleNamespace(
@@ -478,10 +474,69 @@ def test_the_example_takes_the_used_line_from_every_input():
             workspace_input_selection=[{"uid": 1}],
         )
 
-    alone, named, of_model = section(), section(), section()
+    alone, named, with_form, of_model = section(), section(), section(), section()
     app = SimpleNamespace(
-        input=alone, inputs={"image": named}, model=SimpleNamespace(files=of_model), item_rects={}
+        input=alone,
+        inputs={"image": named, "bursts": (with_form, {}, None)},
+        model=SimpleNamespace(files=of_model),
+        item_rects={},
     )
     forget_workspace_input(app)
-    for used in (alone, named, of_model):
+    for used in (alone, named, with_form, of_model):
         assert (used.workspace_input_status, used.workspace_input_selection) == ("", [])
+    example_in_use(app)
+    assert all(used.workspace_input_example_used for used in (alone, named, with_form, of_model))
+
+
+def _spec_texts(node):
+    """``(key, text)`` of every text of a view spec that the window shows."""
+    shown = {"label", "title", "description", "text", "caption", "x_label", "y_label", "empty"}
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key in shown and isinstance(value, str):
+                yield key, value
+            yield from _spec_texts(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _spec_texts(value)
+
+
+def test_units_of_the_specs_stand_in_round_brackets_with_their_own_sign():
+    """An axis said "shift / px", its neighbour "Time (s)", a field "PSF r step (um)"."""
+    unit = r"(?:ns|ps|µs|ms|s|kHz|Hz|nm|µm|Å|px|pixels|slices|nM|µM|mW|K|%)"
+    ascii_unit = re.compile(r"(?:\d |\(|\[|1/)(?:us|um)\b|\bum(?:\^2|2)/")
+    elsewhere = re.compile(rf" / {unit}$|\[{unit}\]$")
+    wrong = [
+        f"{path.relative_to(_ROOT)}: {key}: {text[:80]}"
+        for path in sorted(_SOURCE.rglob("*.view.json"))
+        for key, text in _spec_texts(json.loads(path.read_text(encoding="utf-8")))
+        if ascii_unit.search(text)
+        or (key not in ("description", "text") and elsewhere.search(text))
+    ]
+    assert not wrong, "\n".join(wrong)
+
+
+def test_a_number_in_a_form_takes_its_width_from_the_theme():
+    """Forty specs gave their number fields 40 different widths; the form sets them in even columns.
+
+    A bar (several fields in one row, ``n_col``) may still fix one.
+    """
+
+    def widths(node, columns=1):
+        if isinstance(node, dict):
+            if node.get("type") == "value" and node.get("kind") in ("int", "float"):
+                if node.get("width") and columns == 1:
+                    yield node.get("attr")
+            columns = node.get("n_col", 1) if "sections" in node else columns
+            for value in node.values():
+                yield from widths(value, columns)
+        elif isinstance(node, list):
+            for value in node:
+                yield from widths(value, columns)
+
+    wrong = [
+        f"{path.relative_to(_ROOT)}: {attr}"
+        for path in sorted(_SOURCE.rglob("*.view.json"))
+        for attr in widths(json.loads(path.read_text(encoding="utf-8")))
+    ]
+    assert not wrong, "\n".join(wrong)

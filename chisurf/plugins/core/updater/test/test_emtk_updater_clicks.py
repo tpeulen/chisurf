@@ -53,7 +53,6 @@ def app():
 
     application = UpdaterApp(UpdaterModel(), auto_check=False)
     yield application
-    application.close()
 
 
 @pytest.fixture
@@ -436,7 +435,6 @@ def test_the_check_on_opening_starts_by_itself_and_its_notice_closes_with_OK(fak
     assert ui.shown("A new version of ChiSurf (26.10.02) is available.")
     ui.press_text("OK")
     assert app.model.dialog == "" and not ui.shown("is available.")
-    app.close()
 
 
 def test_the_check_on_opening_waits_a_moment_and_so_a_drawn_only_window_never_asks_the_network(
@@ -448,7 +446,6 @@ def test_the_check_on_opening_waits_a_moment_and_so_a_drawn_only_window_never_as
     ui = UpdaterDriver(app, SIZE)
     ui.draw(5)
     assert fakes.remote_listings == 0 and fakes.http_requests == [] and app.model.auto_check_pending
-    app.close()
 
 
 # ---------------------------------------------------------------------------------------------- tooltips
@@ -593,8 +590,3 @@ def test_the_dialog_window_is_dragged_by_its_title_bar(checked):
 
 def test_there_is_nothing_to_drop_and_the_host_hook_is_absent_as_in_the_qt_tool(app):
     assert not hasattr(app, "on_files_dropped") or app.on_files_dropped([]) in (None, False)
-
-
-def test_the_window_closes_cleanly(app):
-    app.close()
-    assert app.model._observers == []

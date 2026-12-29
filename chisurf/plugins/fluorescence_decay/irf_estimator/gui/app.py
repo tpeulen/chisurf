@@ -31,7 +31,7 @@ from emtk.view_form import FormState, draw_form
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.residual_plot import ResidualPlot, Residuals
 from chisurf.emtk.status_colours import STATUS
-from chisurf.plugins.emtk_layout import LabelColumn, labelled, layout_spec, tool_header, window_size
+from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from ..core.estimation import estimate_irf
 from .view_model import IRFViewModel
@@ -173,8 +173,7 @@ class IRFEstimatorApp(ImApp):
         self.reference_view = ResidualPlot("irf_reference")
         spec = _spec()
         self.window_size = window_size(spec, (1100, 720))
-        self.spec = layout_spec(spec)
-        self.labels = LabelColumn()  # one caption column for the parameter fields
+        self.spec = spec
         self.form_model = _Form(self)
         self.form = FormState(on_used=self._used)
         self.form.custom["input"] = self.draw_input
@@ -358,9 +357,6 @@ class IRFEstimatorApp(ImApp):
     # -- windows -----------------------------------------------------------------------
     def controls(self, box):
         self.item_rects["controls"] = tuple(box)
-        if not self.labels.ready:
-            self.labels.measure([f["label"] for f in labelled(self.spec["sections"])])
-            self.labels.pad(self.spec["sections"])
         tool_header(
             self,
             example=self.load_example,
@@ -445,9 +441,12 @@ class IRFEstimatorApp(ImApp):
         )
 
     def results(self, box):
-        for label, text in self.model.result_rows() + self.model.reference_fit_rows():
+        rows = self.model.result_rows() + self.model.reference_fit_rows()
+        column = max((im.calc_text_size(f"{name}:")[0] for name, _ in rows), default=0.0)
+        column += im.get_style().item_spacing[0]
+        for label, text in rows:
             im.text(f"{label}:")
-            im.same_line(150.0)
+            im.same_line(column)
             im.text(text)
         for remark in self.model.reference_remarks():
             im.text_wrapped(remark)

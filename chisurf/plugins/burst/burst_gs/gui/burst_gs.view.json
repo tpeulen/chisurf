@@ -369,7 +369,7 @@
                   "type": "plot",
                   "source": "transit_series",
                   "title": "Transition time",
-                  "x_label": "transition time / µs",
+                  "x_label": "transition time (µs)",
                   "y_label": "Δ log-likelihood",
                   "log_x": true,
                   "legend": true,

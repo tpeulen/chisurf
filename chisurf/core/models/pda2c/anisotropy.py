@@ -8,10 +8,10 @@ import chisurf.core.math.datatools
 from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
 from chisurf.core.models.model import ModelCurve
 from chisurf.core.models.pda2c.common import (
+    Pda2cFitSettings,
     Pda2cModelMixin,
     mask_zero_photon_bins,
     pda_1d_residuals_from_s1s2,
-    resolve_fit_settings,
 )
 
 
@@ -309,7 +309,6 @@ class Pda2cAnisotropyModel(Pda2cModelMixin, ModelCurve):
         fit: cs.core.fitting.fit.Fit,
         nuisance: Pda2cAnisotropyNuisance | None = None,
         species: Pda2cAnisotropySpecies | None = None,
-        kw_hist: dict | None = None,
         **kwargs,
     ):
         """Initialize the anisotropy PDA model.
@@ -322,8 +321,6 @@ class Pda2cAnisotropyModel(Pda2cModelMixin, ModelCurve):
             Nuisance parameter group.
         species : Pda2cAnisotropySpecies, optional
             Anisotropy species parameter group.
-        kw_hist : dict, optional
-            Histogram settings for 1D residuals.
         **kwargs
             Forwarded to the parent constructor.
         """
@@ -355,7 +352,7 @@ class Pda2cAnisotropyModel(Pda2cModelMixin, ModelCurve):
 
         # Which 1D projection of the S_par/S_perp matrix the fit runs on, how it
         # is binned, and under which counting statistic (see Pda2cFitSettings).
-        self.fit_settings = resolve_fit_settings(None, kw_hist)
+        self.fit_settings = Pda2cFitSettings()
 
         kw_pda = {
             "hist2d_nmax": fit.data.pda["maximum_number_of_photons"],

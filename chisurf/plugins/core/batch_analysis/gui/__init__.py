@@ -1,5 +1,1 @@
-"""Native emtk batch-analysis app (``app.py``) over the view model in ``view_model.py``."""
-
-from .view_model import BatchViewModel
-
-__all__ = ["BatchViewModel"]
+"""The window of Batch Analysis (:mod:`.app`) and its model (:mod:`.model`)."""

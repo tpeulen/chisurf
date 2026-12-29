@@ -10,9 +10,8 @@
         {
           "type": "info",
           "wrap": true,
-          "text": "One burst file per ligand concentration. All of them are histogrammed and fitted **together**, with the populations held at one shared position and width — only their amounts are free. That is what makes the amounts comparable between concentrations.",
-          "is_markdown": true,
-          "max_height": 70
+          "text": "One burst file per ligand concentration, fitted **together**: only the amounts of the populations differ.", "description": "The populations keep one shared position and width; that makes the amounts comparable between concentrations.",
+          "is_markdown": true
         },
         {
           "description": "Per-point series entries; edit the concentration or point label in place.",
@@ -20,6 +19,7 @@
           "source": "series_rows",
           "editable": true,
           "update_call": "update_series_cell",
+          "fit_rows": true,
           "height": 190,
           "columns": [
             {
@@ -180,7 +180,6 @@
     {
       "type": "plot",
       "source": "binding_series",
-      "axes_source": "binding_axes",
       "title": "Binding isotherm",
       "legend": true,
       "description": "The fraction of the reporting population against ligand concentration, with the fitted isotherm.",

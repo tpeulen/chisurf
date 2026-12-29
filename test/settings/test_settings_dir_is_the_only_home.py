@@ -43,7 +43,8 @@ def test_every_user_folder_follows_the_variable(tmp_path):
     plugin = settings / "plugins" / "mine"
     plugin.mkdir(parents=True)
     home.mkdir()
-    (plugin / "__init__.py").write_text('name = "Tools:Mine"\n')
+    (plugin / "__init__.py").write_text("")
+    (plugin / "manifest.json").write_text('{"id": "mine", "version": "1"}')
     env = dict(
         os.environ,
         HOME=str(home),

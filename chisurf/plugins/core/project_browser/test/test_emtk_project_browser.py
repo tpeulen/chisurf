@@ -190,43 +190,6 @@ def test_restore_loads_the_version_and_reopens_its_windows(db):
         app.close()
 
 
-def test_the_default_restorer_reopens_windows_only_with_a_main_window(
-    monkeypatch, sample_project_payload
-):
-    import chisurf
-    from chisurf.core.project.transition import ProjectTransitionError
-    from chisurf.plugins.core.project_browser.gui import model
-
-    fit = assert_scientific_roundtrip(_payload_with_fit(sample_project_payload)).fits[0]
-    opened = []
-    monkeypatch.setattr(
-        chisurf,
-        "cs",
-        type(
-            "Main",
-            (),
-            {
-                "_open_fit_subwindow": lambda self, f, *, restored=False: opened.append(
-                    (f, restored)
-                ),
-            },
-        )(),
-        raising=False,
-    )
-    monkeypatch.setattr(chisurf, "fits", [fit], raising=False)
-    uid = fit.unique_identifier
-    presentation = model.restore_fit_windows(
-        {"fits": [{"uid": uid}], "ui": {"current_fit_uid": uid, "current_fit_index": 0}}
-    )
-    presentation.commit()
-    assert opened == [(fit, True)]
-    with pytest.raises(ProjectTransitionError, match="missing.*not available"):
-        model.restore_fit_windows({"fits": [{"uid": "missing"}]})
-    monkeypatch.setattr(chisurf, "cs", None, raising=False)
-    model.restore_fit_windows({"fits": [{"uid": uid}]})
-    assert opened == [(fit, True)]
-
-
 # 2. save a new version, export it, import it, delete one
 def test_save_export_import_and_delete(db, tmp_path):
     app = _app(db)

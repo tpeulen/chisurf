@@ -24,9 +24,7 @@ def write_yaml(filename: str, data: typing.List[FCSDataset], verbose: bool = Fal
     """
     if verbose:
         print("Writing yaml .yaml to file: ", filename)
-    txt = yaml.dump(
-        data=[chisurf.core.base.to_elementary(obj=dict(d), skip_qt_widgets=True) for d in data]
-    )
+    txt = yaml.dump(data=[chisurf.core.base.to_elementary(obj=dict(d)) for d in data])
     with io.zipped.open_maybe_zipped(filename=filename, mode="w") as fp:
         fp.write(txt)
 

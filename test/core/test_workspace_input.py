@@ -114,10 +114,18 @@ def test_the_payload_carries_addresses_uids_a_setup_and_the_defaults():
     assert payload["setup"] == "/x/setup.json"
 
 
+def test_the_source_of_a_row_tells_more_than_its_name():
+    spec = WorkspaceInput(kinds=["photons", "bursts"])
+    file = {**PHOTONS, "name": "trace_1.spc", "filename": "/data/monday/trace_1.spc"}
+    run = {**BURSTS, "name": "runBursts#1"}
+    rows = workspace_rows(spec, [PHOTONS, file, run])
+    assert [row["source"] for row in rows] == ["m000.pto", "monday", "burstwise"]
+
+
 def test_the_rows_a_tool_takes_and_the_tools_a_row_goes_to():
     rows = workspace_rows(WorkspaceInput(kinds=["bursts"]), [PHOTONS, BURSTS, DECAY])
     assert [r["uid"] for r in rows] == ["b1"]
-    assert rows[0]["result_of"] == "p1" and rows[0]["source"] == "burstwise"
+    assert rows[0]["result_of"] == "p1" and rows[0]["source"] == "m000.pto"
     catalog = {
         "tool_a": {
             "accepts": [
@@ -171,6 +179,10 @@ def test_the_generated_input_section_goes_first_once():
     many = input_section(WorkspaceInput(kinds=["photons"], many=True))
     assert many["sections"][0]["options"]["selection_attr"] == "workspace_input_selection"
     row = many["sections"][-1]["sections"]  # the button and what to do, side by side
+    # the example's button stands in that row too, and is there when the list is hidden
+    shown = input_section(WorkspaceInput(kinds=["setup"], example="chisurf.a:b"))["sections"][-1]
+    assert [b["label"] for b in shown["sections"][0]["buttons"]] == ["Load example"]
+    assert "hidden_when" not in shown["sections"][0]
     assert row[0]["buttons"][0]["action"] == "workspace_input_use"
     assert row[1]["source"] == "workspace_input_hint"
     view = {"sections": [{"type": "panel", "title": "Settings", "sections": []}]}
@@ -329,6 +341,27 @@ def test_the_hint_says_what_to_add_and_how_to_pick(monkeypatch):
     assert "Use selected" in model.workspace_input_hint()
 
 
+def test_the_hint_names_the_example_while_the_tool_works_on_it(monkeypatch):
+    from chisurf.core.plugin import workspace_input as wi
+
+    rows: list = []
+    monkeypatch.setattr(wi, "_api_rows", lambda: rows)
+
+    class Model(wi.WorkspaceInputMixin):
+        def _workspace_input(self):
+            return None, wi.WorkspaceInput(kinds=["photons"])
+
+    model = Model()
+    model.workspace_input_example_used = True
+    hint = model.workspace_input_hint()
+    assert hint.startswith("The example is in use, the workspace has no photons.")
+    assert "Add data…" in hint
+    rows.append({"uid": "a", "name": "m.ptu", "kind": "photons", "address": "m.ptu"})
+    assert model.workspace_input_hint() == "The example is in use. Click a row to work on it."
+    model.workspace_input_status = "Using m.ptu"
+    assert model.workspace_input_hint() == "Using m.ptu"
+
+
 @pytest.mark.parametrize("many", [False, True])
 def test_without_saved_settings_one_line_stands_for_the_empty_list(many, monkeypatch):
     """Settings are an extra: three empty tables above the first control hid what to do first."""
@@ -366,4 +399,4 @@ def test_without_saved_settings_one_line_stands_for_the_empty_list(many, monkeyp
     shown = " ".join(driver.painter.strings)
     assert "Data name" in shown and "None saved." not in shown
     assert ("Use selected" in shown) == many
-    assert form.rects["workspace_input_rows"][3] > 60
+    assert form.rects["workspace_input_rows"][3] >= 3 * 16  # the filter, the titles and its row

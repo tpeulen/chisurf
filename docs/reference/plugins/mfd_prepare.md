@@ -29,7 +29,7 @@ A burst run from the [Input section](chisurf:tool/mfd_prepare#workspace_input_ro
 
 - **count agreement**: the part of the bursts for which the number of photons, counted again with the detector setup, equals the number in the table. **ok** needs 0.98. **UNVERIFIED** means that photons would be counted for the wrong colour; the MFD fit refuses such a detector.
 - **photon index**: whether the last photon belongs to the burst (*Last − First + 1* photons) or not (*Last − First*, in old files). Both are recognized and treated correctly.
-- **bursts**: the number of bursts, and of the empty rows of the old format that were left out.
+- **bursts**: the number of bursts, and of the empty rows of a `.bur` table, which are left out.
 - **mean micro time from**: whether it was read from the table or computed from the photons.
 - **bursts with no photons**: for each detector.
 - **Photon sources**: where the photon file of each measurement was found.

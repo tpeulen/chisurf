@@ -36,12 +36,6 @@
               "description": "Send the computed TCSPC decay directly to ChiSurf Workspace Datasets panel ready for fitting."
             }
           ]
-        },
-        {
-          "type": "toggle",
-          "attr": "auto_save",
-          "label": "Autosave after compute",
-          "description": "Write the cumulative decay to Output once the computation succeeds."
         }
       ]
     },
@@ -203,6 +197,7 @@
               "attr": "output",
               "label": "Output",
               "kind": "str",
+              "elide": "start",
               "description": "Single-column export: VV bins followed by VH bins, compatible with read_vv_vh."
             },
             {
@@ -214,7 +209,14 @@
                 "vv",
                 "vh"
               ],
+              "labels": ["VM (VV + 2G VH)", "VV", "VH"],
               "description": "TCSPC reader polarization mode used when the saved decay is transferred."
+            },
+            {
+              "type": "toggle",
+              "attr": "auto_save",
+              "label": "Autosave after compute",
+              "description": "Write the cumulative decay to Output once the computation succeeds."
             }
           ]
         }

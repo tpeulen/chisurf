@@ -29,7 +29,6 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
     action_button,
     begin_with_margin,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -49,7 +48,7 @@ AUTO_CHECK_DELAY = 0.6
 
 
 class UpdaterApp(RestsWhenIdle, ImApp):
-    """Check for updates and install one without a Qt host."""
+    """Check for updates and install one."""
 
     window_title = "ChiSurf Updater"
 
@@ -64,8 +63,7 @@ class UpdaterApp(RestsWhenIdle, ImApp):
         self.job = SnapshotJob(self.model)
         self.model.runner = self.start_job
         #: Start the check that runs when the window opens:
-        #: ``auto_check_delay`` seconds after the first frame, so that a window only drawn (a screenshot, a
-        #: proof that no Qt is imported) never reaches for the network.
+        #: ``auto_check_delay`` seconds after the first frame, so that a window only drawn (a screenshot) never reaches for the network.
         self.auto_check = auto_check
         self.auto_check_delay = float(auto_check_delay)
         self._first_frame: float | None = None
@@ -73,9 +71,7 @@ class UpdaterApp(RestsWhenIdle, ImApp):
         self.exit_hook = exit_hook or (lambda: sys.exit(0))
         spec = json.loads((HERE / "updater.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1200, 800))
-        self.panels = {
-            p["name"]: layout_spec(p) if p["name"] == _UPDATER else p for p in spec["sections"]
-        }
+        self.panels = {p["name"]: p for p in spec["sections"]}
         self.form = FormState()
         self.form.custom["changelog"] = self._draw_changelog
         self.form.custom["version_line"] = self._draw_version
@@ -284,12 +280,6 @@ class UpdaterApp(RestsWhenIdle, ImApp):
     def restore_settings(self, settings: dict) -> None:
         """Restore :meth:`export_settings`."""
         self.model.restore_settings(settings)
-
-    def close(self) -> None:
-        """Detach the model's observers."""
-        self.model._observers.clear()
-        if self.packages is not None:
-            self.packages.close()
 
 
 def make_app() -> UpdaterApp:

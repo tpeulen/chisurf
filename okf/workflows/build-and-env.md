@@ -29,8 +29,8 @@ A dependency has to earn its place in those three lists. When the whole of what 
 package provides is a few lines — a decorator, a `difflib` call, a terminal
 progress bar — it is **reimplemented in the tree** and the dependency dropped;
 what stays is code we could not sensibly write ourselves (the numerical, Qt and
-file-format stacks). Retired so far: the deprecation-decorator package
-(`chisurf.core.decorators.deprecated`), the click *did-you-mean* extension
+file-format stacks). Retired so far: the deprecation-decorator package,
+the click *did-you-mean* extension
 (`chisurf.core.cli_support.DidYouMeanGroup`), the terminal progress bar
 (`chisurf.core.progress`), the HTTP client (`chisurf.core.http`, a
 ``urllib.request`` wrapper for the JSON round trips the model providers and the
@@ -372,11 +372,11 @@ The `Build and Release` workflow (`.github/workflows/pixi-ci.yml`) builds the
 conda package + installer through a single pixi step
 (`pixi run -e build build-installer`, which chains `build-pkg` → rattler-build →
 `build-extensions`), then launches each freshly built installable app on its
-runner OS and asserts it reaches the main window. A headless self-test mode in `chisurf/gui/__init__.py` drives this: when
-`CHISURF_SMOKE_TEST` is truthy, `get_app()` skips the interactive MMFDB login,
-lets the window paint, then (after `CHISURF_SMOKE_DELAY_MS`, default 5000 ms)
-optionally writes the `CHISURF_SMOKE_SENTINEL` file and quits so the process
-exits 0. macOS launches the `.app` bundle with `open -W` and confirms via the
+runner OS and asserts it reaches the main window. Two checks run. `python -m chisurf --self-test`
+(`chisurf/startup/self_test.py`) opens no window: it imports the packages, reads the reference data and the
+examples, saves a project and opens it again, and makes two fits with a known answer. With `CHISURF_SMOKE_TEST`
+set (`chisurf/emtk/smoke.py`) the window opens as for a user, stays for `CHISURF_SMOKE_DELAY_MS` (5000 ms),
+writes the file `CHISURF_SMOKE_SENTINEL` and closes; a start that failed ends with 1. macOS launches the `.app` bundle with `open -W` and confirms via the
 sentinel (`open` does not propagate the app exit code); Linux runs the AppImage
 under `xvfb-run` and Windows silently installs the Inno Setup `.exe` then runs
 the installed `python.exe -m chisurf` — both also rely on the exit code. Each has

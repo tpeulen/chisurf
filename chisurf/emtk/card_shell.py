@@ -22,7 +22,12 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_caption, action_tooltip, button_row
+from chisurf.plugins.emtk_layout import (
+    action_caption,
+    action_tooltip,
+    begin_with_margin,
+    button_row,
+)
 
 
 class Rows(list):
@@ -235,14 +240,11 @@ class CardShell(TourTarget, ImApp):
             # A fixed strip above the windows (toolbar, status): the windows below can be rearranged by the user.
             im.set_next_window_pos((box[0], box[1]), im.Cond.ALWAYS)
             im.set_next_window_size((box[2], top), im.Cond.ALWAYS)
-            if im.begin(
+            if begin_with_margin(
                 f"##{self.card_key}-toolbar",
                 flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE,
             ):
-                im.set_cursor_pos((box[0] + 6.0, box[1] + 4.0))  # the dock windows' content padding
-                im.indent(6.0)
                 self.draw_toolbar((box[0], box[1], box[2], top))
-                im.unindent(6.0)
             im.end()
         self.docks.draw((box[0], box[1] + top, box[2], max(box[3] - top, 1.0)))
         im.end_disabled()
@@ -295,7 +297,7 @@ class CardShell(TourTarget, ImApp):
         entered = False
         if modal["kind"] == "prompt":
             im.set_next_item_width(-1)
-            if not modal.get("focused"):  # typed into at once, as Qt's input dialog is
+            if not modal.get("focused"):  # typed into at once
                 im.set_keyboard_focus_here()
                 modal["focused"] = True
             entered, value = im.input_text(

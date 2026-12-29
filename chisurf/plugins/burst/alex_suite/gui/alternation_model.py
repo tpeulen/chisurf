@@ -10,8 +10,7 @@ a PIE measurement and every later step is the ordinary burst pipeline.
 :class:`AlexAlternationModel` holds what the step shows (the channel fields, the period, the two gates, the folded
 phase histogram, the status lines) and does the work on a background thread: detection is a measurement of the
 instrument (about 1.5 s for 3.8 M photons), the conversion writes one ``.pto`` container. The emtk view is
-:class:`..gui.app.AlexAlternationGui`; the legacy Qt panel (:mod:`.alternation`) and the native hub
-(:mod:`.native`) both drive this model. Nothing here imports Qt.
+:class:`..gui.app.AlexAlternationGui`; the hub (:mod:`.native`) drives this model.
 """
 
 from __future__ import annotations
@@ -271,15 +270,6 @@ class AlexAlternationModel:
         self._thread: threading.Thread | None = None
         self._outcome: tuple[str, Any] | None = None
         self._gate_edit_at: float | None = None
-        self._observers: list[Callable[[str], None]] = []
-
-    # -- observers ------------------------------------------------------------------------------------------- #
-    def add_observer(self, callback: Callable[[str], None]) -> None:
-        self._observers.append(callback)
-
-    def notify(self, event: str = "changed") -> None:
-        for callback in list(self._observers):
-            callback(event)
 
     @property
     def running(self) -> bool:
@@ -317,7 +307,6 @@ class AlexAlternationModel:
                 "Press Next; or Detect only to check for an alternation anyway."
             )
             self._republish_container_setup(files[0])
-        self.notify("files")
 
     def _republish_container_setup(self, path: Path) -> None:
         """Publish the detector setup a converted container already stores (the "pie" pass-through).
@@ -425,7 +414,6 @@ class AlexAlternationModel:
             else:
                 self._apply_detection(*payload)
             changed = True
-            self.notify("updated")
         if (
             self._gate_edit_at is not None
             and time.monotonic() - self._gate_edit_at >= GATE_SETTLE_S

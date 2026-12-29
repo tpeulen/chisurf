@@ -233,6 +233,21 @@ def test_the_open_page_can_be_read_in_every_status_colour(app, monkeypatch):
         assert unreadable(driver) == [], status
 
 
+def test_the_title_of_every_box_can_be_read_in_both_themes(app):
+    from emtk.testing import Driver
+
+    from chisurf.plugins.core.help.gui.help_app import parse_markdown_blocks
+    from test.e2e.contrast import unreadable
+
+    kinds = ("note", "warning", "important")
+    text = "\n\n".join(f":::{{{kind}}}\nThe text of the box.\n:::" for kind in kinds)
+    app.model.current_blocks = parse_markdown_blocks(text)
+    assert [block.arg for block in app.model.current_blocks] == list(kinds)
+    driver = Driver(app, (1100, 720))
+    driver.frame(3)
+    assert unreadable(driver) == []
+
+
 # 2c. Developer docs (authoring mode) adds the development section to the tree
 def test_developer_docs_toggle_lists_development_pages(app):
     titles = [n.title for n in app.model.toc.children]

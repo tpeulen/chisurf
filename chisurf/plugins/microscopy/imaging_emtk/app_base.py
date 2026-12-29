@@ -197,7 +197,7 @@ class ImagingToolApp(ImApp):
         super().__init__(self.render, continuous=False)
 
     def prepare_spec(self, spec: dict) -> dict:
-        """Hook: the spec as loaded (a subclass may lay it out or extend it)."""
+        """Hook: the spec as loaded."""
         return spec
 
     # -- the workspace inputs ------------------------------------------------- #
@@ -551,7 +551,6 @@ class ImagingToolApp(ImApp):
         im.separator()
         if message:
             im.text_wrapped(message)
-        im.separator()
 
     def _panel(self, name: str, factory: Any) -> Any:
         if name not in self.panels:

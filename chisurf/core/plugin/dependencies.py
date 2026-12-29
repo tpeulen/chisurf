@@ -211,7 +211,7 @@ def _kahn(hard: dict[str, set[str]], report: DependencyReport) -> list[str]:
                 prerequisites[index].add(dependency)
                 followers[dependency].add(index)
 
-    # Process complete ready waves, preserving the historical healthy-graph order.
+    # Process complete ready waves; the order within a wave is that of the input.
     ready = [index for index, targets in enumerate(prerequisites) if not targets]
     ordered: list[str] = []
     while ready:

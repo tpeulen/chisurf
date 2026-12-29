@@ -1,8 +1,6 @@
 """The emtk shell's data and fit docks: Read data, Datasets, Analysis, Plot settings and the fit windows.
 
-These are the Qt shell's ``dockWidgetReadData``, ``dockWidgetDatasets``,
-``dockWidgetAnalysis`` and ``dockWidgetPlot`` and its MDI fit sub-windows, drawn
-by emtk inside :class:`chisurf.emtk.main_app.EmtkShellApp`. Every panel is a
+They are drawn inside :class:`chisurf.emtk.main_app.EmtkShellApp`. Every panel is a
 ``view.json`` spec beside this module (``views/``), rendered by
 :func:`emtk.view_form.draw_form` over a small model object here; tables are the
 spec's ``table`` sections.
@@ -35,11 +33,12 @@ from chisurf.core.fitting import prior_families
 from chisurf.core.support.help_topics import pages_for_message
 from chisurf.core.support.messages import plain_message
 from chisurf.emtk.background_build import BackgroundBuild
+from chisurf.emtk.fit_quality import start_is_far
 
 _log = logging.getLogger("chisurf.emtk.fit_docks")
 
 VIEWS = Path(__file__).with_name("views")
-#: Dock keys of the four panels, in the Qt shell's tab order.
+#: Dock keys of the four panels, in tab order.
 READ_KEY, DATASETS_KEY, ANALYSIS_KEY, PLOT_KEY = (
     "data.read",
     "data.sets",
@@ -64,7 +63,7 @@ class _Rows(list):
 
 
 def _dataset_display_name(dto: dict) -> str:
-    """Make legacy burst-search labels readable without changing their stored identity."""
+    """The words of a burst run's stored name (``cusum_sprt_0,2 0.1500#30``) for the list."""
     name = str(dto.get("name", ""))
     if dto.get("kind") != "bursts":
         return name
@@ -318,10 +317,31 @@ class DatasetsModel:
         self.fits = _Rows()
         #: The kind the table is narrowed to (``""``: every kind), from the filter above it.
         self.kind_filter = ""
-        #: The datasets table's share of the height the two tables have (the grip between
-        #: them); ``None``: half each. Kept with the shell's settings.
+        #: The datasets table's share of the height the two tables have, as the user set it with the
+        #: grip between them; ``None``: by their rows. Kept with the shell's settings.
         self.split: float | None = None
+        #: The share by their rows, of the last frame (:meth:`share_by_rows`).
+        self._by_rows: float | None = None
         self._shown: tuple = ((), _Rows())
+
+    @property
+    def share(self) -> float | None:
+        """The datasets table's share of the height of the two tables."""
+        return self.split if self.split is not None else self._by_rows
+
+    @share.setter
+    def share(self, value: float) -> None:
+        self.split = value
+
+    def share_by_rows(self, datasets: float, fits: float, height: float) -> None:
+        """Share *height* by what the tables need (*datasets*, *fits*): the fits get their rows, the
+        datasets the rest; where both do not fit, the one that needs less than half gets that."""
+        half = 0.5 * height
+        if datasets + fits <= height or fits <= half:
+            lower = fits
+        else:
+            lower = height - datasets if datasets <= half else half
+        self._by_rows = 1.0 - lower / height if 0.0 < lower < height else None
 
     def can_embed(self, record: Any = None) -> bool:
         """*Embed in project* acts on selected linked datasets that are not embedded yet."""
@@ -387,6 +407,13 @@ class DatasetsModel:
         self._shown = (key, shown)
         return shown
 
+    @property
+    def several_kinds(self) -> bool:
+        """Whether there is a choice of kinds, the members of a group included: without one the
+        filter is not shown."""
+        kinds = {r["kind"] for r in self.datasets if r.get("kind")}
+        return len(kinds) > 1 or bool(self.kind_filter)
+
     def kind_options(self) -> list:
         """The filter's choices: every kind, then the kinds the loaded datasets have (with their count)."""
         from chisurf.core.data_kinds import KINDS
@@ -432,7 +459,7 @@ class DatasetsModel:
         return None
 
     def model_names(self) -> list[str]:
-        """The models the selected dataset can be fitted with, as the Qt shell lists them.
+        """The models the selected dataset can be fitted with.
 
         One experiment holds data of more than one shape (PDA reads two- and three-colour data), so
         the experiment's list is filtered by the dataset; models the user disabled are left out.
@@ -563,7 +590,7 @@ class DatasetsModel:
         return bool(self.selected_rows()) and not self.docks.busy
 
     def save_dataset(self, record: Any = None) -> None:
-        """*Save*: the first selected dataset to a pickle file, as the Qt list did."""
+        """*Save*: the first selected dataset to a pickle file."""
         rows = self.selected_rows()
         if rows:
             self.docks.save_dataset(str(rows[0]["uid"]), str(rows[0].get("name", "")))
@@ -589,7 +616,7 @@ class DatasetsModel:
         self.docks.refresh()
 
     def add_fit(self) -> None:
-        """Add a fit of the chosen model to each selected dataset (one fit per curve, as the Qt shell does).
+        """Add a fit of the chosen model to each selected dataset (one fit per curve).
 
         Datasets of a kind no fit takes (a photon stream, a burst run) are left out.
         """
@@ -820,6 +847,16 @@ class AnalysisModel:
         members = self.info.get("members") or []
         return len(members) > 1 or self.info.get("model_name") == "Global fit"
 
+    @property
+    def several_results(self) -> bool:
+        """Whether the fit has more than one stored result to go back to."""
+        return int(self.info.get("n_results", 0) or 0) > 1
+
+    @property
+    def one_fit(self) -> bool:
+        """Whether the fit shown is the only one: the title of its window says which it is."""
+        return bool(self.info) and len(self.docks.windows) == 1
+
     def fit_title(self) -> str:
         if self.docks.session is None:
             return self.docks.session_status()
@@ -833,7 +870,11 @@ class AnalysisModel:
         chi2r = _number(self.info.get("chi2r_current"))
         if chi2r is None:
             chi2r = _number(self.info.get("chi2r"))
-        return tr("χ²ᵣ = {chi2r}  ·  {n} data points  ·  {free} free parameters").format(
+        fitted = bool(self.info.get("n_results")) or _number(self.info.get("chi2r")) is not None
+        text = tr("χ²ᵣ = {chi2r}  ·  {n} data points  ·  {free} free parameters")
+        if start_is_far(chi2r, fitted):
+            text = tr("Not fitted yet  ·  {n} data points  ·  {free} free parameters")
+        return text.format(
             chi2r="—" if chi2r is None else f"{chi2r:.4g}",
             n=self.info.get("n_points", "—"),
             free=self.info.get("n_free", "—"),
@@ -881,7 +922,7 @@ class AnalysisModel:
         if name == "mcts":
             return live and self.model_search
         if name == "result_index":
-            return live and int(self.info.get("n_results", 0) or 0) > 1
+            return live and self.several_results
         return True
 
     def dataset_changed(self, value: Any) -> None:
@@ -893,7 +934,7 @@ class AnalysisModel:
         self.docks.set_result(max(0, int(value) - 1))
 
     def search_fit_settings_changed(self, value: Any) -> None:
-        """Keep *Search fit settings* in the user settings, as the Qt controller does."""
+        """Keep *Search fit settings* in the user settings."""
         self.docks.store_mcts_setting("search_fit_settings", bool(value))
 
     def mcts(self) -> None:
@@ -977,6 +1018,8 @@ class DataDocks:
         self.status = ""
         #: The status text that reports a failure (drawn in the warning colour while it stands).
         self.failure = ""
+        #: The frame whose first dock has shown :attr:`failure` (:meth:`_failure_line`).
+        self._failure_drawn = -1
         self.error = ""
         #: Bring Datasets forward when the data being added arrives (:meth:`show_new_data`).
         self._show_new = False
@@ -1484,7 +1527,7 @@ class DataDocks:
                     if members:
                         self._lengths[str(d.get("uid", ""))] = int(members[0].get("length") or 0)
                 uids = {row["uid"] for row in rows}
-                # A dataset just read is the one the next fit is for, as in the Qt shell.
+                # A dataset just read is the one the next fit is for.
                 fresh = [
                     row
                     for row in rows
@@ -2140,7 +2183,7 @@ class DataDocks:
         return True
 
     def group_datasets(self, indices: list[int]) -> bool:
-        """Group the datasets at *indices* (``dataset.group``, as the Qt list's *Group*)."""
+        """Group the datasets at *indices* (``dataset.group``)."""
         if len(indices) < 2 or self.session is None:
             return False
         api = self.session.api
@@ -2149,7 +2192,7 @@ class DataDocks:
         )
 
     def ungroup_datasets(self, indices: list[int]) -> bool:
-        """Ungroup the groups at *indices* (``dataset.ungroup``, as the Qt list's *Ungroup*)."""
+        """Ungroup the groups at *indices* (``dataset.ungroup``)."""
         if not indices or self.session is None:
             return False
         api = self.session.api
@@ -2170,7 +2213,7 @@ class DataDocks:
         return None
 
     def save_dataset(self, uid: str, name: str = "") -> None:
-        """Ask for a file, then pickle the dataset *uid* into it (the Qt list's *Save*)."""
+        """Ask for a file, then pickle the dataset *uid* into it (*Save*)."""
         if not uid or self.session is None:
             return
         stem = Path(name or "dataset").stem or "dataset"
@@ -2195,7 +2238,7 @@ class DataDocks:
         )
 
     def load_dataset_file(self) -> None:
-        """Ask for a pickle file, then add the dataset in it to the session (the Qt list's *Load*)."""
+        """Ask for a pickle file, then add the dataset in it to the session (*Load*)."""
         if self.session is None:
             return
         api = self.session.api
@@ -2267,7 +2310,7 @@ class DataDocks:
         return handled
 
     def _import_burst_folder(self, path: str) -> bool:
-        """A legacy burstwise folder goes to Burstwise import, which brings its runs into the
+        """A folder of burst tables goes to Burstwise import, which brings its runs into the
         project's analysis containers as children of their photon streams."""
         from chisurf.core.plugin.handoff import HandoffError
 
@@ -2288,7 +2331,7 @@ class DataDocks:
                 pass
 
         try:
-            self.shell.hand_off("formats", "legacy_folder", {"folder": str(path)})
+            self.shell.hand_off("formats", "burst_folder", {"folder": str(path)})
         except HandoffError as exc:
             self.status = tr("Cannot import the burst folder {path}: {why}").format(
                 path=path, why=exc
@@ -2808,8 +2851,7 @@ class DataDocks:
             window.key,
             title,
             lambda box, u=uid: self._draw_window(u, box),
-            # A window inside the workspace, at the next cascade place (the Qt MDI's new
-            # subwindow); a tab only while the user keeps the workspace's fits tabbed.
+            # A window inside the workspace, at the next cascade place; a tab only while the user keeps the workspace's fits tabbed.
             dock="center" if tabbed else None,
             box=None if tabbed else self._next_workspace_box(),
             scrollable=False,
@@ -3181,26 +3223,30 @@ class DataDocks:
         for key, rect in form.rects.items():
             self.shell.item_rects[f"{prefix}.{key}"] = rect
 
-    def _status_line(self) -> None:
-        """What the docks' last action did, whole (wrapped); a failure in the warning colour."""
-        if self.status:
-            im.separator()
-            failed = bool(self.failure) and self.status == self.failure
-            style = im.get_style()
-            colour = _style.TEXT_DANGER if failed else style.color(im.Col.TEXT_DISABLED)
-            im.push_style_color(im.Col.TEXT, colour)
-            im.text_wrapped(self.status)
-            im.pop_style_color()
-            self.shell.item_rects["data.status"] = im.get_item_rect()
-            pages = pages_for_message(self.status)
-            if pages:
-                im.same_line()
-                if im.small_button("?##status help"):
-                    from chisurf.emtk.doc_links import open_link
+    def _failure_line(self) -> None:
+        """What went wrong, whole (wrapped), in the first of these docks a frame draws.
 
-                    open_link(pages[0].link)
-                self.shell.item_rects["data.status_help"] = im.get_item_rect()
-                im.set_item_tooltip(tr("What this message means and what to do about it."))
+        Every other message is on the window's status bar alone: a line under each dock that says
+        the same took their rows.
+        """
+        frame = im.get_frame_count()
+        if not self.failure or self.status != self.failure or self._failure_drawn == frame:
+            return
+        self._failure_drawn = frame
+        im.separator()
+        im.push_style_color(im.Col.TEXT, _style.TEXT_DANGER)
+        im.text_wrapped(self.status)
+        im.pop_style_color()
+        self.shell.item_rects["data.status"] = im.get_item_rect()
+        pages = pages_for_message(self.status)
+        if pages:
+            im.same_line()
+            if im.small_button("?##status help"):
+                from chisurf.emtk.doc_links import open_link
+
+                open_link(pages[0].link)
+            self.shell.item_rects["data.status_help"] = im.get_item_rect()
+            im.set_item_tooltip(tr("What this message means and what to do about it."))
 
     def _draw_read(self, box) -> None:
         self._form("read_data", self.read, "read")
@@ -3219,16 +3265,32 @@ class DataDocks:
             room = im.stretch_height(f"reader.{id(app)}", minimum=floor)
             self.shell.host_child(READ_KEY, f"reader.{id(app)}", app, (x, y, float(w), room))
             im.dummy((float(w), room))
-        self._status_line()
+        self._failure_line()
 
     def _draw_datasets(self, box) -> None:
         self._form("datasets", self.datasets, "datasets")
-        self._status_line()
+        self._share_lists(box)
+        self._failure_line()
+
+    def _share_lists(self, box) -> None:
+        """Tell the datasets model how high its two tables would be with all rows and one to spare,
+        and the height the dock (*box*) has for them."""
+        state = self.forms["datasets"]
+        names = ("dataset_rows", "fit_rows")
+        tables = [state.tables[name] for name in names if name in state.tables]
+        if len(tables) == 2 and tables[0].fill.tail is not None:
+            line = im.get_text_line_height()
+            above, below = (
+                max(t.control.natural_height(line) + line, t.min_height) for t in tables
+            )
+            top = float(state.rects[names[0]][1]) + im.get_scroll_y()
+            room = float(box[1]) + float(box[3]) - top - tables[0].fill.tail
+            self.datasets.share_by_rows(above, below, room)
 
     def _draw_analysis(self, box) -> None:
         self._form("analysis", self.analysis, "analysis")
         self.editor.draw(self.shell.item_rects)
-        self._status_line()
+        self._failure_line()
 
     def _draw_plot(self, box) -> None:
         window = self.current_window()

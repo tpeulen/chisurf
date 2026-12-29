@@ -25,7 +25,6 @@ from chisurf.core.fluorescence.dyes import (
     ReferenceSourceUnavailable,
     _entries_from_package,
     _normalized,
-    diffusion_coefficient_25C,
     dye_names,
     get_dye,
     validate_reference,
@@ -34,30 +33,6 @@ from chisurf.core.models.model import ModelCurve
 
 #: Reference temperature (K) of the curated ``D(25 °C, water)`` values.
 _T_REF_K = 298.15
-
-
-def dye_diffusion_m2_s(dye_name: str, temperature_K: float) -> float:
-    """Return the diffusion coefficient ``D(T)`` of a reference dye, in m²/s.
-
-    Reads the dye's diffusion coefficient at 25 °C in water from MMFDB (the
-    ``d25`` probe property) and applies Stokes-Einstein scaling via an
-    intermediate hydrodynamic radius ``r_h``.
-
-    Parameters
-    ----------
-    dye_name : str
-        Name (or MMFDB alias) of a reference species carrying ``d25``.
-    temperature_K : float
-        Experimental temperature in kelvin.
-
-    Returns
-    -------
-    float
-        Diffusion coefficient in m²/s, or NaN when the dye is unknown or the
-        physical model cannot be evaluated at that temperature.
-    """
-    D25_um2_s = diffusion_coefficient_25C(dye_name)
-    return _diffusion_m2_s(D25_um2_s, temperature_K)
 
 
 def _diffusion_m2_s(D25_um2_s: float, temperature_K: float) -> float:

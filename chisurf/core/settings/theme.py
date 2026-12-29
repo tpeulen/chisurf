@@ -6,7 +6,7 @@ which one the user chose: :func:`apply_stored` hands it to emtk at startup, :fun
 switches the running window and writes the choice, so the next start opens in it too.
 What the user changes about every theme -- compact or roomy, corners, accent, tint, outlines,
 table lines, shadows -- is ``gui.theme_options`` (:func:`options`, :func:`change_options`).
-Qt-free: the emtk shell's Settings menu calls these.
+The Settings menu calls these.
 """
 
 from __future__ import annotations

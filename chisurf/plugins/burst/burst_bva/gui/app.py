@@ -35,6 +35,7 @@ from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.emtk_layout import (
     action_caption,
     button_row,
+    captioned,
     icon_label,
     path_line,
     tool_header,
@@ -53,7 +54,7 @@ ACCENT_RED = (214, 39, 40, 255)
 
 
 #: The analysis parameters as spin fields: typed values commit on Enter, the
-#: arrows step, the bounds are the Qt tool's spin ranges (applied on commit).
+#: arrows step, the bounds apply on commit.
 PARAM_SECTIONS = [
     {
         "type": "toggle",
@@ -66,7 +67,7 @@ PARAM_SECTIONS = [
     {
         "type": "value",
         "attr": "window_length",
-        "label": "Min window length:",
+        "label": "Min window length",
         "kind": "float",
         "style": "spin",
         "minimum": 0.1,
@@ -80,7 +81,7 @@ PARAM_SECTIONS = [
     {
         "type": "value",
         "attr": "photons_per_slice",
-        "label": "Photons per slice:",
+        "label": "Photons per slice",
         "kind": "int",
         "style": "spin",
         "minimum": 1,
@@ -91,7 +92,7 @@ PARAM_SECTIONS = [
     {
         "type": "value",
         "attr": "quantile",
-        "label": "Static bound:",
+        "label": "Static bound",
         "kind": "float",
         "style": "spin",
         "minimum": 0.5,
@@ -116,27 +117,34 @@ PARAM_SECTIONS = [
 ]
 BINS_SECTIONS = [
     {
-        "type": "value",
-        "attr": "bins_x",
-        "label": "Bins X:",
-        "kind": "int",
-        "style": "spin",
-        "minimum": 10,
-        "maximum": 500,
-        "call": "on_bins_edited",
-        "description": "Number of histogram bins along the mean proximity-ratio axis.",
-    },
-    {
-        "type": "value",
-        "attr": "bins_y",
-        "label": "Bins Y:",
-        "kind": "int",
-        "style": "spin",
-        "minimum": 10,
-        "maximum": 500,
-        "call": "on_bins_edited",
-        "description": "Number of histogram bins along the standard-deviation axis.",
-    },
+        "type": "row",
+        "n_col": 2,
+        "description": "Bins of the histogram behind the plot.",
+        "sections": [
+            {
+                "type": "value",
+                "attr": "bins_x",
+                "label": "Bins X",
+                "kind": "int",
+                "style": "spin",
+                "minimum": 10,
+                "maximum": 500,
+                "call": "on_bins_edited",
+                "description": "Number of histogram bins along the mean proximity-ratio axis.",
+            },
+            {
+                "type": "value",
+                "attr": "bins_y",
+                "label": "Bins Y",
+                "kind": "int",
+                "style": "spin",
+                "minimum": 10,
+                "maximum": 500,
+                "call": "on_bins_edited",
+                "description": "Number of histogram bins along the standard-deviation axis.",
+            },
+        ],
+    }
 ]
 
 
@@ -272,7 +280,7 @@ class BurstBvaGui:
         }
 
     def attach_editor(self, host_app: Any) -> None:
-        """Create the shared detector editor (the Qt tool's Channels tab) and list the saved setups."""
+        """Create the shared detector editor and list the saved setups."""
         from chisurf.core.setup_channel_definition import ChannelDefinition
         from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 
@@ -474,9 +482,7 @@ class BurstBvaGui:
     def _draw_action_buttons(self) -> None:
         """The actions in two wrapped rows: the run controls, then the saves."""
         running = bool(self.model.is_running)
-        attention = bool(
-            getattr(self.model, "restart_attention", False)
-        )  # the Qt tool's flag_attention
+        attention = bool(getattr(self.model, "restart_attention", False))
         pressed = button_row(
             [
                 {
@@ -528,7 +534,6 @@ class BurstBvaGui:
             if callable(self.on_stop):
                 self.on_stop()
 
-        # These actions previously lived only in the hidden Qt toolbar.
         pressed = button_row(
             [
                 {
@@ -580,7 +585,6 @@ class BurstBvaGui:
         draw_sections(
             PARAM_SECTIONS, ScaledParameters(self.model, {"window_length": 1e3}), self.param_form
         )
-        im.spacing()
         im.text_colored(style.HEADING_4, "Display Options")
         draw_sections(BINS_SECTIONS, self.model, self.param_form)
         self.item_rects.update(self.param_form.rects)
@@ -591,6 +595,7 @@ class BurstBvaGui:
             self.model.notify("display")
         im.set_item_tooltip(tr("Overlay the shot-noise limited static line on the BVA plot."))
         self.remember("show_static_line")
+        im.same_line()
 
         if im.checkbox(tr("Auto update"), self.model.auto_update)[0]:
             self.model.auto_update = not self.model.auto_update
@@ -619,8 +624,9 @@ class BurstBvaGui:
         bar = self.editor.toolbar
         setups = [UNSAVED, *bar.names]
         index = setups.index(bar.selected) if bar.selected in setups else 0
-        im.text(tr("Setup:"))
-        changed, picked = im.combo("##bva_setup", index, [tr(setups[0]), *setups[1:]])
+        changed, picked = captioned(
+            im.combo, "Setup##bva_setup", index, [tr(setups[0]), *setups[1:]]
+        )
         im.set_item_tooltip(
             tr(
                 "Choose a saved detector setup; its detectors become the donor and acceptor choices."
@@ -672,8 +678,12 @@ class BurstBvaGui:
             return
         im.text_colored(style.HEADING_4, "Detector Routing")
 
-        im.text(tr("Donor routing channels:"))
-        changed, donor = im.input_text("##donor_ch", self.model.donor_channels_text, hint="0,8")
+        changed, donor = captioned(
+            im.input_text,
+            "Donor routing channels##donor_ch",
+            self.model.donor_channels_text,
+            hint="0,8",
+        )
         im.set_item_tooltip(
             tr("Comma-separated TTTR routing channels assigned to the donor (e.g. 0,8).")
         )
@@ -682,8 +692,12 @@ class BurstBvaGui:
             self.model.donor_channels_text = donor
             self.model.notify("channel")
 
-        im.text(tr("Acceptor routing channels:"))
-        changed, acc = im.input_text("##acceptor_ch", self.model.acceptor_channels_text, hint="1,9")
+        changed, acc = captioned(
+            im.input_text,
+            "Acceptor routing channels##acceptor_ch",
+            self.model.acceptor_channels_text,
+            hint="1,9",
+        )
         im.set_item_tooltip(
             tr("Comma-separated TTTR routing channels assigned to the acceptor (e.g. 1,9).")
         )
@@ -721,8 +735,9 @@ class BurstBvaGui:
                     setattr(self.model, f"{name}_micro_time_ranges", parsed)
                     self.model.notify("channel")
 
-        im.text(tr("File type:"))
-        changed, ft = im.input_text("##file_type", self.model.file_type, hint=tr("SPC-130"))
+        changed, ft = captioned(
+            im.input_text, "File type##file_type", self.model.file_type, hint=tr("SPC-130")
+        )
         im.set_item_tooltip(tr("TTTR file type of the source measurements (e.g. SPC-130)."))
         self.remember("file_type")
         if changed:
@@ -933,7 +948,7 @@ class BurstBvaApp(ImApp):
         self._size = (max(1, int(w)), max(1, int(h)))
         controller = self.controller
         if controller is not None and controller.pending_export is not None:
-            # Outside the frame: the picture of the window, as the Qt tool's host grab.
+            # Outside the frame: the picture of the window.
             path = controller.pending_export
             controller.pending_export = None
             controller.write_window_png(self, path, self._size)
@@ -962,8 +977,8 @@ def create_app(**kwargs):
 def receive_bursts(app: BurstBvaApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``bursts``): analyse the burst run ``payload["folder"]``.
 
-    ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a legacy
-    burst folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it
+    ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a burst
+    folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it
     (``datasets``: its uid). The donor and acceptor streams become the ones the run was searched
     with, where it records them.
     """

@@ -1,8 +1,6 @@
 """Simulated TCSPC fits the project, plot and editor tests build on.
 
-Not a test module on purpose: these builders used to live in two ``test_*`` files
-whose Qt tests had gone, so the files looked like empty scripts and were deleted,
-taking the fixtures every importer needed with them.
+Not a test module: the builders are imported by several test files.
 """
 
 from __future__ import annotations

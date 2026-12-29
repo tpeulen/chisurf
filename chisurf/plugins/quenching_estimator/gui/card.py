@@ -30,7 +30,7 @@ from chisurf.emtk.chimol_view import ChimolView
 if TYPE_CHECKING:
     from chisurf.plugins.quenching_estimator.gui.form_model import ProjectFormModel
 from chisurf.core.support.messages import plain_message
-from chisurf.plugins.emtk_layout import action_caption, action_tooltip, layout_spec, tool_header
+from chisurf.plugins.emtk_layout import action_caption, action_tooltip, tool_header
 
 HERE = Path(__file__).resolve().parent
 #: The window's ``help.md`` and ``guide.json`` are the plugin's: one tour for the card and the plugin window.
@@ -91,7 +91,6 @@ QUENCH_TABLE = {
                 "expand": True,
                 "row_key": "residue",
                 "edited_call": "edit_quencher",
-                "status": True,
                 "columns": QUENCHER_COLUMNS,
             },
         }
@@ -147,7 +146,7 @@ def quest_spec(locale: str | None = None) -> dict:
             ):
                 sec["style"] = "spin"
         panels.append(panel)
-    return layout_spec({"sections": panels})
+    return {"sections": panels}
 
 
 class QuestSession:
