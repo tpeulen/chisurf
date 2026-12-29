@@ -98,6 +98,34 @@ def test_every_declared_control_is_drawn(window, tmp_path):
         assert f"menu.{menu}" in window.gui.item_rects
 
 
+@pytest.mark.parametrize("compact", [True, False])
+def test_the_controls_lie_whole_in_their_panels(window, compact):
+    """The rows are as high as the theme's: the looser look does not cut the buttons at a frame."""
+    from emtk import theme
+
+    before = theme.set_adjustments(theme.Adjustments(compact=compact))
+    theme.apply_theme("light")
+    try:
+        window.frame(3)
+        rects, panels = window.gui.item_rects, window.app.panels
+        for panel, names in (
+            ("Select Series", ("series_value.edit", "series_value.slider")),
+            ("Crop", ("crop_min", "crop_max", "exclude")),
+            ("Select States", ("ensemble_value.slider",)),
+            ("States", ("min_states",)),
+            ("Analysis", ("run_scope", "restarts", "run", "stop", "reset")),
+        ):
+            _, top, _, height = panels[panel]
+            for name in names:
+                _, y, _, h = rects[name]
+                assert top < y and y + h < top + height, (panel, name)
+        _, y, _, h = rects["load_example"]
+        assert window.app.menu_h <= y and y + h <= panels["Time Series"][1]
+    finally:
+        theme.set_adjustments(before)
+        theme.apply_theme("classic_dark")
+
+
 def test_the_empty_window_disables_what_needs_data(window):
     model = window.gui.controls_model
     assert not model.enabled("run") and not model.enabled("reset")
