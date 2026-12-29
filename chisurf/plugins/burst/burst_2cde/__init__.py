@@ -5,6 +5,5 @@ flags within-burst kinetics from per-photon kernel-density estimates of two
 photon streams. This plugin computes the feature; downstream code selects or
 filters bursts on the returned values.
 
-The heavy computation runs in the tttrlib ``TwoCDE`` burst feature (parallel,
-bit-exact port of the FRETBursts reference), with a pure-NumPy fallback.
+The heavy computation runs in the tttrlib ``TwoCDE`` burst feature (parallel).
 """

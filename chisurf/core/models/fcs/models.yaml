@@ -524,7 +524,7 @@ Simple 2D diffusion & 1x relaxation:
   bounds: {s: [1, 50]}
   description: Mixed 2D-membrane plus 3D-Gaussian diffusion with one bunching term and a five-component anti-correlation (reaction/exchange) term; for cross-correlation curves
 
-# --- Entries ported from PAM (Models/fcs, gitlab.com/PAM-PIE/PAM @7319d15d; test/fitting/test_fcs_pam_ab.py) ---
+# --- The same model equations as in PAM (Models/fcs, gitlab.com/PAM-PIE/PAM @7319d15d; test/fitting/test_fcs_pam_ab.py) ---
 # PAM's functions take the lag time in seconds. Every ChiSurf FCS curve is in milliseconds, and so is x
 # in every equation of this file: a time in us enters as tau*0.001, one in ns as tau*0.000001, a rate or
 # coefficient per second as D*x*0.001, a frequency in kHz as freq*x.

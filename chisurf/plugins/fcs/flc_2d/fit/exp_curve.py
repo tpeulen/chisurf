@@ -1,7 +1,7 @@
 """The exponential basis of the original 2D-FLC fits, integrated over each matrix bin.
 
 Port of ``TK_ExpMultiDeco_For2DFLC.m`` and ``TK_CreateExpCurve.m`` (T. Kondo,
-Schlau-Cohen lab, MIT).
+Schlau-Cohen lab, M.I.T.).
 
 ``exp_multi_deco`` convolves ``exp(-t/tau)`` with the instrument response on the TCSPC
 channel grid. The IRF is placed by two **rise points** (1-based channel indices, as in

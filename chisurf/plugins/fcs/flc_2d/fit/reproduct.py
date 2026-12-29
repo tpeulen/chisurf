@@ -1,7 +1,7 @@
 """Forward models of 2D-FLC, and reproduction of decays and maps from fitted parameters.
 
 Port of the four MATLAB "reproduct" functions of the original 2D-FLC code (T. Kondo,
-Schlau-Cohen lab, MIT):
+Schlau-Cohen lab, M.I.T.):
 
 * ``TK_FitF_Reproduct1DFDC`` and ``TK_FitF_Reproduct1DFDC_02`` -- the 1D-FDC (decay)
   model ``E A (+ y0 dt)`` with its chi-square, entropy and MEM estimator;

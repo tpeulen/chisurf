@@ -3,7 +3,7 @@ Core 2D-FDC (Fluorescence Decay Correlation) matrix creation functions.
 
 The 2D-FDC matrices are built by the photon library (``tttrlib.fdc_scan_log``
 and friends), which implements the algorithm of the original MATLAB code
-``TK_Create2DFDC_04.m`` by Toru Kondo (Schlau-Cohen lab, MIT) tick for tick,
+``TK_Create2DFDC_04.m`` by Toru Kondo (Schlau-Cohen lab, M.I.T.) tick for tick,
 including its log-axis quantization (verified by running the .m in Octave
 against the library; pinned in tttrlib's
 ``test_fdc2d.py::TestAgainstTheOriginalMatlab``).

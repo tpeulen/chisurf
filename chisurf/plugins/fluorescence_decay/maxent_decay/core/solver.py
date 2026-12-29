@@ -49,46 +49,6 @@ def load_tcspc_two_column(path: str) -> np.ndarray:
     return np.asarray(data, dtype=float)
 
 
-def autofitrange(lamp: np.ndarray, decay: np.ndarray, threshold: float = 10.0) -> tuple[int, int]:
-    """Port of gfit/autofitrange.m.
-
-    Parameters
-    ----------
-    lamp, decay : array_like
-        1D arrays of instrument response and decay counts.
-    threshold : float
-        Intensity threshold for the decay tail (default 100, as in MATLAB).
-
-    Returns
-    -------
-    start, stop : int
-        0-based inclusive indices defining the fit range.
-    """
-    lamp = np.asarray(lamp, dtype=float).ravel()
-    decay = np.asarray(decay, dtype=float).ravel()
-    if lamp.size == 0 or decay.size == 0:
-        return 0, max(0, min(lamp.size, decay.size) - 1)
-
-    start = int(np.argmax(lamp))
-    peak = int(np.argmax(decay))
-
-    below = np.nonzero(decay < threshold)[0]
-    if below.size == 0:
-        candidates = np.array([decay.size - 1], dtype=int)
-    else:
-        candidates = np.concatenate((below, np.array([decay.size - 1], dtype=int)))
-
-    greater = candidates[candidates > peak]
-    if greater.size == 0:
-        stop = int(candidates[-1])
-    else:
-        stop = int(greater[0])
-
-    if stop < start:
-        stop = start
-    return start, stop
-
-
 def auto_fit_range_tcspc(
     decay: np.ndarray,
     count_threshold: float = 10.0,

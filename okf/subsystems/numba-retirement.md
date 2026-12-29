@@ -735,7 +735,7 @@ the photon pass, which touches macro and micro times together and does a binary
 search per lag window, the shape numba was compensating for.
 
 **Written against the reference, not against our own code.** The original is
-Toru Kondo's MATLAB in `junk/2D-FLC-code` (Schlau-Cohen lab, MIT), with *A
+Toru Kondo's MATLAB in `junk/2D-FLC-code` (Schlau-Cohen lab, M.I.T.), with *A
 Technical Note on 2D-FLC.pdf*. ChiSurf's kernel is already a faithful port of
 `TK_Create2DFDC_04.m` — same lin/log matrix pair, same log-tick construction
 `t_Imax^(j/(L-1))·tStep − tStep`, same `dT ± ddT/2` window — so the C++ has a

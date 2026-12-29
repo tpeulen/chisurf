@@ -1,7 +1,7 @@
 """Per-molecule 2D-FDC and the molecule bootstrap of the original 2D-FLC workflow.
 
 Port of ``TK_MyMain_Create2DFDC_cor_SeparateData_BootStrap_v02.m`` (T. Kondo,
-Schlau-Cohen lab, MIT), the data-preparation driver the published 2D-FLC fits start
+Schlau-Cohen lab, M.I.T.), the data-preparation driver the published 2D-FLC fits start
 from.
 
 **Separate data.** A single-molecule data set is many short photon streams, one per

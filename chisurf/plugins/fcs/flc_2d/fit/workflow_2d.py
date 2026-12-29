@@ -1,6 +1,6 @@
 """The 2D-MEM workflow drivers of the original 2D-FLC code: one fit, the IRF-rise scan, the average.
 
-Ports of the MATLAB scripts (T. Kondo, Schlau-Cohen lab, MIT):
+Ports of the MATLAB scripts (T. Kondo, Schlau-Cohen lab, M.I.T.):
 
 * ``TK_MyMain_Fit_2DMEM_04`` + ``TK_MyMain_GFit_2DMEM`` -> :func:`fit_2d_mem_workflow`.
   At one IRF rise point: the basis (:func:`~.exp_curve.create_exp_curve`), Gaussian
