@@ -626,6 +626,10 @@ names development versions, no released version had the error.
 - **Units in round brackets** and written-out labels in all tools; fits are listed by the name of their
   model; the detector setup has one name.
 - **Messages are sentences**; files are shown by name, with the path as the tooltip.
+- **More room for data.** Tables are as high as their rows, the lists of datasets and fits share their dock by
+  their rows, *First point*, *Last point* and *Search fit settings too* are one row, the plots of a fit stand a few
+  pixels apart, the buttons of the console stand beside its tabs, *Tools* has two columns where they fit.
+- **Trace Browser:** the y axis shows the range of the data until limits are typed.
 - **The legend of a plot** takes the corner with the least data.
 - **The log is quiet:** the level is WARNING (`log_level: 30`). A settings file or `CHISURF_LOG_LEVEL` sets
   another one.
@@ -661,6 +665,17 @@ names development versions, no released version had the error.
 - **Spectra Downloader** opens where the program folder is read-only. Its database `spectra.db` lies in the
   settings folder now, not in the program folder.
 - **Light theme**: measured curves that were white are visible.
+- **Cut texts:** headers of tables, buttons and axis titles are whole at 1100 x 720; every tool is tested for it.
+- **Input section:** with an example in use it says so, instead of asking for files.
+- **Before the first fit** a start far from the data is called *not fitted yet*; it was given as a χ²ᵣ of 1e10.
+- **Global fit:** the intervals of the *Info* tab stand under the names of the parameters; *Add*, *Remove* and *Clear*
+  stand above the list of local fits.
+- **Acquisition:** the trace axis follows a steady signal, the legend stands above the plot, *Points* opens beside the
+  image.
+- **Burst MLE** shows the background share of the fit beside the one expected from the rate outside the bursts.
+- **Microtime Histogram** takes the detector setup of an ALEX Suite run and lists only curves that are drawn.
+  **FCS Merger** marks the row of the highlighted curve.
+- **ChiMOL inside ChiSurf** is sharp on a Retina screen.
 - **Fit plots are calmer.** The curves keep their hues and lose the glare; the model is drawn at the full line width, the
   data, the IRF, the residuals and their autocorrelation at half of it; the shade of the fit range is fainter. Colours and
   width that you chose in *Settings → Plots* stay.
