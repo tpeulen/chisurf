@@ -101,7 +101,7 @@ few hundredths of a second after the first keystroke:
 The viewer shows a burst's ID and photon range, not its properties (E, S, duration, …). To see
 those, open the burst run itself in ndX or the Table Viewer.
 
-**File → Save → Burst IDs…** exports the same identifiers without opening the tool. Burst IDs
+In ndX, **File → Save → Burst IDs** exports the same identifiers without opening the tool. Burst IDs
 exported earlier are found later through their photons: open the stream with **Open in… → PDA
 histograms**, and **Bursts** lists every selection its measurement holds.
 
