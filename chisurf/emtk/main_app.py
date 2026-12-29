@@ -403,33 +403,6 @@ class ShellDockManager(DockManager):
             self._app.workspace_docks.restore(state["_workspace"])
         super().restore(state)
 
-    def _sync_order(self, ctx, names: list[str], before: set) -> None:
-        wanted = set(names)
-        by_name = {w.name: w for w in ctx.windows if w.name in wanted}
-        ws_prefix = (
-            f"##{self._app.workspace_docks.name}."
-            if hasattr(self._app, "workspace_docks")
-            else None
-        )
-        ws_windows = [w for w in ctx.windows if ws_prefix and w.name.startswith(ws_prefix)]
-        mine = []
-        for n in names:
-            if n in by_name:
-                mine.append(by_name[n])
-                if n == f"##{self.name}.region.center":
-                    mine.extend(ws_windows)
-
-        def is_ws(w) -> bool:
-            return bool(ws_prefix and w.name.startswith(ws_prefix))
-
-        earlier = [
-            w for w in ctx.windows if w.name not in wanted and not is_ws(w) and id(w) in before
-        ]
-        later = [
-            w for w in ctx.windows if w.name not in wanted and not is_ws(w) and id(w) not in before
-        ]
-        ctx.windows[:] = earlier + mine + later
-
 
 def _watch_containers(docks: Any, app: Any = None) -> None:
     """Refresh *docks*' dataset list after every analysis-container write (held weakly).
@@ -623,12 +596,11 @@ class EmtkShellApp(ImApp):
         self.docks.add_window(
             "workspace",
             mark("Workspace"),
-            self._draw_workspace_dock,
+            nested=self.workspace_docks,
             dock="center",
             closable=False,
             core=True,
             scrollable=False,
-            padding=0.0,
         )
         #: The Start page's model, spec and form state, made when it is first drawn.
         self._start_model: Any = None
@@ -2258,9 +2230,6 @@ class EmtkShellApp(ImApp):
         self.item_rects["tools." + entry.plugin_id] = im.get_item_rect()
         self._tool_row_h = float(im.get_item_rect()[3])
         im.set_item_tooltip(entry_tooltip(entry))
-
-    def _draw_workspace_dock(self, box) -> None:
-        self.workspace_docks.draw(box)
 
     def _draw_start(self, box) -> None:
         # The watermark sits in the workspace's top-right corner (_draw_workspace_background):

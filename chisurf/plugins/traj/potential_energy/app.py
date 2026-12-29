@@ -271,12 +271,8 @@ class PotentialEnergyApp(TrajToolApp):
 
         def draw(section, model, state, width) -> None:
             values = self._editor_values.setdefault(self.editor.potential_type, {})
-            label_w = self.field_x(tr(param.label))
             picker_w = 4.0 * (im.get_frame_height() + 6.0)  # the workspace picker beside the path
-            im.align_text_to_frame_padding()
-            im.text(tr(param.label))
-            im.same_line(label_w)
-            im.set_next_item_width(max(80.0, width - label_w - picker_w - 8.0))
+            im.set_next_item_width(max(80.0, width - picker_w - im.get_style().item_spacing[0]))
             changed, text = im.input_text(
                 f"##{param.attr}", str(values.get(param.attr, param.default)), elide_start=True
             )
