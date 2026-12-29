@@ -360,7 +360,8 @@ def reference_tables_from_files(
     """:func:`build_reference_tables` from photon files of a reference dye.
 
     The code width comes from the header; the period too when the macro-time clock is the
-    laser sync (PicoQuant T3), otherwise pass it. The range defaults to every counted code of
+    laser sync (PicoQuant T3), otherwise pass it. ``ValueError`` when one is neither recorded
+    nor given: every lifetime scales with the width, so it is never guessed. The range defaults to every counted code of
     all channels pooled (:func:`default_usable_range`). ``kwargs`` go to
     :func:`build_reference_tables`.
     """
@@ -371,6 +372,15 @@ def reference_tables_from_files(
     header_width, header_macro = _io.load_tac_timing(list(files), routine)
     code_width = float(code_width or header_width)
     period = float(period or header_macro)
+    missing = [
+        name
+        for name, value in (("code width", code_width), ("laser period", period))
+        if not value > 0
+    ]
+    if missing:
+        raise ValueError(
+            f"The file does not record the {' and the '.join(missing)} (ns): enter it."
+        )
     n_bins = _lut.infer_n_bins(micro, None)
     channels = sorted({int(c) for c in np.unique(route)}) if channels is None else list(channels)
     counts = {ch: _lut.histogram_micro(micro[route == ch], n_bins).astype(float) for ch in channels}

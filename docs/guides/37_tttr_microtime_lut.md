@@ -78,8 +78,10 @@ the same TAC settings, set **LUT from** to *Reference-dye decay (no flat light)*
 The **Reference decay** panel appears: the code width comes from the header, the
 laser period too for PicoQuant T3 data (enter it for Becker & Hickl SPC files,
 1 / sync rate). An SPC file does not record the code width (the TAC range / ADC
-setting) — read it from the measurement's `.set` file. When it is unknown, give the
-dye's lifetime and scan **Code width**: the right one gives the lowest deviance. **Linear start / stop** become the range the LUT covers: every counted code.
+setting): it is read from the measurement's `.set` file. Without one, enter it; ChiSurf does not
+guess it, because every lifetime scales with it. Do not choose the width by the lowest deviance of
+the tail: that gave 3.69 ps where the whole decay, with the pulse before it, gives 3.87 ps, and
+lifetimes 5 % too short. **Linear start / stop** become the range the LUT covers: every counted code.
 The end of a TAC often widens — without a LUT the decay curves up there — and
 **Free end** (1.4 ns) fits those widths code by code from the decay the rest
 predicts, outside the lifetime fit, so the end is corrected rather than cut off.

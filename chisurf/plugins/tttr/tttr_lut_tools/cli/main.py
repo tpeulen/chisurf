@@ -109,9 +109,14 @@ def settings_cmd(luts, shifts, routine, out):
     "--period",
     default=0.0,
     type=float,
-    help="Laser period, ns (0 = header macro-time resolution; enter it for BH SPC).",
+    help="Laser period, ns (0 = header, PicoQuant T3 only; enter it for BH SPC).",
 )
-@click.option("--code-width", default=0.0, type=float, help="Code width, ns (0 = header).")
+@click.option(
+    "--code-width",
+    default=0.0,
+    type=float,
+    help="Code width, ns (0 = header; enter it for BH SPC without a .set file).",
+)
 @click.option("--range-start", default=None, type=int, help="First code of the usable range.")
 @click.option(
     "--range-stop",

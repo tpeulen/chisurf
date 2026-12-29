@@ -101,11 +101,15 @@ The pre-pulse block is short on most setups: on a 73.5 MHz SPC-130 the TAC cover
 trend $S$ and $\tau$ then trade against each other. On real data (three days, Rh110 in
 water) order 1 gave 3.6–3.8 ns and order 2 2.8–3.0 ns, both with good deviance. A dye whose
 lifetime is known ends that: **Known lifetime** fixes $\tau$ (Rh110 in water 4.0 ns) and
-leaves the LUT to the trend and the widths. Fixing $\tau$ also picks the code width, since a
-wrong code width gives a worse deviance at the given lifetime. On these data that was
-3.7 ps (the SPC header records only the 13.6 ns macro clock).
+leaves the LUT to the trend and the widths.
 
-Checked on held-out data: a LUT was made from one binomial half of the Rh110 photons. The
+The SPC header records only the 13.6 ns macro clock, so the code width has to be known. The
+deviance of the tail does not give it. It picked 3.69 ps here, but the tail does not see the
+pulse before it. A fit of the whole recorded range, with the response and the periodic pulse
+train, gives 3.87 ps, and with that width a free Rh110 lifetime of 4.00 ns. A width that is too
+small makes every lifetime too short by the same factor.
+
+Checked on held-out data, still with a width of 3.7 ps: a LUT was made from one binomial half of the Rh110 photons. The
 other half was then fitted globally (VV and VH, each with its own H₂O response, shift and
 background; shared $\tau$, $\rho$, $r_0$, G). The results were τ 3.98–4.06 ns (no LUT:
 3.0–3.2 ns) and $\rho$ 119–175 ps, against the expected ≈ 120 ps. The best-sampled day,

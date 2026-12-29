@@ -174,6 +174,35 @@ def test_the_cli_writes_a_settings_file_from_a_photon_file(tmp_path, monkeypatch
     assert len(lut0) == _lut.infer_n_bins(micro, None) and np.all(np.diff(lut0) >= 0)
 
 
+def test_the_code_width_of_an_spc_file_is_never_guessed(monkeypatch):
+    """The reader fills in macro clock / channels when no ``.set`` file is there."""
+    from types import SimpleNamespace
+
+    from chisurf.plugins.tttr.tttr_lut_tools.api import io as _io
+
+    def header(width_ns, macro_ns):
+        res = SimpleNamespace(
+            micro_time_resolution=width_ns * 1e-9, macro_time_resolution=macro_ns * 1e-9
+        )
+        monkeypatch.setattr(_io, "_open_raw", lambda f, r=None: SimpleNamespace(header=res))
+
+    header(13.6 / 4096, 13.6)
+    assert _io.load_tac_timing(["a.spc"]) == (0.0, 0.0)
+    header(0.00305, 13.6)  # from the .set file
+    assert _io.load_tac_timing(["a.SPC"]) == (pytest.approx(0.00305), 0.0)
+    header(0.004, 50.0)
+    assert _io.load_tac_timing(["a.ptu"]) == (pytest.approx(0.004), pytest.approx(50.0))
+
+    header(13.6 / 4096, 13.6)
+    monkeypatch.setattr(
+        _io, "load_micro_and_routing", lambda files, routine=None: (np.arange(9), np.zeros(9, int))
+    )
+    with pytest.raises(ValueError, match="code width and the laser period"):
+        reference.reference_tables_from_files(["a.spc"])
+    with pytest.raises(ValueError, match="record the code width"):
+        reference.reference_tables_from_files(["a.spc"], period=13.6)
+
+
 def _counts_slow_irf(slow_fraction, n_photons=3e8, tau=4.0, seed=0):
     """A decay whose instrument response has a slow exponential tail (1 ns decay)."""
     rng = np.random.default_rng(seed)

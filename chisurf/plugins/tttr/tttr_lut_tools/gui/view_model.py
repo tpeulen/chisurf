@@ -43,6 +43,7 @@ class LutComputeViewModel:
         self.source = 0
         self.code_width_ns = 0.0
         self.period_ns = 0.0
+        self._header_timing = (0.0, 0.0)  # as the loaded file records them
         self.inl_order = 1
         self.tail_delay_ns = 1.5
         self.split_repeats = 0
@@ -117,9 +118,12 @@ class LutComputeViewModel:
         self.n_bins = _lut.infer_n_bins(self._micro_all, None)
         try:
             width, macro = _io.load_tac_timing(paths)
-            self.code_width_ns = width or self.code_width_ns
-            if not self.period_ns:
+            # A value read from the previous file does not hold for this one; a typed one stays.
+            if width or self.code_width_ns == self._header_timing[0]:
+                self.code_width_ns = width
+            if not self.period_ns or self.period_ns == self._header_timing[1]:
                 self.period_ns = macro
+            self._header_timing = (width, macro)
         except Exception:  # noqa: BLE001 - the user enters them
             logger.debug("no TAC timing in the header", exc_info=True)
         self.available_channels = sorted({int(c) for c in np.unique(self._route_all)})

@@ -35,7 +35,9 @@ dye's tail and from the pre-pulse block before the peak (the previous pulse's ta
 period later); all channels share the dye's lifetime.
 
 * **Code width (ns)** and **Laser period (ns)**: from the header for PicoQuant T3 data; for
-  Becker & Hickl SPC files enter the period (1 / sync rate).
+  Becker & Hickl SPC files enter the period (1 / sync rate). An SPC file does not record the code
+  width either: it is read from the `.set` file beside it. Without one enter the width; it is
+  never guessed, because every lifetime scales with it.
 * **Linear start** and **Linear stop** are the range the LUT covers (default: every counted code).
 * **Free end (ns)** (1.4 ns): a TAC end that widens (the decay curves up without a LUT) is
   fitted code by code from the decay the rest predicts, outside the lifetime fit.

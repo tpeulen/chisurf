@@ -121,14 +121,20 @@ def load_micro_and_routing(
 
 
 def load_tac_timing(file_list: list[str], routine: str | None = None) -> tuple[float, float]:
-    """``(code width, macro-time resolution)`` in ns from the first file's header.
+    """``(code width, laser period)`` in ns from the first file's header; 0.0 is "not recorded".
 
     For PicoQuant T3 data the macro-time resolution is the sync period, the laser period a
-    reference-decay LUT needs. Other formats (Becker & Hickl SPC) clock the macro time
-    separately: the period must then be entered.
+    reference-decay LUT needs. A Becker & Hickl ``.spc`` file records neither: its macro clock
+    need not be the laser's, and the code width stands in the ``.set`` file beside it. Without
+    one the reader assumes macro clock / channels, which is a guess and not returned here.
     """
     header = _open_raw(file_list[0], routine).header
-    return float(header.micro_time_resolution) * 1e9, float(header.macro_time_resolution) * 1e9
+    width = float(header.micro_time_resolution) * 1e9
+    macro = float(header.macro_time_resolution) * 1e9
+    if not str(file_list[0]).lower().endswith(".spc"):
+        return width, macro
+    guessed = any(abs(width * n / macro - 1.0) < 1e-6 for n in (256, 4096)) if macro > 0 else True
+    return (0.0 if guessed else width), 0.0
 
 
 def load_lut_file(path: str) -> np.ndarray:

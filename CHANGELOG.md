@@ -718,6 +718,9 @@ names development versions, no released version had the error.
 
 ### Fixed
 
+- TAC linearisation from a reference dye: the channel width of a Becker & Hickl `.spc` file without a `.set` file is no
+  longer guessed. The tool took macro clock / channels (3.32 ps where 3.87 ps is right in our data), and every lifetime
+  was too short by the same factor. It now asks for the width and the laser period. Make such tables again.
 - **PDB files written by ChiSurf have the atom names in the columns of the format.** The name was shifted by one column
   (`"  CA"` for `" CA "`), so that programs that look for C-alpha atoms, such as the network design of IMP.bff,
   found none.
