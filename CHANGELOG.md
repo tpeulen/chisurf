@@ -397,6 +397,9 @@ names development versions, no released version had the error.
 
 #### FCS and counting
 
+- **Reference diffusion coefficients of sucrose and ribonuclease A.** The table held the values at 20 °C as values at 25 °C;
+  they are 524.7 and 136.2 µm²/s now (458.6 and 119.0 before). A calibration with one of them gave a lateral
+  radius 7 % and a confocal volume 18 % too small. The dyes are unchanged.
 - **FCS: diffusion times of the correlator's curves** were 3.8 % too small. The lag time is the middle
   of its bin now, not the lower edge.
 - **FCS correlation with the method `laurence`** (the default of the FCS Correlator and of `csc fcs-correlate`): the
