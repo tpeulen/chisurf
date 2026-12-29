@@ -50,6 +50,10 @@ def test_the_example_leaves_no_window_that_asks_for_it():
     assert _rules([asks], state="opened", rows=[_button("Load example")]) == []
     fine = _text("The measurements: any format. No measurement at hand: Load example.")
     assert _rules([fine], state="example") == []
+    empty = _text("The workspace has no photon streams yet: drop the files on the")
+    assert [rule for rule, _ in _rules([empty], state="example")] == ["empty example"]
+    told = _text("The example is in use, the workspace has no photon streams. For your own")
+    assert _rules([told], state="example") == []
 
 
 def test_a_tool_opens_with_something_to_do():

@@ -329,6 +329,27 @@ def test_the_hint_says_what_to_add_and_how_to_pick(monkeypatch):
     assert "Use selected" in model.workspace_input_hint()
 
 
+def test_the_hint_names_the_example_while_the_tool_works_on_it(monkeypatch):
+    from chisurf.core.plugin import workspace_input as wi
+
+    rows: list = []
+    monkeypatch.setattr(wi, "_api_rows", lambda: rows)
+
+    class Model(wi.WorkspaceInputMixin):
+        def _workspace_input(self):
+            return None, wi.WorkspaceInput(kinds=["photons"])
+
+    model = Model()
+    model.workspace_input_example_used = True
+    hint = model.workspace_input_hint()
+    assert hint.startswith("The example is in use, the workspace has no photons.")
+    assert "Add data…" in hint
+    rows.append({"uid": "a", "name": "m.ptu", "kind": "photons", "address": "m.ptu"})
+    assert model.workspace_input_hint() == "The example is in use. Click a row to work on it."
+    model.workspace_input_status = "Using m.ptu"
+    assert model.workspace_input_hint() == "Using m.ptu"
+
+
 @pytest.mark.parametrize("many", [False, True])
 def test_without_saved_settings_one_line_stands_for_the_empty_list(many, monkeypatch):
     """Settings are an extra: three empty tables above the first control hid what to do first."""

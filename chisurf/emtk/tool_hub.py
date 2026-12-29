@@ -38,6 +38,7 @@ from chisurf.plugins.emtk_layout import (
     action_caption,
     begin_with_margin,
     button_width,
+    example_in_use,
     same_line_or_wrap,
     window_size,
 )
@@ -183,6 +184,7 @@ def draw_step_help(child, item_rects: dict, example: bool = False) -> None:
         im.same_line()
         if action_button("example", enabled=not getattr(child, "running", False)):
             load()
+            example_in_use(child)
         item_rects["load_example"] = im.get_item_rect()
 
 

@@ -633,6 +633,8 @@ class WorkspaceInputMixin:
     workspace_input_kind: str | None = None
     workspace_input_app: Any = None
     workspace_input_status: str = ""
+    #: The tool works on its built-in example, not on data of the workspace.
+    workspace_input_example_used: bool = False
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """*Use selected* is grey until something is selected, in every tool: the form asks the
@@ -715,13 +717,14 @@ class WorkspaceInputMixin:
             if found and tuple(found[1].kinds) == ("setup",):
                 return "None saved. A settings file dropped on the ChiSurf window is listed here."
             what = described(found[1], " or ") if found else "data"
-            return (
-                f"The workspace has no {what} yet: drop the files on the ChiSurf window, "
-                "or use File, Add data…"
-            )
+            how = "drop the files on the ChiSurf window, or use File, Add data…"
+            if self.workspace_input_example_used:
+                return f"The example is in use, the workspace has no {what}. For your own data, {how}"
+            return f"The workspace has no {what} yet: {how}"
+        example = "The example is in use. " if self.workspace_input_example_used else ""
         if found and found[1].many:
-            return "Select the rows to work on, then press Use selected."
-        return "Click a row to work on it."
+            return f"{example}Select the rows to work on, then press Use selected."
+        return f"{example}Click a row to work on it."
 
     def workspace_input_selected(self, row: Any) -> None:
         """A row picked in a one-dataset Input section: hand it over."""
@@ -799,6 +802,7 @@ class WorkspaceInputMixin:
             log_failure(_log, exc, "workspace data", self.workspace_input_plugin)
             self.workspace_input_status = f"Could not use it: {exc}"
             return
+        self.workspace_input_example_used = False
         names = ", ".join(str(r.get("name", "")) for r in rows[:3])
         self.workspace_input_status = f"Using {names}{'…' if len(rows) > 3 else ''}"
         if callable(self.workspace_input_on_used):

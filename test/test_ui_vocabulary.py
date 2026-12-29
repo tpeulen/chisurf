@@ -469,7 +469,7 @@ def test_the_example_takes_the_used_line_from_every_input():
     """The Input section said "Using m000.ptu" while the tool showed its example."""
     from types import SimpleNamespace
 
-    from chisurf.plugins.emtk_layout import forget_workspace_input
+    from chisurf.plugins.emtk_layout import example_in_use, forget_workspace_input
 
     def section():
         return SimpleNamespace(
@@ -485,3 +485,5 @@ def test_the_example_takes_the_used_line_from_every_input():
     forget_workspace_input(app)
     for used in (alone, named, of_model):
         assert (used.workspace_input_status, used.workspace_input_selection) == ("", [])
+    example_in_use(app)
+    assert all(used.workspace_input_example_used for used in (alone, named, of_model))

@@ -682,6 +682,7 @@ def tool_header(
         def load() -> None:
             forget_workspace_input(app)
             example()
+            example_in_use(app)
 
         entry("example", "load_example", load, example_tip, enabled)
     if separator:
@@ -712,8 +713,8 @@ def plot_hint(text: str) -> None:
         draw.add_text((left, top + index * step), colour, line)
 
 
-def forget_workspace_input(app: Any) -> None:
-    """The Input section no longer names a dataset as used: the tool works on something else now."""
+def _workspace_inputs(app: Any) -> list[Any]:
+    """The Input sections of *app*: itself, its model, and what either of them holds by name."""
     sections: list[Any] = []
     for owner in (app, getattr(app, "model", None)):
         if not hasattr(owner, "__dict__"):
@@ -721,12 +722,22 @@ def forget_workspace_input(app: Any) -> None:
         sections.append(owner)
         for value in vars(owner).values():  # a tool with several inputs keeps them by name
             sections.extend(value.values() if isinstance(value, dict) else [value])
-    for section in sections:
-        if section is None:
-            continue
-        if getattr(section, "workspace_input_plugin", "") and section.workspace_input_status:
+    return [s for s in sections if s is not None and getattr(s, "workspace_input_plugin", "")]
+
+
+def forget_workspace_input(app: Any) -> None:
+    """The Input section no longer names a dataset as used: the tool works on something else now."""
+    for section in _workspace_inputs(app):
+        section.workspace_input_example_used = False
+        if section.workspace_input_status:
             section.workspace_input_status = ""
             section.workspace_input_selection = []
+
+
+def example_in_use(app: Any) -> None:
+    """The Input section says that the tool works on its example, until data of the workspace is used."""
+    for section in _workspace_inputs(app):
+        section.workspace_input_example_used = True
 
 
 def explain_greyed(spec: dict, model: Any) -> str:
