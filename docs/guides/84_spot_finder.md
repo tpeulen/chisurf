@@ -40,9 +40,12 @@ file) and the **Region measurements** table.
 
 ## 2. Settings
 
-Add files to **Imaging files** (TIFF stacks, or PTU/HT3 imaging files,
-which are reconstructed into an intensity image over all routing channels and
-summed over frames), then choose a **Workflow**. Picking a workflow replaces
+Select the files in the table at the top and press **Use selected**; a file
+dropped on the ChiSurf window, or added with **File → Add data…**, is listed
+there. The chosen files appear under **Imaging files** (**Remove file** and
+**Clear files** take them out again). TIFF stacks are read as they are; PTU/HT3
+imaging files are reconstructed into an intensity image over all routing
+channels, summed over frames. Then choose a **Workflow**. Picking a workflow replaces
 every setting below it with that recipe's; edit them afterwards to deviate.
 
 | workflow | method | for |
@@ -52,8 +55,8 @@ every setting below it with that recipe's; edit them afterwards to deviate.
 | `objects` | threshold, σ 2, Otsu, min area 25 | cells, nuclei, vesicles; no splitting |
 
 **Detection name** is the stem the regions are stored under; two names on one
-field keep two detections side by side. **Analysis region** confines the
-search, and the Otsu level is then computed from those pixels only.
+field keep two detections side by side. A region under **Analysis regions**
+confines the search, and the Otsu level is then computed from those pixels only.
 
 | control | meaning |
 |---|---|
@@ -61,8 +64,8 @@ search, and the Otsu level is then computed from those pixels only.
 | **Threshold** | watershed/threshold: intensity level, < 0 = Otsu. log/dog: minimum of $-\sigma^2\nabla^2 G_\sigma * I$, **in image units** (see below) |
 | **Smoothing σ** | Gaussian blur before thresholding (watershed/threshold only) |
 | **Peak footprint** | side of the square in which watershed seeds must be maxima; larger merges seeds |
-| **min σ / max σ / Scales / Overlap** | the scale ladder of log/dog in pixels (DoG ignores Scales); blobs overlapping by more than **Overlap** are merged |
-| **Min / Max area (px)** | drop regions outside this range; max 0 disables |
+| **Smallest σ (px) / Largest σ (px) / Scales / Overlap** | the scale ladder of log/dog in pixels (DoG ignores Scales); blobs overlapping by more than **Overlap** are merged |
+| **Min area (px) / Max area (px)** | drop regions outside this range; max 0 disables |
 | **Clear border** | drop regions touching the frame edge |
 | **Fit window (px)** | the square a click-pick fits a Gaussian in (**Pick by clicking**) |
 
@@ -103,8 +106,8 @@ The LoG threshold must be read off the image. Scanning it on this field
 
 | threshold | 0.05 | 5 | 20 | 50 | 100 |
 |---|---|---|---|---|---|
-| regions | 2296 | 1715 | 779 | **151** | 29 |
-| same, image × 10 | 2296 | 2334 | 2048 | 1715 | 1318 |
+| regions | 2296 | 1716 | 779 | **151** | 29 |
+| same, image × 10 | 2296 | 2334 | 2048 | 1716 | 1318 |
 
 The second row is the same image multiplied by ten: the count at threshold 50
 on it equals the count at 5 on the original. The threshold scales with the
@@ -114,8 +117,9 @@ image. At 50, the regions sit on the puncta and none on the nucleus:
 :name: fig-spot-finder-detection
 :width: 100%
 
-**Detection** after a Preview: workflow `camera_spots`, threshold raised to
-50, max σ 4. 151 regions in 1 file.
+**Detection and analysis regions** after a **Preview**: workflow
+`camera_spots`, **Threshold** raised to 50, **Largest σ (px)** 4. 151 regions
+in 1 file.
 ```
 
 ```{figure} figures/spot_finder_regions.png
@@ -124,12 +128,12 @@ image. At 50, the regions sit on the puncta and none on the nucleus:
 
 **Regions**: every detected region outlined on the intensity image;
 **Selected region** picks one (with its area) and the line under it gives its
-measurements. The larger circles are spots whose best scale was near max σ.
+measurements. The larger circles are spots whose best scale was near the largest σ.
 ```
 
-The widths: median σ 1.27 px, and 12 of 151 at max σ = 4. Spots at the top of
-the ladder are larger than the ladder allows; raise **max σ** until none sit
-there, or accept that their width is a floor. DoG at the same threshold finds
+The widths: median σ 1.27 px, and 12 of 151 at the largest σ of 4. Spots at
+the top of the ladder are larger than the ladder allows; raise
+**Largest σ (px)** until none sit there, or accept that their width is a floor. DoG at the same threshold finds
 72, because its response is a different normalisation.
 
 ## 4. Reading the result
@@ -158,7 +162,7 @@ deviation of background pixels. The weighted centroid and least-squares fits
 used here are not efficient estimators; a maximum-likelihood fit with the
 right noise model reaches the Cramér–Rao bound {cite}`mortensen2010`.
 
-**Picks.** Clicking the **Regions** image fits a 2-D Gaussian (least squares)
+**Picks.** With **Pick by clicking** ticked, a click on the **Regions** image fits a 2-D Gaussian (least squares)
 in a **Fit window** square around the click. Clicked 1.8 px off 40 detected
 spots, 34 fits converged and landed a median 0.38 px from the weighted
 centroid. The fit undoes the click offset. The remaining 0.38 px is about ten times the photon
@@ -222,20 +226,15 @@ detect regions. The four input spots are synthetic references for the workflow.
 * **Check what Otsu separated.** Otsu splits the histogram into two classes;
   on a cell with puncta those classes are cell and surround. If the standard
   workflow finds a handful of regions on an obviously crowded field, set a
-  fixed threshold, or draw an **Analysis region** inside the cell so the level
-  is computed from cytoplasm and puncta only.
-* **Set min/max σ from the optics**: σ ≈ 0.21 λ/NA, in pixels.
+  fixed threshold, or draw a region under **Analysis regions** inside the cell
+  so the level is computed from cytoplasm and puncta only.
+* **Set the smallest and the largest σ from the optics**: σ ≈ 0.21 λ/NA, in pixels.
 * **Leave Clear border on** for anything that is fitted; a cut-off object has
   a biased centroid and area.
 * **Name each detection.** Re-running under the same name replaces it.
 
 ## Known defects
 
-* **The LoG/DoG threshold is described as independent of image units, and it
-  is not.** The Threshold tooltip, the `SpotFinderSettings.threshold`
-  docstring and the `blob_dog` docstring in `chisurf/core/roi/segmentation.py`
-  say it "does not follow the image units". The response is $-\sigma^2\nabla^2 G_\sigma * I$,
-  linear in $I$ (measured above: ×10 image, ×10 effective threshold).
 * **`camera_spots` ships threshold 0.05**, which only makes sense for an image
   scaled to about one; on photon counts it returns every noise maximum (2296
   regions here).
