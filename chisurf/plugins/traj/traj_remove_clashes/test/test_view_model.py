@@ -1,4 +1,4 @@
-"""Headless (Qt-free) tests for the Remove-Clashed-Frames view-model."""
+"""Headless tests for the Remove-Clashed-Frames view-model."""
 
 import numpy as np
 import pytest

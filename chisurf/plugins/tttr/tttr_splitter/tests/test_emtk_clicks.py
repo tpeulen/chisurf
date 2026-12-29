@@ -34,7 +34,7 @@ def _tool(tmp_path, monkeypatch):
     out.mkdir()
     tool._model.output_folder = str(out)
     tool._model.output_format = "PTU"
-    # at least 100 k photons per file (the bound of the Qt spec), about three chunks
+    # at least 100 k photons per file (the bound of the spec), about three chunks
     tool._model.photons_per_file_k = max(100, n // 3000)
     return tool, source, out, n
 
@@ -77,7 +77,7 @@ def test_start_batch_button_splits_every_queued_file(tmp_path, monkeypatch):
 
 
 def test_photons_per_file_minus_button_stops_at_the_100k_minimum(tmp_path, monkeypatch):
-    """The Qt spin box minimum (100 k) bounds the step buttons: pressing minus past it stays at it."""
+    """The minimum (100 k) bounds the step buttons: pressing minus past it stays at it."""
     tool, _source, _out, _n = _tool(tmp_path, monkeypatch)
     try:
         tool._model.photons_per_file_k = 300

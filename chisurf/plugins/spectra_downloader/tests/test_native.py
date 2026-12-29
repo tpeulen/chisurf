@@ -1,4 +1,4 @@
-"""Parity checks for the Qt-free spectra tool's four workflows."""
+"""Parity checks for the spectra tool's four workflows."""
 
 import functools
 import json
@@ -268,7 +268,7 @@ def test_descriptive_tooltips_translate(app):
         assert TOOLTIPS["Push selected"] != "Push selected"
 
 
-# -- the staging browser, the Add-to-MMFDB panel and the overview, ported from the Qt widgets' tests -------------- #
+# -- the staging browser, the Add-to-MMFDB panel and the overview -------------- #
 
 
 @pytest.fixture

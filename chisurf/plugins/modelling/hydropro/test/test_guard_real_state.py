@@ -1,9 +1,7 @@
-"""Guard: HydroPro tests never write the owner's real preferences or ``~/.chisurf``.
+"""Guard: HydroPro tests never write the owner's real ``~/.chisurf``.
 
-The retired Qt tool's ``_save_persisted`` wrote the real ``~/Library/Preferences/com.chisurf.HydroPRO.plist`` (macOS
-CFPreferences ignores ``$HOME``). The native app persists through the ChiSurf settings folder instead. This guard
-snapshots the real plists and ``~/.chisurf`` (without ``logs/``) before and after a settings round trip run as a child
-process with the isolation of :mod:`.hermetic`, and asserts byte equality. It fails loudly if isolation ever regresses.
+The window persists through the ChiSurf settings folder. This guard snapshots the real ``~/.chisurf`` (without
+``logs/``) before and after a settings round trip run as a child process with the isolation of :mod:`.hermetic`, and asserts byte equality. It fails loudly if isolation ever regresses.
 """
 
 from __future__ import annotations

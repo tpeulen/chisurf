@@ -1,4 +1,4 @@
-"""Headless (Qt-free) tests for the Save-Topology view-model."""
+"""Headless tests for the Save-Topology view-model."""
 
 import pathlib
 

@@ -1,6 +1,6 @@
 """The Analysis page of the QuEst window, driven the way a person does, on temporary settings.
 
-The page builds Qt-free beside the forward model, every control carries a tooltip, **Load example** reads the
+The page builds beside the forward model, every control carries a tooltip, **Load example** reads the
 shipped MalE measurements (titrations, lifetimes and kQ show before any fit), **Run** runs every stage in the
 background without blocking the frame and fills the result tabs, **Cancel** stops a run, every table is headed by
 its declared columns, and every step of the page's tour points at a control the page draws.

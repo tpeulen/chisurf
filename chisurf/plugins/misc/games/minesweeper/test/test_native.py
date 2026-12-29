@@ -113,7 +113,7 @@ def test_optional_host_audio_boundary_and_saved_preference():
     )
     app.cursor_row = app.cursor_col = 1
     app.flag()
-    assert not events  # Sound is opt-in, as in the original Qt host.
+    assert not events  # Sound is opt-in.
     app.sound_enabled = True
     app.flag()
     app.reveal()

@@ -266,10 +266,8 @@ class TestManifest:
 class TestSurfacesShareTheChemistry:
     """The GUI once shipped its own quenching model; it must not again.
 
-    These run without Qt: they check the data the widget is built from, which
-    is where the divergence lived (a settings file with every quencher on CB
-    and one global rate). `tests/test_gui_widget.py` checks the widget itself
-    wherever a Qt binding exists.
+    They check the data the window is built from: a settings file with every
+    quencher on CB and one global rate would be a second model.
     """
 
     def test_the_gui_has_no_settings_file_of_its_own(self) -> None:

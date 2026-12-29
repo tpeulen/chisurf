@@ -135,7 +135,7 @@ def test_a_table_handed_over_is_shown(make, monkeypatch):
     from chisurf.core.plugin import handoff
     from chisurf.plugins.ndxplorer.gui.app import show_table_in_ndx
 
-    monkeypatch.setattr(handoff, "available", lambda *a: False)  # the --qt shell
+    monkeypatch.setattr(handoff, "available", lambda *a: False)  # no main window
     app = make(session_autosave=False)
     source = DataSource.from_columns({"I_DD": [10.0, 20.0, 30.0], "I_DA": [4.0, 8.0, 3.0]})
     assert show_table_in_ndx(source) is app
@@ -234,7 +234,7 @@ def test_with_no_window_at_all_the_route_says_why(monkeypatch):
 
 
 def test_the_calibration_bridge_finds_the_open_windows(make):
-    """Accurate FRET's Load from / Push to ndX find every open window, without Qt."""
+    """Accurate FRET's Load from / Push to ndX find every open window."""
     from chisurf.plugins.ndxplorer.calibration_bridge import find_ndx_windows
 
     before = len(find_ndx_windows())

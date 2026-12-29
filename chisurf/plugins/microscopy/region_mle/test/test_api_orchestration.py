@@ -1,7 +1,7 @@
 """Headless tests for the molecule-wise MLE API orchestration.
 
 Exercises ``analyze_request`` — the per-file loop, per-file TSV writing and the
-joint merge — without tttrlib by stubbing the Qt-free core fit.  The science
+joint merge — without tttrlib by stubbing the core fit.  The science
 itself is covered by :mod:`test.test_region_mle_core`.
 """
 

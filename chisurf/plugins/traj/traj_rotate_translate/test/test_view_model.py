@@ -1,4 +1,4 @@
-"""Headless (Qt-free) tests for the Rotate/Translate-Trajectory view-model."""
+"""Headless tests for the Rotate/Translate-Trajectory view-model."""
 
 import numpy as np
 

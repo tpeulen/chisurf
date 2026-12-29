@@ -1,7 +1,7 @@
 """Simulated pointer and keyboard input for a drawn emtk app.
 
 The app is an :class:`emtk.app.ImApp`: its ``pointer_move`` / ``pointer_press`` /
-``pointer_release`` / ``wheel`` / ``key`` hooks are what every host (Qt, native window, page)
+``pointer_release`` / ``wheel`` / ``key`` hooks are what every host (dock, native window, page)
 calls, and the next ``draw`` acts on them. This driver draws a frame after each event, finds a
 control by the text it drew (centre of its box) and reports what the next frame shows.
 """

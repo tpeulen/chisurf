@@ -1,4 +1,4 @@
-"""Headless (Qt-free) tests for the Align-Trajectory view-model."""
+"""Headless tests for the Align-Trajectory view-model."""
 
 import numpy as np
 import pytest

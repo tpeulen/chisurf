@@ -5,7 +5,7 @@ which replies with the reports in ``data/recorded/`` and computes nothing, so th
 structure is known in advance (``support.EXPECTED``). What is checked is everything around ``core.run_hydro``: the
 table cells, the status, the output log, the CSV, the ``hydropro.dat`` written for each parameter set (read back by
 its ``!KEY`` tags, against the HYDROPRO 10 manual's rules), the spin fields, the persisted values. A module guard
-fails the run when the owner's real HydroPRO plist or ``~/.chisurf`` changed.
+fails the run when the owner's real ``~/.chisurf`` changed.
 """
 
 from __future__ import annotations

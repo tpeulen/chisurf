@@ -1,4 +1,4 @@
-"""Tests for the CLSM Generator GUI (Qt-free view-model + AutoForm tool)."""
+"""Tests for the CLSM Generator GUI (view-model + window)."""
 
 from __future__ import annotations
 

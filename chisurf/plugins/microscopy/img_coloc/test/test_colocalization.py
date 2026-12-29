@@ -229,7 +229,7 @@ def test_metric_rows_are_ordered_and_formatted(two_channel_tiff):
 
 
 def test_view_model_runs_headless(two_channel_tiff):
-    """The Qt-free view-model computes, fills the channel list, and gates."""
+    """The view-model computes, fills the channel list, and gates."""
     from chisurf.plugins.microscopy.img_coloc.gui.view_model import ColocViewModel
 
     path, _, _ = two_channel_tiff

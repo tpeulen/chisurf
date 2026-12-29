@@ -23,9 +23,7 @@ def test_list_files(tmp_path):
 def test_the_ndxplorer_integration_is_actually_wired():
     """The one-click button opens ChiSurf's ndX on the analysis folder.
 
-    The browser used to reach into ndX's Qt window through guarded imports;
-    when ndX reorganised, they went stale and the button did nothing. It now
-    hands the folder to ndX's declared receiver (manifest ``accepts``
+    The browser hands the folder to ndX's declared receiver (manifest ``accepts``
     ``open_path``), which opens it the way File > Open does -- pinned here.
     """
     import inspect

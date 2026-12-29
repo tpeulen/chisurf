@@ -1,4 +1,4 @@
-"""Headless (Qt-free) tests for the Potential-Energy view-model."""
+"""Headless tests for the Potential-Energy view-model."""
 
 import numpy as np
 
@@ -36,7 +36,7 @@ def _peptide_trajectory(path: str, n_res: int = 3, n_frames: int = 4) -> str:
 
 
 class _RadiusGyrationPotential:
-    """Minimal Qt-free radius-of-gyration potential for the headless tests."""
+    """Minimal radius-of-gyration potential for the headless tests."""
 
     name = "Radius-Gyration"
 

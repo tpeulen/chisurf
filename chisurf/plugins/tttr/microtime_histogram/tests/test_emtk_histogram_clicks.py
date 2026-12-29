@@ -388,9 +388,7 @@ def test_compute_reads_the_photons_and_draws_the_decay(loaded):
     loaded.settle()
     m = loaded.app.model
     assert m.message.startswith("Computed 1 file(s).") and m.cumulative_ps is not None
-    assert (
-        int(m.cumulative_ps.sum()) == 135967
-    )  # the Qt wizard's sum for the same file and detector
+    assert int(m.cumulative_ps.sum()) == 135967  # the photons of this file and detector
     assert (
         loaded.shown("FWHM (VV + 2G VH): ")
         and loaded.shown("VV + 2G VH")

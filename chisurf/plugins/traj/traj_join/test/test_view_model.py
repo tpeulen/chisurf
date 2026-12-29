@@ -1,4 +1,4 @@
-"""Headless (Qt-free) tests for the Join-Trajectories view-model."""
+"""Headless tests for the Join-Trajectories view-model."""
 
 import numpy as np
 

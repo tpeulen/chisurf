@@ -154,7 +154,7 @@ def test_photon_entry_point_rejects_an_image_file(drifting_tiff):
 
 # --- view model ------------------------------------------------------------
 def test_view_model_drives_the_whole_flow(drifting_tiff, tmp_path):
-    """Load, measure and export through the Qt-free view model."""
+    """Load, measure and export through the view model."""
     from chisurf.plugins.microscopy.img_drift.gui.view_model import DriftViewModel
 
     vm = DriftViewModel()

@@ -1,4 +1,4 @@
-"""Headless (Qt-free) tests for the MD-Converter view-model."""
+"""Headless tests for the MD-Converter view-model."""
 
 import glob
 import os

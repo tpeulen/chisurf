@@ -1,4 +1,4 @@
-"""The Qt-free Trace Browser model: scan, filter, metadata, traces, caches, hand-offs.
+"""The Trace Browser model: scan, filter, metadata, traces, caches, hand-offs.
 
 Everything runs on a temporary COPY of repository sample data: the browser writes
 ``.trace_browser_meta.json`` and a ``.tttr_trace_cache`` folder beside the data and
@@ -272,7 +272,7 @@ def test_observers_are_notified(fake_dir):
     assert "files" in events and "rows" in events
 
 
-# ---- traces (computed by the Qt-free binner, core.binning) -----------------------------
+# ---- traces (computed by the binner, core.binning) -----------------------------
 def test_the_trace_is_each_detectors_gated_photons_per_window(real_dir):
     """Against the trace's definition computed from the file (``conftest.expected_trace``)."""
     import numpy as np
@@ -323,7 +323,7 @@ def test_precompute_all_traces_reports_progress(real_dir):
 def test_trace_job_runs_on_a_snapshot(real_dir):
     """Heavy methods run inside SnapshotJob and the result is copied back.
 
-    The trace is not cached: the Qt-free binner (``core.binning``) computes it on the
+    The trace is not cached: the binner (``core.binning``) computes it on the
     worker thread.
     """
     import time

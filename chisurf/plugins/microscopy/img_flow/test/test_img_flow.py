@@ -331,7 +331,7 @@ def test_a_failing_call_comes_back_as_an_error_not_an_exception():
 
 
 def test_the_view_model_exposes_what_the_view_spec_names(tmp_path):
-    """Every source the view.json names must exist and be callable Qt-free."""
+    """Every source the view.json names must exist and be callable."""
     from chisurf.plugins.core.formats.image import imwrite
     from chisurf.plugins.microscopy.img_flow.gui.view_model import FlowViewModel
 

@@ -1,4 +1,4 @@
-"""Headless (Qt-free) tests for the Trajectory→FRET view-model."""
+"""Headless tests for the Trajectory→FRET view-model."""
 
 import pathlib
 
