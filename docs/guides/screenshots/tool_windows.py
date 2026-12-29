@@ -379,7 +379,7 @@ def _lltf_fit(app, driver) -> None:
 
 
 def lltf_vvvh() -> None:
-    """Guide 76: the example's parallel and perpendicular decay fitted together, then r(t)."""
+    """Guide 76: the example's VV and VH decays fitted together, then r(t)."""
     app = app_from("lltf")
     driver = _driver(app, (1100, 720))
     driver.click("load_example")

@@ -340,7 +340,7 @@ def _image_table() -> pathlib.Path:
     import ndxplorer
 
     tool = pathlib.Path(ndxplorer.__file__).resolve().parents[1] / "tools" / "make_image_hdf5.py"
-    out = pathlib.Path(tempfile.mkdtemp()) / "image_test.h5"
+    out = pathlib.Path(tempfile.mkdtemp()) / "image_test.h5"  # nomenclature: ok (ndX reads such a file)
     before = sys.argv
     sys.argv = [tool.name, "--file", str(CLSM), "--out", str(out)]
     try:

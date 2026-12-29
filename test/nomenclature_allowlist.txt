@@ -226,7 +226,7 @@ hdf5                docs/guides/75_fcs_toolbox.md  1  # documents an HDF5 file f
 range               docs/guides/76_decay_analysis_tools.md  1  # a value interval or id join, not a data range
 hdf5                docs/guides/81_trajectory_tools.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/87_channel_definition.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
-hdf5                docs/guides/98_imaging_tools.md  6  # documents an HDF5 file feature that still exists; strike when the feature goes
+hdf5                docs/guides/98_imaging_tools.md  5  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/h2mm.md  2  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/index.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/screenshots/guides_26_36.py  2  # documents an HDF5 file feature that still exists; strike when the feature goes
@@ -244,7 +244,7 @@ hdf5                docs/reference/plugins/index.md  4  # generated from view sp
 hdf5                docs/reference/plugins/tttr_header_edit.md  1  # generated from view specs/manifests; regenerate (docs-plugins) once the source is fixed
 hdf5                docs/reference/settings.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/references/bibliography.yaml  2  # legacy manual / literature record / process notes, not current UI
-detector            docs/references/figures.yaml  3  # legacy manual / literature record / process notes, not current UI
+detector            docs/references/figures.yaml  2  # legacy manual / literature record / process notes, not current UI
 range               docs/references/figures.yaml  2  # legacy manual / literature record / process notes, not current UI
 hdf5                docs/references/index.md  2  # legacy manual / literature record / process notes, not current UI
 detector            modules/ndxplorer/ndxplorer/app/default_view.py  2  # read side: matches equations/axes/tables written before the detector names

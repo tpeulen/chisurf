@@ -2899,7 +2899,7 @@ guides/figures/lltf_vvvh_results.png:
     From the repository root, with a scratch settings folder and no display
     (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py lltf_vvvh. Guide 76:
-    the example's parallel and perpendicular decay fitted together, then r(t).
+    the example's VV and VH decays fitted together, then r(t).
   pages:
   - docs/guides/76_decay_analysis_tools.md
 
@@ -2910,7 +2910,7 @@ guides/figures/lltf_vvvh_rt.png:
     From the repository root, with a scratch settings folder and no display
     (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py lltf_vvvh. Guide 76:
-    the example's parallel and perpendicular decay fitted together, then r(t).
+    the example's VV and VH decays fitted together, then r(t).
   pages:
   - docs/guides/76_decay_analysis_tools.md
 
