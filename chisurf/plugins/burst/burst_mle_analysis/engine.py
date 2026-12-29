@@ -1666,15 +1666,20 @@ class MleSession:
         # A container records its H2MM run beside the bursts: the states of its photons.
         from chisurf.plugins.core.formats.fluorescence.burst_states import container_state_array
 
+        burst_runs = self.measurement_files()
         for identity, container in dict.fromkeys(
             (k, v) for k, v in self.tttr_paths.items() if _is_container(Path(str(v)))
         ):
             tttr = self.tttrs.get(identity)
             if tttr is None or identity in arrays:
                 continue
-            photon_states, n_states = container_state_array(container, len(tttr))
+            photon_states, n_states = container_state_array(
+                burst_runs.get(identity, container), len(tttr)
+            )
             if photon_states is None:
-                messages.append(f"Split by state: {Path(str(container)).name} has no H2MM run.")
+                messages.append(
+                    f"Split by state: {Path(str(container)).name} has no H2MM run of these bursts."
+                )
                 continue
             arrays[identity] = photon_states
             count = max(count, n_states)

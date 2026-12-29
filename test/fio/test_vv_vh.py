@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 
 def test_vv_vh_roundtrip_split_channels():
@@ -196,23 +197,43 @@ def test_vv_vh_footer_metadata_keys_are_not_prefixed_with_comments():
         os.unlink(filename)
 
 
-def test_vv_vh_negative_data_footer_detection_unchanged():
-    """Files with negative values still split at the negative separator."""
-    vv_vh = _load_vv_vh()
-
-    n_points = 32
+def _decays_below_zero(n_points=32):
+    """A VV and a VH decay after the subtraction of a background: several channels are negative."""
     rng = np.random.default_rng(3)
-    vv = rng.poisson(500, n_points).astype(float) - 50.0  # contains negatives
-    vh = rng.poisson(300, n_points).astype(float)
+    counts = 80.0 * np.exp(-np.arange(n_points) / 6.0)
+    vv = rng.poisson(counts + 20.0).astype(float) - 20.0
+    vh = rng.poisson(0.6 * counts + 20.0).astype(float) - 20.0
+    assert (vv < 0).sum() > 2 and (vh < 0).sum() > 2
+    return vv, vh
 
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as tmp:
-        filename = tmp.name
 
-    try:
-        vv_vh.write_vv_vh(filename, vv=vv, vh=vh, g_factor=0.9)
-        data, meta = vv_vh.read_vv_vh(filename, split=True, return_metadata=True)
-        assert meta.get("g_factor") == 0.9
-        assert np.allclose(data["VV"], vv)
-        assert np.allclose(data["VH"], vh)
-    finally:
-        os.unlink(filename)
+def test_a_decay_that_goes_below_zero_is_read_whole(tmp_path):
+    """The first negative number was taken for the end of the data, and the rest was lost."""
+    vv, vh = _decays_below_zero()
+    vv_vh = _load_vv_vh()
+    vv_vh.write_vv_vh(tmp_path / "d.dat", vv=vv, vh=vh, g_factor=0.9)
+    data, meta = vv_vh.read_vv_vh(tmp_path / "d.dat", split=True, return_metadata=True)
+    assert meta["g_factor"] == 0.9
+    np.testing.assert_allclose(data["VV"], vv)
+    np.testing.assert_allclose(data["VH"], vh)
+
+
+@pytest.mark.parametrize("separator", ["-1\n", ""], ids=["negative row", "nothing"])
+def test_text_after_the_numbers_is_the_footer(tmp_path, separator):
+    """Other programs write text without a ``#``, with or without a negative row before it."""
+    vv, vh = _decays_below_zero()
+    rows = "".join(f"{value:g}\n" for value in np.r_[vv, vh])
+    (tmp_path / "d.dat").write_text(rows + separator + "g_factor: 1.1\nsample: donor\n")
+    data, meta = _load_vv_vh().read_vv_vh(tmp_path / "d.dat", split=True, return_metadata=True)
+    if not separator and vh[-1] < 0:
+        pytest.skip("the last count is negative: it cannot be told from a separator")
+    assert (meta["g_factor"], meta["sample"]) == (1.1, "donor")
+    np.testing.assert_allclose(np.r_[data["VV"], data["VH"]], np.r_[vv, vh])
+
+
+def test_numbers_between_the_separator_and_the_text_belong_to_the_footer(tmp_path):
+    """One negative row in a file of counts is the separator, also when numbers follow it."""
+    (tmp_path / "d.dat").write_text("5\n4\n3\n2\n-1\n0.016\ng_factor: 1.1\n")
+    data, meta = _load_vv_vh().read_vv_vh(tmp_path / "d.dat", split=True, return_metadata=True)
+    assert meta["g_factor"] == 1.1
+    assert (list(data["VV"]), list(data["VH"])) == ([5, 4], [3, 2])

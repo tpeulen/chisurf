@@ -100,4 +100,32 @@ def test_without_an_h2mm_run_the_split_says_why(split_session):
     other.add_burst_files(containers[1:2])
     arrays, n_states, message = other.state_arrays_by_measurement()
     assert (arrays, n_states) == ({}, 0)
-    assert message == "Split by state: m001.pto has no H2MM run."
+    assert message == "Split by state: m001.pto has no H2MM run of these bursts."
+
+
+def test_the_states_come_from_the_h2mm_run_of_the_fitted_bursts(tmp_path, sample_copy):
+    """Two burst searches of one measurement, each with its H2MM run: the newest was taken for both."""
+    from chisurf.plugins.burst.burst_selection.api.io import write_container
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+    from chisurf.plugins.core.formats.fluorescence.burst_states import container_state_array
+
+    folder = tmp_path / "data"
+    shutil.copytree(sample_copy, folder)
+    raw = folder / "m000.spc"
+    bursts = read_bur_file(next(folder.rglob("m000.bur")))
+    for run, state in (("first", 0), ("second", 1)):
+        container = write_container(raw, bursts, parameters={"run": run}, run=run)
+        write_burst_artifact(
+            f"{container}/{run}",
+            store_from_arrays({"Photon": np.arange(10), "State": np.full(10, state)}),
+            name=f"h2mm of {run}/h2mm states",
+            artifact_kind="state_trajectory",
+            operation_type="photon_hmm",
+            row_grain="photon",
+        )
+    write_container(raw, bursts, parameters={"run": "third"}, run="third")
+    for run, state in (("first", 0), ("second", 1)):
+        states, n_states = container_state_array(f"{container}/{run}", 12)
+        assert (n_states, list(states)) == (state + 1, [state] * 10 + [-1, -1])
+    # the newest search has no H2MM run
+    assert container_state_array(container, 12) == (None, 0)

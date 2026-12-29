@@ -23,38 +23,44 @@ UNASSIGNED = -1
 
 
 def container_state_array(container, n_photons: int) -> tuple[np.ndarray | None, int]:
-    """The newest H2MM run's per-photon states of one measurement container.
+    """The per-photon states of the H2MM run that belongs to a burst run.
 
     H2MM records the Viterbi state of every analysed photon as the ``h2mm states`` table of its
     run (``Photon``: the photon's position in the measurement, ``State``). This lays it out as
     one ``int8`` array of *n_photons*, :data:`UNASSIGNED` where no state was assigned.
 
+    Only an H2MM run that was computed from the burst run counts: the states of another burst
+    search belong to other photons. Of several, the newest is taken.
+
     Parameters
     ----------
     container : path-like
-        The ``.pto`` (a run path inside one is reduced to the container).
+        The burst run (``m.pto/<run>``), or the ``.pto``: its newest burst search.
     n_photons : int
         Photons in the measurement (the array's length).
 
     Returns
     -------
     states : numpy.ndarray or None
-        ``None`` when the container holds no H2MM run.
+        ``None`` when no H2MM run was computed from the burst run.
     n_states : int
     """
     from chisurf.plugins.core.formats.analysis_path import split_artifact_name, split_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst_container import burst_table_name
     from chisurf.plugins.core.formats.pto import Measurement, is_measurement
 
-    path, _run = split_container_path(container)
+    path, run = split_container_path(container)
     path = pathlib.Path(path if path is not None else container)
     if not path.exists() or not is_measurement(path):
         return None, 0
     with Measurement.open(path, writable=False) as m:
-        found = ""
+        found, bursts = "", burst_table_name(m, run)
         for obj in m.artifacts():
             if m.tag(obj.uid, "_mmfdb_operation.operation_type") != "photon_hmm":
                 continue
-            if split_artifact_name(str(obj.name))[1] == "h2mm states":
+            if split_artifact_name(str(obj.name))[1] != "h2mm states":
+                continue
+            if any(step["name"] == bursts for step in m.lineage(obj.uid)[1:]):
                 found = str(obj.name)  # the most recent run's
         if not found:
             return None, 0

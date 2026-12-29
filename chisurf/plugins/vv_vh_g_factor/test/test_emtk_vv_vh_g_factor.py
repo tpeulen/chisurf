@@ -22,7 +22,7 @@ import numpy as np
 import pytest
 from emtk import keys
 
-from chisurf.plugins.core.formats import read_vv_vh, write_vv_vh
+from chisurf.plugins.core.formats import read_vv_vh_pair, write_vv_vh
 from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.emtk_layout import action_caption
 from chisurf.plugins.emtk_test_input import CTRL, SIZE, SMALL, Driver
@@ -1138,7 +1138,7 @@ def test_the_sample_is_saved_as_decay_trace_and_summary(ui, files, tmp_path):
     assert ui.app.dialog is not None
     ui.app.dialog_callback([str(tmp_path / "result.dat")])
     ui.settle()
-    vv, vh = read_vv_vh(str(tmp_path / "result_shifted.dat"), split=True)
+    vv, vh = read_vv_vh_pair(str(tmp_path / "result_shifted.dat"))
     assert len(vv) == len(vh) == len(m.sample[0])
     assert np.loadtxt(tmp_path / "result_anisotropy.txt", skiprows=1).shape == (len(vv), 3)
     with (tmp_path / "result_rinf.csv").open() as stream:

@@ -295,55 +295,55 @@ def read_vv_vh_pair(filename: str | Path) -> tuple[np.ndarray, np.ndarray]:
     return channels["VV"], channels["VH"]
 
 
+def _footer_start(lines: list[str], delimiter: str | None, comments: str) -> tuple[int, int] | None:
+    """Where the numbers end and the text begins, or ``None`` when no text follows the numbers.
+
+    Some programs write a row with a negative number between the counts and the text of the
+    footer. A negative number alone ends nothing: the counts of a decay go below zero when the
+    background is subtracted.
+    """
+    negative: list[int] = []
+    last = -1  # the last row of numbers
+    for idx, raw in enumerate(lines):
+        row = raw.strip()
+        if not row or (comments and row.startswith(comments)):
+            continue
+        try:
+            values = [
+                float(token) for token in (row.split(delimiter) if delimiter else row.split())
+            ]
+        except ValueError:
+            if last < 0:
+                return None  # text before the first number: a header, not a footer
+            # The separator is the row before the text, or the only negative row there is.
+            if last in negative:
+                return last, last + 1
+            if len(negative) == 1:
+                return negative[0], negative[0] + 1
+            return idx, idx
+        last = idx
+        if min(values) < 0:
+            negative.append(idx)
+    return None
+
+
 def _read_column(
     path: Path, dtype=float, delimiter: str | None = None, comments: str = "#"
 ) -> tuple[np.ndarray, str]:
     """The numbers of a stacked file and the text of its footer."""
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines(keepends=True)
-
-    # Detect the first non-comment row that contains a negative number
-    sep_idx = None
-    for idx, raw in enumerate(lines):
-        s = raw.strip()
-        if not s:
-            continue  # ignore blank rows for detection
-        if comments and s.startswith(comments):
-            continue  # ignore comment rows for detection
-        # Tokenize and try to parse numbers
-        tokens = s.split(delimiter) if delimiter else s.split()
-        if not tokens:
-            continue
-        neg_found = False
-        all_numeric = True
-        for tok in tokens:
-            try:
-                val = float(tok)
-            except Exception:
-                all_numeric = False
-                break
-            if val < 0:
-                neg_found = True
-        if all_numeric and neg_found:
-            sep_idx = idx
-            break
-
-    # Build data and footer sections (separator line excluded from both)
-    if sep_idx is None:
-        data_lines = list(lines)
-        footer_lines: list[str] = []
-        # No numeric separator (e.g. an all-positive decay): trailing comment
-        # lines are the metadata footer. Without this, a written VV/VH file
-        # whose channels never go negative loses its g_factor/l1/l2 footer on
-        # read, and the calibration silently falls back to the reader's.
+    parts = _footer_start(lines, delimiter, comments)
+    if parts is not None:
+        data_lines, footer_lines = lines[: parts[0]], lines[parts[1] :]
+    else:
+        # The footer is the comment lines at the end (what `write_vv_vh` writes).
+        data_lines, footer_lines = list(lines), []
         while data_lines:
             tail = data_lines[-1].strip()
             if not tail or (comments and tail.startswith(comments)):
                 footer_lines.insert(0, data_lines.pop())
             else:
                 break
-    else:
-        data_lines = lines[:sep_idx]
-        footer_lines = lines[sep_idx + 1 :]
     footer_text = "".join(footer_lines)
 
     # Parse numeric data section with numpy.loadtxt using an in-memory buffer
