@@ -176,6 +176,16 @@ fixed:
 - the plot background follows the theme unless set;
 - the Settings menu switches the theme.
 
+Two more guards look at the colours themselves:
+
+- `test/test_plot_colours.py` reads the sources: a fixed colour of a curve, a text or a formula
+  that would be lost in one theme fails. `chisurf.emtk.plot_ink` has the way out: `ink()`,
+  `readable()` for curves, `readable_text()` for texts in a window.
+- `test/e2e/contrast.py` measures the screen: after its clicks, every tool of the click test is
+  drawn in both themes, and each text is compared with the pixels under it. It finds what the
+  sources do not show: a label on an image, a colour computed from data, a colour kept from
+  before a change of the theme. A label on an image needs `implot.plot_text(..., backed=True)`.
+
 **Screenshots read** (headless, arm64, scratch settings):
 
 - the shell with a TCSPC Lifetime fit, dark and light. Docks, tables, fields, tabs, plots,
