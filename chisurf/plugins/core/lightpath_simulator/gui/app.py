@@ -171,7 +171,7 @@ class OpticalGraphControl(GraphControl):
         self._menu_row(
             "Arrange optical graph",
             "Lay out nodes by optical signal flow.",
-            self.host_app.controller.arrange,
+            self.host_app.panel.arrange,
         )
         self._menu_row("Fit graph to view", "Frame the entire beam path.", self.fit)
 

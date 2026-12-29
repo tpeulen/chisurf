@@ -305,7 +305,8 @@ def assert_nodes_inside(drv):
 
     editor = drv.app.graph_control.editor
     gx, gy, gw, gh = drv.app.item_rects["graph"]
-    for number, node in enumerate(drv.app.controller.document.nodes):
+    for node in drv.app.controller.document.nodes:
+        number = drv.app.controller.document.node_number(node.id)
         x, y = nodes.get_node_screen_space_pos(editor, number)
         w, h = nodes.get_node_dimensions(editor, number)
         assert gx - 1 <= x and x + w <= gx + gw + 1, (node.title, x, w)
