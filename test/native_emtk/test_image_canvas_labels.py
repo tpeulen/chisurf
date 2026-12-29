@@ -17,10 +17,19 @@ def test_scalar_map_legend_uses_the_analysis_label_and_unit():
 
 
 def test_existing_canvas_label_remains_intensity_by_default():
-    painter = RecordingPainter()
-    with im.frame(painter, (0, 0, 800, 600)):
+    from chisurf.core.roi import EllipseROI
+
+    alone = RecordingPainter()
+    with im.frame(alone, (0, 0, 800, 600)):
         ImageCanvas("intensity").draw(np.ones((3, 3)))
-    assert "Intensity" in painter.strings
+    assert "Intensity" not in alone.strings  # an image alone has no legend over its corner
+
+    marked = RecordingPainter()
+    with im.frame(marked, (0, 0, 800, 600)):
+        ImageCanvas("intensity").draw(
+            np.ones((64, 64)), found=[EllipseROI(cy=20.0, cx=30.0, ry=3.0, rx=3.0)]
+        )
+    assert "Intensity" in marked.strings
 
 
 def test_the_outlines_of_all_regions_are_one_row_of_the_legend():
