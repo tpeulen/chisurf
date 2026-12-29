@@ -107,7 +107,7 @@ $$
 
 Bursts that belong to no reference class (invalid, unassigned, or noise of
 the mixture fit) keep their row in the burst table but are labelled
-*unassigned*; they never enter a reference. Rows that only pad a legacy burst
+*unassigned*; they never enter a reference. Rows that only pad a `.bur`
 table are dropped by the reader before calibration.
 
 $\gamma$ and $\beta$ need populations of *different* efficiency. After leakage

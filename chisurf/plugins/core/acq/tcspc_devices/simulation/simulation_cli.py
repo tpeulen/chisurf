@@ -792,16 +792,5 @@ def run_cmd(
     click.echo(f"Simulation completed, wrote {n_files} SPC file(s) to {spc_output_path}")
 
 
-# ---------------------------------------------------------------------------
-# pipeline subcommand    (import runtime to avoid circular deps at module level)
-# ---------------------------------------------------------------------------
-try:
-    from .pipeline_debug import pipeline_cmd
-
-    main.add_command(pipeline_cmd, "pipeline")
-except ImportError:
-    pass
-
-
 if __name__ == "__main__":
     main()

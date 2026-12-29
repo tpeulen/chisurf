@@ -257,7 +257,7 @@ I\rangle^2$ convention), lags are in ms.
 ## 5. FCS Merger
 
 The chunks arrive here directly; **📂 Open folder…** instead loads a folder of
-`.cor` (or legacy `.json.gz`) chunk files.
+`.cor` or `.json.gz` chunk files.
 
 ```{figure} figures/fcs_native_bh132_merger.png
 :name: fig-fcs-toolbox-merger

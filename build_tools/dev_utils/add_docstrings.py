@@ -208,7 +208,6 @@ PATTERNS = [
     (r"^resolver$", "Resolve an identifier to its object."),
     (r"^format_key$", "Format a parameter key as a string."),
     (r"^resolve_param$", "Resolve a parameter by its key."),
-    (r"^read_module_docstring$", "Read the module docstring from an __init__.py."),
     (r"^pick$", "Select or pick an item."),
     (r"^parse_mtr$", "Parse microtime range values."),
 

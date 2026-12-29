@@ -41,7 +41,7 @@ there; tick *Advanced* to see the step. On its own the window opens with
 `python -m chisurf.emtk --plugin burst_2cde`. **Folder** takes a burst-analysis
 folder (the `.bur` tables and their photon files). The result keeps one row
 per burst, in order: a burst whose photon file is missing gets a missing-value
-row (zero in the legacy numeric companion), so later bursts do not shift.
+row, so later bursts do not shift.
 
 ```{figure} figures/burst_2cde_native_primary_window.png
 :width: 90%

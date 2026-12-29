@@ -34,7 +34,7 @@ All of them use one function,
 {py:func}`~ndxplorer.analysis.burst_bridge.selection_to_burst_slices`, so a new
 target needs only another RPC name. Per-burst
 lifetime MLE is not one of them: `burst_mle.workflow.prepare` takes a workflow
-context (`.bur` files, channel settings), not burst intervals, so run it from
+context (burst runs, channel settings), not burst intervals, so run it from
 {doc}`21_lifetime_from_bursts`.
 
 ## Prerequisites
@@ -85,7 +85,7 @@ press **Compute**: it draws VV, VH and VV + 2G·VH, saved or moved to Datasets w
 own buttons; nothing is written into the data folder unasked. Its status line names the
 gate (*Bursts: 367 of the selection Stoichiometry 0.3..0.75*).
 The other analyses, and a decay whose bursts are not in a `.pto` container (a
-legacy analysis folder), are shown in a *Result from …* message. **Save → Burst
+burst folder), are shown in a *Result from …* message. **Save → Burst
 IDs**'s follow-up *Compute microtime histogram* is the same send: with ChiSurf
 attached it opens the tool, standalone it says that ChiSurf computes it.
 

@@ -161,7 +161,7 @@ the mapping it returns holds real measurements only (RF-563).
 
 # Table discovery and missing results
 
-The shared BVA/2CDE legacy reader selects canonical `.bur` files and companions
+The shared reader of burst folders (BVA, 2CDE) selects canonical `.bur` files and companions
 whose filenames match the complete directory ending, including namespaced
 `s0_bg4` and dotted `custom.4`. Binary PTO cache sidecars remain on disk and are
 not decoded as tab-separated text. Table discovery does not alter deinterleaving,
@@ -197,7 +197,7 @@ writer's fix and stores *exclusive* stops, so it agrees with a buggy reader —
 a guardrail needs the PARIS folder or a freshly written table.
 
 The live engine’s `burst_search` intervals are inclusive too, independently of
-legacy table conventions. `burst_filter` converts those stops to exclusive
+the conventions of the table. `burst_filter` converts those stops to exclusive
 stops only when calling the generic half-open mask helper. The non-burst IRF/
 background selection is the complement of the union of complete intervals,
 including terminal photons and overlapping bursts. Actual BH174438 photons

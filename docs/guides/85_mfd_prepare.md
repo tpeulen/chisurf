@@ -73,7 +73,7 @@ back into a photon file as `(First Photon, Last Photon)`.
 | `detectors:` | detector names from the `Number of Photons (<name>)` columns |
 | `photon index: inclusive/exclusive (agreement …)` | whether `Number of Photons = Last − First + 1` (current writer) or `Last − First` (older folders). Read off the table and honoured; slicing an old folder with the new convention adds one photon to every burst |
 | `mean micro time from: bur column / photons` | the per-detector ⟨t⟩ is taken from `Mean Microtime (<name>) (ns)` when the table has it, otherwise recomputed from the photons |
-| `m000.spc -> … [mti]` | each `First File` resolved to a file: the recorded manifest (`Info/analysis.json`), then the legacy `Info/*.mti` sidecar, then a file of that name beside the folder. A read that yields zero photons raises `UnresolvedPhotonSource` instead of returning an empty stream |
+| `m000.spc -> … [mti]` | each `First File` resolved to a file: the recorded manifest (`Info/analysis.json`), then the `Info/*.mti` table, then a file of that name beside the folder. A read that yields zero photons raises `UnresolvedPhotonSource` instead of returning an empty stream |
 | `<name>: k bursts with no photons` | per detector |
 | `<name>: count agreement a [ok/UNVERIFIED]` | the fraction of bursts for which the detector's photon count, recomputed from the photons with the channel definition in use, equals the table's column. **ok** needs ≥ 0.98 |
 
