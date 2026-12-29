@@ -76,36 +76,43 @@ below run without a window.
 ## 1. Detector setup
 
 A *detector setup* names groups of routing channels (and micro-time ranges) as
-logical detectors — *Green* = channels 0 and 8, *Red* = 1 and 9. This step pairs
-those detectors for correlation.
+logical detectors, for example `G|G` for the green detectors after green
+excitation and `R|G` for the red ones. This step pairs those detectors for
+correlation.
 
 ```{figure} figures/fcs_toolbox_channels.png
 :name: fig-fcs-toolbox-channels
 :width: 100%
 
-Channel definitions for a two-detector setup: the two autocorrelations and the
-green × red cross-correlation, each with its own multi-tau settings; the
+Channel pairs of the setup *MFD green/red*: the two autocorrelations and the
+cross-correlation `G|G×R|G`, each with its own multi-tau settings; the
 selected pair is edited under the table.
 ```
 
-* **Detector setup** — the setup to pair. Setups themselves are created in the
-  channel-definition wizard; **Reload** re-reads them.
-* **A / B / Add** — pick two logical channels and add the pair. Equal names make
-  an autocorrelation (named `<A>_ACF`), different names a cross-correlation
-  (`<A>×<B>`); the label is optional.
-* **Bins**, **Cascades** and **Fine** per pair — they start at the values of the Correlator
-  (there: **Bins per cascade**, **Cascades**, **Use the micro times**).
+* **Detector setup** — the setup to pair. Setups themselves are made in
+  **Channel Definition** ({doc}`87_channel_definition`); **Reload** reads them
+  again and drops what was not saved.
+* **Channel A / Channel B / Name / Add** — pick two logical channels and add the
+  pair. Equal channels make an autocorrelation (named `<A>_ACF`), different
+  ones a cross-correlation (`<A>×<B>`); the name is optional.
+* **Bins**, **Cascades** and **Fine** per pair, under the table **Channel
+  pairs** — they start at the values of the Correlator (there: **Bins per
+  cascade**, **Cascades**, **Use the micro times**). **Remove this pair** takes
+  the selected pair out.
 * **Public** — share the setup's pairs with every user of the metadata database;
   only the owner can change it.
 * **💾 Save** stores the pairs per setup (in the metadata database, or
   `fcs_channel_setups.json` in the settings folder when none is configured). The
-  Burst-wise FCS tool reads the same pairs. **Apply** hands them to the
-  Correlator, **Delete preset** removes them, and **Import JSON** /
-  **Export JSON** move them between machines.
+  Burst-wise FCS tool reads the same pairs. **Apply** saves and hands them to
+  the Correlator, **Delete preset** removes the pairs and keeps the detector
+  setup. **Export JSON** writes all pairs to a file for another computer; there,
+  drop that file on the ChiSurf window and pick it under **Import a library**.
 
-The selected detector setup is handed to the Correlator's **A**/**B** selectors.
-Check the actual **Channels A**/**Channels B** routing channels and micro-time gates before
-running, especially when changing detector or PIE selections.
+In the Correlator the pairs are offered under **FCS Preset:** and the logical
+detectors under **Detector A:** and **Detector B:**. Each choice fills
+**Channels A**, **Channels B** and the micro-time ranges. Check these fields
+before you correlate, especially after a change of the detector or PIE
+selection.
 
 ## 2. Files & Steps
 
@@ -113,20 +120,23 @@ running, especially when changing detector or PIE selections.
 :name: fig-fcs-toolbox-files
 :width: 100%
 
-One photon stream loaded (the BH SPC-132 test file); the photon filter is
-off and the FCS merger on, the defaults for a solution measurement.
+One photon file in the list (the BH SPC-132 test file); **Photon / Burst
+Filter** is off and **FCS Merger** on, as at the start.
 ```
 
-* **Files** — drop photon streams (`.ptu`, `.ht3`, `.spc`, `.hdf`/`.h5`), a
-  folder, or pick from the database; untick a file to leave it out. Several
-  checked files are **concatenated** into one stream before correlating (unless
-  **Correlate files separately** is on, below), so they
-  must come from the same instrument settings. The container type is detected
-  per file.
-* **Count rate/burst filter** — enables step 3. Off by default: diffusion FCS of
-  a homogeneous solution wants every photon. It is disabled when a burst-ID
-  (`.bst`) file is selected, because the bursts are already chosen.
-* **FCS merger** — enables step 5. On by default.
+* **The files** — the table at the top lists the photon data of the
+  **Datasets** workspace. Drop photon files (`.ptu`, `.ht3`, `.spc`, Photon-HDF5,
+  `.pto`) on the ChiSurf window or use **File → Add data…**, select their rows
+  and press **Use selected**: they appear under **Files to correlate**. Untick
+  **Use** to leave a file out; **All** and **None** tick or untick every file,
+  **Remove** and **Clear** take files out of the list (no file is deleted).
+  Several ticked files are joined into one stream before correlating (unless
+  **Correlate files separately** is on, below), so they must come from the
+  same instrument settings. The file type is recognised per file.
+* **Photon / Burst Filter** — switches step 3 on. Off at the start: diffusion
+  FCS of a homogeneous solution wants every photon. It cannot be ticked when a
+  burst-ID (`.bst`) file is selected, because the bursts are already chosen.
+* **FCS Merger** — switches step 5 on. On at the start.
 * **Correlate files separately** — with two or more ticked files: each file is
   correlated on its own (**Splits** cut each file), its pieces reach the merger
   as `<file>-00`, `<file>-01`, … and the merged curve averages them, so a file
@@ -237,35 +247,40 @@ The lag axis is in ms; these are measured photons, not the **Load example** simu
 * **Use the micro times** / **Micro-time binning** — correlate on the micro-time grid for ns-FCS
   (antibunching, rotation; {ref}`concept-fcs-correlation`); **Micro-time binning** coarsens the
   micro-time axis first.
-* **Load filters… / Unload filters / Filter Calc…** — switch to lifetime-filtered
-  correlation: load a Filter-Calculator `.json` (or a `.npy`/`.npz`
-  `(n_species, n_bins)` matrix) and **A**/**B** pick *species* instead of
-  channels. Equal species give that species' autocorrelation, different ones
-  the species cross-correlation ({doc}`17_filtered_fcs`). *Filter Calc…* opens
-  the FCS Filter Calculator in its own dock with the checked files as its mixed
-  decay, on the correlator's micro-time binning (a mixed decay loaded there by
-  hand is kept). It is greyed when no ChiSurf window is open to host it.
+* **Method** — how the pairs of photons are counted and normalized: *Laurence*
+  (at the start), *Wahl* or *Felekyan*.
+* **Lifetime filters** (the tab beside **Controls**) / **Unload filters** /
+  **Filter Calc...** — switch to lifetime-filtered correlation: in the tab, pick
+  a Filter Calculator export (`.json`) or a `.npy`/`.npz` matrix
+  `(n_species, n_bins)` from the Datasets workspace. **Species A:** and
+  **Species B:** then replace the detector choices. Equal species give that
+  species' autocorrelation, different ones the species cross-correlation
+  ({doc}`17_filtered_fcs`). **Filter Calc...** opens the FCS Filter Calculator
+  in its own dock with the ticked files as its mixed decay, on the correlator's
+  micro-time binning (a mixed decay loaded there by hand is kept). It is grey
+  when no ChiSurf window is open to host it.
 
-Press **Correlate**. Each chunk is normalized per lag by the count rates in the
-overlapping stretches of the two streams rather than by the global mean
-{cite}`laurence2006`, which removes the upturn at lags approaching the chunk
-length. Lags longer than the chunk's own duration carry no photon pairs worth
+Press **Correlate**. The status line beside the button counts the pieces
+(*6 chunk(s) correlated.*), and the mean of all pieces is added to **Datasets**
+as `FCS · <file>`, ready to fit; the merger of step 5 lets you leave pieces out
+first. With the method *Laurence* each chunk is normalized per lag by the count
+rates in the overlapping stretches of the two streams rather than by the global
+mean {cite}`laurence2006`, which removes the upturn at lags approaching the
+chunk length. Lags longer than the chunk's own duration carry no photon pairs worth
 the name and are set to $G = 1$, so all chunks keep one lag grid and stay
 averageable. The curves plateau at $G = 1$ (the $\langle II\rangle/\langle
 I\rangle^2$ convention), lags are in ms.
 
 ## 5. FCS Merger
 
-The chunks arrive here directly; **📂 Open folder…** instead loads a folder of
-`.cor` (or legacy `.json.gz`) chunk files.
+The chunks of step 4 arrive here directly.
 
 ```{figure} figures/fcs_native_bh132_merger.png
 :name: fig-fcs-toolbox-merger
 :width: 100%
 
 Six repeats produced from the measured file `BH_SPC132.spc`, with the third excluded;
-the merger averages the remaining five. Both standalone merger plots
-and the workflow's Correlator view label lag time in ms.
+the merger averages the remaining five. The lag time is in ms.
 ```
 
 * The table lists each curve with the count rate of both streams and its
@@ -280,9 +295,9 @@ and the workflow's Correlator view label lag time in ms.
   model. A fit of a curve merged from at least five pieces takes the errors of
   its parameters from the scatter of the pieces
   ({ref}`concept-fcs-parameter-errors`); merge five or more.
-* **Save** writes `<folder>.cor` next to the chunk folder (**Save as…** elsewhere) — for a
+* **💾 Save** writes the file named in **Target** (**Save as…** elsewhere) — for a
   correlated stream, `cr5.cor` beside the data file.
-* **Add to ChiSurf** saves (if needed) and loads that file as an FCS dataset,
+* **🚀 Add to ChiSurf** saves and loads that file as an FCS dataset,
   ready for {doc}`09_diffusion_fcs`.
 
 ### The settings file beside every `.cor`
@@ -326,21 +341,21 @@ The Kristine `.cor` writer, reader and FCS fit all use lag time in
 milliseconds; the correlator converts its axis (macro-time ticks, 13.5 ns for
 this file) to ms before writing.
 
-The standalone **FCS-Merger** window (`chisurf/plugins/fcs/fcs_merger/`) has the
-same table for a folder of chunks you already have: drop the folder (or one of
-its files) on the window, or **📂 Open folder…**. A click on **Use** or a double
-click on a row includes or excludes a curve, and **Delete** removes it from the
-list (not from disk). **Target** is the file **Save** writes, `<folder>.cor`
-beside the folder by default; **Save as…** writes elsewhere.
-
-The window remembers its size, not the analysis: reopen the folder and check
-the **Use** ticks before saving a merge.
+The **FCS-Merger** also works alone, on correlation curves you already have
+(`.cor` files, one per repeat). Drop the files on the ChiSurf window, select
+them in **Datasets**, right-click and choose **Open in… → FCS-Merger**; or, in
+the open merger, select their rows in the table at the top and press **Use
+selected**. A click on **Use** or a double click on a row includes or excludes
+a curve, and the Delete key removes the selected row from the list (not from
+disk). **Target** is the file **💾 Save** writes, `<folder>.cor` beside the
+folder of the curves at the start; **Save as…** writes elsewhere. **🧹 Clear**
+empties the list. Check the **Use** ticks before you save a merge.
 
 ```{figure} figures/fcs_merger_primary_window.png
 :name: fig-fcs-merger-primary-window
 :width: 100%
 
-The standalone merger: six measured BH132 repeats, the third excluded (its curve is
+The merger alone: six measured BH132 repeats, the third excluded (its curve is
 the dashed one), the remaining five averaged.
 ```
 
@@ -402,10 +417,9 @@ What survives:
 
 ## From a script
 
-The workflow in Python — correlate ten chunks of a stream, merge, write the
-`.cor` the GUI would:
-
-The settings are those of the Correlator figure above: ten chunks, four bins, twenty-six cascades.
+The workflow in Python: correlate ten chunks of a stream, merge them and write the
+`.cor` file of the merger. The settings are those of the Correlator figure above
+(ten chunks, four bins, twenty-six cascades).
 
 ```python
 import numpy as np
