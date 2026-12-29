@@ -3942,6 +3942,17 @@ steinberg1971:
   note: The effective orientation factor 0.476 for rigid, randomly oriented and distributed acceptors (static averaging).
   topics: [fret, kappa2, acceptor_density]
 
+stryer1967:
+  authors: L. Stryer, R. P. Haugland
+  title: "Energy transfer: a spectroscopic ruler"
+  journal: Proceedings of the National Academy of Sciences
+  year: 1967
+  volume: 58
+  pages: 719-726
+  doi: 10.1073/pnas.58.2.719
+  note: The 1/R^6 distance dependence measured on poly-L-proline oligomers of known length.
+  topics: [fret]
+
 # ── from bib_new_C ──
 # live_streaming_analysis). Every DOI verified against Crossref 2026-09-23.
 
