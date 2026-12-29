@@ -156,7 +156,7 @@ class LutToolsApp(RestsWhenIdle, ImApp):
             self,
             example=self.model.load_example,
             example_tip=tr(
-                "Make the example photon file (two detectors with different micro-time decays) in the "
+                "Make the example photon file (two detectors under constant light) in the "
                 "settings folder, add it to the workspace and read it."
             ),
             enabled=not self.model.busy,

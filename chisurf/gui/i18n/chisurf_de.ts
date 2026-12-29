@@ -85976,8 +85976,8 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Vier Referenzzerfälle mit bekanntem Anisotropiezerfall erzeugen, den Zerfall des langsamen Proteins laden und alle vier für die Stapelverarbeitung vormerken.</translation>
         </message>
         <message>
-            <source>Make the example photon file (two detectors with different micro-time decays) in the settings folder, add it to the workspace and read it.</source>
-            <translation>Die Beispiel-Photonendatei (zwei Detektoren mit verschiedenen Mikrozeit-Zerfällen) im Einstellungsordner erzeugen, zum Arbeitsbereich hinzufügen und lesen.</translation>
+            <source>Make the example photon file (two detectors under constant light) in the settings folder, add it to the workspace and read it.</source>
+            <translation>Die Beispiel-Photonendatei (zwei Detektoren unter konstantem Licht) im Einstellungsordner erzeugen, zum Arbeitsbereich hinzufügen und lesen.</translation>
         </message>
         <message>
             <source>Make the example photon stream in the settings folder and queue it.</source>

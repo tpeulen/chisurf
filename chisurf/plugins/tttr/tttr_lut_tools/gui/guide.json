@@ -10,7 +10,7 @@
     },
     {
       "title": "Load a uniform-illumination file",
-      "text": "Press <b>Load example</b> to generate a deterministic demonstration measurement (two detectors with distinct micro-time decays) in the settings cache and read it — no file of your own needed. Your own flat-light measurement is picked in the <b>Input</b> table below -- the workspace's photon streams, where files dropped on the ChiSurf window land. The raw TAC histogram appears in the upper plot.",
+      "text": "Press <b>Load example</b> to read an example: two detectors under constant light, simulated — no file of your own needed. Your own flat-light measurement is picked in the <b>Input</b> table below -- the workspace's photon streams, where files dropped on the ChiSurf window land. The raw TAC histogram appears in the upper plot.",
       "target": {
         "name": "load_example"
       },

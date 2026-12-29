@@ -86114,8 +86114,8 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Créer quatre déclins de référence d’anisotropie connue, charger celui de la protéine lente et mettre les quatre en file pour le traitement par lots.</translation>
         </message>
         <message>
-            <source>Make the example photon file (two detectors with different micro-time decays) in the settings folder, add it to the workspace and read it.</source>
-            <translation>Créer le fichier de photons d’exemple (deux détecteurs aux déclins de microtemps différents) dans le dossier des réglages, l’ajouter à l’espace de travail et le lire.</translation>
+            <source>Make the example photon file (two detectors under constant light) in the settings folder, add it to the workspace and read it.</source>
+            <translation>Créer le fichier de photons d’exemple (deux détecteurs sous lumière constante) dans le dossier des réglages, l’ajouter à l’espace de travail et le lire.</translation>
         </message>
         <message>
             <source>Make the example photon stream in the settings folder and queue it.</source>
