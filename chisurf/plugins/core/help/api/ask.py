@@ -20,7 +20,7 @@ claim about ChiSurf comes from a page. What was actually read is recorded from
 the tool invocations — not from the model's own footnotes, which it can invent
 — so :attr:`Answer.pages` is a fact about the run.
 
-**It is transport-free.** Nothing here imports Qt. The GUI client calls it over
+**It is transport-free.** The GUI client calls it over
 JSON-RPC, the CLI calls it in-process, and the tests call it directly.
 """
 

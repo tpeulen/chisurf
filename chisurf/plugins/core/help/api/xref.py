@@ -7,8 +7,7 @@ are *roles*, not links, so anything that is not Sphinx shows them as literal
 text: the pages that cross-reference each other most were exactly the ones a
 reader could not navigate.
 
-Resolving them needs no Qt and no browser, only the docs tree, so it lives here
-rather than in the widget that happens to display the result — the GUI, the
+Resolving them needs only the docs tree, so it lives here and not in the window — the GUI, the
 plugin ``?`` modal and the reStructuredText renderer all resolve the same way,
 against one index.
 

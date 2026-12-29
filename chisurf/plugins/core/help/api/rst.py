@@ -278,10 +278,6 @@ def render_rst(text: str, *, theme=None, math=None, font_size: float = 10.5) -> 
                 "raw_enabled": False,
                 "syntax_highlight": "none",
                 # Emit the LaTeX source, delimited, for our own typesetter.
-                # Docutils' default is MathML, which Qt cannot lay out: it
-                # renders the leaf text of every node, so "\tau_x" arrives as
-                # "τ x" and a fraction as its numerator and denominator side by
-                # side. Any formula in the manual was unreadable.
                 "math_output": "MathJax",
             },
         )
@@ -359,10 +355,7 @@ _ADMONITION_TITLE = re.compile(
 def _style_admonitions(body: str) -> str:
     """Re-wrap docutils admonitions as one-cell tables.
 
-    Qt paints a block background behind that block's own lines only, so a
-    coloured ``<aside>`` shows a stripe behind its title and leaves the content
-    on the page background — and Qt does not know ``<aside>`` at all. The same
-    single-cell table the Markdown renderer uses gives one solid box.
+    The Markdown renderer draws an admonition as the same single-cell table.
     """
     out = []
     position = 0

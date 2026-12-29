@@ -1,10 +1,7 @@
 """Typeset the LaTeX in the documentation for the in-app help browser.
 
 The concept pages are written with real mathematics — ``$$ E = 1/(1 + (R/R_0)^6) $$``
-— because that is the only honest way to say what a model computes. Qt's
-rich-text engine has no maths, so before this module the browser showed the
-source: a reader met ``\\frac{1}{\\tau_D}\\left(\\frac{R_0}{R}\\right)^6`` where
-the formula should be, on the pages that carry the most information.
+— because that is the only honest way to say what a model computes.
 
 Formulas are typeset by emtk's own math typesetter (:mod:`emtk.tex`), which
 needs no LaTeX installation and no plotting library, and embedded as ``data:``
@@ -973,9 +970,7 @@ class MathRenderer:
     _SANS = True
 
     #: Widest a displayed formula may be, in the same pixels the text column is
-    #: measured in. A formula wider than the column is not merely ugly: Qt gives
-    #: the *whole page* a horizontal scrollbar, so every paragraph on it starts
-    #: sliding sideways under the reader.
+    #: measured in. A formula wider than the column would make the whole page wider.
     MAX_DISPLAY_WIDTH = 860
 
     def __init__(
@@ -1108,8 +1103,7 @@ class MathRenderer:
         )
         alt = source.replace('"', "&quot;")
         # A tall inline image bottom-aligned on the baseline shoves the line
-        # apart and floats above the words; centring it on the line is the
-        # closest Qt gets to a baseline-aware inline formula.
+        # apart and floats above the words: it is centred on the line.
         style = "" if display else ' style="vertical-align: middle"'
         return f'<img src="data:image/png;base64,{encoded}"{attrs}{style} alt="{alt}">'
 
