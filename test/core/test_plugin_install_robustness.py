@@ -328,11 +328,13 @@ def test_zip_source_symlink_is_rejected(tmp_path, monkeypatch, stage):
     archive = tmp_path / "sample_tool.zip"
     with zipfile.ZipFile(archive, "w") as zf:
         zf.writestr("sample_tool/__init__.py", "")
+        zf.writestr("sample_tool/manifest.json", '{"id": "sample_tool", "version": "1.0"}')
     alias = tmp_path / "aliases" / "sample_tool.zip"
     alias.parent.mkdir()
     alias.symlink_to(archive)
     if stage == "inspect":
-        assert not installer.inspect_source(alias).ok
+        plan = installer.inspect_source(alias)
+        assert not plan.ok and any("symbolic link" in p for p in plan.problems), plan.problems
     else:
         plan = installer.inspect_source(archive)
         assert plan.ok
