@@ -134,11 +134,10 @@ miss because one half genuinely is `f`:
   of a micro-time bin.
 
 Weighting the micro-times by `f` puts the dynamic bridge too far toward short
-lifetimes, which a fit then compensates with the exchange rate. ChiSurf did this
-until the green weighting was derived. Weighting by occupancy was kept as an
-option long enough to be priced against ground truth and then removed: it happens
-to beat the exact weighting at one exchange rate, by cancelling against a second
-error, and fails badly at another.
+lifetimes, which a fit then compensates with the exchange rate. ChiSurf weights
+by the donor photons. On simulated bursts with known rates the weighting by
+occupancy is better at one exchange rate, where it cancels a second error, and
+fails badly at another.
 
 It is computed deterministically, by propagating the joint distribution over
 (state, occupation counts) with the exact one-slice transition matrix. Sampling
@@ -193,7 +192,7 @@ The position of an MFD cloud is easy to hit; several wrong models hit it. The wi
 is not, and it is what matters: **any width the model fails to explain will later be
 absorbed as exchange.**
 
-So the acceptance was width, with no free broadening parameter, on a real
+So the test is the width, with no free broadening parameter, on a
 single-molecule DNA measurement. The donor-only population is what makes that a real
 test — it has no distance, no efficiency and nothing fitted to its spread, so its
 width is shot noise alone, and that width can be computed from the photons
@@ -289,24 +288,23 @@ for the channel counts, a Gaussian kernel for the mean delay, a transfer-matrix
 propagator for the occupation-time law. Each is fast and each has a regime where
 it frays.
 
-ChiSurf **carried** a second, Monte-Carlo forward model for a while, transcribed
-from the Sim2D program that produced published 2D-MFD analyses for years. It
-approximated none of those three steps: it drew a burst's duration and photon
-budget from the measured distribution, walked the kinetic scheme through it,
-handed the photons out over the states by occupancy, and let every photon choose
-a channel and a delay.
+The other kind is a **Monte-Carlo** forward model, as in the Sim2D program
+behind many published 2D-MFD analyses. It approximates none of those three
+steps: it draws a burst's duration and photon budget from the measured
+distribution, walks the kinetic scheme through it, hands the photons out over
+the states by occupancy, and lets every photon choose a channel and a delay.
 
-It was built to be measured against known ground truth, it was, and it lost —
-faster where exchange is slow, both slower and more biased where it is fast — so
-it is gone. What it proved is worth more than what it computed:
-it carried the **same** window bias as the closed-form path, and it was the two
-agreeing that showed the error lived in an assumption they *shared* rather than
-in either implementation.
+ChiSurf contains only the analytic model. On simulated bursts with known rates
+a Monte-Carlo model of this kind was faster where exchange is slow, and both
+slower and more biased where it is fast. It also has the **same** window bias
+as a closed-form model that takes the time from the first to the last photon as
+the window (see *Photons do not sample a burst uniformly in time*): the two
+agree with each other and are both wrong.
 
-The general lesson is the one to keep: two implementations agreeing is not
-evidence when they share an assumption. Both defects this model has had — the
-donor-photon weighting and the burst-span window — were present in both scoring
-sources for as long as they existed, and the sources agreed throughout.
+Two implementations that agree are therefore no evidence when they share an
+assumption. The weighting of the micro-times and the window of a burst are
+assumptions of this kind: an error in either is in all three scoring sources of
+the section above alike.
 
 ## Things to know before reading a number off it
 
@@ -330,10 +328,10 @@ sources for as long as they existed, and the sources agreed throughout.
   likelihood peaks exactly at the generating rate.
 
   **Agreement between them is weaker evidence than it looks**, though, precisely
-  because they share the model. The donor-photon weighting above was wrong in both
-  for as long as it existed, and the two agreed with each other throughout. What
-  distinguishes a shared modelling error from a correct model is an *independent
-  forward model* or known ground truth.
+  because they share the model. A wrong weighting of the micro-times is in both,
+  and the two still agree with each other. What distinguishes a shared modelling
+  error from a correct model is an *independent forward model* or known ground
+  truth.
 
 ## The instrument response, and why a Gaussian is the right shape
 
@@ -352,10 +350,11 @@ counts and leaves the *decay*, so the "response" comes out with a slow tail and 
 first moment nanoseconds late.
 
 That error lands on the lifetime axis, and the parameter degenerate with it — the
-donor lifetime — absorbs it. On a real BH SPC-132 DNA measurement the least-squares
-optimum for `tau_d0` was **1.57 ns**, about half of anything a dye on DNA has.
+donor lifetime — absorbs it. On a DNA measurement (Becker & Hickl SPC-132) the
+least-squares optimum for `tauD0` with such a response is **1.57 ns**, about half
+of anything a dye on DNA has.
 
-The fix is to fit a **Gaussian** to the prompt. A Gaussian cannot represent a slow
+ChiSurf therefore fits a **Gaussian** to the prompt. A Gaussian cannot represent a slow
 tail, which is exactly the property wanted: least squares locks it onto the sharp
 scatter peak and leaves the fluorescence behind, while still following the measured
 position and width. Three details matter:
@@ -371,11 +370,11 @@ position and width. Three details matter:
   the histogram, so any kernel wide enough to bridge a dip flattens the very peak
   being measured.
 
-Re-deriving that real measurement's optimum under the corrected response moves
-`tau_d0` to **2.72 ns** and leaves the distance, donor-only fraction and leakage
-within a percent: the signature of a genuine degeneracy being broken rather than a
-refit. The same estimator serves the burst-MLE lifetime fit, where it removed a
-comparable factor-of-two bias.
+With the Gaussian response the optimum of that measurement for `tauD0` is
+**2.72 ns**, and the distance, the donor-only fraction and the leakage stay
+within a percent: the signature of a genuine degeneracy being broken rather than
+a refit. The same estimator serves the burst-wise maximum-likelihood lifetime
+fit.
 
 On simulated photons with a declared 1.0 ns response, the estimate is recovered to
 better than 0.2 ns, and the fitted exchange rate's bias falls from what the
@@ -404,20 +403,18 @@ Var(f) = π₀ π₁ · (1/N²) · Σᵢ Σⱼ exp(−k |tᵢ − tⱼ|)
 
 holds whatever the arrival pattern. Inverting it gives the window a burst's
 photons behave like, which is always shorter than the span and shortens further
-as the rate rises. Recovery improves to −7% and −3%, and the fit gets *faster*
-because a shorter window needs fewer transfer-matrix slices.
-
-This was shared by chisurf's closed-form path and by a transcribed Sim2D Monte
-Carlo built to check it — the reason those two agreed with each other while both
-were wrong. That Monte Carlo, and two other alternatives that were measured and
-lost, are recorded in the project's design notes.
+as the rate rises. With this window the fitted rate is 7% low at 1 kHz and 3% low
+at 5 kHz, and the fit is *faster*, because a shorter window needs fewer
+transfer-matrix slices.
 
 (concept-mfd-fitting-summary)=
 ## Model summary
 
 The fit model **MFD 2D** predicts the two-dimensional histogram of the bursts over
-the proximity ratio $N_R/(N_G+N_R)$ and the mean delay of the green photons
-$\langle t\rangle$. It is computed in `chisurf/core/fluorescence/mfd/`.
+the proximity ratio $N_R/(N_G+N_R)$ ($E_\mathrm{PR}$ of the
+{ref}`conventions <symbols-and-units>`; $N_G$ and $N_R$ are the photons counted
+in the green and in the red channel after donor excitation) and the mean delay of
+the green photons $\langle t\rangle$. It is computed in `chisurf/core/fluorescence/mfd/`.
 
 **Assumptions.**
 
@@ -494,7 +491,8 @@ photons.
   of 0.33 for $E$ = 0.2 and 0.8 at equal times and $\gamma$ = 0.5.
 - Rates far from one transition per burst: see the table above.
 - A response taken from photons outside bursts contains fluorescence of dim
-  molecules; `tauD0` absorbs the error (see below).
+  molecules; `tauD0` absorbs the error (see *The instrument response, and why a
+  Gaussian is the right shape*).
 - Coarse micro-time channels: the mean delay is predicted half a channel early.
 - Bursts with fewer green photons than the limit are cut from data and model
   alike; shares read from the histogram understate states of high efficiency.
