@@ -126,13 +126,6 @@ Its mean is larger than $\nu$: 35.26 Å for $\nu$ = 35 Å and $\sigma$ = 3 Å,
 33.3 Å for $\nu$ = 30 Å and $\sigma$ = 10 Å. For $\sigma \ll \nu$ it
 approaches a Gaussian at $\nu$ with the standard deviation $\sigma$.
 
-```{note}
-Development versions before release 26.1 computed the two-dimensional Rice
-distribution in this model. Fit their results again: $\nu$ came out too large, by 0.1 Å for a
-distribution at 40 Å with $\sigma$ = 3 Å and by 1.7 Å at 30 Å with
-$\sigma$ = 10 Å, and $\sigma$ slightly too small (9.8 instead of 10 Å).
-```
-
 ## Reading a trace
 
 Choose **Experiment** *DEER* in the **Read data** dock. The reader
