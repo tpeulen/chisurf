@@ -407,6 +407,15 @@ def test_an_empty_decay_plot_keeps_linear_axes_and_a_curve_gets_the_log_axis(app
     assert scales and set(scales) == {implot.SCALE_LOG10}
 
 
+def test_the_decay_axis_says_counts_only_for_photon_counts(app):
+    """A decay without noise has a peak of 1; its axis called that "Counts"."""
+    app.model.generate()
+    assert "Intensity (peak = 1)" in draw(app).strings
+    app.model.shot_noise = True
+    app.model.generate()
+    assert "Counts" in draw(app).strings
+
+
 def test_the_photon_budget_is_drawn_as_a_whole_number(app):
     strings = draw(app).strings
     assert "1000000" in strings and not any(t == "1e+06" for t in strings)
