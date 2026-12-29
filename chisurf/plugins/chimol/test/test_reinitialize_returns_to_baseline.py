@@ -62,8 +62,9 @@ def measured():
         r = app.renderer
 
         def corner():
+            # without the interface: its menu bar covers the corner
             r.draw_frame()
-            return tuple(int(v) for v in np.asarray(r.grab_image())[5, 5, :3])
+            return tuple(int(v) for v in np.asarray(r.grab_image(chrome=False))[5, 5, :3])
 
         def frame():
             r.draw_frame()

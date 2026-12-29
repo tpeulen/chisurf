@@ -163,15 +163,15 @@ def test_the_panel_draws_a_scroll_bar_when_it_overflows(session):
     window.viewer.set_system_info_visible(True)
     _sync_chrome(gui, window.viewer, 1000, 700)
     assert gui.info_max_scroll() == 0, "the short fixture already overflows"
-    short = _filled_rects(gui)
+    short = _scroll_bar_parts(gui)
 
     window.viewer.set_system_info_text("\n".join(f"line {i}" for i in range(400)))
     _sync_chrome(gui, window.viewer, 1000, 700)
     assert gui.info_max_scroll() > 0, "the tall fixture did not overflow"
-    tall = _filled_rects(gui)
+    tall = _scroll_bar_parts(gui)
 
-    assert short == 0, f"a bar was drawn for text that fits ({short} fills)"
-    assert tall == 2, f"expected a track and a thumb, got {tall} fills"
+    assert short == set(), f"a bar was drawn for text that fits ({short})"
+    assert tall == {"track", "thumb"}, f"expected a track and a thumb, got {tall}"
 
 
 def _sync_chrome(gui, viewer, width: int, height: int) -> None:
@@ -182,15 +182,20 @@ def _sync_chrome(gui, viewer, width: int, height: int) -> None:
     gui.layout(width, height)
 
 
-def _filled_rects(gui) -> int:
-    """How many filled rectangles the chrome paints (the bar adds two)."""
+def _scroll_bar_parts(gui) -> set:
+    """Which parts of a scroll bar the info panel paints; its thumb may have round ends."""
+    from chimol.ui import palette
+
+    parts = {tuple(palette.SCROLL_TRACK): "track", tuple(palette.SCROLL_THUMB): "thumb"}
 
     class _Counter:
         def __init__(self):
-            self.fills = 0
+            self.fills = set()
 
         def fill_rect(self, *a, **k):
-            self.fills += 1
+            self.fills.update({parts[tuple(a[-1])]} if tuple(a[-1]) in parts else ())
+
+        fill_triangle = fill_rect
 
         def stroke_rect(self, *a, **k):
             pass

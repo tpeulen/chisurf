@@ -160,6 +160,9 @@ def test_the_drag_tick_is_immediate_and_the_contour_lands_later(driven_window):
         def stroke_rect(self, *a, **k):
             pass
 
+        def fill_triangle(self, *a, **k):
+            pass
+
         def text(self, *a, **k):
             pass
 
