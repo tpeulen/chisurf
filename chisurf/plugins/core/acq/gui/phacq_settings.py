@@ -532,10 +532,6 @@ class SettingsPanel:
         im.end_filtered_list()
         im.end_child()
 
-    def _draw_category_selector(self, width: float) -> None:
-        """Compatibility wrapper for category selector."""
-        self._draw_groups_sidebar(width)
-
     def _draw_settings_content(self) -> None:
         """Right side settings content area for the active group."""
         im.begin_child("##settings_content_pane", (0.0, 0.0))
@@ -1167,7 +1163,3 @@ class SettingsPanel:
         except Exception as exc:
             self._json_error = f"{tr('Validation error')}: {exc}"
             return False
-
-
-# Backwards compatibility alias
-PhacqSettingsPanel = SettingsPanel

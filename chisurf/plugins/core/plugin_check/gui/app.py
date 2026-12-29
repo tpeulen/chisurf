@@ -1,4 +1,4 @@
-"""Native plugin checker: every plugin's startup check, its details and a guided tour, without Qt.
+"""Native plugin checker: every plugin's startup check, its details and a guided tour.
 
 The sweep actions, the two sweep options, the progress bar, the status line and the plugin table are the view spec
 ``plugin_check.view.json`` drawn by :func:`emtk.view_form.draw_sections` over
@@ -37,7 +37,7 @@ def _load_spec() -> dict:
 
 
 class PluginCheckApp(ImApp):
-    """Start startup sweeps, read the results per plugin, without a Qt host."""
+    """Start startup sweeps, read the results per plugin."""
 
     window_title = "ChiSurf Plugin Check"
 

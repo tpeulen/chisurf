@@ -140,10 +140,10 @@ Evidence:
   `chisurf/core/mmfdb/repository.py:3177`.
 - The MMFDB service handler calls `db.add_processing_run(...)`, then writes
   processed inputs and products in additional steps:
-  `chisurf/plugins/core/mmfdb_admin/backend/measurement_services.py:1070`.
+  `modules/mmfdb/src/mmfdb/admin/backend/measurement_services.py:1070`.
 - The compatibility sample-database service has the same shape:
   formerly in the separate `sample_database` plugin; the same code now lives in
-  `chisurf/plugins/core/mmfdb_admin/backend/measurement_services.py`.
+  `modules/mmfdb/src/mmfdb/admin/backend/measurement_services.py`.
 
 Manual probe:
 

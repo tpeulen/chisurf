@@ -123,11 +123,6 @@ class SetupChannelDefinitionApp(RestsWhenIdle, ImApp):
         if self.page.is_visible("help"):
             tool_header(self)
 
-    def _draw_prompt(self, box: tuple) -> None:
-        """The name prompt and confirmations of the Setup row (drawn by the page; kept for hosts that call it)."""
-        self.page.draw_prompt(box)
-
-    # ------------------------------------------------------------ the old API
     def get_settings(self) -> dict:
         """The complete working definition (windows, detectors, reading, LUTs, optical setup)."""
         return self.model.get_settings()
@@ -190,7 +185,4 @@ def make_app(**kwargs: Any) -> SetupChannelDefinitionApp:
     return SetupChannelDefinitionApp(**kwargs)
 
 
-#: The factory's earlier name, kept for callers that still use it.
-create_app = make_app
-
-__all__ = ["SetupChannelDefinitionApp", "LATEST", "make_app", "create_app"]
+__all__ = ["SetupChannelDefinitionApp", "LATEST", "make_app"]

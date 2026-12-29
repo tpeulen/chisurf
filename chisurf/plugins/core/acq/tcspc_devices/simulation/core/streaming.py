@@ -1,10 +1,7 @@
 """tttrlib-backed streaming simulator.
 
-Drop-in replacement for ``BurbulatorSimulator``: exposes
-``simulate_photons_streaming(params, data_queue, stop_event)`` producing BH SPC-132
-``uint32`` record batches on the queue (consumed by ``SimulationDevice.read_fifo``),
-and optionally writes ``m###.spc`` files. No Qt; uses only the ``core.algorithms``
-tttrlib path.
+``simulate_photons_streaming(params, data_queue, stop_event)`` puts BH SPC-132 ``uint32``
+record batches on the queue and optionally writes ``m###.spc`` files.
 """
 
 from __future__ import annotations

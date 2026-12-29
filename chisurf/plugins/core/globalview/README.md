@@ -48,10 +48,9 @@ Graph behavior belongs in `api/` and JSON/RPC adaptation belongs in `backend/ser
 ## Requirements
 
 - Python packages:
-  - PyQt5
   - numpy
   - chinet (`chinet.graph` — graph container and layout algorithms)
-  - emtk (draws the network: `gui/network_widget.py`)
+  - emtk (draws the network)
 
 ## Usage
 

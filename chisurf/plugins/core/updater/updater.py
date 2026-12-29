@@ -16,7 +16,7 @@ update_available, latest_version, error = check_for_updates()
 
 To perform an update:
 ```python
-from chisurf.plugins.updater import update_chisurf
+from chisurf.plugins.core.updater import update_chisurf
 success, error = update_chisurf(callback=lambda msg: print(msg))
 ```
 
@@ -892,17 +892,6 @@ class ChiSurfUpdater:
         # On Unix-like systems, check if the environment is in a system directory
         pkg_prefix = os.environ.get("CONDA_PREFIX", "")
         return pkg_prefix.startswith("/usr") and not pkg_prefix.startswith("/usr/local")
-
-    def _check_missing_dependencies(self) -> list[str]:
-        """
-        This method is kept for backward compatibility but now returns an empty list.
-        Dependency resolution is handled automatically when installing or updating packages.
-
-        Returns:
-            Empty list (no missing dependencies to manually install)
-        """
-        logging.info("Dependency checking is handled by the package manager automatically")
-        return []
 
     def _prepare_update_command(self, update_info: dict[str, Any]) -> tuple[list[str], str]:
         """

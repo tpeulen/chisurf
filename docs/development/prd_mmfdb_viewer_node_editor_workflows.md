@@ -43,7 +43,7 @@ points.
 - [x] MMFDB GUI no longer imports `FluorescenceDatabase` or `resolve_database_path`
       directly in {src}`chisurf/plugins/core/mmfdb_admin/gui/app.py`.
 - [x] Provenance/data RPC handlers live in
-      {src}`chisurf/plugins/core/mmfdb_admin/backend/measurement_services.py`.
+      `modules/mmfdb/src/mmfdb/admin/backend/measurement_services.py`.
 - [x] Node editor widget lives in `chisurf/gui/widgets/node_editor/editor.py` (since removed).
 - [x] Node scene serialization lives in `chisurf/gui/widgets/node_editor/scene.py` (since removed).
 - [x] Node type registry lives in {src}`chisurf/emtk/node_editor/registry.py` (moved from `chisurf/gui/widgets/node_editor/`).
@@ -712,7 +712,7 @@ Review scope:
 - [x] `chisurf/gui/widgets/node_editor/tests/test_read_only.py` (since removed)
 - [x] {src}`chisurf/plugins/core/mmfdb_admin/gui/client.py`
 - [x] {src}`chisurf/plugins/core/mmfdb_admin/gui/app.py`
-- [x] {src}`chisurf/plugins/core/mmfdb_admin/backend/services.py`
+- [x] `modules/mmfdb/src/mmfdb/admin/backend/services.py`
 - [x] {src}`chisurf/plugins/core/mmfdb_admin/manifest.json`
 - [x] `test/plugins/test_sample_database_plugin.py`
 - [x] `docs/prd_mmfdb_viewer_node_editor_workflows.md`

@@ -3491,10 +3491,9 @@ class RecordApp(ImApp):
         from chisurf.plugins.core.acq.gui.record_calibration import ReferenceWizard
 
         self.reference_wizard = ReferenceWizard(self)
-        from chisurf.plugins.core.acq.gui.phacq_settings import PhacqSettingsPanel, SettingsPanel
+        from chisurf.plugins.core.acq.gui.phacq_settings import SettingsPanel
 
         self.settings_panel = SettingsPanel(self.model, self)
-        self.phacq_settings = self.settings_panel
         from chisurf.plugins.core.acq.gui.video_panel import VideoPanel, default_camera
 
         self.video = VideoPanel()

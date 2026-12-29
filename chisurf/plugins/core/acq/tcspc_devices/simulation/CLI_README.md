@@ -1,7 +1,7 @@
 # TCSPC Simulation CLI (headless tool)
 
-This directory contains a command-line tool that interacts with the
-Burbulator-based TCSPC simulation used by the `acq` plugin.
+This directory contains the command-line tool of the photon simulator that the
+`acq` plugin uses (tttrlib's `SimEngine`).
 
 It is intentionally **GUI-free** and can be used on headless machines.
 The JSON format it uses is the one the acquisition app's *Simulation Setup*
@@ -14,8 +14,7 @@ dialog edits (`SimulationSettingsModel.to_parameters()` in `settings_model.py`).
 The unified CLI provides two separate steps as Click subcommands:
 
 - `config` – generate a JSON configuration for the simulation device.
-- `run` – read such a JSON file and generate SPC-132 files via the
-  Burbulator DLL.
+- `run` – read such a JSON file and generate SPC-132 files.
 
 ### 1. `config` subcommand (generate JSON)
 
@@ -82,8 +81,6 @@ After generation you can:
 
 - The photon simulator in the TTTR library, through
   `core/algorithms.py` and the shared streaming backend the GUI and RPC use.
-  Nothing is compiled from this directory; the Burbulator library that used to
-  be is [retired](../../../../../../okf/references/burbulator-simulator.md).
 
 **Usage (from repository root):**
 
@@ -105,9 +102,9 @@ python chisurf/plugins/core/acq/tcspc_devices/simulation/simulation_cli.py run \
 
 This will:
 
-- call `BurbulatorDLL.simulate_ov3` with the parameters from the JSON,
+- run the simulator with the parameters from the JSON,
 - generate up to `N_ph_max` photons,
-- convert them to SPC-132 records via `convert_to_spc132`, and
+- convert them to SPC-132 records, and
 - write multiple files `m000.spc`, `m001.spc`, … in the chosen output
   directory.
 
@@ -227,7 +224,7 @@ python -m chisurf.plugins.core.acq --cli run \
 
 This will:
 
-- Call the Burbulator DLL with an **N-state**, same-diffusion,
+- Simulate an **N-state**, same-diffusion,
   dynamically interconverting FRET system (for this example, N=2).
 - Generate up to 200k photons.
 - Write SPC-132 files (`m000.spc`, `m001.spc`, …) into

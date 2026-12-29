@@ -107,7 +107,7 @@
             "fit_columns": true,
             "columns": [
               {"key": "plugin", "title": "Plugin", "width": 330, "tooltip": "The plugin's menu path."},
-              {"key": "status", "title": "Status", "width": 66, "tooltip": "pass: the native window opened and drew; fail: it raised, logged an error or timed out; skipped: blacklisted; Qt only: the plugin has no native window yet; pending: no sweep has reached it."},
+              {"key": "status", "title": "Status", "width": 66, "tooltip": "pass: the native window opened and drew; fail: it raised, logged an error or timed out; skipped: blacklisted; no GUI: the plugin has no window; pending: no sweep has reached it."},
               {"key": "source", "title": "Source", "width": 62, "tooltip": "built-in, or user for a plugin in your own plugin directory."},
               {"key": "depends", "title": "Depends on", "width": 120, "tooltip": "Plugins that must load first; optional dependencies are counted."},
               {"key": "error", "title": "Error", "width": 150, "tooltip": "The first line of the startup error; the whole text is in the details."}

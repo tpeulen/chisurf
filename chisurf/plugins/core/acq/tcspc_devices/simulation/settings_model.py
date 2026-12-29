@@ -42,46 +42,6 @@ def _help(schema_key: str) -> str:
     return _schema_help().get(schema_key, "")
 
 
-def load_channel_settings():
-    """Load detector channel conversion settings.
-
-    Returns
-    -------
-    dict
-        Channel conversion settings with a default six-channel mapping.
-    """
-    plugin_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-    settings_file = os.path.join(plugin_dir, "channel_settings.json")
-    default_settings = {
-        "channel_conversion": {
-            "default": [8, 0, 9, 1, 10, 2, 11, 3, 12, 4, 13, 5],
-            "green_p": 0,
-            "green_s": 1,
-            "red_p": 2,
-            "red_s": 3,
-            "yellow_p": 4,
-            "yellow_s": 5,
-        },
-        "detector_channels": {
-            "green_p": 8,
-            "green_s": 9,
-            "red_p": 10,
-            "red_s": 11,
-            "yellow_p": 12,
-            "yellow_s": 13,
-        },
-    }
-    try:
-        if os.path.exists(settings_file):
-            with open(settings_file, encoding="utf-8") as handle:
-                return json.load(handle)
-        with open(settings_file, "w", encoding="utf-8") as handle:
-            json.dump(default_settings, handle, indent=2)
-    except Exception:
-        pass
-    return default_settings
-
-
 def _flatten(values: Any) -> list[float]:
     """Flatten nested numeric settings.
 
@@ -151,7 +111,7 @@ def _sized_matrix(values: Any, n: int) -> list[float]:
 def _expand_species_q(
     params: dict, n_species: int, enabled: tuple[bool, bool, bool]
 ) -> list[float]:
-    """Expand a legacy flat ``q`` (species × enabled-channels) into species×6 slots."""
+    """Expand the engine's flat ``q`` (species × enabled channels) into species×6 slots."""
     q = _flatten(params.get("q", [50.0, 50.0]))
     slots: list[int] = []
     for ci, on in enumerate(enabled):
@@ -243,7 +203,7 @@ class SimulationSettingsModel:
 
     @classmethod
     def from_parameters(cls, params: dict[str, Any] | None):
-        """Create a model from legacy acquisition simulation parameters.
+        """Create a model from the simulation parameters of the engine.
 
         Parameters
         ----------
@@ -396,7 +356,7 @@ class SimulationSettingsModel:
         Returns
         -------
         dict
-            Parameters consumed by ``SimulationDevice`` and the tttrlib backend.
+            Parameters of the tttrlib engine.
         """
         q_bg, ch_conversion = self._enabled_channel_layout()
         n_channels = len(q_bg)

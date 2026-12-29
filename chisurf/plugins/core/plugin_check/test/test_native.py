@@ -12,7 +12,7 @@ def test_sweep_reports_real_child_success_and_missing_native_ports():
                 "id": "about",
                 "entrypoints": {"emtk": "chisurf.plugins.core.about.gui.app:make_app"},
             },
-            "pending": {"id": "pending", "entrypoints": {"gui": "missing:Tool"}},
+            "library": {"id": "library", "entrypoints": {}},
         }
     )
     model.delay = 0
@@ -24,7 +24,7 @@ def test_sweep_reports_real_child_success_and_missing_native_ports():
         time.sleep(0.01)
     assert not model.running
     assert model.results["about"]["status"] == "pass"
-    assert model.results["pending"]["status"] == "pending"
+    assert model.results["library"]["status"] == "non_gui"
     assert model.current == 2
     model.close()
 

@@ -61,27 +61,6 @@ class TttrToPtoApp(RestsWhenIdle, ImApp):
         self.docks.add_window("conversion", "TTTR ⇄ .pto", self.draw_conversion, dock="conversion")
         super().__init__(self.render)
 
-    # ── compatibility with the earlier app's surface ───────────────────
-    @property
-    def rows(self) -> list:
-        return self.model.rows
-
-    @property
-    def job(self):
-        return self.model.job
-
-    @property
-    def pending(self):
-        return self.model.pending
-
-    accepts = staticmethod(TttrToPtoModel.accepts)
-
-    def poll(self) -> None:
-        self.model.poll()
-
-    def clear_history(self) -> None:
-        self.model.clear_history()
-
     def add_paths(self, paths: Any, *, source: str = "") -> bool:
         """Queue paths (see :meth:`TttrToPtoModel.add_paths`): the API's and scripts' route."""
         return self.model.add_paths(paths, source=source)

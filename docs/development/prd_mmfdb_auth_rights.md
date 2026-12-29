@@ -495,9 +495,9 @@ Redaction:
 ## Dependent Code To Update
 
 - [ ] {src}`chisurf/plugins/core/mmfdb_admin/gui/client.py`
-- [ ] {src}`chisurf/plugins/core/mmfdb_admin/backend/password_services.py`
-- [ ] {src}`chisurf/plugins/core/mmfdb_admin/backend/services.py`
-- [ ] {src}`chisurf/plugins/core/mmfdb_admin/backend/measurement_services.py`
+- [ ] `modules/mmfdb/src/mmfdb/admin/backend/password_services.py`
+- [ ] `modules/mmfdb/src/mmfdb/admin/backend/services.py`
+- [ ] `modules/mmfdb/src/mmfdb/admin/backend/measurement_services.py`
 - [ ] `chisurf/plugins/core/mmfdb_admin/backend/setup_services.py`
 - [ ] {src}`chisurf/plugins/core/mmfdb_admin/gui/app.py`
 - [ ] `chisurf/plugins/core/user_editor/gui.py`

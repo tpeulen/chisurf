@@ -410,8 +410,7 @@ def generate_burst_dataframe(
         Dictionary {det_name: {"chs": [...], "micro_time_ranges": [(mt_start, mt_stop), ...]}}.
     include_interleaved_zeros : bool, optional
         Whether to include interleaved zero rows in the output DataFrame.
-        Default is True for backward compatibility with BUR format.
-        Set to False when saving to HDF5 format where interleaved zeros are not necessary.
+        The ``.bur`` table of a burst folder has them (default); a container has none.
     macro_time_resolution : float, optional
         Macro-time resolution override. If omitted, uses
         ``tttr.header.macro_time_resolution``.

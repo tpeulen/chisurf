@@ -127,7 +127,7 @@ def test_settings_dock_renders_laser_chooser(tmp_path):
     model.ui_mode_changed()
     app = RecordApp(model)
     try:
-        app.phacq_settings.category = "lasers"
+        app.settings_panel.category = "lasers"
         app.focus_dock("settings")
         ui = Driver(app, SIZE)
         ui.draw(3)
@@ -171,7 +171,7 @@ def test_phacq_settings_lasers_roundtrip_through_json(tmp_path):
     model.ui_mode_changed()
     app = RecordApp(model)
     try:
-        panel = app.phacq_settings
+        panel = app.settings_panel
         data = panel._build_grouped_data()
         assert data["lasers"]["kind"] == model.laser_kind
         assert data["lasers"]["address"] == (model.laser_address or "")
@@ -194,7 +194,7 @@ def test_phacq_json_editor_mode_and_apply(tmp_path):
     model.ui_mode_changed()
     app = RecordApp(model)
     try:
-        panel = app.phacq_settings
+        panel = app.settings_panel
         panel.source_mode = True
         app.focus_dock("phacq")
         ui = Driver(app, SIZE)
@@ -256,7 +256,7 @@ def test_phacq_json_validation_and_error_handling(tmp_path):
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     app = RecordApp(model)
     try:
-        panel = app.phacq_settings
+        panel = app.settings_panel
         # Valid JSON
         panel._json_text = '{"sync": {"divider": 2}}'
         assert panel.validate() is True

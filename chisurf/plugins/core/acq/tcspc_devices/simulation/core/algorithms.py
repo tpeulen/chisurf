@@ -2,8 +2,7 @@
 
 Maps the acquisition plugin's flat ``simulation_params`` dict onto tttrlib
 ``SimEngine`` objects and produces Becker & Hickl SPC-132 records as a ``uint32``
-array — the same word format the streaming ``SimulationDevice`` feeds through
-``read_fifo``. Replaces the ctypes/Burbulator-DLL path; no Qt, headless-testable.
+array.
 """
 
 from __future__ import annotations
@@ -44,7 +43,7 @@ def _vd(values):
 
 
 def _flatten(values: Any) -> list[float]:
-    """Flatten legacy nested list settings into one numeric vector.
+    """Flatten nested lists into one numeric vector.
 
     Parameters
     ----------
@@ -241,7 +240,7 @@ def build_engine(params: dict[str, Any]):
     ext_z = float(ext[1]) if isinstance(ext, (list, tuple)) and len(ext) > 1 else box_z
 
     psf_type = str(params.get("psf_type", "gaussian3d")).strip().lower()
-    # Legacy: the ``analytic_excitation`` flag selects the analytic Gaussian for the default PSF.
+    # The option "Analytic Gaussian focus" applies to the default PSF.
     if params.get("analytic_excitation", False) and psf_type == "gaussian3d":
         psf_type = "analytic_gaussian3d"
 

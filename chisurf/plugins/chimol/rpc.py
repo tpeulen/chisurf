@@ -83,12 +83,12 @@ def fetch_pdb_handler(pdb_id: str, output_dir: str | None = None) -> dict[str, A
         from chimol.plugins.labelling.fps_cli import normalize_pdb_id  # noqa: PLC0415
 
         from chisurf.plugins.core.formats.structure.fetch import (  # noqa: PLC0415
-            download_pdb_file,
+            download_structure,
             pdb_source_url,
         )
 
         code = normalize_pdb_id(pdb_id)
-        path = download_pdb_file(code, output_dir=output_dir)
+        path = download_structure(code, output_dir=output_dir)
         return _ok({"pdb_id": code, "path": str(path), "source": pdb_source_url(code)})
     except Exception as exc:  # noqa: BLE001
         return _failed(exc)

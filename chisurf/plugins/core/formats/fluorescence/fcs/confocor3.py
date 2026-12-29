@@ -16,7 +16,7 @@ from chisurf.plugins.core.formats.fluorescence.fcs.definitions import FCSDataset
 from .util import downsample_trace
 
 
-def openFCS(path, filename=None):
+def openFCS(path):
     """
     Load data from Zeiss Confocor3
     Data is imported sequenially from the file.
@@ -33,9 +33,6 @@ def openFCS(path, filename=None):
     *openFCS_Multiple*
     """
     path = pathlib.Path(path)
-    if filename is not None:
-        warnings.warn("Using `filename` is deprecated.", DeprecationWarning)
-        path = path / filename
 
     with path.open("r", encoding="utf-8", errors="replace") as fd:
         identitystring = fd.readline().strip()[:20]
