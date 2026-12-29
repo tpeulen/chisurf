@@ -57,7 +57,7 @@ The index -1 marks an entry that is not part of a list. Entries of an unknown ty
 | Menu path | File → Data → **TTTR Inspector** |
 | Categories | File, Data |
 | Version | 1.0.0 |
-| Surfaces | emtk, script |
+| Surfaces | emtk |
 
 ## Parameters
 

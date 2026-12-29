@@ -185,11 +185,11 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- | --- | --- |
 | Auto background | `auto_background` | bool |  | Estimate each channel's background as a low intensity quantile of that channel and subtract it. A constant offset does not change Pearson over all pixels, but it changes Manders' overlap coefficient and, through the thresholds, M1 and M2: subtract it before comparing numbers. |
 | Quantile | `background_quantile` | float | 0.0 … 0.5 (step 0.01) | Quantile used by the automatic background estimate. 0.05 (the lower 5 %) is the conventional choice: low enough to sit in dark/out-of-cell pixels, high enough not to be a single outlier. |
-| Background A | `background_a` | float |  | Intensity subtracted from channel A before anything else. Filled in by the estimate; type your own value (e.g. a measured dark level) to override it. |
-| Background B | `background_b` | float |  | Intensity subtracted from channel B before anything else. |
+| Background A | `background_a` | float |  | Intensity subtracted from channel A before anything else. The estimate writes it here; to type a measured dark level, switch Auto background off. |
+| Background B | `background_b` | float |  | Intensity subtracted from channel B before anything else. The estimate writes it here; to type a measured dark level, switch Auto background off. |
 | Costes thresholds | `auto_threshold` | bool |  | Derive both thresholds from the data instead of by hand: an orthogonal regression of the channel pair is walked downwards until the pixels below it are no longer positively correlated. Everything below that point is indistinguishable from uncorrelated background. Hand-picked thresholds are the single largest source of irreproducible colocalization numbers. |
-| Threshold A | `threshold_a` | float |  | A pixel counts as 'channel A present' above this background-subtracted intensity. Filled in by the Costes search when that is enabled. |
-| Threshold B | `threshold_b` | float |  | A pixel counts as 'channel B present' above this background-subtracted intensity. |
+| Threshold A | `threshold_a` | float |  | A pixel counts as 'channel A present' above this background-subtracted intensity. The Costes search writes it here; to type one, switch Costes thresholds off. |
+| Threshold B | `threshold_b` | float |  | A pixel counts as 'channel B present' above this background-subtracted intensity. The Costes search writes it here; to type one, switch Costes thresholds off. |
 
 ### Scatter gate
 

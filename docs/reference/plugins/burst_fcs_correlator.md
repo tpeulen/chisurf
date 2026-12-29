@@ -43,6 +43,7 @@ Diffusion times are written to the container of the measurement. They are times,
 
 - One burst has too few photons for a reliable curve. Compare the average of many bursts, not single values.
 - The diffusion time grows with the padding or is close to the burst duration: the curve is cut by the length of the burst. Compare samples only with equal settings.
+- The fit crosses the end of the curve or ends below 0: a burst ends when the molecule leaves the focus, so its curve falls faster than the model, and the offset $b$ is free. Read the diffusion time, not the offset, and end the fit window where the curve has reached its base.
 - Bursts are selected for being long and bright. Their diffusion time is not that of all molecules in the solution.
 
 ## Learn more

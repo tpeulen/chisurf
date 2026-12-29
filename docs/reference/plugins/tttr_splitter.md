@@ -53,7 +53,7 @@ The files are in the output folder and in the Datasets, under the file they come
 | Menu path | File → Data → **Split/Convert** |
 | Categories | File, Data |
 | Version | 1.0.0 |
-| Surfaces | emtk, script |
+| Surfaces | emtk |
 
 ## Parameters
 

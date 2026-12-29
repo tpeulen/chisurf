@@ -363,7 +363,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Absorption maximum (nm) | `abs_max` | str |  | Absorption maximum (nm). |
 | Emission maximum (nm) | `em_max` | str |  | Emission maximum (nm). |
 | QY | `qy` | str |  | Fluorescence quantum yield. |
-| Extinction | `ext_coeff` | str |  | Molar extinction coefficient (M^-1 cm^-1). |
+| Extinction | `ext_coeff` | str |  | Molar extinction coefficient (M⁻¹ cm⁻¹). |
 | Lifetime (ns) | `lifetime` | str |  | Fluorescence lifetime (ns). |
 | D₂₅ | `d25` | str |  | Translational diffusion coefficient in water at 25 °C (µm²/s); used by the FCS diffusion/volume calculator. |
 | Quality | `quality` | str |  | Quality grade: unknown / low / medium / high. |

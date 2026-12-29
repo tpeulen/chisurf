@@ -97,10 +97,10 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Box XY (µm) | `sim_box_xy` | float | 0.001 … 1000000.0 (step 0.1) | Lateral box size (um). |
-| Box Z (µm) | `sim_box_z` | float | 0.001 … 1000000.0 (step 0.1) | Axial box size (um). |
-| Focus w0 (µm) | `sim_focus_w0` | float | 0.001 … 1000000.0 (step 0.05) | Lateral focus waist (um). |
-| Focus z0 (µm) | `sim_focus_z0` | float | 0.001 … 1000000.0 (step 0.05) | Axial focus extent (um). |
+| Box XY (µm) | `sim_box_xy` | float | 0.001 … 1000000.0 (step 0.1) | Lateral box size (µm). |
+| Box Z (µm) | `sim_box_z` | float | 0.001 … 1000000.0 (step 0.1) | Axial box size (µm). |
+| Focus w0 (µm) | `sim_focus_w0` | float | 0.001 … 1000000.0 (step 0.05) | Lateral focus waist (µm). |
+| Focus z0 (µm) | `sim_focus_z0` | float | 0.001 … 1000000.0 (step 0.05) | Axial focus extent (µm). |
 | Step (ms) | `sim_dt` | float | 1e-06 … 1000000.0 (step 0.001) | Simulation time step (ms). |
 
 ### Microtime
@@ -120,10 +120,10 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Independent molecules | `sim_independent_molecules` | bool |  | Treat molecules as independent. |
 | Analytic Gaussian focus | `sim_analytic_excitation` | bool |  | Use the analytic Gaussian excitation. |
 | PSF / focus model | `sim_psf_type` | choice | choices: Gaussian 3D (`gaussian3d`), Analytic Gaussian (`analytic_gaussian3d`), Gaussian-Lorentzian (`gaussian_lorentzian`), Numeric (radial) (`radial`) | Point-spread function / focus model. |
-| Rayleigh range zR (um) | `sim_psf_zR` | float | 0.0 … 1000000.0 (step 0.1) | Rayleigh range of the Gaussian-Lorentzian model. |
+| Rayleigh range zR (µm) | `sim_psf_zR` | float | 0.0 … 1000000.0 (step 0.1) | Rayleigh range of the Gaussian-Lorentzian model. |
 | PSF file (radial) | `sim_psf_file` | str |  | Measured radial PSF table (radial model only). |
-| PSF r step (um) | `sim_psf_r_step` | float | 0.0 … 1000000.0 (step 0.01) | Radial step of the PSF table. |
-| PSF z step (um) | `sim_psf_z_step` | float | 0.0 … 1000000.0 (step 0.01) | Axial step of the PSF table. |
+| PSF r step (µm) | `sim_psf_r_step` | float | 0.0 … 1000000.0 (step 0.01) | Radial step of the PSF table. |
+| PSF z step (µm) | `sim_psf_z_step` | float | 0.0 … 1000000.0 (step 0.01) | Axial step of the PSF table. |
 
 ### Interface
 
