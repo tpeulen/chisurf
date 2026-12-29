@@ -284,6 +284,29 @@ def test_draws_empty_and_populated(folder, size):
         app.close()
 
 
+def test_the_threshold_line_is_drawn_over_the_histogram_tiles(folder, monkeypatch):
+    from emtk import implot
+
+    order = []
+    for name in ("plot_heatmap", "drag_line_y"):
+        original = getattr(implot, name)
+
+        def spy(*args, _name=name, _original=original, **kwargs):
+            order.append(_name)
+            return _original(*args, **kwargs)
+
+        monkeypatch.setattr(implot, name, spy)
+    app = _app(folder)
+    try:
+        app.controller.run()
+        _settle(app)
+        order.clear()
+        _draw(app, n=1)
+        assert order == ["plot_heatmap", "drag_line_y"]
+    finally:
+        app.close()
+
+
 def _y_ranges(monkeypatch):
     """The y range each plot ends its frame with, by title (what is drawn, not what was asked)."""
     from emtk import implot

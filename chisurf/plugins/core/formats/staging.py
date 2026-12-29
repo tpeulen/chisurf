@@ -518,6 +518,7 @@ def open_tttr(
     """
     import tttrlib
 
+    supported_container_types()  # tttrlib's table of formats is filled by one thread
     # When the caller does not specify the correction (apply_lut is None), consult
     # the process-global active-setup context so every read through this single
     # seam is LUT-aware without threading the setup to each call site. Pass
@@ -1035,6 +1036,11 @@ def import_measurement(src, *, out_dir=None, create: bool | None = None):
     return target
 
 
+#: tttrlib fills its table of formats on the first use, without a lock of its own: two threads that
+#: opened their first file at the same moment crashed the program.
+_FORMATS_LOCK = threading.Lock()
+
+
 def supported_container_types() -> tuple:
     """Container types this ``tttrlib`` build accepts.
 
@@ -1045,7 +1051,8 @@ def supported_container_types() -> tuple:
     import tttrlib
 
     try:
-        return tuple(tttrlib.TTTR.get_supported_container_names())
+        with _FORMATS_LOCK:
+            return tuple(tttrlib.TTTR.get_supported_container_names())
     except Exception:  # pragma: no cover - very old tttrlib
         return ("PTU", "HT3", "SPC-130", "SPC-600_256", "SPC-600_4096", _PHOTON_H5)
 

@@ -2318,6 +2318,7 @@ class ChannelDefinitionWidget:
             )
             return
         self.lut_channel()
+        im.align_text_to_frame_padding()
         im.text(tr("Routing channel:"))
         im.same_line()
         im.set_next_item_width(NUMBER_W)

@@ -19,6 +19,7 @@ os.environ.setdefault("CHISURF_SETTINGS_DIR", tempfile.mkdtemp(prefix="chisurf_p
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import numpy as np  # noqa: E402
+from program_window import SCALE, crop, in_a_dock, offscreen_host  # noqa: E402  (fonts, theme and painters of the program's window)
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 FIG = REPO / "docs" / "guides" / "figures"
@@ -93,27 +94,8 @@ def _grab_hydropro() -> None:
     m.exe_prompt = True
     driver.frame(3)
     driver.frame(3)
-    driver.screenshot(FIG / "_hydropro_full.png")
-    from PIL import Image
-
-    full = FIG / "_hydropro_full.png"
-    image = Image.open(full).convert("RGB")
-    full.unlink()
-
-    def title_bar(row: int) -> bool:
-        red, _green, blue = image.getpixel((800, row))
-        return blue > red + 40 and blue > 90
-
-    # The dialog moves with the layout of the window: its lower edge comes from the place of its
-    # buttons, its upper edge is the blue title bar above them.
-    _x, y, _w, h = driver.rect("Close")
-    top = int(y)
-    while top > 0 and not title_bar(top):
-        top -= 1
-    while top > 0 and title_bar(top - 1):
-        top -= 1
-    assert top > 0, "no title bar above the buttons of the dialog"
-    image.crop((326, top - 5, 874, int(y + h) + 12)).save(FIG / "hydropro_exe_dialog.png")
+    x, y, w, h = app.prompt_window.box  # where the dialog was drawn, with its title bar
+    crop(driver.screenshot(), (x, y, x + w, y + h), FIG / "hydropro_exe_dialog.png")
     print("wrote hydropro_exe_dialog.png", flush=True)
     _close(app)
 
@@ -190,8 +172,13 @@ def _grab_assistant() -> None:
         "component if the residuals look structured.",
     )
     history.finish_generation("complete")
+    in_a_dock()
     driver = _driver(app, (980, 720))
+    driver.frame(3)
+    # the calls are folded into one line; the page speaks of what each returned
+    driver.click(next(t for t in driver.painter.strings if t.startswith("[System]")))
     _save(driver, "ai_assistant.png", frames=5)
+    in_a_dock(False)
     _close(app)
 
 
@@ -207,7 +194,9 @@ def _grab_chimol() -> None:
 
     def draw(n=4):
         for _ in range(n):
-            app.draw(RecordingPainter(), 0, 0, *size)
+            painter = RecordingPainter()
+            painter.scale = SCALE  # the viewer draws its frame with the pixels of its host
+            app.draw(painter, 0, 0, *size)
 
     draw(1)
     app._ensure_chimol()
@@ -253,7 +242,6 @@ def _grab_chimol_host() -> None:
     """
     import time
 
-    from emtk.native import NativeHost
     from emtk.testing import RecordingPainter
     from PIL import Image
 
@@ -269,7 +257,7 @@ def _grab_chimol_host() -> None:
     messages = []
     app._chimol_app.cmd.set_error_callback(lambda m: messages.append(m))
     assert app.load_example(), "Load example did nothing"
-    host = NativeHost(app, size=size, backend="offscreen")
+    host = offscreen_host(app, size)
     frame = None
     for _ in range(8):
         frame = host.draw_frame()
@@ -323,14 +311,14 @@ def _grab_export_table() -> None:
         "Last Photon": np.array([row[2] for row in rows], dtype=np.int64),
     }
     data, meta = bursts_from_dataframe(
-        frame, {"sim.spc": tttr}, [StreamDef("green", [0]), StreamDef("red", [1])],
+        frame, {"sim.spc": tttr}, [StreamDef("G|G", [0]), StreamDef("R|G", [1])],
         min_photons=1, return_meta=True,
     )
     fit = h2mm_engines.fit_states(data, 2, n_restarts=1, max_iter=200, seed=0)
     path, _ = h2mm_engines.viterbi(fit, data)
     tables = burst_export.build_tables(
         data, meta, path, np.array([0.25, 0.75]), base_time_s=1e-6, micro_time_ns=0.032,
-        stream_groups=[("green", (0,)), ("red", (1,))],
+        stream_groups=[("G|G", (0,)), ("R|G", (1,))],
     )
     bursts = tables.bursts
     names = column_names(bursts)
@@ -342,7 +330,7 @@ def _grab_export_table() -> None:
 
     binding = TableBinding({"type": "custom", "key": "data_table", "options": {
         "source": "table", "fit_columns": True, "min_column_width": 60}}, Owner())
-    size = (1460, 430)
+    size = (1560, 430)
 
     def gui() -> None:
         vp = im.get_main_viewport()

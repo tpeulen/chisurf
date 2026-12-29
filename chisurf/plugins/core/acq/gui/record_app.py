@@ -2882,6 +2882,8 @@ def _to_pixels(x: np.ndarray, y: np.ndarray, columns: float, how: str = "max"):
 
 #: Detected window edges on the decays (where the data says the windows should be).
 _DETECTED_EDGE = (1.0, 0.55, 0.1, 1.0)
+#: The run's own window edges.
+_WINDOW_EDGE = (0.55, 0.55, 0.55, 1.0)
 
 
 #: Per-input decay colours: the detector's colour, parallel bright, perpendicular dark.
@@ -2997,6 +2999,7 @@ def _plot_decays(
         windows = (exp.setup.get("windows") or {}) if exp is not None else {}
         if windows:
             edges = sorted({float(v) * to_x for r in windows.values() for v in r})
+            implot.set_next_line_style(_WINDOW_EDGE)
             implot.plot_inf_lines(tr("windows"), np.asarray(edges, dtype=float))
         if detected:
             edges = sorted({float(v) * to_x for r in detected.values() for v in r})
@@ -5460,7 +5463,7 @@ class RecordApp(ImApp):
             bursts_only=model.decay_bursts_only,
             micro_res_ns=res_ns,
             per_channel=model.decay_per_channel,
-            colour_of=model.curve_colour,
+            colour_of=model.chosen_colour,
         )
         bottom = im.get_cursor_screen_pos()
         state.rects["live_decays"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))

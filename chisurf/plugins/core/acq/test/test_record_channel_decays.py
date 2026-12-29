@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
+from chisurf.plugins.core.acq.gui.curve_colours import NAMED, hex_rgba
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel, decay_curves
 from chisurf.plugins.core.acq.live import settings_file
 from chisurf.plugins.core.acq.live.setups import Experiment, channel_names
@@ -86,6 +87,13 @@ def test_a_run_keeps_every_input_s_decay_and_draws_it_in_ns(tmp_path, monkeypatc
         ui.draw(3)
         strings = ui.strings()
         assert "time (ns)" in strings and "G (1)" in strings and "R (2)" in strings
+        # each in its detector's colour, not in that of a correlation of the same name
+        green, red = (1.0, 2.0, 3.0, 1.0), (4.0, 5.0, 6.0, 1.0)
+        assert app.model.chosen_colour("G (1)", green) == green
+        assert app.model.chosen_colour("R (2)", red) == red
+        app.model.set_curve_colour("G", "teal")
+        assert app.model.chosen_colour("G (1)", green) == hex_rgba(NAMED["teal"])
+        app.model.set_curve_colour("G", "")
         model.stop()
         end = time.monotonic() + 120
         while model.running and time.monotonic() < end:

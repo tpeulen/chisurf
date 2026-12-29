@@ -26,6 +26,7 @@ for entry in (REPO, REPO / "docs" / "guides"):
 
 from emtk.testing import Driver  # noqa: E402
 from screenshots.emtk_shot import FIG, wait  # noqa: E402
+from screenshots.program_window import picture  # noqa: E402
 
 
 def _grab_quest_demo_result():
@@ -54,7 +55,6 @@ def _grab_quest_analysis():
     from emtk import testing
 
     from chisurf.plugins.quenching_estimator.gui.app import make_app
-    from test.gui.emtk_port_parity import draw_app
 
     size = (1280, 820)
     app = make_app()
@@ -70,8 +70,7 @@ def _grab_quest_analysis():
         driver.frame(2)
 
     def shot(name):
-        painter = draw_app(app, size)
-        (FIG / name).write_bytes(testing.png_encode(painter.width, painter.height, painter.px))
+        picture(app, FIG / name, size)
         print("wrote", name, flush=True)
 
     driver.frame(3)

@@ -155,6 +155,7 @@ class MfdMapPlot(plotbase.Plot):
 
         channels = self.channels()
         if channels:
+            im.align_text_to_frame_padding()
             im.text(tr("Channel"))
             im.same_line()
             current = channels.index(self.channel()) if self.channel() in channels else 0

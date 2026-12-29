@@ -242,6 +242,7 @@ class FusionController:
         im.begin_disabled(self.running)
         if callable(draw_input):
             draw_input()
+        im.align_text_to_frame_padding()
         im.text(tr("TTTR file type"))
         im.same_line()
         im.set_next_item_width(TEXT_WIDTH / 2)

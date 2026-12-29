@@ -473,6 +473,7 @@ class DockingCard(CardShell):
             self.remember("empty_structure")
             return
         if len(s.preview) > 1:
+            im.align_text_to_frame_padding()
             im.text(f"Model {s.preview_index + 1} of {len(s.preview)}")
             im.same_line()
             if im.button(tr("Previous")) and s.preview_index > 0:

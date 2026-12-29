@@ -485,7 +485,10 @@ class FilterPanel:
 
     def chi2_line(self) -> str:
         result = self.m._auto_fit_result
-        return f"Reduced chi2: {result.get('chi2_reduced', '?')}" if result else "No auto-fit yet."
+        if not result:
+            return "No auto-fit yet."
+        chi2 = result.get("chi2_reduced")
+        return f"Reduced chi2: {'?' if chi2 is None else format(float(chi2), '.4g')}"
 
     # -- actions ---------------------------------------------------------------------------------------------- #
     def from_correlator(self):

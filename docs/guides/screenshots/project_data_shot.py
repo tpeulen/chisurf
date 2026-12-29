@@ -28,8 +28,7 @@ from emtk_shot import FIG  # noqa: E402
 
 def _click(driver, app, name: str) -> None:
     driver.frame(2)
-    x, y, w, h = app.form.rects[name]
-    driver.click((x + w / 2, y + h / 2))
+    driver.click(name)
     driver.frame(2)
 
 

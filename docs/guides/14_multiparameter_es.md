@@ -56,7 +56,7 @@ saves the factors with the detector setup. The full workflow is in
 Accurate FRET on a simulated ALEX burst table (two FRET populations,
 E = 0.28 and 0.72, 500 donor-only and 500 acceptor-only bursts; true
 α = 0.08, δ = 0.06, γ = 0.65, β = 1.4) — the test data hold no ALEX/PIE
-measurement. Recovered: α = 0.0800, δ = 0.0589, γ = 0.658, β = 1.389, each a
+measurement. Recovered: α = 0.0800, δ = 0.0600, γ = 0.658, β = 1.391, each a
 *data estimate*, with 488 donor-only and 487 acceptor-only bursts found. The corrected $E$–$S$ plot
 puts the FRET populations at $S \approx 0.5$, donor-only at $S \to 1$ and
 acceptor-only at $S \to 0$.

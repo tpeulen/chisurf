@@ -12,7 +12,7 @@ import numpy as np
 
 from .calibration.measurements import irf_fwhm_ns
 from .fcs import LiveFcs
-from .session import RecordSession
+from .session import SNAPSHOT_WAIT_S, RecordSession
 
 
 class GuidedLiveAnalysis:
@@ -221,7 +221,7 @@ class GuidedRecordSession(RecordSession):
                 ],
             }
             return snap
-        if self._lock.acquire(blocking=False):
+        if self._lock.acquire(timeout=SNAPSHOT_WAIT_S):
             try:
                 self._last_reference_live = self.reference_analysis.snapshot()
             finally:

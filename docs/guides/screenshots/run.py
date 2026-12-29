@@ -27,6 +27,7 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import chisurf.core.settings  # noqa: E402,F401
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
 
 
 def main(argv: list[str]) -> int:

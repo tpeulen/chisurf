@@ -213,10 +213,9 @@ with PtoInspection("measurement.pto") as m:
 ### Wide tables and imported curves
 
 A result with many columns keeps readable headers; the **Data** table scrolls
-horizontally to reach the rest. The inspector is also one page of the file-tools
-hub, beside the TTTR converters:
+horizontally to reach the rest:
 
-![The PTO Inspector in the file-tools hub, a burst table selected and scrolled sideways](figures/pto_inspector_readable_data.png)
+![The PTO Inspector with a burst table selected and scrolled sideways](figures/pto_inspector_readable_data.png)
 
 A decay imported into the container (`import`, kind `analysis_result`) is drawn
 on **Curve** like a computed one:

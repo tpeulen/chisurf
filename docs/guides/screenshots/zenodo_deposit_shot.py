@@ -30,7 +30,7 @@ from emtk_shot import FIG, app_from, wait  # noqa: E402
 SHOTS = (
     ("page.create", "109_zenodo_deposit_create.png", (1280, 1080)),
     ("page.review", "109_zenodo_deposit_review.png", (1280, 350)),
-    ("page.upload", "109_zenodo_deposit_upload.png", (1280, 960)),
+    ("page.upload", "109_zenodo_deposit_upload.png", (1280, 1000)),
 )
 
 

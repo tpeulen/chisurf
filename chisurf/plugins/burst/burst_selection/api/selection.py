@@ -547,6 +547,27 @@ def legacy_output_folder_name(settings: AnalysisSettings) -> str:
     )
 
 
+def _one_line_per_problem(warnings: Iterable[str], files: Iterable[Any]) -> list[str]:
+    """The *warnings* of a search of *files*, a problem that several files share said once.
+
+    A warning about one file begins with its name (``m000.spc: ...``); the others pass unchanged.
+    """
+    from chisurf.core.fluorescence.burst.streams import one_line_per_problem
+
+    names = [Path(str(path)).name for path in files]
+    of_file: dict[str, str] = {}
+    others = []
+    for warning in map(str, warnings):
+        name, _, text = warning.partition(": ")
+        if text and name in names and name not in of_file:
+            of_file[name] = text
+        else:
+            others.append(warning)
+    if len(names) == 1:  # one_line_per_problem leaves the only file's name out
+        return [f"{name}: {text}" for name, text in of_file.items()] + others
+    return one_line_per_problem(of_file, len(names)) + others
+
+
 def _all_containers(paths) -> bool:
     """Return whether every input is already a `.pto` measurement container.
 
@@ -1175,7 +1196,7 @@ def analyze_request(
         output_paths=output_paths,
         output_paths_by_file=output_paths_by_file,
         metadata=metadata,
-        warnings=warnings,
+        warnings=_one_line_per_problem(warnings, request.files),
     )
     if keep_tables:
         combined._tables = tables

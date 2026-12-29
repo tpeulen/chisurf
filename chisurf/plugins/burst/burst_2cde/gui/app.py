@@ -456,7 +456,17 @@ class BurstTwoCdeGui:
                     implot.setup_axis_limits(implot.AXIS_X1, -0.05, 1.05)
                     self._fit_y_once(plot_data["y"])
 
-                    # Interactive draggable threshold line (default 10.0)
+                    # The bursts as a 2D histogram (log counts): thousands of circles were
+                    # unreadable and cost the window a polygon per burst every frame.
+                    grid, (rows, cols), bounds = self._burst_histogram(
+                        plot_data["x"], plot_data["y"]
+                    )
+                    if grid is not None:
+                        implot.plot_heatmap(
+                            "Bursts", grid, rows, cols, 0.0, 0.0, None, bounds[0], bounds[1]
+                        )
+
+                    # Interactive draggable threshold line (default 10.0), over the tiles
                     r_thresh = implot.drag_line_y(
                         0, float(self.threshold_y), col=(240, 140, 30, 220), thickness=2.0
                     )
@@ -467,16 +477,6 @@ class BurstTwoCdeGui:
                         (240, 140, 30, 255),
                         f"Threshold: {self.threshold_y:.1f}",
                     )
-
-                    # The bursts as a 2D histogram (log counts): thousands of circles were
-                    # unreadable and cost the window a polygon per burst every frame.
-                    grid, (rows, cols), bounds = self._burst_histogram(
-                        plot_data["x"], plot_data["y"]
-                    )
-                    if grid is not None:
-                        implot.plot_heatmap(
-                            "Bursts", grid, rows, cols, 0.0, 0.0, None, bounds[0], bounds[1]
-                        )
                     implot.end_plot()
             elif plot_data["kind"] == "hist":
                 if implot.begin_plot(f"{plot_data['ylabel']}##twocde_plot", (w, h)):

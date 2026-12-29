@@ -70,7 +70,7 @@ def draw(notes: list, key: str = "notes") -> None:
     """Draw *notes* at the cursor, wrapped to the available width."""
     from emtk import im
 
-    bold_font = {"family": "sans-serif", "bold": True}
+    bold_font = {"bold": True}  # the bold cut of the interface face
     for index, note in enumerate(notes):
         if isinstance(note, Table):
             columns = len(note.header)

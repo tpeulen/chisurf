@@ -578,3 +578,44 @@ def test_reinitialize_clears_all_scientific_data(shell):
     assert not shell.data.windows
     assert shell.data.session.api.list_datasets() == []
     assert shell.data.session.api.list_fits() == []
+
+
+def test_the_tools_reach_the_fits_of_the_session(isolated, monkeypatch):
+    """Global View lists the session's fits, sets a link the server knows, and hears of a change."""
+    import numpy as np
+
+    import chisurf
+    from chisurf.core.api.fitting_client import get_fitting_client
+    from chisurf.core.data import DataCurve, DataCurveGroup
+    from chisurf.core.fitting.fit import FitGroup
+    from chisurf.core.models.description import tcspc_lifetime
+    from chisurf.emtk.session import start_session
+    from chisurf.plugins.core.globalview.gui.app import make_app
+    from chisurf.server.session import SessionState
+
+    x = np.linspace(0.1, 25, 64)
+    fits = []
+    for name, tau in (("donor", 4.0), ("pair", 2.0)):
+        y = 1000.0 * np.exp(-x / tau) + 1.0
+        curve = DataCurve(x=x, y=y, ey=np.sqrt(y), name=name)
+        fits.append(FitGroup(data=DataCurveGroup([curve], name=name), model_class=tcspc_lifetime))
+    monkeypatch.setattr(chisurf, "fits", fits)
+    session = start_session(state=SessionState(fits=fits))
+    try:
+        view = make_app(remember_layout=False)
+        rows = {(row.fit_index, row.param.name): row for row in view.model.rows}
+        master, follower = rows[0, "t0"], rows[1, "t0"]
+
+        assert view.model.mutator.link(follower, master).get("ok")
+        assert follower.param.link is master.param
+        end = time.monotonic() + 10.0
+        while not view._fits_dirty and time.monotonic() < end:
+            # again and again: the server knows of a new listener only after a moment
+            view.model.mutator.set_value(master, 3.0)
+            session.drain()
+            time.sleep(0.02)
+        assert view._fits_dirty, "the change did not reach the tool"
+        view.close()
+    finally:
+        session.close()
+    assert get_fitting_client() is None

@@ -12,7 +12,7 @@ from emtk.view_form import FormState, draw_sections
 import chisurf
 from chisurf.core.info import __license__, __version__
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import window_size
+from chisurf.plugins.emtk_layout import WINDOW_MARGIN, begin_with_margin, window_size
 
 from .translations import install_translations, tr
 
@@ -147,7 +147,7 @@ class AboutApp(ImApp):
         viewport = im.get_main_viewport()
         self.form.rects.clear()
         lines = getattr(self, "_button_lines", 1)
-        im.begin("##about", (*viewport.pos, *viewport.size))
+        begin_with_margin("##about", (*viewport.pos, *viewport.size))
         if self.logo is not None:
             im.set_cursor_pos_x(max(8.0, (viewport.size[0] - 64) / 2))
             im.image(self.logo, (64, 64))
@@ -155,7 +155,7 @@ class AboutApp(ImApp):
         im.set_cursor_pos_x(max(8.0, (viewport.size[0] - im.calc_text_size(tr("ChiSurf"))[0]) / 2))
         im.text(tr("ChiSurf"))
         im.pop_font_scale()
-        im.set_cursor_pos_x(8.0)
+        im.set_cursor_pos_x(WINDOW_MARGIN[0])
         im.text(tr("Fluorescence Data Analysis"))
         im.separator()
         im.text(tr("Version: {version}").format(version=__version__))
@@ -184,7 +184,7 @@ class AboutApp(ImApp):
             if self.copy_status
             else rows_height
         )
-        im.begin_child((x, y, max(viewport.size[0] - 16, 1), height), scrollable=False)
+        im.begin_child((x, y, max(im.get_content_region_avail()[0], 1), height), scrollable=False)
         try:
             draw_sections(
                 [{**section, "buttons": buttons}, *self.spec["sections"][1:]],

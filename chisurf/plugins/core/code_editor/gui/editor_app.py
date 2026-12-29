@@ -1743,6 +1743,7 @@ class CodeEditorGui:
         self._toggle_row(box, tr("Regex"))
         _, self.find_regex = im.checkbox(tr("Regex") + "##find_regex", self.find_regex)
         im.set_item_tooltip(tr("Read the search text as a regular expression (Python syntax)"))
+        im.align_text_to_frame_padding()
         im.text(tr("Replace"))
         im.same_line()
         im.set_next_item_width(170.0)

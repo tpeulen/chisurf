@@ -98,7 +98,7 @@ restores it) and **Export results...** writes the filters.
 :width: 100%
 
 The built-in example (two lifetimes with scatter and afterpulse) after **Auto-fit** with 2
-components and **Unmix**: 1.16 ns (66 %) and 3.38 ns (34 %), χ²ᵣ = 1.04. The nuisance
+components and **Unmix**: 1.16 ns (67 %) and 3.38 ns (33 %), χ²ᵣ = 1.04. The nuisance
 terms (afterpulse, scatter/IRF; grey, dashed) are fitted alongside but are not species.
 ```
 

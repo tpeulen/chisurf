@@ -7,10 +7,10 @@
     "status": "ai-reviewed"
   },
   "anisotropy_g_factor.md": {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "ac999f85307305c3dc7e0e21e6351635cf0e60e2761895a39a4a5f245abf14ef",
+    "sha256": "8a4f3dccc73dc74327a119b0ae415ea72837e2a426d784cdb2b3c7245393c05b",
     "status": "ai-reviewed"
   },
   "anisotropy_wizard.md": {

@@ -13,8 +13,11 @@ import time
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 FIG = REPO / "docs" / "guides" / "figures"
-if str(REPO) not in sys.path:
-    sys.path.insert(0, str(REPO))
+for _path in (str(REPO), str(pathlib.Path(__file__).resolve().parent)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
 
 
 def wait(driver, done, timeout: float = 120.0) -> None:
@@ -28,11 +31,18 @@ def wait(driver, done, timeout: float = 120.0) -> None:
     driver.frame(3)
 
 
+def park(driver) -> None:
+    """Take the pointer out of the window: no tooltip and no lit button in the picture."""
+    driver.hover((-20.0, -20.0))
+    driver.frame(2)
+
+
 def render(app, name: str, size=(1400, 860), driver=None):
     """Write the app's settled frame to ``FIG / name`` and return the driver."""
     from emtk.testing import Driver
 
     driver = driver or Driver(app, size)
+    park(driver)
     driver.settle()
     driver.frame(2)
     driver.screenshot(FIG / name)
@@ -45,6 +55,32 @@ def app_from(plugin_id: str):
     from chisurf.emtk.plugins import load_plugin
 
     return load_plugin(plugin_id, persist=False)
+
+
+def hand_over(app, plugin_id: str, *paths, kind: str = "", name: str = "") -> list[str]:
+    """Give *paths* to the tool as the Datasets workspace does; returns the uids of their rows.
+
+    Every path becomes a dataset of the workspace (of *kind*, by default the first the tool takes)
+    and goes to the receiver its manifest names, so the picture shows the row in the tool's Input
+    section, as after *Use selected*.
+    """
+    import importlib
+
+    from chisurf.core.plugin.workspace_input import register_result
+    from chisurf.emtk.plugins import manifest
+
+    entry = manifest(plugin_id)["accepts"][0]
+    inputs = entry["from_workspace"]
+    rows = [
+        register_result(str(path), kind=kind or inputs["kinds"][0], name=name) for path in paths
+    ]
+    uids = [str(getattr(row, "unique_identifier", "") or "") for row in rows]
+    values = [str(path) for path in paths]
+    module, receiver = entry["receive"].split(":")
+    getattr(importlib.import_module(module), receiver)(
+        app, {inputs["key"]: values if inputs.get("many") else values[0], "datasets": uids}
+    )
+    return uids
 
 
 def simulated_alex_table(path, *, gamma, alpha, beta, delta, efficiencies=(0.28, 0.72), seed=7,
@@ -96,7 +132,7 @@ def accurate_fret_calibrated(table, size=(1400, 860), n_bootstrap=20, tau_d0=4.0
     driver.frame(3)
     app.model.donor_lifetime, app.model.forster_radius = tau_d0, r0
     app.model.n_bootstrap = n_bootstrap
-    app.on_paths_dropped([str(table)])
+    hand_over(app, "accurate_fret", table, kind="table")
     driver.frame(3)
     app.controller.run()
     wait(driver, lambda: (app.controller.poll(), not app.controller.running)[1], timeout=600)

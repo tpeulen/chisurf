@@ -59,7 +59,7 @@ with known factors.
 The window after *Calibrate* on a simulated ALEX table with
 α = 0.08, δ = 0.06, γ = 0.65, β = 1.40 (two FRET populations, donor- and
 acceptor-only): the channel mapping on the left, the **Report** (α 0.0800,
-δ 0.0589, γ 0.658, β 1.389) top right and the E–S populations below. The
+δ 0.0600, γ 0.658, β 1.391) top right and the E–S populations below. The
 *Correction factors* tab lists the same factors with their uncertainty and origin.
 ```
 

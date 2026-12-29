@@ -65,16 +65,17 @@ itself — names, units, ranges, choices, which are per input — and Record bui
 the device's panel from that description, so nothing is left out and a setting
 a newer phacq adds appears without a ChiSurf change.
 
-**Standard or Advanced — one switch for all the hardware.** **Advanced**, under the
-settings choice at the top of **Acquisition**, is off by default: the Standard view
-shows what a measurement needs — the laser's intensity, pulsed switch and soft
-lock, the shutters' checkboxes and the power-diode reading, the run. Ticking it
-adds, everywhere at once, the settings each phacq driver marks as expert
+**Standard or Advanced — one switch for all the hardware.** The choice on the run bar,
+beside the kind of measurement, starts at **Standard**: that view shows what a measurement
+needs — each laser head's intensity and its **On** box, the shutters' checkboxes and the
+power-diode reading, the run. **Advanced** adds, everywhere at once, the settings each
+phacq driver marks as expert
 (``"advanced": true`` in its schema): the TCSPC unit's thresholds, shifts, timing
-and markers; the laser's repetition rate, head type and slot; the shutters'
+and markers; the laser's soft lock, pulsed switch, repetition rate, head type and slot; the shutters'
 reported state and the diode averaging; the simulator's sample and instrument
 realism. A loaded settings file or profile sets them either way, and they stay as
-calibrated. With **Advanced** on, the TCSPC device's settings start folded by group — the sync,
+calibrated. In **Advanced**, one table holds the level, the edge and the offset of the
+sync and of every input; below it the TCSPC device's settings start folded by group — the sync,
 each input on its own fold, timing, markers and outputs (for a B&H card its CFD, sync, TAC, timers and FIFO mode).
 An edit is sent at once, between runs; a value the device refuses is named in
 the status line and nothing of that edit is applied. The values are saved in
@@ -84,11 +85,12 @@ the acquisition settings file (``device.settings``, phacq's names).
 :name: fig-65-record-device
 :width: 60%
 
-A MultiHarp 150 8N in Record's TCSPC device panel: its settings start folded
-by group — sync, timing, markers, outputs, then one fold per input.
+A MultiHarp 150 8N in Record's TCSPC device panel (Advanced): the trigger of the sync and
+of every input in one table, below it all settings, folded by group — sync, timing,
+markers, outputs, then one fold per input.
 ```
 
-**The laser.** Under **Laser**, a Sepia II shows its own switches, which act at
+**The laser.** Under **Laser**, a Sepia II shows its own switches in **Advanced**, which act at
 once: the **Soft lock** (on: every output off) and, per laser head, **Pulsed**
 (off: continuous wave), the **Repetition rate** (the head's own oscillator, 80
 MHz / 2ⁿ, or an external trigger edge) and the **Intensity**. Connecting locks
@@ -99,8 +101,9 @@ sequencer) is not driven by phacq yet.
 :name: fig-65-record-laser
 :width: 60%
 
-A Sepia II in Record's Laser panel (phacq's simulated unit): soft lock, and the
-first laser head's pulsed switch, repetition rate and intensity.
+A Sepia II in Record's Laser panel (phacq's simulated unit, Advanced): the head's intensity
+and **On** box, the soft lock, and the first laser head's repetition rate, pulsed switch and
+intensity.
 ```
 
 ## Profiles
@@ -222,8 +225,8 @@ FRET efficiency and the mean arrival time per bin.
 :name: fig-65-points-running
 :width: 100%
 
-Point 3 of 3 recording: its live trace with the bleach threshold; the points done
-already carry their results.
+Point 3 of 3 recording: its trace grows while it is measured, with the bleach threshold as an
+orange line; the points done already carry their results.
 ```
 
 Each point is a recording of its own in Datasets (SymPhoTime's point header:

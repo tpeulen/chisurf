@@ -24,6 +24,7 @@ for path in (str(REPO), str(pathlib.Path(__file__).parent)):
     if path not in sys.path:
         sys.path.insert(0, path)
 
+import program_window  # noqa: E402
 from shell_emtk import Shell  # noqa: E402
 
 #: The IBH decay's scoring range (channels): from the rise to before the tail's noise floor.
@@ -160,14 +161,12 @@ class ManualShell(Shell):
 
     def save(self, name: str, crop=None) -> pathlib.Path:
         """Write the window (or the pixel box *crop*) to ``docs/manual/figures/<name>``."""
-        from PIL import Image
-
         OUT.mkdir(parents=True, exist_ok=True)
         path = OUT / name
         self.driver.frame(3)
         self.driver.screenshot(path)
         if crop is not None:
-            Image.open(path).convert("RGB").crop(tuple(int(v) for v in crop)).save(path)
+            program_window.crop(path, crop)
         print("wrote", name, flush=True)
         return path
 
@@ -193,12 +192,12 @@ class ManualShell(Shell):
         x, y, w, h = box
         return self.save(name, crop=(x, y + skip, x + w, y + h))
 
-    def stack(self, name: str, images, labels=None, vertical: bool = True, gap: int = 14) -> pathlib.Path:
+    def stack(self, name: str, images, labels=None, vertical: bool = True, gap: int = 14 * program_window.SCALE) -> pathlib.Path:
         """Write the PNGs *images* (paths) one under (or beside) the other, each with a label, to ``name``."""
         from PIL import Image, ImageDraw, ImageFont
 
         tiles = [Image.open(p).convert("RGB") for p in images]
-        pad = 32 if labels else 0
+        pad = 32 * program_window.SCALE if labels else 0
         if vertical:
             width = max(i.width for i in tiles)
             height = sum(i.height + pad for i in tiles) + gap * (len(tiles) - 1)
@@ -208,13 +207,13 @@ class ManualShell(Shell):
         sheet = Image.new("RGB", (width, height), (24, 24, 28))
         draw = ImageDraw.Draw(sheet)
         try:
-            font = ImageFont.load_default(size=20)
+            font = ImageFont.load_default(size=20 * program_window.SCALE)
         except TypeError:  # an old Pillow has one size
             font = ImageFont.load_default()
         x = y = 0
         for index, tile in enumerate(tiles):
             if labels:
-                draw.text((x + 6, y + 6), labels[index], fill=(235, 235, 235), font=font)
+                draw.text((x + 6 * program_window.SCALE, y + 6 * program_window.SCALE), labels[index], fill=(235, 235, 235), font=font)
             sheet.paste(tile, (x, y + pad))
             if vertical:
                 y += tile.height + pad + gap

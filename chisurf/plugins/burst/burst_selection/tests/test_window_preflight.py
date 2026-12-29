@@ -67,3 +67,18 @@ def test_the_preview_offers_the_detected_windows(demo):
     model.settings_changed = lambda: None
     assert model.use_detected_windows()
     assert model.windows["prompt"][0] < 2e-9 / 32e-12 < model.windows["prompt"][1]
+
+
+def test_a_problem_of_many_files_is_said_once():
+    """Ten files searched with one incomplete setup filled the window with the same two sentences."""
+    from chisurf.plugins.burst.burst_selection.api.selection import _one_line_per_problem
+
+    files = [f"/data/m00{i}.spc" for i in range(4)]
+    text = "The windows do not say which channel width they are in."
+    said = [f"m00{i}.spc: {text}" for i in range(3)] + ["MMFDB archival refused: locked"]
+    assert _one_line_per_problem(said, files) == [
+        f"{text} (3 of 4 files; the numbers are those of m000.spc.)",
+        "MMFDB archival refused: locked",
+    ]
+    assert _one_line_per_problem(said[:1], files) == said[:1]
+    assert _one_line_per_problem(said[:1], files[:1]) == said[:1]

@@ -27,7 +27,7 @@ from typing import Any, Callable
 import numpy as np
 
 from .scanner import ScannerBackend, ScanSettings
-from .session import RecordSession, RunResult
+from .session import SNAPSHOT_WAIT_S, RecordSession, RunResult
 
 _log = logging.getLogger(__name__)
 
@@ -280,7 +280,7 @@ class PointRecordSession(RecordSession):
     def point_trace(self) -> dict[str, Any]:
         """The live trace of this point: photons per detector per bin, the mean micro time per
         bin, and the bleach rule's level, threshold and call."""
-        if not self._lock.acquire(blocking=False):
+        if not self._lock.acquire(timeout=SNAPSHOT_WAIT_S):
             return self._last_point_trace or {
                 "index": self.index,
                 "point": self.point,

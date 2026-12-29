@@ -112,8 +112,8 @@ fits every burst.
 :width: 100%
 
 Step 3 after **1. Auto IRF/background**: the model *PhotonMLE (global lifetime and anisotropy)* on
-the photons of `G|G` in the bursts of the first file, VV then VH. τ = 2.06 ns
-with 12 % background, 2I* = 0.87. The rotation time ends at its lower limit: with G = 1 and
+the photons of `G|G` in the bursts of the first file, VV then VH. τ = 2.07 ns
+with 12.5 % background, 2I* = 0.98. The rotation time ends at its lower limit: with G = 1 and
 no reference measurement, the anisotropy of this short decay is not determined.
 ```
 

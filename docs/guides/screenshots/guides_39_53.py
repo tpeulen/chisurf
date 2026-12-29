@@ -11,7 +11,7 @@ import pathlib
 import tempfile
 
 import numpy as np
-from common import _SPC_FILE, FIG, _pump  # noqa: F401,E402
+from common import _SPC_FILE, FIG  # noqa: F401,E402
 
 
 def _quadratic_fit_39(sample=True):
@@ -158,9 +158,7 @@ def _grab_39_structure_whatif():
     graph = PosteriorGraphPlot(fit)
     graph.update()
     graph.tabs.select(0)  # Structure
-    host = _page_host(graph)
-    _pump(0.3)
-    host.grab().save(str(out / "posterior_graph_structure.png"))
+    _page_driver(graph).screenshot(out / "posterior_graph_structure.png")
     print("wrote posterior_graph_structure.png", flush=True)
 
     fit = _weak_component_fit_39()
@@ -169,9 +167,7 @@ def _grab_39_structure_whatif():
     page.set_parameter(page.parameters.index("t"))
     page.set_held(1.0)
     page._check_exact()
-    host = _page_host(page, 1050, 740)
-    _pump(0.5)
-    host.grab().save(str(out / "whatif_non_gaussian.png"))
+    _page_driver(page, 1050, 740).screenshot(out / "whatif_non_gaussian.png")
     print("wrote whatif_non_gaussian.png", page._validity, flush=True)
 
 

@@ -718,6 +718,18 @@ def test_time_slider_updates_dt_and_decay_from_completed_bursts(model, monkeypat
     assert model.dt_curves()["selected"][0].tolist() == [4, 5]
 
 
+def test_the_line_of_the_selected_photons_stops_between_two_bursts(model, monkeypatch):  # noqa: F811
+    """Drawn as one line, the last photon of a burst was joined to the first one of the next, over
+    photons that no burst holds."""
+    selected = np.array([0, 1, 1, 0, 0, 1, 1, 1, 0], dtype=bool)
+    _diagnostic(model, _Trace(n=selected.size), selected)
+    model.window_length_s = 0.0
+    monkeypatch.setattr(type(model), "_burst_intervals", lambda self: np.array([[1, 2], [5, 7]]))
+    index, d_t = model.selected_dt_line()
+    np.testing.assert_array_equal(index, [1, 2, np.nan, 5, 6, 7])
+    np.testing.assert_array_equal(np.isnan(d_t), np.isnan(index))
+
+
 def test_slider_reuses_macro_times_and_limits_selection_to_visible_photons(model, monkeypatch):  # noqa: F811 - the fixture
     class Photons:
         header = _Header(0.001)

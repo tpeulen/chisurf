@@ -38,10 +38,10 @@ and **Help**, which opens the formulas.
 :width: 90%
 
 The F-test loaded from two real fits of the donor-only decay with
-**From fit**: one exponential ($\chi^2_r = 11.12$, $\nu = 422$) against two
+**From fit**: one exponential ($\chi^2_r = 11.13$, $\nu = 422$) against two
 ($\chi^2_r = 6.16$, $\nu = 420$), confidence 1.00000. The $\chi^2$-max panel
 holds the two-exponential fit: at 95 % for 5 parameters, $\chi^2_\text{max} =
-6.324$.
+6.323$.
 ```
 
 ### Load the numbers

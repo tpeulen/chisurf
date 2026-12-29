@@ -142,3 +142,38 @@ def test_an_unused_cache_is_let_go(measurement, monkeypatch):
     staging._release_idle()
     assert derived == ["cleared"]
     assert not staging._TTTR_CACHE and staging._idle_timer is None
+
+
+@pytest.mark.parametrize("routine", [None, "SPC-130"])
+def test_two_threads_do_not_fill_the_format_table_at_once(tmp_path, monkeypatch, routine):
+    """tttrlib fills its table of formats on the first use, without a lock: two tools that opened
+    their first file at the same moment crashed the program."""
+    import threading
+    import time
+
+    import tttrlib
+
+    source = staging.Path(__file__).parents[1] / "data" / "tttr" / "BH" / "132" / "BH_SPC132.spc"
+    real, inside, together = tttrlib.TTTR.get_supported_container_names, [], []
+
+    def names():
+        inside.append(1)
+        together.append(len(inside))
+        time.sleep(0.02)
+        inside.pop()
+        return real()
+
+    monkeypatch.setattr(tttrlib.TTTR, "get_supported_container_names", staticmethod(names))
+    read = []
+    threads = [
+        threading.Thread(
+            target=lambda: read.append(staging.open_tttr(source, routine, cache=False))
+        )
+        for _ in range(4)
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert len(read) == 4 and len(together) >= 4
+    assert max(together) == 1

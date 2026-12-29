@@ -14,6 +14,9 @@ from __future__ import annotations
 import pathlib
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from program_window import crop, picture  # noqa: E402  (fonts, theme and painters of the program's window)
+
 #: ndX's checkout, put on the path when ndX is not installed.
 NDX = pathlib.Path(__file__).resolve().parents[3] / "modules" / "ndxplorer"
 
@@ -61,9 +64,12 @@ def axes(driver, x: str, y: str, z: str = None) -> None:
             driver.step({"op": "axis", "axis": axis, "name": name})
 
 
-def save(image, fig: pathlib.Path, name: str) -> None:
-    """Write a PIL *image* into the guide figures."""
-    image.save(str(fig / name))
+def save(driver, fig: pathlib.Path, name: str, box=None) -> None:
+    """Write the window of *driver* (or the *box* ``(x, y, w, h)`` of it) into the guide figures."""
+    picture(driver.app, fig / name, driver.size, away=False)
+    if box is not None:
+        x, y, w, h = box
+        crop(fig / name, (x, y, x + w, y + h))
     print("wrote", name)
 
 
@@ -96,10 +102,7 @@ def grab_view_menu_rank(fig: pathlib.Path) -> None:
     driver.click("View")
     driver.frame(2)
     shot = fig / "ndxplorer_view_menu_rank.png"
-    driver.screenshot(shot)
-    from PIL import Image
-
-    Image.open(shot).crop((0, 0, 560, 260)).save(shot)
+    crop(driver.screenshot(), (0, 0, 560, 260), shot)
     print("wrote", shot.name)
 
 

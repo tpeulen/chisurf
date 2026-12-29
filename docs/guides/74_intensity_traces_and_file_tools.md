@@ -35,7 +35,7 @@ The intensity trace of an smFRET measurement on freely diffusing molecules
 the `R|G` detector, the `G|G` detector, their sum, each with its count histogram on the
 right; the decoded two-state HMM path with its occupancy; the per-bin fraction
 $n_\mathrm{red}/(n_\mathrm{red}+n_\mathrm{green})$ with its histogram per state.
-The bursts are the bright state. Right: the dwell times of the two states.
+The bursts are the bright state. Below the traces: the dwell times of the two states.
 ```
 
 ### Load and bin

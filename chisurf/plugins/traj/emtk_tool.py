@@ -496,6 +496,7 @@ class TrajToolApp(TourTarget, ImApp):
         label_w = self.label_column()
         button_w = im.get_frame_height() + 6.0
         for path_field in self.paths:
+            im.align_text_to_frame_padding()
             im.text(path_field.label)
             im.same_line(label_w)  # the paths start in one column
             im.set_next_item_width(max(80.0, width - label_w - button_w - 8.0))

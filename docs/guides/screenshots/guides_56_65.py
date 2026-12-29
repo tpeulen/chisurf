@@ -146,6 +146,8 @@ def _grab_59_console():
     shell.docks.focus(READ_KEY)
     driver.frame(2)
     driver.click("read.use_demo")
+    settle(idle)
+    shell.docks.focus(READ_KEY)  # filling the form may bring another dock to the front
     driver.frame(2)
     driver.click("read.load")
     settle(lambda: idle() and any(r["name"] == "fcs_demo" for r in data.datasets.datasets))
@@ -270,8 +272,7 @@ def _grab_65_record_devices(out=None):
     ``tests/data/mh150_t3_live.txt``), shown under the unit's name; the Sepia II is phacq's
     simulated unit. Written to docs/guides/figures (or *out*).
     """
-    from emtk.export import save_png
-    from PIL import Image
+    from program_window import crop, picture
 
     from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
     from chisurf.plugins.core.acq.live import devices
@@ -294,21 +295,21 @@ def _grab_65_record_devices(out=None):
         app = RecordApp(model)
         try:
             ui = Driver(app, size)
+            model.disconnect_instrument_simulator()  # the program starts with the simulated setup
             model.source_kind, model.device_index = "device", mh.key
-            model.advanced = True  # the settings form sits behind Advanced
+            model.ui_mode = "advanced"  # the devices' own settings are not in Standard
+            assert model.ui_mode_changed()
             ui.draw(2)
             assert model.connect_device(), model.device_text
             app.focus_dock("acquisition")
             ui.draw(4)
             full = out / "_record_full.png"
-            save_png(app, str(full), size=size)
-            Image.open(full).crop((0, 218, 450, 560)).save(out / "65_record_device.png")
+            crop(picture(app, full, size), (0, 172, 449, 640), out / "65_record_device.png")
             model.laser_kind = "sepia"
             assert model.connect_laser(), model.laser_detail
             app.focus_dock("laser")
             ui.draw(4)
-            save_png(app, str(full), size=size)
-            Image.open(full).crop((0, 30, 450, 330)).save(out / "65_record_laser.png")
+            crop(picture(app, full, size), (0, 34, 449, 366), out / "65_record_laser.png")
             full.unlink()
         finally:
             app.close()

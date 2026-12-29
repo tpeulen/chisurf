@@ -43,13 +43,10 @@ def breakout():
 
 def ribbon():
     """Render games_ribbon.png: the Tools tab, where Games is a group of five buttons."""
-    from emtk.testing_realistic import RealisticDriver
+    from docs.guides.screenshots.shell_emtk import Shell
 
-    from chisurf.emtk.main_app import EmtkShellApp
-
-    shell = EmtkShellApp(loader=lambda plugin_id: None, console_history=False, console_session_file=False)
-    driver = RealisticDriver(shell, (1440, 900), real_painter=True)
-    driver.frame(3)
+    shell = Shell((1440, 900))
+    driver = shell.driver
     driver.click("ribbon.tab.Tools")
     driver.frame(3)
     driver.click("ribbon.group.Tools.Games")

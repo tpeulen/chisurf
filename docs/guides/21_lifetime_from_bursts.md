@@ -48,9 +48,9 @@ start, open the measurement, apply its detector definition and **Compute** again
 :width: 100%
 
 Extraction on the 130,507-photon known-prompt stream with a clean
-reader definition. The histogram peak is near 2 ns; the **Prompt** column
-reports rising-edge positions of 1.968 and 1.941 ns. Estimated background
-rates near 1.993 kHz do not exactly recover the simulated 2.5 kHz input.
+reader definition. The **Prompt** column gives 1.999 ns for both detectors, where
+the simulated pulse is (2 ns). The background rates are 2.498 kHz (`G|G`) and
+2.474 kHz (`R|G`); the simulated rate is 2.5 kHz.
 ```
 
 The **Burst IRF & Background** tool estimates detector patterns from photons
@@ -659,24 +659,25 @@ also be loaded through the normal burst-file selector.
 :name: fig-21-burst-mle
 :width: 100%
 
-Burst MLE on `m000.bur` of the BH SPC-132 sample folder (`G|G` = routing
-0/8, `R|G` = 1/9), after **Auto IRF**: binning 32, window 15:116, and a Fit23 of
-all selected `G|G` photons at τ = 2.103 ns (γ, r₀, ρ fixed). Right: the VV|VH
-decays (white), the Gaussian IRF (red), the non-burst background (blue) and the
-model (green); top, the weighted residuals.
+Burst MLE on `m000` of the BH SPC-132 sample folder (`G|G` = routing 0/8, `R|G` =
+1/9), after **1. Auto IRF/background**: binning 32, window 15:116, and a PhotonMLE fit of
+all selected `G|G` photons at τ = 2.289 ns (r₀ and the shifts fixed), χ²ᵣ = 2.44. Right:
+the VV and VH decays (orange), the Gaussian IRF (red), the background of the fit (blue) and
+the model (green); top, the weighted residuals.
 ```
 
-The status line says what the Auto IRF did and that a measured IRF/background
-gives better lifetimes: the Gaussian stand-in leaves the systematic residual on
-the rising edge seen here.
+A measured IRF and background give better lifetimes: the Gaussian stand-in leaves the
+systematic residual on the rising edge seen here.
 
 ```{figure} figures/21_burst_mle_model_selection.png
 :name: fig-21-burst-mle-model-selection
 :width: 100%
 
-The same `m000.bur` (`G|G` = routing 0/8) with **Fit model** switched to Fit24:
-the parameter table then holds `tau1`, `gamma`, `tau2`, `A2`, `offset`. `A2`
-fits to zero here — no evidence for a second lifetime.
+The same data with **Fit model** switched to *Bi-exponential (Fit24)*: the parameter table then
+holds `tau1`, `gamma`, `tau2`, `A2`, `offset`. A small second component (`A2` 0.044 at 8.1 ns)
+beside τ₁ = 1.83 ns halves χ²ᵣ, from 2.44 to 1.22. 8.1 ns is longer than the lifetime of the
+donor alone, so this is not a second FRET state: most likely the second term takes up what the
+estimated IRF and background leave over. Measure them before reading more into it.
 ```
 
 ```{figure} figures/21_burst_mle_synthetic_demo.png

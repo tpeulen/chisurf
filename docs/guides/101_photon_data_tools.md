@@ -57,7 +57,7 @@ outlier file.
 :name: fig-photon-data-count-rate
 :width: 100%
 
-Count Rate Analysis on its own after **Calculate** on three SPC-132 dsDNA files (`m000.spc`–`m002.spc`). Detector `green`
+Count Rate Analysis on its own after **Calculate** on three SPC-132 dsDNA files (`m000.spc`–`m002.spc`). Detector `G|G`
 reads routing channels 0 and 1 with the SPC-130 reading routine: 1.18 ± 0.07 kHz over 196.96 s, 231 669 photons.
 ```
 

@@ -710,6 +710,7 @@ class GFactorApp(TourTarget, ImApp):
 
     def draw_decays(self, box):
         opts = self.get_decay_options()
+        im.align_text_to_frame_padding()
         im.text(tr("Decay:"))
         im.same_line()
         im.set_next_item_width(170.0)
@@ -847,6 +848,7 @@ class GFactorApp(TourTarget, ImApp):
             im.text_wrapped(tr("The anisotropy r(t) of the loaded decays appears here."))
             return
         opts = self.get_decay_options()
+        im.align_text_to_frame_padding()
         im.text(tr("Decay:"))
         im.same_line()
         im.set_next_item_width(170.0)
@@ -922,6 +924,7 @@ class GFactorApp(TourTarget, ImApp):
             )
             return
         opts = self.get_decay_options()
+        im.align_text_to_frame_padding()
         im.text(tr("Decay:"))
         im.same_line()
         im.set_next_item_width(170.0)

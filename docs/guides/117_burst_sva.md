@@ -88,9 +88,9 @@ anisotropy.
 :alt: Burst cleanup on the ALEX Suite example: histograms of |TGX-TRR|, ALEX-2CDE, log photons and duration, each with a red upper fence
 :width: 100%
 
-**Clean up** on the same run: 363 bursts have 0.3 ≤ S ≤ 0.75 and 327 (90.1 %) are kept. Red: the
+**Clean up** on the same run: 363 bursts have 0.3 ≤ S ≤ 0.75 and 315 (86.8 %) are kept. Red: the
 upper Tukey fence of each quantity. Bursts above 0.124 ms in |T_GX − T_RR| (6), 9.9 in ALEX-2CDE
-(19) and 1.64 ms in duration (22) go, and the 5 of SVA class 0; the photon fence (895) removes
+(19) and 1.64 ms in duration (22) go, and the 22 of SVA class 0 (windows of 0.2 ms, as in the figure above); the photon fence (895) removes
 none. A burst can fail more than one cut.
 ```
 

@@ -18,6 +18,7 @@ from __future__ import annotations
 import os
 import pathlib
 import shutil
+import sys
 import tempfile
 import time
 
@@ -28,6 +29,9 @@ import numpy as np  # noqa: E402
 
 os.environ.setdefault("CHISURF_SETTINGS_DIR", tempfile.mkdtemp(prefix="chisurf_grab_settings_"))
 import chisurf.core.settings  # noqa: E402,F401
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "screenshots"))
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
 
 FIG =pathlib.Path(__file__).parent / "figures"
 FIG.mkdir(exist_ok=True)
@@ -75,12 +79,10 @@ def _grab_parameter_link_menu():
     table with *Link N to* and the second fit expanded, then the Analysis dock and
     the open menu are cropped out of the 1500x950 shell.
     """
-    import io
     import sys
 
-    from PIL import Image
-
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+    from program_window import crop
     from screenshots.shell_driver import idle, shell
 
     from chisurf.core.experiments.fcs.demo import DEMO, make_demo
@@ -111,8 +113,7 @@ def _grab_parameter_link_menu():
     driver.frame(4)
     driver.hover((1400.0, 900.0))
     driver.frame(3)
-    image = Image.open(io.BytesIO(driver.screenshot()))
-    image.crop((0, 520, 1000, 950)).save(FIG / "parameter_link_menu.png")
+    crop(driver.screenshot(), (0, 520, 1000, 950), FIG / "parameter_link_menu.png")
     app.close()
     print("wrote parameter_link_menu.png")
 
@@ -144,21 +145,19 @@ def _grab_burst_browser():
 
 
 def _grab_2cde_tool():
-    """Grab the native FRET-2CDE window on the plugin's demo folder (static and dynamic bursts)."""
+    """Grab the native FRET-2CDE window on the burst tools' example (static and dynamic bursts)."""
     from emtk.testing import Driver
     from screenshots.emtk_shot import app_from, wait
 
-    from chisurf.plugins.burst.burst_2cde.tests.demo_folder import build
-
-    folder = build(pathlib.Path(tempfile.mkdtemp(prefix="2cde_")) / "measurement")
     app = app_from("burst_2cde")
     driver = Driver(app, (1100, 720))
     driver.frame(3)
-    app.model.donor_channels_text, app.model.acceptor_channels_text = "0", "1"
-    app.controller.on_paths_dropped([folder])
-    driver.frame(2)
-    app.controller.run()
-    wait(driver, lambda: not app.controller.running, timeout=300)
+    driver.click("workspace_input_example")
+    wait(driver, lambda: app.model.folder and not app.controller.running, timeout=300)
+    if app.model.df is None:
+        app.controller.run()
+        wait(driver, lambda: not app.controller.running, timeout=300)
+    assert app.model.df is not None, app.model.status_text
     driver.hover((12.0, 708.0))
     driver.frame(2)
     driver.screenshot(FIG / "burst_2cde_tool.png")
@@ -193,7 +192,7 @@ def _grab_drift_tool():
     would make an honest but entirely uninformative screenshot.
     """
     from emtk.testing import Driver
-    from screenshots.emtk_shot import FIG, app_from, wait
+    from screenshots.emtk_shot import FIG, app_from, hand_over, wait
 
     from chisurf.plugins.core.formats.image import imwrite
 
@@ -212,8 +211,9 @@ def _grab_drift_tool():
     app = app_from("img_drift")
     driver = Driver(app, (1400, 820))
     driver.frame(2)
-    _emtk_enter(driver, "filename", path)
+    hand_over(app, "img_drift", path)
     wait(driver, lambda: not app.job.busy)
+    assert app.model.filename, "the stack did not reach the tool"
     _emtk_park(driver)
     driver.screenshot(FIG / "drift_workspace.png")
     print("wrote drift_workspace.png", flush=True)
@@ -221,15 +221,12 @@ def _grab_drift_tool():
     app.docks.focus("Projection")
     driver.frame(4)
     _emtk_park(driver)
-    from PIL import Image
+    from program_window import crop
 
-    shot = FIG / "drift_projection.png"
-    driver.screenshot(shot)
-    image = Image.open(shot)
+    shot = driver.screenshot()
     for name, box in (("drift_before.png", (565, 20, 972, 810)), ("drift_after.png", (975, 20, 1385, 810))):
-        image.crop(box).save(FIG / name)
+        crop(shot, box, FIG / name)
         print("wrote", name, flush=True)
-    shot.unlink()
 
 
 def _grab_precision_tool():
@@ -336,8 +333,10 @@ def _grab_tracking_tool():
     model.max_distance = 4.0
     model.min_track_length = 15
     model.n_bootstrap = 150
+    driver.frame(3)  # the line that asked for a movie is gone: the buttons moved up
     driver.click("track")
     wait(driver, lambda: not app.job.busy)
+    assert model.result is not None, model.status_line
     _emtk_park(driver)
     driver.screenshot(FIG / "tracking_workspace.png")
     print("wrote tracking_workspace.png", flush=True)
@@ -351,7 +350,7 @@ def _grab_tracking_tool():
 def _grab_coloc_tool():
     """Grab the colocalization workspace and its intensity scatter (guide 38)."""
     from emtk.testing import Driver
-    from screenshots.emtk_shot import FIG, app_from, wait
+    from screenshots.emtk_shot import FIG, app_from, hand_over, wait
 
     source = pathlib.Path("test/data/clsm/PQ_Olympus_MFIS.ht3")
     if not source.is_file():
@@ -364,13 +363,13 @@ def _grab_coloc_tool():
         {
             "name": "confocal",
             "detectors": {
-                "green": {"chs": [0, 1], "micro_time_ranges": []},
-                "red": {"chs": [4, 5], "micro_time_ranges": []},
+                "G|G": {"chs": [0, 1], "micro_time_ranges": []},
+                "R|G": {"chs": [4, 5], "micro_time_ranges": []},
             },
         }
     )
-    app.model.filename = str(source)
-    app.model.channel_a, app.model.channel_b = "green", "red"
+    hand_over(app, "img_coloc", source)
+    app.model.channel_a, app.model.channel_b = "G|G", "R|G"
     app.model.auto_background = True
     app.model.ccf_max_shift = 12
     app.start()
@@ -436,12 +435,12 @@ def _grab_accurate_fret_tool():
 
     A simulated ALEX table with known factors (alpha 0.08, delta 0.06, gamma 0.65, beta 1.4).
     """
-    from PIL import Image
     from screenshots.emtk_shot import (
         accurate_fret_calibrated,
         show_tabs,
         simulated_alex_table,
     )
+    from program_window import crop
 
     table = simulated_alex_table(
         pathlib.Path(tempfile.mkdtemp()) / "accurate_fret_demo_bursts.csv",
@@ -456,11 +455,7 @@ def _grab_accurate_fret_tool():
                       ("accurate_fret_etau.png", "E–lifetime and FRET lines")):
         show_tabs(driver, tab)
         x, y, _w, h = driver.rect("E–S populations")  # the first tab: the pane's left edge
-        shot = FIG / name
-        driver.screenshot(shot)
-        width, height = driver.size
-        left = int(x) - 6
-        Image.open(shot).crop((left, int(y + h) + 4, width, height)).save(shot)
+        crop(driver.screenshot(), (x - 6, y + h + 4, *driver.size), FIG / name)
         print("wrote", name, flush=True)
     app.close()
 
@@ -545,7 +540,7 @@ def _grab_chimol_viewer():
         # not called after the file. Naming `all` is what makes them frame it.
         "orient all",
         "zoom all",
-        f"ray {FIG / 'chimol_accessibility.png'}, 900, 650",
+        f"ray {FIG / 'chimol_accessibility.png'}, 1800, 1300",
     ):
         cmd.do(line)
     print("wrote chimol_accessibility.png")
@@ -638,7 +633,7 @@ def _grab_region_editor():
     driver = render(app, "regions_overlay.png", size=(1020, 780))
     driver.click("Brush & Decay.fold")  # make room, then open the collapsed region panel
     driver.frame(4)
-    driver.click((100, 372, 40, 10))  # the "Analysis regions" header (it has no id of its own)
+    driver.click("Analysis regions")
     driver.frame(3)
     render(app, "regions_list.png", driver=driver)
 
@@ -761,8 +756,7 @@ def _grab_ndx_gaussian_panel():
     driver.settle()
     panel.fit()
     driver.settle(3)
-    driver.step({"op": "capture", "name": "fit_panel", "target": "widget:win.dockWidget_Fit"})
-    ndx_emtk.save(driver.shots["fit_panel"], FIG, "ndxplorer_gaussian_panel.png")
+    ndx_emtk.save(driver, FIG, "ndxplorer_gaussian_panel.png", box=driver.box_of("widget:win.dockWidget_Fit"))
     driver.app.close()
 
 
@@ -1090,6 +1084,7 @@ def _grab_alex_suite_alternation():
     hub = app_from("alex_suite")
     driver = Driver(hub, (1180, 780))
     driver.frame(3)
+    hub.set_advanced(True)  # Simple mode runs this step by itself and shows the result
     hub.select("data")
     driver.frame(3)
     driver.click(hub._target_rect("load_example"))  # the files step's own button, as the tour has it pressed
@@ -1136,6 +1131,7 @@ def _grab_alex_suite_titration():
     hub = app_from("alex_suite")
     driver = Driver(hub, (1180, 780))
     driver.frame(3)
+    hub.set_advanced(True)
     hub.select("titration")
     driver.frame(3)
     model = hub.children["titration"].model
@@ -1154,12 +1150,9 @@ def _grab_alex_suite_titration():
 
 def _native_shot(app, name, frames=4, size=(1200, 800)):
     """Draw a native emtk app a few frames and save the last into ``figures/``."""
-    from emtk.pil_painter import PilPainter
+    from program_window import picture
 
-    for _ in range(frames):
-        painter = PilPainter(*size)
-        app.draw(painter, 0, 0, *size)
-    painter.frame.save(FIG / name)
+    picture(app, FIG / name, size, frames)
     print("wrote", name)
 
 
@@ -1273,7 +1266,7 @@ def _grab_intensity_trace():
     inherits the settings dir's last setup shows whatever that held).
     """
     from emtk.testing import Driver
-    from screenshots.emtk_shot import FIG, app_from, wait
+    from screenshots.emtk_shot import FIG, app_from, hand_over, wait
 
     src = pathlib.Path("test/data/tttr/BH/132/BH_SPC132.spc")
     if not src.is_file():
@@ -1286,20 +1279,20 @@ def _grab_intensity_trace():
     app = app_from("intensity_trace")
     driver = Driver(app, (1400, 900))
     driver.frame(3)
-    # Two detectors as the detector setup defines them: green = routing channels 0/8
-    # (parallel/perpendicular), red = 1/9 -- acceptor first, so the per-bin ratio
+    # Two detectors as the detector setup defines them: G|G = routing channels 0/8
+    # (parallel/perpendicular), R|G = 1/9 -- acceptor first, so the per-bin ratio
     # n0/(n0+n1) is the proximity ratio rather than its complement.
     app.model.setup = {
         "detectors": {
-            "red": {"chs": [1, 9], "micro_time_ranges": []},
-            "green": {"chs": [0, 8], "micro_time_ranges": []},
+            "R|G": {"chs": [1, 9], "micro_time_ranges": []},
+            "G|G": {"chs": [0, 8], "micro_time_ranges": []},
         }
     }
     app.setup_name = "Edited setup"
     app.model.window_ms = 5.0
     app.model.hist_max = 100.0
     app.model.n_states = 2
-    app.open_file(str(spc))
+    hand_over(app, "intensity_trace", spc)
     wait(driver, lambda: not app.busy)
     driver.click("HMM")  # the HMM tab of the controls
     driver.click("Compute HMM")
@@ -1320,9 +1313,8 @@ def _grab_file_tools():
     trace and its window boundaries) and ``file_tools_split.png`` (TTTR Split /
     Convert with a file loaded). Each tool is its own native emtk window.
     """
-    import tttrlib
     from emtk.testing import Driver
-    from screenshots.emtk_shot import app_from, render, wait
+    from screenshots.emtk_shot import app_from, hand_over, render, wait
 
     src = pathlib.Path("test/data/tttr/BH/132/BH_SPC132.spc")
     if not src.is_file():
@@ -1338,7 +1330,8 @@ def _grab_file_tools():
     driver.frame(2)
     model = split.tool._model
     model.output_folder = str(work / "split")
-    model.set_tttr(tttrlib.TTTR(str(spc)), str(spc))
+    hand_over(split, "tttr_splitter", spc)
+    wait(driver, lambda: not split.tool.job.running)
     model.update()
     render(split, "file_tools_split.png", size=(1300, 800), driver=driver)
 
@@ -1348,7 +1341,7 @@ def _grab_file_tools():
     driver.frame(2)
     controller = windows.tool
     controller.time_window_ms = 1000.0
-    controller.add_paths([spc])
+    hand_over(windows, "tttr_time_windows", spc)
     controller._process_all()
     wait(driver, lambda: not controller.job.running and not controller.process_pending)
     render(windows, "file_tools.png", size=(1300, 800), driver=driver)
@@ -1362,7 +1355,7 @@ def _grab_fcs_toolbox():
     R|G ones in ten chunks and hands them to the merger: the state a user reaches after one pass through the
     rail. Each step is written through :class:`emtk.testing.PixelPainter`.
     """
-    from emtk.testing import PixelPainter, png_encode
+    from program_window import picture
 
     from chisurf.plugins.fcs.fcs_correlator.test.test_emtk_workflow import Hub
     from chisurf.plugins.fcs.fcs_correlator.gui.app import make_app
@@ -1376,9 +1369,7 @@ def _grab_fcs_toolbox():
 
         for _ in range(2):
             join_all()
-            painter = PixelPainter(*size)
-            app.draw(painter, 0, 0, *size)
-        (FIG / name).write_bytes(png_encode(painter.width, painter.height, painter.px))
+            picture(app, FIG / name, size, 2)
         print("wrote", name)
 
     # 1. Channel definitions: fcs_toolbox_channels.png is drawn by screenshots/fcs_toolbox_channels.py,
@@ -1426,7 +1417,6 @@ def _grab_vv_vh_g_factor_window():
     tau 4 ns), generated as the G-factor parity test does.
     """
     import numpy as np
-    from emtk.pil_painter import PilPainter
 
     from chisurf.plugins.core.formats import write_vv_vh
     from chisurf.emtk.plugins import load_plugin
@@ -1452,10 +1442,7 @@ def _grab_vv_vh_g_factor_window():
     model.load(str(files["slow"]), slow=True)
     model.background = True
     model.compute()
-    for _ in range(4):
-        painter = PilPainter(1200, 800)
-        app.draw(painter, 0, 0, 1200, 800)
-    painter.frame.save(FIG / "vv_vh_g_factor_window.png")
+    _native_shot(app, "vv_vh_g_factor_window.png")
     app.close()
     print("wrote vv_vh_g_factor_window.png")
 
@@ -1480,28 +1467,17 @@ def _grab_lltf():
     m.output_dir = str(out)
     m.load_config(str((ex / "config.yml").resolve()))
     m.n_lifetimes = 2
-    size = (1200, 800)
-
-    def draw(n=1):
-        painter = None
-        for _ in range(n):
-            painter = PilPainter(*size)
-            app.draw(painter, 0, 0, *size)
-        return painter
-
     app.start()
     for _ in range(600):  # the child process: ~5 s for one fixed-n fit
-        draw()
+        app.draw(PilPainter(1200, 800), 0, 0, 1200, 800)
         if m.process is None:
             break
         time.sleep(0.1)
     for tab, name in (("Results", "lltf_results.png"), ("Analysis Output", "lltf_output.png")):
         app.pending_tab = tab
-        draw(4).frame.save(FIG / name)
-        print(f"wrote {name}")
+        _native_shot(app, name)
     app.edit_config()
-    draw(4).frame.save(FIG / "lltf_settings.png")
-    print("wrote lltf_settings.png")
+    _native_shot(app, "lltf_settings.png")
     app.config_open = False
     r = m.result
     print("LLTF", [(round(x["lifetime"], 3), round(x["amplitude"], 3)) for x in r["lifetimes"]],
@@ -1804,12 +1780,12 @@ def main(only=()):
 
     # ① Compute LUT — the native app with a real flat-light file loaded, so
     # the raw/after plots and the draggable region are shown.
-    from screenshots.emtk_shot import app_from, render
+    from screenshots.emtk_shot import app_from, hand_over, render
 
     spc = pathlib.Path("test/data/tttr/BH/132/BH_SPC132.spc")
     lut_app = app_from("tttr_lut_tools")
     if spc.is_file():
-        lut_app.model.add_files([str(spc.resolve())])
+        hand_over(lut_app, "tttr_lut_tools", spc.resolve())
     render(lut_app, "lut_tools_workspace.png", size=(1120, 760))
 
     # The channel-definition editor (LUT handling section, lut_channel_box.png) is the one-page emtk editor:

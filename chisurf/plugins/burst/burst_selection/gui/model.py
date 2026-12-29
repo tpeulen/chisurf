@@ -1954,6 +1954,22 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             )
         return out
 
+    def selected_dt_line(self) -> tuple[np.ndarray, np.ndarray]:
+        """The selected photons of :meth:`dt_curves` as a line that stops at the end of each burst.
+
+        Joined, the line runs from the last photon of a burst to the first one of the next, over
+        photons no burst holds.
+        """
+        index, d_t = self.dt_curves()["selected"]
+
+        def build():
+            burst = np.searchsorted(np.sort(self._burst_intervals()[:, 0]), index, side="right")
+            ends = np.flatnonzero(np.diff(burst)) + 1
+            return np.insert(index, ends, np.nan), np.insert(d_t, ends, np.nan)
+
+        key = (self._window_indices(), self._burst_frame_key())
+        return self._curves_cached("selected_dt_line", key, build)
+
     def decay_curves(self) -> dict[str, tuple[np.ndarray, np.ndarray]]:
         """Micro-time histograms of the file and the selected photons, memoised per diagnostic (see :meth:`_decay_curves`)."""
         return self._curves_cached(

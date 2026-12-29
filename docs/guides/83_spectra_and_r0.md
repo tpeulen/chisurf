@@ -44,7 +44,7 @@ The window has four panels in its left list (select one, or step with **Back** /
 :name: fig-spectra-overview
 :width: 100%
 
-**Overview** on the staging database of this machine: 2141 components, 1808 of them with at least one spectrum; 977 fluorophores, 898 filters, 190 dichroics, 69 detectors, followed by the category and source tables.
+**Overview** on a staging database filled with the reference set that ships with MMFDB: 2157 components, 1824 of them with at least one spectrum; 993 fluorophores, 900 filters, 190 dichroics, 69 detectors, followed by the category and source tables.
 ```
 
 | panel | what it does |
@@ -58,7 +58,7 @@ The window has four panels in its left list (select one, or step with **Back** /
 :name: fig-spectra-browse
 :width: 100%
 
-**Browse**, filtered to ATTO 647N: one component of the 2141 in this staging database (Source `chroma`, Status `unverified`). The detail form, the **Properties** table and the excitation and emission spectra (peak-normalised) are those of the selected row; the tick box in the **Push** column marks a component for **Push selected**.
+**Browse**, filtered to `647N`: three components of the 2157 in this staging database, `atto647n` selected (Source `atto,chroma`). The detail form, the **Properties** table and the excitation, absorption and emission spectra (peak-normalised) are those of the selected row; the tick box in the **Push** column marks a component for **Push selected**.
 ```
 
 ## 2. Where the spectra come from, and the terms they come under

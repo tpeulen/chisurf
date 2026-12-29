@@ -108,10 +108,13 @@ def console_dock() -> None:
     from emtk.testing_realistic import RealisticDriver
 
     from chisurf.emtk.main_app import EmtkShellApp
+    from chisurf.emtk.session import start_session
+    from chisurf.server.session import SessionState
 
     shell = EmtkShellApp(
         loader=lambda plugin_id: None, console_history=False, console_session_file=False
     )
+    shell.data.adopt(start_session(state=SessionState()))
     driver = RealisticDriver(shell, (1440, 900), real_painter=True)
     driver.frame(4)
     shell.docks.focus("console")

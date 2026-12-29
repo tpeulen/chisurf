@@ -27,6 +27,12 @@ controller `TCSPCSimulatorSetupWidget`). There is no ribbon button and no
 plugin — the simulator is a *file type*, which is where a user has to think to
 find it.
 
+> **State of December 2026:** *Read data* no longer lists the file type `Simulator`. The window for this
+> is the **Synthetic Decay Generator** (*Spectroscopy → Decay*, guide 76); the class
+> `TCSPCSimulatorSetup` stays for scripts
+> ([decay files](../../docs/reference/file_formats/tcspc_files.md)). The steps below describe the old
+> panel and the findings made with it.
+
 ## Steps
 
 1. Start ChiSurf. In **Read data**, set **Experiment** = `TCSPC`,

@@ -34,14 +34,10 @@ CONFOCOR3 = pathlib.Path("test/data/fcs/confocor3/Zeiss_Confocor3_A488+GFP")
 
 def _native_shot(app, name: str, frames: int = 6, size=(1200, 800)) -> None:
     """Draw a native emtk app a few frames and save the last into ``OUT``."""
-    from emtk.pil_painter import PilPainter
+    from program_window import picture
 
     OUT.mkdir(parents=True, exist_ok=True)
-    painter = None
-    for _ in range(frames):
-        painter = PilPainter(*size)
-        app.draw(painter, 0, 0, *size)
-    painter.frame.save(OUT / name)
+    picture(app, OUT / name, size, frames)
     print("wrote", name, flush=True)
 
 

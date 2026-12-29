@@ -219,6 +219,7 @@ def test_a_sampling_job_shows_its_percentage_and_cancel_asks_the_server(shell):
     class Session:
         api = Api()
         events = Events()
+        drain = events.drain
 
     driver = Driver(shell, size=(1440, 900))
     driver.frame()
@@ -257,6 +258,8 @@ def test_a_running_fit_is_stopped_from_the_strip(shell):
             @staticmethod
             def drain():
                 return None
+
+        drain = staticmethod(events.drain)
 
         @staticmethod
         def presentation_fit(uid):

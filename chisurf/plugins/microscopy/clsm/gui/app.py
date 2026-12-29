@@ -431,6 +431,7 @@ class ClsmApp(TourTarget, ImApp):
         index = (
             names.index(self.model.setup.setup_name) if self.model.setup.setup_name in names else 0
         )
+        im.align_text_to_frame_padding()
         im.text(tr("Setup preset"))
         im.same_line(150)
         im.set_next_item_width(-1)
@@ -468,6 +469,7 @@ class ClsmApp(TourTarget, ImApp):
             if not names:
                 continue
             current = getattr(self.model, attr)
+            im.align_text_to_frame_padding()
             im.text(label)
             im.same_line(150)
             narrow = im.get_content_region_avail()[0] < 330.0
@@ -546,6 +548,7 @@ class ClsmApp(TourTarget, ImApp):
             self.selection_changed()
         elif pressed == "Save painted region":
             self.model.add_roi(self._roi_name)
+        im.align_text_to_frame_padding()
         im.text(tr("Region name"))
         im.same_line(150)
         im.set_next_item_width(-1)

@@ -407,6 +407,7 @@ class ClsmGeneratorApp(ImApp):
         if pressed:
             self.tour.notify_used(pressed)
         self.draw_input("settings", "Load settings", "Load settings")
+        im.align_text_to_frame_padding()
         im.text(tr("Output format"))
         im.same_line(120)
         im.set_next_item_width(120)
@@ -453,6 +454,7 @@ class ClsmGeneratorApp(ImApp):
         index = next(
             (i for i, entry in enumerate(entries) if entry["id"] == self.model.current_view), 0
         )
+        im.align_text_to_frame_padding()
         im.text(tr("Map"))
         im.same_line(80)
         im.set_next_item_width(-1)

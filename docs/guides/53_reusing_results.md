@@ -50,7 +50,7 @@ Unchanged — kept the previous Burst MLE result (Restart fits again)
 **Spectroscopy → Single-Molecule → Burst Analysis → 3. Burst MLE** on the 1130 bursts of the ten
 BH SPC-130 DNA files, after **2. Fit bursts** was pressed a second time with nothing changed: the
 status line says so, **Restart** is enabled, and the *Lifetime table* still shows the first
-fit (`G|G`: 1126 bursts fitted, 4 excluded; hover a number for the reason).
+fit (`G|G`: 1128 bursts fitted, 2 excluded; hover a number for the reason).
 ```
 
 Anything else recomputes: a changed τ or window length, a different donor

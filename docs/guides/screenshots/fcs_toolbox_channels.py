@@ -38,7 +38,8 @@ def main() -> None:
         detector_file=detectors, preset_file=tmp / "fcs_channel_setups.json"
     )
     preset.select_setup("MFD green/red")
-    for a, b in (("Green", "Green"), ("Red", "Red"), ("Green", "Red")):
+    green, red = preset.model.channel_names  # G|G and R|G: ChiSurf's names for the two detectors
+    for a, b in ((green, green), (red, red), (green, red)):
         preset.channel_a, preset.channel_b, preset.pair_name = a, b, ""
         preset.add_pair()
     hub.select("channel_def")

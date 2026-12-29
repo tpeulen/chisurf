@@ -17,6 +17,7 @@ os.chdir(pathlib.Path(__file__).resolve().parents[3])
 
 import numpy as np  # noqa: E402
 import shell_emtk as se  # noqa: E402
+from program_window import SCALE  # noqa: E402
 
 
 def _grab_39() -> None:
@@ -39,15 +40,19 @@ def _grab_39() -> None:
     fit.fit_range = 0, len(fit.model.y)
     fit.run()
     shell.refresh()
-    controller = shell.shot("_39_controller.png", crop=(0, 535, 405, 665))
+    x, y, width, _height = shell.app.docks.region_boxes["left_lower"]
+    last = shell.driver.rect("analysis.search_fit_settings")  # and the line with chi2r below it
+    controller = shell.shot("_39_controller.png", crop=(x, y, x + width, last[1] + last[3] + 22))
     shell.driver.click("analysis.settings")
     shell.frames(4)
-    dialog = shell.shot("_39_dialog.png", crop=(470, 190, 1032, 484))
+    x, y, width, height = shell.data.settings_dialog.window.box
+    dialog = shell.shot("_39_dialog.png", crop=(x, y, x + width, y + height))
     left, right = Image.open(controller).convert("RGB"), Image.open(dialog).convert("RGB")
-    sheet = Image.new("RGB", (left.width + right.width + 30, max(left.height, right.height) + 20),
+    gap = 10 * SCALE
+    sheet = Image.new("RGB", (left.width + right.width + 3 * gap, max(left.height, right.height) + 2 * gap),
                       left.getpixel((3, 3)))
-    sheet.paste(left, (10, 10))
-    sheet.paste(right, (left.width + 20, 10))
+    sheet.paste(left, (gap, gap))
+    sheet.paste(right, (left.width + 2 * gap, gap))
     sheet.save(se.FIG / "39_sampling_controls.png")
     controller.unlink()
     dialog.unlink()
@@ -72,6 +77,7 @@ def _grab_57() -> None:
     row = shell.load(burs[0].parent if burs else folder, "MFD", "MFD (burst folder)")
     shell.add_fit("MFD 2D", row)
     shell.app.docks.focus(ANALYSIS_KEY)
+    shell.app.tile_windows()
     window = shell.data.windows[shell.data.current_uid]
     print("pages", window.names, flush=True)
     window.surface.set_current(window.names.index("MFD map"))
@@ -107,8 +113,9 @@ def _grab_65() -> None:
     if AcquisitionModel.name not in experiment.model_names:
         experiment.add_model_class(AcquisitionModel)
     dataset.experiment = experiment
-    for window in range(len(dataset.live._config_channels)):
-        setattr(dataset.live, f"decay_show{window}", window < int(params["N_channels"]))
+    written = [8 + i for i in range(int(params["N_channels"]))]  # as ``dataset.open_demo`` does
+    for window, channel in enumerate(dataset.live._config_channels):
+        setattr(dataset.live, f"decay_show{window}", channel in written)
     dataset.live.decay_log_y = True
     config = PipelineConfig(
         record_type=record_type_for_device(_Device()), n_microtime_bins=params["N_tac_channels"]
@@ -142,6 +149,7 @@ def _grab_65() -> None:
         dataset.update_fit()
         shell.driver.frame(2)
     print("photons", dataset.snapshot["total_photons"], flush=True)
+    shell.app.tile_windows()
     shell.app.docks.focus(ANALYSIS_KEY)
     shell.frames(6)
     shell.shot("65_acquisition_fit_window.png")

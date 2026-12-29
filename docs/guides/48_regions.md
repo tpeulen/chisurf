@@ -307,7 +307,7 @@ the next one, in the simulated stream and in the fit ({ref}`concept-tcspc-synthe
 :width: 100%
 
 Region MLE after **Load example** and **▶ Run**: the four detected regions
-outlined on the counts image, region 1 fitted at τ = 1.00 ns from 57 492 photons.
+outlined on the counts image, region 1 fitted at τ = 1.01 ns from 60 555 photons.
 ```
 
 ## Using it well

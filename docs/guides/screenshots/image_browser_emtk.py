@@ -21,7 +21,7 @@ for entry in (REPO, REPO / "docs" / "guides"):
         sys.path.insert(0, str(entry))
 
 from emtk.testing import Driver as ShotDriver  # noqa: E402
-from screenshots.emtk_shot import FIG  # noqa: E402
+from screenshots.emtk_shot import FIG, hand_over  # noqa: E402
 
 SIZE = (1200, 800)
 DATA = REPO / "test" / "data" / "clsm"
@@ -30,14 +30,14 @@ DATA = REPO / "test" / "data" / "clsm"
 SETUP = {
     "windows": {"all": [0, 4095]},
     "detectors": {
-        "green": {
+        "G|G": {
             "chs": [0, 1],
             "micro_time_ranges": [[0, 4095]],
             "g_factor": 1.0,
             "l1": 0.0,
             "l2": 0.0,
         },
-        "red": {
+        "R|G": {
             "chs": [2],
             "micro_time_ranges": [[0, 4095]],
             "g_factor": 1.0,
@@ -87,7 +87,7 @@ def main() -> None:
     app = make_app()
     drv = Driver(app, SIZE)
     app.model.apply_setup_settings(ChannelDefinition(SETUP).get_settings())
-    drv.drop(str(work))
+    hand_over(app, "tttr_image_browser", work / "Leica_SP8.ptu", work / "sub" / "Leica_SP5.ptu")
     _settle(drv, app)
     x, y, w, h = drv.text_rect("Leica_SP8.ptu")
     drv.hover(x + w / 2, y + h / 2)
@@ -96,7 +96,7 @@ def main() -> None:
     drv.click("current_rating.2")  # two stars
     box = drv.rect("annotation")
     drv.click_at(box[0] + 20, box[1] + 15)
-    drv.type_text("good cell, bleached after frame 3")
+    drv.type_text("bleached after frame 3")
     drv.hover(6.0, SIZE[1] - 6.0)
     _settle(drv, app)
     ShotDriver(app, SIZE).screenshot(FIG / "image_browser_mosaic.png")

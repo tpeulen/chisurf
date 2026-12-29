@@ -28,6 +28,7 @@ import numpy as np  # noqa: E402
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import shell_driver as sd  # noqa: E402
+from program_window import picture  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 OUT = ROOT / "docs" / "manual" / "figures"
@@ -49,10 +50,8 @@ def _say(name: str) -> None:
 
 
 def _shot(ui, name: str) -> None:
-    """Park the pointer over empty space (no hover tooltip), then grab *name*."""
-    ui.app.pointer_move(120.0, float(ui.size[1]) - 60.0)
-    ui.draw(3)
-    ui.screenshot(OUT / name)
+    """Write the wizard's window, the pointer outside it (no tooltip), as *name*."""
+    picture(ui.app, OUT / name, ui.size)
     _say(name)
 
 
@@ -270,7 +269,10 @@ def main_window() -> None:
     sd.shot_region(driver, "anisotropy_step2_corrections_free.png")
     sd.tile(app, first=glob)
     sd.show(driver, wait, glob)
-    sd.run(driver, wait)
+    for _ in range(4):  # the dock says when a run stopped early and asks for another one
+        sd.run(driver, wait)
+        if not any("stopped before it converged" in text for text in driver.painter.strings):
+            break
     sd.shot_shell(driver, "anisotropy_step2_global_fit.png")
 
     # the second sample, the same way: six fit windows, tabbed, and the Datasets dock listing the fits

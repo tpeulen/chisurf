@@ -26,7 +26,7 @@ DECAY = "test/data/tcspc/decay_fit/Decay_577D.txt"
 KRISTINE = "test/data/fcs/kristine/Kristine_with_error.cor"
 SPC = pathlib.Path("test/data/tttr/BH/132/BH_SPC132.spc")
 #: Window and dock box: the dock floats below the ribbon and is cropped out of the window.
-WINDOW = (1500, 1500)
+WINDOW = (1500, 1700)
 
 
 def _shell():
@@ -45,8 +45,8 @@ def _editor(shell, name, height=1000, folds=None, width=640):
 def _grab_03() -> None:
     """The SAW-nu and Ising-chain FRET editors on the IBH sample decay."""
     for model, name, height in (
-        ("FRET: self-avoiding chain (SAW-ν)", "03_saw_nu_editor.png", 1335),
-        ("FRET: Ising two-state chain", "03_ising_chain_editor.png", 1380),
+        ("FRET: self-avoiding chain (SAW-ν)", "03_saw_nu_editor.png", 1360),
+        ("FRET: Ising two-state chain", "03_ising_chain_editor.png", 1420),
     ):
         shell = _shell()
         row = shell.load(DECAY, "TCSPC", "TXT/CSV")
@@ -77,6 +77,7 @@ def _grab_04() -> None:
     fit = shell.fit()
     model = fit.model
     fit.fit_range = (0, counts.size)
+    model.add_component()  # a species that is off has its parameters fixed
     start = {"q1": 0.5, "N1": 1.0, "q2": 5.0, "N2": 0.01}
     for p in model.parameters_all:
         if p.name[0] in "qN":
@@ -173,20 +174,23 @@ def _grab_pda() -> None:
 
     shell = _shell()
     ensure_experiments_registered()
-    reader = next(r for r in chisurf.experiment["PDA"].readers if str(r.name) == "PTU/HT3/SPC")
+    from chisurf.core.experiments.pda2c import Pda2cReader
+
+    # the reader of the PDA histograms tool, which makes such a dataset from photons
+    reader = Pda2cReader(channels=[[0], [1]], record_provenance=False)
+    reader.experiment = chisurf.experiment["PDA"]
     curve = _pda_curve()
     curve.experiment = reader.experiment
     curve.setup = reader
     row = shell.add_curve(curve)
     shell.add_fit("PDA2c-Gaussian-distance", row)
     print(shell.data.editor.visible_titles(), flush=True)
-    _editor(shell, "pda_model_editor.png", 455, width=820)
+    _editor(shell, "pda_model_editor.png", 560, {"Fit histogram and range": False}, width=820)
     shell.close()
 
 
 def _grab_pda3c() -> None:
     """The PDA3c exchange panel: three species on a linear 1-2-3 chain (k13, k31 zero)."""
-    import chisurf
     from chisurf.core.experiments.bootstrap import ensure_experiments_registered
     from chisurf.core.experiments.pda3c import Pda3cSimulatorReader
 

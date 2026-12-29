@@ -431,6 +431,7 @@ class FilesStepApp(ImApp):
                 used = _same_line_if_fits(label, used)
                 if self._button(label, key, tip, enabled):
                     act()
+            im.align_text_to_frame_padding()
             im.text(tr("Steps:"))
             im.same_line()
             im.begin_disabled(not self.filter_allowed)
@@ -894,6 +895,7 @@ class CorrelatorStepApp(ImApp):
     def _draw_presets(self, section, model, state, width) -> None:
         names = ["", *preset_names(self.model)]
         idx = names.index(self.preset) if self.preset in names else 0
+        im.align_text_to_frame_padding()
         im.text(tr("FCS Preset:"))
         im.same_line()
         im.set_next_item_width(-1)
@@ -969,6 +971,7 @@ class CorrelatorStepApp(ImApp):
             else:
                 idx = getattr(self, f"_combo_{side}", 0)
             idx = idx if 0 <= idx < len(names) else 0
+            im.align_text_to_frame_padding()
             im.text(label)
             im.same_line()
             im.set_next_item_width(-1)

@@ -292,8 +292,8 @@ of the bursts with no stored background gets `Bg_<detector>` = 0 and says so.
 
 ```{figure} figures/ndxplorer_background_parameters.png
 The Parameters tab on a measured FRET sample without a buffer measurement: `Bg_G|G`
-1.945, `Bg_R|G` 0.670, `Bg_R|R` 0.391 kHz from the strict selection around the
-run's bursts, the tooltip naming the run and the 2410 s of background it kept.
+2.577, `Bg_R|G` 1.469 and `Bg_R|R` 1.793 kHz, taken from the times between photons;
+the tooltip says where the numbers come from.
 ```
 
 A settings folder written before these definitions (`~/.ndxplorer` from an
@@ -333,7 +333,7 @@ refused rather than turned into a phasor of noise.
 ```{figure} figures/ndxplorer_phasor_reference_dialog.png
 FRET > Phasor reference from IRF… on the image test table (made from
 `pq_ht3_clsm.ht3`, 32 MHz), with its mirror measurement `crn_clv_mirror.ht3` as
-IRF: green g_irf = 0.981, s_irf = 0.181 (3.6 % dark counts removed).
+IRF: for `G|G` g_irf = 0.981, s_irf = 0.181 (3.6 % dark counts removed).
 ```
 
 ```{figure} figures/ndxplorer_phasor_uncorrected.png
@@ -343,7 +343,7 @@ MHz). The cloud lies outside the circle, rotated by the IRF's phase.
 
 ```{figure} figures/ndxplorer_phasor_corrected.png
 After: `g corr (G|G)` against `s corr (G|G)`. The cloud is on the circle;
-the median pixel moves from (0.69, 0.47), outside, to (0.79, 0.33), inside, and
+the median pixel moves from (0.69, 0.47), outside, to (0.78, 0.33), inside, and
 `tau_phi (G|G)` is 2.4 ns. The remaining spread is shot noise: a pixel of one
 frame holds 3–30 photons.
 ```
@@ -688,7 +688,7 @@ $\Omega$ is a vector over two populations: one curve per population, labelled
 :width: 100%
 
 One Gaussian whose centre $x_1$ is population-wise, fitted to cal1's two FRET
-populations (label column from $E < 0.5$): centres 0.32 and 0.78, widths
+populations (label column from $E < 0.5$): centres 0.21 and 0.81, widths
 shared.
 ```
 

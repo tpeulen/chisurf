@@ -244,6 +244,14 @@ def test_picked_curves_fill_the_path_fields_by_name_and_say_found(ui, files):
     assert [t[5] for t in ui.draw().texts].count("found") == 4
 
 
+def test_the_labels_of_the_files_stand_level_with_their_fields(ui):
+    ui.click_name("Data")
+    painter = ui.draw(2)
+    _x, y, _w, h = ui.text_rect(painter, "IRF VV")
+    _fx, fy, _fw, fh = ui.rect("irf_vv_path")
+    assert abs((y + h / 2) - (fy + fh / 2)) <= 1.0
+
+
 def test_unnamed_curves_fill_the_roles_in_order_and_session_curves_are_written(ui):
     from test.gui.curve_workspace import add_curve, pick
 

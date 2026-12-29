@@ -1,6 +1,7 @@
 """Pause live analysis while preserving the full raw recording and TCSPC clock."""
 
 import queue
+import threading
 import time
 
 import numpy as np
@@ -218,3 +219,51 @@ def test_paused_point_still_applies_bleach_stop(tmp_path):
     finally:
         session.stop()
         session.wait(5)
+
+
+def _hold(lock, seconds):
+    """Take *lock* in another thread for *seconds*, as the analysis of one batch does."""
+    held = threading.Event()
+
+    def work():
+        with lock:
+            held.set()
+            time.sleep(seconds)
+
+    thread = threading.Thread(target=work, daemon=True)
+    thread.start()
+    assert held.wait(5)
+    return thread
+
+
+def test_the_view_gets_a_new_state_between_two_batches(tmp_path):
+    """The analysis holds the accumulators nearly all the time: the view waits one batch, not a run."""
+    from chisurf.plugins.core.acq.live.points import BleachDetector, PointRecordSession
+
+    session = PointRecordSession(
+        ControlledSource(),
+        point=(0.0, 0.0),
+        index=0,
+        bleach=BleachDetector(),
+        ptu_path=tmp_path / "live.ptu",
+    )
+    assert not session.point_trace()["counts"]
+    ticks = np.arange(1, 101, dtype=np.uint64) * 100
+    session._push(PhotonBatch(ticks, np.zeros(100, np.uint16), np.zeros(100, np.int8)))
+
+    busy = _hold(session._lock, 0.005)
+    snap = session.snapshot()
+    busy.join(5)
+    assert snap["photons"] == 100
+    busy = _hold(session._lock, 0.005)
+    trace = session.point_trace()
+    busy.join(5)
+    assert sum(int(counts.sum()) for counts in trace["counts"].values()) == 100
+
+    # an analysis that takes long does not hold the window up: the last state again
+    session._push(PhotonBatch(ticks + 10_000, np.zeros(100, np.uint16), np.zeros(100, np.int8)))
+    busy = _hold(session._lock, 1.0)
+    start = time.monotonic()
+    assert session.snapshot()["photons"] == 100
+    assert time.monotonic() - start < 0.5
+    busy.join(5)

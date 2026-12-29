@@ -27,8 +27,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from emtk_shot import FIG  # noqa: E402
+from program_window import in_a_dock  # noqa: E402
 
-SIZE = (1000, 470)
+in_a_dock()
+
+SIZE = (1000, 560)
 
 
 def legacy_export_figures() -> None:

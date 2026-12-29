@@ -16,7 +16,8 @@ OUT = sys.argv[3] if len(sys.argv) > 3 else "."
 
 def main():
     os.environ["CHISURF_SETTINGS_DIR"] = sys.argv[1]
-    from emtk import testing
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import program_window  # noqa: F401  (fonts, theme and painters of the program's window)
     from emtk.testing import Driver
     from chisurf.plugins.burst.burst_analysis.gui.native import make_app, receive_photons
     D = os.path.join(sys.argv[2], "")
@@ -35,11 +36,7 @@ def main():
 
     def shot(name):
         drv.draw(3)
-        p = None
-        for _ in range(3):
-            p = testing.PixelPainter(1500, 950)
-            hub.draw(p, 0.0, 0.0, 1500.0, 950.0)
-        open(f"{OUT}/{name}.png", "wb").write(testing.png_encode(p.width, p.height, p.px))
+        program_window.picture(hub, f"{OUT}/{name}.png", (1500, 950))
 
     def wait(pred, what, t=1800):
         end = time.time() + t

@@ -3,37 +3,72 @@ import os, sys, pathlib, tempfile
 # Scratch settings, set before chisurf reads them: a capture never touches the user's preferences.
 os.environ.setdefault("CHISURF_SETTINGS_DIR", tempfile.mkdtemp(prefix="chisurf_grab_settings_"))
 import chisurf.core.settings  # noqa
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
 S = pathlib.Path(__import__("tempfile").mkdtemp(prefix="chisurf_grab_"))
 FIG = pathlib.Path(__file__).resolve().parents[1] / "figures"
 BURST = "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/burstwise_All 0.1000#15"
 
 def _grab_spectra_tool():
-    # A copy of the database in the user's settings folder: opening one can change it. The scratch
-    # settings of this script have none. The tool is an emtk app, drawn offscreen.
+    # A fresh staging database filled from the reference set that mmfdb ships (from a copy: opening
+    # the file can change it).
     import shutil
 
+    import mmfdb
+
+    from chisurf.plugins.spectra_downloader.gui.app import create_app
+    from chisurf.plugins.spectra_downloader.mmfdb_adapter import FluorophoreDatabase
+
+    db = FluorophoreDatabase(S / "spectra.db")
+    db.connect()
+    reference = shutil.copyfile(pathlib.Path(mmfdb.__file__).parent / "data" / "spectra.db", S / "reference.db")
+    print(db.import_reference_set(source_path=str(reference)), flush=True)
+    for panel, name in (("Overview", "spectra_overview.png"), ("Browse", "spectra_browse.png")):
+        app = create_app(db)
+        app.panel = panel
+        if panel == "Browse":
+            app.model.search = "647N"
+            rows = app.model.filtered()
+            print([(row["chromophore_name"], row["source"]) for row in rows], flush=True)
+            app.model.select(next(r for r in rows if r["chromophore_name"].lower().replace(" ", "") == "atto647n")["probe_id"])
+        print(panel, len(app.model.rows), "components", flush=True)
+        program_window.picture(app, FIG / name, (1300, 820), frames=4)
+        print("wrote", name)
+
+
+def _grab_spectra_narrow():
+    """Browse with one made-up component at the default and at a narrow width (guide 83)."""
     import numpy as np
-    from emtk.native import NativeHost
     from PIL import Image
 
     from chisurf.plugins.spectra_downloader.gui.app import create_app
     from chisurf.plugins.spectra_downloader.mmfdb_adapter import FluorophoreDatabase
 
-    shutil.copy2(pathlib.Path.home() / ".chisurf" / "spectra.db", S / "spectra_copy.db")
-    db = FluorophoreDatabase(S / "spectra_copy.db"); db.connect()
-    for panel, name in (("Overview", "spectra_overview.png"), ("Browse", "spectra_browse.png")):
+    db = FluorophoreDatabase(S / "spectra_made_up.db")
+    db.connect()
+    x = np.arange(400.0, 701.0, 5.0)
+    db.register_component(name="Example fluorophore", source="fpbase", kind="fluorescent_protein",
+                          properties={"em_max": 509, "description": "Made up for this picture"},
+                          spectra={"emission": (x, np.exp(-0.5 * ((x - 509.0) / 22.0) ** 2))})
+    shots = []
+    for size in ((1000, 700), (640, 700)):
         app = create_app(db)
-        app.panel = panel
-        if panel == "Browse":
-            app.model.search = "ATTO-647N"
-            rows = app.model.filtered()
-            if rows:
-                app.model.select(rows[0]["probe_id"])
-        host = NativeHost(app, size=(1300, 820), backend="offscreen")
-        for _ in range(2):
-            pixels = host.draw_frame()
-        Image.fromarray(np.asarray(pixels)).save(str(FIG / name)); print("wrote", name)
-        host.close()
+        app.panel = "Browse"
+        app.model.select(app.model.rows[0]["probe_id"])
+        path = S / f"narrow_{size[0]}.png"
+        program_window.picture(app, path, size, frames=4)
+        app.wheel(size[0] - 40, size[1] - 80, -12)
+        program_window.picture(app, path, size, frames=4)
+        shots.append(Image.open(path).convert("RGB"))
+    gap = 20 * program_window.SCALE
+    sheet = Image.new("RGB", (sum(i.width for i in shots) + gap, shots[0].height), (24, 24, 24))
+    left = 0
+    for image in shots:
+        sheet.paste(image, (left, 0))
+        left += image.width + gap
+    sheet.save(FIG / "spectra_native_primary_window.png")
+    print("wrote spectra_native_primary_window.png", flush=True)
 
 
 def _grab_forster_calculator():
@@ -70,7 +105,7 @@ def _grab_forster_calculator():
     image = Image.open(target).convert("RGB")
     box = ImageChops.difference(image, Image.new("RGB", image.size, image.getpixel((0, 0)))).getbbox()
     if box:
-        pad = 6
+        pad = 6 * program_window.SCALE
         image.crop((max(box[0] - pad, 0), max(box[1] - pad, 0),
                     min(box[2] + pad, image.width), min(box[3] + pad, image.height))).save(target)
     print("wrote forster_calculator.png", flush=True)

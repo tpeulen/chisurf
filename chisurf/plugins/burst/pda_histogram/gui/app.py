@@ -328,6 +328,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         """The *Bursts* chooser: whole streams, or the burst processing recorded for them."""
         from emtk import im
 
+        im.align_text_to_frame_padding()
         im.text(tr("Bursts"))
         im.same_line()
         changed, index = im.combo("##bursts", self.choice, self.bursts_options)

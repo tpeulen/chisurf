@@ -80,6 +80,9 @@ def test_open_demo_registers_dataset_and_a_fit_naming_the_five_pages(monkeypatch
         assert np.array_equal(fit.model.y, ds.y)
         for key in ("decay", "correlation", "rate", "mcs", "macro"):
             assert ds.live.series[key], key
+        # both detection channels of the demo, and none without photons
+        assert [label for label, _x, _y in ds.live.series["decay"]] == ["ch 8", "ch 9"]
+        assert all(float(np.sum(y)) > 1000 for _label, _x, y in ds.live.series["decay"])
     finally:
         ds.close()
         api.clear_fits()

@@ -45,10 +45,10 @@ line.
 :width: 100%
 
 The tool after *Estimate Background* on the BH SPC-132 smFRET measurement
-(green = routing channels 0/8, red = 1/9). In the **Inter-photon time** dock the
+(`G|G` = routing channels 0/8, `R|G` = 1/9). In the **Inter-photon time** dock the
 points are the histogram, the lines the fitted exponential tails, and the tag
 marks the fit window (3.34–4.41 ms, seeded from the data). *Rates & results*
-reads 1.647 kHz green, 0.495 kHz red.
+reads 1.647 kHz for `G|G` and 0.495 kHz for `R|G`.
 ```
 
 ```{figure} figures/15_burst_background_fit.png

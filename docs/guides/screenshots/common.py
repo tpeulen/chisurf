@@ -5,6 +5,8 @@ from __future__ import annotations
 import pathlib
 import time
 
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
+
 #: Where every guide figure lives.
 FIG = pathlib.Path(__file__).resolve().parents[1] / "figures"
 #: The two-detector BH SPC-132 recording most burst and FCS grabs load.

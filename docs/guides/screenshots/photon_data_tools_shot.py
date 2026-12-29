@@ -22,11 +22,11 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from emtk_shot import FIG, REPO, wait  # noqa: E402
+from emtk_shot import FIG, REPO, hand_over, wait  # noqa: E402
 
 DATA = REPO / "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna"
 SETUP = {
-    "detectors": {"green": {"chs": [0, 1], "micro_time_ranges": [], "g_factor": 1.0}},
+    "detectors": {"G|G": {"chs": [0, 1], "micro_time_ranges": [], "g_factor": 1.0}},
     "windows": {},
     "tttr_reading": {"file_type": "SPC-130"},
 }
@@ -34,15 +34,13 @@ SETUP = {
 
 def ribbon() -> None:
     """The shell with its Tools tab selected: the Photon data group is five plain buttons."""
-    from emtk.testing_realistic import RealisticDriver
+    from emtk_shot import park
+    from shell_emtk import Shell
 
-    from chisurf.emtk.main_app import EmtkShellApp
-
-    shell = EmtkShellApp(loader=lambda plugin_id: None, console_history=False, console_session_file=False)
-    driver = RealisticDriver(shell, (1440, 900), real_painter=True)
-    driver.frame(3)
+    shell = Shell((1440, 900))
+    driver = shell.driver
     driver.click("ribbon.tab.Tools")
-    driver.frame(4)
+    park(driver)
     driver.screenshot(FIG / "photon_data_ribbon.png")
     print("wrote photon_data_ribbon.png", flush=True)
     shell.close()
@@ -60,7 +58,7 @@ def count_rate() -> None:
     driver.frame(2)
     tool.channel_editor.load_definition(SETUP)
     driver.frame(2)
-    tool.add_paths([str(DATA / f"m00{i}.spc") for i in range(3)])
+    hand_over(app, "tttr_count_rate_analysis", *(DATA / f"m00{i}.spc" for i in range(3)))
     driver.frame(2)
     tool.calculate()
     wait(driver, lambda: not tool.job.running, timeout=300)

@@ -13,7 +13,6 @@ Writes into ``docs/manual/figures/``.
 from __future__ import annotations
 
 import os
-import pathlib
 import sys
 import tempfile
 
@@ -56,7 +55,7 @@ def shot_corrections(s: ManualShell) -> None:
     s.ibh_fit()
     s.folds("Corrections", fit=False)
     s.pick_curve("corrections.lintable", table)
-    _analysis(s, "manual_corrections.png", "Corrections", height=254, skip=106)
+    _analysis(s, "manual_corrections.png", "Corrections", height=270, skip=106)
 
 
 def shot_fit_controller(s: ManualShell) -> None:
@@ -76,7 +75,7 @@ def shot_fit_controller(s: ManualShell) -> None:
     rects = s.app.item_rects
     top = rects["analysis.Fit.fold"][1] - 2
     below = min(r[1] for k, r in rects.items() if k.startswith("editor.") and k.endswith(".fold") and r[1] > top)
-    s.save("manual_fit_controller.png", crop=(10, top, 570, below - 2))
+    s.save("manual_fit_controller.png", crop=(10, top, 570, below))
 
 
 def shot_parameter_table(s: ManualShell) -> None:
@@ -86,9 +85,10 @@ def shot_parameter_table(s: ManualShell) -> None:
     s.ibh_fit()
     s.show_analysis()
     s.folds("Convolution", fit=False)
-    s.app.docks.undock(ANALYSIS_KEY, (10.0, float(TOP), 560.0, 400.0))
+    s.app.docks.undock(ANALYSIS_KEY, (10.0, float(TOP), 560.0, 470.0))
     s.app.docks.focus(ANALYSIS_KEY)
     s.driver.frame(5)
+    _x, y, _w, h = next(t[:4] for t in s.driver.painter.texts if t[5] == "ts")
     row = next(
         r
         for name, rows in s.data.editor._sources.items()
@@ -96,11 +96,11 @@ def shot_parameter_table(s: ManualShell) -> None:
         for r in rows
         if r.get("label") == "ts" or r.get("name") == "timeshift"
     )
-    s.data.editor.section_context(row, "value", (300.0, float(TOP + 320)))
+    s.data.editor.section_context(row, "value", (150.0, y + h / 2))
     s.settle(lambda: s.idle() and s.data.editor.sections.dialogs, "the link menu")
     s.driver.hover((1495.0, 5.0))
     s.driver.frame(4)
-    s.save("manual_parameter_table.png", crop=(10, TOP + 70, 800, TOP + 470))
+    s.save("manual_parameter_table.png", crop=(10, TOP + 70, 570, TOP + 470))
 
 
 def shot_scoring_range(s: ManualShell) -> None:
@@ -108,7 +108,10 @@ def shot_scoring_range(s: ManualShell) -> None:
     s.ibh_fit()
     s.show_analysis()
     s.folds(fit=True)
+    s.app.tab_windows()
     s.page("Fit")
+    s.driver.hover((-20.0, -20.0))
+    s.driver.frame(3)
     s.save("manual_scoring_range.png", crop=s.below_ribbon(1500, 800))
 
 
@@ -117,9 +120,12 @@ def shot_fit_before_after(s: ManualShell) -> None:
     s.ibh_fit(run=False)
     s.show_analysis()
     s.folds("Lifetimes", fit=True)
+    s.app.tab_windows()  # the fit fills the workspace, its plots large
     s.page("Fit")
+    s.driver.hover((-20.0, -20.0))
     before = s.save("_before.png", crop=s.below_ribbon(1500, 950))
     s.run_fit()
+    s.driver.hover((-20.0, -20.0))
     s.driver.frame(4)
     after = s.save("_after.png", crop=s.below_ribbon(1500, 950))
     s.stack("manual_fit_before_after.png", [before, after], ["a  before Fit", "b  after Fit"])
@@ -136,7 +142,7 @@ def shot_sampling(s: ManualShell) -> None:
     s.show_analysis()
     s.folds(fit=True)
     sampling = settings.cs_settings["optimization"].setdefault("sampling", {})
-    sampling.update(steps=2000, n_runs=4, method="blocked", thin=1)
+    sampling.update(steps=10000, n_runs=4, method="blocked", thin=1)
     s.driver.click("analysis.sample")
     s.driver.frame(2)
     done, s.data.file_dialog = s.data._file_done, None
@@ -171,8 +177,12 @@ def shot_donor_reference(s: ManualShell) -> None:
     from chisurf.emtk.fit_docks import PLOT_KEY
 
     s.ibh_fit("Decay_577D+577A+GTPgS.txt", model="FRET: Gaussian distances")
+    s.app.tab_windows()
     page = s.page("Fit")
-    window = (410, 158, 1500, 785)  # below the window's Code button, from the page tabs down
+    s.driver.hover((-20.0, -20.0))
+    s.driver.frame(4)
+    x, y, w, h = s.app.docks.region_boxes["center"]
+    window = (x, y, x + w, y + h)  # the workspace, which the fit fills
     raw = s.save("_raw.png", crop=window)
     model = page.settings_model()
     model.reference_mode = "tcspc_donor_reference"
@@ -190,19 +200,19 @@ def shot_donor_reference(s: ManualShell) -> None:
 
 def shot_calculators(s: ManualShell) -> None:
     """Fig.25: Tools › Calculators › F-Test (a) and FRET Calculator (b), each in its own window."""
-    from emtk.testing import Driver
+    from program_window import picture
 
     from chisurf.plugins.calculator.fret_calculator.gui.app import make_app as fret_app
     from chisurf.plugins.core.f_test.gui.app import make_app as f_test_app
 
     paths = []
-    for entry, make in (("f_test", f_test_app), ("fret_calculator", fret_app)):
+    for entry, make, size in (
+        ("f_test", f_test_app, (560, 560)),
+        ("fret_calculator", fret_app, (860, 560)),
+    ):
         app = make()
-        driver = Driver(app, (1000, 640))
-        driver.settle()
-        driver.frame(6)
         path = M.OUT / f"_calc_{entry}.png"
-        driver.screenshot(path)
+        picture(app, path, size, 12)
         paths.append(path)
         getattr(app, "close", lambda: None)()
     s.stack("manual_calculators.png", paths, ["a", "b"], vertical=False)
@@ -245,7 +255,7 @@ def shot_parameter_link(s: ManualShell) -> None:
 
 def shot_global_view(s: ManualShell) -> None:
     """Fig.37: the two linked fits of Fig.36 in Global View; the link is the arrow to the followed parameter."""
-    from emtk.testing import Driver
+    from program_window import picture
 
     from chisurf.emtk.fit_docks import ANALYSIS_KEY
     from chisurf.plugins.core.globalview.gui.app import make_app
@@ -270,14 +280,11 @@ def shot_global_view(s: ManualShell) -> None:
     from chisurf.plugins.core.globalview.gui.model import GlobalViewModel
 
     app = make_app(GlobalViewModel(fits=lambda: list(s.state.fits)), remember_layout=False)
-    driver = Driver(app, (1200, 760))
-    driver.frame(12)
     model = app.model
+    model.rebuild(force=True)
     follower = next(r for r in model.parameter_records() if r.get("follower") and r["parameter"] == "t0")
     model.select_parameter(follower)
-    driver.frame(10)
-    path = M.OUT / "manual_global_view.png"
-    driver.screenshot(path)
+    picture(app, M.OUT / "manual_global_view.png", (1200, 760), 20)
     print("wrote manual_global_view.png", flush=True)
 
 

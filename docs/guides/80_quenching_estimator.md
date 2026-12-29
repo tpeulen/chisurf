@@ -37,8 +37,8 @@ FRET off, a short seeded run. **Simulate** then ends in a few seconds:
 :name: fig-quest-structure-tools
 :width: 100%
 
-The QuEst window after **Load example** and **Simulate** (800 × 600): T4 lysozyme (148L), dye on E36 C$_\beta$ at the
-default accessible volume, *walk* ensemble. The State line reads QY = 0.766 and ⟨τ⟩ = 3.90 ns; the panels are the donor
+The QuEst window after **Load example** and **Simulate**: T4 lysozyme (148L), dye on E36 C$_\beta$ at the
+default accessible volume, *walk* ensemble. The State line reads QY = 0.774 and ⟨τ⟩ = 3.91 ns; the panels are the donor
 decay, the dye's distance from its mean position along the first walker (84 ns) and its position autocorrelation.
 ```
 
@@ -188,9 +188,9 @@ csc quest scan ...        # several sites, fps.json positions
 ```
 
 `decay.csv` holds the decay and the scalar results; for this run
-`quantum_yield_donor` is 0.766, the same number the window shows. With
+`quantum_yield_donor` is 0.774, the same number the window shows. With
 `--set ensemble=pde` it is 0.761 (exact $\tau_x$ 3.19 ns), with
-`--set ensemble=equilibrium` 0.759: at this site the dye barely moves at slow
+`--set ensemble=equilibrium` 0.758: at this site the dye barely moves at slow
 factor 0.1, so the three agree. From Python:
 
 ```python

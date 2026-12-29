@@ -27,7 +27,7 @@ SM_DNA_SETUP = {
     "windows": {},
     "detectors": {
         name: {"chs": chs, "micro_time_ranges": [], "g_factor": 1.0, "l1": 0.0, "l2": 0.0}
-        for name, chs in (("green", [0, 8]), ("red", [1, 9]))
+        for name, chs in (("G|G", [0, 8]), ("R|G", [1, 9]))
     },
     "tttr_reading": {"file_type": "SPC-130", "macro_time_resolution": 0.0,
                      "micro_time_resolution": 0.0, "micro_time_binning": 1},
@@ -44,7 +44,7 @@ def _grab_h2mm_real():
     app = app_from("burst_h2mm")
     m = app.model
     m.set_setup(SM_DNA_SETUP)
-    m.donor, m.acceptor = "green", "red"
+    m.donor, m.acceptor = "G|G", "R|G"
     driver = Driver(app, (1600, 1100))
     driver.frame(2)
     m.data_folder = str(data / "burstwise_All 0.1000#15")
@@ -61,11 +61,10 @@ def _grab_h2mm_real():
     app.nano_states = {1, 2, 3}
     driver.frame(3)
     x, y, _w, _h = driver.rect("Dwell FRET")
-    from PIL import Image
+    from program_window import crop
 
-    shot = FIG / "32_h2mm_state_decays.png"
-    driver.screenshot(shot)
-    Image.open(shot).crop((int(x) - 4, int(y) - 2, driver.size[0], int(driver.size[1] * 0.62))).save(shot)
+    crop(driver.screenshot(), (x - 4, y - 2, driver.size[0], driver.size[1] * 0.62),
+         FIG / "32_h2mm_state_decays.png")
     print("wrote 32_h2mm_state_decays.png", flush=True)
     app.close()
 
@@ -119,7 +118,7 @@ def _grab_burst_selection_guides():
     """Guides 29, 33, 35: Burst Selection (emtk app) on the ten sm-DNA SPC-130 files (29 and 35 pool all ten)."""
     from emtk.testing import Driver
 
-    from emtk_shot import app_from, render, wait
+    from emtk_shot import app_from, hand_over, render, wait
 
     data = _sm_dna_copy()
     folder = data.parent / "spc"
@@ -133,7 +132,7 @@ def _grab_burst_selection_guides():
             "windows": {"prompt": [0, 4096]},
             "detectors": {
                 name: {"chs": chs, "micro_time_ranges": [[0, 4096]], "g_factor": 1.0, "l1": 0.0, "l2": 0.0}
-                for name, chs in (("green", [0, 8]), ("red", [1, 9]))
+                for name, chs in (("G|G", [0, 8]), ("R|G", [1, 9]))
             },
             "tttr_reading": {"file_type": "SPC-130", "micro_time_binning": 1},
         },
@@ -141,15 +140,10 @@ def _grab_burst_selection_guides():
     )
     driver = Driver(app, (1400, 860))
     driver.frame(3)
-    app.model.add_paths(sorted(folder.glob("*.spc")))
+    hand_over(app, "burst_selection", *sorted(folder.glob("*.spc")))
     app.model.select_file(0)
     assert app.run(force=True), app.model.status_text
     wait(driver, lambda: not app.job.busy, timeout=400)
-    # 33: the first second of m000.spc
-    app.model.window_start_s, app.model.window_length_s = 0.0, 1.0
-    app.model.load_diagnostics()
-    app.docks.focus("dt")
-    render(app, "33_burst_selection_dt.png", size=(1400, 860), driver=driver)
     # 35: the ten files and their burst counts, the bursts of all of them pooled in one histogram
     app.model.window_length_s = 0.0
     app.model.load_diagnostics()
@@ -160,6 +154,17 @@ def _grab_burst_selection_guides():
     app.model.gmm_components = 3
     app.model.fit_gmm()
     render(app, "29_burst_selection_gmm.png", size=(1400, 860), driver=driver)
+    # 33: the first second of m000.spc holds three short bursts (19, 22 and 39 photons): kept from 19 photons on
+    app.model.gmm_components = 0
+    app.model.min_photons = 19
+    assert app.run(force=True), app.model.status_text
+    wait(driver, lambda: not app.job.busy, timeout=400)
+    app.model.window_start_s, app.model.window_length_s = 0.0, 1.0
+    app.model.load_diagnostics()
+    assert app.model.burst_rows(3)[0]["First Photon"] == "383", app.model.burst_rows(3)
+    app.docks.focus("dt")
+    app.docks.focus("table")
+    render(app, "33_burst_selection_dt.png", size=(1400, 860), driver=driver)
     app.close()
 
 
@@ -191,5 +196,5 @@ def _grab_ndx_2d_gaussians():
     driver.settle()
     panel.fit()
     driver.settle(3)
-    ndx_emtk.save(driver.draw(), FIG, "26_ndx_2d_gaussians.png")
+    ndx_emtk.save(driver, FIG, "26_ndx_2d_gaussians.png")
     driver.app.close()

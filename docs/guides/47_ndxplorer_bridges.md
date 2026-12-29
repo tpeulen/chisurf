@@ -80,10 +80,10 @@ attached)* — the table was opened from a folder, not from MMFDB.
 The reply is kept as `last_send` on the ndX app. In ChiSurf a **TCSPC decay** is
 then opened where it is used: the {doc}`Microtime Histogram <89_microtime_histogram>`
 tool opens on the very photons that were sent (the gate's burst intervals in
-the measurement's `.pto` container), computes the histogram at once and draws
-it — VV/VH and VV + 2G·VH on the detector setup chosen there, saved or moved to
-Datasets with its own buttons; nothing is written into the data folder unasked.
-Its status line names the gate (*Bursts: 7041 of the selection S 0.3..0.75*).
+the measurement's `.pto` container). Choose the detector or type its channels, then
+press **Compute**: it draws VV, VH and VV + 2G·VH, saved or moved to Datasets with its
+own buttons; nothing is written into the data folder unasked. Its status line names the
+gate (*Bursts: 367 of the selection Stoichiometry 0.3..0.75*).
 The other analyses, and a decay whose bursts are not in a `.pto` container (a
 legacy analysis folder), are shown in a *Result from …* message. **Save → Burst
 IDs**'s follow-up *Compute microtime histogram* is the same send: with ChiSurf
@@ -93,11 +93,12 @@ attached it opens the tool, standalone it says that ChiSurf computes it.
 :name: fig-47-ndx-microtime-histogram
 :width: 100%
 
-A µs-ALEX measurement converted by the ALEX Suite
-(`005_…_alex.pto`, run `cusum_All 0.1500#60`), the FRET population gated at
-0.3 < S < 0.75 (7041 of 23841 bursts) and sent with **Send selection to → TCSPC
-decay**. The micro-time is the folded alternation phase, 8000 channels of
-12.5 ns, so the axis spans one 100 µs period: one laser in each half.
+The simulated µs-ALEX measurement of the ALEX Suite (`alex_demo_alex.pto`, run
+`cusum_All 0.1500#60`): the FRET bursts gated at 0.3 < S < 0.75 (367 of 491), sent with
+**Send selection to → TCSPC decay**, then **Compute** with a binning of 32. The
+micro-time is the folded alternation phase, 8000 channels of 12.5 ns, so the axis spans
+one 100 µs period: one laser in each half. Channel 0 (drawn as *VV*) is the donor
+detector, which is dark while the acceptor laser is on; channel 1 (*VH*) is the acceptor.
 ```
 
 From the menu the analysis runs with the defaults ChiSurf advertises

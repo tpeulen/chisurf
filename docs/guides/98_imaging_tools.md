@@ -32,7 +32,7 @@ Standalone: `pixi run -e test python -m chisurf.emtk --plugin imaging_tools`.
 Image Tools on **1. Intensity** with `test/data/clsm/Leica_SP8.ptu` as source and a one-detector setup on routing
 channel 1, after the background precompute (*Imaging steps ready.*). Left: the **Search** field and the tools. Top left: **Help**, **Guide** and **Load example**. Bottom right: the status line and
 **Back**, **Run remaining**, **Next**. Top right: the tool's name and
-description, and the shared **Image:** and **Maps (HDF5):** (none created yet). Below: the tool itself, here the Intensity step.
+description, and the shared **Image:** line. Below: the tool itself, here the Intensity step.
 ```
 
 ## 2. The list

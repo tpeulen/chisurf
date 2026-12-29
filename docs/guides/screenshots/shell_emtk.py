@@ -20,8 +20,11 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 FIG = REPO / "docs" / "guides" / "figures"
-if str(REPO) not in sys.path:
-    sys.path.insert(0, str(REPO))
+for _path in (str(REPO), str(pathlib.Path(__file__).resolve().parent)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
 
 
 class Shell:
@@ -121,13 +124,11 @@ class Shell:
     # -- pictures -------------------------------------------------------------------------
     def shot(self, name: str, crop=None) -> pathlib.Path:
         """Write the whole window (or the pixel box *crop* = (x0, y0, x1, y1)) to ``FIG / name``."""
-        from PIL import Image
-
         path = FIG / name
         self.driver.frame(3)
         self.driver.screenshot(path)
         if crop is not None:
-            Image.open(path).convert("RGB").crop(tuple(int(v) for v in crop)).save(path)
+            program_window.crop(path, crop)
         print("wrote", name, flush=True)
         return path
 
@@ -138,6 +139,7 @@ class Shell:
         docks.focus(key)
         if tab:
             docks.focus(tab)
+        self.driver.hover((-20.0, -20.0))  # where the last click landed there would be a tooltip
         self.driver.frame(4)
         x, y, w, h = box
         return self.shot(name, crop=(x, y, x + w, y + h))

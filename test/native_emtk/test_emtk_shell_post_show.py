@@ -137,6 +137,7 @@ class _Events:
 
 class _Session:
     events = _Events()
+    drain = events.drain
 
 
 class _SetupStub:

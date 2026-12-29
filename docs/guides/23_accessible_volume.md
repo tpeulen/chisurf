@@ -138,7 +138,8 @@ both shipped beside it), so **Load…** computes all 11 AVs as the file is.
 :name: fig-23-fps-editor-distances
 :width: 100%
 
-**Distances** of the same plan: 20 protein–DNA pairs of type `dRDAE`.
+**Distances** of the same plan: 20 protein–DNA pairs of type `dRDAE`. The numbers at the
+distances in the 3-D view are switched off (`set label_size, 0` in ChiMOL's command line).
 ```
 
 ```{figure} figures/23_fps_editor_network.png

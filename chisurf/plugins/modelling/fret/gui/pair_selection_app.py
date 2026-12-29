@@ -345,6 +345,7 @@ class PairSelectionCard(CardShell):
         label_w = self.label_column()
         for row in PATH_ROWS:
             key, caption, attr, _title, _filters, tip, _browse_tip, hint = row
+            im.align_text_to_frame_padding()
             im.text(caption)
             im.same_line(label_w)
             im.set_next_item_width(max(80.0, width - label_w))

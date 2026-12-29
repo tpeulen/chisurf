@@ -84,10 +84,10 @@
     "status": "ai-reviewed"
   },
   "settings.md": {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "de0aa73928fd7a16fed1c897d87fb0ebc21642780679cb769b5bafad914a7935",
+    "sha256": "90b11fb3089b02807da2e07086be181b743819bb85baab6e027f95cd52f76ac4",
     "status": "ai-reviewed"
   },
   "what_chisurf_is.md": {

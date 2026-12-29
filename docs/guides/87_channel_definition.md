@@ -192,7 +192,7 @@ file/export/archive controls remain available for its standalone decay workflow.
 
 The calculator inside the detector editor, with the measured BH SPC-132 test
 file, binning 2 and the shift of 2 of its channel 0. The tail 425:925 shown
-corresponds to the raw channels 850:1850. G = 1.32776 and SD = 0.456709 are the
+corresponds to the raw channels 850:1850. G = 1.58988 and SD = 0.4567 are the
 results for these inputs, not the calibration of an instrument.
 The active setup's timing remains separate from the independent reference clock.
 ```
@@ -201,8 +201,8 @@ The active setup's timing remains separate from the independent reference clock.
 :name: fig-channel-definition-reference-mixing
 :width: 100%
 
-Scrolling reveals the mixing controls and results. Manual 0.12 is an explicit
-handoff example; no slow reference is loaded, so the automatic mixing result
+The mixing controls and results. The fixed values of 0.12 for $l_1$ and $l_2$ are an
+example typed in by hand; no slow reference is loaded, so the automatic mixing result
 correctly remains unavailable. It is not a measured mixing estimate.
 ```
 

@@ -75,8 +75,8 @@ catalogue actions*).
 
 Accurate FRET on a simulated PIE/ALEX burst table with the instrument of the
 figure below (γ = 1.35, α = 0.09, δ = 0.06, β = 0.95; 20 bootstrap
-replicates): α = 0.0903 ± 0.0008 (donor-only bursts), β = 0.9498 ± 0.0027
-and γ = 1.3488 ± 0.0079 (E–S fit), δ = 0.0580 ± 0.0005 (acceptor-only
+replicates): α = 0.0903 ± 0.0008 (donor-only bursts), β = 0.9504 ± 0.0027
+and γ = 1.3488 ± 0.0079 (E–S fit), δ = 0.0586 ± 0.0005 (acceptor-only
 bursts); 485 donor-only, 484 acceptor-only and 3000 FRET bursts found.
 ```
 
