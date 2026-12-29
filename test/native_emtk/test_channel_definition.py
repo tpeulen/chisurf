@@ -145,7 +145,7 @@ class Painter:
     def text_width(self,text):return len(str(text))*7
     def line_height(self):return 14
     def __getattr__(self,name):
-        if name=='px':raise AttributeError(name)  # it has no pixels
+        if name in ('px','_emtk_font'):raise AttributeError(name)  # it has no pixels and no font yet
         return lambda *a,**kw:None
 from emtk import frame,im
 from chisurf.core.setup_channel_definition import ChannelDefinition
