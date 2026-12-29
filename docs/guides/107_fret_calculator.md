@@ -34,7 +34,7 @@ With σ > 0 the efficiency is averaged over the distance distribution, $\langle 
 and $\tau_\mathrm{DA}=\tau_{D0}(1-\langle E\rangle)$. The rate shown is the one consistent with $\langle E\rangle$,
 $k=\langle E\rangle/\bigl((1-\langle E\rangle)\tau_{D0}\bigr)$, because the mean of $k(R)\propto R^{-6}$ diverges at
 contact. Both distributions are evaluated on $R\pm3.5\sigma$, cut off at contact. Near $R_0$ the width hardly changes
-the efficiency; far from it, it does: 70 Å gives $E$ = 0.144 for σ = 0 and $\langle E\rangle$ = 0.197 for σ = 12 Å.
+the efficiency; far from it, it does: 70 Å gives $E$ = 0.144 for a single distance (in the window: the smallest width, σ = 0.1 Å) and $\langle E\rangle$ = 0.197 for σ = 12 Å.
 The inverse fields (lifetime, efficiency, rate to distance) describe one effective distance and are not
 the exact inverse of a broad distribution. The **χ distribution** toggle replaces the Gaussian by the radial
 distribution of an isotropic three-dimensional Gaussian, which is non-negative and vanishes at contact; $\kappa^2$ is fixed at 2/3.

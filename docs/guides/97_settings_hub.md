@@ -1,13 +1,13 @@
 ---
 type: Guide
 title: 'The Settings window: one list, every settings panel'
-description: 'Tool: File → Setup → Settings (setup). One window holds the Getting Started assistant and fifteen settings destinations.'
+description: 'Tool: File → Setup → Settings (setup). One window holds the Getting Started assistant and seventeen settings destinations.'
 tags: [guides, settings]
 ---
 
 # The Settings window: one list, every settings panel
 
-**Tool:** *File → Setup → Settings* (`setup`). One window holds the **Getting Started** assistant and fifteen settings
+**Tool:** *File → Setup → Settings* (`setup`). One window holds the **Getting Started** assistant and seventeen settings
 destinations. Each destination is the dedicated panel of its own tool, hosted inside the window; nothing is a generic
 file editor except the destination that edits `settings_chisurf.yaml` itself.
 
@@ -25,7 +25,7 @@ the bottom.
 | Where | Control | What it does |
 |---|---|---|
 | Left | **Search...** | Type part of a destination's name: the list keeps the destinations whose name contains it. **Enter** opens the first match. The open destination stays open when it is filtered out. |
-| Left | list | Getting Started, ChiSurf Settings, Fonts, Acquisition, Styles, Plots, Models, User Editor, AI Settings, Plugins, Updates, Packages, Channel Definition, FCS Definitions, TTTR LUT Tools, Plugin Check. The mouse wheel scrolls it when the window is too short for all of them. |
+| Left | list | Getting Started, ChiSurf Settings, Fonts, FRET distance axis, Acquisition, Styles, Plots, Models, User Editor, AI Settings, Zenodo, Plugins, Updates, Packages, Channel Definition, FCS Definitions, TTTR LUT Tools, Plugin Check. The mouse wheel scrolls it when the window is too short for all of them. |
 | Left, above the list | **Help** | Explains the window. |
 | Left, above the list | **Guide** | A walkthrough that waits for you to type in the search box, pick a destination and press **Next**. |
 | Right, beside the name of the panel | **Step help**, **Step guide** | Help and walkthrough of the panel that is shown. |
@@ -43,12 +43,14 @@ opened (an unsaved edit, a selected row, which sections are folded) while you lo
 | Getting Started | the seven-step onboarding assistant (welcome, settings, fix, dependencies, detector setup, FCS channels, finish) | {numref}`fig-settings-hub` |
 | ChiSurf Settings | the typed editor of `settings_chisurf.yaml`: **Language**, **Open file**, **Reload**, **Validate**, **Help**, **Save**, **Save as**, **Edit source**, **Find a setting**, typed fields | {numref}`fig-settings-chisurf` |
 | Fonts | interface, editor and documentation fonts; magnification of the window | |
+| FRET distance axis | range and number of points of the distance axis of the FRET models ({doc}`/reference/settings`, `fret`) | |
 | Acquisition | output folder (**Browse...**), chunk size, real-time simulation, device type and the simulator's parameters; every change is stored at once | {numref}`fig-settings-acquisition` |
 | Styles | the style-sheet editor ([Styles](../reference/plugins/style_manager.md)) | |
 | Plots | curve colours and width, fit-range band, global fits, axes and grid, beside a live preview laid out like a fit window ([Plot settings](../reference/plugins/plot_settings.md)); a change applies at once and is saved; the wheel zooms the preview, a drag pans it | |
 | Models | the model table with its search and detail pane | |
 | User Editor | accounts of the MMFDB | |
 | AI Settings | provider, models and generation settings ([AI settings](../reference/plugins/ai_settings.md)) | |
+| Zenodo | the upload token for zenodo.org and its sandbox, kept in the keychain of the system ([Zenodo deposit](109_zenodo_deposit.md)) | |
 | Plugins | the plugin manager | |
 | Updates | [Updating ChiSurf](90_updater.md) | |
 | Packages | the conda package manager of the same tool | |
