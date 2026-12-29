@@ -335,9 +335,8 @@ plugins:
   statefulness:
     mode: plugin_default
     per_plugin: {}
-  # Full display names, as `iter_plugins` reports them. A renamed plugin drops
-  # its button here silently, so these are resolved leniently at load; keep them
-  # exact anyway, because leniency refuses to guess between two candidates.
+  # Full display names, as `iter_plugins` reports them; the Toolbar column of the
+  # Plugin Manager. The main window builds no toolbar from it yet.
   toolbar_plugins:
     - Spectroscopy:Decay:Histogram-Microtime
     - Spectroscopy:Correlation:Correlator
