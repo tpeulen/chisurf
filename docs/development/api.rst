@@ -2,7 +2,8 @@ API Reference
 =============
 
 The classes and functions below are read from the source. How the parts work
-together is on :doc:`architecture` and :doc:`architecture_client_server`.
+together is on the pages "ChiSurf Software Architecture" and "The server and
+the Python interface".
 
 Top Level
 ---------
