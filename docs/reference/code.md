@@ -187,9 +187,9 @@ marker and is still compiled.
 | 164 | `text` | 1. Load the data | 6 | — | [docs/guides/111_quenching_analysis.md](/guides/111_quenching_analysis.md) |
 | 165 | `text` | 3. Run | 5 | — | [docs/guides/111_quenching_analysis.md](/guides/111_quenching_analysis.md) |
 | 166 | `text` | 3. Run | 5 | — | [docs/guides/111_quenching_analysis.md](/guides/111_quenching_analysis.md) |
-| 167 | `text` | 4. Read the fit | 6 | — | [docs/guides/111_quenching_analysis.md](/guides/111_quenching_analysis.md) |
+| 167 | `text` | 4. Read the fit | 7 | — | [docs/guides/111_quenching_analysis.md](/guides/111_quenching_analysis.md) |
 | 168 | `text` | 4. Read the fit | 5 | — | [docs/guides/111_quenching_analysis.md](/guides/111_quenching_analysis.md) |
-| 169 | `text` | 4. Read the fit | 5 | — | [docs/guides/111_quenching_analysis.md](/guides/111_quenching_analysis.md) |
+| 169 | `text` | 4. Read the fit | 6 | — | [docs/guides/111_quenching_analysis.md](/guides/111_quenching_analysis.md) |
 | 170 | `bash` | 5. From a script and the command line | 2 | — | [docs/guides/111_quenching_analysis.md](/guides/111_quenching_analysis.md) |
 | 171 | `bash` | 5. From a script and the command line | 4 | — | [docs/guides/111_quenching_analysis.md](/guides/111_quenching_analysis.md) |
 | 172 | `python` | 5. From a script and the command line | 8 | compiled | [docs/guides/111_quenching_analysis.md](/guides/111_quenching_analysis.md) |
@@ -383,7 +383,7 @@ marker and is still compiled.
 | 360 | `text` | Result | 4 | — | [docs/guides/36_multispot.md](/guides/36_multispot.md) |
 | 361 | `text` | Compute a LUT per channel and add it to the setup | 4 | — | [docs/guides/37_tttr_microtime_lut.md](/guides/37_tttr_microtime_lut.md) |
 | 362 | `text` | It lands in the detector setup | 4 | — | [docs/guides/37_tttr_microtime_lut.md](/guides/37_tttr_microtime_lut.md) |
-| 363 | `text` | Without flat light: from a reference-dye decay | 7 | — | [docs/guides/37_tttr_microtime_lut.md](/guides/37_tttr_microtime_lut.md) |
+| 363 | `text` | Without flat light: from a reference-dye decay | 9 | — | [docs/guides/37_tttr_microtime_lut.md](/guides/37_tttr_microtime_lut.md) |
 | 364 | `bash` | From the command line | 6 | — | [docs/guides/37_tttr_microtime_lut.md](/guides/37_tttr_microtime_lut.md) |
 | 365 | `python` | From the command line | 10 | compiled | [docs/guides/37_tttr_microtime_lut.md](/guides/37_tttr_microtime_lut.md) |
 | 366 | `text` | 2. Concepts | 4 | — | [docs/guides/37_tttr_microtime_lut.md](/guides/37_tttr_microtime_lut.md) |

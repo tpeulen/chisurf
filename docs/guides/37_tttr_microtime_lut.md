@@ -121,9 +121,11 @@ reference's counting noise into every measurement
 :width: 100%
 
 A simulated Rh110 decay with random ±5 % code widths, every 16th code missing,
-a slow trend and a TAC end that widens by 60 % (the raw decay curves up): the
-corrected preview is a clean decay to the end of the TAC; order 0 puts the trend
-into the lifetime (2.98 ns), order 1 recovers 3.99 ns.
+a slow trend and a TAC end that widens by 60 % (the raw decay curves up), with
+4096 **TAC channels required** and **Noffset** 0: the corrected preview falls to the
+end of the period. Its gaps are the missing codes, which the LUT leaves to the
+`channel_dnl` table. Order 0 puts the trend into the lifetime (3.02 ns), order 1
+recovers 4.00 ns.
 ```
 
 ### From the command line

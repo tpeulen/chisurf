@@ -3635,12 +3635,13 @@ guides/figures/108_photon_table.png:
 
 guides/figures/22_trace_browser_handoff.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/screenshots/tool_windows.py::trace_browser_handoff
   recipe: >-
-    No script draws this image. In the emtk shell, open the binned photon traces
-    described in docs/guides/22_binned_photon_traces.md, hand them to the Trace
-    Browser as that page describes, drive it headlessly into that state and save the
-    grab as guides/figures/22_trace_browser_handoff.png.
+    From the repository root, with a scratch settings folder and no display
+    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
+    trace_browser_handoff. Guide 22: *Intensity trace* of the Trace Browser, opened as a dock beside
+    it.
   pages:
   - docs/guides/22_binned_photon_traces.md
 
@@ -4159,11 +4160,12 @@ guides/figures/115_excitation_windows_donor_only.png:
     cannot be placed from it. The tool says so and *Use detected windows* stays off; the range findings
     about the setup''s windows are still listed.'
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
-  recipe: No script draws this image. Open the tool described in docs/guides/115_excitation_windows.md,
-    section '1. Check a setup against a measurement (Excitation Windows)', drive it headlessly (the emtk
-    renderer for native windows, CHISURF_SETTINGS_DIR on a scratch folder) into the state the caption
-    and the surrounding text describe, using the data that page names, and save the grab as guides/figures/115_excitation_windows_donor_only.png.
+  origin: docs/guides/screenshots/excitation_windows_shot.py::excitation_windows_donor_only
+  recipe: >-
+    From the repository root, with a scratch settings folder and no display
+    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
+    excitation_windows_donor_only. Guide 115: the demo without its acceptor pulse.
   pages:
   - docs/guides/115_excitation_windows.md
 
@@ -4679,13 +4681,14 @@ guides/figures/41_fret_calibration_options.png:
   caption: >-
     ndX's FRET calibration options on the cal1 ALEX measurement
   kind: screenshot
-  origin: picture taken by hand; its script was not kept
+  origin: docs/guides/screenshots/ndx_measured_shot.py::fret_calibration_options
   pages:
   - docs/guides/41_accurate_fret.md
   recipe: >-
-    No script was kept for this image. The caption on the page names the data, the settings and
-    the state of the window; open the tool on them and capture it with
-    docs/guides/screenshots/emtk_shot.py to retake it.
+    From the repository root, with a scratch settings folder and no display
+    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py
+    fret_calibration_options. Guide 41: what FRET > FRET calibration... offers on this measurement.
 
 guides/figures/47_ndx_microtime_histogram.png:
   kind: screenshot
@@ -4797,24 +4800,27 @@ guides/figures/lut_reference_decay.png:
   caption: >-
     A simulated Rh110 decay with random ±5 % code widths, every 16th code missing, a slow trend
     and a TAC end that widens by 60 % (the raw decay curves up)
-  kind: plot
-  origin: picture taken by hand; its script was not kept
+  kind: screenshot
+  origin: docs/guides/screenshots/tool_windows.py::lut_reference
   pages:
   - docs/guides/37_tttr_microtime_lut.md
   recipe: >-
-    No script was kept for this image. The caption on the page names the data, the settings and
-    the state of the window; open the tool on them and capture it with
-    docs/guides/screenshots/emtk_shot.py to retake it.
+    From the repository root, with a scratch settings folder and no display
+    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py lut_reference. Guide
+    37: the LUT from the decay of a reference dye, when no flat light was recorded.
 
 guides/figures/ndxplorer_background_parameters.png:
   kind: screenshot
-  origin: picture taken by hand; its script was not kept
+  origin: docs/guides/screenshots/ndx_measured_shot.py::background_parameters
   pages:
   - docs/guides/46_ndxplorer.md
   recipe: >-
-    No script was kept for this image. The caption on the page names the data, the settings and
-    the state of the window; open the tool on them and capture it with
-    docs/guides/screenshots/emtk_shot.py to retake it.
+    From the repository root, with a scratch settings folder and no display
+    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py
+    background_parameters. Guide 46: the background rates ndX took from the measurement, the pointer
+    on one of them.
 
 manual/figures/fcs_fret_ccf_models.png:
   caption: Green-red cross-correlation of a two-state FRET exchange, computed with the shipped FCS models, without and with triplet blinking.

@@ -640,6 +640,56 @@ def channel_definition_reference() -> None:
 # -- correlation ------------------------------------------------------------------------------------
 
 
+def _rh110_decay(path, photons=2.4e7, tau=4.0, seed=11) -> None:
+    """A decay of Rh110 (4.0 ns, 73.5 MHz) as a TAC with uneven codes records it: widths that
+    scatter by 5 %, every 16th code missing, a slow trend, and an end that widens by 60 %."""
+    import tttrlib
+
+    rng = np.random.default_rng(seed)
+    width_ns, period = 4.069e-3, 13.596
+    codes = np.arange(int(period / width_ns))
+    widths = (1 + 0.05 * rng.standard_normal(codes.size)) * (codes % 16 != 7)
+    widths *= np.exp(-0.04 * codes * width_ns) * (1 + 0.6 * np.exp((codes - codes[-1]) * width_ns / 0.35))
+    edges = np.concatenate([[0.0], np.cumsum(widths)]) * period / widths.sum()
+    time = np.linspace(0.0, period, 200000, endpoint=False)
+    step = time[1]
+    decay = np.exp(-((time - 3.0) % period) / tau)
+    response = np.exp(-0.5 * (np.arange(-1200, 1201) * step / 0.08) ** 2)
+    decay = np.convolve(np.concatenate([decay[-1200:], decay, decay[:1200]]), response / response.sum(), "valid")
+    decay = 0.99 * decay / decay.sum() + 0.01 / time.size
+    recorded = np.diff(np.interp(edges, np.append(time, period), np.append(0.0, np.cumsum(decay))))
+    micro = np.repeat(codes, rng.poisson(recorded * photons)).astype(np.uint16)
+    rng.shuffle(micro)
+    stream = tttrlib.TTTR()
+    stream.append_events(np.arange(micro.size, dtype=np.uint64) * 60, micro,
+                         np.zeros(micro.size, np.int8), np.zeros(micro.size, np.int8))
+    stream.header.set_macro_time_resolution(13.596e-9)
+    stream.header.set_micro_time_resolution(width_ns * 1e-9)
+    stream.header.set_number_of_micro_time_channels(4096)
+    if not stream.write(str(path), "SPC-130", stream.header):
+        raise OSError(f"could not write {path}")
+
+
+def lut_reference() -> None:
+    """Guide 37: the LUT from the decay of a reference dye, when no flat light was recorded."""
+    app = app_from("tttr_lut_tools")
+    driver = _driver(app, (1200, 900))
+    path = _folder() / "rh110_day1.spc"
+    _rh110_decay(path)
+    model = app.model
+    model.add_files([str(path)])
+    wait(driver, lambda: not app.job.busy and model.ws.compute.available_channels)
+    compute = model.ws.compute
+    compute.code_width_ns, compute.period_ns, compute.split_repeats = 4.069e-3, 13.596, 2
+    compute.ntac_required, compute.noffset = 4096, 0  # the first recorded code starts channel 0
+    model.source_name = "Reference-dye decay (no flat light)"
+    model.source_changed()
+    print(model.info_text, model.status_text, compute.error, flush=True)
+    render(app, "lut_reference_decay.png", driver=driver)
+    app.close()
+    path.unlink()
+
+
 def fcs_merger() -> None:
     """Guide 75: six repeats of a measurement, the third left out."""
     from chisurf.plugins.fcs.fcs_merger.test.make_chunks import build

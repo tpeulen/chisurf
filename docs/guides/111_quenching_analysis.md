@@ -81,7 +81,7 @@ progress; **Cancel** stops at the next checkpoint. The tabs stay readable meanwh
 :name: fig-quest-analysis-running
 :width: 100%
 
-A first run, building site table 41 of 46 (HOLO 186, Atto655). The kQ per dye tab is open: the
+A first run, building site table 4 of 46 (APO 186, AF488). The kQ per dye tab is open: the
 contact rate per quenching residue for each dye, with its error.
 ```
 
@@ -110,7 +110,8 @@ estimates and predictions tables, and the titration slopes before and after the 
 
 Fit, stage B, Atto655 in D₂O, from the quick run on the shipped demo. The text block states fit
 quality, quench strength, stickiness, contact distance, dark fraction, shielding and outliers;
-below it the parity plot (four sites ringed) and the forest of estimates.
+below it the parity plot (outliers ringed: site 322 in both states, 233 in APO) and the forest of
+estimates.
 ```
 
 A note in the estimates, *not determined*, *at the edge of its range* or *other regions
@@ -134,7 +135,8 @@ site 322), the table, and the visible dye's exposure histogram at sites 72 and 1
 :width: 100%
 
 Summary, from the same quick run: $\kappa$ per dye and $s$ per residue group on log axes; the
-*scale_note* column flags estimates at the edge of their range.
+*scale_note* column flags what the quick run leaves open: Atto655 stops at the edge of its range,
+and AF488 has *other regions possible* (other searches fit about as well with another $\kappa$).
 ```
 
 The numbers in these figures are the quick preset's output on the shipped demo when they were
