@@ -15,14 +15,12 @@ binding values; custom options retain their binding identities. Bare `view.json`
 and named guide files are included. Invalid shipped JSON/Python is an error.
 
 Run `pixi run -e test python -m pytest test/test_i18n_extraction.py test/test_i18n.py -q`.
-The catalogue check measures committed package bytes so unrelated unfinished
-plugin migrations do not become release claims. New strings can remain
-unfinished; runtime installs only finished singular translations. Retired Qt
-contexts retain a finished translation in the flat context only when its source
-has one unambiguous prior translation. Different context meanings are not guessed.
+The catalogue check measures committed package bytes. New strings can remain
+unfinished; the program shows only finished singular translations. A string that
+moved from another context takes its translation only when the source has one
+unambiguous translation. Different context meanings are not guessed.
 
-Regenerate with `pixi run i18n-extract --locales de fr` and compile with
-`pixi run i18n-compile`. Preserve human translations. In a shared tree, generate
+Regenerate with `pixi run i18n-extract --locales de fr`. Preserve human translations. In a shared tree, generate
 from committed/prospective owned package bytes and keep a separate live ledger.
 
 Run `pixi run -e test python -m pytest test/test_tooltips.py -q` or inspect
@@ -49,8 +47,8 @@ The imaging pipeline window (Image Tools, `imaging_tools/gui/app.view.json`) use
 list declares only its geometry; each step's form remains a separate spec.
 
 `attach_native_state` restores saved user dimensions after this default. Both
-emtk Qt and native hosts read `window_size`, including callable declarations;
-`preferred_size` is obsolete. Qt clamps startup size to the display. Keep
+The hosts read `window_size`, including callable declarations, and clamp the first
+size to the display. Keep
 viewport-relative `Cond.ALWAYS` calls for rails, headers and status regions: they
 follow resizing and are not initial window defaults.
 
@@ -97,9 +95,7 @@ persistence fields. Empty text commits on Enter, Escape cancels buffered edits,
 and fractional-height rows can scroll completely into view without growing the
 scroll range.
 
-The shared help gate reads committed manifest enrollment. Local uncommitted
-native ports remain a separate diagnostic; deleting a Qt entry cannot hide a
-committed native tool. Native resources may live beside a gui module or at the
+The shared help gate reads the committed manifests. Resources may live beside a gui module or at the
 plugin root, and string tour targets are valid runtime names.
 
 Use `pixi run -e test python build_tools/dev_utils/check_plugin_guide.py traj_save_topology /tmp/guide-check --width 1100 --height 720`.

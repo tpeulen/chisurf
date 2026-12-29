@@ -9,7 +9,7 @@ audience: developer
 # emtk — the in-viewport toolkit
 
 ChiMOL draws its own interface inside the 3-D viewport rather than around it,
-so the same code serves the desktop Qt build and the browser build. This page
+so the same code serves the desktop build and the browser build. This page
 is for someone writing a panel with that toolkit, or adding a control to it.
 
 The controls live in `modules/chimol/chimol/emtk/` — **emtk**, the
@@ -160,7 +160,7 @@ differ from the reference's and why — its checkmark is green rather than the
 accent blue, for instance, so "this is on" and "this is selected" do not share
 a colour.
 
-**Only draw glyphs the atlas has baked.** The Qt painter draws with a font, the
+**Only draw glyphs the atlas has baked.** The software painter draws with a font, the
 GPU painter draws from `emtk/atlas/`. A character the atlas lacks
 therefore looks perfect in every screenshot and paints as **nothing** in the
 app — no exception, no warning. The baked non-ASCII set is:
@@ -192,7 +192,7 @@ control means adding a row to `_BUILDERS` in that module.
 
 Controls are tested against a **recording painter** that stores the six
 operations instead of performing them, so the suite needs no GUI toolkit at
-all; a control that quietly grows a Qt dependency fails there first. Copy
+all; a control that quietly grows a toolkit dependency fails there first. Copy
 `RecordingPainter` from `test/test_ui_widgets.py`.
 
 Assert behaviour, not the absence of a crash. "It painted something" is worth

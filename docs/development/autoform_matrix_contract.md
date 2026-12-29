@@ -27,12 +27,12 @@ The binding is a runtime handle and is **not** a project-state record.
   before writing. Scientific constraints remain the model's responsibility.
 - Resolve the actual fitting parameter from the declared rate group. Keep its
   existing object, UID, bounds, fixed flag and link; do not manufacture a
-  display-only parameter or persist a Qt controller.
+  display-only parameter or persist a controller of the window.
 - Notify the addressed model/fit, not whichever fit is globally selected. After
   a commit or detail action, reload values and metadata with signals blocked so
   repainting does not create additional edits.
 
-In the Qt AutoForm renderer, checked means fixed and unchecked means free. A
+In the form, checked means fixed and unchecked means free. A
 linked parameter uses the partial state and retains the shared parameter-detail
 controller. Its blue/link display is refreshed from the live parameter, just as
 its value is. A value outside the display range remains scientific state until
@@ -50,15 +50,15 @@ scrolls to and checks the complete final row/column control.
 ## Persistence and verification
 
 Use the shared canonical scientific project snapshot and ordinary `.cs.pto`
-save/load path. Neither a widget nor a binding, controller, Qt item/index,
-connection or callback belongs in the archive. A later renderer can consume the
+save/load path. Neither a widget nor a binding, controller, connection
+or callback belongs in the archive. A later renderer can consume the
 same model state, plain declaration and binding semantics.
 
 Focused tests:
 
 - `test/core/test_rate_matrix_binding.py`: live-value preservation, real nested
-  parameter identity, addressed-owner notification, rejected edits, and an
-  ordinary fresh interpreter with all Qt imports blocked.
+  parameter identity, addressed-owner notification, rejected edits, and a
+  fresh interpreter without a window toolkit.
 - `test/gui/test_rate_matrix_live_binding.py`: externally changed and linked
   rates, fixed/free controls, detail refresh, constrained six-state access, and
   real keyboard editing of measured FCS kinetics. The scientific case verifies
