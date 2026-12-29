@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 import chisurf.core.fitting
@@ -666,3 +668,41 @@ class FittingParameterGroup(chisurf.core.parameter.ParameterGroup):
             p0 = args[0]
             if isinstance(p0, FittingParameterGroup):
                 self.__dict__ = p0.__dict__
+
+
+def parameter_table(parameters) -> str:
+    """The table of fitting parameters in a fit's and in a model's report, one line each.
+
+    Parameters
+    ----------
+    parameters : iterable of tuple
+        ``(label, parameter)``. Anything that is no :class:`FittingParameter`, and an output,
+        is left out.
+
+    Returns
+    -------
+    str
+        The lines with a header. Each column is as wide as its longest entry.
+    """
+    rows = [("Name", "Value", "Error", "Source", "Link")]
+    for label, p in parameters:
+        if not isinstance(p, FittingParameter) or getattr(p, "is_output", False):
+            continue
+        error, source = "±N/A", ""
+        if p.fixed:
+            error = "fixed"
+        else:
+            try:
+                estimate = p.error_estimate
+                if isinstance(estimate, float) and math.isfinite(estimate):  # nan: never estimated
+                    relative = abs(estimate / (p.value + 1e-12) * 100.0)
+                    error = f"±{estimate:.3g}({relative:.1f}%)"
+                    source = "sp" if p.scan_result is not None else "cov"
+            except Exception:  # noqa: BLE001 - a report shows what there is
+                pass
+        source_of = p.link if p.is_linked else None
+        link = "" if source_of is None else f"→{source_of.name}"
+        rows.append((label, f"{p.value:.5g}", error, source, link))
+    widths = [max(n, *(len(row[i]) for row in rows)) for i, n in enumerate((12, 11, 13, 6, 0))]
+    lines = ("  ".join(f"{cell:<{n}s}" for cell, n in zip(row, widths)) for row in rows)
+    return "".join(f"  {line}".rstrip() + "\n" for line in lines)
