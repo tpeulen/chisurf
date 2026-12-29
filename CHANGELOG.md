@@ -600,7 +600,7 @@ Corrected calculations. A result computed before differs by the amount given.
   a `.bur` table: import the burst folder first (drop it on the ChiSurf window). The fits go into the run; **Burst folder
   export** writes `bg4`, `br4` and `by4` for other programs. *Split by H2MM state* reads the states of the container.
 
-- **`csc bva` and `csc 2cde` have no `--output` and no `--save-settings`.** The table goes into the burst run, with its
+- **`csc burst-bva` and `csc burst-2cde` have no `--output` and no `--save-settings`.** The table goes into the burst run, with its
   settings. The server methods `burst_fcs.parse_bst` and `burst_fcs.parse_bur` are gone: burst FCS reads burst runs.
 
 - **ChiSurf no longer patches NumPy on import.** It wrote the NumPy 1 aliases back into the `numpy` module, so every library in the process saw a NumPy that was not the one it was installed against, and code here could be written against names its NumPy does not have. The eight call sites that relied on it (`np.trapz` in the Förster overlap integral and the light-path spectral propagation, `np.bool8` in ndxplorer) use the current spellings.

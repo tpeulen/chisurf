@@ -30,7 +30,7 @@ can identify molecules undergoing conformational changes during the observation 
 4. Press **Run**. The table goes into the burst run, beside its bursts.
 5. Compare the bursts with the static line in the plot.
 
-On the command line: `csc bva compute m000.pto/<run>`.
+On the command line: `csc burst-bva compute m000.pto/<run>`.
 
 ## Theory
 
