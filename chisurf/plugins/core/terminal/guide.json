@@ -3,7 +3,7 @@
   "steps": [
     {
       "title": "Panes, like tmux",
-      "text": "This tool shows sessions as <b>panes</b>: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The toolbar above controls them.",
+      "text": "This tool shows sessions as <b>panes</b>: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The buttons beside the tabs control them.",
       "target": {}
     },
     {

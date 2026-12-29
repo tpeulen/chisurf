@@ -952,8 +952,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="120" />
-            <source>Detector:</source>
-            <translation type="obsolete">Detector:</translation>
+            <source>Detector</source>
+            <translation type="obsolete">Detector</translation>
         </message>
         <message>
             <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="133" />
@@ -19541,7 +19541,7 @@ Guardar un archivo LUT o un settings.tttr.json (pestaña ②) es opcional: solo 
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="543" />
-            <source>Acceptor routing channels:</source>
+            <source>Acceptor routing channels</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -21609,7 +21609,7 @@ It can also be called programmatically via convert_bid_file(pathlike).</source>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1161" />
-            <source>Bin width (ms):</source>
+            <source>Bin width (ms)</source>
             <translation type="obsolete" />
         </message>
         <message>
@@ -21669,12 +21669,12 @@ It can also be called programmatically via convert_bid_file(pathlike).</source>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1181" />
-            <source>Bins X:</source>
+            <source>Bins X</source>
             <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1182" />
-            <source>Bins Y:</source>
+            <source>Bins Y</source>
             <translation type="obsolete" />
         </message>
         <message>
@@ -21979,7 +21979,7 @@ It can also be called programmatically via convert_bid_file(pathlike).</source>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1291" />
-            <source>Built-in template:</source>
+            <source>Built-in template</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -23777,12 +23777,12 @@ Features:
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1780" />
-            <source>Clip at Maximum:</source>
+            <source>Clip at Maximum</source>
             <translation type="unfinished" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1781" />
-            <source>Clip at Minimum:</source>
+            <source>Clip at Minimum</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -26467,8 +26467,8 @@ Features:
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2574" />
-            <source>Detector:</source>
-            <translation>Detector:</translation>
+            <source>Detector</source>
+            <translation>Detector</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2576" />
@@ -27022,7 +27022,7 @@ Features:
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2766" />
-            <source>Donor routing channels:</source>
+            <source>Donor routing channels</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -28632,7 +28632,7 @@ Features:
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3224" />
-            <source>Exclude when number of Outliers exceeds:</source>
+            <source>Exclude when number of Outliers exceeds</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -29448,7 +29448,7 @@ formats directly from the ChiSurf CLI.</source>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3471" />
-            <source>File type:</source>
+            <source>File type</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -29813,7 +29813,7 @@ formats directly from the ChiSurf CLI.</source>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3597" />
-            <source>Fit from (ms):</source>
+            <source>Fit from (ms)</source>
             <translation type="obsolete" />
         </message>
         <message>
@@ -29978,7 +29978,7 @@ formats directly from the ChiSurf CLI.</source>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3640" />
-            <source>Fit to (ms):</source>
+            <source>Fit to (ms)</source>
             <translation type="obsolete" />
         </message>
         <message>
@@ -31359,7 +31359,7 @@ Please download the official ZIP archive and select the executable
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4105" />
-            <source>Histogram column:</source>
+            <source>Histogram column</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -33323,7 +33323,7 @@ for detecting states in noisy data with overlapping distributions.</source>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4651" />
-            <source>Kernel:</source>
+            <source>Kernel</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -33528,7 +33528,7 @@ for detecting states in noisy data with overlapping distributions.</source>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4723" />
-            <source>Laser lines wavelength:power:</source>
+            <source>Laser lines (nm:power)</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -35845,7 +35845,7 @@ Switches the open ChiSurf main window between the traditional menu bar and the r
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5470" />
-            <source>Min counts / bin:</source>
+            <source>Min counts / bin</source>
             <translation type="obsolete" />
         </message>
         <message>
@@ -36505,7 +36505,7 @@ Switches the open ChiSurf main window between the traditional menu bar and the r
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5678" />
-            <source>New optical detector name:</source>
+            <source>New optical detector name</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -39726,7 +39726,7 @@ with g / l1 / l2 / backgrounds / VH-VV shift as live controls</source>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6615" />
-            <source>Photons per slice:</source>
+            <source>Photons per slice</source>
             <translation type="obsolete" />
         </message>
         <message>
@@ -47869,7 +47869,7 @@ Detector: {name}. Use the stored tail headlessly, or inspect the full calculator
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8880" />
-            <source>Spectra database path:</source>
+            <source>Spectra database path</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -55040,7 +55040,7 @@ Disable for exact outer product.</source>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10693" />
-            <source>Variant:</source>
+            <source>Variant</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -58895,7 +58895,7 @@ Disable for exact outer product.</source>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11839" />
-            <source>τ (window):</source>
+            <source>τ (window)</source>
             <translation type="obsolete" />
         </message>
         <message>
@@ -72976,7 +72976,7 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Local root prefix:</source>
+            <source>Local root prefix</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -73509,7 +73509,7 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Old root prefix in .mti:</source>
+            <source>Old root prefix in .mti</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -77555,7 +77555,7 @@ Lifetime τ: Poisson log-linear tail fit ({detail})</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <source>This tool shows sessions as &lt;b&gt;panes&lt;/b&gt;: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The toolbar above controls them.</source>
+            <source>This tool shows sessions as &lt;b&gt;panes&lt;/b&gt;: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The buttons beside the tabs control them.</source>
             <translation type="unfinished" />
         </message>
         <message>

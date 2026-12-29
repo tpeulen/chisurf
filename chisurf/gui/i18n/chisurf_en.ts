@@ -75130,7 +75130,7 @@ Lifetime τ: Poisson log-linear tail fit ({detail})</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <source>This tool shows sessions as &lt;b&gt;panes&lt;/b&gt;: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The toolbar above controls them.</source>
+            <source>This tool shows sessions as &lt;b&gt;panes&lt;/b&gt;: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The buttons beside the tabs control them.</source>
             <translation type="unfinished" />
         </message>
         <message>

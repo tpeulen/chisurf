@@ -3500,7 +3500,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4723" />
             <source>Laser lines (nm:power)</source>
-            <translation>Laserlinien Wellenlänge:Leistung</translation>
+            <translation>Laserlinien (nm:Leistung)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4774" />
@@ -70556,8 +70556,8 @@ fortgesetzt werden.
             <translation type="obsolete" />
         </message>
         <message>
-            <source>This tool shows sessions as &lt;b&gt;panes&lt;/b&gt;: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The toolbar above controls them.</source>
-            <translation>Dieses Werkzeug zeigt Sitzungen als &lt;b&gt;Felder&lt;/b&gt;: Registerkarten, geteilte Fenster und frei schwebende Fenster. Jedes Feld ist eine echte Shell oder ChiSurfs Python-Konsole. Die Leiste oben steuert sie.</translation>
+            <source>This tool shows sessions as &lt;b&gt;panes&lt;/b&gt;: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The buttons beside the tabs control them.</source>
+            <translation>Dieses Werkzeug zeigt Sitzungen als &lt;b&gt;Felder&lt;/b&gt;: Registerkarten, geteilte Fenster und frei schwebende Fenster. Jedes Feld ist eine echte Shell oder ChiSurfs Python-Konsole. Die Schaltflächen neben den Registerkarten steuern sie.</translation>
         </message>
         <message>
             <source>Tick a file to draw its regions.</source>

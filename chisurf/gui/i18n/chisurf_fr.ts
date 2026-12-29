@@ -3505,7 +3505,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4723" />
             <source>Laser lines (nm:power)</source>
-            <translation>Raies laser longueur d’onde:puissance</translation>
+            <translation>Raies laser (nm:puissance)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4774" />
@@ -70694,8 +70694,8 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
             <translation type="obsolete" />
         </message>
         <message>
-            <source>This tool shows sessions as &lt;b&gt;panes&lt;/b&gt;: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The toolbar above controls them.</source>
-            <translation>Cet outil montre les sessions sous forme de &lt;b&gt;volets&lt;/b&gt; : onglets, volets côte à côte et fenêtres flottantes. Chaque volet est un vrai shell ou la console Python de ChiSurf. La barre du haut les commande.</translation>
+            <source>This tool shows sessions as &lt;b&gt;panes&lt;/b&gt;: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The buttons beside the tabs control them.</source>
+            <translation>Cet outil montre les sessions sous forme de &lt;b&gt;volets&lt;/b&gt; : onglets, volets côte à côte et fenêtres flottantes. Chaque volet est un vrai shell ou la console Python de ChiSurf. Les boutons à côté des onglets les commandent.</translation>
         </message>
         <message>
             <source>Tick a file to draw its regions.</source>
