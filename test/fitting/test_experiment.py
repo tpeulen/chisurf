@@ -42,7 +42,7 @@ class Tests(unittest.TestCase):
         )
         experiment.add_reader(experiment_reader)
 
-        experiment.add_readers([(experiment_reader, None)])
+        experiment.add_reader(experiment_reader)  # stays registered once
 
         self.assertListEqual(experiment.get_reader_names(), ["ExperimentReaderName_A"])
 

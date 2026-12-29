@@ -267,7 +267,7 @@ def save_fcs_channel_setups(
 def build_channels_from_setup(
     windows: dict[str, tuple[int, int]], detectors: dict[str, dict[str, Any]]
 ) -> dict[str, list[dict[str, Any]]]:
-    """Recreate the channel mapping used by DetectorWizardPage.channels().
+    """The channel mapping of a detector setup: window and detector to its detector ranges.
 
     Parameters
     ----------

@@ -235,14 +235,6 @@ its value dimmed; a fixed parameter's value is dimmed. The dim colour comes from
 the palette's disabled role, so it follows the theme rather than assuming a
 background. The parameter tables and the Global View table share the rule.
 
-The refresh path runs the other way and is **thread-bound**: a server-side change
-(a fit run, linked-parameter propagation, any RPC that finalizes a model) reaches
-`parameter.controller.finalize()` on the RPC thread, which runs no Qt event loop.
-A timer created there never fires and a `dataChanged` emitted there is dropped by
-Qt outright, so both editors kept painting superseded numbers; `finalize` now
-posts itself to the thread its widgets live on (`QCoreApplication.postEvent`) and
-runs the repaint there.
-
 See [fitting](/subsystems/fitting.md), [models](/subsystems/models.md), the
 [data model](/subsystems/data-model.md), and the [action layer](/architecture/action-layer.md)
 that mediates parameter edits. Parameters reach GUIs/plugins through the

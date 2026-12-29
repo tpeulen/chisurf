@@ -214,7 +214,7 @@ class DynamicGroupSection(Section):
     #: rows (default: all of ``parameters_all``). Lets a group with fixed plus
     #: variable parameters expose only the variable ones here.
     rows_source: typing.Optional[str] = None
-    #: Whether the section wraps its rows in a wrapper CollapsibleBox.
+    #: Whether the section wraps its rows in a fold.
     #: Set False when the section sits inside a PanelSection that already provides
     #: the fold chrome (e.g. the Lifetimes and Anisotropy panels).
     collapsible: bool = True
@@ -223,7 +223,7 @@ class DynamicGroupSection(Section):
     #: Optional condition that folds the section: ``{target, attr, equals}``.
     collapsed_when: typing.Optional[typing.Mapping[str, typing.Any]] = None
     #: When set, each ``row_width`` group of params is rendered in its own
-    #: CollapsibleBox titled ``"{component_title} {n}"``.  Requires
+    #: fold titled ``"{component_title} {n}"``.  Requires
     #: ``collapsible=False`` (the outer box is suppressed; components provide
     #: the per-item fold chrome instead).
     component_title: typing.Optional[str] = None
@@ -410,8 +410,7 @@ class ToggleSection(Section):
 class ValueSection(Section):
     """A single scalar field (int / float / string) bound to the object.
 
-    The generic typed-field primitive (the ``IntItem`` / ``FloatItem`` /
-    ``StringItem``), selected via ``kind``. Like :class:`ChoiceSection`
+    The type is selected via ``kind``. Like :class:`ChoiceSection`
     and :class:`ToggleSection` it either writes ``attr`` on the ``target`` group
     (``setattr``) or dispatches ``set_action`` with the value under
     ``value_key``. The numeric bounds/step/decimals/suffix only apply to the
@@ -619,8 +618,7 @@ class DockAreaSection(Section):
 class InfoSection(Section):
     """A read-only rich-text (HTML/Markdown) display block.
 
-    The declarative counterpart of the hand-written ``QTextBrowser`` panels used
-    for help text and live status (settings health, optional-dependency checks).
+    For help text and live status (settings health, optional-dependency checks).
     The content is either the static ``text`` field, or — when ``source`` is set
     — the string returned by that zero-argument model method, re-read whenever the
     form refreshes (so status panels stay live). ``is_markdown`` renders the
@@ -1073,8 +1071,7 @@ class FittingParameterSection(Section):
     """A single FittingParameter control: value spinbox + fix/link/bounds row.
 
     The AutoForm renderer resolves ``target`` to a ``FittingParameter`` attribute
-    on the model, then builds a ``FittingParameterWidget`` for it.
-    Per-parameter display options mirror ``FittingParameterWidget`` kwargs.
+    on the model and draws its row.
     """
 
     #: Display label; falls back to the parameter's own name when empty.

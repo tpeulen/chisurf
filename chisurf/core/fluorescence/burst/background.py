@@ -324,9 +324,7 @@ def estimate_background_from_bursts(
         ``macro_times``, ``micro_times``, ``routing_channel``, and a
         ``header.macro_time_resolution`` attribute (in seconds).
     detectors : Mapping[str, Mapping[str, Any]]
-        Detector definitions, typically obtained from
-        :meth:`DetectorWizardPage.get_settings` as
-        ``settings["detectors"]``. Each detector configuration should
+        Detector definitions, the ``detectors`` of a detector setup. Each detector configuration should
         contain at least:
 
         - ``"chs"``: list of routing-channel integers.

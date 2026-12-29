@@ -54,9 +54,6 @@ class Pda2cSawNuDistances(FittingParameterGroup):
     def pop(self) -> None:
         pass
 
-    def finalize(self) -> None:
-        pass
-
     def __init__(self, name: str = "pda_saw_nu", **kwargs):
         self._r_rms = FittingParameter(
             value=55.0,

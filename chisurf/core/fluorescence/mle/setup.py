@@ -1,16 +1,11 @@
 """Parse a shared detector-setup payload into MLE fit inputs.
 
 Every polarisation-resolved MLE consumer (the pixel-wise and molecule-wise
-imaging tools, and the burst wizard) receives the *same* detector-definition
-payload from the shared setup (`DetectorWizardPage` /
-:class:`~...setup_client.DetectorSetupClient`): a mapping of detector name to
-``{"chs", "micro_time_ranges"/"mtr", "g_factor", "l1", "l2", ...}``.
-
-Each tool used to re-parse that payload by hand and, crucially, each imaging
-tool dropped ``g_factor``/``l1``/``l2`` on the floor — reading only ``chs`` and
-the micro-time range — so the polarisation corrections entered in the setup
-never reached the fit (it silently ran at ``g=1, l1=l2=0``). This module is the
-one parser they share, so the channels, fit window **and** the polarisation
+imaging tools, and Burst Analysis) receives the *same* detector-definition
+payload from the shared setup (:class:`~...setup_client.DetectorSetupClient`):
+a mapping of detector name to
+``{"chs", "micro_time_ranges"/"mtr", "g_factor", "l1", "l2", ...}``. This module
+is the one parser they share, so the channels, the fit window **and** the polarisation
 corrections are extracted identically and in one place.
 """
 

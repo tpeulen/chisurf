@@ -38,11 +38,8 @@ class ParameterTransformModel(EquationCatalogueMixin, model.Model):
     view_spec_file = "parameter_transform.view.json"
 
     def finalize(self):
-        """Evaluate the model and finalize all parameter controllers."""
+        """Evaluate the model."""
         self._update_model()
-        for i, p in enumerate(self.parameters_all):
-            if hasattr(p, "controller") and p.controller is not None:
-                p.controller.finalize()
 
     def _update_model(self, **kwargs):
         """Evaluate the parameter transform node and lock output parameters.

@@ -459,42 +459,11 @@ class FittingParameterGroup(chisurf.core.parameter.ParameterGroup):
         self.parameters_all.append(p)
 
     def finalize(self):
-        """Finalize parameter controllers, if present.
+        """Hook called after the model was updated.
 
-        This is primarily used by GUI code so that widgets controlling
-        parameters can release resources when the fit is closed.
-
-        Having **no** controller is the ordinary case, not a fault: a headless
-        run has no widgets at all, and a parameter drawn by a table or a
-        rate-matrix section is edited through that section rather than through a
-        controller of its own. This used to log a warning for every such
-        parameter on every update -- six lines per model update for a two-state
-        exchange scheme -- which is how a log stops being read.
+        A group that keeps values derived from its parameters (normalized amplitudes)
+        brings them up to date here.
         """
-        for name, param in self.parameters_all_dict.items():
-            controller = getattr(param, "controller", None)
-            if controller is None:
-                continue
-            try:
-                controller.finalize()
-            except Exception as e:
-                chisurf.logging.warning(f"Failed to finalize controller of parameter '{name}': {e}")
-
-    # def __getattribute__(
-    #         self,
-    #         item_key
-    # ):
-    #     item = chisurf.core.base.Base.__getattribute__(
-    #         self,
-    #         item_key
-    #     )
-    #     if isinstance(
-    #             item,
-    #             chisurf.core.parameter.Parameter
-    #     ):
-    #         return item.value
-    #     else:
-    #         return item
 
     def __len__(self):
         """Return the total number of parameters in the group."""
@@ -593,15 +562,6 @@ class FittingParameterGroup(chisurf.core.parameter.ParameterGroup):
                             p.value = float(p_state["value"])
             except Exception:
                 continue
-
-        # Ensure any attached controllers/widgets see the updated state.
-        try:
-            for p in targets.values():
-                upd = getattr(p, "update", None)
-                if callable(upd):
-                    upd()
-        except Exception:
-            pass
 
     def __init__(
         self,

@@ -142,8 +142,8 @@ changed to manufacture acceptance. See
 # Discovery
 
 Plugins live under `chisurf/plugins/` and are discovered via `manifest.json`
-files; the plugin infrastructure lives in `chisurf/core/plugin/`. Migrated
-plugins receive a `PluginContext` (API + client + main window) rather than
+files; the plugin infrastructure lives in `chisurf/core/plugin/`. Plugins
+receive a `PluginContext` (API + client + main window) rather than
 reaching for [runtime globals](/architecture/runtime-globals.md).
 
 # Scale

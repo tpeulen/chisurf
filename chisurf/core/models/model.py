@@ -234,11 +234,7 @@ class Model(FittingParameterGroup, metaclass=abc.ABCMeta):
         self._update_model(**kwargs)
 
     def finalize(self) -> None:
-        """Propagate finalization to all parameter groups.
-
-        This ensures that UI controllers and other secondary outputs
-        linked to model components are refreshed after updates.
-        """
+        """Call :meth:`finalize` of every parameter group, so that values derived from the parameters follow."""
         import chisurf.core.base
         import chisurf.core.fitting.parameter
 

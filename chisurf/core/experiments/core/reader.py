@@ -1,9 +1,7 @@
-"""Experiment readers and their optional GUI controllers.
+"""The base class of the experiment readers.
 
-This module defines abstract base classes that connect low-level I/O
-(:class:`ExperimentReader`) with higher-level controllers
-(:class:`ExperimentReaderController`). Concrete readers are responsible
-for turning files into :class:`chisurf.core.data.ExperimentalData` objects.
+A concrete :class:`ExperimentReader` turns files into
+:class:`chisurf.core.data.ExperimentalData` objects.
 
 When ``record_provenance`` is enabled and a database connection is available,
 :meth:`ExperimentReader.get_data` automatically registers source files and
@@ -83,7 +81,6 @@ class ExperimentReader(chisurf.core.base.Base):
     def __init__(
         self,
         *args,
-        controller: ExperimentReaderController | None = None,
         db=None,
         object_store=None,
         record_provenance: bool = True,
@@ -94,8 +91,6 @@ class ExperimentReader(chisurf.core.base.Base):
 
         Parameters
         ----------
-        controller : ExperimentReaderController, optional
-            Associated controller instance.
         db : MFDatabase, optional
             Database connection for provenance recording.
         object_store : ObjectStore, optional
@@ -106,9 +101,6 @@ class ExperimentReader(chisurf.core.base.Base):
             Sample ID to attach to loaded datasets and provenance metadata.
         """
         super().__init__(*args, **kwargs)
-        self._controller = controller
-        self._controller_factory = None
-        self._controller_building = False
         self.db = db
         self.object_store = object_store
         self.record_provenance = record_provenance
@@ -123,46 +115,6 @@ class ExperimentReader(chisurf.core.base.Base):
         # set_stage_callbacks / _open_tttr). Left unset in headless use.
         self._stage_progress_cb = None
         self._stage_cancel_cb = None
-
-    @property
-    def controller(self) -> ExperimentReaderController | None:
-        """The controller widget for this reader, built on first access (``None`` headless).
-
-        Startup registers a controller *factory* rather than an instance: the
-        GUI configures many experiments with several readers each, but only the
-        currently selected reader's widget is ever shown, so building them all
-        eagerly wasted most of the work.
-        """
-        if self._controller is None and self._controller_factory is not None:
-            if self._controller_building:
-                # Controllers assign themselves to the reader during __init__;
-                # re-entering here would recurse.
-                return None
-            self._controller_building = True
-            try:
-                self._controller = self._controller_factory()
-            finally:
-                self._controller_building = False
-                self._controller_factory = None
-        return self._controller
-
-    @controller.setter
-    def controller(self, value: ExperimentReaderController | None) -> None:
-        """Set the controller instance, discarding any pending factory."""
-        self._controller = value
-        if value is not None:
-            self._controller_factory = None
-
-    def set_controller_factory(self, factory) -> None:
-        """Register a zero-argument callable that builds the controller lazily.
-
-        Parameters
-        ----------
-        factory : callable
-            Called at most once, on first access to :attr:`controller`.
-        """
-        self._controller = None
-        self._controller_factory = factory
 
     def set_stage_callbacks(self, progress_cb=None, cancel_cb=None) -> None:
         """Install progress/cancel callbacks used when staging slow files.
@@ -642,56 +594,10 @@ class ExperimentReader(chisurf.core.base.Base):
         """Serialize reader configuration for provenance recording."""
         state: dict[str, typing.Any] = {}
         for key, value in self.__dict__.items():
-            if key.startswith("_") or key in ("db", "object_store", "controller", "experiment"):
+            if key.startswith("_") or key in ("db", "object_store", "experiment"):
                 continue
             try:
                 state[key] = chisurf.core.base.to_elementary(value)
             except Exception:
                 state[key] = str(value)
         return state
-
-
-class ExperimentReaderController(chisurf.core.base.Base):
-    """Base class that couples a reader to higher-level UIs.
-
-    The controller can manage file selection and other GUI-related
-    aspects while delegating computational work to the underlying
-    :class:`ExperimentReader` instance.
-    """
-
-    experiment_reader: ExperimentReader | None = None
-
-    def __init__(self, experiment_reader: ExperimentReader | None = None, *args, **kwargs):
-        """Initialize the reader controller.
-
-        Parameters
-        ----------
-        experiment_reader : ExperimentReader, optional
-            The reader instance the controller manages.
-        """
-        super().__init__(*args, **kwargs)
-        self.experiment_reader = experiment_reader
-        self._call_dict: dict = dict()
-        if isinstance(experiment_reader, ExperimentReader):
-            experiment_reader.controller = self
-
-    def __getattr__(self, item: str):
-        """Delegate attribute access to the underlying experiment reader."""
-        return getattr(self.experiment_reader, item)
-
-    @property
-    @abc.abstractmethod
-    def filename(self) -> str:
-        """The filename of the currently selected data file."""
-        pass
-
-    @abc.abstractmethod
-    def get_filename(self) -> pathlib.Path:
-        """Return the path to the currently selected data file.
-
-        Returns
-        -------
-        pathlib.Path
-            Path object for the selected file.
-        """
-        pass

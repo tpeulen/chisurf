@@ -382,9 +382,7 @@ and axis-name switches worked. One mode explains most of it:
 * **dead keys.** `pyqtgraph_config` (antialias, left-button pan, background,
   foreground) went to `chiplot.configure()`, a no-op on emtk; `hideTitle` was read
   by nothing; `backend` had one choice. Removed from the shipped settings and the
-  panel; `settings_utils.RETIRED_KEYS` drops them from old user files on load
-  (`FORMER_DEFAULTS` moves the never-honoured `inactive_transparency: 0.2` and
-  `grid_alpha: 0.35` to the values the plots actually drew, 0.4 and 0.3).
+  panel; in a user's file they do nothing.
   `active/inactive_transparency` were read by nothing either — the grouped-fit
   opacities were a hard-coded 1.0 / 0.4 — and now are those opacities.
 
@@ -747,7 +745,7 @@ Both manifests dropped `"gui"`.
    `ImagePanelHost`) are the last reason the host layer exists; it goes with them in S6.
 1. ~~"Advanced: pyqtgraph Configuration" in Settings ▸ Plots~~ — **done 2026-10-12**: all four
    options dropped (emtk antialiases and pans with the left button always; plots follow the
-   theme), the key removed with a load-time migration (`settings_utils.RETIRED_KEYS`), strings
+   theme), the key removed, strings
    re-extracted and translated (de/fr). See "Settings ▸ Plots changed no plot".
 2. The `plugin_inventory.py --write` record is stale: two plugins lost their Qt entry here, and other lanes' ports changed it too.
 3. Not tried / not done: an emtk **histogram** beside the colour ramp of `ImageView`; `Grid` image panels

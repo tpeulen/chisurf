@@ -123,6 +123,4 @@ assert restored.value == 2.0
 
 A linked parameter, or one whose value is a Python callable, is saved only with
 its session or project; a standalone file refuses it. An old file that holds only
-the parameter's repr has lost the value and raises an error on loading. After
-changing a model value directly, `parameter.update()` refreshes an attached
-editor.
+the parameter's repr has lost the value and raises an error on loading.

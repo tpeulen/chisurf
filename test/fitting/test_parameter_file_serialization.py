@@ -63,7 +63,6 @@ def test_json_file_is_readable_by_a_fresh_process(parameter, tmp_path):
 from chisurf.core.parameter import Parameter
 p=Parameter()
 p.load({str(path)!r}, file_type='json')
-p.update()
 assert p.value == 2.0 and p.fixed and p.bounds == (1.0,2.5)
 assert p.name == 'kQ scale' and p.unique_identifier == {parameter.unique_identifier!r}
 assert p.meta_data['nested'] == {{'units':'scale'}}
