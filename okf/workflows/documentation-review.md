@@ -361,200 +361,94 @@ prints the spans that look like a caption and are not found, `--only <text>` one
 these are emphasis. The candidates that still need a look are tool names written the old way
 ("FCS Correlator", "TTTR: Correlate", "TTTR Split / Convert") and the captions of guide 76 and 65.
 
-## Pictures of windows: wait for the new look
+## Pictures of windows
 
-No picture of a window was put into the documentation in this round. `docs/references/figures.yaml`
-holds 387 screenshots. All of them show the old look; those of the main window also show old button
-names.
+Every screenshot was made again on 29 December 2026 in the new look (emtk 0.1.63, theme `dark`), at
+twice the size, by a script, and looked at beside its caption and the page's text. 388 of the 492 pictures under `docs/` are windows of the program and were renewed; the others are
+plots, drawings and ray-traced molecules. The records
+are in `docs/references/figures.yaml`: `origin` names the script and its function, `recipe` the
+command. A picture without a `caption` there takes the one of its page, so a caption is corrected in
+one place.
 
-- by script, to run again after the merge: `docs/guides/make_screenshots.py` (64),
-  `docs/guides/screenshots/manual_general.py` (20), `manual_fcs.py` (19), `manual_fitting.py` (13),
-  `manual_anisotropy.py` (9), `burst_workflow_shot.py` (9), `guides_*.py` (67) and 22 smaller
-  scripts. The scripts press buttons by their keys (`datasets.add_fit`, `read.load`), not by their
-  text, so the renaming does not break them.
-- **102 pictures have no script** (78 "hand-driven headless capture", 22 "headless capture without
-  a kept script", 2 "hand-made"). They cannot be made again by a command; each needs a script first.
-- New script `docs/guides/screenshots/first_pages.py` for the pages a reader meets first:
-  `start_page` and `first_fit` (new, `docs/getting_started/figures/`), `task_colors`, `theme_light`,
-  `fonts_zoom125` (`docs/images/`, three of the outdated pictures below). `CHISURF_SHOT_ROOT` names
-  another folder to write into. **Made on 28 Dec on the merged program** (five pictures, each looked
-  at, then copied into `docs/`): the two new ones are in `first_hour.md`; the three old ones are
-  replaced and their records in `docs/references/figures.yaml` name the script. Two things came
-  out of looking at them. The window shows where a dataset lies, so the data folder of the run
-  (`CHISURF_SHOT_DATA`) needs a neutral name that is long enough to fill the line: with a short one
-  the line shows the folders above it. And two captions were wrong for the new pictures: the
-  magnified window is 1440 × 900, not 800 × 600, and **Read data**, **Datasets** and
-  **Plot settings** have colours of their own (`chisurf/emtk/task_colors.yaml`), so the colour key
-  of `getting_started/index.md` was corrected. The pictures show the version `26.dev1` in the
-  console line; make them once more after the version is set.
-- Only `first_pages.py` follows `CHISURF_SHOT_ROOT`. The other picture scripts write into
-  `docs/guides/figures` or `docs/manual/figures` of the tree they run from (`common.FIG`,
-  `shell_emtk.FIG`, `emtk_shot.FIG`, `manual_shell.OUT`, `shell_driver.OUT`,
-  `make_screenshots.FIG`): for a trial run use a copy of the tree, and copy a picture into `docs/`
-  only after looking at it.
-- The plain test driver (`emtk.testing.Driver`) always draws at 100 %; a picture of the magnified
-  window needs `emtk.testing_realistic.RealisticDriver(app, size, real_painter=True)`.
+### Making them again
 
-### Pictures without a path or a name of the machine
+1. `build_tools/docs/picture_run.sh OUT NAME COMMAND...` (Linux, `bwrap`) runs a picture script where
+   the tree is `/srv/chisurf`, the settings `/srv/settings`, the scratch folder `/srv/scratch`, the
+   user `user` on the host `workstation`, without network and display. The pictures land in
+   `OUT/docs`. A complete round is about 220 runs and takes an hour with five at a time.
+2. Look at every picture at a size where its text can be read, with the caption beside it. Read the
+   text of all of them (tesseract) and search for `/home/`, `/Users/`, `/var/folders`, names and
+   e-mail addresses.
+3. `python build_tools/docs/shrink_pictures.py FILE...` stores a window with a palette of 256 colours
+   (less than half the size); a confocal image or a 3-D view stays in true colour.
+4. Copy them into `docs/`, renew the registers (`build_tools/docs/make_registers.py`) and review the
+   pages whose text changed.
 
-A window shows where its data lies: the line under the dataset list, an *Output* field, the
-*Records folder*. A picture made in a home folder or in a temporary folder of a session therefore
-carries a user name or the name of a tool. The text of all 493 pictures was read (tesseract) and
-searched for such paths on 28 Dec: 30 pictures showed one, three of them (guide 109) also real
-names, an ORCID and the author list of a manuscript.
+The pictures come out the same, pixel for pixel, when nothing changed, except for numbers that hold a
+date, a temporary folder or a simulation without seed. Comparing a new round with the last one
+therefore shows which pictures need a look (more than 0.4 % of the pixels differ).
 
-How the pictures are made now, on the test machine: the script runs in a private mount namespace
-(`bwrap`), where the tree is `/srv/chisurf` (read only, with a throwaway copy of `docs/` over it),
-the settings are `/srv/settings`, the data `/srv/data`, the scratch folder `/srv/scratch` and the
-photon files `/srv/tttr-data`. Every path a picture can show is one of these. The pictures land in
-the throwaway `docs/`; each is looked at there and only then copied into the branch. Three things
-to keep in mind when writing a picture script:
+| Pictures | Script |
+|---|---|
+| first pages | `docs/guides/screenshots/first_pages.py`, `readme_pictures.py` |
+| manual | `manual_general.py`, `manual_fcs.py`, `manual_fitting.py`, `manual_anisotropy.py` |
+| guides | `make_screenshots.py`, `screenshots/guides_*.py`, `*_shot.py` and others, by the names of their pictures |
+| one tool in one state | `screenshots/tool_windows.py NAME...` (45 functions; none = all) |
+| ndX on measured data, and what it hands to ChiSurf | `screenshots/ndx_measured_shot.py NAME...` |
 
-- Build the tool as the launcher builds it (`emtk_shot.app_from("<plugin>")`), not with its
-  `create_app()`. Only the launcher's way sets the language. Without it the toolkit follows the
-  language of the machine and the tool's own texts stay English: a picture with *Hilfe* beside
-  *Records folder*.
-- Hand data over as a user does (through the workspace or the tool's own **Load example**), so
-  that the lists of the window show it. A file queued behind the window's back gives a computed
-  curve beside "No photons yet".
-- Before the grab, rest the pointer on a place without a control (the empty end of the title
-  line) and draw frames for a second: a tooltip of the last click otherwise stays in the picture.
+### Helpers
 
-Made again this way: the 19 pictures of `manual_general.py`, `decay_gap_filter.png`, and the three
-of guide 109 by the new `docs/guides/screenshots/zenodo_deposit_shot.py`, which uses the record of
-**Load example** (two made-up files, "Example, Person; Example University").
-Then 15 more of the guides (PCH, MMFDB Admin, Photon Table, Burst MLE example, Settings, Batch
-Analysis, Burst-wise FCS, FRC, HydroPro, ndX overlay, Spot Finder, LLTF, Trajectory Tools, FCS
-Merger, MFD Prepare). What that round taught:
+- `screenshots/program_window.py` draws a tool with what the program's window has: fonts, theme,
+  painters. `picture(app, path, size)` writes at twice the size, `crop` cuts a part out,
+  `in_a_dock()` gives a tool without docks the ground it has in the program.
+- `screenshots/emtk_shot.py`: `app_from("<plugin>")` builds a tool as the launcher does (only that
+  sets the language), `hand_over(app, plugin, *files)` gives it data through the workspace as a user
+  does, `wait(driver, done)` draws frames until a job is finished, `park` rests the pointer on an empty
+  place, `render` takes the picture.
+- `screenshots/manual_shell.py`: the whole program. `settle(predicate, what)` waits,
+  `app.feed_from_workspace(plugin, rows)` is what a double click on a dataset does.
 
-- A script that types a path into a field can leave an empty window without any error, when the
-  tool has meanwhile moved its input to the table of the Datasets workspace
-  (`frc_workspace.png` was such a picture). Hand the file over with
-  `chisurf.plugins.tttr.workspace_io.example_into_workspace(path, receive, app, key=...)`, wait
-  for the background load, and assert that the tool has its data before the grab.
-- The environment has to be neutral too, not only the tree: the paths of mmfdb, emtk, chimol and
-  of the Python environment show up in pictures (a demo database, a traceback, a warning of a
-  child process). The runner binds each of them under `/srv`.
-- The program gives its child processes a cache folder inside the settings
-  (`chisurf/core/settings/__init__.py`). With new settings for every picture, every child
-  process compiles its modules again and prints what the compiler warns about, e.g. into LLTF's
-  *Analysis Output*. Keep `<settings>/cache` between the runs, or run such a script twice.
-- Read the text of the guide beside every new picture. Three guides described controls that
-  the picture no longer had (guide 51 *browse, pick a database entry*; guide 108 *Open TTTR...*;
-  guide 88 *Add Files*, *Database*, *Project*), and guide 85 named detectors `G|G`, `R|G`, `R|R`
-  where the program says `green`, `red`, `yellow`, so that its Python example failed as printed.
+### What to keep in mind
 
-`88_docking_results.png` needs an IMP.bff that links IMP. The IMP.bff of the test environment
-is the build without IMP (`IMP.bff.get_build()` gives `core`) and has no docking: the window then
-shows that message and no result. The picture of 28 Dec was made with the Python of a complete
-IMP build (3.15, with IMP and IMP.bff built beside it), ChiSurf, emtk, mmfdb and chimol on
-`PYTHONPATH`, and `yaml` as the only further package (its pure Python form is enough). The docking
-window needs nothing else: no tttrlib, no Qt. The script stops with the message of the engine when
-it is started with the build without IMP.
+- **Assert the state before the picture.** A field that a tool no longer has, a file queued behind the
+  window's back or a computation still running gives an empty window and no error.
+- **Hand data over as a user does**, so that the lists of the window show it. Files that ship with the
+  sources are copied first where the tool writes beside them (ndX writes its session into a container).
+- **A window shows more than its subject**: the path under the dataset list, a demo database with a
+  login, a traceback. The namespace makes the paths neutral, the script must replace names in the data.
+- The temporary folder needs a name long enough to fill a path field, or the field shows the folders
+  above it.
+- A live measurement is caught at a chosen moment by a slower simulation (`speed`) and a held
+  display (`tool_windows._picture_held`), not by a sleep.
+- **Read the guide beside every new picture.** More text than pictures was wrong in this round: buttons
+  that moved, numbers from another version, detectors called `green` that are `G|G` now.
+- Keep `<settings>/cache` between the runs: with new settings every child process compiles its modules
+  again and prints the compiler's warnings into the tool's output.
 
-### The 102 pictures without a script, sorted
+### Not made again
 
-How they were sorted: every picture was looked at; its text was read with tesseract; the captions of
-its tool at the commit that made the picture were compared with the captions of the tool on the
-branch of the interface round. A picture is **outdated** when a caption that the tool no longer has
-can be read in it. Where no such caption was found the picture **still shows today's captions**; the
-new look of emtk changes its colours and fonts all the same. Text too small for tesseract can hide a
-difference, so look again when a picture is made anew.
+Windows that still show the old look, because they show a measurement that is not in the test data:
 
-**Outdated (45).**
+- guide 21: `21_burst_mle_decay_strip`, `21_burst_mle_excluded`, `21_burst_mle_irf_auto`,
+  `21_burst_mle_irf_difference`, `21_burst_mle_irf_tuned`, `21_burst_mle_residuals`,
+  `21_burst_mle_shift_rows`, `21_data_selection_vv_vh_swapped`, `21_irf_tool_reference_fit`
+  (`screenshots/guide_21_mle_shifts.py` makes two of them where the measurement is at hand);
+- IRF guide: `irf_estimation_advanced_from_mle`, `irf_estimation_reference_from_mle`,
+  `irf_estimator_wres`.
 
-| Picture | Page | Captions in the picture that the tool does not have any more |
-|---|---|---|
-| `native_window_task_colors.png` | `getting_started/index.md` | made again by `first_pages.py` on 28 Dec |
-| `settings_fonts_zoom125.png` | `getting_started/settings.md` | made again by `first_pages.py` on 28 Dec |
-| `settings_theme_light.png` | `getting_started/settings.md` | made again by `first_pages.py` on 28 Dec |
-| `109_zenodo_deposit_create.png` | `guides/109_zenodo_deposit.md` | step names 0 · Create, 1 · Review, 2 · Upload, Step 1 · New record … |
-| `109_zenodo_deposit_review.png` | `guides/109_zenodo_deposit.md` | step names 1 · Review, 2 · Upload; (Open in ndX) |
-| `109_zenodo_deposit_upload.png` | `guides/109_zenodo_deposit.md` | step headings |
-| `115_excitation_windows_burst_selection.png` | `guides/115_excitation_windows.md` | MCS bin width, Burst bins, Decay coarsening, Pool all files, Window length |
-| `120_burst_ids_tooltip.png` | `guides/120_pda_histograms.md` | Start tab with the old text |
-| `13_data_selection_roles.png` | `guides/13_burst_identification.md` | columns s, cpm (kHz), B (kHz), IRF (ps); Drag data onto a role ↓ |
-| `13_data_selection_roles_simple.png` | `guides/13_burst_identification.md` | columns s, cpm (kHz), B (kHz), IRF (ps); Drag data onto a role ↓ |
-| `burst_native_selection_verified.png` | `guides/13_burst_identification.md` | Add Files, Add Folder, Save .bur, Export .bur, Export flrCIF, Load settings |
-| `21_burst_mle_decay_strip.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next of the hub; plot title |
-| `21_burst_mle_excluded.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next of the hub |
-| `21_burst_mle_irf_auto.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next; plot title Decay histogram and fit |
-| `21_burst_mle_irf_difference.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next; IRF start [bin], VH shift [bin], Use the estimate |
-| `21_burst_mle_irf_tuned.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next; plot title |
-| `21_burst_mle_residuals.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next; plot title |
-| `21_irf_tool_reference_fit.png` | `guides/21_lifetime_from_bursts.md` | plot title Weighted residuals, χ²ᵣ = |
-| `burst_irf_bg_native_primary_window.png` | `guides/21_lifetime_from_bursts.md` | Add TTTR folder |
-| `22_trace_browser_handoff.png` | `guides/22_binned_photon_traces.md` | Analysis dock: Local first, Search fit settings; Load TTTR |
-| `burst_browser_native_columns.png` | `guides/28_selecting_fret_populations.md` | Open File, MMFDB datasets |
-| `accurate_fret_native_identification.png` | `guides/41_accurate_fret.md` | Open burst table, MMFDB burst datasets |
-| `47_ndx_microtime_histogram.png` | `guides/47_ndxplorer_bridges.md` | Analysis dock: Local first, Search fit settings |
-| `burst_gs_native_primary_window.png` | `guides/49_photon_by_photon_kinetics.md` | Open BUR files, Add burst folder, Clear burst files, Remove |
-| `maxent_native_amplitudes.png` | `guides/62_maxent_decay.md` | Load decay, IRF file, Period [ns], IRF background [cts], timeshift [ch] |
-| `66_alex_advanced_rail.png` | `guides/66_alex_suite.md` | Back >> Next of the hub |
-| `66_alex_simple_results.png` | `guides/66_alex_suite.md` | Back >> Next of the hub |
-| `fcs_merger_primary_window.png` | `guides/75_fcs_toolbox.md` | columns CR A, CR B, Duration |
-| `fcs_native_bh132_filter.png` | `guides/75_fcs_toolbox.md` | µt range, enable, invert; Back >> Next; Tool help |
-| `fcs_native_bh132_merger.png` | `guides/75_fcs_toolbox.md` | columns CR A, CR B, Duration |
-| `fcs_toolbox_regions.png` | `guides/75_fcs_toolbox.md` | Files…, Folder…, Database; Count rate/burst filter; Back >> Next |
-| `synthetic_decay_native_window.png` | `guides/76_decay_analysis_tools.md` | Browse IRF |
-| `spot_finder_native_wide_counts.png` | `guides/84_spot_finder.md` | MMFDB datasets |
-| `mfd_prepare_native_primary_window.png` | `guides/85_mfd_prepare.md` | Browse... |
-| `88_microtime_shifter.png` | `guides/88_microtime_shifter.md` | Files…, Folder…, Database… |
-| `microtime_native_bh132.png` | `guides/89_microtime_histogram.md` | Burst selections (BID/BUR), Transfer to ChiSurf, Database… |
-| `microtime_native_unpolarized.png` | `guides/89_microtime_histogram.md` | Burst selections (BID/BUR), Transfer to ChiSurf, Database… |
-| `psf_determination.png` | `guides/93_psf_determination.md` | Load stack, MMFDB dataset |
-| `94_audifier_waterfall.png` | `guides/94_tttr_audifier.md` | Load TTTR |
-| `audifier_native_window.png` | `guides/94_tttr_audifier.md` | Load TTTR |
-| `plugin_check_failure.png` | `guides/96_plugin_check.md` | status line Testing complete |
-| `structure_reader_native.png` | `reference/file_formats/structure_files.md` | Browse (Read data has Add data… now) |
-| `tcspc_csv_native.png` | `reference/file_formats/tcspc_files.md` | Browse, Database |
-| `tcspc_sdt_native.png` | `reference/file_formats/tcspc_files.md` | Browse |
-| `tcspc_simulator_native.png` | `reference/file_formats/tcspc_files.md` | Browse |
+Molecules without a window around them, which do not change with the look: `chimol_biofilm_late`
+(needs `IMP.swarm`), `chimol_molmap`, `chimol_npc_molecule`. The eight curves and drawings of the old
+Word manual under `docs/manual/_images/` are results, not windows.
 
-**Still showing today's captions (44).**
+Three pictures need an installation that the namespace does not have: `65_record_device` and
+`65_record_laser` need `phacq` and a recorded session of libphacq, `88_docking_results` an IMP.bff
+that was built with IMP. They are made on a workstation, with a neutral settings folder.
 
-- `getting_started/settings.md`: `settings_fonts.png`
-- `guides/01_fret_2cde.md`: `burst_2cde_native_primary_window.png`
-- `guides/102_mmfdb_admin.md`: `102_mmfdb_admin.png`
-- `guides/103_application_identity.md`: `about_application_details.png`
-- `guides/107_fret_calculator.md`: `107_fret_calculator.png`
-- `guides/10_lifetime_anisotropy_fitting.md`: `vv_vh_native_primary_window.png`
-- `guides/115_excitation_windows.md`: `115_excitation_windows_donor_only.png`, `115_excitation_windows_record_alex.png`
-- `guides/118_alternation_fold.md`: `118_h2mm_fold_setting.png`
-- `guides/120_pda_histograms.md`: `120_burst_ids_details.png`, `120_pda_histograms.png`
-- `guides/24_scan_images.md`: `24_intensity_tool.png`, `24_micro_time_tool.png`, `24_phasor_tool.png`
-- `guides/40_ai_assistant.md`: `40_agent_busy.png`
-- `guides/41_accurate_fret.md`: `41_fret_calibration_options.png`
-- `guides/63_pto_inspector.md`: `pto_inspector_native_curve.png`, `pto_inspector_readable_data.png`
-- `guides/64_notebooks.md`: `notebook_editor.png`
-- `guides/65_live_acquisition.md`: `65_points_done.png`, `65_points_picked.png`, `65_points_running.png`, `65_survey_done.png`, `65_survey_running.png`
-- `guides/72_psf_calculator.md`: `psf_calculator.png`
-- `guides/76_decay_analysis_tools.md`: `lltf_native_optimizer_warning.png`, `lltf_output.png`, `lltf_vvvh_results.png`, `lltf_vvvh_rt.png`
-- `guides/82_fret_lines.md`: `fret_pair_entry.png`
-- `guides/83_spectra_and_r0.md`: `spectra_native_primary_window.png`
-- `guides/87_channel_definition.md`: `channel_definition_json_editor.png`, `channel_definition_reference_calibration.png`, `channel_definition_reference_mixing.png`
-- `guides/89_microtime_histogram.md`: `microtime_native_detector.png`
-- `guides/90_updater.md`: `updater_checked.png`, `updater_pm_envs.png`, `updater_pm_installed.png`, `updater_pm_search_results.png`
-- `guides/95_games.md`: `games_number_quest_header.png`
-- `guides/98_clsm_generator.md`: `98_clsm_generator.png`
-- `guides/irf_estimation.md`: `irf_estimation_advanced_from_mle.png`, `irf_estimation_reference_from_mle.png`, `irf_estimator_wres.png`
-
-**Pictures of other programs (13), not compared here.**
-
-- other program (chimol): `chimol_molmap.png`, `chimol_native_host.png`, `chimol_npc_molecule.png`
-- other program (ndX): `82_fret_lines_in_ndx.png`, `ndxplorer_background_parameters.png`, `ndxplorer_chisurf_phasor.png`, `ndxplorer_curve_populations.png`, `ndxplorer_find_projections.png`, `ndxplorer_phasor_corrected.png`, `ndxplorer_phasor_reference_dialog.png`, `ndxplorer_phasor_uncorrected.png`, `ndxplorer_session_restored.png`, `ndxplorer_view_menu_rank.png`
-
-**Paths in pictures.** These pictures show a path of the machine they were made on, with a user
-name or an internal work number in it, and should be made again on neutral paths:
-`13_data_selection_roles.png`, `chimol_native_host.png`, `ndxplorer_phasor_reference_dialog.png`,
-`lltf_output.png`, `synthetic_decay_native_window.png`, `microtime_native_unpolarized.png`,
-`updater_pm_installed.png`, `plugin_check_failure.png`, `tcspc_simulator_native.png`,
-`tcspc_sdt_native.png`, `structure_reader_native.png` (user folder);
-`vv_vh_native_primary_window.png`, `accurate_fret_native_identification.png`,
-`burst_gs_native_primary_window.png`, `pto_inspector_native_curve.png`,
-`pto_inspector_readable_data.png`, `fcs_merger_primary_window.png`, `fcs_native_bh132_merger.png`,
-`spot_finder_native_wide_counts.png`, `mfd_prepare_native_primary_window.png`,
-`microtime_native_bh132.png` (work number in a temporary folder).
+No page uses these files: `16_burst_fcs`, `39_chain_ess`, `chimol_biofilm_early`,
+`fcs_toolbox_filter`, `fcs_toolbox_merger`, `emtk_help_font`, `emtk_keyboard_focus` (guides),
+`anisotropy_analysis_vh`, `anisotropy_analysis_vv`, `anisotropy_ribbon_tools`,
+`anisotropy_two_samples`, `anisotropy_wizard_components_reuse`, `anisotropy_wizard_data_empty`
+(manual).
 
 ## How to get the names the program shows
 
@@ -885,7 +779,7 @@ Each of these belongs to another area; the place is given so that it can be take
 | `chisurf/emtk/fit_pages/pages/residual_image.py`, `_on_roi_changed` | the box dragged in the lag map of an image correlation set a strip of the carpet, not the rectangle it shows; repaired on 28 Dec (the box is the fit's mask in every frame lag), see "Guides", image correlation |
 | `chisurf/plugins/fluorescence_decay/maxent_decay/gui/model.py`, `result_notes` | said "The ± of a single peak is up to 2.5 times too large", while `concepts/maximum_entropy.md` had 0.8 to 1.3 times the scatter. Both were measured, at different ν; note, help and page corrected on 28 Dec, see "MaxEnt: the error of a single peak" |
 | `chisurf/core/fluorescence/burst/gopich_szabo.py`, `fit` | `fix_efficiencies=True` without `initial_efficiencies` still holds an even spread from 0.2 to 0.8 for a script (the docstring says so); the window and the command line refuse it since 696543b42 |
-| `docs/guides/figures/precision_workspace.png` | taken before the noise estimate of the engine was corrected: the status line reads 3.6 % and 1.5x now (3.3 % and 1.4× in the old picture); take it again with the window pictures |
+| `docs/guides/figures/precision_workspace.png` | taken before the noise estimate of the engine was corrected: the status line reads 3.6 % and 1.5x now (3.3 % and 1.4× in the old picture); taken again on 29 December |
 | captions of the program | G factor is written "g-factor" (5), "G factor" (3), "G-factor" (2), "G-Factor" (1); micro time "Micro-time …" mostly, also "Micro time", "Micro times A/B", "Use the micro times", and the title "Microtime" |
 | `chisurf/plugins/pch/gui/help.md` | says "runs headless" (help agent) |
 | `docs/guides/34_exporting_burst_data.md` | names `okf/subsystems/burst-companions.md`, which is not part of the site |
@@ -920,6 +814,6 @@ import ("cannot import name 'places' from 'emtk'"); that is the copy, not the do
 | Theory | Model summary on the 23 pages of an analysis (the five of the first block and the eighteen of the second), each compared with the program; table under "Theory" |
 | Guides and manual | twenty guides with aim and result (every number of a *Check your result* from a run on the test machine; table under "Guides"); the wording pass of the third block (one word for one thing, no developer words, table under "Terms and symbols"); `manual/fit_models.md` lists the models of every experiment with theory and guide; menu paths use one separator (→) on all pages |
 | Captions | blocks 1 to 7 of the interface round are written in (block 7: labels written out, units in round brackets, checked against the `view.json` files of `r26-ui`); the program of this branch still shows the old ones until `r26-ui` is merged. Old captions that stay because their tool was not renamed: `r_max[Å] (0=auto)` (DEER), *Min area (px)* (Regions), **Clear all** (FRET lines), **Output** (ALEX creator) |
-| Pictures of windows | the five of the first pages made by `docs/guides/screenshots/first_pages.py` on the merged program (28 Dec); the others wait, see "Pictures" |
+| Pictures of windows | the five of the first pages made by `docs/guides/screenshots/first_pages.py` on the merged program (28 Dec); all others on 29 December, see "Pictures of windows" |
 | Built site, help viewer | see "The built site and the help viewer" |
 | Review registry | see "The review registry"; the gate is closed |

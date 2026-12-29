@@ -3,6 +3,9 @@
 ## 2026-12-29
 
 - **A theme is the whole look, and the look follows Blender (emtk 0.1.63).** Colours, corner radii, spacing, shadows, faces and button colours come from `emtk.theme`; `dark` and `light` are new, the old look is `classic_dark` / `classic_light`. ChiSurf's own style sheets are gone, ndXplorer and ChiMOL draw with the same colours. Rules for drawing code and the traps: [Light and dark theme](subsystems/theme.md).
+- **The screenshots of the documentation show the present look** (emtk 0.1.63), except for twelve of a measurement that is not in the test data: 388 pictures made again by scripts at twice the size, read beside their captions; which script makes which picture, how a round is run without paths and names of the computer, and what was not made again: [Pictures of windows](workflows/documentation-review.md).
+- **Faults the new pictures showed, repaired:** Global View lists the fits again; the live trace of a measured point grows in Acquisition, and the decays there have the colours of their detectors; the line of the selected photons in Burst Selection stops at the end of a burst; labels stand level with their fields in twenty tools (rule test); the edge of a trigger input lay under its arrow.
+- **Two threads that opened their first photon file at the same moment could crash the program**: tttrlib fills its table of formats on the first use without a lock. `staging.supported_container_types` holds a lock and `open_tttr` asks it first; tttrlib needs the lock itself (`TTTR::container_names`).
 
 ## 2026-12-28
 
