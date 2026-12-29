@@ -3,7 +3,7 @@ type: Playbook
 title: Documentation review for the release (the whole, not the pages)
 description: How docs/ reads from the first page to the last; the page names and anchors the program's help links to; what was found, changed and left open.
 tags: [documentation, review, release, help]
-timestamp: '2026-12-28T00:00:00Z'
+timestamp: '2026-12-29T00:00:00Z'
 ---
 
 # Where to pick this up
@@ -16,6 +16,10 @@ and a result, and the names the program's help links to.
 Order of work: (1) names and anchors, below, fixed first because the in-program help (`help.md`,
 `guide.json`) links to them; (2) reading notes; (3) introductions; (4) theory; (5) guides and
 manual; (6) the built site and the help viewer. The state of each is in "State" at the end.
+
+The last round (29 December) compared every page with the program, step by step and number by
+number: see "Round of 29 December: every page against the program" near the end. Open after it:
+the review records (not renewed, see there), the pictures, and the faults of the program it lists.
 
 # Stable page names and anchors
 
@@ -762,15 +766,12 @@ Each of these belongs to another area; the place is given so that it can be take
 
 | Place | Finding |
 |---|---|
-| `README.md` line 24 | the citation link ends in the stray text `:contentReference[oaicite:20]{index=20}` |
-| `README.md` lines 66 to 68 | installer names without the version; the build writes `ChiSurf-<version>-…` (as `getting_started/index.md` has them) |
 | `chisurf/plugins/core/help/api/bibliography.py` line 196, `build_tools/docs/make_bibliography.py` line 129 | title and note are wrapped in `*…*` without escaping an asterisk inside; two entries of the reference list lose their italics (see "The built site and the help viewer") |
 | `chisurf/plugins/burst/burst_cleanup/manifest.json` | `menu_hidden: true`: the tool has no entry of its own in the menu; `concepts/burst_cleanup.md` names it as the step **Burst cleanup** of Burst Analysis and of the ALEX Suite |
 | `chisurf/plugins/vv_vh_g_factor/gui/gfactor_emtk.view.json`, interface branch | the panel `mixing` (fields *Channel width (ns)*, *ρ (ns)*, *τ (ns)*, *Target rS*) is drawn by no call of `gui/app.py` (it draws `references`, `parameters`, `batch`, `sample`); the table of *Instrumental parameters* still has the row `dt`, the reference table the columns `rho (ns)`, `tau (ns)`. Read in the code, not seen in the window. `guides/91_vv_vh_g_factor.md` names the row `dt` |
 | `chisurf/plugins/core/setup/gui/app.py`, interface branch | the button is **Step through**, the status line counts `Fast-forward n/m`: two words for one thing |
 | `chisurf/core/experiments/tcspc/tcspc_sdt.view.json`, `chisurf/core/experiments/pda3c/simulator.view.json`, interface branch | units still in square brackets (`Channel width [ns]`, `R₀ BG [Å]`) |
 | `docs/reference/plugins/*.md` (generated) | the column *Default* is empty in the parameter tables of the 93 pages that have one |
-| `docs/development/prd_*.md` (5 pages) | planning documents inside the public documentation; whether they stay is the owner's decision. Their paths of one computer are removed |
 | emtk copy `emtk-release` of the test machine | has no `emtk/places.py`; two tests of the help browser fail there at import |
 | `chisurf/core/models/ics/image_correlation.view.json` | five panels and no choice for the equation: *Image correlation (2D membrane)* could not be chosen in the fit window; a sample in a membrane fitted with the equation for solution gives N too small by √2. Reported 28 Dec; the choice **Geometry** is added in release-merge |
 | `chisurf/core/models/views/tcspc_fret_acceptor_density.view.json` | the description of **Dimensionality** said the three cases "are distinguishable in the fit": only with the donor's lifetime fixed (numbers on `concepts/acceptor_density.md`). The description of the table said "R0 and tauD0 … define C0": only R0 does. Reported 28 Dec; both texts are replaced in release-merge. That the donor's lifetime is free at first is on the owner's list |
@@ -781,9 +782,7 @@ Each of these belongs to another area; the place is given so that it can be take
 | `chisurf/core/fluorescence/burst/gopich_szabo.py`, `fit` | `fix_efficiencies=True` without `initial_efficiencies` still holds an even spread from 0.2 to 0.8 for a script (the docstring says so); the window and the command line refuse it since 696543b42 |
 | `docs/guides/figures/precision_workspace.png` | taken before the noise estimate of the engine was corrected: the status line reads 3.6 % and 1.5x now (3.3 % and 1.4× in the old picture); taken again on 29 December |
 | captions of the program | G factor is written "g-factor" (5), "G factor" (3), "G-factor" (2), "G-Factor" (1); micro time "Micro-time …" mostly, also "Micro time", "Micro times A/B", "Use the micro times", and the title "Microtime" |
-| `chisurf/plugins/pch/gui/help.md` | says "runs headless" (help agent) |
 | `docs/guides/34_exporting_burst_data.md` | names `okf/subsystems/burst-companions.md`, which is not part of the site |
-| `docs/development/`: ten planning and working papers (`*_plan.md`, `*_todo.md`, `review_*.md`, `client_server_next_steps.md`, `client_server_agent_entrypoint.md`, `zmq_migration_review_notes.md`, `measurement_data_analysis_database_scope.md`) | taken out of the built site in `docs/conf.py` like the `prd` pages; the files stay. No page of the site links to them |
 
 # How the checks were run
 
@@ -804,6 +803,191 @@ that has `emtk/places.py`; 1323 passed on release-merge bad1fce4d with the emtk 
 line, and the count has to be taken from the dots and "exit 0". With the copy `emtk-release` two tests of the help browser fail at
 import ("cannot import name 'places' from 'emtk'"); that is the copy, not the documentation.
 
+# Round of 29 December: every page against the program
+
+Branch `r26-docs2`, from ebfd7e2f7. Aim: a new user can work from the pages, and nothing in them
+is false or out of date. Only texts were changed; a fault of the program is listed, not repaired.
+
+## How it was done
+
+Nine parts, each with its own set of pages, in one worktree, commits by path: decays and the fit
+manual; FCS and counting; the burst workflow; kinetics, PDA and photon tools; imaging; structure,
+calculators and the shell; theory of decays, FRET and structure; theory of bursts, FCS and imaging;
+the developer pages. One part held the shared files (index pages, glossary, registers, generated
+pages, bibliography, release notes, README, this page).
+
+For a page of a tool the names came from the program, not from another page:
+
+- menus and ribbon from a dump of the running main window (menu bar: File, Spectroscopy, Structure,
+  Tools, View, Macro, Settings, Help; a tool whose display name begins with `Setup:` is under
+  **File → Setup**; Help holds AI Agent, About ChiSurf, Documentation);
+- captions of buttons and fields from the `view.json` of the tool and its `gui/app.py`;
+- commands from `csc … --help`;
+- numbers from a run of the example on the test machine with the libraries of the release (about
+  100 scripts; a fit is made with `fit_create` + `run_fit`, as the program does).
+
+No window was opened by most parts: a statement about a window rests on its form file, the code
+that draws it and the pictures. Theory pages were compared with the cited paper where it could be
+read, and with the code.
+
+What a tool takes as input was wrong on many pages in the same way: tools take rows of their
+**Input** section (the Datasets workspace; a file dropped on the ChiSurf window lands there). A
+tool with one input takes a click on the row, a tool with many has **Use selected**. "Browse…",
+"Open folder…", "Add files…", "Load stack" do not exist in most tools.
+
+## What changed
+
+- **Order for a newcomer.** First page → installation → main window → first fit → map from data to
+  path. `guides/index.md` has a table "Your data | First guide | Then" and the table "Where each
+  guide starts" with the menu path, the step of a workflow or the script, for all 124 guides
+  (checked by a script against the menu dump). `concepts/index.md` is grouped by field, each with
+  its introduction and first guide. `manual/index.md` says what the manual covers.
+- **Own data.** Each introduction (`getting_started/intro_*.md`) says how the own file gets into the
+  tools. `intro_bursts.md` has the whole way photons → bursts → E–S → corrected E → lifetime per
+  burst, with the three places where the program makes it hard (below).
+- **Numbers from runs** replaced old ones in about 30 pages, among them: PCH help (mean count per
+  bin 0.157·ε·⟨N⟩), guide 05 (V_eff 2.850 fL), guide 72 (251/182/184 nm), guide 82 (τ_F 2.1 ns at
+  20 Å), guide 80 (41 of 151 sites without accessible volume), guide 78 (F-test numbers), guide 91
+  (G 1.201 ± 0.004), guide 32 (rewritten on the workflow), guide 41 (report of the simulated
+  calibration), the FCS walk-through of the manual.
+- **Theory set right:** static orientations keep ⟨κ²⟩ = 2/3 but lower ⟨E⟩ (0.38 at R0); the pile-up
+  sum; G of Schaffer 1999 is the inverse of the page's G; the time-resolved κ² regime; DEER range
+  15–80 Å; the Costes rule as the program applies it; the kernel cut of 2CDE; Alexa 488 in the
+  reference dyes (435 µm²/s at 22.5 °C, Petrášek & Schwille 2008).
+- **`docs/development/`**: 19 plans and working papers of finished work are deleted (16 + 3); 17
+  pages and `api.rst` describe the present program. `docs/conf.py` takes the version from
+  `chisurf.core.info`.
+- **Release notes** (`CHANGELOG.md`): regrouped from 1653 to about 980 lines. Summary, *Results that
+  change* by field (which numbers of older versions were wrong and by how much), Added, Changed,
+  Removed, Fixed in ten groups, *Known limits* (12 points from
+  [known issues](../references/known-issues.md)). 175 entries of the time of the Qt windows are
+  left out; the file before is in commit cbce39725.
+- **README**: the source build needs tttrlib, mmfdb and chimol beside the checkout (the links in
+  `modules/`); the Docker steps are gone (the Dockerfile is broken, below).
+
+## Coverage
+
+Of 452 pages under `docs/` (without `_old_manual`): 283 read whole and checked, 141 generated
+(tool pages, registers, literature page, parameter glossary, flrCIF vocabulary), 29 read in part or
+by their names only. Of 139 help pages of tools: 101 read whole.
+
+Read in part or by captions, menu paths and commands only:
+
+- guides 36, 44 (1986 lines; 102 command names checked, 30 run), 40, 50, 52, 53, 57, 59, 64, 65, 70,
+  73, 90, 95, 96, 100, 102, 109, 113, 25, 37, 39 (§5–12), `fret_calibration`, `saving_projects`;
+- manual `overview_2`, `fret_lines` (still writes τ_x/τ_f), `fcalculator`;
+- `getting_started/browser_version.md` (tables of missing tools and timings not compared with a
+  browser build);
+- help of: acquisition (2), `flc_2d`, `fcs_filter_calculator`, `tr_anisotropy`, `vv_vh_anisotropy`,
+  `burst_2cde`, `burst_variance`, `burst_bva`, `burst_fusion`, `setup_channel_definition`,
+  `spectra_downloader`, `lightpath_simulator`, `plot_settings`, `style_manager`, `plugin_manager`,
+  `plugin_check`, `project_browser`, `table_viewer`, `zenodo_deposit`, `metadata_editor`,
+  `mmfdb_admin`, `user_editor`, `switch_user`, `updater` (2), `about`, `code_editor`, `terminal`,
+  `ai_settings`, the five games, `quenching_estimator/gui/analysis_help.md`.
+
+Numbers that were not run again are listed in the reports of the parts; the larger ones: guide 57
+(timings), 120 (example), 116 (timing table), 118 (raw clock), 14 (script), 50 (tracking), the
+stored runs quoted on `fitting_objectives`, `parameter_uncertainty`, `quenching_inference`,
+`tac_linearization`, `irf_extraction`, `deconvolution`.
+
+## Checks at the end
+
+- Built site (sphinx 9.1, on the test machine, from the whole copy): succeeded, 0 warnings, 469
+  pages. Build from a tree with its git history: the copy without it names itself 26.dev12.
+- Rule tests on the laptop (`test/test_docs_*.py`, guides, help seam, okf, tooltips, nomenclature,
+  i18n literals): 1427 passed, 12 skipped, 1 failed (three links in okf to a deleted page; repaired,
+  then 85 passed, 2 skipped for the okf and history tests). `test_nomenclature.py` skips where
+  `modules/ndxplorer` is not checked out; the audit was run by hand
+  (`python -m build_tools.dev_utils.nomenclature_audit --hits`): no new hit, allowlist shrunk by five.
+- `make_registers.py --check`, `make_bibliography.py --check`, `okf_frontmatter.py --check` (313
+  pages), okf baseline (0 findings), ruff: pass.
+- Links: 95 addresses outside DOIs answered (the PicoQuant note on diffusion coefficients leads to
+  another page of the publisher; the bibliography links its archived copy). All 396 DOIs of the
+  bibliography at the start resolve and 381 agree field by field with the registry (15 differ in
+  typography, print year or subtitle); the 7 entries added in this round were compared with
+  Crossref by the parts. The literature page lists 411 works.
+- The 13 dyes of `chisurf/core/fluorescence/reference_diffusion.json` agree with the table of
+  Kapusta 2010 (archived copy read).
+
+## The review records are not renewed
+
+`help review-check`: 169 signed, 264 stale, 0 unreviewed (433 tracked). Stale are the 179 pages
+read whole in this round, 70 generated pages and 15 pages read in part (`browser_version`, guides
+36, 39, 44, 50, 52, 53, 57, 73, 95, 100, 102, 109, `fret_calibration`, `saving_projects`). The four
+records that were stale before (`acceptor_density`, `accessible_volume`, `kappa2_orientation`,
+`reference/settings`) can be renewed: all four pages were checked whole against the program.
+
+The sign-off was not written: the permission system of the session refused the command as a
+bulk sign-off by an agent. It is one command, to be run by the owner or with the owner's consent
+(through the laptop queue):
+
+    python -m chisurf.core.cli help review-set --ai <paths>
+
+For the 15 pages read in part, decide between a whole read and a sign-off by the difference (see
+"The review registry" above for how that was done before).
+
+## Faults of the program found (not repaired here)
+
+Where a user loses the way:
+
+| Place | Fault |
+|---|---|
+| `chisurf/plugins/fluorescence_decay/lltf/gui/app.py` 584–586, `gui/model.py` 179–200 | Lazy Lifetime Analysis reads a workspace curve again from its file with its own reader: an IBH text file gives "Error loading decay data", or channel numbers are taken as ns |
+| Burst Analysis, **Load example** | one colour: no E, no S; no 2-D E–S histogram in the tool; corrected E only behind **Advanced** → Accurate FRET → **Calibrate** |
+| `chisurf/plugins/core/acq/gui/sim_setup.py` 520 | `SimulationSetupDialog` is opened by nothing; guide 18 and its picture describe it |
+| `chisurf/plugins/tttr/tttr_image_browser/gui/browser_emtk.view.json` 77; `trace_browser_emtk.view.json` (Folder) | tooltips name "Open folder" / "Open" and dropping a folder; neither exists |
+| `chisurf/plugins/burst/bid_to_analysis/__init__.py` 66 | a `.bst` per state of Intensity trace cannot be converted; `gui/app.py` 409–414 still shows "Unique output folder", "ZIP output" |
+| `chisurf/plugins/vv_vh_g_factor/gui/model.py` 106, 1281, 1547 | `link_l1_l2` has no control: only **Load example** solves l1 and l2 apart |
+| `csc proteinmc`, Docking & Screening | stop in the installed program (no RMF writer); `csc fret evaluate` / `screen` work, with a warning from `modelling/fret/core/screening.py` 54 on every run |
+
+Wrong or doubtful values:
+
+| Place | Fault |
+|---|---|
+| `chisurf/core/fluorescence/reference_diffusion.json` 348, 367 | Sucrose 458.6 and Ribonuclease A 119.0 are stored as values at 25 °C; they are the values at 20 °C of the cited table. No Alexa 488 or 568, the dyes of the manual's calibration. The 15 links to the PicoQuant note lead to another page |
+| `docs/manual/fcs_calibration.md` | the example takes D = 414 µm²/s for Alexa 488; that is Rhodamine 6G at 25 °C. The page says so; the numbers of the example are unchanged (owner's decision) |
+| `csc accurate-fret --simulate` | δ comes back 0.064–0.066 for a declared 0.060 in three seeds (σ 0.004) |
+| `chisurf/plugins/burst/burst_analysis/api/workflow.py` 164–183 | the docstring example names the detectors "green"/"red"; `bva("G|G", "R|G")` then raises; `select_bursts` defaults give 73 bursts where the command line gives 71 |
+| `chisurf/core/models/tcspc/parse/tcspc_model.yaml` 27, 44 | Transient-Quenching has `Nq**2/Vav`, Smoluchowski `Nq/Vav` (no effect at Nq = 1) |
+| `chisurf/core/settings/constants/structure.json`, "Quencher" | a second table of quenching rates, read at `core/support/common.py` 11 and `core/structure/av/__init__.py` 705, not the one QuEst uses |
+| IMP.bff `include/internal/DecayConvolution.h` 818 | the pile-up sum includes channel i (effect at most y_i/N_p; Coates 1968 could not be read) |
+| mmfdb dictionaries `mmfdb_workflow_ext.dic` 2878, `mmfdb_flr_ext.dic` 2148 | text of `rapp` and of `r_ss_i` does not agree with what ndX computes and with `concepts/anisotropy.md` |
+| `chisurf/core/registry/data_types.json` 31, `core/data_kinds.py` 128 | list `.xtc`, `.trr`, `.nc` as trajectories; only DCD, PDB and CIF are read |
+
+Words and names in windows: "Warinng" (`burst_ebfret/gui/app.py` 399); "Native migration pending
+for this tool." (`imaging_tools/gui/app.py` 267, 754); "Qt class is remaining migration debt"
+(`model_manager/gui/models_emtk.view.json` 58); "without starting the Qt application"
+(`chisurf/emtk/__main__.py` 1); "Record" for the tool the menu calls Acquisition
+(`core/acq/gui/record.view.json` 2); "Parallel/Perpendicular" (`gfactor_emtk.view.json`,
+`tcspc_csv.view.json`, `tcspc_tttr.view.json`, `burst_mle_analysis/state_split.py` 181–182); units
+in square brackets (`classic_editor.py` 667–668, `tcspc.layout.json` 175, 195, 196, `deer/deer.py`
+179–273); two names for one parameter (editor `τ_L,1`/`ts`/`bg`, Parameter scan `t0`/`timeshift`/
+`background`); "Add … to HDF5" (`img_pixel_nb/gui/nb.view.json` 25 and the micro-time and phasor
+steps); "Olga" as the name of a method in Pair Selection; "legacy" in tooltips
+(`core/formats/burst_folders/gui/app.py` 160, 343); `boarding/app.py` 1 says eight steps, there
+are seven.
+
+For developers: `Dockerfile.linux` 41 runs pytest on the folder `unittests`, which is gone, and line
+16 installs a package Debian 12 does not have (`pixi.toml` 389, task `test-linux`);
+`.github/workflows/pixi-ci.yml` 6 has an input that is never read, line 23 builds on branches the
+branch model does not name; `build_tools/dev_utils/export_fitting_parameters.py` 316,
+`export_fcs_parameters.py` 176, `fill_fcs_descriptions.py` 221 have wrong default folders (a run
+gives 297 parameters, the tracked registry has 179); `chisurf/plugins/README.md` is a PyQt5
+recipe; `chisurf/plugins/chimol/test/test_mouse_mode.py` 9 names a deleted page;
+`docs/development/licenses.md` is of 20 October (emtk 0.1.27, IMP.bff "not installed", one dead
+link); a fresh public clone cannot be built, because `modules/chimol` points to a private folder.
+
+## Pictures to make again
+
+`guides/figures/24_intensity_tool.png` (shows a temporary path), `88_microtime_shifter.png` (earlier
+example), `21_burst_mle_irf_difference.png` (fields the tab does not have), `21_burst_fit_steps.png`,
+`21_reference_fit_steps.png`, `21_mle_reference_before_after.png` (earlier versions of the
+program), every picture with the ribbon entry "VV/VH Anisotropy Decay", `vv_vh_native_primary_window.png`,
+`88_docking_results` (needs an IMP build); to look at: `alex_creator.png`,
+`burst_fcs_native_primary_window.png`, `35_burst_selection_files.png`, `98_clsm_generator.png`,
+`97_settings_*.png` (list with FRET distance axis and Zenodo), `fcs_saturation_tool.png` (caption
+1.494 / 2.67, the command gives 1.492 / 2.68).
+
 # State
 
 | Part | State |
@@ -816,4 +1000,5 @@ import ("cannot import name 'places' from 'emtk'"); that is the copy, not the do
 | Captions | blocks 1 to 7 of the interface round are written in (block 7: labels written out, units in round brackets, checked against the `view.json` files of `r26-ui`); the program of this branch still shows the old ones until `r26-ui` is merged. Old captions that stay because their tool was not renamed: `r_max[Å] (0=auto)` (DEER), *Min area (px)* (Regions), **Clear all** (FRET lines), **Output** (ALEX creator) |
 | Pictures of windows | the five of the first pages made by `docs/guides/screenshots/first_pages.py` on the merged program (28 Dec); all others on 29 December, see "Pictures of windows" |
 | Built site, help viewer | see "The built site and the help viewer" |
-| Review registry | see "The review registry"; the gate is closed |
+| Review registry | 264 stale after the round of 29 December; the sign-off is one command and waits for the owner (see "The review records are not renewed") |
+| Every page against the program | done on 29 December for 283 of 452 pages and 101 of 139 help pages; the rest is generated or listed under "Coverage" |
