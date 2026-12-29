@@ -19,7 +19,7 @@ nothing downstream fails: the stoichiometry histogram just loses its populations
 
 ChiSurf therefore finds the excitations **in the data** and holds every set of windows against
 them. The method is `chisurf.core.fluorescence.excitation`; the Excitation Windows
-tool (`chisurf/plugins/core/excitation_windows/`), the setup editor's *Auto-detect*, the Record tool during a run and burst selection all call
+tool (`chisurf/plugins/core/excitation_windows/`), the setup editor's *Auto-detect*, the Record window (**Tools → Views → Acquisition**) during a run and burst selection all call
 the same detection and the same check. Workflow: {doc}`../guides/115_excitation_windows`.
 
 ## 1. PIE: rising edges in the micro-time
@@ -146,15 +146,13 @@ tool through one pre-flight.
 * Detector roles need two detectors with one dark under some pulse. With one detector, or no
   acceptor in the sample, which pulse excites the donor is unknown: ``prompt`` is the first.
 * µs-ALEX needs enough alternation cycles and two detection bands; periods outside 2 µs–2 ms are
-  not searched. In the Record tool a µs-ALEX run keeps its first 2 M photons' macro-times for the
+  not searched. In the Record window a µs-ALEX run keeps its first 2 M photons' macro-times for the
   live check; a source that cannot provide them gets an info line instead.
-* Very low count rates: below 1000 photons nothing is decided; the Record tool waits for 5000
+* Very low count rates: below 1000 photons nothing is decided; the Record window waits for 5000
   photons and looks again whenever the count has doubled.
 
 ## Further reading
 
-* Müller, Zaychikov, Bräuchle & Lamb, *Pulsed interleaved excitation*, Biophys. J. 89 (2005) 3508,
-  [10.1529/biophysj.105.064766](https://doi.org/10.1529/biophysj.105.064766)
-* Kapanidis et al., *Alternating-laser excitation of single molecules*, Acc. Chem. Res. 38 (2005) 523,
-  [10.1021/ar0401348](https://doi.org/10.1021/ar0401348)
+* {cite}`muller2005` — pulsed interleaved excitation.
+* {cite}`kapanidis2005` — alternating-laser excitation of single molecules.
 * {doc}`us_alex`, {doc}`fret_check`, {doc}`detector_setup`
