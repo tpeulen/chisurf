@@ -24,7 +24,9 @@ tells you the rate.
 
 ## Open the tool
 
-**Spectroscopy → Single-Molecule → Burst Analysis → Kinetics (GS)**.
+**Spectroscopy → Single-Molecule → Burst Analysis**, then **Kinetics (GS)**
+among the side tools (shown with **Advanced**). The window is named
+*Photon-by-photon kinetics*.
 
 ```{figure} figures/burst_gs_workspace.png
 :name: fig-burst-gs-workspace
@@ -56,15 +58,15 @@ the simulated parameters exactly.
 Untick **Use Simulation Mode**; the *Data Input & Channels* section replaces the
 simulation parameters.
 
-1. Drop the `.bur` burst tables onto the window, or use **Open BUR files** /
-   **Add burst folder** (**MMFDB datasets** picks registered ones).
-2. Point **TTTR folder** at the raw files the burst table names (left empty, the
-   folder of the burst table and the two above it are searched).
-3. Check the **donor** and **acceptor** channel lists. These define the two
-   colours; photons in neither list are dropped, which is how
+1. Click a burst run in the **Input** section: the runs of the measurements in
+   the Datasets (drop the measurement on the ChiSurf window and run a burst
+   search; the run shows under its photon stream). The line *Burst run:* names it.
+2. Check **G|G channels** and **R|G channels** and their **gates** (micro-time
+   windows); they come from the detector setup of the run. These define the two
+   colours; photons in neither are dropped, which is how
    acceptor-excitation photons are correctly excluded from an ALEX measurement.
    The report states how many photons landed in each — check it.
-4. Leave **Macro-time tick** at 0 to read it from the file header.
+3. Leave **Macro-time tick (ns)** at 0 to read it from the file header.
 
 :::{warning}
 Every fitted rate is inversely proportional to the macro-time tick. A wrong value rescales
