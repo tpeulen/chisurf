@@ -749,6 +749,9 @@ names development versions, no released version had the error.
 
 #### Fits and decays
 
+- **Lazy Lifetime Analysis fits a decay as the workspace has it.** It read the file of the decay again and by its own rules:
+  a text file with a header ended in *Error loading decay data*, and channel numbers were taken for nanoseconds. A file
+  that holds VV and VH together goes into the VV/VH fit whole, as before.
 - **Batch Analysis** names data of another experiment than that of the template and does not fit them.
 - **Batch Analysis and the Word report of a fit** list only the components the model has. With two
   lifetimes, `a2` and `t2` stood in the table with their start values.
