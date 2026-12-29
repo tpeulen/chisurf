@@ -114,14 +114,14 @@ def test_superpose_does_not_mirror(trajectory):
 
 
 def test_compute_distances_matches_the_reference(trajectory):
-    got = traj_ops.compute_distances(trajectory, EXPECTED["pairs"], periodic=False)
+    got = traj_ops.compute_distances(trajectory, EXPECTED["pairs"])
     np.testing.assert_allclose(got, EXPECTED["distances"], rtol=0, atol=1e-4)
 
 
 def test_periodic_distances_are_refused_rather_than_ignored(trajectory):
-    # Silently dropping the minimum-image convention returns a plausible
-    # distance that is simply wrong for a periodic system.
-    with pytest.raises(NotImplementedError):
+    # There is no minimum-image convention here: asking for one must not return
+    # a plausible distance that is simply wrong for a periodic system.
+    with pytest.raises(TypeError):
         traj_ops.compute_distances(trajectory, EXPECTED["pairs"], periodic=True)
 
 
