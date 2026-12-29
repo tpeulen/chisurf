@@ -46,7 +46,7 @@
         "editable": true,
         "editable_call": "cell_editable",
         "edited_call": "use_edited",
-        "selected_call": "select_curve",
+        "selected_attr": "selected_row",
         "activated_call": "toggle_curve",
         "delete_call": "remove_curve",
         "tooltip_key": "path",

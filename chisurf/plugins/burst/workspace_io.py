@@ -24,6 +24,7 @@ _log = logging.getLogger(__name__)
 __all__ = [
     "NamedWorkspaceInput",
     "input_spec",
+    "container_run_setup",
     "estimate_run_background",
     "is_burst_source",
     "photon_file",
@@ -112,6 +113,23 @@ def run_setup(address) -> dict:
         return recorded
     container, _member = split_address(str(address))
     return container_setup(container) if container is not None else {}
+
+
+def container_run_setup(container) -> dict:
+    """The detector setup stored in a measurement *container*: the one its burst runs recorded, when
+    they agree, else the one of its background estimate. ``{}``: none, or no container."""
+    from chisurf.plugins.burst.alex_suite.gui.alternation_model import container_setup
+    from chisurf.plugins.core.formats.classify import container_entries
+    from chisurf.plugins.core.formats.pto import SUFFIX
+
+    container = Path(container)
+    if container.suffix.lower() != SUFFIX or not container.is_file():
+        return {}
+    runs = [address for kind, address in container_entries(container) if kind == "bursts"]
+    try:
+        return recorded_setup_for_runs(runs) or container_setup(container)
+    except ValueError:  # runs searched with different setups: none of them is the container's
+        return {}
 
 
 def run_fret_streams(address) -> dict:

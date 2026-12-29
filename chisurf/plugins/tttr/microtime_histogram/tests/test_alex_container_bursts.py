@@ -29,14 +29,13 @@ def _phase(index: int) -> int:
     return (7 * j + 3) % PERIOD
 
 
-@pytest.fixture(scope="module")
-def container(tmp_path_factory):
+def _write_container(folder, parameters):
+    """A folded two-file ALEX container in *folder* with the burst run ``search``."""
     import pandas as pd
 
     from chisurf.plugins.burst.burst_selection.api.io import write_container
     from chisurf.plugins.tttr.ptu_alex_creator.api.container import convert_to_container
 
-    folder = tmp_path_factory.mktemp("alex")
     sources = []
     for k in range(2):
         macro = np.arange(N, dtype=np.uint64) * 7 + 3
@@ -55,10 +54,15 @@ def container(tmp_path_factory):
     write_container(
         pto,
         pd.DataFrame({"First Photon": list(first), "Last Photon": list(last)}),
-        parameters={"fixture": 1},
+        parameters=parameters,
         run="search",
     )
     return pto
+
+
+@pytest.fixture(scope="module")
+def container(tmp_path_factory):
+    return _write_container(tmp_path_factory.mktemp("alex"), {"fixture": 1})
 
 
 def _expected(bursts=BURSTS) -> np.ndarray:
@@ -211,3 +215,93 @@ def test_selection_without_recorded_setup_waits_for_explicit_channels(container)
         assert app.model.burst_ranges[str(container)] == [(390, 409)]
     finally:
         app.close()
+
+
+#: The setup an ALEX Suite run records: one routing channel per detector, no word on polarization.
+ALEX_SETUP = {
+    "detectors": {
+        "G|G": {"chs": [0], "micro_time_ranges": [[0, 39]]},
+        "R|R": {"chs": [1], "micro_time_ranges": [[40, 79]]},
+    },
+    "windows": {"prompt": [0, 39], "delayed": [40, 79]},
+    "tttr_reading": {},
+}
+
+
+@pytest.fixture
+def alex_run(tmp_path):
+    """A container whose burst run recorded the detector setup, as the ALEX Suite's do."""
+    return _write_container(tmp_path, {"channel_settings": ALEX_SETUP})
+
+
+def _drawn(app):
+    from chisurf.plugins.emtk_test_input import Driver
+
+    driver = Driver(app, (1100, 720))
+    deadline = time.time() + 60
+    driver.draw(2)
+    while app.job.running and time.time() < deadline:
+        time.sleep(0.02)
+        driver.draw(1)
+    return driver.draw(2).strings
+
+
+def test_photons_of_an_alex_suite_run_bring_their_detector_setup(alex_run):
+    """The stream alone was read with routing channel 0 as VV and 1 as VH: donor and acceptor."""
+    from chisurf.plugins.tttr.microtime_histogram.gui.app import create_app, receive_photons
+    from chisurf.plugins.tttr.microtime_histogram.gui.model import _photon_streams
+
+    app = create_app()
+    try:
+        receive_photons(app, {"files": [_photon_streams(alex_run)[0]]})
+        assert list(app.model.setup["detectors"]) == ["G|G", "R|R"]
+        assert (app.model.parallel, app.model.perpendicular) == ([0], [])
+        assert not app.model.polarized
+        assert alex_run.name in app.model.message
+        app.model.auto_save = False
+        app.compute()
+        strings = _drawn(app)
+        # one decay: no VV, VH or sum in the legend, the check boxes and the width's line
+        assert "Decay" in strings and "VV + 2G VH" not in strings
+        assert [label for _, label, _ in app.curves()] == ["Decay"]
+        assert any(s.startswith("FWHM: ") for s in strings)
+    finally:
+        app.close()
+
+
+def test_a_detector_without_vh_photons_draws_only_what_it_counted(container):
+    from chisurf.plugins.tttr.microtime_histogram.gui.app import create_app
+
+    app = create_app()
+    try:
+        app.set_setup({"detectors": {"G|G": {"chs": [0]}}, "polarization_resolved": True})
+        app.add_files([str(container)])
+        assert app.fwhm_text().endswith("–")  # nothing computed: no width of 0 ns
+        app.model.auto_save = False
+        app.compute()
+        strings = _drawn(app)
+        assert [label for _, label, _ in app.curves()] == ["VV"]
+        assert "VV + 2G VH" not in strings
+        app.set_setup({"detectors": {"G|G": {"chs": [0, 1]}}, "polarization_resolved": True})
+        app.model.auto_save = False
+        app.compute()
+        _drawn(app)
+        assert [label for _, label, _ in app.curves()] == ["VV", "VH", "VV + 2G VH"]
+    finally:
+        app.close()
+
+
+def test_the_message_says_whether_the_bursts_bring_a_setup(alex_run, container):
+    from chisurf.plugins.tttr.microtime_histogram.gui.app import create_app, receive_bursts
+
+    for path, run, expected in (
+        (alex_run, "search", "Their detector setup is loaded."),
+        (container, "search", "They record no detector setup"),
+    ):
+        app = create_app()
+        try:
+            receive_bursts(app, {"bursts": [f"{path}/{run}"]})
+            _drawn(app)
+            assert expected in app.model.message
+        finally:
+            app.close()

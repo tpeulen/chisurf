@@ -192,8 +192,17 @@ class MergerModel:
             self.use[record["index"]] = bool(value)
             self._rebuild()
 
+    @property
+    def selected_row(self):
+        """The table row of the highlighted curve (``{}``: none), which the table marks."""
+        return self._rows[self.selected] if 0 <= self.selected < len(self._rows) else {}
+
+    @selected_row.setter
+    def selected_row(self, record):
+        self.select_curve(record)
+
     def select_curve(self, record):
-        if isinstance(record, dict):
+        if isinstance(record, dict) and record:
             self.selected = record["index"]
 
     def toggle_curve(self, record):
