@@ -4,9 +4,9 @@ Two tests, each driven through the real plugin-host machinery:
 
 * **open** -- :meth:`~chisurf.emtk.main_app.EmtkShellApp.open_plugin` resolves
   the ``python_terminal`` manifest, builds :func:`~chisurf.plugins.core.terminal.app.make_console_app`,
-  and the resulting pane's screen contains ``In [`` prompt text (not ``>>>``).
+  and the resulting pane's transcript contains ``In [`` prompt text (not ``>>>``).
 * **eval** -- typing ``"21*2\\r"`` through the emtk
-  :class:`~emtk.testing.Driver` renders ``42`` in the pane's screen, proving
+  :class:`~emtk.testing.Driver` renders ``42`` in the pane's transcript, proving
   the engine runs and the line discipline submits the cell correctly.
 
 No PTY, no real filesystem access: the ``python`` pane is the in-process
@@ -21,7 +21,7 @@ import pytest
 
 pytest.importorskip("emtk")
 
-from emtk.testing import Driver
+from emtk.testing import Driver, RecordingPainter
 
 from chisurf.emtk.console import unwrap
 from chisurf.plugins.core.terminal.app import make_console_app
@@ -53,12 +53,14 @@ def _make_shell_with_python_terminal():
 
 
 def _pane_text(app) -> str:
-    """All visible lines of the first (active) python pane joined by newlines."""
+    """The active python pane's transcript, then the strings it draws (the input prompt)."""
     key = app.workspace.active_key
     if key is None or key not in app.workspace.panes:
         return ""
-    screen = app.workspace.panes[key].control.screen
-    return "\n".join(screen.line_text(i) for i in range(screen.total_lines))
+    painter = RecordingPainter()
+    app.draw(painter, 0, 0, 800, 600)
+    transcript = app.workspace.panes[key].control.console.transcript.text()
+    return "\n".join([transcript, *painter.strings])
 
 
 # ── tests ────────────────────────────────────────────────────────────────
@@ -67,7 +69,7 @@ def _pane_text(app) -> str:
 def test_open_plugin_python_terminal_shows_in_prompt():
     """open_plugin('python_terminal') builds a python pane whose screen has In [.
 
-    The hosted app must have a pane of kind ``"python"`` and the pane's screen
+    The hosted app must have a pane of kind ``"python"`` and the pane's transcript
     must contain the ``In [`` prefix of the ``In [N]: `` prompt, proving
     ConsoleSession now uses the same prompt as ShellConsole, not ``>>>``.
     """
@@ -92,8 +94,8 @@ def test_open_plugin_python_terminal_shows_in_prompt():
         pane = app.workspace.panes[key]
         assert pane.kind == "python", f"expected python pane, got {pane.kind!r}"
 
-        # The pane's screen must contain the In [ prompt — not >>>.
-        assert "In [" in _pane_text(app), "expected 'In [' in pane screen; got: " + repr(
+        # The pane's transcript must contain the In [ prompt — not >>>.
+        assert "In [" in _pane_text(app), "expected 'In [' in pane transcript; got: " + repr(
             _pane_text(app)[:200]
         )
     finally:
@@ -136,7 +138,7 @@ def test_typing_21_times_2_renders_42():
             driver.frame(1)
 
         assert "42" in _pane_text(app), (
-            "expected '42' in pane screen after typing '21*2\\r'; got: "
+            "expected '42' in pane transcript after typing '21*2\\r'; got: "
             + repr(_pane_text(app)[:300])
         )
     finally:
@@ -183,8 +185,6 @@ def test_split_python_pane_preserves_python_kind():
 
 def test_python_pane_output_drawn_on_screen():
     """Commands executed in python pane update folds and actually render on screen."""
-    from emtk.testing import RecordingPainter
-
     from chisurf.plugins.core.terminal.app import make_console_app
 
     app = make_console_app()
