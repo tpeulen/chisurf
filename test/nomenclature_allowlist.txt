@@ -56,7 +56,7 @@ hdf5                chisurf/plugins/burst/burst_h2mm/backend/services.py  2  # H
 hdf5                chisurf/plugins/burst/burst_h2mm/core/export.py  2  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/burst/burst_h2mm/examples/generate_example_data.py  4  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 range               chisurf/plugins/burst/burst_h2mm/gui/model.py  1  # a value interval or id join, not a data range
-bg                  chisurf/plugins/burst/burst_irf_bg/gui/irf_bg_results_emtk.view.json  1  # n_bg is the results table's column key (stored); rename with its readers, follow-up
+bg                  chisurf/plugins/burst/burst_irf_bg/gui/irf_bg_results.view.json  1  # n_bg is the results table's column key (stored); rename with its readers, follow-up
 bg                  chisurf/plugins/burst/burst_irf_bg/gui/view_model.py  3  # n_bg is the results table's column key (stored); rename with its readers, follow-up
 polarisation        chisurf/plugins/burst/burst_mle_analysis/engine.py  1  # polarisation: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
 hdf5                chisurf/plugins/burst/burst_selection/api/mmfdb.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up

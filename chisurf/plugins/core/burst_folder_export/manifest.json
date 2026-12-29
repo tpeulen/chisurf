@@ -16,11 +16,13 @@
     "cli": "export-burst-folder=chisurf.plugins.core.burst_folder_export.cli.main:cli",
     "emtk": "chisurf.plugins.core.burst_folder_export.gui.app:make_app"
   },
-  "optional_requires": {
+  "requires": {
     "alex_suite": "*",
+    "formats": "*"
+  },
+  "optional_requires": {
     "burst_bva": "*",
     "burst_selection": "*",
-    "fret_check": "*",
-    "formats": "*"
+    "fret_check": "*"
   }
 }
