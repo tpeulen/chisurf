@@ -35,7 +35,7 @@ def names_width(labels: Iterable[str], buttons: Iterable[str] = ()) -> float:
     look = im.get_style()
     names = max((im.calc_text_size(label)[0] for label in labels), default=0.0)
     names += im.selectable_icon_width() + 2.0 * look.frame_padding[0]
-    names += style.METRICS.get("scrollbar_size", 8.0) + look.item_spacing[0]
+    names += style.METRICS["scrollbar_size"] + look.item_spacing[0]
     row = sum(button_width(caption) + look.item_spacing[0] for caption in buttons)
     return max(names, row) + 2.0 * window_margin()[0]
 
