@@ -6,11 +6,27 @@
   },
   "sections": [
     {
-      "type": "panel",
-      "description": "Remove the curves.",
+      "type": "custom",
+      "key": "workspace_input",
+      "description": "Pick the correlation curves to merge from the Datasets workspace (drop .cor files on the ChiSurf window to add them there)."
+    },
+    {
+      "type": "row",
+      "n_col": 2,
+      "description": "The folder of the curves, and Clear to remove them.",
       "sections": [
         {
+          "type": "value",
+          "attr": "folder",
+          "label": "Folder",
+          "kind": "str",
+          "elide": "start",
+          "description": "The folder of the picked curves (the merged curve is written beside them by default).",
+          "read_only": true
+        },
+        {
           "type": "button_row",
+          "weight": 0,
           "description": "Remove the curves.",
           "buttons": [
             {
@@ -25,20 +41,6 @@
     },
     {
       "type": "custom",
-      "key": "workspace_input",
-      "description": "Pick the correlation curves to merge from the Datasets workspace (drop .cor files on the ChiSurf window to add them there)."
-    },
-    {
-      "type": "value",
-      "attr": "folder",
-      "label": "Folder",
-      "kind": "str",
-      "elide": "start",
-      "description": "The folder of the picked curves (the merged curve is written beside them by default).",
-      "read_only": true
-    },
-    {
-      "type": "custom",
       "key": "data_table",
       "description": "One row per curve: tick Use to merge it; a double click toggles it; Delete removes it from the list.",
       "options": {
@@ -50,6 +52,7 @@
         "activated_call": "toggle_curve",
         "delete_call": "remove_curve",
         "tooltip_key": "path",
+        "selection_note": false,
         "muted_key": "muted",
         "expand": true,
         "columns": [
