@@ -129,6 +129,13 @@ _EXTRAS_SECTION: dict = {
 }
 
 
+#: The same table in a window of its own: down to the lower edge.
+_EXTRAS_FILLING: dict = {
+    **_EXTRAS_SECTION,
+    "options": {**_EXTRAS_SECTION["options"], "expand": True, "min_height": 150},
+}
+
+
 class MetadataEditorWidget:
     """The one metadata editor body: typed fields, free-form extras, Apply.
 
@@ -230,7 +237,8 @@ class MetadataEditorWidget:
                 self.on_cancel()
         # The entries table last: a table region takes the pointer over its area,
         # so the buttons stay above it, where their clicks land.
-        draw_sections([_EXTRAS_SECTION], safe, self.form)
+        table = _EXTRAS_FILLING if self.keep_open else _EXTRAS_SECTION
+        draw_sections([table], safe, self.form)
         self.item_rects.update(self.form.rects)
 
     def remember(self, name: str) -> None:
