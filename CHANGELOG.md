@@ -14,6 +14,8 @@ first, the single entries follow.
 - A new look in neutral grey, dark or light (*Settings → Themes*), with four tints and the former
   look as *Classic*. *File → Setup → Settings → Theme* shows every theme as a small window before
   you choose it. A style sheet of your own stays in use and has a card there.
+- The themes are compact: corners are nearly square, fields stand side by side where there is room,
+  and the text is semi-bold. *Settings → Fonts → Text weight* makes it regular again.
 - All data are in one workspace. A project is one `.cs.pto` file, with undo and automatic saving;
   work that has no project yet is kept in a temporary one.
 - File dialogs list name, size and date, sort and search, and keep favourite and recent folders;
@@ -775,6 +777,9 @@ names development versions, no released version had the error.
 
 #### Fits and decays
 
+- **Lazy Lifetime Analysis fits a decay as the workspace has it.** It read the file of the decay again and by its own rules:
+  a text file with a header ended in *Error loading decay data*, and channel numbers were taken for nanoseconds. A file
+  that holds VV and VH together goes into the VV/VH fit whole, as before.
 - **Batch Analysis** names data of another experiment than that of the template and does not fit them.
 - **Batch Analysis and the Word report of a fit** list only the components the model has. With two
   lifetimes, `a2` and `t2` stood in the table with their start values.

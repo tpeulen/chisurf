@@ -33,6 +33,13 @@
           "description": "Size of all interface text. Headings, captions and code follow it unless they have a size of their own. 8 pt is the shipped size."
         },
         {
+          "type": "choice",
+          "attr": "ui_weight",
+          "label": "Text weight",
+          "options_source": "weight_choices",
+          "description": "How heavy the interface text is. As the theme: semi-bold with Dark and Light, regular with the classic themes. Only faces with a bold cut change; headings of the documentation have a switch of their own below."
+        },
+        {
           "type": "value",
           "attr": "zoom",
           "label": "Magnification",

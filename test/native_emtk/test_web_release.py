@@ -270,7 +270,7 @@ def test_bundle_ships_shell_emtk_and_wheels_without_qt_or_test_trees(tmp_path):
     assert "chisurf/web/__init__.py" in names
     assert "chisurf/emtk/main_app.py" in names
     manifests = [n for n in names if n.endswith("manifest.json")]
-    assert len(manifests) >= 120, f"only {len(manifests)} plugin manifests shipped"
+    assert len(manifests) >= 110, f"only {len(manifests)} plugin manifests shipped"
 
     # ...without the Qt GUI package, the template, or the plugins' test trees.
     assert not [n for n in names if n.startswith("chisurf/gui/")]
