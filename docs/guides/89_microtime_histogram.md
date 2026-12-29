@@ -23,12 +23,11 @@ Theory: how photons are selected and combined is in {ref}`concept-microtime-hist
 detectors, TAC linearization). The decay is on the right and gets the room. **Guide** walks through the tool, **Help**
 explains every group. The window opens at 1100×720; a saved geometry takes precedence.
 
-As a standalone window, launch it with
-`pixi run -e test python -m chisurf.plugins.tttr.microtime_histogram`.
-Its startup options can queue an existing burst-analysis folder:
+As a window of its own it starts with `python -m chisurf.plugins.tttr.microtime_histogram`, in the
+Python environment of ChiSurf. Its options can queue a burst-analysis folder:
 
 ```bash
-pixi run -e test python -m chisurf.plugins.tttr.microtime_histogram --bid-folder path/to/bursts --setup-name my_setup --auto-transfer
+python -m chisurf.plugins.tttr.microtime_histogram --bid-folder path/to/bursts --setup-name my_setup --auto-transfer
 ```
 
 `--bid-folder` reads the folder's burst-index inputs and finds their photon
@@ -44,7 +43,8 @@ windowless computation.
 :name: fig-microtime-histogram
 :width: 100%
 
-Measured file `BH_SPC132.spc` (183,657 photons), detector `G|G`: VV
+Measured file `BH_SPC132.spc` (183,657 photons; `test/data/tttr/BH/132` in the source code, the
+installers do not contain the test data), detector `G|G`: VV
 routing channels 8 and 3, VH routing channel 0. The selected VV/VH counts are
 79,468/56,499. The combined trace is 113 bins wide, 0.372 ns at the
 0.0032958984375 ns/bin that the reader reports; this SPC file carries no header
@@ -77,8 +77,8 @@ the photon files they were made on.
 **From ndX.** A gated population (say the FRET bursts at 0.3 < S < 0.75) comes here with **Send selection to →
 TCSPC decay** in ndX: the tool opens on the container with only the gated bursts and computes at once, without
 auto-saving. See {doc}`47_ndxplorer_bridges` (figure there). A µs-ALEX container's micro-time is the folded
-alternation phase, counted in macro ticks, so **Channel width (ns)** is the macro tick (12.5 ns), also for containers whose header
-still carries the 1 s default the ALEX conversion wrote before 2026-11-16.
+alternation phase, counted in macro ticks, so **Channel width (ns)** is the macro tick (12.5 ns), also for a container
+whose header gives 1 s as the micro-time step.
 
 ## 3. Detector, channels and gates
 
@@ -152,8 +152,8 @@ model.save("decay.dat")
 ```
 
 Run this example beside your input file, or replace `BH_SPC132.spc` with its
-path. On the bundled measured file it yields 79,468 VV counts and 56,499 VH
-counts with the time step given above. The Python model computes and saves a
+path. On the measured file of the figure above it yields 79,468 VV counts and
+56,499 VH counts with the time step given above. The Python model computes and saves a
 histogram; it does not itself open a window or transfer a dataset.
 
 The same synthetic demonstration can be generated and checked without a GUI:
@@ -182,21 +182,11 @@ print(demo_model.cumulative_parallel.sum(), demo_model.cumulative_perpendicular.
   ({doc}`88_microtime_shifter`) instead.
 - The combined trace needs the right G; a wrong G tilts it, it does not remove the polarization.
 
-## Comparing with results of the earlier window
+## Without polarization
 
-The earlier window displayed 50 ps per bin for this SPC file. That value was
-the content of a field, not a calibration. The tool takes the time step the reader
-reports. With **25 ps/bin** typed into both windows, the same 113-bin width reads
-**2.825 ns**, and the histograms and exports are identical: both count the same
-photons. Neither 25 ps nor 3.2958984375 ps replaces a known calibration of the
-acquisition.
-
-Without polarization, the earlier window could add a second stream with the
-photons of all channels when the perpendicular selection was empty. For this
-green selection the old export had 8,192 rows and 319,624 counts, of which
-183,657 were unwanted. With **Polarization resolved** off, the tool
-exports one stream: 4,096 rows and 135,967 counts. The polarized export above
-still contains the VV/VH pair.
+With **Polarization resolved** off, the tool exports one stream of the listed
+channels. For the green selection of the measured file that is 4,096 rows and
+135,967 counts. The polarized export above holds the VV/VH pair.
 
 ```{figure} figures/microtime_native_unpolarized.png
 :name: fig-microtime-native-unpolarized
@@ -205,7 +195,7 @@ still contains the VV/VH pair.
 Polarization resolved is off: routes 8, 0 and 3 form one selected stream with
 135,967 counts and a 4,096-row export. Its width is 116 bins (0.382 ns
 at the time step the reader reports); the width of the polarized combined trace
-is 113 bins. The second stream with the photons of all channels is absent.
+is 113 bins.
 ```
 
 ## See also
