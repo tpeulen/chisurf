@@ -80,7 +80,9 @@ Theory: {ref}`concept-imaging-flim-phasor`, {ref}`concept-number-and-brightness`
 
 *Spectroscopy → Imaging → Image Tools* holds the imaging steps in one window;
 the detector setup and the photon file are chosen once and shared by all steps
-({doc}`/guides/98_imaging_tools`).
+({doc}`/guides/98_imaging_tools`). Your own scan gets in through the
+**Datasets** list: drop the file on the ChiSurf window or use *File → Add
+data…*. Every step then lists it in its input table.
 
 1. **Setup** and **Browser**: define the detectors and choose the photon image
    ({doc}`/guides/86_image_browser`).
@@ -91,8 +93,10 @@ the detector setup and the photon file are chosen once and shared by all steps
    {doc}`/guides/77_phasor_calculator`).
 4. **2. Number & Brightness**: number and brightness maps
    ({doc}`/guides/67_number_and_brightness`).
-5. **Region MLE**, **Spot Finder**: decays and lifetimes of regions instead of
-   pixels ({doc}`/guides/48_regions`, {doc}`/guides/84_spot_finder`).
+5. **CLSM Draw**, **Spot Finder**, **Region MLE**: paint or detect regions,
+   then get the decay and the lifetime of each region instead of each pixel
+   ({doc}`/guides/24_scan_images`, {doc}`/guides/84_spot_finder`,
+   {doc}`/guides/48_regions`).
 6. **Resolution**, **Flow**, **Colocalization**:
    {doc}`/guides/51_frc_resolution`, {doc}`/guides/55_pair_correlation`,
    {doc}`/guides/38_colocalization`.
