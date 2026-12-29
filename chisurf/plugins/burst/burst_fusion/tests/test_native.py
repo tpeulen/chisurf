@@ -81,7 +81,7 @@ def test_native_fusion_real_photons_handoff_settings_report(tmp_path, caplog):
         app.controller.poll()
         assert len(outputs) == 1
         assert list_runs(raw / "m000.pto") == ["bursts", "bursts fused p0.50"]
-        assert outputs == [str(raw / "m000.pto" / "bursts fused p0.50")]
+        assert [Path(o) for o in outputs] == [raw / "m000.pto" / "bursts fused p0.50"]
         report = tmp_path / "report.json"
         app.controller.export_summary(report)
         assert json.loads(report.read_text())["output_folder"] == outputs[0]

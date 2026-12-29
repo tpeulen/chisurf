@@ -129,7 +129,8 @@ def test_fuse_over_rpc_writes_a_run(tmp_path):
         settings={"threshold": 0.7},
     )
     assert response["status"] == "ok", response.get("error")
-    assert response["runs"] == [demo["folder"] + " fused p0.70"] == [response["output_folder"]]
+    assert response["runs"] == [response["output_folder"]]
+    assert pathlib.Path(response["output_folder"]) == pathlib.Path(demo["folder"] + " fused p0.70")
     assert response["tau_used_s"] > 0
     assert json.loads(json.dumps(response))["per_measurement"]
 

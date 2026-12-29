@@ -8,6 +8,11 @@
   simulators, VV/VH pairs and the acceptor decay follow ([theory](references/tcspc-lifetime-theory.md)). Tests:
   where a curve was recorded with the old rule, the test writes the old rule out, gets the recording, and then
   expects the integral; so a recording stays useful after a change of rule.
+- **Time limits on Windows.** The test machines for Windows are up to ten times slower than the laptop, and a test that
+  reaches the limit of 120 s ends its whole group without a summary. Tests that draw with the processor or fit many
+  pixels carry `pytest.mark.timeout`. A two-lifetime convolution calculated eight lanes there (tttrlib, repaired).
+- **New pictures must go through `build_tools/docs/shrink_pictures.py`** before the commit: 99 MB became 46 MB, and
+  `test_packaging.py` allows 64 MB for all.
 - **A small sparse burst has a flat valley.** With 196 photons a lifetime and a rotation time that are both 5 % longer
   fit as well (0.08 in 2I*); compilers stop at different places of it. Compare such fits by their likelihood.
 - **The pages of the subsystems describe the present window only.** Rewritten: [plotting](subsystems/chiplot.md), [tables](subsystems/gui-tables.md), [GUI layout](architecture/gui-layout.md), [start-up](architecture/gui-startup.md), [help and tours](subsystems/gui-help-and-guides.md), [node editor](subsystems/node-editor.md), [console and csc](subsystems/macros-cli.md), [games](subsystems/games.md) and passages of ten others. The page of the former toolbar buttons is gone; the shared buttons are in [emtk UI action vocabulary](subsystems/ui-vocabulary.md). The history of the port stays in [Qt retirement](subsystems/qt-retirement.md) and in the plans.

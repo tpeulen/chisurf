@@ -26,6 +26,9 @@ _PDB = (
     / "148l.pdb"
 )
 
+#: Drawn by the processor on the test machines: minutes on a slow one.
+pytestmark = pytest.mark.timeout(600)
+
 
 @pytest.fixture
 def session():

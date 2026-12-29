@@ -217,7 +217,7 @@ def test_tour_next_cannot_report_progress_while_awaiting(tmp_path):
     driver = SimpleNamespace(
         rect=lambda _: (1, 1, 10, 10),
         click=lambda rect: calls.append(rect),
-        frame=lambda n: None,
+        frame=lambda n=1: None,
         settle=lambda **kwargs: None,
     )
     result = {}
@@ -251,7 +251,7 @@ def test_pre_satisfied_await_still_requires_a_fresh_real_target_interaction():
     driver = SimpleNamespace(
         rect=lambda _: (1, 1, 10, 10),
         click=click,
-        frame=lambda n: None,
+        frame=lambda n=1: None,
         settle=lambda **kwargs: None,
     )
     result = {}

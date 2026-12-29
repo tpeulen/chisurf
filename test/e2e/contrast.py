@@ -75,6 +75,7 @@ def contrast_painter(width: int, height: int):
 def unreadable(driver, themes=THEMES) -> list[str]:
     """The texts of the next frame of *driver*'s window that cannot be read, in each of *themes*."""
     from emtk import style, theme
+    from emtk.im_core import Style
 
     before, lost = theme.current_theme(), []
     try:
@@ -84,9 +85,10 @@ def unreadable(driver, themes=THEMES) -> list[str]:
             painter = contrast_painter(*driver.size)
             driver.app.draw(painter, 0, 0, *driver.size)
             greyed = {tuple(c[:3]) for c in (style.TEXT_DISABLED, style.DIM)}
+            faded = int(255 * Style.disabled_alpha)  # inside begin_disabled
             assert painter.found, f"the frame in the theme {name} contains no text"
             for ratio, text, ink, ground, box in painter.found:
-                if ratio < (LEAST_GREYED if ink[:3] in greyed else LEAST):
+                if ratio < (LEAST_GREYED if ink[:3] in greyed or ink[3:] == (faded,) else LEAST):
                     lost.append(f"{name}: {text[:50]!r} {ink} on {ground} at {box}: {ratio:.2f}")
     finally:
         theme.apply_theme(before or "dark")

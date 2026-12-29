@@ -139,6 +139,7 @@ def test_the_csv_is_written_beside_the_input_and_the_fitted_lifetimes_are_physic
     )
 
 
+@pytest.mark.timeout(400)  # the fit may take the 300 s that settle allows
 @pytest.mark.parametrize(
     "changes",
     [
