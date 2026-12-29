@@ -653,6 +653,9 @@ names development versions, no released version had the error.
 - **Spectra Downloader** opens where the program folder is read-only. Its database `spectra.db` lies in the
   settings folder now, not in the program folder.
 - **Light theme**: measured curves that were white are visible.
+- **Fit plots are calmer.** The curves keep their hues and lose the glare; the model is drawn at the full line width, the
+  data, the IRF, the residuals and their autocorrelation at half of it; the shade of the fit range is fainter. Colours and
+  width that you chose in *Settings → Plots* stay.
 - **LUT tools**: the channel plot is drawn 40 times faster.
 - **The Tab key** reaches the fields and buttons of windows with docks; it went back and forth between
   the dividers.

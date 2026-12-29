@@ -90217,6 +90217,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Colours, spacing, corners and face of every window; a preview of each theme.</source>
             <translation>Couleurs, espacements, coins et police de toutes les fenêtres ; un aperçu de chaque thème.</translation>
         </message>
+        <message>
+            <source>Width of the model curve. The noisy curves (data, IRF, residuals, autocorrelation) are drawn at half of it, so the model stands out.</source>
+            <translation>Épaisseur de la courbe du modèle. Les courbes bruitées (données, FRI, résidus, autocorrélation) sont tracées à la moitié, pour que le modèle ressorte.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
