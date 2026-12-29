@@ -20,7 +20,7 @@ the rest down) with ``CHISURF_SETTINGS_DIR`` pointed at a scratch directory.
 
 Command line::
 
-    PYTHONPATH="modules/chimol:modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:." \\
+    QT_QPA_PLATFORM=offscreen PYTHONPATH="modules/chimol:modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:." \\
         python -m test.gui.audit_emtk_overflow --out audit.json [--only setup acq]
 
 Writes ``audit.json`` (one row per plugin) and ``audit.md`` (ranked, worst first).
@@ -39,6 +39,8 @@ import sys
 import tempfile
 import time
 import traceback
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 #: Local sources that are not installed packages; added to the path of this process and the workers.
@@ -336,7 +338,7 @@ def _dedupe(items: list[dict]) -> list[dict]:
 # driver: one subprocess per plugin
 # --------------------------------------------------------------------------- #
 def _spawn(plugin_id: str, settings_dir: str) -> dict:
-    env = dict(os.environ, CHISURF_SETTINGS_DIR=settings_dir)
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen", CHISURF_SETTINGS_DIR=settings_dir)
     with tempfile.NamedTemporaryFile("r", suffix=".json", delete=False) as fh:
         result_path = fh.name
     cmd = [

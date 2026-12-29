@@ -914,7 +914,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
         rec = self.meta.get(key)
         if rec is not None:
             return rec
-        # Backward compatibility: older meta by filename only
+        # Metadata files of earlier releases name a trace by its file name, without the folder
         try:
             return self.meta.get(pathlib.Path(path).name, {})
         except Exception:
