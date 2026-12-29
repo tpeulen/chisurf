@@ -3280,7 +3280,7 @@ def _plot_image(image: np.ndarray, name: str, size, overlay=()) -> tuple[float, 
             )
             implot.plot_scatter(f"##points_{kind}", xs, ys)
             for x, y, n in pts:
-                implot.plot_text(str(n), float(x), float(y), (10.0, -9.0))
+                implot.plot_text(str(n), float(x), float(y), (12.0, -11.0), backed=True)
         clicked = None
         if implot.is_plot_hovered():
             mouse = im.get_mouse_pos()

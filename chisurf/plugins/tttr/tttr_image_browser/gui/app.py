@@ -632,12 +632,13 @@ class TTTRImageBrowserApp(ImApp):
             per_pixel = abs(implot.plot_to_pixels(1.0, 0.0)[0] - implot.plot_to_pixels(0.0, 0.0)[0])
             line = im.get_text_line_height()
             for label in model.tile_labels():
-                text = fit_label(str(label["text"]), model.tile_width() * per_pixel - 8.0)
+                text = fit_label(str(label["text"]), model.tile_width() * per_pixel - 12.0)
                 implot.plot_text(
                     text,
                     float(label["x"]),
                     float(label["y"]),
-                    pix_offset=(im.calc_text_size(text)[0] / 2 + 2, line / 2 + 2),
+                    pix_offset=(im.calc_text_size(text)[0] / 2 + 5, line / 2 + 3),
+                    backed=True,
                 )
             self.item_rects["image"] = (*implot.get_plot_pos(), *implot.get_plot_size())
             limits_now = implot.get_plot_limits()

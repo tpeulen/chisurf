@@ -295,7 +295,7 @@ class PhasorGui(TourTarget):
                 labels = overlay.get("labels")
                 if labels:
                     for lx, ly, text in zip(xs, ys, labels):
-                        implot.plot_text(str(text), float(lx), float(ly), (9, -13))
+                        implot.plot_text(str(text), float(lx), float(ly), (9, -13), backed=True)
             implot.end_plot()
             im.set_item_tooltip(
                 tr(

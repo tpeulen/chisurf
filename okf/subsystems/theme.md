@@ -63,6 +63,7 @@ user edited in the settings folder stays and is offered under *User styles*.
   them whole (about 100 tests). The click tests of all tools run in the look the program opens with,
   real letters included. A test that needs `dark` applies it itself.
 - Anything counted in characters needs the `code` face: `painter_font(p, role_font("code"))`. The
+  The same holds for a text lined up with spaces (`im.push_font(role_font("code"))`). The
   terminal took the width of "W" of the interface face for its cells, and its columns and its cursor
   were out of line in every theme but the classic ones.
 - Digits of Inter are wider than those of the old face: a field that has to show twelve characters

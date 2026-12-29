@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from .view_model import BurstGsViewModel
 
 from emtk.app import ImApp
+from emtk.fonts import role_font
 from emtk.i18n import tr
 from emtk.im_core import get_current_context
 from emtk.view_form import FormState, draw_form, draw_sections, find_section
@@ -353,7 +354,9 @@ class BurstGsGui:
 
         im.text(tr("Fit Summary & Console:"))
         # The results dock scrolls the complete report together with its tables.
+        im.push_font(role_font("code"))  # its numbers are lined up with spaces
         im.text_wrapped(self.model.results_text)
+        im.pop_font()
         self.remember("report")
 
     def rate_bars(self) -> tuple[list[str], np.ndarray, np.ndarray | None]:

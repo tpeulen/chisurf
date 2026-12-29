@@ -254,6 +254,7 @@ class ImageCanvas:
                         float(label["x"]),
                         float(label["y"]),
                         pix_offset=(im.calc_text_size(text)[0] / 2, 0),
+                        backed=True,
                     )
                 origin = implot.plot_to_pixels(0.0, 0.0)
                 unit = implot.plot_to_pixels(1.0, 1.0)

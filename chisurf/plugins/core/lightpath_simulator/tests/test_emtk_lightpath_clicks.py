@@ -335,6 +335,21 @@ def test_calculate_runs_the_simulation_and_the_tables_fill(app, catalogue):
     assert "Atto 488" in drv.draw(1).strings
 
 
+def test_the_result_tabs_stay_in_place_while_the_status_changes(drv):
+    """The status stood above the tabs: a calculation that started or ended moved them from under the mouse."""
+    controller = drv.app.controller
+    places = {}
+    for status in ("", "One line", "First line\nSecond line\nThird line", "Error: no such file"):
+        controller.status = status
+        drv.draw(2)
+        places[status] = in_window(drv, "results", "Signals")
+    assert len(set(places.values())) == 1, places
+    controller.result = {}
+    drv.draw(2)
+    assert in_window(drv, "results", "Signals") == places[""]
+    assert any("Press Calculate" in text for text in drv.draw(1).strings)
+
+
 def test_a_simulation_without_signal_says_what_the_path_lacks(app, catalogue):
     """It said "Simulation produced 0 detector/dye signals." and left the user to guess."""
     c = app.controller

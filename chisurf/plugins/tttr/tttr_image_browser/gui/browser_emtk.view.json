@@ -81,7 +81,7 @@
           "attr": "rating_filter",
           "label": "Rating filter",
           "call": "set_rating_filter",
-          "width": 150,
+          "width": 130,
           "description": "Show all files, the files with at least 1, 2 or 3 stars, or only the unrated files.",
           "options": [
             "All",
