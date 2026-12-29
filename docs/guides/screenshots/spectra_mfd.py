@@ -8,8 +8,8 @@ FIG = pathlib.Path(__file__).resolve().parents[1] / "figures"
 BURST = "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/burstwise_All 0.1000#15"
 
 def _grab_spectra_tool():
-    # A copy of the staging DB: opening it migrates/backs it up, and the docs
-    # must not mutate the user's reference database. The tool is an emtk app, drawn offscreen.
+    # A copy of the database in the user's settings folder: opening one can change it. The scratch
+    # settings of this script have none. The tool is an emtk app, drawn offscreen.
     import shutil
 
     import numpy as np
@@ -17,12 +17,9 @@ def _grab_spectra_tool():
     from PIL import Image
 
     from chisurf.plugins.spectra_downloader.gui.app import create_app
-    from chisurf.plugins.spectra_downloader.mmfdb_adapter import (
-        DEFAULT_DATABASE_PATH,
-        FluorophoreDatabase,
-    )
+    from chisurf.plugins.spectra_downloader.mmfdb_adapter import FluorophoreDatabase
 
-    shutil.copy2(DEFAULT_DATABASE_PATH, S / "spectra_copy.db")
+    shutil.copy2(pathlib.Path.home() / ".chisurf" / "spectra.db", S / "spectra_copy.db")
     db = FluorophoreDatabase(S / "spectra_copy.db"); db.connect()
     for panel, name in (("Overview", "spectra_overview.png"), ("Browse", "spectra_browse.png")):
         app = create_app(db)

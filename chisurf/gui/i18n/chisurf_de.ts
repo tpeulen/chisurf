@@ -67624,11 +67624,11 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Dark</source>
-            <translation type="unfinished" />
+            <translation>Dunkel</translation>
         </message>
         <message>
             <source>Dark Blue</source>
-            <translation type="unfinished" />
+            <translation>Dunkelblau</translation>
         </message>
         <message>
             <source>Dark Blue Flat</source>
@@ -67636,15 +67636,15 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Dark Green</source>
-            <translation type="unfinished" />
+            <translation>Dunkelgrün</translation>
         </message>
         <message>
             <source>Dark Orange</source>
-            <translation type="unfinished" />
+            <translation>Dunkelorange</translation>
         </message>
         <message>
             <source>Dark Violet</source>
-            <translation type="unfinished" />
+            <translation>Dunkelviolett</translation>
         </message>
         <message>
             <source>Date Modified</source>
@@ -67940,7 +67940,7 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Light</source>
-            <translation type="unfinished" />
+            <translation>Hell</translation>
         </message>
         <message>
             <source>Line where it is defined.</source>
@@ -90002,6 +90002,18 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>The bursts were not stored: {error}</source>
             <translation>Die Bursts wurden nicht gespeichert: {error}</translation>
+        </message>
+        <message>
+            <source>Classic Dark</source>
+            <translation>Klassisch dunkel</translation>
+        </message>
+        <message>
+            <source>Classic Light</source>
+            <translation>Klassisch hell</translation>
+        </message>
+        <message>
+            <source>Face of the interface text. theme is the face of the theme: Inter with Dark and Light, the built-in monospace with the classic themes. Any installed family works.</source>
+            <translation>Schrift des Oberflächentexts. theme ist die Schrift des Designs: Inter bei Dunkel und Hell, die eingebaute Schrift monospace bei den klassischen Designs. Jede installierte Schrift ist möglich.</translation>
         </message>
     </context>
     <context>

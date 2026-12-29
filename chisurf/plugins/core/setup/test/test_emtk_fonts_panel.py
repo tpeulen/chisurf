@@ -75,11 +75,13 @@ def test_every_control_is_described_and_bound():
 
 
 def test_defaults_are_the_shipped_look():
-    """The packaged ``gui.fonts`` block is emtk's defaults: today's look, nothing changed."""
+    """The packaged ``gui.fonts`` block is emtk's defaults; its interface size of 0 is emtk's 8 pt."""
     import chisurf.core.settings as package
 
     packaged = Path(package.__file__).with_name("settings_chisurf.yaml")
     block = yaml.safe_load(packaged.read_text(encoding="utf-8"))["gui"]["fonts"]
+    assert block["ui"]["size"] == 0.0
+    block["ui"]["size"] = 8.0
     assert fonts.FontConfig.from_dict(block) == fonts.config()
     assert fonts.config().ui.size == 8.0 and fonts.config().zoom == 1.0
 

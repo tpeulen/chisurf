@@ -67762,11 +67762,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Dark</source>
-            <translation type="unfinished" />
+            <translation>Sombre</translation>
         </message>
         <message>
             <source>Dark Blue</source>
-            <translation type="unfinished" />
+            <translation>Bleu foncé</translation>
         </message>
         <message>
             <source>Dark Blue Flat</source>
@@ -67774,15 +67774,15 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Dark Green</source>
-            <translation type="unfinished" />
+            <translation>Vert foncé</translation>
         </message>
         <message>
             <source>Dark Orange</source>
-            <translation type="unfinished" />
+            <translation>Orange foncé</translation>
         </message>
         <message>
             <source>Dark Violet</source>
-            <translation type="unfinished" />
+            <translation>Violet foncé</translation>
         </message>
         <message>
             <source>Date Modified</source>
@@ -68078,7 +68078,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Light</source>
-            <translation type="unfinished" />
+            <translation>Clair</translation>
         </message>
         <message>
             <source>Line where it is defined.</source>
@@ -90140,6 +90140,18 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>The bursts were not stored: {error}</source>
             <translation>Les bursts n'ont pas été enregistrés : {error}</translation>
+        </message>
+        <message>
+            <source>Classic Dark</source>
+            <translation>Sombre classique</translation>
+        </message>
+        <message>
+            <source>Classic Light</source>
+            <translation>Clair classique</translation>
+        </message>
+        <message>
+            <source>Face of the interface text. theme is the face of the theme: Inter with Dark and Light, the built-in monospace with the classic themes. Any installed family works.</source>
+            <translation>Police du texte de l'interface. theme est la police du thème : Inter avec Sombre et Clair, la police intégrée monospace avec les thèmes classiques. Toute police installée convient.</translation>
         </message>
     </context>
     <context>

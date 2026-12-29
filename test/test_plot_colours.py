@@ -17,7 +17,7 @@ from chisurf.emtk.plot_ink import LEAST_CONTRAST, LEAST_FOR_TEXT, ink, readable,
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The plots of the two themes.
-GROUNDS = {"light": (255, 255, 255), "dark": (30, 32, 38)}
+GROUNDS = {"light": (255, 255, 255), "dark": tuple(theme.DARK["PLOT_BG"])[:3]}
 #: Calls that take a colour, and which positional argument it is.
 CALLS = {
     "set_next_line_style": 0,
