@@ -729,6 +729,17 @@ digman2008b:
   note: "Number & Brightness: per-pixel mean and variance map oligomeric state across an image."
   topics: [imaging, pch]
 
+digman2009cross:
+  authors: M. A. Digman, P. W. Wiseman, C. Choi, A. R. Horwitz, E. Gratton
+  title: Stoichiometry of molecular complexes at adhesions in living cells
+  journal: Proceedings of the National Academy of Sciences
+  year: 2009
+  volume: 106
+  pages: 2170-2175
+  doi: 10.1073/pnas.0806036106
+  note: "Cross Number & Brightness: the covariance of two detection channels per pixel gives the brightness and number of complexes that carry both labels."
+  topics: [imaging, pch]
+
 dalal2008:
   authors: R. B. Dalal, M. A. Digman, A. F. Horwitz, V. Vetri, E. Gratton
   title: Determination of Particle Number and Brightness Using a Laser Scanning Confocal Microscope Operating in the Analog Mode

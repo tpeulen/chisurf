@@ -89,6 +89,7 @@ $\sigma_0$ = 4.
 
 Two detection channels $a$ and $b$ of the same field give the covariance
 $C = \langle k_a k_b\rangle - \langle k_a\rangle\langle k_b\rangle$ and
+{cite}`digman2009cross`
 
 $$
 B_\text{cross} = \frac{C}{\sqrt{\langle k_a\rangle\langle k_b\rangle}}, \qquad
@@ -195,6 +196,7 @@ count by count, is still there for a comparison and agrees with PAM.
 
 - {cite}`digman2008b` — the method: per-pixel $B$ and $N$, the $-1$, oligomer maps.
 - {cite}`dalal2008` — analog detectors and the gradient calibration of $S$ and the offset.
+- {cite}`digman2009cross` — cross N&B: the covariance of two channels and the complexes that carry both labels.
 - {cite}`schrimpf2018` — PAM, the reference implementation compared against.
 
 ## Synthetic demonstration
