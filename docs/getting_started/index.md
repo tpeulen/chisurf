@@ -56,6 +56,7 @@ settings
 The symbols and units of the whole documentation are in one table:
 {ref}`symbols-and-units`.
 
+(getting-started-main-window)=
 ## The main window
 
 The window opens with a tabbed column on the left — the **Tools** tree,
@@ -200,6 +201,10 @@ guides:
 — from raw photons to FRET-efficiency populations.
 - {doc}`Computing an FCS correlation curve </guides/09_diffusion_fcs>`
 — correlate a photon stream and fit a diffusion model.
+- {doc}`Confocal scan images </guides/24_scan_images>`
+— open a scanned image and make maps of intensity and lifetime.
+- {doc}`Accessible volumes </guides/23_accessible_volume>`
+— where a dye can be on a structure, and the distances that follow.
 
 Each guide links back to the matching {doc}`concept </concepts/index>` page that
 explains the underlying theory.

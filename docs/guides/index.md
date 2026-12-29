@@ -1,23 +1,26 @@
 ---
 type: Index
 title: Guides — how to do it in ChiSurf
-description: Step-by-step guides for the fluorescence analyses in ChiSurf.
-tags: [guides, index]
----
+description: Step-by-step guides for the analyses in ChiSurf. A guide shows the work in the
+program, with the names of the buttons and fields, and links to the
+{doc}`concept </concepts/index>` page with the theory. The pictures show the
+program and the results of the functions the guide describes; where each one
+comes from is in the {doc}`figure index </reference/figures>`.
 
-# Guides — how to do it in ChiSurf
+If you have not used ChiSurf yet, begin with {ref}`intro-first-hour`. With your
+own data, begin here:
 
-Step-by-step guides for the fluorescence analyses in ChiSurf. Each guide shows
-**how to run the analysis in the actual user interface** and links to the
-matching {doc}`concept </concepts/index>` page for the underlying theory. Figures
-are real output — matplotlib plots produced by [`make_figures.py`](make_figures.py)
-from synthetic data using the very functions the guide describes, and
-screenshots of the real tools drawn without a display (see
-[Regenerating the figures](#regenerating-the-figures)).
+| Your data | First guide | Then |
+|---|---|---|
+| A fluorescence decay (TCSPC) | {doc}`10_lifetime_anisotropy_fitting` | {doc}`irf_estimation`, {doc}`60_global_analysis`, {doc}`39_parameter_uncertainty` |
+| A correlation curve, or photons for FCS | {doc}`09_diffusion_fcs` | {doc}`75_fcs_toolbox`, {doc}`17_filtered_fcs` |
+| Photons of single molecules (bursts) | {doc}`112_fret_check` | {doc}`13_burst_identification`, {doc}`27_alex_smfret_workflow`, {doc}`41_accurate_fret` |
+| A scanned image | {doc}`24_scan_images` | {doc}`98_imaging_tools`, {doc}`48_regions` |
+| A structure and FRET distances | {doc}`23_accessible_volume` | {doc}`88_fret_docking`, {doc}`81_trajectory_tools` |
 
-The guides are grouped by what you are trying to measure. If you are starting
-from a raw photon file, begin with *Photon data and the burst pipeline*; if you
-already have a burst list or a decay, jump straight to the analysis you need.
+{ref}`intro-data-to-path` has the full map from the kind of file to the tool.
+The guides below are grouped by what you measure. Symbols and units are in one
+table: {ref}`symbols-and-units`.
 
 ## Projects and session lifecycle
 
@@ -313,40 +316,6 @@ irf_estimation
 | [Sampling a protein under FRET distance restraints](106_protein_monte_carlo.md) | `proteinmc` (no menu entry; CLI), `csc proteinmc`, `ProteinMCRunner` |
 | [Reading the photons of a TTTR file](108_photon_table.md) | `photon_table` (Tools → Photon data), `PhotonTableModel` |
 | [Distance distribution from a DEER trace](121_deer_distance_distribution.md) | **Read data** with *Experiment* DEER, `core.models.deer` |
-
-## Regenerating the figures
-
-```bash
-pixi run -e docs python docs/guides/make_figures.py   # regenerate all figures
-```
-
-or, outside pixi, with the project on the path:
-
-```bash
-PYTHONPATH=. python docs/guides/make_figures.py
-```
-
-GUI screenshots are regenerated separately by drawing the real emtk apps
-offscreen (needs the full GUI environment):
-
-```bash
-PYTHONPATH=. python docs/guides/make_screenshots.py
-```
-
-The calculators and generators (PSF, RICS precision, phasor, FCS
-saturation, lifetime-FCS simulator, IRF estimator, synthetic decay, H2MM) are drawn without a display
-by `emtk.testing.Driver` (`docs/guides/screenshots/emtk_shot.py`); the PSF figure comes
-from `docs/guides/make_screenshot_psf.py`.
-
-The per-guide screenshots of guides 02–67 and 83–85 live in
-`docs/guides/screenshots/`, one module per range of guides; run one module per
-process with `python docs/guides/screenshots/run.py <module> [_grab_name ...]`
-and settings isolated in a scratch `CHISURF_SETTINGS_DIR`. Where each figure
-came from, and how to retake it, is listed in the
-{doc}`figure index </reference/figures>`.
-
-All lengths in the polymer tutorials are in Ångström, FCS lag times in seconds
-(displayed in ms), and diffusion coefficients in µm²/s.
 
 ## Application and settings
 
