@@ -30,12 +30,16 @@ for _mod in [
 
 # -- Project information -----------------------------------------------------
 
-project = 'chisurf'
-copyright = '2025, chisurf developers'
-author = 'chisurf developers'
+project = 'ChiSurf'
+copyright = '2026, ChiSurf developers'
+author = 'ChiSurf developers'
 
-# The full version, including alpha/beta/rc tags
-release = '1.0'
+# The version of the program the pages are built from, with alpha/beta/rc tags.
+try:
+    from chisurf.core.info import __version__ as release
+except Exception:  # the pages still build where the program cannot be imported
+    release = ''
+version = release
 
 
 # -- General configuration ---------------------------------------------------
@@ -136,16 +140,6 @@ exclude_patterns = [
     '.DS_Store',
     '_old_manual',
     'README.md',
-    # Planning papers stay in the repository and are not part of the built site.
-    'development/prd_*.md',
-    'development/*_prd.md',
-    'development/*_plan.md',
-    'development/*_todo.md',
-    'development/review_*.md',
-    'development/client_server_next_steps.md',
-    'development/client_server_agent_entrypoint.md',
-    'development/zmq_migration_review_notes.md',
-    'development/measurement_data_analysis_database_scope.md',
 ]
 
 

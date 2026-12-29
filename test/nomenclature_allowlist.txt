@@ -196,11 +196,6 @@ hdf5                docs/concepts/photon_container.md  3  # documents an HDF5 fi
 hdf5                docs/development/emtk_interaction_testing.md  1  # legacy manual / literature record / process notes, not current UI
 hdf5                docs/development/licenses.json  3  # legacy manual / literature record / process notes, not current UI
 hdf5                docs/development/licenses.md  1  # legacy manual / literature record / process notes, not current UI
-hdf5                docs/development/measurement_data_analysis_database_scope.md  8  # legacy manual / literature record / process notes, not current UI
-hdf5                docs/development/prd_fdb_architecture_migration.md  2  # legacy manual / literature record / process notes, not current UI
-hdf5                docs/development/prd_measurement_data_analysis_database.md  1  # legacy manual / literature record / process notes, not current UI
-hdf5                docs/development/prd_mmfdb_architecture.md  2  # legacy manual / literature record / process notes, not current UI
-hdf5                docs/development/prd_mmfdb_viewer_node_editor_workflows.md  4  # legacy manual / literature record / process notes, not current UI
 range               docs/fundamentals/instrumentation.md  1  # a value interval or id join, not a data range
 detector            docs/getting_started/index.md  1  # a colour of something drawn or a current UI label; reword with the UI
 detector            docs/guides/03_polymer_distance_distributions.md  1  # a colour of something drawn or a current UI label; reword with the UI
