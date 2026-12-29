@@ -23,7 +23,6 @@ def _run_child(command, directory, stage, timeout):
     """Keep a failed producer distinguishable from GUI publication failures."""
     environment = os.environ.copy()
     environment.update(
-        QT_QPA_PLATFORM="offscreen",
         MPLBACKEND="Agg",
         MPLCONFIGDIR=str(directory.parent / "matplotlib-cache"),
         CHISURF_SETTINGS_DIR=str(directory / stage / "settings"),

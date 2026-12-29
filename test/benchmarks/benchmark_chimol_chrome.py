@@ -34,18 +34,15 @@ Runs headless: no GL context, no device, no window.
 
 Run
 ---
-    QT_QPA_PLATFORM=offscreen PYTHONPATH=. \\
+    PYTHONPATH=. \\
         python test/benchmarks/benchmark_chimol_chrome.py
 """
 
 from __future__ import annotations
 
-import os
 import statistics
 import sys
 import time
-
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 #: Viewport sizes, in logical pixels. The first is the size the chrome
 #: baseline images were captured at, so the quad counts here can be read

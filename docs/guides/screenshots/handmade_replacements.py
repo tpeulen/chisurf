@@ -27,7 +27,6 @@ os.environ["MMFDB_DATABASE_PATH"] = str(_TMP / "mmfdb" / "db.sqlite")
 os.environ["MMFDB_OBJECT_STORE"] = str(_TMP / "mmfdb" / "objects")
 (_TMP / "settings").mkdir()
 (_TMP / "mmfdb").mkdir()
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(REPO))
 os.chdir(REPO)
 

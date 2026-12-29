@@ -52,7 +52,6 @@ def comparison(tmp_path_factory):
 
     out = tmp_path_factory.mktemp("parity")
     env = dict(os.environ)
-    env["QT_QPA_PLATFORM"] = "offscreen"
     # Run in the report's directory: the capture presses every reachable
     # control, and one of them records an orbit movie into the working
     # directory -- from the checkout, orbit.gif and its frames landed in the

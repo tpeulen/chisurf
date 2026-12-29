@@ -11,12 +11,9 @@ from __future__ import annotations
 
 import ast
 import importlib
-import os
 from pathlib import Path
 
 import pytest
-
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = [

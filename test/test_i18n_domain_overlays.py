@@ -84,7 +84,6 @@ def test_no_overlay_row_changes_a_translation_the_catalogue_already_gives():
     env = dict(
         os.environ, PYTHONPATH=os.pathsep.join([str(REPO), os.environ.get("PYTHONPATH", "")])
     )
-    env.setdefault("QT_QPA_PLATFORM", "offscreen")
     specs = [f"{m}:{n}" for m, n in OVERLAYS.items()]
     run = subprocess.run(
         [sys.executable, "-c", _BASELINE, *specs],

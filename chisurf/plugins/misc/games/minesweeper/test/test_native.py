@@ -167,6 +167,6 @@ assert not any(name.startswith(('qtpy', 'PyQt', 'PySide')) for name in sys.modul
         [sys.executable, "-c", script],
         capture_output=True,
         text=True,
-        env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
+        env=dict(os.environ),
     )
     assert result.returncode == 0, result.stderr
