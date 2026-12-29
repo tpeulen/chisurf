@@ -91,9 +91,7 @@ def compute_linearization_table(
            1.        , 1.        , 1.        ])
 
     """
-    # Moved to IMP.bff (`linearization_table`), where the TCSPC decay node
-    # derives the same table from a measured curve; this is a forwarder, so
-    # the two cannot drift apart.
+    # The TCSPC decay node of IMP.bff derives the table with the same function.
     import IMP.bff
 
     return np.asarray(

@@ -476,9 +476,8 @@ class ToolHubApp(ImApp):
         from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 
         editors = []
-        # A step may keep its editor one nesting level deep (BVA's native app inside
-        # its compatibility wrapper), so search the child, its tool/controller and
-        # every object it directly holds.
+        # A step may keep its editor one nesting level deep, so search the child, its
+        # tool/controller and every object it directly holds.
         owners = [child, getattr(child, "tool", None), getattr(child, "controller", None)]
         if hasattr(child, "__dict__"):
             owners += [v for v in vars(child).values() if hasattr(v, "__dict__")]

@@ -308,13 +308,10 @@ def _split_sequences(X: np.ndarray, lengths: Sequence[int] | None) -> Iterator[n
         yield X[start:end]
 
 
-#: Log emission density for every state -- moved to :mod:`chisurf.core.ml` so
-#: the mixture estimators and the HMM share one implementation.
+#: Log emission density for every state, shared with the mixture estimators.
 from chisurf.core.ml._gaussian import _log_gaussian_density  # noqa: E402
 
-#: k-means++ seeding / Lloyd / the ``_kmeans`` driver -- moved to
-#: :mod:`chisurf.core.ml.cluster` so the HMM and the KMeans estimator share one
-#: implementation.
+#: k-means++ seeding and Lloyd's iteration, shared with the KMeans estimator.
 from chisurf.core.ml.cluster import _kmeans  # noqa: E402
 
 

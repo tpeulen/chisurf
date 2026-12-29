@@ -27,11 +27,10 @@ from chisurf.core.api._client import ChisurfClient, RemoteError
 # ── Global adapter instance ─────────────────────────────────────────
 
 _FITTING_CLIENT: FittingClient | None = None
-"""Module-level singleton fitting client used by all migrated widgets.
+"""The fitting client of this process.
 
 Set via :func:`install_fitting_client` during application startup
-(when a ZMQ server is available).  Widgets access it through
-:func:`get_fitting_client`.
+(when a ZMQ server is available) and read through :func:`get_fitting_client`.
 """
 
 

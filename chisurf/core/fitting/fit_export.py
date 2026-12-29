@@ -1,4 +1,4 @@
-"""Write a fit to a folder, and read one back: *File ▸ Fits* (Load Fit, Current Fit, All Fits), without Qt.
+"""Write a fit to a folder, and read one back: *File ▸ Fits* (Load Fit, Current Fit, All Fits).
 
 What a fit export writes beside each other, named after the fit's data (``<stem>``):
 

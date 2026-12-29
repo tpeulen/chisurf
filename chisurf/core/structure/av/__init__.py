@@ -1,39 +1,9 @@
 """Accessible volumes — computed by ``IMP.bff``, presented in ChiSurf's shape.
 
-**This package no longer implements accessible volumes.** The AV computation, the
-dye-diffusion field model and the distance metrics all live in ``IMP.bff``; what
-is left here is the ChiSurf-facing shape — classes built from a
+The AV computation, the dye-diffusion field model and the distance metrics live
+in ``IMP.bff``. This package holds the ChiSurf-facing shape: classes built from a
 :class:`chisurf.core.structure.Structure` and a labelling site, exposing the
 attribute names the rest of ChiSurf reads.
-
-What went, and why none of it is a loss:
-
-``static.py``
-    ``calculate_1_radius`` / ``calculate_3_radius`` were thin **LabelLib**
-    wrappers — their native paths had been commented out — so ``IMP.bff``'s C++
-    ``AV``/``PathMap`` supersedes them outright.
-``functions.py``
-    ``density2points``, ``random_distances``, ``split_av_acv``, ``RDAMean``,
-    ``RDAMeanE``, ``dRmp``, ``widthRDA`` and ``histogram_rda`` all exist
-    upstream. The grid/diffusion half (``assign_diffusion_to_grid*``,
-    ``create_quenching_map``, ``create_fret_rate_map``, ``DiffusionIterator``)
-    moved to ``IMP.bff.quenching`` with **three defects fixed**: the solver
-    swapped its ping-pong buffers only on odd steps and so threw away half the
-    evolution (⟨x²⟩/2Dt measured 0.503, now 0.9991); the map builders looped
-    ``range(-npm, npm)`` and never wrote the outer slab, which in
-    ``assign_diffusion_to_grid_1`` meant **uninitialised memory** read back as a
-    diffusion coefficient; and the stencil's outer shell kept population from
-    two steps ago, never decaying, in every sum.
-``dynamic.py``
-    ``simulate_trajectory`` raised ``ImportError`` — its ``fps_.pyx`` had not
-    existed for a long time — and ``_quenching_rate_per_frame`` had no caller
-    but its own test. The working model is ``IMP.bff.DynamicAccessibleVolume``.
-``utils.py``
-    ``atoms_in_reach`` served only the LabelLib AV that is gone.
-
-One backend, deliberately. ``IMP.bff`` and LabelLib never agreed — 136 707
-points against 151 869 on the same site — so which one ran silently decided
-every distance downstream.
 """
 
 from __future__ import annotations

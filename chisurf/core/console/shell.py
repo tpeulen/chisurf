@@ -680,20 +680,6 @@ class Shell:
             self.write_err(f"{exc}\n")
             return None
 
-    def magic(self, arg_s: str) -> typing.Any:
-        """Run a magic written as one string, IPython's old spelling.
-
-        Parameters
-        ----------
-        arg_s : str
-
-        Returns
-        -------
-        object
-        """
-        name, _, line = arg_s.lstrip("%").partition(" ")
-        return self.run_line_magic(name, line)
-
     def register_magic_function(
         self,
         func: typing.Callable,

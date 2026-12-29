@@ -633,10 +633,9 @@ class GraphControl:
 
         Notes
         -----
-        An **untyped** port matches only another untyped one, which is what
-        the two "spectral" defaults used to mean before the default was
-        removed. Matching untyped against everything would let a spectrum be
-        wired into a scalar and only fail at evaluation.
+        An **untyped** port matches only another untyped one. Matching untyped
+        against everything would let a spectrum be wired into a scalar and only
+        fail at evaluation.
         """
         if edge.source == edge.target:
             return False

@@ -839,15 +839,8 @@ class FCSKineticsModel(ModelCurve):
                 tau_s,
             )
         else:
-            # No cache: the full pipeline was measured at 1.0 ms per
-            # evaluation (2026-09-02, cache-busted, the model's own grid) --
-            # the steady-state solve is one batched np.linalg.solve and the
-            # propagator one einsum, both BLAS-bound. The one-entry
-            # exact-match cache this replaces only ever fired on redraws,
-            # missed on every LM step that moved a saturation parameter,
-            # and its 10-field key was machinery guarding a millisecond.
-            # The same measurement is what refused a C++ port of
-            # saturation.py (T-20260902-11).
+            # No cache: an evaluation takes about 1 ms, the steady-state solve is
+            # one batched np.linalg.solve and the propagator one einsum.
             g = saturated_curve_shape(
                 tau_s,
                 power_W=sat.power,

@@ -11,35 +11,6 @@ That is the ``1/2 chi2 - alpha S`` spelling of the weight, i.e.
 inversion seam, *with* the probability-simplex constraint. The solve runs in
 the shared compiled engine; the weight selection (a discrepancy criterion or
 an L-curve corner) stays here.
-
-This module carried its own damped exponential fixed-point iteration
-(``p = m * exp(-grad/alpha)``, renormalised) until 2026-09-02. It did not
-converge to the minimiser of the objective above at the weights this module
-actually sweeps: measured against an independent optimiser on a 120x60
-dipolar problem, the iteration at its shipped settings overshot the optimal
-``Q`` by **+187%** at ``alpha = 0.1``, **+990%** at ``0.01`` and **+4760%**
-at ``0.001``, agreeing only near ``alpha = 1``. Since the automatic weight
-grid is ``logspace(-3, 1.3)``, most of every sweep was scored on
-badly-solved inversions. The engine lands within 0.1% of the same referee
-across that whole grid.
-
-**It costs time, and the cost is the honest reason to read this twice.**
-Re-measured on that same 120x60 fixture: the engine is *slower* per solve
-(61 ms against 14 ms at ``alpha = 1e-3``, 16 ms against 0.6 ms at
-``alpha = 1``, where the old iteration hit its tolerance almost at once),
-and end-to-end ``maxent_distance_distribution`` is **2.1x slower** (414 ms
-against 196 ms for the discrepancy sweep, 450 ms against 223 ms for the
-L-curve sweep). That is a regression in wall-clock, taken deliberately:
-unlike the FCS MEM loop -- which is *correct* and merely runs a fixed count,
-and whose default therefore stays put under the owner's standing decision --
-this iteration was returning a different answer than the objective it
-documents, so the trade here is a wrong answer for a slower right one, not
-speed for tidiness.
-
-One user-visible consequence beyond the fix: with the sweep now scored on
-properly-solved inversions, ``method='lcurve'`` selects a different corner
-(``alpha = 0.18`` against ``0.0017`` on the fixture above). The
-``'discrepancy'`` default is unaffected (``alpha = 0.001`` either way).
 """
 
 from __future__ import annotations

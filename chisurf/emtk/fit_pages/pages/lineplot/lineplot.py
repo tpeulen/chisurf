@@ -445,7 +445,7 @@ class LinePlotSettings:
     # -- project state -------------------------------------------------------
 
     def get_state(self) -> dict:
-        """The settings, for the project file (the old controller's keys)."""
+        """The settings, for the project file."""
         return {
             "data_logy": self.data_logy,
             "scale_x": self.scale_x,

@@ -11,12 +11,7 @@ import numpy as np
 import chisurf.core.base
 from chisurf import typing
 
-# The parameter runtime is IMP.bff's Port (phase 3 of removing chinet from
-# chisurf: bff absorbed chinet's Port/Node/Session and reads/writes chinet's
-# session format, so old projects open unchanged). The vendored chinet module
-# is gone; every layer that used it -- the node editor, the graph layer, the
-# model decorator, the parameter transform and the macros -- runs on bff now,
-# and a :class:`Parameter`'s backing port is an ``IMP.bff.GraphPort``.
+# The port behind a :class:`Parameter` is an ``IMP.bff.GraphPort``.
 #
 # IMP.bff is not a dependency of an environment that never fits anything,
 # so the import is guarded rather than hard: this module imports cleanly

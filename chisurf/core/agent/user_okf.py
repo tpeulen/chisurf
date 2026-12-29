@@ -3,7 +3,7 @@
 The agent keeps its knowledge in a standard Open Knowledge Format bundle in
 the user's folder — ``~/.chisurf/okf/`` — and grows it as the user works:
 ``index.md`` maps it, ``log.md`` carries dated bullets, ``concepts/`` holds
-one page per recurring topic. This replaces the in-repo LLM Wiki: knowledge
+one page per recurring topic. Knowledge
 about the *user's* data and pipelines belongs beside the user's files, not
 inside an application checkout, and it is the agent itself that populates it.
 """

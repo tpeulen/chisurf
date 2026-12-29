@@ -3203,10 +3203,8 @@ class EmtkShellApp(ImApp):
 def host_in_shell(plugin_id: str, then: Callable[[], Any] | None = None) -> bool:
     """Open *plugin_id* as a dock of the shell open in this process; ``then()`` once it is built.
 
-    The help browser and the code editor used to open as a second process with its own OS window, which
-    went behind the main window on the next click into it. With the shell open they are its docks
-    instead (tools are docks, never windows of the workspace). Returns ``False`` when no shell is open (or it does not offer the plugin), and the caller
-    goes on as before.
+    Returns ``False`` when no shell is open or it does not offer the plugin; the caller then opens the
+    tool as a program of its own.
     """
     shell = _ACTIVE_SHELL() if _ACTIVE_SHELL is not None else None
     if shell is None or getattr(shell, "_shell_closed", False) or plugin_id not in shell.by_id:

@@ -61,8 +61,7 @@ class _MaxEntFCSBase(ModelCurve):
         A *real* prior in the MaxEnt sense: the distribution the entropy is
         maximised at, so the inversion returns the data's deviations from
         it rather than from flat ignorance. ``prior_kind`` selects it
-        (``uniform`` keeps the historical behaviour bit-for-bit --
-        ``fcs_maxent`` receives ``prior=None``); ``lognormal`` centres the
+        (``uniform``: ``fcs_maxent`` receives ``prior=None``); ``lognormal`` centres the
         prior at ``prior_center`` on the model's own grid with a width of
         ``prior_width`` decades. Both knobs are fixed parameters: they shape
         the prior, the optimiser never varies them.

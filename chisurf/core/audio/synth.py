@@ -17,9 +17,8 @@ import zipfile
 
 import numpy as np
 
-#: Sample rate. 44.1 kHz because the old 22.05 kHz put the third harmonic of a
-#: lead note within reach of Nyquist, and a square wave folded back over itself
-#: is most of why the music sounded like a modem.
+#: Sample rate. At 22.05 kHz the third harmonic of a lead note is within reach of
+#: Nyquist, and a square wave folds back over itself.
 SAMPLE_RATE = 44100
 
 #: Musical contexts a game may be in.

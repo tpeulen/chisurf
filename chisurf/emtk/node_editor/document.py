@@ -1,12 +1,7 @@
 """The graph a node editor edits, with no toolkit anywhere in it.
 
-The editor used to keep its graph *in* its ``QGraphicsScene``: a node was a
-``QGraphicsItem``, an edge was another, and "what is the graph" was answered by
-walking the scene. That works until you want the same graph without a scene --
-headless, in a test, in a browser, or drawn by :mod:`emtk.nodes`, which owns no
-items at all.
-
-So the graph is a plain object here, and drawing it is somebody else's job. The
+The graph is a plain object, so that it can be used without a window -- headless,
+in a test, in a browser -- and drawn by :mod:`emtk.nodes`, which owns no items. The
 serialised form is schema v1 from ``json_schema.md``, the
 file every consumer reads and writes.
 

@@ -166,7 +166,3 @@ class MfdMarginalPlot(plotbase.Plot):
         """Redraw, then run the base-class update."""
         self.update_all()
         super().update(*args, **kwargs)
-
-
-#: Kept so a view spec naming the old key still resolves to something drawable.
-Mfd2DPlot = MfdMarginalPlot

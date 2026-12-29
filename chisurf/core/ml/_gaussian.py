@@ -1,12 +1,7 @@
 """Shared Gaussian machinery: logsumexp and the four covariance layouts.
 
-These are the exact helpers that used to live — private, sealed behind leading
-underscores — inside ``chisurf/core/math/hmm.py``. They were moved here so that
-the mixture estimators, the HMM, and (once ported) the other call sites all use
-one implementation instead of four private copies.
-
-The ``covariance_type`` spellings are scikit-learn's, so a caller bringing
-settings over from the library keeps working unchanged.
+The mixture estimators and the HMM use them. The ``covariance_type`` spellings are
+scikit-learn's.
 """
 
 from __future__ import annotations

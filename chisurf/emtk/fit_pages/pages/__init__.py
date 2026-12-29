@@ -10,7 +10,6 @@ _EXPORTS = {
     "LCurvePlot": "lcurve",
     "LinePlot": "lineplot",
     "LinePlotSettings": "lineplot",
-    "Mfd2DPlot": "mfd_2d",
     "MfdMarginalPlot": "mfd_2d",
     "MfdMapPlot": "mfd_map",
     "ParameterScanPlot": "parameter_scan",

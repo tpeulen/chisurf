@@ -299,7 +299,7 @@ class PanelSection(Section):
     (Convolution, Generic, Corrections, Lifetimes, Anisotropy). Children are
     rendered in declaration order, so authoring the special controls (a curve
     input, a choice) *before* the ``parameter_group`` places them at the top of
-    the panel — matching the hand-written widgets.
+    the panel.
 
     ``collapsed`` sets the initial fold state; ``collapsed_when`` folds the panel
     when a model attribute has a given value (e.g. fold anisotropy under magic
@@ -310,7 +310,7 @@ class PanelSection(Section):
     with a ``choice`` section that sets ``rebuild_on_change`` so switching the
     mode live re-folds every panel bound to it. ``hidden_when`` (same
     ``{target, attr, equals|not_equals}`` shape) goes further: the whole panel
-    — header included — is removed from the layout via ``setVisible(False)``
+    — header included — is left out of the layout
     instead of just folding its body. Use it when an "irrelevant" panel should
     disappear entirely rather than sit there collapsed (e.g. only the active
     diffusion-mode panel should even be visible).

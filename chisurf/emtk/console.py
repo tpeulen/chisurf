@@ -394,47 +394,6 @@ class Transcript:
         return "\n".join(line[0] for line in self.lines)
 
 
-class _TranscriptScreenAdapter:
-    """Duck-typed screen adapter over Transcript for terminal pane compatibility."""
-
-    def __init__(self, transcript: Transcript, control: ConsoleControl) -> None:
-        self._transcript = transcript
-        self._control = control
-
-    @property
-    def total_lines(self) -> int:
-        return len(self._transcript.lines) + 1
-
-    @property
-    def scrollback_lines(self) -> int:
-        return len(self._transcript.lines)
-
-    @property
-    def revision(self) -> int:
-        return self._transcript.revision
-
-    @property
-    def columns(self) -> int:
-        return 80
-
-    @property
-    def rows(self) -> int:
-        return max(1, len(self._transcript.lines))
-
-    @property
-    def cursor(self) -> tuple[int, int]:
-        return (len(self._transcript.lines), len(self._control.input_text))
-
-    def line_text(self, index: int) -> str:
-        if 0 <= index < len(self._transcript.lines):
-            line = self._transcript.lines[index]
-            return line[0] if isinstance(line, list) else str(line)
-        if index == len(self._transcript.lines):
-            prompt = PROMPT.format(n=self._control.console.engine.execution_count)
-            return prompt + self._control.input_text
-        return ""
-
-
 class ConsoleControl:
     """The drawn console: transcript, pager, calltip, completion list and the input box.
 
@@ -864,11 +823,6 @@ class ConsoleControl:
     def close(self) -> None:
         """Close this control and its console."""
         self.console.close()
-
-    @property
-    def screen(self) -> _TranscriptScreenAdapter:
-        """Duck-typed screen view over transcript for callers that expect a screen model."""
-        return _TranscriptScreenAdapter(self.console.transcript, self)
 
 
 def _as_bytes(payload: Any) -> bytes:

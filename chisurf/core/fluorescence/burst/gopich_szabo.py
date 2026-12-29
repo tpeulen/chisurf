@@ -119,7 +119,7 @@ class EngineCache:
     :func:`transition_time_scan` scan) keeps persistence where it earns its
     keep -- inside one loop -- without smuggling state between callers that
     have no relationship to each other. Passing ``None`` (the default
-    everywhere) reproduces the old build-every-call behaviour exactly.
+    everywhere) builds a new engine for every call.
     """
 
     def __init__(self):
@@ -169,8 +169,7 @@ def _engine(rate_matrix, emission, cache: EngineCache | None = None):
         When given, the engine for this ``(n_states, n_colors)`` is reused
         across calls sharing the same cache instead of being rebuilt --
         see :class:`EngineCache`. ``None`` (the default) rebuilds every
-        call, which is the historical behaviour and what every caller
-        outside :func:`fit` and :func:`transition_time_scan` still gets.
+        call.
 
     Returns
     -------
@@ -440,10 +439,8 @@ def _generator_is_diagonalisable(rate_matrix, emission) -> bool:
     ``U^-1`` does not exist and any answer computed as if it did is
     numerically fabricated, not merely imprecise --
     ``test_a_defective_rate_matrix_backs_the_optimiser_off`` pins exactly
-    this case. That is a *live* concern, separate from the historical
-    library defect :func:`_engine`'s docstring describes (a repeated **zero**
-    eigenvalue specifically, since fixed upstream): a generic near-degenerate
-    spectrum can still occur at any rate values, the C++ engine's own
+    this case. A near-degenerate
+    spectrum can occur at any rate values, the C++ engine's own
     ``set_scheme`` refusal is not documented to catch it, and computing a
     plausible-looking log-likelihood from an ill-conditioned inverse is
     silently wrong in a way an optimiser cannot detect and back away from.
@@ -527,9 +524,7 @@ def log_likelihood(
         ``(n_states, n_colors)`` -- :func:`fit`'s optimisation loop,
         :func:`transition_time_scan`'s scan -- pass their own
         :class:`EngineCache` so the underlying ``tttrlib.GopichSzabo`` is
-        built once and reused. Omitted, the historical per-call engine is
-        built, which is what every other caller (including this module's
-        own tests) still gets.
+        built once and reused. Omitted, each call builds its own.
 
     Returns
     -------
@@ -559,9 +554,7 @@ def log_likelihood(
     # came to report "forbidden".
     if not _generator_is_diagonalisable(rate_matrix, emission):
         return float("-inf")
-    # Everything else is the library's. This used to fall back to an in-tree
-    # numba copy kept for a library defect that rejected disconnected schemes;
-    # that defect is fixed, so the copy is gone and a refusal now raises.
+    # Everything else is the library's; a refusal raises.
     return float(
         _engine(rate_matrix, emission, cache=_engine_cache).log_likelihood(
             bursts.times, bursts.colors, bursts.offsets

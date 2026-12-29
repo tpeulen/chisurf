@@ -897,7 +897,7 @@ class Fit(cs.core.base.Base):
         """
         vals = tuple(int(x) for x in v)
         if len(vals) == 2:
-            # Backwards-compatible 1D range: do not touch any existing mask.
+            # One range.
             xmin1, xmax1 = vals
             self.xmin, self.xmax = xmin1, xmax1
 
@@ -2398,7 +2398,7 @@ class FitGroup(Fit):
         """
         vals = tuple(int(x) for x in v)
         if len(vals) == 2:
-            # Backwards-compatible 1D range: propagate to all member fits.
+            # One range, for all member fits.
             xmin, xmax = vals
             for f in self:
                 f.xmin, f.xmax = xmin, xmax

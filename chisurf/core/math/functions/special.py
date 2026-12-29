@@ -39,11 +39,8 @@ def i0(x):
        National Bureal of Standards; reprinted 1968 by Dover Publications,
        New York), Chapter 10
 
-    Moved to IMP.bff (`SpecialFunctions.h`); this is a thin forwarder. The
-    C++ carries the same nine coefficients, **including** the transposed digit
-    in the first one (3.5156299, where Abramowitz & Stegun print 3.5156229) --
-    reproduced deliberately so the port cannot move a fitted distribution. See
-    the note in `src/SpecialFunctions.cpp`.
+    The function is IMP.bff's (`SpecialFunctions.h`). Its first coefficient is
+    3.5156299, where Abramowitz & Stegun print 3.5156229.
     """
     from IMP.bff import i0 as _i0
     from IMP.bff import i0_array as _i0_array

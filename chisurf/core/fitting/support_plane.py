@@ -432,10 +432,9 @@ def _scan_one_side(
             )
             # The *evaluated* point is what the scan records, crossed or
             # not: appending a fabricated (crossing, threshold) point in its
-            # place -- the old behaviour -- discarded the exceedance, so the
-            # stored curve ended exactly AT the threshold and a later reader
-            # could not tell a genuine crossing from the terminal graze
-            # BUG-10 forbids reporting.
+            # place would discard the exceedance: the
+            # stored curve would end exactly AT the threshold and a later reader
+            # could not tell a genuine crossing from a graze at the end.
             xs.append(float(v_next))
             ys.append(float(chi2_next))
             if crossing is not None:

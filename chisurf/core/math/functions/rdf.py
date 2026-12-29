@@ -113,16 +113,7 @@ def ising_chain(
     :param n_k: number of ``k`` grid points for the inverse transform.
     :return: the (numerically normalised) radial distribution ``P(R)``.
 
-    **Moved to IMP.bff** -- what is left here is a thin forwarder.
-    The transfer-matrix product is a Python loop over ``n_k`` k-points,
-    each stepping a 2-vector through ``number_of_residues`` 2x2 multiplies,
-    so the interpreter ran ~80k iterations of arithmetic numpy cannot
-    vectorise away. It measured **55 ms per curve**, which at ten free
-    parameters is 0.6 s per Levenberg-Marquardt iteration -- more than half
-    of all the model compute ChiSurf still held in Python
-    (``imp.bff test/minimizer/bench_models.py``). The C++ kernel is the
-    same arithmetic in the same order, agrees to 6e-17, and is **61x**
-    faster.
+    The transfer-matrix product is IMP.bff's.
     """
     from IMP.bff import ising_chain as _f
 
@@ -199,7 +190,7 @@ def worm_like_chain(
 
 def distance_between_gaussian(
     distances: np.ndarray,
-    separation_distance: float | np.ndarray,
+    separation_distance: float,
     sigma: float,
     normalize: bool = False,
 ) -> np.ndarray:
@@ -211,37 +202,9 @@ def distance_between_gaussian(
     :param normalize:
     :return:
     """
-    separation = np.asarray(separation_distance, dtype=float)
-    if separation.ndim == 0:
-        # The scalar case is bff's. The broadcasting case is NOT: it builds a
-        # 2-D kernel from a column of separations against a row of distances,
-        # which the C++ signature (one scalar separation) cannot express. Its
-        # only caller was `worm_like_chain_linker`, which is now bff's
-        # wholesale, so this branch is kept for external callers rather than
-        # for us -- see okf/log.md 2026-09-02.
-        from IMP.bff import distance_between_gaussian as _f
+    from IMP.bff import distance_between_gaussian as _f
 
-        return _f(np.asarray(distances, dtype=float), float(separation), sigma, normalize)
-
-    def gaussian(x: np.ndarray, loc: np.ndarray | float) -> np.ndarray:
-        # Evaluated here, not through `normal_distribution`: that forwards to
-        # bff, whose `loc` is one double, so a column of separations raised
-        # TypeError and this branch never worked.
-        return np.exp(-0.5 * ((x - loc) / sigma) ** 2) / (sigma * np.sqrt(2.0 * np.pi))
-
-    distances = np.asarray(distances, dtype=float)
-    positive = separation > 0.0
-    safe_separation = np.where(positive, separation, 1.0)
-    separated = (
-        distances
-        / safe_separation
-        * (gaussian(distances, safe_separation) - gaussian(distances, -safe_separation))
-    )
-    coincident = 2.0 * distances**2 / sigma**2 * gaussian(distances, 0.0)
-    pr = np.where(positive, separated, coincident)
-    if normalize:
-        pr = pr / pr.sum()
-    return pr
+    return _f(np.asarray(distances, dtype=float), float(separation_distance), sigma, normalize)
 
 
 def worm_like_chain_linker(

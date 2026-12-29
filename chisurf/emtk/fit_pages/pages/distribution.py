@@ -67,8 +67,8 @@ distribution_options = {
 def _normalize_none(obj):
     """Recursively map the string ``"None"`` to Python ``None``.
 
-    The option dicts spell "nothing" as the string ``"None"`` in places
-    (pyqtgraph's idiom); consumers expect a real ``None``. Dicts and lists are
+    The option dicts spell "nothing" as the string ``"None"`` in places;
+    consumers expect a real ``None``. Dicts and lists are
     copied; every other value (numbers, bools, callables, ...) is returned by
     reference.
     """

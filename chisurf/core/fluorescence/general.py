@@ -235,21 +235,12 @@ def distance_to_fret_rate_constant(
 def kappa2_to_distance_ratio(k2_amp: np.ndarray, k2_val: np.ndarray, n_bins: int = 32) -> tuple:
     """Transform a κ² distribution to an R_app/R_DA distance-ratio distribution.
 
-    Moved to IMP.bff. See chisurf/okf/references/imp-ecosystem.md.
-
-    Kappa-squared belongs to IMP.bff, whole: its purpose is an R0/distance
-    correction used when scoring a structure, so it follows its consumer
-    rather than its input. This thin forwarder keeps the ChiSurf call sites
-    working; it needs IMP, which is optional here.
-
     The relationship is R_app/R_DA = (⟨κ²⟩/κ²)^(1/6): lower κ² gives a
     larger apparent distance, higher κ² a smaller one. ``IMP.bff``'s
     ``kappa2_distance_ratio_transform`` applies the change of variable with
     its Jacobian, resamples onto a uniform axis by linear interpolation, and
     returns one flat buffer -- the axis (``n_bins``), the interpolated
-    weights (``n_bins``), then ⟨κ²⟩ as a trailing value -- which this
-    forwarder splits into the ``(r_ratio, weights, k2_mean)`` tuple callers
-    expect.
+    weights (``n_bins``), then ⟨κ²⟩ as a trailing value.
 
     Parameters
     ----------

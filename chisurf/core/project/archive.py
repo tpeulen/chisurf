@@ -29,18 +29,9 @@ EXPORT_JSON = "export.json"
 
 
 class ProjectArchive:
-    """In-memory view of a ptolib-backed ChiSurf project.
+    """The entries of a ChiSurf project in memory; each is one PTO object when saved."""
 
-    Parameters
-    ----------
-    Entries are stored as individual PTO objects when saved.  The in-memory
-    mapping keeps existing project assembly call sites independent from the
-    container implementation while avoiding a ZIP-inside-PTO compatibility
-    layer.
-    """
-
-    def __init__(self, compression: int | None = None) -> None:
-        del compression
+    def __init__(self) -> None:
         self._entries: dict[str, bytes] = {}
         self._path: pathlib.Path | None = None
 

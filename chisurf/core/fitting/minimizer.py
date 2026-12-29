@@ -188,7 +188,7 @@ class ResidualNode(_ObjectiveBase):
     The optimiser writes the trial vector into this node's input ports,
     calls ``update()``, and reads the objective's residuals. Everything in between -- setting the
     model's parameters, evaluating it, forming the weighted residual --
-    happens in one Python call instead of the several the old loop made.
+    happens in one Python call.
 
     The residual length must not depend on the parameters; the C++ side
     refuses a vector that changes size, because Levenberg-Marquardt has
@@ -911,9 +911,7 @@ def _publish_curve(m, model, x) -> bool:
     because MINPACK's last evaluation is not guaranteed at the solution and
     the covariance step perturbed the ports -- so the ports are set to the
     solution once, the node re-evaluated **in C++**, and the curve and the
-    autoscaled amplitude read off. That replaces the one remaining Python
-    ``update_model()`` of a decay fit (233 us of 2.26 ms TCSPC, 554 us of
-    6.21 ms FRET).
+    autoscaled amplitude read off, without a Python ``update_model()``.
 
     ``n0`` is the trap this function must not fall into: the autoscaled
     amplitude is *computed by the evaluation*, so publishing the curve

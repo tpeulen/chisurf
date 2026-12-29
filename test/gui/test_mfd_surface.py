@@ -446,9 +446,9 @@ def test_the_plot_draws_through_chiplot_alone(fit):
     chiplot has no passthrough to a backing library any more, so a spelling it does not
     offer is an ``AttributeError`` here rather than a silent fall-through.
     """
-    from chisurf.emtk.fit_pages.pages.mfd_2d import Mfd2DPlot
+    from chisurf.emtk.fit_pages.pages.mfd_2d import MfdMarginalPlot
 
-    plot = Mfd2DPlot(fit)
+    plot = MfdMarginalPlot(fit)
     plot.update_all()
 
 
@@ -550,9 +550,9 @@ def test_what_the_histogram_excluded_is_reported_once(fit):
     the axes only costs the curves the room they were given the tab for.
     """
     from chisurf.emtk.fit_pages.pages.fitinfo import FitInfo
-    from chisurf.emtk.fit_pages.pages.mfd_2d import Mfd2DPlot
+    from chisurf.emtk.fit_pages.pages.mfd_2d import MfdMarginalPlot
 
-    plot = Mfd2DPlot(fit)
+    plot = MfdMarginalPlot(fit)
     plot.update_all()
     assert not hasattr(plot, "status"), "the summary is back under the curves"
 

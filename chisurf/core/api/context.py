@@ -4,8 +4,7 @@ from typing import Any
 
 
 class PluginContext:
-    """Context passed to plugins during migration.
-    ...
+    """What a plugin gets when it is opened: the API, the client and the main window.
 
     Examples
     --------

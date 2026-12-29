@@ -40,8 +40,7 @@ def read_burst_table(path: str | pathlib.Path) -> dict[str, np.ndarray]:
     A **container run** is also a burst table. A burst search over a `.pto` keeps
     its results inside the measurement and writes no ``.bur`` at all, so "the
     burst table" is a path like ``m000.pto/sliding_window_All 0.1500#60`` -- not
-    a file on disk, and previously an error from every tool that read a table by
-    name while the bursts sat in the file it had just been handed.
+    a file on disk.
 
     Parameters
     ----------
