@@ -12,6 +12,7 @@ import copy
 from pathlib import Path
 
 from emtk import im
+from emtk import style as _style
 from emtk.app import ImApp
 from emtk.dialog_window import DialogWindow
 from emtk.docking import DockManager, Region, Split
@@ -469,7 +470,7 @@ class H2mmNativeApp(TourTarget, ImApp):
         if running or self.job.progress:
             im.text_wrapped(self.job.progress or self.model.status_text)
         elif self.job.error:
-            im.text_colored(self.job.error, (0.9, 0.4, 0.4, 1.0))
+            im.text_colored(self.job.error, _style.TEXT_DANGER)
         im.separator()
         target = self.model
         if running:  # edits during a run go to a throw-away copy: the run has its own snapshot

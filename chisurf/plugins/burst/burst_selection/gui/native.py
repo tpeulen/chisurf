@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Any, Callable
 
 import numpy as np
 from emtk import im, implot
+from emtk import style as _style
 from emtk.app import ImApp
 from emtk.docking import DockManager, Region, Split
 from emtk.i18n import tr
@@ -455,7 +456,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             return
         if self.job.error and not self.job.busy and self._commit_key is None:
             im.push_text_wrap_pos(0.0)
-            im.text_colored(self.model.status_text, (0.9, 0.4, 0.4, 1.0))
+            im.text_colored(self.model.status_text, _style.TEXT_DANGER)
             im.pop_text_wrap_pos()
         fraction: float | None = None
         if self.job.busy:
@@ -783,7 +784,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         if busy or self.job.progress:
             im.text_wrapped(self.job.progress or m.status_text)
         elif self.job.error:
-            im.text_colored(f"Error: {self.job.error}", (0.9, 0.4, 0.4, 1.0))
+            im.text_colored(f"Error: {self.job.error}", _style.TEXT_DANGER)
         else:
             im.text_wrapped(m.status_text)
         self.remember("status")

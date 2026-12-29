@@ -25,8 +25,9 @@ CALLS = {
     "set_next_error_bar_style": 0,
     "drag_line_x": 2,
     "drag_line_y": 2,
-    "text_colored": 1,
 }
+#: Calls that write a text or a formula: a colour in any argument is the ink.
+TEXT_CALLS = ("text_colored", "math", "_short_line", "_text_wrapped_coloured", "_draw_rich")
 #: Not judged: games have a world of their own; the live windows of the laser box, and lines on images.
 SKIPPED = (
     "/test",
@@ -96,23 +97,25 @@ def test_no_fixed_colour_is_lost_in_one_of_the_themes():
         if any(part in name for part in SKIPPED):
             continue
         source = path.read_text(encoding="utf-8")
-        if not any(call in source for call in CALLS):
+        if not any(call in source for call in (*CALLS, *TEXT_CALLS)):
             continue
         tree = ast.parse(source)
         constants = _constants(tree)
         for node in ast.walk(tree):
-            call = (
-                getattr(getattr(node, "func", None), "attr", "")
-                if isinstance(node, ast.Call)
-                else ""
-            )
-            if call not in CALLS or len(node.args) <= CALLS[call]:
+            if not isinstance(node, ast.Call):
                 continue
-            colour = _colour(node.args[CALLS[call]], constants)
+            call = getattr(node.func, "attr", "") or getattr(node.func, "id", "")
+            if call in TEXT_CALLS:
+                given = [*node.args, *(keyword.value for keyword in node.keywords)]
+            elif call in CALLS and len(node.args) > CALLS[call]:
+                given = [node.args[CALLS[call]]]
+            else:
+                continue
+            colour = next((c for a in given if (c := _colour(a, constants)) is not None), None)
             if colour is None or colour[3] == 0:
                 continue
             seen += 1
-            least = LEAST_FOR_TEXT if call == "text_colored" else LEAST_CONTRAST
+            least = LEAST_FOR_TEXT if call in TEXT_CALLS else LEAST_CONTRAST
             for which, ground in GROUNDS.items():
                 ratio = style.contrast_ratio(colour[:3], ground)
                 if ratio < least:

@@ -15,6 +15,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
     button_row,
@@ -365,7 +366,9 @@ class PsfDeterminationApp(TourTarget, ImApp):
             implot.setup_legend()
             for series in getattr(self.model, axis + "_profile_series")():
                 if series.get("no_line"):
-                    implot.set_next_marker_style(implot.MARKER_CIRCLE, 4.0, (220, 220, 220, 255))
+                    implot.set_next_marker_style(
+                        implot.MARKER_CIRCLE, 4.0, readable((220, 220, 220, 255))
+                    )
                     implot.plot_scatter(series["name"], series["x"], series["y"])
                 else:
                     implot.set_next_line_style((255, 70, 70, 255), 2.0)

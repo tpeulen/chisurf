@@ -33,6 +33,7 @@ from emtk.widgets.text_editor import TextEditor
 
 from chisurf.core.support.weak_registry import WeakOrderedRegistry
 from chisurf.emtk.help_guide import EmTkGuidedTour, literal_asterisks
+from chisurf.emtk.plot_ink import readable_text
 from chisurf.plugins.core.help.api import io as help_io
 from chisurf.plugins.core.help.api import review as help_review
 from chisurf.plugins.core.help.api import search as help_search
@@ -1827,7 +1828,7 @@ class HelpGui:
                 help_review.STATUS_UNREVIEWED: (225, 125, 125, 255),
             }
             if status in colors:
-                im.push_style_color(Col.TEXT, colors[status])
+                im.push_style_color(Col.TEXT, readable_text(colors[status]))
             if im.selectable(label, is_active):
                 if node.path:
                     self.model.open_page(node.path)
@@ -2248,7 +2249,7 @@ class HelpGui:
                 im.dummy(0.0, 12.0)
                 clean_title, _ = self._expand_inline_markup(block.text)
                 push_text_style("h1", zoom=zoom)
-                _text_wrapped_coloured((125, 205, 255, 255), clean_title)
+                _text_wrapped_coloured(_style.HEADING_1, clean_title)
                 pop_text_style()
                 im.dummy(0.0, 2.0)
                 im.separator()
@@ -2258,7 +2259,7 @@ class HelpGui:
                 im.dummy(0.0, 10.0)
                 clean_title, _ = self._expand_inline_markup(block.text)
                 push_text_style("h2", zoom=zoom)
-                _text_wrapped_coloured((145, 225, 160, 255), clean_title)
+                _text_wrapped_coloured(_style.HEADING_2, clean_title)
                 pop_text_style()
                 im.dummy(0.0, 4.0)
 
@@ -2266,7 +2267,7 @@ class HelpGui:
                 im.dummy(0.0, 8.0)
                 clean_title, _ = self._expand_inline_markup(block.text)
                 push_text_style("h3", zoom=zoom)
-                _text_wrapped_coloured((245, 205, 115, 255), clean_title)
+                _text_wrapped_coloured(_style.HEADING_3, clean_title)
                 pop_text_style()
                 im.dummy(0.0, 3.0)
 
@@ -2274,7 +2275,7 @@ class HelpGui:
                 im.dummy(0.0, 6.0)
                 clean_title, _ = self._expand_inline_markup(block.text)
                 push_text_style("h4", zoom=zoom)
-                _text_wrapped_coloured((220, 225, 235, 255), clean_title)
+                _text_wrapped_coloured(_style.HEADING_4, clean_title)
                 pop_text_style()
                 im.dummy(0.0, 2.0)
 
@@ -2286,7 +2287,7 @@ class HelpGui:
                 im.dummy(0.0, 4.0)
                 im.math(
                     block.text,
-                    colour=(216, 222, 233, 255),
+                    colour=_style.TEXT,
                     **math_args("body", zoom=zoom),
                     align_center=True,
                     max_width=max(50.0, width - 28.0),
@@ -2455,7 +2456,7 @@ class HelpGui:
                                 self._draw_rich(
                                     cell_text,
                                     f"c{idx}_{r_idx}_{c_idx}",
-                                    colour=(140, 200, 255, 255),
+                                    colour=_style.HEADING_1,
                                     bold=True,
                                 )
                             else:

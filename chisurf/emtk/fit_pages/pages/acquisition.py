@@ -21,6 +21,7 @@ import numpy as np
 import chisurf.core.fitting
 from chisurf.emtk.fit_pages.pages import native
 from chisurf.emtk.fit_pages.pages.plotbase import Plot
+from chisurf.emtk.plot_ink import readable
 
 
 def _strip(sections: list) -> list:
@@ -81,7 +82,7 @@ class _LivePage(Plot):
             self._fit_axes = False
             implot.set_next_axes_to_fit()
         lines = [
-            native.Trace(f"##mean {i}", colour=(200, 200, 200), width=1.0, kind="hline")
+            native.Trace(f"##mean {i}", colour=readable((200, 200, 200)), width=1.0, kind="hline")
             for i in range(len(self.mean_lines))
         ]
         for line, (value, label) in zip(lines, self.mean_lines):

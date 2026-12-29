@@ -4528,13 +4528,13 @@ class RecordApp(ImApp):
     ) -> None:
         top = im.get_cursor_screen_pos()
         label, detail = model.setup_summary()
-        _short_line(label, detail, (0.7, 0.7, 0.7, 1.0))
+        _short_line(label, detail, _style.DIM)
         state.rects["setup_summary"] = (*top, width, 20.0)
 
     def _draw_scan_summary(self, section, model: RecordModel, state: FormState, width: float):
         top = im.get_cursor_screen_pos()
         label, detail = model.scan_summary()
-        _short_line(label, detail, (0.7, 0.7, 0.7, 1.0))
+        _short_line(label, detail, _style.DIM)
         state.rects["scan_summary"] = (*top, width, 20.0)
 
     def _draw_reference_runs(
@@ -4579,7 +4579,7 @@ class RecordApp(ImApp):
                 im.text_disabled(tr("PhotonMLE: waiting for a fitted burst"))
         if model.saved_path is not None and not model.test_mode:  # Test mode stores nothing
             _short_line(tr("Saved: {name}").format(name=model.saved_path.name), str(model.saved_path),
-                        (0.7, 0.7, 0.7, 1.0))  # fmt: skip
+                        _style.DIM)  # fmt: skip
             im.same_line()
             if im.small_button(tr("Show file")):
                 model.reveal_saved()
@@ -4598,13 +4598,13 @@ class RecordApp(ImApp):
     def _draw_laser_rate(self, section, model: RecordModel, state: FormState, width: float):
         text, detail = model.laser_rate()
         if text:
-            _short_line(text, detail, (0.7, 0.7, 0.7, 1.0))
+            _short_line(text, detail, _style.DIM)
 
     def _draw_settings_status(self, section, model: RecordModel, state: FormState, width: float):
         top = im.get_cursor_screen_pos()
         if model.settings_loaded:  # which file: the From list's tooltip; a line only for a problem
             return
-        _short_line(model.settings_text, model.settings_detail, (0.7, 0.7, 0.7, 1.0))
+        _short_line(model.settings_text, model.settings_detail, _style.DIM)
         state.rects["settings_status"] = (*top, width, 20.0)
 
     def _draw_generated(self, key: str, form, state: FormState, width: float, empty: str) -> None:
@@ -4612,7 +4612,7 @@ class RecordApp(ImApp):
         in place, under its own form state; the spec is converted once per form."""
         top = im.get_cursor_screen_pos()
         if form is None:
-            _short_line(empty, "", (0.7, 0.7, 0.7, 1.0))
+            _short_line(empty, "", _style.DIM)
             state.rects[key] = (*top, width, 20.0)
             return
         cached = self._sub_forms.get(key)
@@ -4678,7 +4678,7 @@ class RecordApp(ImApp):
                 n=n, w=float(model.scan_area_x_um), h=float(model.scan_area_y_um)
             ),
             "\n".join(model.survey_log[-12:]) or tr("The survey's log appears here."),
-            (0.7, 0.7, 0.7, 1.0),
+            _style.DIM,
         )
         state.rects["survey_map"] = (*top, width, im.get_cursor_screen_pos()[1] - top[1])
 
@@ -5357,7 +5357,7 @@ class RecordApp(ImApp):
                         "Photons per detector in {b:g} ms bins; the dashed line is the bleach "
                         "rule's threshold, the red line where it called the molecule bleached."
                     ).format(b=p["bin_s"] * 1e3),
-                    (0.7, 0.7, 0.7, 1.0),
+                    _style.DIM,
                 )
                 _plot_point_trace(p, self._avail())
             elif molecule is not None:
@@ -5370,7 +5370,7 @@ class RecordApp(ImApp):
                         "The recorded trace per detector and the HMM path (the state's rate per "
                         "bin, black) of the intensity-trace tool's binning and the shared HMM."
                     ),
-                    (0.7, 0.7, 0.7, 1.0),
+                    _style.DIM,
                 )
                 _plot_molecule_trace(m, self._avail())
             bottom = im.get_cursor_screen_pos()
@@ -5397,7 +5397,7 @@ class RecordApp(ImApp):
                     "Donor: green, above the baseline; acceptor: red, below; white: coincident "
                     "counts (not proof of FRET)."
                 ),
-                (0.7, 0.7, 0.7, 1.0),
+                _style.DIM,
             )
             _plot_mirrored_trace(
                 model.recoloured_trace(trace) or trace,
@@ -5610,7 +5610,7 @@ class RecordApp(ImApp):
                 "The registered backend copies the session's recordings to the archive; "
                 "this tool never moves or deletes anything."
             ),
-            (0.7, 0.7, 0.7, 1.0),
+            _style.DIM,
         )
         state.rects["transfer_status"] = (*top, width, 20.0)
 
