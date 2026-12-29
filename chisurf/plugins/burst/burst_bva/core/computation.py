@@ -100,7 +100,7 @@ def read_burst_analysis(
         if is_companion_dir(path.name):
             suffixes += ("." + path.name.lower(),)
         for fn in sorted(path.glob("*")):
-            # Legacy tables are BUR files or <ending>/<stem>.<ending>
+            # Tables of a burst folder are BUR files or <ending>/<stem>.<ending>
             # companions. Binary PTO caches and metadata beside them are not
             # text tables, even when the containing directory matches pattern.
             if not fn.is_file() or not fn.name.lower().endswith(suffixes):
@@ -302,7 +302,7 @@ def write_bva_container(
 
     One row per burst, joined to the burst table by declared key rather than by
     position, so the `2n+1` grid and the nameless trailing column the `.bv4`
-    needed are not reproduced -- they are what the legacy merge counted against,
+    needed are not reproduced -- they are what the merge of a burst folder counts against,
     and nothing here counts.
 
     Parameters
@@ -310,15 +310,13 @@ def write_bva_container(
     df : tttrlib.DataStore
         BVA results, carrying ``First File`` per row.
     parameters : dict, optional
-        The analysis settings, which used to be dropped into the companion
-        directory as ``bva_settings.json`` and then skipped on purpose by every
-        reader of that directory.
+        The analysis settings, recorded with the table.
     progress_window : optional
         Anything with ``set_value``.
     analysis_folder : str or Path, optional
         What the bursts were read from: a container receives every row, a burst
         folder is where relative ``First File`` names are resolved from. No
-        ``bv4`` companion is written -- :func:`~chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy`
+        ``bv4`` companion is written -- :func:`~chisurf.plugins.core.formats.fluorescence.burst_folder_export.export_burst_folder`
         produces it on request.
 
     Returns

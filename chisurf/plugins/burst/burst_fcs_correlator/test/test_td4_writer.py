@@ -1,12 +1,8 @@
-"""A skipped burst stays a sentinel row once the container is exported to a td4.
+"""A skipped burst is an empty row of the ``td4`` table of an exported burst folder.
 
-Pins the fix to the bug documented in ``okf/references/known-issues.md`` and in
-``test_container.py``'s module docstring: ``_save_td4_results`` used to build
-its row grid from the ``Burst Index`` values the correlator actually produced,
-so a burst it skipped was a *missing* row and every later burst's diffusion time
-landed one row too early. The container holds only the bursts that produced a
-result, keyed by ``Burst Index``; the explicit legacy export puts them back on
-the burst table's full grid.
+The container holds only the bursts that gave a result, keyed by ``Burst Index``;
+the export puts them back on the full grid of the burst table, so that no later
+burst gets the diffusion time of its neighbour.
 """
 
 from __future__ import annotations
@@ -41,7 +37,7 @@ def _rows(burst_folder: str, first_file: str) -> list:
 def test_a_skipped_burst_is_a_sentinel_row_not_a_missing_one(tmp_path: Path):
     from chisurf.plugins.burst.burst_fcs_correlator.core.export import write_fcs_results_container
     from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
-    from chisurf.plugins.core.formats.fluorescence.legacy_export import export_legacy
+    from chisurf.plugins.core.formats.fluorescence.burst_folder_export import export_burst_folder
 
     source = Path(__file__).resolve().parents[5] / "test/data/tttr/BH/132/BH_SPC132.spc"
     raw = tmp_path / "m000.spc"
@@ -59,8 +55,8 @@ def test_a_skipped_burst_is_a_sentinel_row_not_a_missing_one(tmp_path: Path):
     )
     assert not (tmp_path / "td4").exists()
 
-    out = tmp_path / "legacy"
-    written = export_legacy(container, out)
+    out = tmp_path / "folder"
+    written = export_burst_folder(container, out)
     td4 = [p for p in written if p.suffix == ".td4"]
     assert len(td4) == 1 and td4[0].parent.name == "td4"
     columns, body = read_companion(td4[0])

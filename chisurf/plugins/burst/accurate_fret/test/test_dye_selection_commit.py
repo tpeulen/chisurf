@@ -1,6 +1,6 @@
 """Picking a dye in *Dyes (database)* applies the pair.
 
-The form (emtk ``view_form`` and the Qt AutoForm alike) commits a bound control
+The form (emtk ``view_form``) commits a bound control
 as ``setattr`` then ``call(value)``. ``apply_dye_selection`` took no value, so
 every pick raised ``TypeError`` -- "Choosing a dye does nothing" in guide 14 --
 and R0, the quantum yields and tau_D(0) never followed the dyes.

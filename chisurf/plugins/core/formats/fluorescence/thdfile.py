@@ -99,16 +99,6 @@ class THDReader:
         """
         return self.histogram_data
 
-    def get_histogram_as_dict(self):
-        """Return the histogram data as a dictionary.
-
-        Returns
-        -------
-        dict
-            Dictionary with bin indices as keys and counts as values
-        """
-        return dict(enumerate(self.get_histogram()))
-
     def __repr__(self):
         """Return string representation of the THDReader."""
         return f"<THDReader '{os.path.basename(self.filepath)}' with {len(self.histogram_data)} raw bins>"

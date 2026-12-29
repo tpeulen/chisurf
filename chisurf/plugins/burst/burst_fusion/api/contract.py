@@ -73,7 +73,6 @@ def contract_descriptor() -> dict[str, Any]:
                 "properties": {
                     "analysis_folder": {"type": "string"},
                     "settings": {"$ref": "#/definitions/FusionSettings"},
-                    "output_folder": {"type": ["string", "null"]},
                     "detectors": {"type": ["object", "null"]},
                     "windows": {"type": ["object", "null"]},
                     "data_folder": {"type": ["string", "null"]},
@@ -98,7 +97,7 @@ def contract_descriptor() -> dict[str, Any]:
                 "properties": {
                     "status": {"enum": ["ok", "error"]},
                     "output_folder": {"type": "string"},
-                    "bur_files": {"type": "array", "items": {"type": "string"}},
+                    "runs": {"type": "array", "items": {"type": "string"}},
                     "per_measurement": {"type": "object"},
                     "tau_max_s": {"type": "number"},
                     "tau_used_s": {"type": "number"},
@@ -133,8 +132,8 @@ def contract_descriptor() -> dict[str, Any]:
         "side_effects": {
             "Analyze": "none — reads the burst tables only",
             "Fuse": (
-                "writes a new burst-analysis folder (bi4_bur, fu4, Info) and, "
-                "unless disabled, an fg4 companion beside the source bursts"
+                "writes the fused bursts as a new run of each measurement's container and, "
+                "unless disabled, a table with the group of each burst into the source run"
             ),
         },
         "methods": list(CANONICAL_METHODS),

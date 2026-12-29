@@ -4,7 +4,7 @@ Large TTTR files (PTU/HT3/SPC) are read by ``tttrlib`` in a single blocking
 C++ call that offers no progress callback, so loading a multi-GB file from a
 slow network share freezes the caller (and, in the GUI, the whole interface).
 
-This module provides a transport-agnostic, **Qt-free** building block that
+This module provides a transport-agnostic, **GUI-free** building block that
 gives back genuine progress *and* transfer speed for that case:
 
 1. Probe the source throughput by timing a small head read.
@@ -17,8 +17,8 @@ gives back genuine progress *and* transfer speed for that case:
    and the original path is returned unchanged -- no needless copy.
 
 The staged copy is **ephemeral**: :func:`staged_source` deletes it once the
-caller is done. Because there is no Qt dependency here, this is usable from the
-headless server/CLI as well as the GUI.
+caller is done. It is usable from the server and
+the command line as well as from the window.
 
 Examples
 --------
@@ -161,8 +161,7 @@ DEFAULTS = {
     "enabled": True,
     # Opening a vendor photon file produces the measurement's container, which
     # is what makes `.pto` the format ChiSurf works in rather than one it can
-    # also write. Off means a vendor file is read where it lies and results go
-    # to the legacy layouts.
+    # also write. Off means a vendor file is read where it lies.
     "import_to_container": True,
     "min_size": DEFAULT_MIN_SIZE,
     "threshold_mbps": DEFAULT_THRESHOLD_MBPS,
@@ -476,7 +475,7 @@ def open_tttr(
     routine : str or int, optional
         ``tttrlib`` container type. **Prefer ``None``**: the library identifies
         the container from the file, so guessing one from an extension is
-        unnecessary and gets it wrong. Legacy and misspelled names are resolved
+        unnecessary and gets it wrong. Ambiguous and misspelled names are resolved
         by :func:`resolve_container_type` rather than reaching ``tttrlib``,
         which answers an unknown type with an empty object rather than an error.
     channel_luts : dict, optional
@@ -581,7 +580,7 @@ def open_tttr(
         key = _cache_key(
             path,
             selector,
-            container if container is not None or selector else _detected_container(path),
+            container if container is not None or selector else detected_container(path),
             None,
             None,
             False,
@@ -771,10 +770,10 @@ def names_other_format(path, container) -> bool:
     return wrong
 
 
-def _detected_container(path) -> str | None:
-    """The container type tttrlib detects in *path* (a header read), for the cache key only.
+def detected_container(path) -> str | None:
+    """The container type tttrlib detects in *path* (a header read), or ``None``.
 
-    A read that names the type ("PTU") and one that lets tttrlib detect it are the same
+    In the cache key: a read that names the type ("PTU") and one that lets tttrlib detect it are the same
     reading; keyed apart, the burst search re-read the file its own preview had just read.
     """
     import tttrlib
@@ -1046,11 +1045,8 @@ def supported_container_types() -> tuple:
     """
     import tttrlib
 
-    try:
-        with _FORMATS_LOCK:
-            return tuple(tttrlib.TTTR.get_supported_container_names())
-    except Exception:  # pragma: no cover - very old tttrlib
-        return ("PTU", "HT3", "SPC-130", "SPC-600_256", "SPC-600_4096", _PHOTON_H5)
+    with _FORMATS_LOCK:
+        return tuple(tttrlib.TTTR.get_supported_container_names())
 
 
 def resolve_container_type(routine=None):
@@ -1067,7 +1063,7 @@ def resolve_container_type(routine=None):
     ----------
     routine : str or int, optional
         Requested container type. ``None``, empty, or an unrecognised name
-        yields ``None`` (auto-detect); a known legacy alias is translated.
+        yields ``None`` (auto-detect); a known other name of a type is translated.
 
     Returns
     -------

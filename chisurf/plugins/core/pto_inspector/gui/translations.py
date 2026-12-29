@@ -245,12 +245,12 @@ _HINTS = {
         "Sem ferramenta para esta operação.",
         "Нет инструмента для этой операции.",
     ],
-    "This tool has not been ported to EMTK yet.": [
-        "Dieses Werkzeug wurde noch nicht auf EMTK portiert.",
-        "Cet outil n’a pas encore été porté vers EMTK.",
-        "Esta herramienta aún no se ha adaptado a EMTK.",
-        "Esta ferramenta ainda não foi portada para EMTK.",
-        "Этот инструмент ещё не перенесён на EMTK.",
+    "This plugin has no window:": [
+        "Dieses Plugin hat kein Fenster:",
+        "Ce plugin n’a pas de fenêtre :",
+        "Este complemento no tiene ventana:",
+        "Este plugin não tem janela:",
+        "У этого модуля нет окна:",
     ],
     "Stored curve; axes include units.": [
         "Gespeicherte Kurve; Achsen mit Einheiten.",

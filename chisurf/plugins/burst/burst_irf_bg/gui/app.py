@@ -110,7 +110,7 @@ class BurstIrfBackgroundGui:
             list(self._fields.values())
         )  # a photon count is a few digits, not the panel wide
         self.labels = LabelColumn()
-        table = load_view_spec(str(Path(__file__).parent / "irf_bg_results_emtk.view.json"))
+        table = load_view_spec(str(Path(__file__).parent / "irf_bg_results.view.json"))
         self.results_section = table["sections"][0]
         self.tour = EmTkGuidedTour(
             steps=guide_resource,

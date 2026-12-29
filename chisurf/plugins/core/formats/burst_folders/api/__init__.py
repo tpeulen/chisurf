@@ -2,7 +2,7 @@
 
 Thin, typed surface over the core importer so callers (CLI, GUI, RPC) share
 one implementation: resolve the instrument file per stem, then hand the
-folder to :func:`chisurf.plugins.core.formats.fluorescence.burstwise_import.convert_folder`.
+folder to :func:`chisurf.plugins.core.formats.fluorescence.burst_folder_import.convert_folder`.
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable
 
-from chisurf.plugins.core.formats.fluorescence.burstwise_import import (
+from chisurf.plugins.core.formats.fluorescence.burst_folder_import import (
     ImportReport,
     convert_folder,
     parse_mti,
@@ -97,7 +97,7 @@ def import_folder(
     folder: str | Path,
     settings: ImportSettings | dict | None = None,
 ) -> ImportReport:
-    """Convert one legacy burstwise folder; the plugin's main entry point."""
+    """Convert one burst folder; the plugin's main entry point."""
     if not isinstance(settings, ImportSettings):
         settings = settings_from_dict(settings)
     folder = Path(folder)

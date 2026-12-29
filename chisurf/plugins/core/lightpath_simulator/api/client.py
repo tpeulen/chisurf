@@ -36,7 +36,7 @@ class LightPathClient:
 
         mmfdb_settings = cs_settings.cs_settings.get("mmfdb", {})
         config = client_config(mmfdb_settings)
-        # The shared client owns canonical nested settings and legacy fallbacks.
+        # The shared client reads the connection settings.
         # Overriding it with last_server/last_port ignored current profiles.
         client = MMFDBClient(timeout_ms=timeout_ms)
         server_host, server_port = client.host, client.cmd_port

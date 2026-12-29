@@ -1,9 +1,9 @@
-"""Qt-free view model for the ALEX Suite titration panel.
+"""GUI-free view model for the ALEX Suite titration panel.
 
 Holds the concentration/file table, runs
 :func:`~chisurf.plugins.burst.alex_suite.api.titration.run_titration`, and turns
 the result into the plot series and the summary text the AutoForm view renders.
-No Qt import — the step is
+The step is
 :class:`~chisurf.plugins.burst.alex_suite.gui.step_apps.TitrationStep`.
 """
 
@@ -25,8 +25,6 @@ from chisurf.plugins.burst.alex_suite.api.titration import (
 
 logger = logging.getLogger("chisurf.plugins.burst")
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "titration.view.json"
-
 #: Colour ramp for the stack plot: cool (no ligand) to warm (saturating).
 _RAMP = (
     "#3b4cc0",
@@ -44,12 +42,6 @@ _RAMP = (
 
 class TitrationViewModel:
     """State and actions of the titration step."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from ``titration.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         """Start with an empty series and the defaults of a 2-population fit."""
@@ -69,24 +61,10 @@ class TitrationViewModel:
             "concentrations, and press **Fit series**."
         )
         self._result: TitrationResult | None = None
-        self._observers: list[Callable[[str], None]] = []
         #: Set by the host to a callable returning chosen paths. The model
         #: never opens a dialog itself, so the same object drives a script.
 
     # ── observer plumbing (the AutoForm convention) ─────────────────────
-
-    def add_observer(self, callback: Callable[[str], None]) -> None:
-        """Register a callback fired on every state change."""
-        self._observers.append(callback)
-
-    def notify(self, event: str = "changed") -> None:
-        """Fire every registered observer."""
-        for callback in list(self._observers):
-            callback(event)
-
-    def update(self) -> None:
-        """AutoForm calls this after a field commits."""
-        self.notify("changed")
 
     # ── options ─────────────────────────────────────────────────────────
 
@@ -111,7 +89,6 @@ class TitrationViewModel:
                 return
         else:
             self.rows[row][key] = str(value)
-        self.notify("changed")
 
     def add_files(self, paths) -> None:
         """Append one row per file, keeping any concentrations already typed."""
@@ -123,19 +100,16 @@ class TitrationViewModel:
                     "name": pathlib.Path(path).name,
                 }
             )
-        self.notify("changed")
 
     def remove_last_row(self) -> None:
         """Drop the last row."""
         if self.rows:
             self.rows.pop()
-            self.notify("changed")
 
     def clear_rows(self) -> None:
         """Drop every row and the fit that went with them."""
         self.rows = []
         self._result = None
-        self.notify("changed")
 
     # ── the fit ─────────────────────────────────────────────────────────
 
@@ -156,7 +130,6 @@ class TitrationViewModel:
         if problem:
             self.summary = problem
             self._result = None
-            self.notify("changed")
             return
         conditions = [
             Condition(
@@ -184,11 +157,9 @@ class TitrationViewModel:
             logger.warning(f"ALEX Suite: titration fit failed — {exc}")
             self._result = None
             self.summary = f"Fit failed: {exc}"
-            self.notify("changed")
             return
         self.summary = self._summarise()
         logger.info(self.summary.replace("**", "").splitlines()[0])
-        self.notify("changed")
 
     def _summarise(self) -> str:
         """Return the markdown summary shown under the plots."""

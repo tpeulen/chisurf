@@ -444,11 +444,7 @@ class MleViewModel(RunPickerMixin):
         self.notify("files")
 
     def add_files(self, paths, *, build_decay: bool = True) -> int:
-        """Add ``.pto`` containers (a folder adds the containers under it); returns how many were new.
-
-        Legacy ``.bur`` trees are no longer an input: the File:Data:Legacy Export plugin
-        is the door between them and the container world.
-        """
+        """Add ``.pto`` containers (a folder adds the containers under it); returns how many were new."""
         self._ensure_editable()
         found: list[Path] = []
         for value in map(Path, paths):
@@ -644,8 +640,7 @@ class MleViewModel(RunPickerMixin):
     def clear_files(self) -> None:
         self._ensure_editable()
         # A speculative session temporarily names raw photon files in
-        # bur_files. remove_file("") would keep and reload every one as a
-        # legacy burst table before clearing them.
+        # bur_files, which are not burst runs: they are cleared, not read again.
         self.session.bur_files = []
         self.session.df_bursts = None
         self.session.tttr_paths.clear()
@@ -1371,18 +1366,6 @@ class MleViewModel(RunPickerMixin):
         if outcome is None:
             return float("nan")
         return float(outcome.x[1] if self.fit_model == engine.TAIL_MODEL else outcome.x[0])
-
-    @property
-    def gamma_result(self) -> float:
-        return self._result("gamma")
-
-    @property
-    def r0_result(self) -> float:
-        return self._result("r0")
-
-    @property
-    def rho_result(self) -> float:
-        return self._result("rho")
 
     def _result(self, name: str) -> float:
         outcome = self.session.outcome

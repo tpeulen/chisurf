@@ -169,7 +169,8 @@ def test_vvvh_save_writes_vv_vh_file(tmp_path):
     m.choose_file = lambda mode, title, filename, filters: str(path)  # the host's file dialog
     m.save()
     assert path.exists()
-    vv, vh = read_vv_vh(path, split=True)
+    channels = read_vv_vh(path, split=True)
+    vv, vh = channels["VV"], channels["VH"]
     assert np.allclose(vv, m._vv) and np.allclose(vh, m._vh)
     saved = m.aniso_metadata()
     assert saved["g_factor"] == 1.4 and saved["polarization"] == "vv/vh"

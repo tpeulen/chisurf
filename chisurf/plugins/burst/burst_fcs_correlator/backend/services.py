@@ -1,6 +1,6 @@
 """Backend RPC services for the burst-wise FCS correlator.
 
-Exposes the Qt-free core (:mod:`..core.algorithms`) as transport-agnostic RPC
+Exposes the GUI-free core (:mod:`..core.algorithms`) as transport-agnostic RPC
 handlers under the ``burst_fcs.*`` namespace.
 """
 
@@ -18,8 +18,6 @@ from ..core.algorithms import (
     fit_curve,
     fit_diffusion_time,
     fit_simple_diffusion,
-    parse_bst_file,
-    parse_bur_file,
 )
 
 
@@ -33,27 +31,6 @@ def _read_error(exc: OSError) -> dict[str, Any]:
 
     code = NOT_FOUND if isinstance(exc, FileNotFoundError) else OPERATION_FAILED
     return service_error(str(exc), error_code=code, exception=exc)
-
-
-def parse_bst_handler(path: str) -> dict[str, Any]:
-    tttr_path, ranges = parse_bst_file(pathlib.Path(path))
-    return _ok(
-        {
-            "tttr_path": str(tttr_path) if tttr_path is not None else None,
-            "ranges": [[int(a), int(b)] for a, b in ranges],
-        }
-    )
-
-
-def parse_bur_handler(path: str, analysis_root: str | None = None) -> dict[str, Any]:
-    root = pathlib.Path(analysis_root) if analysis_root else pathlib.Path(path).parent
-    tttr_path, ranges = parse_bur_file(pathlib.Path(path), root)
-    return _ok(
-        {
-            "tttr_path": str(tttr_path) if tttr_path is not None else None,
-            "ranges": [[int(a), int(b)] for a, b in ranges],
-        }
-    )
 
 
 def fit_curve_handler(tau, g, settings: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -109,8 +86,6 @@ def correlate_file_handler(
 
 def register_services(dispatcher: Any) -> None:
     """Register the burst-FCS RPC handlers with a ServiceDispatcher."""
-    dispatcher.register("burst_fcs.parse_bst", lambda p: parse_bst_handler(**p))
-    dispatcher.register("burst_fcs.parse_bur", lambda p: parse_bur_handler(**p))
     dispatcher.register("burst_fcs.fit_curve", lambda p: fit_curve_handler(**p))
     dispatcher.register("burst_fcs.fit_diffusion", lambda p: fit_diffusion_handler(**p))
     dispatcher.register("burst_fcs.fit_simple", lambda p: fit_simple_handler(**p))

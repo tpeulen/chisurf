@@ -55,7 +55,7 @@ def test_run_stores_both_analyses_beside_the_bursts(run):
     for name in (variance.column("bva", "classes"), variance.column("sva", "classes")):
         classes = set(np.unique(np.asarray(table[name], float)).tolist())
         assert classes <= {-1.0, 0.0, 1.0} and (classes & {0.0, 1.0}), name
-    # the legacy and duplicate columns are gone
+    # no column under a second name
     for gone in ("Proximity Ratio Std", "SD(Proximity)", "VA(Proximity)", "SVA p", "SVA chi2"):
         assert gone not in table, gone
     # static demo molecules: most tested bursts are inside their 95 % bounds

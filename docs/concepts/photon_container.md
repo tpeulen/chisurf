@@ -43,7 +43,7 @@ depends on.
 **Every result says what one of its rows is.** This is the part that a folder of
 tables cannot do, and it is worth being concrete about why.
 
-A companion file in the legacy layout is merged onto the burst table *by
+A companion file in a burst folder is merged onto the burst table *by
 position*: row 7 of the lifetime file is burst 7 because it is the seventh row.
 That works for exactly one shape — one row per burst — and it fails silently
 for anything else, because a table with the wrong number of rows still merges
@@ -238,11 +238,11 @@ result in place; change a setting and you get a second result beside the first.
 Nothing accumulates, and parameters never have to be encoded in a directory name
 — which is what `countrate_All 0.0050#60/` was for.
 
-## What this replaces, and what still works
+## Other formats in and out
 
-The legacy layouts are still **read**. They are written only when you ask for them
-({doc}`legacy_export`): Burst Selection keeps the bursts of a `.pto` inside it and makes a new `.pto` for a
-vendor file.
+Burst Selection keeps the bursts of a `.pto` inside it and makes a new `.pto` for a
+vendor file. A burst folder of another program comes in through **File → Data → Formats**
+and goes out through **File → Data → Burst folder export** ({doc}`burst_folder_export`).
 
 Vendor files still open directly — nothing forces you through the container;
 *File → Data → ⇄ .pto* packs one into a container (and unpacks it again).

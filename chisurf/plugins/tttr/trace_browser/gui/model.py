@@ -1895,9 +1895,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
                 )
                 if len(tttr) > 0 and res > 0:
                     max_macro_time = float(tttr.macro_times.max()) * res
-                burstio.write_mti_summary(
-                    src, analysis_dir, max_macro_time=max_macro_time, append=True
-                )
+                burstio.write_mti_summary(src, analysis_dir, length_s=max_macro_time, append=True)
             except Exception as exc:
                 logger.debug("TraceBrowser: MTI write skipped: %s", exc)
         except Exception as exc:

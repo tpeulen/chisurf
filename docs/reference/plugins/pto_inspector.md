@@ -25,7 +25,7 @@ See what a container (`.pto`) holds: the photons, every result computed from the
 
 ## What a container is
 
-A .pto is one measurement in one file. The instrument file goes in byte for byte and is never decoded into a second copy beside itself; every result computed from it (a burst table, a decay, a correlation, a fit) is written beside it as an artifact, together with the operation and the settings that produced it. This window reads that back. It writes nothing into the container; Export legacy is the one way out to the old folder layout.
+A .pto is one measurement in one file. The instrument file goes in byte for byte and is never decoded into a second copy beside itself; every result computed from it (a burst table, a decay, a correlation, a fit) is written beside it as an artifact, together with the operation and the settings that produced it. This window reads that back. It writes nothing into the container; [Burst folder export](chisurf:tool/burst_folder_export) writes its bursts for other programs.
 
 ## Open a container
 
@@ -51,9 +51,9 @@ Details lists everything recorded about the selected object, including the setti
 
 Open tool (or a double-click on a graph node or a row) looks the selected object's operation up in the installed tools and opens the matching window on this file. A step no installed tool claims says so. Export writes a table as CSV, or extracts any other payload as it is.
 
-## Export legacy
+## On the command line
 
-Export legacy… unpacks every run into the Seidel/Margarita burst folder you choose: bi4_bur/<stem>.bur for each burst run, beside one <ending>4/<stem>.<ending> companion per analysis (bv4, 2c4, bg4/br4/by4, bh4, td4, bf4). Each companion has one row per burst of the measurement; a burst the analysis skipped is a row of zeros, never a missing row, because the folder is merged by position. A result that cannot be placed on the burst grid is refused, not guessed. From a terminal: `csc csg_pto_inspect export-legacy m000.pto out_folder`.
+`csc csg_pto_inspect list m000.pto` lists every object; `show`, `lineage`, `graph`, `verify` and `export` do the rest of the window.
 
 ## Problems
 
@@ -83,7 +83,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | Container | `filename` | data_source |  | The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it. |
-| Legacy folder | `export_legacy_folder` | data_source |  | Folder that receives the Seidel/Margarita layout: bi4_bur/*.bur beside one &lt;ending>4/ companion directory per analysis. |
 
 ## Source
 

@@ -11,7 +11,7 @@ The container is the output because that is what a measurement is here
 sources). The intermediate vendor file the folding is written through is a
 transport detail and is removed once the container verifies.
 
-Qt-free.
+GUI-free.
 """
 
 from __future__ import annotations

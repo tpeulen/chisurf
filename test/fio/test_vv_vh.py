@@ -34,7 +34,7 @@ def test_vv_vh_roundtrip_split_channels():
 
     try:
         vv_vh.write_vv_vh(filename, vv=vv, vh=vh, g_factor=1.0, metadata={"test": True})
-        vv_read, vh_read = vv_vh.read_vv_vh(filename, split=True)
+        vv_read, vh_read = vv_vh.read_vv_vh_pair(filename)
         assert np.allclose(vv_read, vv)
         assert np.allclose(vh_read, vh)
     finally:

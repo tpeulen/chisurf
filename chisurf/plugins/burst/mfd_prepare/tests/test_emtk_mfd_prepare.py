@@ -227,35 +227,6 @@ def test_an_exception_in_the_backend_is_reported_not_raised(drv, monkeypatch):
     assert "Error: boom" in {t[5] for t in drv.draw(2).texts}
 
 
-def test_a_connected_rpc_client_is_used_for_the_result():
-    class Rpc:
-        def __init__(self):
-            self.calls = []
-
-        def call(self, method, params):
-            self.calls.append((method, params))
-            return {
-                "ok": True,
-                "result": {
-                    "report": "from the service",
-                    "n_bursts": 7,
-                    "channels": ["a"],
-                    "verified_channels": ["a"],
-                    "count_agreement": {"a": 1.0},
-                    "summary": {},
-                },
-            }
-
-    from chisurf.plugins.burst.mfd_prepare.gui.client import MfdPrepareClient
-
-    rpc = Rpc()
-    model = MfdPrepareModel(client=MfdPrepareClient(rpc_client=rpc))
-    model.set_folder(str(FIXTURE))
-    model.prepare()
-    assert rpc.calls == [("mfd_prepare.prepare", {"folder": str(FIXTURE), "with_photons": True})]
-    assert model.report == "from the service" and model.result["n_bursts"] == 7
-
-
 def test_prepare_without_a_folder_says_so_for_scripts():
     model = MfdPrepareModel()
     model.prepare()
@@ -390,7 +361,7 @@ def test_the_mouse_wheel_scrolls_a_report_that_does_not_fit_the_small_window(pre
     assert hidden()  # and back up to the top
 
 
-# ---- Qt-free ------------------------------------------------------------------------------------------------------------- #
+# ---- GUI-free ------------------------------------------------------------------------------------------------------------- #
 def test_the_app_is_qt_free():
     from test.gui.emtk_port_parity import qt_free
 

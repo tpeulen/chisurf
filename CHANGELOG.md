@@ -20,8 +20,9 @@ first, the single entries follow.
   work that has no project yet is kept in a temporary one.
 - File dialogs list name, size and date, sort and search, and keep favourite and recent folders;
   the working folder is one click away.
-- Analyses are written into the `.pto` container of the measurement. Burst folders of earlier
-  versions and of other programs are still read, and *File → Data → Legacy Export* writes them.
+- Analyses are written into the `.pto` container of the measurement. Burst folders
+  (`.bur`, `.bg4`, …) are the exchange with other programs: *File → Data → Formats* reads them and
+  *File → Data → Burst folder export* writes them.
 - A part of the tools runs in the browser.
 - An AI agent (*Help → AI Agent*) works with a local or a remote model. The same functions are
   open to scripts through `csc` and to other agents through an MCP server.
@@ -628,6 +629,9 @@ names development versions, no released version had the error.
 
 ### Changed
 
+- **Burst folder export** (*File → Data*, was *Legacy Export*) is the one place that writes a burst folder, also with
+  `csc export-burst-folder m000.pto folder`. It writes one `.bur` per photon file and the `Info` folder. The CSV files of
+  ALEX-Suite come from the same window or from `csc alex-suite export-csv`.
 - **Units in round brackets** and written-out labels in all tools; fits are listed by the name of their
   model; the detector setup has one name.
 - **Messages are sentences**; files are shown by name, with the path as the tooltip.
@@ -642,6 +646,27 @@ names development versions, no released version had the error.
 
 ### Removed
 
+- **Burst searches write containers only.** *Zip output*, *Remove folder* and the choice of output formats are gone, with
+  `--format` and `--legacy-output` of `csc burst-selection` and `output_formats`, `legacy_output` and
+  `legacy_output_folder_name` of the server's method. `--output-dir` names the folder of the containers; `"store": false`
+  searches without writing. **Burst folder export** writes a folder for other programs, and MMFDB registers the container.
+- **Burst Fusion has no output folder and no file type to set.** The fused bursts are a new run of the measurement's
+  container, also when the bursts came from a burst folder; that folder is only read. The options `--output` and
+  `--file-type` of `csc burst-fusion` are gone.
+- **BID→Analysis writes the container and nothing beside it.** The `Info` folder, *Unique output folder* and *ZIP output*
+  are gone; `convert_bid_file` returns the container and refuses a list that holds no burst of the measurement.
+- **Burst MLE reads and writes containers only.** `MleSession.add_burst_files` takes a `.pto` or a run in one and refuses
+  a `.bur` table: import the burst folder first (drop it on the ChiSurf window). The fits go into the run; **Burst folder
+  export** writes `bg4`, `br4` and `by4` for other programs. *Split by H2MM state* reads the states of the container.
+- **`csc burst-bva` and `csc burst-2cde` have no `--output` and no `--save-settings`.** The table goes into the burst run, with its
+  settings. The server methods `burst_fcs.parse_bst` and `burst_fcs.parse_bur` are gone: burst FCS reads burst runs.
+- **One name for each function of the core tools' interfaces.** Help pages are read and saved with `help.docs.list`,
+  `help.docs.read` and `help.docs.save` (not `help.list_docs`, `help.read_doc`, `help.save_doc`); `read_vv_vh(path, split=True)`
+  returns the channels by name, and `read_vv_vh_pair(path)` returns VV and VH; `download_structure` replaces
+  `download_pdb_file`; the light-path simulation takes a light-path graph only. The connection of MMFDB Admin is read from
+  `mmfdb.client` in the settings, not from `mmfdb.rpc_host` and `mmfdb.pub_port`.
+- **Plugin Manager: only plugins with a `manifest.json` are listed and installed.** The pin to a toolbar and the choice of the
+  window kind are gone; neither had an effect. *Plugin Check* names a plugin without a window *no GUI*.
 - **VV/VH Anisotropy Decay is gone.** *VV/VH G-Factor Calculator* does its work: G from the tails, typed backgrounds, a
   table of many files, and **Save sample...** writes VV and VH as a decay that the anisotropy fits read.
 - **FRET docking and screening compute accessible volumes with IMP.bff only.** The field *AV backend* is gone, and with it
@@ -686,6 +711,9 @@ names development versions, no released version had the error.
 
 #### The program, its windows and its help
 
+- **Plugin Manager: *Move up* and *Move down* change the order in the ribbon**, and a plugin that is switched off is gone from
+  the ribbon, whichever way the settings name it.
+- **Welcome wizard:** the step *Settings* has its check mark when the settings folder exists; it was always ticked.
 - **Datasets:** the header *Experiment* and numbers of members like 3.1 are shown in full.
 - **Plugins you install yourself** with the Plugin Manager are in the menus after the next start and open.
   The window listed only the plugins shipped with ChiSurf. Plugin Check tests them too.
@@ -736,6 +764,13 @@ names development versions, no released version had the error.
 
 #### Projects, files and containers
 
+- **Burst folders keep their analyses on the way out and back.** An imported folder could not be written again
+  ("ambiguous"), because every table came in as a lifetime fit. Each table is now taken in as what it is (lifetimes,
+  BVA, 2CDE, H2MM, burst FCS, fusion), and the detectors and micro-time windows of `Info/analysis.json` come with it.
+- **Burst folders of several photon files:** the bursts of the second file and the following were read from the photons
+  of the first file. Import such folders again.
+- **`Info/*.mti`** of a burst folder gives the length of the measurement in ms, as ndXplorer reads it; it was written
+  in s.
 - **Projects** are loaded from the path they were saved to, also with a dot in the name, and a damaged
   node graph no longer keeps a whole project closed.
 - **A project over 1 MiB can be saved to a separate MMFDB server.** The server takes 1 MiB in one request;
@@ -841,7 +876,7 @@ names development versions, no released version had the error.
   held the numbers of the count-rate search but not which search ran, so a replay always ran the
   count-rate search: with the sliding window, max-tree or any other search it gave other bursts than
   the run it repeats. Every record of a burst search (the measurement's `.pto`, the `Info` file of a
-  legacy folder, MMFDB, the result returned to the CLI, RPC and Python) now names the search and
+  burst folder, MMFDB, the result returned to the CLI, RPC and Python) now names the search and
   holds all of its settings, defaults written out, and the windows and detectors; replay,
   `reproduce_burst_search` and what-if replays read them. An older record without a search is
   replayed as the count-rate search with the settings of that time, and the log says so; if its

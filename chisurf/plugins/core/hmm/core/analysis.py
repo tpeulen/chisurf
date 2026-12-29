@@ -1,4 +1,4 @@
-r"""Hidden-Markov-model analysis of binned time series (Qt-free).
+r"""Hidden-Markov-model analysis of binned time series (GUI-free).
 
 The one place in ChiSurf where a binned trace is turned into states, dwell
 times and a transition matrix. Everything above it -- the GUI tool, the RPC

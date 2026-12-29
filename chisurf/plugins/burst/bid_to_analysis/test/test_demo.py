@@ -13,8 +13,7 @@ def test_demo_conversion_recovers_the_declared_bursts(tmp_path):
 
     bid = make_demo(tmp_path)
     selection = np.loadtxt(bid, dtype=np.int64)
-    convert_bid_file(bid, output_types={"pto"})
-    with Measurement.open(bid.with_suffix(".pto")) as measurement:
+    with Measurement.open(convert_bid_file(bid)) as measurement:
         bursts = measurement.get_store("bursts")
         assert row_count(bursts) == N_BURSTS
         photons = numeric_column(bursts, "Number of Photons").astype(np.int64)

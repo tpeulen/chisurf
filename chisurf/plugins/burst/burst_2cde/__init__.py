@@ -8,14 +8,3 @@ filters bursts on the returned values.
 The heavy computation runs in the tttrlib ``TwoCDE`` burst feature (parallel,
 bit-exact port of the FRETBursts reference), with a pure-NumPy fallback.
 """
-
-from __future__ import annotations
-
-from pathlib import Path
-
-from chisurf.core.plugin import load_manifest
-
-_manifest = load_manifest(Path(__file__).with_name("manifest.json"))
-name = _manifest.display_name if _manifest else "Spectroscopy:Single-Molecule:2CDE"
-
-__all__ = ["name"]

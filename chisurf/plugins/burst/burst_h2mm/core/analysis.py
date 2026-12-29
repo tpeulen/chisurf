@@ -730,30 +730,6 @@ def scan_states(
     return fits
 
 
-def _measured_es(
-    streams: np.ndarray,
-    donor_streams,
-    acceptor_streams,
-    aex_streams,
-) -> tuple[float, float]:
-    """Measured ``(E, S)`` for the photons of a single dwell.
-
-    ``streams`` is the per-photon stream slice of the dwell; ``E`` and ``S`` use
-    the same definitions as :func:`state_fret` / :func:`state_stoichiometry` but
-    from photon *counts* rather than the model emission matrix. Each role argument
-    is a set of stream indices (one, or several for nanotime-divisor streams).
-    """
-    d = int(np.count_nonzero(np.isin(streams, donor_streams)))
-    a = int(np.count_nonzero(np.isin(streams, acceptor_streams)))
-    dex = d + a
-    e = a / dex if dex > 0 else np.nan
-    if not aex_streams:
-        return e, np.nan
-    aex = int(np.count_nonzero(np.isin(streams, aex_streams)))
-    s = dex / (dex + aex) if (dex + aex) > 0 else np.nan
-    return e, s
-
-
 def _dwells_and_transitions(
     model: H2mmModel,
     data: BurstPhotons,
@@ -766,11 +742,11 @@ def _dwells_and_transitions(
     """Derive dwell records, transitions, and photon populations via Viterbi.
 
     Returns ``(dwell_durations, dwells, transitions, populations)`` where
-    ``dwell_durations`` keeps the legacy ``state -> [durations]`` mapping and
-    ``dwells`` is the richer per-dwell record list with measured E/S.
+    ``dwell_durations`` maps ``state -> [durations]`` and ``dwells`` is the
+    per-dwell record list with measured E/S.
 
     Computed for every photon at once (a dwell is a run of one state between a change point or
-    a burst edge): the photon-by-photon Python walk this replaced took ~15 s on 2.5M photons.
+    a burst edge); a photon-by-photon Python walk takes ~15 s on 2.5M photons.
     """
     n_states = model.n_states
     offsets = np.asarray(data.burst_offsets, dtype=np.int64)

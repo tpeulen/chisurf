@@ -1,86 +1,199 @@
 {
-  "_comment": "Generic hidden-Markov-model tool. AutoForm over HmmViewModel: a settings dock (trace files, state count, covariance type, EM controls) and a result dock with the trace + decoded path, the intensity histogram with the fitted emissions, dwell-time histograms, the state table, the transition matrix and the state-count scan. All plots go through the AutoForm plot section, which renders with emtk.implot.",
-  "sections": [
+  "window": {"width": 1200, "height": 800},
+ "_comment": "emtk forms and tables of the HMM tool over HmmViewModel.",
+ "panels": {
+  "model": {
+   "sections": [
     {
-      "description": "Hidden Markov model analysis of binned traces: set up the model, fit it and inspect the trace and the states.",
-      "type": "dock_area",
-      "title": "Hidden Markov model",
-      "split": "horizontal",
-      "persist": "hmm",
-      "sections": [
-        {
-          "description": "Model setup: trace files to analyse, number of states, covariance type and time step.",
-          "type": "panel",
-          "title": "Model",
-          "n_col": 1,
-          "collapsed": false,
-          "sections": [
-            {"type": "info", "wrap": true, "source": "info_html", "max_height": 56},
-            {"type": "custom", "key": "path_list", "target": "sel_files", "title": "Traces",
-             "options": {"add_folders": false, "max_height": 120},
-             "description": "Binned trace files: rows are time bins, columns are detection channels. Several files are fitted jointly as separate sequences."},
-            {"type": "value", "attr": "n_states", "kind": "int", "label": "States", "minimum": 1, "maximum": 32,
-             "description": "Number of hidden states. Use the state scan below rather than guessing — the likelihood always improves with more states, the information criteria do not."},
-            {"type": "choice", "attr": "covariance_type", "label": "Covariance",
-             "options": ["full", "diag", "spherical", "tied"],
-             "description": "Shape of the emission covariance: full = an unrestricted matrix per state; diag = one variance per channel; spherical = one variance per state; tied = one matrix shared by all states. Fewer parameters are more stable on short traces."},
-            {"type": "value", "attr": "time_step", "kind": "float", "label": "Bin width (s)", "decimals": 9, "minimum": 0.0, "maximum": 1000.0,
-             "description": "Duration of one time bin. Dwell times and transition rates are reported in these units; leave at 1 to report them in bins."},
-            {"description": "Fit options: maximum iterations, convergence tolerance, acceleration, decoding and random seed.", "type": "panel", "title": "Fitting", "n_col": 2, "collapsed": true, "sections": [
-              {"type": "value", "attr": "n_iter", "kind": "int", "label": "Max EM maps", "minimum": 1, "maximum": 100000,
-               "description": "Upper bound on Baum-Welch maps. With acceleration, one SQUAREM cycle spends three."},
-              {"type": "value", "attr": "tol", "kind": "float", "label": "Tolerance", "decimals": 6, "minimum": 0.0, "maximum": 1000.0,
-               "description": "Stop once the log-likelihood gain per iteration falls below this."},
-              {"type": "toggle", "attr": "accelerate", "label": "Accelerate (SQUAREM)",
-               "description": "Extrapolate the EM fixed-point iteration (Varadhan & Roland scheme S3). Same optimum, far fewer maps when the states overlap."},
-              {"type": "choice", "attr": "decode", "label": "Decoder", "options": ["viterbi", "map"],
-               "description": "viterbi = the single most probable state path (self-consistent, what dwell times need); map = the most probable state in each bin taken independently."},
-              {"type": "value", "attr": "random_state", "kind": "int", "label": "Seed", "minimum": 0, "maximum": 1000000,
-               "description": "Seed of the k-means initialisation. A fixed seed makes the fit reproducible."}
-            ]},
-            {"description": "Range of state numbers to scan so the model orders can be compared.", "type": "panel", "title": "State scan", "n_col": 2, "collapsed": true, "sections": [
-              {"type": "value", "attr": "min_states", "kind": "int", "label": "From", "minimum": 1, "maximum": 32,
-               "description": "Smallest state count to score."},
-              {"type": "value", "attr": "max_states", "kind": "int", "label": "To", "minimum": 1, "maximum": 32,
-               "description": "Largest state count to score."}
-            ]},
-            {"type": "button_row", "buttons": [
-              {"label": "▶ Fit", "role": "primary", "action": "request_run",
-               "description": "Fit the model with the chosen number of states and decode the state path."},
-              {"label": "⇄ Scan states", "action": "request_scan",
-               "description": "Fit every state count in the range and score each by AIC and BIC."}
-            ]}
-          ]
-        },
-        {
-          "description": "The binned trace with the decoded state path and the intensity histogram.",
-          "type": "panel",
-          "title": "Trace",
-          "sections": [
-            {"type": "plot", "source": "trace_series", "title": "Trace and decoded states",
-             "x_label": "time", "y_label": "counts per bin", "legend": true,
-             "description": "The binned trace with the decoded state path drawn over it: each bin at the total emission mean of the state it was assigned to."},
-            {"type": "plot", "source": "histogram_series", "title": "Intensity histogram",
-             "x_label": "counts per bin", "y_label": "occurrences", "legend": true,
-             "description": "Histogram of the summed intensity with the fitted emission densities, each scaled by its state's occupancy. Overlapping curves mean the states are not resolved by intensity alone — the transition structure is then what separates them."}
-          ]
-        },
-        {
-          "description": "Fit results: state summaries, dwell times and the state-count scan.",
-          "type": "panel",
-          "title": "States",
-          "sections": [
-            {"type": "info", "source": "states_html", "wrap": true, "height": 130, "max_height": 190},
-            {"type": "info", "source": "transitions_html", "wrap": true, "height": 120, "max_height": 190},
-            {"type": "plot", "source": "dwell_series", "title": "Dwell times",
-             "x_label": "dwell time", "y_label": "occurrences", "legend": true, "log_y": true,
-             "description": "Dwell-time histogram per state. A single exponential (a straight line on this log axis) is what a Markov state predicts; curvature means the state hides substructure."},
-            {"type": "plot", "source": "scan_series", "title": "State-count scan",
-             "x_label": "states", "y_label": "information criterion", "legend": true,
-             "description": "AIC and BIC against the number of states. Take the minimum, not the elbow of the likelihood; BIC charges more per parameter and usually gives the model a kinetic interpretation can carry."}
-          ]
-        }
-      ]
+     "type": "panel",
+     "title": "Model",
+     "description": "The state count, the emission covariance and the duration of one bin.",
+     "sections": [
+      {
+       "type": "value",
+       "attr": "n_states",
+       "label": "States",
+       "kind": "int",
+       "style": "spin",
+       "minimum": 1,
+       "maximum": 32,
+       "step": 1,
+       "description": "Number of hidden states. Use the state scan rather than guessing: the likelihood always improves with more states, the information criteria do not."
+      },
+      {
+       "type": "choice",
+       "attr": "covariance_type",
+       "label": "Covariance",
+       "options": [
+        "full",
+        "diag",
+        "spherical",
+        "tied"
+       ],
+       "description": "Shape of the emission covariance: full = a matrix per state; diag = one variance per channel; spherical = one variance per state; tied = one matrix shared by all states. Fewer parameters are more stable on short traces."
+      },
+      {
+       "type": "value",
+       "attr": "time_step",
+       "label": "Bin width (s)",
+       "kind": "float",
+       "style": "spin",
+       "minimum": 0.0,
+       "maximum": 1000.0,
+       "step": 0.001,
+       "description": "Duration of one time bin. Dwell times and transition rates are reported in these units; leave at 1 to report them in bins.",
+       "decimals": 9
+      }
+     ]
     }
-  ]
+   ]
+  },
+  "fitting": {
+   "sections": [
+    {
+     "type": "panel",
+     "title": "Fitting",
+     "description": "Baum-Welch settings.",
+     "sections": [
+      {
+       "type": "value",
+       "attr": "n_iter",
+       "label": "Max EM maps",
+       "kind": "int",
+       "style": "spin",
+       "minimum": 1,
+       "maximum": 100000,
+       "step": 10,
+       "description": "Upper bound on Baum-Welch maps. With acceleration, one SQUAREM cycle spends three."
+      },
+      {
+       "type": "value",
+       "attr": "tol",
+       "label": "Tolerance",
+       "kind": "float",
+       "style": "spin",
+       "minimum": 0.0,
+       "maximum": 1000.0,
+       "step": 0.001,
+       "description": "Stop once the log-likelihood gain per iteration falls below this.",
+       "decimals": 6
+      },
+      {
+       "type": "choice",
+       "attr": "decode",
+       "label": "Decoder",
+       "options": [
+        "viterbi",
+        "map"
+       ],
+       "description": "viterbi = the single most probable state path (what dwell times need); map = the most probable state of each bin taken independently."
+      },
+      {
+       "type": "value",
+       "attr": "random_state",
+       "label": "Seed",
+       "kind": "int",
+       "style": "spin",
+       "minimum": 0,
+       "maximum": 1000000,
+       "step": 1,
+       "description": "Seed of the k-means initialisation; a fixed seed makes the fit reproducible."
+      },
+      {
+       "type": "toggle",
+       "attr": "accelerate",
+       "label": "Accelerate (SQUAREM)",
+       "description": "Extrapolate the EM fixed-point iteration (Varadhan and Roland scheme S3): the same optimum in far fewer maps when the states overlap."
+      }
+     ]
+    }
+   ]
+  },
+  "scan": {
+   "sections": [
+    {
+     "type": "panel",
+     "title": "State scan",
+     "description": "The range of state counts the scan scores by AIC and BIC.",
+     "sections": [
+      {
+       "type": "value",
+       "attr": "min_states",
+       "label": "From",
+       "kind": "int",
+       "style": "spin",
+       "minimum": 1,
+       "maximum": 32,
+       "step": 1,
+       "description": "Smallest state count to score."
+      },
+      {
+       "type": "value",
+       "attr": "max_states",
+       "label": "To",
+       "kind": "int",
+       "style": "spin",
+       "minimum": 1,
+       "maximum": 32,
+       "step": 1,
+       "description": "Largest state count to score."
+      }
+     ]
+    }
+   ]
+  },
+  "files": {
+   "sections": [
+    {
+     "description": "Trace files loaded for the HMM analysis. Select a row and press Delete to drop it.",
+     "type": "custom",
+     "key": "data_table",
+     "options": {
+      "source": "file_rows",
+      "delete_call": "remove_file",
+      "selected_call": "select_file",
+      "height": 110, "stretch": 1, "min_height": 110,
+      "row_key": "path",
+      "columns": [
+       {
+        "key": "file",
+        "title": "Trace file",
+        "tooltip": "Binned trace: rows are time bins, columns are detection channels. Select a row and press Delete to drop it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "states": {
+   "sections": [
+    {
+     "description": "Fitted parameters of each hidden state.",
+     "type": "custom",
+     "key": "data_table",
+     "options": {
+      "source": "state_rows",
+      "columns_source": "state_columns",
+      "height": 120, "stretch": 1, "min_height": 120,
+      "fit_columns": true
+     }
+    }
+   ]
+  },
+  "transitions": {
+   "sections": [
+    {
+     "description": "Fitted transition probabilities between the hidden states.",
+     "type": "custom",
+     "key": "data_table",
+     "options": {
+      "source": "transition_rows",
+      "columns_source": "transition_columns",
+      "height": 120, "stretch": 1, "min_height": 120,
+      "fit_columns": true
+     }
+    }
+   ]
+  }
+ }
 }

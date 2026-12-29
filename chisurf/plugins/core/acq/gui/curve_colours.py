@@ -47,16 +47,6 @@ def hex_rgba(colour: str) -> tuple[float, float, float, float]:
     return r, g, b, 1.0
 
 
-def colour_choices() -> list[dict]:
-    """The palette as a table cell's choices: every name."""
-    return [{"value": n, "label": tr(n)} for n in NAMED]
-
-
-def colour_backgrounds() -> dict[str, str]:
-    """A table column's ``background`` map: each colour name filled with its colour."""
-    return dict(NAMED)
-
-
 class CurveColoursMixin(RecordHost):
     """The Record model's curve colours (mixed into it)."""
 
@@ -108,4 +98,4 @@ class CurveColoursMixin(RecordHost):
         self.curve_colours = colours
 
 
-__all__ = ["CurveColoursMixin", "NAMED", "colour_backgrounds", "colour_choices", "hex_rgba"]
+__all__ = ["CurveColoursMixin", "NAMED", "hex_rgba"]

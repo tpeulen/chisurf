@@ -1,7 +1,7 @@
 """The toolkit-free model behind MFD Prepare: the burst folder, the preparation run and the result tables.
 
-Everything shown is computed by :func:`~chisurf.plugins.burst.mfd_prepare.api.prepare_folder` (or the RPC method of the
-same name when a client is connected); the model reformats that result, it adds no number of its own. The report text is
+Everything shown is computed by :func:`~chisurf.plugins.burst.mfd_prepare.api.prepare_folder`; the model reformats that
+result, it adds no number of its own. The report text is
 the backend's; the tables are the same facts, one row per detector or photon source.
 """
 
@@ -20,8 +20,7 @@ AGREEMENT_REQUIRED = 0.98
 class MfdPrepareModel:
     """State and actions of the window (the app reads this, the spec calls it)."""
 
-    def __init__(self, client: Any = None) -> None:
-        self.client = client
+    def __init__(self) -> None:
         self.folder: str = ""
         self.report: str = ""
         self.result: dict[str, Any] = {}
@@ -39,7 +38,7 @@ class MfdPrepareModel:
 
     # -- the actions ------------------------------------------------------------------------------------ #
     def set_folder(self, path: str) -> bool:
-        """Take *path* -- a burst run (``m000.pto/<run>``, from the workspace), or a legacy folder or
+        """Take *path* -- a burst run (``m000.pto/<run>``, from the workspace), or a burst folder or
         ``.bur`` table -- as what to prepare; False if it is none of them."""
         from chisurf.plugins.burst.workspace_io import is_burst_source
         from chisurf.plugins.core.formats.address import canonical_address
@@ -62,24 +61,16 @@ class MfdPrepareModel:
             return
         self.status_text = "Preparing..."
         try:
-            if self.client is not None and getattr(self.client, "_rpc", None) is not None:
-                result = self.client.prepare(self.folder)
-            else:
-                from ..api import prepare_folder
-                from ..api.models import PrepareRequest
+            from ..api import prepare_folder
+            from ..api.models import PrepareRequest
 
-                result = prepare_folder(PrepareRequest(folder=self.folder)).to_dict()
+            result = prepare_folder(PrepareRequest(folder=self.folder)).to_dict()
             if result.get("error"):
                 self.report = f"Error: {result['error']}"
                 self.error = str(result["error"])
                 self.result = {}
-            elif result.get("ok"):
-                payload = result.get("result", result)
-                self.report = payload.get("report", json.dumps(payload, indent=2, default=str))
-                self.result = payload
-                self.window_warnings = [str(w) for w in payload.get("warnings") or []]
             else:
-                self.report = result.get("report", json.dumps(result, indent=2, default=str))
+                self.report = result["report"]
                 self.result = result
                 self.window_warnings = [str(w) for w in result.get("warnings") or []]
         except Exception as exc:  # noqa: BLE001 - shown in the report

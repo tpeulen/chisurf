@@ -1,8 +1,8 @@
 """Toolkit-free asynchronous 2CDE workflow for native and browser hosts.
 
-The same run as the Qt tool's (``gui/tool.py``): result cache and stamp, Stop that
-abandons the run so it does not start by itself again, an explicit Run or Restart
-that forgets the abandonment, and a run when the tool is first shown.
+A result cache and stamp, Stop that abandons the run so it does not start by itself
+again, an explicit Run or Restart that forgets the abandonment, and a run when the
+tool is first shown.
 """
 
 import logging
@@ -103,7 +103,7 @@ class TwoCdeController:
         self.run(force=True)
 
     def auto_run(self):
-        """What the Qt tool does when it is shown: run, unless this exact run was stopped."""
+        """Run when the tool is shown, unless this exact run was stopped."""
         folder = self.model.folder.strip()
         if not folder or not is_burst_source(Path(folder).expanduser()) or self.model.is_running:
             return
@@ -172,9 +172,7 @@ class TwoCdeController:
                 outputs=[Path(p) for p in written],
                 tool="2cde",
             )
-        except (
-            Exception
-        ) as exc:  # the result stands, as in the Qt tool; say why nothing was written
+        except Exception as exc:  # the result stands; say why nothing was written
             logger.warning("Could not write the 2CDE result: %s", exc)
             note = f" (could not write the 2CDE result: {exc})"
         return df, settings["variant"], note

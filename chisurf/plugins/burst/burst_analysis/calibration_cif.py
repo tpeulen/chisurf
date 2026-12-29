@@ -7,7 +7,7 @@ import math
 
 
 def detector_calibration_categories(calibration, setup):
-    """Describe newly computed calibrations; legacy records without a date stay unclaimed."""
+    """Describe the calibration of *setup*; one without a date or a setup name gives nothing."""
     timestamp = calibration.get("calibrated_at")
     name = str((setup or {}).get("setup_name") or "").strip()
     if not timestamp or not name:

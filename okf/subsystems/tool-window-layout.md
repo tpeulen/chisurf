@@ -113,6 +113,10 @@ once and shows what it showed before, the thread ends at its next progress messa
 method that writes one big file or changes a store. The compute sweep reports a job of more than five
 seconds without a Stop (`no stop`).
 
+A model needs observers only when its job reports while it runs: `SnapshotJob` puts its listener into
+`_observers` of the copy, and each `model.notify(...)` moves the model's `status_text` to the busy line
+(the updater's messages). A model without `notify` is merged back and told nothing.
+
 # Texts
 
 - Units in the label, in round brackets: `Bin width (ms)`; also on the axes of images and in the heads of

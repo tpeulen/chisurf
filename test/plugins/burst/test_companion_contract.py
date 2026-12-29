@@ -79,9 +79,9 @@ def test_non_finite_values_become_the_sentinel(tmp_path):
 
 def test_the_burst_plugins_declare_discoverable_companions():
     """Every companion name a burst plugin writes must be discoverable."""
-    from chisurf.plugins.core.formats.fluorescence.legacy_export import COMPANION_ENDINGS
+    from chisurf.plugins.core.formats.fluorescence.burst_folder_export import COMPANION_ENDINGS
 
-    # Every companion directory the one legacy export writes. Sub-populations
+    # Every companion directory the burst folder export writes. Sub-populations
     # are *columns* of the burst row (Tau S0 (green)), not folders of their own —
     # see the state-split MLE — so this list stays short by design.
     declared = list(COMPANION_ENDINGS)

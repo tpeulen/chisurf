@@ -17,7 +17,7 @@ A check builds the plugin's native window in a separate process, on throw-away s
 One row per discovered plugin, built-in and your own. It sorts on any column (click a header, again to reverse), filters from the box above it and lets the header's right-click menu choose the columns.
 
 - Plugin: the plugin's menu path.
-- Status: pass, fail, skipped (blacklisted), Qt only (no native window yet), no GUI, or pending (no sweep has reached it yet).
+- Status: pass, fail, skipped (blacklisted), no GUI, or pending (no sweep has reached it yet).
 - Source: built-in, or user for a plugin in your own plugin directory.
 - Depends on: plugins that must load first; optional ones are counted.
 - Error: the first line of the startup error.

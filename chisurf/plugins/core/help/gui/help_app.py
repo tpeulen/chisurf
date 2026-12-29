@@ -1,9 +1,4 @@
-"""Pure EMTK Help Browser and Documentation Assistant.
-
-Provides an immediate-mode documentation reader, table-of-contents navigator,
-live search, markdown source editor, and AI-grounded Ask Assistant with zero Qt
-dependencies.
-"""
+"""The help window: reader, table of contents, search, source editor and Ask Assistant."""
 
 from __future__ import annotations
 
@@ -838,8 +833,7 @@ class HelpModel:
         self.include_development = False
         self.review_summary = ""
         #: The reader's body size in emtk points: the interface size (emtk's type scale) until
-        #: the reader zooms. Not the Qt ``application_font_size`` -- a Qt point is not an emtk
-        #: point, and a 13 pt body under an 8 pt interface is what made the reader too large.
+        #: the reader zooms.
         self.font_size = ui_font_pt()
         self._review_cache: dict[str, str] = {}
         self.event_queue: Queue[Callable[[], None]] = Queue()
@@ -870,7 +864,7 @@ class HelpModel:
             _LOGGER.warning(f"Failed to build documentation TOC: {e}")
 
     def set_include_development(self, include: bool) -> None:
-        """List architecture notes and module READMEs in the tree too (the Qt *Developer docs*)."""
+        """List architecture notes and module READMEs in the tree too."""
         include = bool(include)
         if include != self.include_development:
             self.include_development = include
@@ -909,7 +903,7 @@ class HelpModel:
         self._history_anchors.append(anchor)
         self.history_idx = len(self.history) - 1
 
-    #: The Qt start page's "Start here" list (same pages, same descriptions).
+    #: The "Start here" list of the start page.
     START_HERE = (
         ("docs/getting_started/what_chisurf_is", "What the program is for"),
         ("docs/getting_started/first_hour", "From the installation to a first result"),
@@ -982,7 +976,7 @@ class HelpModel:
         return ways_in(page.path) if page is not None else ()
 
     def breadcrumb(self) -> list[str]:
-        """Titles of the sections above the open page, as the Qt help shows them."""
+        """Titles of the sections above the open page."""
         if self.current_path is None or self.toc is None:
             return []
         target = str(self.current_path)
@@ -1304,7 +1298,7 @@ class HelpModel:
             self.search_results.clear()
             return
         try:
-            # The Qt browser's ranking (help.api.search): words scored by title, headings,
+            # The ranking (help.api.search): words scored by title, headings,
             # file name and body over the table of contents, each hit with a prose excerpt.
             found = help_search.rank(self.order, q, self._search_index)
             tools = help_search.tool_hits(q, tr)
@@ -1361,7 +1355,7 @@ class HelpModel:
         try:
             from chisurf.plugins.core.help.api.ask import ask as ask_api
 
-            # The text of the answer is the retired Qt panel's (ask_text.compose_answer): the
+            # The text of the answer (ask_text.compose_answer): the
             # pages it was read from as links, bare page paths linked, a flag when no page was
             # opened, the pages it named that do not exist, and a failure with its reason.
             role, resp_text = compose_answer(ask_api(question))
@@ -1794,8 +1788,8 @@ class HelpGui:
         has_children = bool(node.children)
 
         if has_children:
-            # The branch holding the open page opens itself once per page, as the
-            # Qt tree expands to the selected item. `collapsing_header(label, True)`
+            # The branch holding the open page opens itself once per page.
+            # `collapsing_header(label, True)`
             # plus the indent is `tree_node` opened from outside: emtk's tree_node
             # ignores `set_next_item_open`.
             if id(node) in self._reveal_keys:
@@ -2531,7 +2525,6 @@ class HelpGui:
         im.text_disabled(tr("Grounded Q&A from ChiSurf docs"))
         if im.small_button("Provider settings…"):
             if self.provider_settings is None:
-                # (was AISettingsGui, which no longer exists: this button raised ImportError)
                 from chisurf.plugins.ai_settings.gui.app import AISettingsApp
 
                 self.provider_settings = AISettingsApp()
@@ -2636,7 +2629,7 @@ def make_help_app() -> HelpApp:
 
 
 def main() -> None:
-    """Run Help Browser directly via pure EMTK without Qt."""
+    """Open the help window on its own."""
     from emtk.native import main as emtk_main
 
     emtk_main(["--app", "chisurf.plugins.core.help.gui.help_app:make_help_app"])

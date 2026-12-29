@@ -74,15 +74,6 @@ class EditorRpcServer:
             self._thread.join(timeout=2)
             self._thread = None
 
-    def drain_events(self) -> list[dict[str, Any]]:
-        """Return queued document-change events."""
-        events: list[dict[str, Any]] = []
-        while True:
-            try:
-                events.append(self._events.get_nowait())
-            except queue.Empty:
-                return events
-
     def _dispatch(self, method: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         result = dispatch(method, params, store=self.store, runner=self.runner)
         event = result.pop("event", None)

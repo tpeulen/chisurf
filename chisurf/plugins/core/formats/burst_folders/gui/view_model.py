@@ -11,8 +11,8 @@ from chisurf.plugins.core.formats.burst_folders import (
     create_beside_resolver,
     create_mti_resolver,
 )
-from chisurf.plugins.core.formats.fluorescence.burstwise_import import (
-    BurstwiseImportError,
+from chisurf.plugins.core.formats.fluorescence.burst_folder_import import (
+    BurstFolderImportError,
     ImportReport,
     convert_folder,
     parse_mti,
@@ -65,7 +65,7 @@ class BurstwiseImportViewModel:
                 logger.warning("BurstwiseImportViewModel observer failed", exc_info=True)
 
     def load_example(self) -> None:
-        """The demo affordance: the shipped legacy sample folder, inventoried."""
+        """The demo affordance: the shipped sample folder, inventoried."""
         from chisurf.plugins.core.formats.burst_folders.demo import load_into
 
         load_into(self)
@@ -80,7 +80,7 @@ class BurstwiseImportViewModel:
         if folder is not None:
             self.folder = str(folder).strip()
         if not self.folder:
-            raise BurstwiseImportError("No folder path specified")
+            raise BurstFolderImportError("No folder path specified")
 
         inv = scan_folder(self.folder)
         self.inventory = inv
@@ -151,7 +151,7 @@ class BurstwiseImportViewModel:
         """Execute conversion on current or provided folder."""
         target_folder = folder if folder is not None else self.folder
         if not target_folder:
-            raise BurstwiseImportError("No folder path specified for conversion")
+            raise BurstFolderImportError("No folder path specified for conversion")
 
         resolver = self.build_resolver()
         effective_out = out_dir if out_dir is not None else (self.out_dir or None)
@@ -159,7 +159,7 @@ class BurstwiseImportViewModel:
         if not effective_dry and self.inventory is not None:
             missing = self.missing_sources()
             if missing:
-                raise BurstwiseImportError(
+                raise BurstFolderImportError(
                     f"No measurement file for {', '.join(missing)}: bursts without their photons are "
                     "not imported. Give the .mti prefix (old -> new) or put the files beside the folder."
                 )

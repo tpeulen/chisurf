@@ -1,4 +1,4 @@
-"""The editor settings' RPC ports step with the arrow keys and stay in the Qt range."""
+"""The editor settings' RPC ports step with the arrow keys and stay in the range of the form."""
 
 from __future__ import annotations
 
@@ -24,18 +24,18 @@ def step_name(drv, name, code, times=1):
         drv.press(code)
 
 
-def test_rpc_ports_step_with_the_arrows_and_stay_in_the_qt_range(drv):
+def test_rpc_ports_step_with_the_arrows_and_stay_in_the_range(drv):
     model = drv.app.model
     start = model.rpc_cmd_port
     step_name(drv, "rpc_cmd_port", keys.KEY_UP)
     assert model.rpc_cmd_port == start + 1
     model.rpc_pub_port = 1024
     step_name(drv, "rpc_pub_port", keys.KEY_DOWN)
-    assert model.rpc_pub_port == 1024, "the Qt minimum is a floor"
+    assert model.rpc_pub_port == 1024, "the minimum is a floor"
     step_name(drv, "rpc_pub_port", keys.KEY_UP)
     assert model.rpc_pub_port == 1025
     model.rpc_pub_port = 65535
     step_name(drv, "rpc_pub_port", keys.KEY_UP)
-    assert model.rpc_pub_port == 65535, "the Qt maximum is a ceiling"
+    assert model.rpc_pub_port == 65535, "the maximum is a ceiling"
     drv.type_into_name("rpc_cmd_port", "port")
     assert model.rpc_cmd_port == start + 1, "text that is not a number leaves the port"

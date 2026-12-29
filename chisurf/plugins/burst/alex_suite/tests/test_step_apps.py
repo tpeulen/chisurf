@@ -1,4 +1,4 @@
-"""The ALEX Suite's own native step apps (card AS2 and the hub's step apps), operated with real input, no Qt."""
+"""The ALEX Suite's own native step apps (card AS2 and the hub's step apps), operated with real input."""
 
 from __future__ import annotations
 

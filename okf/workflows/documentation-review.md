@@ -140,7 +140,7 @@ there is no such page and none is planned (settings panels, file utilities, game
 | Intensity trace (`intensity_trace`) | Spectroscopy → Single-Molecule → Intensity trace | intro_bursts | intensity_traces | 74_intensity_traces_and_file_tools |  |
 | IRF Estimation (`irf_estimator`) | Spectroscopy → Decay → IRF Estimation | intro_decays | irf_extraction | irf_estimation |  |
 | Kappa2 Distribution (`kappa2_dist`) | Tools → Calculators → Kappa2 Distribution | intro_structure | kappa2_orientation | 61_kappa2_distribution |  |
-| Legacy Export (`legacy_export`) | File → Data → Legacy Export | intro_bursts | legacy_export | 34_exporting_burst_data |  |
+| Burst folder export (`burst_folder_export`) | File → Data → Burst folder export | intro_bursts | burst_folder_export | 34_exporting_burst_data |  |
 | Light Path Simulator (`lightpath_simulator`) | Tools → Calculators → Light Path Simulator | intro_simulation | accurate_fret | 104_lightpath_simulator |  |
 | Lazy Lifetime Analysis (`lltf`) | Spectroscopy → Decay → Lazy Lifetime Analysis | intro_decays | tcspc_lifetime | 76_decay_analysis_tools |  |
 | MaxEnt MEM (`maxent_decay`) | Spectroscopy → Decay → MaxEnt MEM | intro_decays | maximum_entropy | 62_maxent_decay |  |

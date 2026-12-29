@@ -3,7 +3,7 @@
 Each property reads :func:`emtk.fonts.config` and its setter changes one setting with
 :func:`emtk.fonts.update` -- which takes effect on the next frame, everywhere -- and
 then writes the whole block to ``gui.fonts`` (:mod:`chisurf.core.settings.fonts`), so the
-next start applies it too. Qt-free; the form is ``fonts.view.json``.
+next start applies it too. GUI-free; the form is ``fonts.view.json``.
 """
 
 from __future__ import annotations

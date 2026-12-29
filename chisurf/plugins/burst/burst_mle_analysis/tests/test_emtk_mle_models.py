@@ -21,7 +21,7 @@ from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel
 from chisurf.plugins.burst.burst_mle_analysis.gui.native import create_app
 from chisurf.plugins.emtk_test_input import Driver
 
-from .conftest import BURST_TABLE, CHANNEL_SETTINGS, REPO_DATA
+from .conftest import CHANNEL_SETTINGS, REPO_DATA, pack_bursts
 from .test_emtk_mle_no_invented_data import texts
 
 GUI = Path(__file__).parents[1] / "gui"
@@ -197,7 +197,7 @@ def test_the_reader_honours_an_explicit_correction_and_clock(hermetic_env, tmp_p
     shutil.copytree(REPO_DATA, sample, ignore=shutil.ignore_patterns(".DS_Store"))
     session = engine.MleSession()
     session.set_detectors(CHANNEL_SETTINGS["detectors"], CHANNEL_SETTINGS["file_type"])
-    session.add_burst_files([sample / BURST_TABLE])
+    session.add_burst_files(pack_bursts(sample)[:1])
     raw = session.current_tttr()
     definition = copy.deepcopy(session.definition_payload())
     definition.update(

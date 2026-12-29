@@ -42,7 +42,7 @@ there; tick *Advanced* to see the step. On its own the window opens with
 with its bursts on the ChiSurf window and pick the burst run in the **Input** section, or
 press **Load example**. The result keeps one row
 per burst, in order: a burst whose photon file is missing gets a missing-value
-row (zero in the legacy numeric companion), so later bursts do not shift.
+row, so later bursts do not shift.
 
 ```{figure} figures/burst_2cde_native_primary_window.png
 :width: 90%

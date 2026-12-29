@@ -2,7 +2,7 @@
 
 Each histogram is the cut quantity inside the S selection with its Tukey upper fence; the bursts
 right of the fence are removed. The computation is
-:func:`chisurf.core.fluorescence.burst.cleanup.compute_cleanup` (Qt-free); the keep mask and the
+:func:`chisurf.core.fluorescence.burst.cleanup.compute_cleanup` (GUI-free); the keep mask and the
 thresholds are stored beside the bursts (``<run>/cleanup``), where the PDA step reads them.
 """
 

@@ -1,4 +1,4 @@
-"""Qt-free model-manager logic."""
+"""GUI-free model-manager logic."""
 
 from chisurf.plugins.core.model_manager.api.records import (
     ModelRow,

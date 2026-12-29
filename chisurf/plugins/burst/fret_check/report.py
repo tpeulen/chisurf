@@ -75,11 +75,6 @@ def _wrap(parts: list[str], width: int = 96) -> list[str]:
     return lines
 
 
-def _bare(ax):
-    """A text-only cell on emtk with ``set_bare`` (0.1.33+); older emtk hides it."""
-    return ax.set_bare() if hasattr(ax, "set_bare") else ax.hide()
-
-
 def _draw_es_panel(fig, session, row_marginal: int, row_density: int) -> bool:
     """ndX's E/S density with its marginals into the page's rows; True when drawn."""
     import numpy as np
@@ -109,7 +104,7 @@ def _draw_es_panel(fig, session, row_marginal: int, row_density: int) -> bool:
         y_label="Stoichiometry S",
         z_log=True,
         count_labels=False,
-        colorbar_axes=_bare(fig.ax(row_density, 4)),
+        colorbar_axes=fig.ax(row_density, 4).set_bare(),
     )
     # flush: no padding on the sides that meet inside the joint plot
     fig.ax(row_marginal, 0).set_pad(bottom=0, right=0)
@@ -353,7 +348,7 @@ def build_pdf_report(session) -> bytes:
     grid_table = {n: r for r, n in rows}.get("table", 0.0)
 
     # -- header: file, date, the verdict in its colour -----------------------
-    head = _bare(fig.ax(at["header"], 3, span=3))
+    head = fig.ax(at["header"], 3, span=3).set_bare()
     head.set_xlim(0.0, 1.0)
     head.set_ylim(0.0, 1.0)
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -443,7 +438,7 @@ def build_pdf_report(session) -> bytes:
                 fig.ax(r, starts[slot]).set_yticks([0.0, round(hi / 2.0), round(hi)])
 
     # -- the values: every check, the background, the key numbers -------------
-    table = _bare(fig.ax(at["table"], 0, span=6))
+    table = fig.ax(at["table"], 0, span=6).set_bare()
     table.set_xlim(0.0, 1.0)
     table.set_ylim(0.0, 1.0)
     if qc is not None:

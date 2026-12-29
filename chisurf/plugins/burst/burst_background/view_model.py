@@ -1,11 +1,11 @@
-"""Qt-free view-model backing the Burst Background Estimation tool.
+"""GUI-free view-model backing the Burst Background Estimation tool.
 
 :class:`BackgroundViewModel` holds the loaded TTTR files and the per-file,
 per-detector background diagnostics from
 :func:`chisurf.core.fluorescence.burst.background_diagnostics_from_bursts` (the
 inter-photon-time histogram, the fitted background-tail model, and the resulting
 rate in kHz). The detector channel definition comes from the detector editor
-via an injected ``channels_provider`` callable, keeping this model Qt-free. The
+via an injected ``channels_provider`` callable, keeping this model GUI-free. The
 emtk app (``gui/app``) draws it. Mirrors :class:`~...burst_irf_bg.gui.view_model.IrfBackgroundViewModel`.
 """
 
@@ -23,8 +23,6 @@ import numpy as np
 from chisurf.core.fluorescence.burst.background import TAIL_FRACTION
 
 logger = logging.getLogger(__name__)
-
-_VIEW_JSON = pathlib.Path(__file__).parent / "gui" / "background.view.json"
 
 # Stable per-detector colours for the diagnostics traces / bars.
 _COLORS = {
@@ -53,17 +51,9 @@ def det_color(name: str) -> tuple[int, int, int]:
 
 
 class BackgroundViewModel:
-    """State + logic for the Burst Background Estimation tool (no Qt)."""
+    """State + logic for the Burst Background Estimation tool (no GUI toolkit)."""
 
-    def __init__(
-        self,
-        show_channel_definition: bool = True,
-        show_files: bool = True,
-    ) -> None:
-        self.show_channel_definition = bool(show_channel_definition)
-        #: Whether the tool picks its own files. A workflow that has already
-        #: chosen the measurements hides the dock and pushes them in.
-        self.show_files = bool(show_files)
+    def __init__(self) -> None:
         self.files: list[str] = []
 
         # ── the fit, and what it is fitted to ──────────────────────────
@@ -114,25 +104,6 @@ class BackgroundViewModel:
         )
 
         self._observers: list[Callable[[str], None]] = []
-
-    def view_spec(self):
-        """Resolve the view spec, dropping the channels dock when hidden."""
-        from chisurf.core.dataspec import load_view_spec
-
-        spec = load_view_spec(_VIEW_JSON)
-        hidden = set()
-        if not self.show_channel_definition:
-            hidden.add("Detector setup")  # the shell supplies the channels
-        if not self.show_files:
-            hidden.add("Files")  # the shell supplies the files
-        if not hidden:
-            return spec
-        import dataclasses
-
-        root = spec.sections[0]
-        kept = tuple(s for s in root.sections if s.title not in hidden)
-        new_root = dataclasses.replace(root, sections=kept)
-        return dataclasses.replace(spec, sections=(new_root,))
 
     # ── observers ──────────────────────────────────────────────────────
     def add_observer(self, cb: Callable[[str], None]) -> None:
@@ -295,16 +266,14 @@ class BackgroundViewModel:
         if window is not None:
             self.fit_from_ms, self.fit_to_ms = window
             return
-        # Nothing fits -- keep the legacy fraction rule rather than no window,
-        # so the numbers are at worst the ones this tool used to produce.
+        # Nothing fits: the fraction rule instead of no window.
         self.fit_from_ms = float(self.tail_fraction) * self.max_dt_ms
         self.fit_to_ms = self.max_dt_ms
 
     def fit_range(self) -> tuple[float, float] | None:
         """The fit window in ms, or ``None`` while the fraction rule still holds.
 
-        ``None`` before the first estimate, so a headless caller that never
-        touches the window gets exactly the behaviour it had before.
+        ``None`` before the first estimate: the fraction rule applies.
         """
         low, high = float(self.fit_from_ms), float(self.fit_to_ms)
         if low <= 0.0 or high <= low:

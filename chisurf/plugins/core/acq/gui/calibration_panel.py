@@ -102,11 +102,6 @@ def _norm(text: str) -> str:
     return str(text).strip().casefold()
 
 
-def _num_or_empty(value) -> object:
-    """A raw number stays raw; nothing measured renders as a fake zero."""
-    return value
-
-
 class CalibrationPanelModel:
     """The state and the gates behind the panel.
 
@@ -789,20 +784,6 @@ class CalibrationPanelModel:
 
     def clear_limits(self) -> None:
         self.limits = {key: MetricLimits() for key in LIMIT_METRICS}
-
-    def limits_edited(self, record: dict, key: str, value) -> None:
-        metric = str(record.get("key", ""))
-        if metric not in self.limits or key not in ("minimum", "maximum"):
-            return
-        try:
-            number = float(value)
-        except (TypeError, ValueError):
-            return
-        limits = self.limits[metric]
-        self.limits[metric] = MetricLimits(
-            minimum=number if key == "minimum" else limits.minimum,
-            maximum=number if key == "maximum" else limits.maximum,
-        )
 
     def limits_rows(self) -> list[dict]:
         return [

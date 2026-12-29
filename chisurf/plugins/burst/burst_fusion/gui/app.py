@@ -187,7 +187,6 @@ class BurstFusionGui(TourTarget):
 
             target = copy.copy(self.model)
             target.settings = copy.deepcopy(self.model.settings)
-            target._observers = []
         if not self.labels.ready:
             fields = [s for s in labelled(self.fusion_panel.get("sections", []))]
             self.labels.measure([f["label"] for f in fields])
@@ -319,7 +318,7 @@ class BurstFusionGui(TourTarget):
                 {
                     "label": "Export fusion report",
                     "key": "export",
-                    "tip": "Export before/after statistics and the output folder path.",
+                    "tip": "Export before/after statistics and the address of the fused run.",
                 },
             ],
             remember=self.remember,
@@ -542,11 +541,6 @@ class BurstFusionApp(ImApp):
     @property
     def output_folder(self):
         return self.model.written_folder
-
-    def process_bursts(self):
-        if self.controller.running:
-            raise RuntimeError("Fusion is already running.")
-        return self.model.fuse()
 
     def close(self):
         self.controller.close()

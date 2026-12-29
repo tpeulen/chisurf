@@ -922,6 +922,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - UI spec: {src}`chisurf/plugins/core/acq/gui/live_plots.view.json`
 - UI spec: {src}`chisurf/plugins/core/acq/gui/power.view.json`
 - UI spec: {src}`chisurf/plugins/core/acq/gui/record.view.json`
-- UI spec: {src}`chisurf/plugins/core/acq/gui/sim_decay_emtk.view.json`
-- UI spec: {src}`chisurf/plugins/core/acq/gui/sim_setup_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/core/acq/gui/sim_decay.view.json`
+- UI spec: {src}`chisurf/plugins/core/acq/gui/sim_setup.view.json`
 - UI spec: {src}`chisurf/plugins/core/acq/gui/video.view.json`

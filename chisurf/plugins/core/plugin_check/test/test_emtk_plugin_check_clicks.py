@@ -91,12 +91,12 @@ def test_test_all_button_runs_every_plugin_and_the_table_and_status_line_follow(
     assert drv.app.model.running
     painter = wait_done(drv)
     assert drv.app.model.current == drv.app.model.total == 30
-    assert len(stub.calls) == 20  # every third plugin (p00, p03, ...) declares no native window
+    assert len(stub.calls) == 20  # every third plugin (p00, p03, ...) has no window
     shown = painter.strings
     assert "30/30" in shown and any(
         s.startswith("Testing complete: 20 pass, 0 failed") for s in shown
     )
-    assert shown.count("pass") >= 8 and "Qt only" in shown
+    assert shown.count("pass") >= 8 and "no GUI" in shown
 
 
 def test_test_safe_button_checks_only_the_first_ten_with_the_short_timeout(drv):
@@ -475,7 +475,7 @@ def test_the_help_text_names_the_controls_and_its_links_are_live(drv):
         "Skip blacklisted",
         "Delay between plugins",
         "pass",
-        "Qt only",
+        "no GUI",
     ):
         assert word in shown, word
 

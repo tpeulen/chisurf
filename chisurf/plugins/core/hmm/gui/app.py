@@ -1,4 +1,4 @@
-"""Native hidden-Markov-model tool (emtk): forms and tables from ``hmm_emtk.view.json``, implot plots, fits in a snapshot job."""
+"""Native hidden-Markov-model tool (emtk): forms and tables from ``hmm.view.json``, implot plots, fits in a snapshot job."""
 
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ class HmmApp(TourTarget, ImApp):
     def __init__(self, model=None):
         self.model = model or HmmViewModel()
         self.job = SnapshotJob(self.model, stoppable=("run", "run_scan"))
-        spec = json.loads((HERE / "hmm_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "hmm.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1200, 800))
         panels = spec["panels"]
         self.panels = {n: layout_spec(copy.deepcopy(p)) for n, p in panels.items()}
@@ -431,9 +431,6 @@ class HmmApp(TourTarget, ImApp):
         if files:
             self.model.sel_files = files
         self.last_dir = str(settings.get("last_dir", ""))
-
-    def close(self):
-        self.model._observers.clear()
 
 
 def receive_traces(app: HmmApp, payload: dict) -> None:

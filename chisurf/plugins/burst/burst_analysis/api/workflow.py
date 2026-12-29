@@ -1431,10 +1431,6 @@ class BurstWorkflow:
 
         local_paths = [self._fetch(handle) for handle in handles]
 
-        # Pto end to end: the search stores the bursts in the measurement's own
-        # container (the default output) and writes no legacy `.bur` beside it.
-        # Old formats are the exporters' job afterwards (the PTO inspector's
-        # *Export legacy*), not an option of this workflow.
         settings = AnalysisSettings()
         settings.photon_filter = PhotonFilterSettings(
             channels=setup.all_routing_channels(),
@@ -1450,9 +1446,7 @@ class BurstWorkflow:
             min_photons=min_photons, photon_window=photon_window, time_window=time_window
         )
 
-        # Nothing else to create: with no ``output_dir`` the search writes the
-        # container beside each measurement and implies no legacy ``.bur``
-        # beside it (a directory request is what makes the search write one).
+        # With no ``output_dir`` the search writes the container beside each measurement.
         from chisurf.core.fluorescence.burst.streams import gates_record
 
         request = AnalysisRequest(

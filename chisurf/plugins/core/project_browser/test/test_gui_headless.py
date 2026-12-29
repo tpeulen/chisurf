@@ -1,7 +1,6 @@
 """Headless tests of the project browser window, driven on the native emtk app.
 
-Ported from the retired Qt ``ProjectBrowserTool`` (same cases, same fake client and
-deployment): the tree a fake service fills, one click per toolbar button, the in-process
+The tree a fake service fills, one click per toolbar button, the in-process
 services, delete with confirmation, import with collision remap and restore.
 """
 

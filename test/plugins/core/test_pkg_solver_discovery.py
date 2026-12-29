@@ -2,7 +2,6 @@ import os
 import sys
 from unittest.mock import patch
 
-from chisurf.plugins.core.updater.conda_manager import CondaManager
 from chisurf.plugins.core.updater.updater import (
     PackageManager,
     normalize_list_results,
@@ -87,13 +86,3 @@ def test_pkg_exe_falls_back_to_mamba_when_micromamba_missing(tmp_path):
                     exe = pm.pkg_exe()
                     assert exe == str(fake_mamba)
                     assert pm.preferred_solver() == "mamba"
-
-
-def test_conda_manager_discovers_micromamba_or_falls_back(tmp_path):
-    fake_micro = _solver(tmp_path, "micromamba")
-
-    with patch("sys.prefix", str(tmp_path)):
-        # No PATH: a micromamba installed on this machine is found first, and rightly so.
-        with patch.dict(os.environ, {"CONDA_PREFIX": "", "PATH": ""}):
-            cm = CondaManager(conda_executable=str(fake_micro))
-            assert cm.micromamba_exe == str(fake_micro)

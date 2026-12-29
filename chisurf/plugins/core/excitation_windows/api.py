@@ -1,4 +1,4 @@
-"""The plugin's JSON-in, JSON-out functions (RPC, CLI, scripts) over the Qt-free core.
+"""The plugin's JSON-in, JSON-out functions (RPC, CLI, scripts) over the GUI-free core.
 
 >>> from chisurf.plugins.core.excitation_windows import api
 >>> api.detect("measurement.ptu")["kind"]          # doctest: +SKIP

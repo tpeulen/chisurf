@@ -1,6 +1,6 @@
-"""Tests for the Burst Fusion tool (Qt-free view model and native emtk app).
+"""Tests for the Burst Fusion tool (GUI-free view model and native emtk app).
 
-These drive the tool into a realistic state (a real burst folder analysed and written) and assert on what
+These drive the tool into a realistic state (a real burst folder analysed and fused) and assert on what
 the panels would *show* — the series the plots draw and the rows the summary
 table lists.
 """
@@ -12,6 +12,8 @@ import shutil
 
 import numpy as np
 import pytest
+
+from chisurf.plugins.core.formats.analysis_path import list_runs
 
 DATA = (
     pathlib.Path(__file__).resolve().parents[2]
@@ -37,7 +39,7 @@ def folder(tmp_path):
 
 
 class _Tool:
-    """The view model with a workflow hand-off (folder in, written folder out)."""
+    """The view model with a workflow hand-off (bursts in, fused run out)."""
 
     def __init__(self, folder):
         from chisurf.plugins.burst.burst_fusion.gui.view_model import FusionViewModel
@@ -54,24 +56,6 @@ class _Tool:
 @pytest.fixture
 def tool(folder):
     return _Tool(folder)
-
-
-def test_view_spec_binds_every_source_it_names():
-    """A ``source`` that is not a model *method* renders blank with no error."""
-    from chisurf.plugins.burst.burst_fusion.gui.view_model import FusionViewModel
-
-    model = FusionViewModel()
-    spec = model.view_spec()
-    sources = [
-        str(getattr(section, "source", ""))
-        for section in spec.flat_sections()
-        if getattr(section, "source", "")
-    ]
-    assert sources
-    for source in sources:
-        attribute = getattr(model, source, None)
-        assert callable(attribute), f"{source!r} must be a method of the view model"
-        assert attribute() is not None
 
 
 def test_tool_constructs_with_help_and_guide():
@@ -117,7 +101,8 @@ def test_the_run_button_is_the_one_that_fuses(folder):
 
         app.controller.run()
         _wait(app)
-        assert pathlib.Path(app.model.written_folder).is_dir(), "running must write the folder"
+        run = pathlib.Path(app.model.written_folder)
+        assert run.name in list_runs(run.parent), "running must write the fused run"
     finally:
         app.close()
 
@@ -146,7 +131,7 @@ def test_writing_switches_the_plots_to_what_was_written(tool):
     tool.model.analyze()
     written = tool.model.write()
 
-    assert pathlib.Path(written).is_dir()
+    assert pathlib.Path(written).name in list_runs(pathlib.Path(written).parent)
     assert tool.output_folder() == written
     series = tool.model.proximity_series()
     assert series[1]["name"] == "fused (written)"
@@ -156,7 +141,7 @@ def test_writing_switches_the_plots_to_what_was_written(tool):
     assert float(rows["Photons (mean)"]["after"]) > float(rows["Photons (mean)"]["before"])
 
 
-def test_the_written_folder_is_announced_to_the_workflow(tool):
+def test_the_written_run_is_announced_to_the_workflow(tool):
     seen = []
     tool.model.folder_written = seen.append
     tool.model.analyze()

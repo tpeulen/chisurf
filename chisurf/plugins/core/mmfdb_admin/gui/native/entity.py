@@ -1,10 +1,9 @@
 """A generic entity panel: the table, the dictionary form, New / Delete and the per-entity actions.
 
-One class serves the 21 entities of :data:`~..entity_registry.ENTITY_REGISTRY`, as the
-Qt ``EntityDock`` does: the columns and the form come from the entity's
+One class serves the 21 entities of :data:`~..entity_registry.ENTITY_REGISTRY`: the columns and the form come from the entity's
 :class:`~..entity_schema.FieldSpec` list (:func:`~..entity_schema.entity_field_specs`),
 the calls from its RPC namespace (``mmfdb.<rpc>.list/get/save/delete``). An edit is
-saved when the field is committed (the Qt auto-save). A foreign-key cell is a link:
+saved when the field is committed (there is no Save button). A foreign-key cell is a link:
 a double click opens the record it names in its own panel.
 """
 
@@ -299,7 +298,7 @@ class EntityPanel(ExtrasMixin, Panel):
 
     # ── edits ──────────────────────────────────────────────────────────
     def form_committed(self, name: str) -> None:
-        """A field was committed in the form: save the record (the Qt auto-save)."""
+        """A field was committed in the form: save the record."""
         if not self.selected_id or not self.writable or name not in self._by_name:
             return
         data = self.form.data()

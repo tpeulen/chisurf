@@ -1,8 +1,8 @@
 """CLI entry point of the burst-fusion step.
 
-``csc burst-fusion curve`` reports the same-molecule probability of a burst folder and
+``csc burst-fusion curve`` reports the same-molecule probability of a burst run and
 what a threshold would fuse, without writing anything; ``csc burst-fusion fuse``
-writes the fused burst folder. The two share every option, so a threshold can be
+writes the fused run. The two share every option, so a threshold can be
 scanned first and applied second.
 """
 
@@ -19,9 +19,7 @@ from chisurf.plugins.burst.burst_fusion.core.fusion import FusionError
 from chisurf.plugins.burst.workspace_io import plain_errors
 
 
-def _settings(
-    threshold, tau_min, tau_max, bins, min_pairs, max_gap, max_group, per_file, file_type
-):
+def _settings(threshold, tau_min, tau_max, bins, min_pairs, max_gap, max_group, per_file):
     """Build :class:`FusionSettings` from the shared CLI options."""
     return FusionSettings(
         threshold=threshold,
@@ -32,17 +30,15 @@ def _settings(
         max_gap_ms=max_gap,
         max_group=max_group,
         pool_measurements=not per_file,
-        file_type=file_type,
     )
 
 
 def _channel_definition(detectors_file: str | None, setup_name: str | None):
     """Resolve the detector/window definition the fused table is rebuilt from.
 
-    A burst folder written by the current burst selection records this in its own
-    reading manifest and nothing has to be given here. Older folders do not, and
-    then the definition has to come from somewhere: a JSON file, or one of the
-    saved detector setups by name — the same setups the GUI offers.
+    A run records what it was searched with, a burst folder may (``Info/analysis.json``), and
+    then nothing has to be given here. Otherwise the definition comes from a JSON file, or from
+    one of the saved detector setups by name — the same setups the GUI offers.
 
     Returns
     -------
@@ -50,7 +46,7 @@ def _channel_definition(detectors_file: str | None, setup_name: str | None):
         The detectors and the windows record (``tttrlib.micro_time_windows``: the PIE windows,
         the detectors' gates and the channel width they are in -- the file's
         ``micro_time_resolution_ps`` or the setup's reading routine; unknown: raw channels).
-        ``None`` means "use whatever the folder recorded".
+        ``None`` means "use what the run or folder recorded".
     """
     if detectors_file:
         payload = json.loads(pathlib.Path(detectors_file).read_text(encoding="utf-8"))
@@ -136,13 +132,7 @@ def _shared_options(function):
     function = click.option(
         "--per-file",
         is_flag=True,
-        help="Estimate P_same per measurement instead of pooling the folder.",
-    )(function)
-    function = click.option(
-        "--file-type",
-        default="auto",
-        show_default=True,
-        help="TTTR container type of the raw data (the folder's manifest wins).",
+        help="Estimate P_same per measurement instead of one curve for all.",
     )(function)
     return function
 
@@ -167,18 +157,15 @@ def curve(
     max_gap,
     max_group,
     per_file,
-    file_type,
     as_json,
 ):
     """Report P_same and what THRESHOLD would fuse in ANALYSIS_FOLDER.
 
-    ANALYSIS_FOLDER is a run of a measurement container (``m.pto/<run>``) or a legacy burst folder.
+    ANALYSIS_FOLDER is a run of a measurement container (``m.pto/<run>``) or a burst folder.
     """
     from chisurf.plugins.burst.burst_fusion.core.fusion import analyze
 
-    settings = _settings(
-        threshold, tau_min, tau_max, bins, min_pairs, max_gap, max_group, per_file, file_type
-    )
+    settings = _settings(threshold, tau_min, tau_max, bins, min_pairs, max_gap, max_group, per_file)
     result = analyze(pathlib.Path(analysis_folder), settings)
     if as_json:
         click.echo(json.dumps(result.statistics, indent=2, default=str))
@@ -221,18 +208,16 @@ def curve(
 @cli.command()
 @click.argument("analysis_folder", type=BurstTableParam(exists=True))
 @_shared_options
-@click.option("--output", "-o", type=click.Path(), help="Target folder for the fused bursts.")
 @click.option(
     "--data-folder",
     type=click.Path(exists=True, file_okay=False),
-    help="Where the raw measurements live (default: the analysis folder's parent).",
+    help="Where the photon files of a burst folder are (default: beside the folder).",
 )
 @click.option(
     "--detectors",
     "detectors_file",
     type=click.Path(exists=True, dir_okay=False),
-    help="JSON detector/window definition, for a folder written before "
-    "burst analyses recorded their own reading manifest.",
+    help="JSON detector/window definition, for bursts that record none.",
 )
 @click.option(
     "--setup", "setup_name", help="Name of a saved detector setup to use instead of --detectors."
@@ -248,24 +233,22 @@ def fuse(
     max_gap,
     max_group,
     per_file,
-    file_type,
-    output,
     data_folder,
     detectors_file,
     setup_name,
 ):
-    """Write the fused bursts of ANALYSIS_FOLDER: a new run beside a container run
-    (``m.pto/<run>``), a new burst folder for a legacy one."""
+    """Write the fused bursts of ANALYSIS_FOLDER as a new run of the same container.
+
+    ANALYSIS_FOLDER is a run of a measurement container (``m.pto/<run>``) or a burst folder,
+    whose bursts are first stored in the container beside each photon file.
+    """
     from chisurf.plugins.burst.burst_fusion.core.fusion import fuse_folder
 
-    settings = _settings(
-        threshold, tau_min, tau_max, bins, min_pairs, max_gap, max_group, per_file, file_type
-    )
+    settings = _settings(threshold, tau_min, tau_max, bins, min_pairs, max_gap, max_group, per_file)
     detectors, windows = _channel_definition(detectors_file, setup_name)
     result = fuse_folder(
         pathlib.Path(analysis_folder),
         settings,
-        output_folder=output,
         detectors=detectors,
         windows=windows,
         data_folder=data_folder,
@@ -277,7 +260,8 @@ def fuse(
     )
     for stem, counts in result["per_measurement"].items():
         click.echo(f"  {stem}: {counts['bursts_before']} -> {counts['bursts_after']}")
-    click.echo(f"Written to {result['output_folder']}")
+    for run in result["runs"]:
+        click.echo(f"Written to {run}")
     for warning in result.get("warnings") or []:
         click.echo(f"Warning: {warning}", err=True)
 

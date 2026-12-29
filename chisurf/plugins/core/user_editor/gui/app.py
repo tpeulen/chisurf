@@ -2,7 +2,7 @@
 
 The whole form -- actions, the searchable account table, the account fields, the
 status line, the password prompt and the confirmation dialog -- is the view spec
-``users_emtk.view.json`` drawn by :func:`emtk.view_form.draw_sections`. Only what
+``users.view.json`` drawn by :func:`emtk.view_form.draw_sections`. Only what
 a spec cannot express is drawn here: the Markdown details of the selected
 account, the two masked password entries (the spec's ``password`` kind is not
 masked), the Help / Guide buttons and the file dialog of the CSV export. All
@@ -49,7 +49,7 @@ class UserEditorApp(RestsWhenIdle, ImApp):
         self.model.displayed_provider = self.displayed
         #: Fetch the accounts on the first frame.
         self.autoload = autoload
-        spec = json.loads((HERE / "users_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "users.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1200, 800))
         self.panels = {p["name"]: p for p in spec["sections"]}
         self.form = FormState()
@@ -151,7 +151,7 @@ class UserEditorApp(RestsWhenIdle, ImApp):
 
     def _draw_details(self, section: dict, model: Any, state: FormState, width: float) -> None:
         """The ``account_details`` custom section: the edited account as Markdown."""
-        im.markdown(model.details_text(callout=True))
+        im.markdown(model.details_text())
         im.set_item_tooltip(str(section.get("description", "")))
         state.rects["account_details"] = im.get_item_rect()
 
@@ -285,9 +285,8 @@ class UserEditorApp(RestsWhenIdle, ImApp):
         self._last_selected = self.model.selected_key
 
     def close(self) -> None:
-        """Detach the model's observers and forget a typed password."""
+        """Forget a typed password."""
         self.model.password_cancel()
-        self.model._observers.clear()
 
 
 def make_app() -> UserEditorApp:

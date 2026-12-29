@@ -8,12 +8,11 @@ number of fragments, separated by gaps drawn from a known distribution.
 
 It is a **real measurement**, not a shortcut. Photons are written as an ordinary
 ``.ht3`` file with macro times, micro times and routing channels, and the burst
-folder beside it is produced by the *actual* burst search
-(:func:`chisurf.plugins.burst.burst_selection.api.selection.analyze_file`) — not
+run in the container beside it is produced by the *actual* burst search
+(:func:`chisurf.plugins.burst.burst_selection.api.selection.analyze_request`) — not
 by writing the simulator's own burst boundaries into a table. So the fragments in
-the demo folder are fragments because a count-rate search cut them, exactly as on
-a real measurement, and the whole read path (including the reading manifest the
-fused folder needs) is exercised with them.
+the demo are fragments because a count-rate search cut them, exactly as on
+a real measurement, and the whole read path is exercised with them.
 
 What is simulated, and what is not:
 
@@ -100,7 +99,7 @@ DEMO: dict[str, Any] = {
 GREEN_CHANNEL = 0
 RED_CHANNEL = 1
 
-#: Burst-search settings the demo folder is produced with. Deliberately ordinary:
+#: Burst-search settings the demo run is produced with. Deliberately ordinary:
 #: the demo must be split by a search anyone would have run, not by one tuned to
 #: split it.
 SEARCH = {"min_photons": 30, "photon_window": 5, "time_window_ms": 0.5}
@@ -255,26 +254,20 @@ def _write_tttr(stream: dict, path: pathlib.Path, settings: dict):
 
 
 def _run_burst_search(source: pathlib.Path, settings: dict, search: dict) -> pathlib.Path:
-    """Produce the demo's burst folder with the ordinary burst search.
+    """Search the bursts of the demo; the address of the run in the container beside *source*.
 
-    Going through the real search is the point: the fragments in the folder are
-    fragments because a count-rate search cut them, and the folder carries the
-    reading manifest a fused folder is regenerated from — so the demo also shows
-    the path a current burst analysis takes, not a special case.
+    Going through the real search is the point: the fragments are
+    fragments because a count-rate search cut them, and the run records the detectors and
+    windows the fused bursts are regenerated with.
     """
-    from chisurf.plugins.burst.burst_selection.api.models import AnalysisSettings, BurstFilterMode
-    from chisurf.plugins.burst.burst_selection.api.selection import analyze_file
-
-    analysis = source.parent / "burstwise_demo"
-    bur_dir = analysis / "bi4_bur"
-    bur_dir.mkdir(parents=True, exist_ok=True)
+    from chisurf.plugins.burst.burst_selection.api.models import (
+        AnalysisRequest,
+        AnalysisSettings,
+        BurstFilterMode,
+    )
+    from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
 
     analysis_settings = AnalysisSettings()
-    # Explicitly the legacy folder as well as the container. Burst fusion reads
-    # a `bi4_bur/` directory -- that is what the tool is *for*, and what the
-    # demo has to produce for the tour to have anything to open. The default is
-    # the container alone.
-    analysis_settings.output_formats = ["pto", "bur"]
     analysis_settings.burst_detection.min_photons = int(search["min_photons"])
     analysis_settings.burst_detection.photon_window = int(search["photon_window"])
     analysis_settings.burst_detection.time_window = float(search["time_window_ms"]) * 1e-3
@@ -287,19 +280,19 @@ def _run_burst_search(source: pathlib.Path, settings: dict, search: dict) -> pat
     analysis_settings.photon_filter.delta_macro_time_filter.dT_min_active = False
     analysis_settings.photon_filter.max_gap = 4
 
-    analyze_file(
-        source,
-        settings=analysis_settings,
-        filetype="HT3",
-        windows=micro_time_windows(
-            {"prompt": (0, int(settings["micro_time_channels"]))},
-            micro_time_resolution_ps=float(settings["micro_time_resolution"]) * 1e12,
-        ),
-        detectors=demo_detectors(),
-        output_dir=bur_dir,
-        mti_output_dir=analysis,
+    result = analyze_request(
+        AnalysisRequest(
+            files=[str(source)],
+            settings=analysis_settings,
+            filetype="HT3",
+            windows=micro_time_windows(
+                {"prompt": (0, int(settings["micro_time_channels"]))},
+                micro_time_resolution_ps=float(settings["micro_time_resolution"]) * 1e12,
+            ),
+            detectors=demo_detectors(),
+        )
     )
-    return analysis
+    return pathlib.Path(result.output_paths["output_folder"])
 
 
 def demo_detectors() -> dict[str, Any]:
@@ -310,48 +303,25 @@ def demo_detectors() -> dict[str, Any]:
     }
 
 
-def read_demo(folder: str | pathlib.Path) -> dict[str, Any]:
-    """Read the generated measurement, search and truth record for a demo folder."""
-    return json.loads(
-        (pathlib.Path(folder).parent / f"{DEMO_STEM}.json").read_text(encoding="utf-8")
-    )
+def read_demo(run: str | pathlib.Path) -> dict[str, Any]:
+    """The measurement, search and truth record of the demo whose burst run is *run*."""
+    return json.loads(pathlib.Path(run).parent.with_suffix(".json").read_text(encoding="utf-8"))
 
 
 def _cache_is_good(root: pathlib.Path, values: dict, search: dict) -> bool:
-    """Require the requested configuration and every recorded measurement member."""
+    """Require the requested configuration, the photon file as written and the searched bursts."""
     try:
-        cached = read_demo(root / "burstwise_demo")
         source = root / f"{DEMO_STEM}.ht3"
-        folder = root / "burstwise_demo"
-        required = {
-            source.name,
-            f"burstwise_demo/bi4_bur/{DEMO_STEM}.bur",
-            "burstwise_demo/Info/analysis.json",
-            f"burstwise_demo/Info/{DEMO_STEM}.mti",
-        }
-        members = cached["members"]
-        if not isinstance(members, dict):
-            return False
-        if (
-            cached["parameters"] != values
-            or cached["search"] != search
-            or cached["source"] != str(source)
-            or cached["folder"] != str(folder)
-            or not required <= set(members)
-            or cached["bursts"] <= 0
-        ):
-            return False
-        for name, receipt in members.items():
-            member = pathlib.Path(name)
-            if member.is_absolute() or ".." in member.parts:
-                return False
-            data = (root / member).read_bytes()
-            if len(data) == 0 or receipt != {
-                "size": len(data),
-                "sha256": hashlib.sha256(data).hexdigest(),
-            }:
-                return False
-        return isinstance(cached["truth"], dict) and cached["truth"]["search"] == search
+        cached = json.loads(source.with_suffix(".json").read_text(encoding="utf-8"))
+        run = pathlib.Path(cached["folder"])
+        return bool(
+            cached["parameters"] == values
+            and cached["search"] == cached["truth"]["search"] == search
+            and cached["source"] == str(source)
+            and cached["sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
+            and run.parent == source.with_suffix(".pto")
+            and cached["bursts"] == _count_bursts(run) > 0
+        )
     except (OSError, ValueError, KeyError, TypeError):
         return False
 
@@ -363,14 +333,14 @@ def make_demo(
     settings: dict[str, Any] | None = None,
     progress: Callable[[float, str], None] | None = None,
 ) -> pathlib.Path:
-    """Write or reuse a real searched measurement and return its analysis folder.
+    """Write or reuse a real searched measurement and return its burst run.
 
     Parameters
     ----------
     folder : pathlib.Path, optional
         Dedicated cache directory; defaults to :func:`demo_folder`.
     overwrite : bool, optional
-        Regenerate even when configuration and all cached members match.
+        Regenerate even when configuration, photon file and bursts match.
     settings : dict, optional
         Overrides of ``DEMO``; the effective values are recorded with ``SEARCH``.
     progress : callable, optional
@@ -380,17 +350,17 @@ def make_demo(
     Returns
     -------
     pathlib.Path
-        Burst-analysis folder holding ``bi4_bur``. :func:`read_demo` reads its
-        source, truth and search record; every required member has a checksum.
+        The burst run, ``<container>/<run>``. :func:`read_demo` reads its
+        source, truth and search record.
     """
     values = dict(DEMO)
     values.update(settings or {})
     search = dict(SEARCH)
     root = demo_folder() if folder is None else pathlib.Path(folder)
-    source, analysis = root / f"{DEMO_STEM}.ht3", root / "burstwise_demo"
-    record = root / f"{DEMO_STEM}.json"
+    source = root / f"{DEMO_STEM}.ht3"
+    container, record = source.with_suffix(".pto"), source.with_suffix(".json")
     if not overwrite and _cache_is_good(root, values, search):
-        return analysis
+        return pathlib.Path(json.loads(record.read_text(encoding="utf-8"))["folder"])
     root.mkdir(parents=True, exist_ok=True)
 
     def step(fraction: float, message: str) -> None:
@@ -403,9 +373,8 @@ def make_demo(
             except Exception:
                 logger.debug("burst fusion: demo progress reporter failed", exc_info=True)
 
-    owned = (source, source.with_suffix(".pto"), analysis, record)
-    # The ordinary search appends BUR rows. Give it a fresh owned folder, and
-    # retain the previous complete cache until the writer/search both succeed.
+    owned = (source, container, record)
+    # The previous complete cache is kept until the writer and the search both succeeded.
     with tempfile.TemporaryDirectory(prefix=".burst_fusion_", dir=root) as temporary:
         backup = pathlib.Path(temporary)
         moved = []
@@ -424,17 +393,6 @@ def make_demo(
             if n_bursts <= 0:
                 raise RuntimeError("The demonstration burst search produced no bursts")
             truth = dict(stream["truth"], search=search)
-            members = [source, *sorted(generated.rglob("*"))]
-            if source.with_suffix(".pto").is_file():
-                members.append(source.with_suffix(".pto"))
-            receipts = {}
-            for path in members:
-                if path.is_file():
-                    data = path.read_bytes()
-                    receipts[path.relative_to(root).as_posix()] = {
-                        "size": len(data),
-                        "sha256": hashlib.sha256(data).hexdigest(),
-                    }
             result = {
                 "folder": str(generated),
                 "source": str(source),
@@ -443,7 +401,7 @@ def make_demo(
                 "detectors": demo_detectors(),
                 "parameters": values,
                 "search": search,
-                "members": receipts,
+                "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
             }
             record.write_text(json.dumps(result, indent=2), encoding="utf-8")
             if not _cache_is_good(root, values, search):
@@ -451,24 +409,22 @@ def make_demo(
             step(1.0, f"{n_bursts} bursts from {truth['n_molecules']} molecules.")
         except BaseException:
             for path in owned:
-                if path.is_dir():
-                    shutil.rmtree(path)
-                elif path.exists():
-                    path.unlink()
+                path.unlink(missing_ok=True)
             for path in moved:
                 shutil.move(str(backup / path.name), str(path))
             raise
-    logger.info("Burst fusion demo: %d bursts in %s", n_bursts, analysis)
-    return analysis
+    logger.info("Burst fusion demo: %d bursts in %s", n_bursts, generated)
+    return generated
 
 
-def _count_bursts(folder: pathlib.Path) -> int:
-    """Count the bursts the search wrote into a demo folder."""
-    from ..burst_fusion.core.fusion import read_measurements  # noqa: PLC0415
+def _count_bursts(run: pathlib.Path) -> int:
+    """Count the bursts of the demo's run (0 when it cannot be read)."""
+    from chisurf.core.datastore import row_count
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
 
     try:
-        return int(sum(len(frame) for frame in read_measurements(folder).values()))
-    except Exception:  # pragma: no cover - reported as zero rather than raised
+        return int(row_count(read_burst_table(run)))
+    except Exception:  # reported as zero rather than raised
         logger.debug("burst fusion: could not count the demo's bursts", exc_info=True)
         return 0
 

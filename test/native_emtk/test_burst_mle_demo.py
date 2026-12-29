@@ -6,7 +6,7 @@ import numpy as np
 
 
 def test_demo_writes_real_clocked_photons_and_exact_burst_rows(tmp_path):
-    """Read the generated PTU/BUR through the same providers used for measurements."""
+    """Read the generated run through the same providers used for measurements."""
     from chisurf.plugins.burst.burst_mle_analysis.demo import (
         BURST_COUNT,
         BURST_PHOTONS,

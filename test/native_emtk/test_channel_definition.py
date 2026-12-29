@@ -366,9 +366,9 @@ def test_advanced_optical_handoff_keeps_custom_graph_and_unknown_metadata(tmp_pa
 def test_standalone_channel_editor_hover_help_and_populated_narrow_frame(tmp_path):
     from emtk.testing import RecordingPainter
 
-    from chisurf.plugins.core.setup_channel_definition.gui.app import create_app
+    from chisurf.plugins.core.setup_channel_definition.gui.app import make_app
 
-    app = create_app(model=definition(file_path=tmp_path / "setups.json"))
+    app = make_app(model=definition(file_path=tmp_path / "setups.json"))
     try:
         app.io.wall_clock = False
         app.io.delta_time = 0.01
@@ -388,7 +388,7 @@ def test_standalone_channel_editor_hover_help_and_populated_narrow_frame(tmp_pat
         assert ChannelDefinitionWidget.DETECTOR_TITLES["name"][1] in narrow.strings
         assert "Channels" in narrow.strings
         preferences = app.export_settings()
-        restored = create_app()
+        restored = make_app()
         try:
             restored.restore_settings(preferences)
             assert restored.get_settings()["detectors"]["G|G"]["mle_settings"] == {"keep": True}
@@ -403,9 +403,9 @@ def test_a_narrow_host_shows_every_kept_detector_column_whole(tmp_path, width):
     """Short headers in a narrow host: the long ones set the columns' least widths, and the
     table kept scrolling sideways with its last button cell cut, however many columns it dropped."""
     from chisurf.plugins.calculator.phasor_calculator.tests.driving import draw_clip
-    from chisurf.plugins.core.setup_channel_definition.gui.app import create_app
+    from chisurf.plugins.core.setup_channel_definition.gui.app import make_app
 
-    app = create_app(model=definition(file_path=tmp_path / "setups.json"))
+    app = make_app(model=definition(file_path=tmp_path / "setups.json"))
     try:
         painter = draw_clip(app, (width, 900.0))
         buttons = [

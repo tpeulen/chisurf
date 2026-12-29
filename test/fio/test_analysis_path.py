@@ -94,7 +94,6 @@ def _analyse(container, min_photons: int) -> str:
     from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
 
     settings = AnalysisSettings()
-    settings.output_formats = ["pto"]
     settings.photon_filter = PhotonFilterSettings(
         channels=[],
         filter_active=True,
@@ -104,9 +103,7 @@ def _analyse(container, min_photons: int) -> str:
     settings.burst_detection = BurstDetectionSettings(
         min_photons=min_photons, photon_window=10, time_window=1e-3
     )
-    result = analyze_request(
-        AnalysisRequest(files=[str(container)], settings=settings, legacy_output=False)
-    )
+    result = analyze_request(AnalysisRequest(files=[str(container)], settings=settings))
     return result.output_paths["output_folder"]
 
 
@@ -196,18 +193,12 @@ def test_export_is_a_no_op_for_a_container_with_no_analysis(tmp_path: Path):
 
 
 def test_the_container_holds_the_bur_byte_for_byte(tmp_path: Path):
-    """The claim `.pto` has to be able to make about the folder it replaces.
+    """The unpacked `.bur` is the file the burst table of the same search gives.
 
-    Not "the same bursts" — the same *file*. The container stores the `.bur` as
-    that file holds it, interleave and all, under the name it would have had
-    (`<run>/bi4_bur/<stem>.bur`), so unpacking reproduces the folder rather than
-    an approximation of it. Anything less and the two layouts are two formats
-    that have to be kept in step by hand.
-
-    Checked against a folder run of the *same* measurement and settings, not
-    against a stored expectation — an expectation would only pin that the
-    analysis never changes.
+    The container stores the table as that file holds it, interleave and all, under the name
+    it has in a burst folder (`<run>/bi4_bur/<stem>.bur`).
     """
+    from chisurf.core.datastore import store_from_rows
     from chisurf.plugins.burst.burst_selection.api.models import (
         AnalysisRequest,
         AnalysisSettings,
@@ -215,12 +206,12 @@ def test_the_container_holds_the_bur_byte_for_byte(tmp_path: Path):
         DeltaMacroTimeFilterSettings,
         PhotonFilterSettings,
     )
-    from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
+    from chisurf.plugins.burst.burst_selection.api.selection import analyze_file, analyze_request
+    from chisurf.plugins.core.formats.fluorescence.burst import write_dataframe_to_bur
     from chisurf.plugins.core.tttr_to_pto import api as pto_api
 
-    def _settings(formats):
+    def _settings():
         s = AnalysisSettings()
-        s.output_formats = formats
         s.photon_filter = PhotonFilterSettings(
             channels=[],
             filter_active=True,
@@ -232,34 +223,25 @@ def test_the_container_holds_the_bur_byte_for_byte(tmp_path: Path):
         )
         return s
 
-    # The folder way, on the vendor file.
-    folder_dir = tmp_path / "folder"
-    folder_dir.mkdir()
-    (folder_dir / SPC.name).write_bytes(SPC.read_bytes())
-    folder = analyze_request(
-        AnalysisRequest(
-            files=[str(folder_dir / SPC.name)],
-            settings=_settings(["bur"]),
-            legacy_output=True,
-        )
-    )
+    # The table of the vendor file, as a `.bur`.
+    searched = analyze_file(SPC, settings=_settings())
+    want = tmp_path / "m000.bur"
+    write_dataframe_to_bur(store_from_rows(searched.dataframes[str(SPC)]), want)
 
-    # The container way, on the same measurement packed into a `.pto`.
+    # The same measurement packed into a `.pto`.
     pto_dir = tmp_path / "container"
     pto_dir.mkdir()
     (pto_dir / SPC.name).write_bytes(SPC.read_bytes())
     container = pto_api.convert(pto_dir / SPC.name)
-    result = analyze_request(
-        AnalysisRequest(files=[str(container)], settings=_settings(["pto"]), legacy_output=True)
-    )
-    assert result.metadata["n_bursts"] == folder.metadata["n_bursts"]
+    result = analyze_request(AnalysisRequest(files=[str(container)], settings=_settings()))
+    assert result.metadata["n_bursts"] == searched.metadata["n_bursts"]
 
     unpacked = tmp_path / "unpacked"
     pto_api.extract(container, out_dir=unpacked)
 
-    want = Path(folder.output_paths["bur"])
-    got = unpacked / want.relative_to(folder_dir)
-    assert got.exists(), f"the container did not unpack to {want.relative_to(folder_dir)}"
+    run = split_container_path(result.output_paths["output_folder"])[1]
+    got = unpacked / run / "bi4_bur" / "m000.bur"
+    assert got.exists(), sorted(unpacked.rglob("*.bur"))
     assert got.read_text() == want.read_text()
 
 
@@ -285,12 +267,11 @@ def test_the_burst_table_names_the_measurement_not_the_box(tmp_path: Path):
     container = pto_api.convert(source)
 
     settings = AnalysisSettings()
-    settings.output_formats = ["pto"]
     settings.photon_filter = PhotonFilterSettings(channels=[], filter_active=False)
     settings.burst_detection = BurstDetectionSettings(
         min_photons=60, photon_window=10, time_window=1e-3
     )
-    analyze_request(AnalysisRequest(files=[str(container)], settings=settings, legacy_output=False))
+    analyze_request(AnalysisRequest(files=[str(container)], settings=settings))
 
     named = {str(v) for v in np.asarray(read_burst_table(container)["First File"])}
     assert named == {SPC.name}
@@ -328,7 +309,6 @@ def test_a_merged_container_produces_a_sane_burst_table(tmp_path: Path):
     container = pto_api.convert(sorted(tmp_path.glob("*.spc")))
 
     settings = AnalysisSettings()
-    settings.output_formats = ["pto"]
     settings.photon_filter = PhotonFilterSettings(
         channels=[],
         filter_active=True,
@@ -338,9 +318,7 @@ def test_a_merged_container_produces_a_sane_burst_table(tmp_path: Path):
     settings.burst_detection = BurstDetectionSettings(
         min_photons=60, photon_window=10, time_window=1e-3
     )
-    result = analyze_request(
-        AnalysisRequest(files=[str(container)], settings=settings, legacy_output=False)
-    )
+    result = analyze_request(AnalysisRequest(files=[str(container)], settings=settings))
 
     tttr = open_tttr(str(container))
     macro = np.asarray(tttr.macro_times, dtype=np.int64)

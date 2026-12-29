@@ -1,4 +1,4 @@
-"""The dialogs of the native MMFDB Admin, as models a spec panel draws (Qt-free).
+"""The dialogs of the native MMFDB Admin, as models a spec panel draws (GUI-free).
 
 A dialog is an object with a ``title``, the ``spec`` name of the panel of
 ``admin.view.json`` that draws it, and the attributes and actions that panel

@@ -12,7 +12,7 @@ from chisurf import typing
 from chisurf.plugins.core.formats.fluorescence.fcs.definitions import FCSDataset
 
 
-def openCSV(path, filename=None):
+def openCSV(path):
     """
     Read relevant data from a file looking like this:
         [...]
@@ -72,9 +72,6 @@ def openCSV(path, filename=None):
        one correlation curve.
     """
     path = pathlib.Path(path)
-    if filename is not None:
-        warnings.warn("Using `filename` is deprecated.", DeprecationWarning)
-        path = path / filename
     filename = path.name
     # Check if the file is correlation data
     with path.open("r", encoding="utf-8") as fd:

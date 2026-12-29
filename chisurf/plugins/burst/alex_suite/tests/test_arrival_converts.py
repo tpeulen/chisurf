@@ -5,7 +5,7 @@ step cannot silently change the analysis. For µs-ALEX that made **Next skip the
 ran on files whose alternation was still in the macro time, gating on a micro-time of zeros.
 
 So the step converts itself on arrival (:meth:`AlexAlternationModel.set_files`). These pin the two conditions that
-make that safe, on the Qt-free model.
+make that safe, on the GUI-free model.
 """
 
 from __future__ import annotations

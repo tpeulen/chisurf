@@ -1,1 +1,1 @@
-"""Native and lazy compatibility browser GUI surfaces."""
+"""The window of the burst browser."""

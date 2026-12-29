@@ -1,9 +1,7 @@
 """The Batch Analysis wizard app: steps, selection, run numbers, written files, drawing, settings.
 
 The run's expected numbers are known by construction: ``fakes.FakeSession`` answers the k-th fit with
-``tau = 1 + 0.5 k`` and ``chi2r = 1 + 0.05 k`` (see ``planted_rows``). The texts and the selection are
-compared with :class:`~.view_model.BatchViewModel`, the base class :class:`BatchModel` extends. Everything
-runs on temporary settings; the real ``~/.chisurf`` is checked unchanged.
+``tau = 1 + 0.5 k`` and ``chi2r = 1 + 0.05 k`` (see ``planted_rows``). Everything runs on temporary settings; the real ``~/.chisurf`` is checked unchanged.
 """
 
 from __future__ import annotations
@@ -30,7 +28,6 @@ from chisurf.plugins.emtk_hermetic import (  # noqa: F401  (autouse fixtures)
 from ..core import runner
 from ..gui.app import BatchAnalysisApp
 from ..gui.model import STEPS, BatchModel
-from ..gui.view_model import BatchViewModel
 
 PLUGIN = Path(__file__).parent.parent
 BIG, SMALL = (1200, 800), (800, 600)
@@ -53,10 +50,6 @@ def make_files(tmp_path, names=("run_01.sm", "run_02.sm")):
     return out
 
 
-def strip_html(html: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
-
-
 def strip_md(md: str) -> str:
     return re.sub(
         r"\s+", " ", re.sub(r"[#*]", "", re.sub(r"^\d+\.\s+|^- ", "", md, flags=re.M))
@@ -66,23 +59,20 @@ def strip_md(md: str) -> str:
 # -- the steps ----------------------------------------------------------------------------------------------------------- #
 
 
-def spec_steps():
-    spec = json.loads((PLUGIN / "batch.view.json").read_text())
-    return spec["sections"][0]["steps"]
-
-
-def test_the_steps_follow_the_wizard_spec_in_order_with_titles_subtitles_and_conditions():
-    spec = spec_steps()
-    assert [s.title for s in STEPS] == [s["title"] for s in spec]
-    assert [s.subtitle for s in STEPS] == [s["subtitle"] for s in spec]
-    assert [s.complete_when for s in STEPS] == [
-        (s.get("complete_when") or {}).get("attr") for s in spec
-    ]
-    assert len(STEPS) == 5
+def test_every_step_has_its_panel_and_its_condition():
+    panels = {
+        s.get("name") for s in json.loads((PLUGIN / "gui/batch.view.json").read_text())["sections"]
+    }
+    assert [s.title for s in STEPS] == ["Welcome", "Loaded data", "Files & fit", "Run", "Results"]
+    assert {s.id for s in STEPS} <= panels
+    model = BatchModel(session=FakeSession())
+    for step in STEPS:
+        if step.complete_when:
+            assert isinstance(getattr(model, step.complete_when), bool), step.id
 
 
 def test_every_spec_reference_resolves_on_the_model():
-    spec = json.loads((PLUGIN / "gui/batch_emtk.view.json").read_text())
+    spec = json.loads((PLUGIN / "gui/batch.view.json").read_text())
     model = BatchModel(session=FakeSession())
 
     def walk(sections):
@@ -104,42 +94,38 @@ def test_every_spec_reference_resolves_on_the_model():
     walk(spec["sections"])
 
 
-def test_the_completion_marks_follow_the_view_model_conditions(monkeypatch):
-    session = FakeSession()
-    base, native = BatchViewModel(), BatchModel(session=session)
-    monkeypatch.setattr(BatchViewModel, "_fit_client", lambda self: session.client)
+def test_the_completion_marks():
+    model = BatchModel(session=FakeSession())
 
-    def marks(m):
-        return [m.step_complete(i) for i in range(5)] if hasattr(m, "step_complete") else None  # noqa: E731
+    def marks():
+        return [model.step_complete(i) for i in range(5)]
 
     # Welcome is open, a fit exists (Files & fit); the data were not looked at, nothing ran
-    assert marks(native) == [True, False, True, False, False]
-    native.go_to(1)
-    assert marks(native) == [True, True, True, False, False]
-    assert base.fit_selected and native.fit_selected
-    native.selected_fit_name = base.selected_fit_name = "nope"
-    native.refresh_completion()
-    assert not base.fit_selected and not native.fit_selected and native.step_complete(2) is False
-    assert base.has_results is False and native.has_results is False
+    assert marks() == [True, False, True, False, False]
+    model.go_to(1)
+    assert marks() == [True, True, True, False, False]
+    assert model.fit_selected and model.has_results is False
+    model.selected_fit_name = "nope"
+    model.refresh_completion()
+    assert model.fit_index() == -1 and marks() == [True, True, False, False, False]
 
 
-def test_the_welcome_text_is_the_view_models_text():
-    base, native = BatchViewModel(), BatchModel(session=FakeSession())
-    numbered = lambda s: re.sub(r"\s\d\.\s", " ", s)  # noqa: E731  (the list numbers are markup in both)
-    assert numbered(strip_md(native.welcome_md())) == numbered(strip_html(base.welcome_html()))
+def test_the_welcome_text_says_what_a_template_fit_is_for():
+    text = strip_md(BatchModel(session=FakeSession()).welcome_md())
+    assert text.startswith(
+        "Batch Analysis Apply one template fit to many datasets or files in one pass."
+    )
 
 
-def test_the_selection_summary_equals_the_view_models_summary(tmp_path):
-    session = FakeSession()
-    base, native = BatchViewModel(), BatchModel(session=session)
-    base.imported_datasets = lambda: list(session.datasets)
-    for model in (base, native):
-        model.files = make_files(tmp_path)
-        model.selected_dataset_indices = [0, 2]
-        model.selected_fit_name = "Template fit"
-    native.reload_files()
-    q, n = strip_html(base.selection_html()), strip_md(native.selection_md())
-    assert q == n
+def test_the_selection_summary_counts_datasets_and_files(tmp_path):
+    model = BatchModel(session=FakeSession())
+    model.add_paths(make_files(tmp_path))
+    model.selected_dataset_indices = [0, 2]
+    model.selected_fit_name = "Template fit"
+    assert strip_md(model.selection_md()) == (
+        "Ready to run Loaded datasets: 2 Files: 2 Template fit: Template fit"
+    )
+    assert [item.kind for item in model.build_items()] == ["dataset", "dataset", "file", "file"]
 
 
 # -- loaded datasets: the check list -------------------------------------------------------------------------------------- #
@@ -461,7 +447,7 @@ def test_every_control_has_a_tooltip_and_the_spec_describes_every_section():
         inv = emtk_inventory(app, BIG)
         assert inv["controls_without_tooltip"] == [], (i, inv["controls_without_tooltip"])
 
-    spec = json.loads((PLUGIN / "gui/batch_emtk.view.json").read_text())
+    spec = json.loads((PLUGIN / "gui/batch.view.json").read_text())
 
     def walk(sections):
         for s in sections:

@@ -1,6 +1,6 @@
 """What the editor's assistant may do in each mode, what it says, and what it shows of a tool run.
 
-Toolkit-free (moved out of the retired Qt agent panel); the emtk assistant (``gui/chat_app.py``)
+Toolkit-free; the assistant (``gui/chat_app.py``)
 uses it. ``CHAT_ONLY`` has no tools and writes code into the editor; ``CHISURF_TOOLS`` loads
 data, creates and runs fits, edits parameters and exports results; ``FULL_CONTROL`` may also run
 Python in the session and write files, each after the user confirms.

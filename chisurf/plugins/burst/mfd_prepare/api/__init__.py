@@ -5,7 +5,7 @@ smFRET pipeline, and :mod:`chisurf.core.fluorescence.mfd` for the core.
 
 Thin wrappers over :mod:`chisurf.core.fluorescence.mfd.prepare` so the
 preparation core is reachable from a CLI, an RPC client, and a GUI without
-any of them importing the core directly. No Qt, no DB.
+any of them importing the core directly. No GUI, no DB.
 """
 
 from .contract import (

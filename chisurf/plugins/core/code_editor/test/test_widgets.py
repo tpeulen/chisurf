@@ -1,6 +1,6 @@
-"""The code editor window (the emtk app), ported from the retired Qt ``CodeEditor`` widget tests.
+"""The code editor window (the emtk app).
 
-The same behaviours, on ``gui/editor_app.py`` through its model and the emtk ``Driver`` (only
+``gui/editor_app.py`` through its model and the emtk ``Driver`` (only
 drawn text, clicks and keys reach the window).
 """
 

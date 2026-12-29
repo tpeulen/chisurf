@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 METHOD_PREPARE_WORKFLOW = "burst_mle.workflow.prepare"
@@ -20,7 +19,7 @@ def register_services(dispatcher: Any) -> None:
 def list_methods() -> dict[str, str]:
     """Return Burst MLE RPC method descriptions."""
     return {
-        METHOD_PREPARE_WORKFLOW: "Resolve MLE burst files and channel definitions from workflow context.",
+        METHOD_PREPARE_WORKFLOW: "Resolve the burst runs and channel definitions from the workflow context.",
         METHOD_DESCRIBE_CONTRACT: "Return the Burst MLE workflow contract.",
     }
 
@@ -30,22 +29,16 @@ def prepare_workflow_handler(
     bur_files: list[str] | None = None,
     settings: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Resolve MLE inputs from explicit files plus workflow context."""
+    """Resolve the inputs: the burst runs given, else those of the workflow context."""
     try:
         context = workflow_context or {}
-        files = [Path(path) for path in (bur_files or [])]
-        if not files:
-            files = [Path(path) for path in context.get("bur_files", [])]
-        burst_folder = context.get("burst_folder")
-        if not files and isinstance(burst_folder, str):
-            folder = Path(burst_folder)
-            if folder.exists():
-                files = sorted(folder.glob("**/*.bur"))
-
+        runs = list(bur_files or context.get("bur_files") or [])
+        if not runs and context.get("burst_folder"):
+            runs = [context["burst_folder"]]
         return {
             "ok": True,
             "result": {
-                "bur_files": [str(path) for path in files],
+                "bur_files": [str(run) for run in runs],
                 "raw_files": list(context.get("raw_files", [])),
                 "channel_settings": context.get("channel_settings", {}),
                 "mmfdb_artifacts": context.get("mmfdb_artifacts", {}),

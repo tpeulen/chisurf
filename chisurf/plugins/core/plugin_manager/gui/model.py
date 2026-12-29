@@ -1,14 +1,12 @@
-"""Qt-free model of the native plugin manager.
+"""The model of the plugin manager window.
 
-:class:`PluginManagerModel` is the shared :class:`~.view_model.PluginManagerViewModel`
-(discovery rows, the settings working copy, selection, save and revert) plus what
-only the painted window needs: record lists for the two tables that keep their
+:class:`PluginManagerModel` extends :class:`~.view_model.PluginManagerViewModel`
+(discovery rows, the settings working copy, selection, save and revert) by what
+the window needs: record lists for the two tables that keep their
 identity between frames, the in-app dialogs (confirm, notice, rename), the
 icon panel, and the background rescan / install / uninstall.
 
-Nothing here imports Qt, and every file operation goes through the Qt-free
-``api`` package, so the whole manager is testable against a throwaway plugin
-directory.
+Every file operation goes through the ``api`` package.
 """
 
 from __future__ import annotations
@@ -26,7 +24,7 @@ from typing import Any, Callable
 from chisurf.plugins.core.plugin_manager.gui.view_model import PluginManagerViewModel
 
 #: The columns of the plugin table, in display order: ``(record key, header)``.
-#: The rest (Id, Optional, Source, Toolbar, Window state) start hidden and are
+#: The rest (Id, Optional, Source, Window state) start hidden and are
 #: offered by the column picker.
 TABLE_COLUMNS = (
     ("name", "Plugin"),
@@ -137,18 +135,14 @@ class PluginManagerModel(PluginManagerViewModel):
         """Select the plugin with id *key* (a no-op when there is none)."""
         if any(r.plugin_id == key for r in self._rows):
             self._selected_id = key
-            self.notify("selected")
 
     # -- what the details pane shows -------------------------------------
 
     def details_blocks(self) -> list[tuple[str, str]]:
         """The selected plugin as ``(kind, text)`` blocks for the painted pane.
 
-        :meth:`details_text` is the same content as Markdown. The painted Markdown
-        drops the underscores of every second plugin id, and the lists of
-        requirements it adds are the rows of the Dependencies table beside it,
-        so the painted pane draws these blocks as plain text instead: ``title``,
-        ``text``, ``fact``, ``note`` and ``muted``.
+        Plain text, not Markdown, which would drop the underscores of the ids. The kinds are
+        ``title``, ``text``, ``fact``, ``note`` and ``muted``.
         """
         row = self.selected
         if row is None:
@@ -181,17 +175,6 @@ class PluginManagerModel(PluginManagerViewModel):
             )
         return blocks
 
-    # -- the global GUI runtime choice (emtk only) -----------------------
-
-    @property
-    def gui_runtime(self) -> str:
-        """The GUI runtime preference as its label."""
-        return {"auto": "Automatic", "emtk": "EMTK", "qt": "Qt"}[self.gui_mode]
-
-    @gui_runtime.setter
-    def gui_runtime(self, label: str) -> None:
-        self.gui_mode = {"Automatic": "auto", "EMTK": "emtk", "Qt": "qt"}.get(label, "auto")
-
     # -- what the controls may do ----------------------------------------
 
     def enabled(self, name: str) -> bool:
@@ -202,7 +185,7 @@ class PluginManagerModel(PluginManagerViewModel):
             return not self.busy and not self.dialog
         if self.busy or self.dialog or self.icon_open:
             return False
-        if name in ("selected_disabled", "selected_in_toolbar", "selected_statefulness"):
+        if name in ("selected_disabled", "selected_statefulness"):
             return self.selected is not None
         if name in ("move_up", "move_down"):
             return self.selected is not None

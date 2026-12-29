@@ -25,6 +25,7 @@ from chisurf.plugins.burst.burst_selection.api.selection import (
     find_bursts,
 )
 from chisurf.plugins.burst.burst_selection.cli import cli
+from chisurf.plugins.burst.burst_selection.tests.bur_file import write_bur_of
 from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe
 
 DATA_DIR = Path(__file__).resolve().parent / "data" / "bh_spc132_sm_dna"
@@ -35,9 +36,6 @@ STREAM_CHANNELS = [0, 1, 8, 9]
 def real_data_settings() -> AnalysisSettings:
     """Return deterministic settings for the bundled BH SPC example."""
     settings = AnalysisSettings()
-    # Asks for "bur" explicitly: the default is ["pto"], the measurement's own
-    # container, and these tests read the *legacy* companion.
-    settings.output_formats = ["pto", "bur"]
     settings.photon_filter = PhotonFilterSettings(
         channels=STREAM_CHANNELS,
         filter_active=False,
@@ -61,8 +59,7 @@ def real_data_settings() -> AnalysisSettings:
 @pytest.fixture()
 def bur_file(tmp_path: Path) -> Path:
     """Analyze the real BH SPC file and return the generated .bur path."""
-    result = analyze_file(BH_SPC_FILE, settings=real_data_settings(), output_dir=tmp_path)
-    return Path(result.output_paths["bur"])
+    return write_bur_of(BH_SPC_FILE, real_data_settings(), tmp_path)
 
 
 def assert_tables_equal(left, right):
@@ -107,7 +104,7 @@ def test_real_bh_spc_analyze_file_matches_core_burst_dataframe(tmp_path: Path) -
         max_gap=settings.photon_filter.max_gap if settings.photon_filter.use_gap_fill else 0,
     )
     start_stop = drop_short_bursts(start_stop, max(2, settings.burst_detection.min_photons))
-    api_result = analyze_file(BH_SPC_FILE, settings=settings, output_dir=tmp_path)
+    api_result = analyze_file(BH_SPC_FILE, settings=settings)
     core_df = generate_burst_dataframe(
         start_stop=start_stop,
         filename=BH_SPC_FILE,
@@ -128,7 +125,6 @@ def test_real_bh_spc_analyze_file_matches_core_burst_dataframe(tmp_path: Path) -
         "alex_phase": {},
     }
     assert api_result.metadata["n_bursts"] == 1928
-    assert Path(api_result.output_paths["bur"]).exists()
 
 
 def test_real_bh_spc_cli_inspect_uses_generated_bur(bur_file: Path) -> None:

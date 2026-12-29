@@ -6,16 +6,13 @@ comfortable to read, so the column is at most :data:`MAX_TEXT_WIDTH` wide and ce
 :data:`MIN_GUTTER` is kept. The measure follows the window when it narrows: it is computed
 every frame, never frozen at the width the page was first drawn at.
 
-Two figure defects this covers, both carried over from the retired Qt viewer and both
-invisible to a construction test:
+Figures:
 
-* a plot narrower than the reading column was drawn at its own pixel size, so a 470-pixel
-  figure sat in an 860-pixel measure looking like a thumbnail; :func:`figure_size` enlarges it
-  to the column, but never past :data:`MAX_UPSCALE` times its own pixels (a raster figure is just
-  soft beyond that) and never an inline image;
-* there was no way to see a figure bigger than the column, which for a four-panel figure is
-  not big enough to read the axes; :class:`FigureViewer` opens the file's own pixels, fitted,
-  at 100 % or zoomed.
+* :func:`figure_size` enlarges a plot narrower than the reading column to the column, but never
+  past :data:`MAX_UPSCALE` times its own pixels (a raster figure is just soft beyond that) and
+  never an inline image;
+* the column is too narrow to read the axes of a four-panel figure: :class:`FigureViewer` opens
+  the file's own pixels, fitted, at 100 % or zoomed.
 
 Toolkit-free: the viewer is drawn with emtk (``draw``) and tested through its state.
 """

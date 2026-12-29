@@ -224,7 +224,7 @@ def test_the_id_and_status_columns_show_when_there_is_room_and_the_toggles_decid
         shown = table_strings(wide)
         assert (
             "ID" in shown and "Status" in shown and "succeeded" in shown
-        )  # all nine columns fit at 1200 px, as in Qt
+        )  # all nine columns fit at 1200 px
         wide.click("show_id")  # the user hides the ID column
         shown = table_strings(wide)
         assert "ID" not in shown and "Status" in shown and app.show_id is False
@@ -413,7 +413,7 @@ def export_decay(drv, name="decay_export"):
     select(drv, "v2 decay study")
     drv.click("export")
     assert drv.app.dialog is not None and drv.app.file_window.title == "Export Project as .cs.pto"
-    assert any(s.endswith("_v2.cs.pto") for s in drv.draw(2).strings)  # the Qt default file name
+    assert any(s.endswith("_v2.cs.pto") for s in drv.draw(2).strings)  # the proposed file name
     drv.click_text(next(s for s in drv.painter.strings if s.endswith("_v2.cs.pto")))
     drv.select_all()
     drv.type_text(name)

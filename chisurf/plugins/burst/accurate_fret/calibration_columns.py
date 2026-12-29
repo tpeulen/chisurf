@@ -21,11 +21,6 @@ __all__ = ["calibration_columns", "column_for_factor", "factor_for_column", "is_
 
 _DECLARATION = pathlib.Path(__file__).with_name("calibration_columns.yaml")
 
-#: Headers earlier versions wrote, mapped to the factor they held. Kept so a
-#: container written before the schema was anchored still restores: the file on
-#: disk is the thing that cannot be migrated.
-_LEGACY_COLUMNS = {"r0": "r0"}
-
 
 @functools.lru_cache(maxsize=1)
 def calibration_columns() -> tuple[dict, ...]:
@@ -56,12 +51,8 @@ def is_derived(column: str) -> bool:
 
 
 def factor_for_column(column: str) -> str | None:
-    """The calibration factor a column holds, or ``None``.
-
-    Understands the headers older containers used, because a file already
-    written cannot be asked to follow a newer schema.
-    """
+    """The calibration factor a column holds, or ``None``."""
     for spec in calibration_columns():
         if spec["column"] == column:
             return spec["factor"]
-    return _LEGACY_COLUMNS.get(column)
+    return None

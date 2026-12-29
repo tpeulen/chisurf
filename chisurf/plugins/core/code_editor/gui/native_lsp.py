@@ -1,4 +1,4 @@
-"""Optional Python LSP over stdio, with no Qt event-loop dependency."""
+"""Optional Python LSP over stdio."""
 
 from __future__ import annotations
 

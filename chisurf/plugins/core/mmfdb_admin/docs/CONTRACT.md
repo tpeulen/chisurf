@@ -28,7 +28,7 @@ authoritative discoverability list is `manifest.json`; implementation lives in
 | `mmfdb.fret_pairs.*` | 3 | FRET pair list/save/delete. | Mixed read/write/delete. |
 | `mmfdb.pdbx.*` | 2 | PDBx key suggestion and value validation. | Read-only. |
 | `mmfdb.mock_data.populate` | 1 | Populate demonstration/mock MMFDB data. | Writes database state. |
-| `mmfdb.users.*` | 3 | Legacy user list/save/delete. | Mixed read/write/delete. |
+| `mmfdb.users.*` | 3 | User list/save/delete. | Mixed read/write/delete. |
 | `mmfdb.devices.*` | 3 | Device list/save/delete. | Mixed read/write/delete. |
 | `mmfdb.experiment_types.*` | 3 | Experiment-type list/save/delete. | Mixed read/write/delete. |
 | `mmfdb.experiments.*` | 7 | Experiment list/get/save/delete, key-value save, data save/delete. | Mixed read/write/delete. |

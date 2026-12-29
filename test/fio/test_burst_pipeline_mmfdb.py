@@ -18,7 +18,6 @@ from chisurf.plugins.burst.burst_selection.api.mmfdb import BurstMMFDBPipeline
 from chisurf.plugins.burst.burst_selection.api.models import (
     AnalysisRequest,
     AnalysisResult,
-    AnalysisSettings,
 )
 
 
@@ -63,27 +62,6 @@ def _write_input(tmp_path: Path, name: str = "m000.spc") -> Path:
     return path
 
 
-def _write_bur(tmp_path: Path, name: str = "m000.bur") -> Path:
-    """Create a minimal burst table file.
-
-    Parameters
-    ----------
-    tmp_path : Path
-        Temporary directory.
-    name : str
-        File name.
-
-    Returns
-    -------
-    Path
-        Created ``.bur`` path.
-
-    """
-    path = tmp_path / name
-    path.write_text("First Photon\tLast Photon\tNumber of Photons\n0\t10\t11\n")
-    return path
-
-
 def _request(input_path: Path, *, sample_id: str = "", setup_id: str = "") -> AnalysisRequest:
     """Build a registration request for one input file.
 
@@ -102,22 +80,22 @@ def _request(input_path: Path, *, sample_id: str = "", setup_id: str = "") -> An
         Request with deterministic settings.
 
     """
-    request = AnalysisRequest(files=[str(input_path)], settings=AnalysisSettings(output_formats=[]))
+    request = AnalysisRequest(files=[str(input_path)], store=False)
     request.mmfdb.enabled = True
     request.mmfdb.sample_id = sample_id
     request.mmfdb.setup_id = setup_id
     return request
 
 
-def _result(input_path: Path, *, bur_path: Path | None = None) -> AnalysisResult:
+def _result(input_path: Path, *, container: Path | None = None) -> AnalysisResult:
     """Build a synthetic analysis result for one input file.
 
     Parameters
     ----------
     input_path : Path
         Input TTTR file path.
-    bur_path : Path, optional
-        Per-file burst output path.
+    container : Path, optional
+        The container the bursts were written into.
 
     Returns
     -------
@@ -126,8 +104,8 @@ def _result(input_path: Path, *, bur_path: Path | None = None) -> AnalysisResult
 
     """
     normalized = str(input_path.resolve())
-    output_paths_by_file = {normalized: {"bur": str(bur_path)}} if bur_path else {normalized: {}}
-    output_paths = {"bur": str(bur_path)} if bur_path else {}
+    output_paths = {"pto": str(container)} if container else {}
+    output_paths_by_file = {normalized: dict(output_paths)}
     return AnalysisResult(
         files=[str(input_path)],
         dataframes={
@@ -142,10 +120,9 @@ def _result(input_path: Path, *, bur_path: Path | None = None) -> AnalysisResult
 def test_registers_raw_input_when_source_missing(db, tmp_path: Path) -> None:
     """Pipeline registers one raw input artifact when no source ID is supplied."""
     input_path = _write_input(tmp_path)
-    bur_path = _write_bur(tmp_path)
 
     registration = BurstMMFDBPipeline(db, session=db.test_session).register_run(
-        _request(input_path), _result(input_path, bur_path=bur_path)
+        _request(input_path), _result(input_path)
     )
 
     assert registration.input_artifacts[str(input_path.resolve())]
@@ -157,35 +134,42 @@ def test_registers_raw_input_when_source_missing(db, tmp_path: Path) -> None:
 def test_reuses_source_artifact_without_duplicate_raw_input(db, tmp_path: Path) -> None:
     """Caller-provided source artifacts are reused instead of duplicated."""
     input_path = _write_input(tmp_path)
-    bur_path = _write_bur(tmp_path)
     source_id = register_raw_measurement(str(input_path), db=db, session=db.test_session)
     request = _request(input_path)
     request.mmfdb.source_artifact_ids = {str(input_path.resolve()): source_id}
 
     registration = BurstMMFDBPipeline(db, session=db.test_session).register_run(
-        request, _result(input_path, bur_path=bur_path)
+        request, _result(input_path)
     )
 
     assert registration.input_artifacts[str(input_path.resolve())] == source_id
     assert len(db.list_artifacts(artifact_kind="raw_measurement")) == 1
 
 
-def test_registers_burst_table_artifact_for_bur_output(db, tmp_path: Path) -> None:
-    """Per-file ``.bur`` outputs register as burst_table artifacts."""
+def test_registers_the_table_and_its_container(db, tmp_path: Path) -> None:
+    """The container is stored too: ndX opens it from the database as a file."""
     input_path = _write_input(tmp_path)
-    bur_path = _write_bur(tmp_path)
+    container = tmp_path / "m000.pto"
+    container.write_bytes(b"container")
 
     registration = BurstMMFDBPipeline(db, session=db.test_session).register_run(
-        _request(input_path), _result(input_path, bur_path=bur_path)
+        _request(input_path), _result(input_path, container=container)
     )
-    artifact = db.get_artifact(registration.burst_table_artifacts[str(input_path.resolve())])
+    key = str(input_path.resolve())
+    table = db.get_artifact(registration.burst_table_artifacts[key])
+    stored = db.get_artifact(registration.container_artifacts[key])
 
-    assert artifact["artifact_kind"] == "burst_table"
-    assert artifact["data_format"] == "bur"
+    assert (table["artifact_kind"], table["data_format"]) == ("burst_table", "bur")
+    assert (stored["artifact_kind"], stored["data_format"]) == ("processed_data", "pto")
+    opened = Path(db.open_dataset(registration.container_artifacts[key]))
+    try:
+        assert opened.suffix == ".pto" and opened.read_bytes() == b"container"
+    finally:
+        opened.unlink()
 
 
-def test_registers_native_bur_table_from_rows_when_no_bur_path(db, tmp_path: Path) -> None:
-    """In-memory burst rows use the same interoperable TSV format as ``.bur`` files."""
+def test_registers_burst_rows_as_a_delimited_table(db, tmp_path: Path) -> None:
+    """Burst rows are stored in the text form of ``.bur`` files."""
     input_path = _write_input(tmp_path)
 
     registration = BurstMMFDBPipeline(db, session=db.test_session).register_run(
@@ -327,13 +311,12 @@ def test_two_input_files_keep_per_file_output_paths(
 
     def fake_analyze_file(path: str, **kwargs: object) -> AnalysisResult:
         normalized = str(Path(path).resolve())
-        bur_path = tmp_path / f"{Path(path).stem}.bur"
-        bur_path.write_text("First Photon\tLast Photon\n0\t1\n")
+        container = tmp_path / f"{Path(path).stem}.pto"
         return AnalysisResult(
             files=[str(path)],
             dataframes={str(path): [{"First Photon": 0, "Last Photon": 1}]},
-            output_paths={"bur": str(bur_path)},
-            output_paths_by_file={normalized: {"bur": str(bur_path)}},
+            output_paths={"pto": str(container)},
+            output_paths_by_file={normalized: {"pto": str(container)}},
             metadata={"n_photons": 1, "n_selected": 1, "n_bursts": 1},
         )
 
@@ -342,13 +325,13 @@ def test_two_input_files_keep_per_file_output_paths(
     result = selection_module.analyze_request(
         AnalysisRequest(
             files=[str(first), str(second)],
-            settings=AnalysisSettings(output_formats=["bur"]),
+            store=False,
             output_dir=str(tmp_path),
         )
     )
 
-    assert result.output_paths_by_file[str(first.resolve())]["bur"].endswith("first.bur")
-    assert result.output_paths_by_file[str(second.resolve())]["bur"].endswith("second.bur")
+    assert result.output_paths_by_file[str(first.resolve())]["pto"].endswith("first.pto")
+    assert result.output_paths_by_file[str(second.resolve())]["pto"].endswith("second.pto")
 
 
 def test_selected_setup_derives_setup_id_when_empty(db, tmp_path: Path, monkeypatch) -> None:

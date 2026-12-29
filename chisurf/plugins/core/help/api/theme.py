@@ -1,25 +1,16 @@
 """Colours and typography for rendered help pages.
 
-The help browser paints HTML into a Qt rich-text widget, and that widget does
-not inherit the application stylesheet the way an ordinary widget does: unless
-the page says otherwise it is black text on white, which is exactly what the
-screenshots of ChiSurf's dark theme showed — a bright rectangle in a dark
-window.
-
-So the page carries its own colours, taken from the colours the application is
-actually running with: :func:`from_tokens` reads emtk's palette tokens
-(:mod:`emtk.style`, which an application re-themes with ``use_palette``), and
-:func:`from_colours` takes any background/text pair -- a Qt host converts its
-widget palette to that pair itself, so this module imports no toolkit.
+A rendered page (``help.docs.read``, ``csc help render``) carries its own colours:
+:func:`from_tokens` reads emtk's palette tokens (:mod:`emtk.style`, which an
+application re-themes with ``use_palette``), and :func:`from_colours` takes any
+background/text pair.
 Everything the renderer needs to colour is named here once: body text,
 headings, links, code, the rules and the admonition boxes. The maths renderer
 takes ``text`` from the same object, so a formula is the colour of the sentence
 it sits in rather than always black.
 
-Qt's rich-text engine implements a subset of CSS 2.1. The stylesheet below
-sticks to what it honours — colour, background, font, margins, padding, borders
-and text alignment — because anything else is silently ignored rather than
-reported.
+The stylesheet below keeps to colour, background, font, margins, padding, borders
+and text alignment, which every HTML viewer knows.
 """
 
 from __future__ import annotations
@@ -178,10 +169,6 @@ body {{
   font-size: {font_size}pt;
   color: {theme.text};
   background-color: {theme.background};
-  /* Qt's rich-text engine applies ``line-height`` to the *line box*, not to
-     the font, so a value tuned by eye in a browser reads far looser here: 148%
-     put nearly two blank lines' worth of air between every pair of lines and
-     a page of prose barely filled the window. */
   line-height: 122%;
 }}
 h1 {{ font-size: {font_size + 7.5:.1f}pt; color: {theme.heading}; margin: 2px 0 8px 0; }}
@@ -205,9 +192,7 @@ pre {{
   color: {theme.text};
   padding: 8px;
   margin: 8px 0;
-  /* Qt scrolls the *document*, not the block: one long command line would put
-     a horizontal scrollbar under the whole page and slide every paragraph on
-     it sideways with the code. Wrapping keeps the page still. */
+  /* One long command line must not make the whole page wider: it wraps. */
   white-space: pre-wrap;
 }}
 pre code {{ background-color: {theme.code_background}; color: {theme.text}; }}

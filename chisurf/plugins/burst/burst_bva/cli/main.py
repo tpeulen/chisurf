@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import pathlib
 from dataclasses import asdict
 
@@ -18,7 +17,6 @@ from chisurf.plugins.burst.burst_bva.core.computation import (
     write_bva_container,
 )
 from chisurf.plugins.burst.workspace_io import plain_errors
-from chisurf.plugins.core.formats.address import split_address
 
 
 @click.group(name="bva")
@@ -54,14 +52,12 @@ def cli():
 )
 @click.option("--window-length", default=0.01, type=float, help="Minimum window length (s)")
 @click.option("--photons-per-slice", default=10, type=int, help="Photons per slice")
-@click.option("--output", "-o", type=click.Path(), help="Output directory for bv4 files")
 @click.option(
     "--fold-alternation/--no-fold-alternation",
     default=True,
     show_default=True,
     help="µs-ALEX: time windows on the folded clock (no effect on PIE/TCSPC).",
 )
-@click.option("--save-settings", is_flag=True, help="Save settings to bv4/bva_settings.json")
 @plain_errors(FretPairMissing)
 def compute(
     analysis_folder,
@@ -76,13 +72,11 @@ def compute(
     micro_time_resolution_ps,
     window_length,
     photons_per_slice,
-    output,
-    save_settings,
     fold_alternation,
 ):
     """Run BVA analysis on burst data in ANALYSIS_FOLDER.
 
-    ANALYSIS_FOLDER is a run of a measurement container (``m.pto/<run>``) or a legacy burst folder.
+    ANALYSIS_FOLDER is a run of a measurement container (``m.pto/<run>``) or a burst folder.
     Channels and micro-time gates are the ones the run was searched with; an option given here
     wins.
     """
@@ -94,9 +88,6 @@ def compute(
         raise click.Abort()
 
     af = pathlib.Path(analysis_folder)
-    out_dir = pathlib.Path(output) if output else af / "bv4"
-    if save_settings and not output and split_address(str(af))[0] is not None:
-        raise click.UsageError("--save-settings on a container run needs --output")
 
     from chisurf.plugins.burst.workspace_io import run_fret_streams
 
@@ -167,17 +158,6 @@ def compute(
     n_valid = int((numeric_column(df_v, "SD(Proximity Ratio)") > 0.0).sum())
     click.echo(f"Valid bursts (Std > 0): {n_valid} / {row_count(df_v)} total")
 
-    source = out_dir.parent if output else af
-    click.echo(f"Writing the BVA result into the measurement containers (from {source}) ...")
-    write_bva_container(df_v, parameters=asdict(settings), analysis_folder=source)
-
-    if save_settings:
-        settings_path = out_dir / "bva_settings.json"
-        out_dir.mkdir(parents=True, exist_ok=True)
-        from chisurf.plugins.burst.burst_bva.api.serialization import to_jsonable
-
-        with open(settings_path, "w", encoding="utf-8") as f:
-            json.dump(to_jsonable(settings), f, indent=4)
-        click.echo(f"Settings saved to {settings_path}")
-
+    click.echo("Writing the BVA result into the measurement containers ...")
+    write_bva_container(df_v, parameters=asdict(settings), analysis_folder=af)
     click.echo("Done")

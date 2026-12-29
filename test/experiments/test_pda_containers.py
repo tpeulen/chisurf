@@ -23,12 +23,14 @@ SPC = DATA / "data" / "bh_spc132_sm_dna" / "m000.spc"
 
 
 def make_measurement(root: Path):
-    """A container with a real burst run, the same search's legacy .bur, and a lone vendor copy."""
+    """A container with a real burst run, the same search as a .bur, and a lone vendor copy."""
     sys.path.insert(0, str(DATA))
     from test_api import real_data_settings
 
+    from chisurf.core.datastore import store_from_rows
     from chisurf.plugins.burst.burst_selection.api.models import AnalysisRequest
     from chisurf.plugins.burst.burst_selection.api.selection import analyze_file, analyze_request
+    from chisurf.plugins.core.formats.fluorescence.burst import write_dataframe_to_bur
     from chisurf.plugins.core.formats.fluorescence.burst_tree import list_runs
     from chisurf.plugins.core.tttr_to_pto.api import convert
 
@@ -36,15 +38,15 @@ def make_measurement(root: Path):
     pto = convert(root / "m000.spc")
     settings = real_data_settings()
     settings.photon_filter.filter_active = True
-    settings.output_formats = ["pto"]
     analyze_request(AnalysisRequest(files=[str(pto)], settings=settings))
-    legacy = root / "legacy"
-    settings.output_formats = ["bur"]
-    analyze_file(str(root / "m000.spc"), settings=settings, output_dir=legacy)
+    found = analyze_file(root / "m000.spc", settings=settings)
+    bur = root / "folder" / "m000.bur"
+    bur.parent.mkdir()
+    write_dataframe_to_bur(store_from_rows(found.dataframes[str(root / "m000.spc")]), bur)
     alone = root / "alone" / "a" / "b"
     alone.mkdir(parents=True)
     shutil.copy(SPC, alone / "m000.spc")  # no burst folder within reach
-    return pto, list_runs(pto)[-1], legacy / "m000.bur", alone / "m000.spc"
+    return pto, list_runs(pto)[-1], bur, alone / "m000.spc"
 
 
 @pytest.fixture(scope="module")
@@ -70,7 +72,7 @@ def _s1s2(group):
     return np.asarray(group[0].pda["s1s2"])
 
 
-def test_a_burst_run_reads_exactly_the_bursts_of_the_legacy_table(measured):
+def test_a_burst_run_reads_exactly_the_bursts_of_the_bur_table(measured):
     from chisurf.core.experiments.pda2c.inputs import burst_run_slices, read_bur_bursts
 
     pto, run, bur, vendor = measured

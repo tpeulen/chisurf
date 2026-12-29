@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from chisurf.plugins.burst.burst_fusion.gui.app import create_app
+from chisurf.plugins.core.formats.analysis_path import list_runs
 
 
 def test_rendered_native_factories_without_qt():
@@ -83,8 +84,8 @@ def test_native_fusion_real_photons_handoff_settings_report(tmp_path, caplog):
         app.controller._future.result(timeout=30)
         app.controller.poll()
         assert len(outputs) == 1
-        assert Path(outputs[0]).is_dir()
-        assert list(Path(outputs[0]).glob("bi4_bur/*.bur"))
+        assert list_runs(raw / "m000.pto") == ["bursts", "bursts fused p0.50"]
+        assert outputs == [str(raw / "m000.pto" / "bursts fused p0.50")]
         report = tmp_path / "report.json"
         app.controller.export_summary(report)
         assert json.loads(report.read_text())["output_folder"] == outputs[0]

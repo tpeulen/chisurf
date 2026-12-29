@@ -110,10 +110,8 @@ def analyze_files_handler(
     settings: dict[str, Any] | None = None,
     output_dir: str | None = None,
     container_dirs: dict[str, str] | None = None,
-    legacy_output: bool = False,
-    legacy_output_folder_name: str | None = None,
+    store: bool = True,
     selected_setup: str | None = None,
-    legacy_parameters: dict[str, Any] | None = None,
     mmfdb: dict[str, Any] | None = None,
     mmfdb_db: MMFDBClientBase | None = None,
     mmfdb_session: SessionContext | None = None,
@@ -136,17 +134,13 @@ def analyze_files_handler(
     settings : dict, optional
         JSON-compatible analysis settings.
     output_dir : str, optional
-        Output directory for generated ``.bur`` files.
+        Folder the measurement containers are written into; default beside the files.
     container_dirs : dict, optional
         Per input file, the folder its measurement container goes into.
-    legacy_output : bool
-        If ``True``, write the legacy burstwise folder layout.
-    legacy_output_folder_name : str, optional
-        Legacy output folder name. If omitted, the API derives it from settings.
+    store : bool
+        Whether the bursts are written into the containers; ``False`` searches only.
     selected_setup : str, optional
-        Detector setup name stored in the legacy Info metadata.
-    legacy_parameters : dict, optional
-        Additional legacy Info metadata.
+        Name of the detector setup, recorded in MMFDB.
     mmfdb : dict, optional
         MMFDB archival context.
     progress_callback : callable, optional
@@ -176,10 +170,8 @@ def analyze_files_handler(
                 "settings": settings or {},
                 "output_dir": output_dir,
                 "container_dirs": container_dirs or {},
-                "legacy_output": legacy_output,
-                "legacy_output_folder_name": legacy_output_folder_name,
+                "store": store,
                 "selected_setup": selected_setup,
-                "legacy_parameters": legacy_parameters or {},
                 "mmfdb": mmfdb or {},
             }
         )
@@ -214,9 +206,7 @@ def store_results_handler(
     output_dir: str | None = None,
     container_dirs: dict[str, str] | None = None,
     selected_setup: str | None = None,
-    legacy_parameters: dict[str, Any] | None = None,
     channel_settings: dict[str, Any] | None = None,
-    **_ignored: Any,
 ) -> dict[str, Any]:
     """Write the bursts of a finished search that wrote nothing into the containers.
 
@@ -225,9 +215,9 @@ def store_results_handler(
     files : list of str
         TTTR file paths (the search's).
     result : dict
-        The search's result (``analyze_files`` with an empty ``output_formats``).
-    filetype, windows, detectors, settings, output_dir, container_dirs, selected_setup, legacy_parameters
-        The request the search ran with, its ``output_formats`` now ``["pto"]``.
+        The search's result (``analyze_files`` with ``store`` off).
+    filetype, windows, detectors, settings, output_dir, container_dirs, selected_setup, channel_settings
+        The request the search ran with.
 
     Returns
     -------
@@ -246,7 +236,6 @@ def store_results_handler(
                 "output_dir": output_dir,
                 "container_dirs": container_dirs or {},
                 "selected_setup": selected_setup,
-                "legacy_parameters": legacy_parameters or {},
             }
         )
         return service_success(store_results(request, result))

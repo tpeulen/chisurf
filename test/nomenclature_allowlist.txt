@@ -13,8 +13,7 @@ hdf5                chisurf/core/experiments/pda2c/inputs.py  7  # HDF5 still wr
 hdf5                chisurf/plugins/core/formats/fluorescence/burst.py  5  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
 detector            chisurf/plugins/core/formats/fluorescence/burst_companion.py  1  # detector: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
 detector            chisurf/plugins/core/formats/fluorescence/burst_container.py  1  # detector: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
-hdf5                chisurf/plugins/core/formats/fluorescence/burst_states.py  3  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
-detector            chisurf/plugins/core/formats/fluorescence/burstwise_import.py  1  # read side: legacy headers of external burst files, mapped on read
+detector            chisurf/plugins/core/formats/fluorescence/burst_folder_import.py  1  # read side: legacy headers of external burst files, mapped on read
 hdf5                chisurf/plugins/core/formats/fluorescence/imaging_container.py  2  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
 hdf5                chisurf/plugins/core/formats/fluorescence/photons.py  4  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
 hdf5                chisurf/plugins/core/formats/pto.py  2  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
@@ -49,29 +48,19 @@ hdf5                chisurf/emtk/channel_definition.py  2  # HDF5 still written/
 hdf5                chisurf/emtk/fit_pages/pages/fitinfo.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 polarisation        chisurf/emtk/fit_pages/pages/table_plot_emtk.py  2  # false positive: a symbol table / a table-scope button, not polarisation
 detector            chisurf/plugins/burst/alex_suite/api/histograms.py  1  # detector: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
-hdf5                chisurf/plugins/burst/bid_to_analysis/README.md  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
-hdf5                chisurf/plugins/burst/bid_to_analysis/__init__.py  2  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
-hdf5                chisurf/plugins/burst/bid_to_analysis/manifest.json  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 polarisation        chisurf/plugins/burst/burst_analysis/sample_session.py  1  # polarisation: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
 detector_word       chisurf/plugins/burst/burst_analysis/gui/guide.json  1  # detector_word: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
 polarisation        chisurf/plugins/burst/burst_analysis/samples.py  3  # polarisation: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
-hdf5                chisurf/plugins/burst/burst_fusion/gui/controller.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/burst/burst_gs/gui/view_model.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/burst/burst_h2mm/backend/services.py  2  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/burst/burst_h2mm/core/export.py  2  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/burst/burst_h2mm/examples/generate_example_data.py  4  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 range               chisurf/plugins/burst/burst_h2mm/gui/model.py  1  # a value interval or id join, not a data range
-bg                  chisurf/plugins/burst/burst_irf_bg/gui/irf_bg_results_emtk.view.json  1  # n_bg is the results table's column key (stored); rename with its readers, follow-up
+bg                  chisurf/plugins/burst/burst_irf_bg/gui/irf_bg_results.view.json  1  # n_bg is the results table's column key (stored); rename with its readers, follow-up
 bg                  chisurf/plugins/burst/burst_irf_bg/gui/view_model.py  3  # n_bg is the results table's column key (stored); rename with its readers, follow-up
 polarisation        chisurf/plugins/burst/burst_mle_analysis/engine.py  1  # polarisation: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
-hdf5                chisurf/plugins/burst/burst_selection/api/mmfdb.py  4  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
-hdf5                chisurf/plugins/burst/burst_selection/api/models.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
+hdf5                chisurf/plugins/burst/burst_selection/api/mmfdb.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/burst/burst_selection/api/transformer.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
-hdf5                chisurf/plugins/burst/burst_selection/docs/CONTRACT.md  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
-hdf5                chisurf/plugins/burst/burst_selection/docs/INSTRUCTION_GUI_VERIFICATION.md  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
-hdf5                chisurf/plugins/burst/burst_selection/docs/INSTRUCTION_HDF5_ZIP_TESTS.md  5  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
-hdf5                chisurf/plugins/burst/burst_selection/docs/INSTRUCTION_TTTRLIB_BURSTFILTER.md  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
-hdf5                chisurf/plugins/burst/burst_selection/docs/REFERENCE_IMPLEMENTATION.md  3  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 detector            chisurf/plugins/burst/burst_selection/gui/adapter.py  1  # detector: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
 detector            chisurf/plugins/core/formats/burst_folders/sample.py  12  # read side: legacy headers of external burst files, mapped on read
 polarisation_ident  chisurf/plugins/burst/fret_check/pipeline.py  4  # code identifier (i_par, n_perp, par/perp keys); rename is not local, follow-up
@@ -248,7 +237,7 @@ bg                  modules/ndxplorer/ndxplorer/settings/curve_equations.yaml  6
 detector            okf/architecture/declarative-analysis-definitions.md  1  # OKF concept prose written before the rule; port when the concept is next touched
 polarisation        okf/design/2026-10-30-acquisition-ux.md  1  # OKF concept prose written before the rule; port when the concept is next touched
 polarisation        okf/design/2026-10-30-owner-instructions.md  1  # OKF concept prose written before the rule; port when the concept is next touched
-hdf5                okf/plugins/burst.md  5  # OKF concept prose written before the rule; port when the concept is next touched
+hdf5                okf/plugins/burst.md  4  # OKF concept prose written before the rule; port when the concept is next touched
 polarisation        okf/plugins/burst.md  1  # OKF concept prose written before the rule; port when the concept is next touched
 range               okf/plugins/burst.md  1  # OKF concept prose written before the rule; port when the concept is next touched
 detector            okf/plugins/chimol-web.md  1  # OKF concept prose written before the rule; port when the concept is next touched

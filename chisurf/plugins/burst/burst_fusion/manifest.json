@@ -31,13 +31,13 @@
   "rpc_methods": [
     {
       "name": "burst_fusion.jobs.analyze",
-      "summary": "Estimate the same-molecule probability of a burst run (or legacy folder) and report what a threshold would fuse.",
+      "summary": "Estimate the same-molecule probability of a burst run (or burst folder) and report what a threshold would fuse.",
       "params_schema": {
         "type": "object",
         "properties": {
           "analysis_folder": {
             "type": "string",
-            "description": "The burst run to fuse (m000.pto/<run>), or a legacy burst-analysis folder."
+            "description": "The burst run to fuse (m000.pto/<run>), or a burst folder."
           },
           "settings": {
             "type": "object",
@@ -52,25 +52,21 @@
     },
     {
       "name": "burst_fusion.jobs.fuse",
-      "summary": "Write the fused bursts as a new run of the same container (a legacy folder: a new folder).",
+      "summary": "Write the fused bursts as a new run of the same container (of a burst folder: the container beside each photon file).",
       "params_schema": {
         "type": "object",
         "properties": {
           "analysis_folder": {
             "type": "string",
-            "description": "The burst run to fuse (m000.pto/<run>), or a legacy burst-analysis folder."
+            "description": "The burst run to fuse (m000.pto/<run>), or a burst folder."
           },
           "settings": {
             "type": "object",
             "description": "FusionSettings payload."
           },
-          "output_folder": {
-            "type": "string",
-            "description": "Legacy folders only: the target folder; a threshold-named sibling of the source by default. A run is written into its own container."
-          },
           "detectors": {
             "type": "object",
-            "description": "Detector definition used to regenerate the burst columns (defaults to the source folder's reading manifest)."
+            "description": "Detector definition used to regenerate the burst columns (default: what was recorded with the source bursts)."
           },
           "windows": {
             "type": "object",
@@ -85,7 +81,7 @@
     },
     {
       "name": "burst_fusion.workflow.prepare",
-      "summary": "Resolve the burst folder and detector definition from a burst workflow context.",
+      "summary": "Resolve the burst run and detector definition from a burst workflow context.",
       "long_running": false
     },
     {

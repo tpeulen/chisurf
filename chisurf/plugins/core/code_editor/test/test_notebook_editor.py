@@ -1,6 +1,6 @@
 """Notebooks in the code editor (emtk ``NativeNotebook`` hosted by the editor app).
 
-Ported from the retired Qt ``NotebookEditor`` tests: opening, running, saving and reloading
+Opening, running, saving and reloading
 ``.ipynb`` files, the shared shell and its terminal, figures, layout (every surface sized to what
 it holds, measured from what was drawn) and the Kernel dock. Driven through the model and the
 emtk ``Driver``; runs are synchronous (``run_cell``) so nothing waits on a thread.

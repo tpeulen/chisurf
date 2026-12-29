@@ -187,9 +187,6 @@ Moved here unchanged: notes that are history, done work or standing rules rather
 - **Do not trust the module-level `name` fallback.** Several plugins mirror their
   address in `__init__.py` as `name = ...`. The manifest wins, but a stale fallback
   misleads whoever reads it. They were updated in this regrouping.
-- **The toolbar setting resolves by the last segment** (`gui/main.py`,
-  `plugins.toolbar_plugins`), so a move does not drop a toolbar button. Users'
-  copied settings keep the old addresses, and that is fine.
 
 
 # Where to pick this up

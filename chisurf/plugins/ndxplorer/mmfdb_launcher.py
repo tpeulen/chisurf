@@ -16,14 +16,11 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-#: Artifact kinds that can be opened in ndX (burst outputs).
-#: A burst selection's .bur files reference photons by index in the original TTTR
-#: file, so the thing to open is the on-disk burst *folder* (registered as a
-#: directory external_reference next to the TTTR files), not an object-store copy.
-#: That folder is also the single group for a multi-file run — one entry per run.
-BURST_KINDS = ["external_reference"]
-#: Data formats to show: the burst output directory (the group).
-BURST_FORMATS = ["directory"]
+#: Artifact kinds that can be opened in ndX: the container a burst selection wrote its bursts
+#: into, and a burst folder on disk that was registered by its path.
+BURST_KINDS = ["processed_data", "external_reference"]
+#: Data formats to show: containers and burst folders.
+BURST_FORMATS = ["pto", "directory"]
 
 
 def resolve_dataset_path(client: Any, artifact_id: str) -> str | None:

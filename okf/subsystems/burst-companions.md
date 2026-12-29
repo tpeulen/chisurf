@@ -12,8 +12,8 @@ timestamp: '2026-07-28T00:00:00Z'
 Companions are no longer written by any burst plugin: `grep -rn "write_companion(" chisurf/plugins`
 is empty. A step writes a **run into the measurement's `.pto`**, and the one place a companion
 is made is
-[`legacy_export.export_legacy`](../../chisurf/plugins/core/formats/fluorescence/legacy_export.py) (PTO inspector
-*Export legacy…*, `csg_pto_inspect export-legacy`). Open front, in order:
+[`export_burst_folder`](../../chisurf/plugins/core/formats/fluorescence/burst_folder_export.py)
+(*File → Data → Burst folder export*, `csc export-burst-folder`). Open front, in order:
 
 1. Measure: (done 2026-10-13) **a result is derived from the search its rows came from.** MLE, H2MM and burst FCS are runs
    of their own (`analysis_run`, 3e9a3071a); since 2026-10-13 every burst row read from a container carries
@@ -30,7 +30,7 @@ is made is
    `h2mm/` folder next to a `.bur` (`state_split.load_state_arrays`), and the H2MM run now lives in the container.
    `MleSession.run_batch` silently skips the split when every input is a container. Needs `state_split` to read the
    H2MM run from the `.pto`.
-3. Open: **The legacy export skips, and logs, a per-burst result of an operation that is not in
+3. Open: **The export skips, and logs, a per-burst result of an operation that is not in
    `COMPANIONS`** (`model_fitting`: ebfret, burst_gs). Pass `operations=[...]` to make it raise instead.
    A zero in an exported companion is the sentinel for "skipped"; the container keeps the real NaN.
 4. Open: **The run table's `Order` column is the write order**, because the container records no timestamp;
@@ -56,7 +56,7 @@ holds one row per burst per measurement; every analysis writes its results
 | `td4/<stem>.td4` | Burst FCS diffusion times (`burst_correlation`, `time_delay`) |
 | `bf4/<stem>.bf4` | Burst fusion: which fused burst each source burst joined (`burst_fusion`) |
 
-The table is `legacy_export.COMPANIONS`; it is the only place an operation is bound to an ending.
+The table is `burst_folder_export.COMPANIONS`; `burst_folder_import.COMPANIONS` is its way back.
 
 Not everything a burst analysis produces is a companion — and since the container is the primary store, a companion is only ever an export of one.
 
@@ -80,7 +80,7 @@ stood at six independent implementations of the same format until
 
 # The write side is one explicit export
 
-`export_legacy(container, out_dir)` first unpacks the container's tables as
+`export_burst_folder(container, out_dir)` first unpacks the container's tables as
 `export_tree` does (`<run>/bi4_bur/<stem>.bur`, the interleave included), then, for every
 per-burst result whose operation is in `COMPANIONS`, writes one companion through
 `write_companion` — never a hand-rolled interleave. The rows are placed on the burst grid of the
@@ -94,7 +94,7 @@ burst table the result belongs to (its parent, else the one in the same run, els
   would be dropped by the merging reader, taking its data with it);
 * a result stored in a run of its own with no burst table (fusion's `fused/assembly`) owns its grid.
 
-Tests: `test/fio/test_legacy_export.py` (bursts + BVA + 2CDE → export → `read_companion` equals the
+Tests: `test/fio/test_burst_folder_export.py` (bursts + BVA + 2CDE → export → `read_companion` equals the
 run tables, directory names end in `4`, the row count is the burst count including skipped bursts,
 an unregistered operation raises).
 
@@ -161,7 +161,7 @@ the mapping it returns holds real measurements only (RF-563).
 
 # Table discovery and missing results
 
-The shared BVA/2CDE legacy reader selects canonical `.bur` files and companions
+The shared reader of burst folders (BVA, 2CDE) selects canonical `.bur` files and companions
 whose filenames match the complete directory ending, including namespaced
 `s0_bg4` and dotted `custom.4`. Binary PTO cache sidecars remain on disk and are
 not decoded as tab-separated text. Table discovery does not alter deinterleaving,
@@ -197,7 +197,7 @@ writer's fix and stores *exclusive* stops, so it agrees with a buggy reader —
 a guardrail needs the PARIS folder or a freshly written table.
 
 The live engine’s `burst_search` intervals are inclusive too, independently of
-legacy table conventions. `burst_filter` converts those stops to exclusive
+the conventions of the table. `burst_filter` converts those stops to exclusive
 stops only when calling the generic half-open mask helper. The non-burst IRF/
 background selection is the complement of the union of complete intervals,
 including terminal photons and overlapping bursts. Actual BH174438 photons

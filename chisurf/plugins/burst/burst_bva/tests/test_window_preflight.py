@@ -176,8 +176,6 @@ def test_the_cli_prints_the_warning(folder):
         str(WRONG_DONOR[0]),
         "--donor-mtr-end",
         str(WRONG_DONOR[1]),
-        "-o",
-        str(folder / "bv4"),
     ]
     result = CliRunner().invoke(cli, args)
     assert result.exit_code == 0, result.output

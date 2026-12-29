@@ -118,8 +118,8 @@ fills an empty panel, it does not overwrite your selection.
 ## The stamp files
 
 2CDE and the stand-alone **BVA** tool write a small JSON file into the folder `Info/`: beside the
-container for a burst run (`Info/m000_<run>.2cde.stamp.json`), inside the burst folder for a legacy
-one (`Info/2cde.stamp.json`). The other steps keep their answer in the window and write no stamp. A
+container for a burst run (`Info/m000_<run>.2cde.stamp.json`), inside the folder for a burst
+folder (`Info/2cde.stamp.json`). The other steps keep their answer in the window and write no stamp. A
 stamp records the fingerprint, the settings and the files involved:
 
 ```json

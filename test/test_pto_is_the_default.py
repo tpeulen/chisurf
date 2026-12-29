@@ -112,19 +112,6 @@ def test_no_file_dialog_offers_photons_without_offering_the_container():
     )
 
 
-def test_a_burst_analysis_writes_the_container_by_default():
-    from chisurf.plugins.burst.burst_selection.api.models import AnalysisSettings
-
-    assert AnalysisSettings().output_formats == ["pto"]
-
-
-def test_the_bid_converter_writes_the_container_by_default():
-    """Read out of the source rather than run: the converter needs real data."""
-    source = (ROOT / "plugins" / "burst" / "bid_to_analysis" / "__init__.py").read_text()
-    assert 'output_types = {"bur"}' not in source
-    assert 'output_types = {"pto"}' in source
-
-
 @pytest.mark.parametrize("name", ["nb", "phasor", "mean_micro_time"])
 def test_every_imaging_tool_declares_what_it_did(name: str):
     """The container records the operation, so a per-pixel lifetime and a

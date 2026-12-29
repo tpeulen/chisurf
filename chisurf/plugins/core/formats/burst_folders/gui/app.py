@@ -1,4 +1,4 @@
-"""Native EMTK app for importing legacy burstwise folders to PTO containers."""
+"""Native EMTK app for importing burst folders to PTO containers."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 
 class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
-    """EMTK application for importing legacy burstwise analysis folders into PTO containers."""
+    """EMTK application for importing burst folders into PTO containers."""
 
     def __init__(self, model: BurstwiseImportViewModel | None = None) -> None:
         self.item_rects: dict[str, tuple[float, float, float, float]] = {}
@@ -44,14 +44,14 @@ class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
         #: The folder picker of *Locate folder…*, and its window, while open.
         self.folder_dialog: Any = None
         self.folder_window: Any = None
-        self.status: str = tr("Select a legacy burstwise folder to import.")
+        self.status: str = tr("Select a burst folder to import.")
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="burstwise-importer")
         self.future: Future[Any] | None = None
         self.cancel = Event()
 
         self.docks = DockManager(
             Split("h", 0.50, Region("setup"), Split("v", 0.65, Region("results"), Region("log"))),
-            name="burstwise_import",
+            name="burst_folder_import",
         )
         self.docks.add_window(
             "setup", tr("Burstwise folder & settings"), self.draw_setup, dock="setup"
@@ -111,7 +111,7 @@ class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
         self.model.status_text = tr("Converting...")
         self.status = self.model.status_text
         # Written into a private staging folder, then moved into the project's analysis
-        # containers (adopt_into_project) -- never beside the legacy folder.
+        # containers (adopt_into_project) -- never beside the burst folder.
         import tempfile
 
         staging = tempfile.mkdtemp(prefix="burstwise-import-")
@@ -154,11 +154,9 @@ class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
         im.text(tr("Burstwise analysis folder:"))
         im.text_wrapped(
             self.model.folder
-            or tr("Drop a legacy burstwise folder on the ChiSurf window, or load the example.")
+            or tr("Drop a burst folder on the ChiSurf window, or load the example.")
         )
-        im.set_item_tooltip(
-            tr("Legacy burstwise directory (containing bi4_bur, bg4, br4, Info, .mti).")
-        )
+        im.set_item_tooltip(tr("The burst folder (holding bi4_bur, bg4, br4, Info, .mti)."))
         self.remember("folder_input")
 
         scan_caption = tr("🔍  Scan")
@@ -174,7 +172,7 @@ class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
         if action_button(
             "example",
             tooltip=tr(
-                "Point the importer at the legacy sample folder that ships with the plugin "
+                "Point the importer at the sample folder that ships with the plugin "
                 "(.bur splits, an .mti file, bg4 backgrounds) and scan it."
             ),
         ):
@@ -322,7 +320,7 @@ class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
         changed, self.model.report_unmapped = im.checkbox(
             tr("Report unmapped columns"), self.model.report_unmapped
         )
-        im.set_item_tooltip(tr("Flag legacy columns not matched in the flrCIF dictionary."))
+        im.set_item_tooltip(tr("Report the columns the flrCIF dictionary does not know."))
         self.remember("report_unmapped")
 
         im.text_wrapped(
@@ -339,9 +337,7 @@ class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
         if action_button(
             "run",
             id="convert_btn",
-            tooltip=tr(
-                "Convert the legacy burstwise folder into the project's measurement containers."
-            ),
+            tooltip=tr("Convert the burst folder into the project's measurement containers."),
             role="primary",
         ):
             self.convert()
@@ -444,7 +440,7 @@ class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
             if self.model.search_dirs
             else (str(Path(self.model.folder).parent) if self.model.folder else None)
         )
-        # not-input: finds the photon files a legacy burst folder refers to
+        # not-input: finds the photon files a burst folder refers to
         self.folder_dialog = FileDialog(tr("Locate the TTTR files"), mode="folder", directory=start)
         self.folder_window = DialogWindow(
             tr("Locate the folder with the TTTR files"), size=(760, 540), modal=True
@@ -546,7 +542,7 @@ def adopt_into_project(containers) -> int:
 
 
 def receive_folder(app: BurstwiseImportApp, payload: dict) -> None:
-    """Hand-off receiver (manifest ``accepts`` ``legacy_folder``): a legacy burstwise folder
+    """Hand-off receiver (manifest ``accepts`` ``burst_folder``): a burst folder
     dropped on the ChiSurf window, ``payload["folder"]``, is scanned for import."""
     folder = Path(str(payload["folder"])).expanduser()
     if not folder.is_dir():

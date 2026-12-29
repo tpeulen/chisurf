@@ -7,8 +7,7 @@ child plugins name in ``entrypoints.emtk``. Burst MLE appears twice, once per bu
 state (the same app with ``split_by_state``).
 
 What one step hands the next is a :class:`..workflow_context.BurstWorkflowContext`, applied to a step each time it
-is opened and to every open step when the setup, the files or the bursts change, one method per step. Nothing
-here imports Qt.
+is opened and to every open step when the setup, the files or the bursts change, one method per step.
 """
 
 from __future__ import annotations
@@ -36,8 +35,6 @@ from ..workflow_context import (
     analysis_path,
     burst_sources,
     files_without_bursts,
-    folder_from_result,
-    materialize_handoff,
     searched_runs,
 )
 
@@ -70,7 +67,7 @@ ONE_RUN_STEPS = frozenset({"h2mm", "browser", "accurate_fret", "burst_gs"})
 #: Steps that read the measurements: they open once Data Selection has files.
 NEEDS_FILES = frozenset({"selection", "background", "irf_bg"})
 
-#: The rail: step order, names and roles of the legacy ``BURST_PANELS``; ``plugin`` names the child's folder.
+#: The rail: step order, names and roles; ``plugin`` names the child's folder.
 STEPS: list[dict[str, Any]] = [
     {"name": "Pipeline steps", "separator": True},
     {
@@ -685,36 +682,25 @@ class BurstAnalysisHubApp(ToolHubApp):
         artifacts = result.get("mmfdb_artifacts") or {}
         if artifacts:
             self.context.mmfdb_artifacts = dict(artifacts)
-        legacy_folder = folder_from_result(result)
         # The run the search wrote (into the project's analysis container) is what the later
         # steps read -- by its address, ``<container>/<run>``, so a new search is a new input
-        # for them. Only a search that wrote no container gets one written here.
+        # for them.
         # A file without bursts is left out; when no file has any, the later steps still get the
         # new, empty runs: what they show of the search before must go.
         empty = files_without_bursts(model.files, model.frames_by_file)
         self._no_bursts = not model.n_bursts
         self._without_bursts = [f.name for f in empty] if model.n_bursts else []
         holding = [f for f in model.files if f not in empty] if model.n_bursts else []
-        sources = searched_runs(result, holding or model.files) or materialize_handoff(
-            self.context,
-            model.frames_by_file,
-            run_name=legacy_folder.name if legacy_folder is not None else _search_run(model),
-        )
+        sources = searched_runs(result, holding or model.files)
         # A fresh burst search supersedes any fusion of the previous one.
         self._fusion_source = self._fused_folder = None
         folder = None
         if sources:
             # One measurement, one container: the first is what the status line names,
-            # and every step reads the rest the same way. The legacy tree (when the
-            # search wrote one) keeps the still folder-reading steps fed.
+            # and every step reads the rest the same way.
             self.context.set_burst_folder(sources[0])
             self.context.bur_files = sources
-            self.context.legacy_burst_folder = legacy_folder
             folder = sources[0]
-        elif legacy_folder is not None:
-            self.context.set_burst_folder(legacy_folder)
-            self.context.legacy_burst_folder = legacy_folder
-            folder = legacy_folder
         if folder is not None:
             self.status = f"Bursts for the later steps: {short_address(folder)}"
             # the calibration's record goes beside the bursts it belongs to
@@ -730,25 +716,17 @@ class BurstAnalysisHubApp(ToolHubApp):
         self.wants_frame = True
 
     def _on_fused_folder(self, folder: str) -> None:
-        """Adopt the fused bursts -- a run of the analysis container (``m000.pto/<run>``), or a
-        legacy folder -- as what the later steps analyse."""
-        from chisurf.plugins.core.formats.analysis_path import is_container_path
-
+        """Adopt the fused bursts -- a run of the analysis container (``m000.pto/<run>``) -- as
+        what the later steps analyse."""
         path = Path(folder)
-        run = is_container_path(path)
-        if not (run or path.is_dir()):
-            return
         self._fusion_source = self.context.burst_folder
         self._fused_folder = path
         self.context.set_burst_folder(path)
-        if run:
-            # one fused run per measurement: the later steps read them all, not only the first
-            fusion = getattr(self.children.get("fusion"), "model", None)
-            written = [Path(p) for p in getattr(fusion, "written_runs", ())]
-            if path in written:
-                self.context.bur_files = written
-        # A legacy folder is what the folder-reading steps read; a run is read as a run.
-        self.context.legacy_burst_folder = None if run else path
+        # one fused run per measurement: the later steps read them all, not only the first
+        fusion = getattr(self.children.get("fusion"), "model", None)
+        written = [Path(p) for p in getattr(fusion, "written_runs", ())]
+        if path in written:
+            self.context.bur_files = written
         self._apply_downstream(skip=("data", "selection", "fusion"))
         self.status = f"Fused bursts adopted by the later steps: {short_address(path)}"
         self.wants_frame = True
@@ -1013,7 +991,7 @@ class BurstAnalysisHubApp(ToolHubApp):
 
     def _to_run_step(self, role: str, child) -> None:
         """SVA, cleanup and PDA read the run the burst search (or fusion) wrote, with the workflow's
-        setup; a legacy burst folder is not a run, and the step says so."""
+        setup; a burst folder is not a run, and the step says so."""
         from chisurf.plugins.core.formats.fluorescence import burst_tree
 
         run = analysis_path(self.context)
@@ -1039,7 +1017,7 @@ class BurstAnalysisHubApp(ToolHubApp):
 
     def _to_variance(self, child) -> None:
         """BVA and SVA read the run the burst search (or fusion) wrote, with the workflow's setup. A
-        legacy burst folder is taken too: BVA reads it, SVA says it needs a container run."""
+        burst folder is taken too: BVA reads it, SVA says it needs a container run."""
         run = analysis_path(self.context)
         model = getattr(child, "model", None)
         if run is None or model is None:
@@ -1693,7 +1671,6 @@ class BurstAnalysisHubApp(ToolHubApp):
                 for key in (
                     "bur_files",
                     "burst_folder",
-                    "legacy_burst_folder",
                     "irf_background_patterns",
                 ):
                     payload.pop(key, None)
@@ -1821,19 +1798,6 @@ class BurstAnalysisHubApp(ToolHubApp):
             panel["name"] = f"{base} {badge}" if badge else base
         self._advance_finish()
         super().render()
-
-
-def _search_run(model) -> str | None:
-    """The run a burst search's results are named by -- what the search names its own run, and
-    its legacy folder was called (``sliding_window_All 0.1500#60``). Without a name the bursts
-    would land at a container's top level, where a run is listed under another name than the one
-    it is read by, and every later step finds no burst table."""
-    from chisurf.plugins.burst.burst_selection.api.selection import legacy_output_folder_name
-
-    try:
-        return legacy_output_folder_name(model.analysis_settings())
-    except Exception:  # noqa: BLE001 - a model without settings hands an unnamed run on
-        return None
 
 
 def _working(child) -> bool:

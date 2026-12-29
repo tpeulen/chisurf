@@ -16,7 +16,7 @@ from chisurf.plugins.core.formats.fluorescence.fcs.definitions import FCSDataset
 from .util import downsample_trace
 
 
-def openFCS(path, filename=None):
+def openFCS(path):
     """
     Load data from Zeiss Confocor3
     Data is imported sequenially from the file.
@@ -33,9 +33,6 @@ def openFCS(path, filename=None):
     *openFCS_Multiple*
     """
     path = pathlib.Path(path)
-    if filename is not None:
-        warnings.warn("Using `filename` is deprecated.", DeprecationWarning)
-        path = path / filename
 
     with path.open("r", encoding="utf-8", errors="replace") as fd:
         identitystring = fd.readline().strip()[:20]
@@ -481,7 +478,7 @@ def read_zeiss_fcs(filename: str, verbose: bool = False) -> typing.List[FCSDatas
             aquisition_time_ch2 = intensity_time_ch2[-1]
             mean_count_rate_ch2 = float(np.mean(intensity_ch2))
 
-            # Mean intensity per detector (legacy quantity).
+            # Mean intensity per detector.
             mean_count_rate = 0.5 * (mean_count_rate_ch1 + mean_count_rate_ch2)
             # Total count rate across both detectors.
             mean_count_rate_total = mean_count_rate_ch1 + mean_count_rate_ch2

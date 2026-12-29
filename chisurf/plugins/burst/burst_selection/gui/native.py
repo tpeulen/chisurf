@@ -1,4 +1,4 @@
-"""The native Burst Selection app (cards BS1 to BS6): emtk over :class:`.model.BurstSelectionModel`, no Qt behind it.
+"""The native Burst Selection app (cards BS1 to BS6): emtk over :class:`.model.BurstSelectionModel`.
 
 Files, output, the burst search, the filter, the display, the histogram, the scatter, the bursts and the summary are
 the spec ``native.view.json`` (tables as ``data_table`` / ``table`` sections); the parameters of the selected search
@@ -59,11 +59,11 @@ ESSENTIAL_SEARCH_PARAMETERS = {
     "coincident": ("channel_groups", "algorithm", "min_groups", "L"),
 }
 
-#: Toolbar buttons a pipeline step does not show: its files are step 1's, and the legacy exports
-#: (flrCIF and its metadata) live in File > Data > Legacy Export.
 #: The histogram's feature when the chosen one does not exist for the setup's detectors.
 FALLBACK_FEATURE = "Duration (ms)"
 
+#: Toolbar buttons a pipeline step does not show: its files are step 1's, and the flrCIF export
+#: (and its metadata) is the standalone tool's.
 PIPELINE_HIDDEN_BUTTONS = frozenset({"toolAction_clear", "export_cif", "metadata"})
 
 if TYPE_CHECKING:
@@ -359,8 +359,6 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         In the pipeline a search of the same settings that ran ahead (:mod:`.speculative`) is
         used: finished, only its bursts are written; still running, the run waits for it.
         """
-        if self.pipeline:  # the pipeline writes .pto only; zipped folders are Legacy Export's
-            self.model.zip_output = self.model.remove_folder = False
         why = self.model.prepare_run(force=force)
         if why is not None:
             self.model.status_text = why
@@ -771,8 +769,8 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             },
         ]
         if self.pipeline:
-            # Not on the pipeline: its files are step 1's (no example, no Clear), and the legacy
-            # exports (flrCIF + its metadata, zipped folders) are File > Data > Legacy Export's.
+            # Not on the pipeline: its files are step 1's (no example, no Clear), and the flrCIF
+            # export (and its metadata) is the standalone tool's.
             buttons = [b for b in buttons if b["key"] not in PIPELINE_HIDDEN_BUTTONS]
         simple = self.pipeline and not getattr(m, "advanced", True)
         if simple:

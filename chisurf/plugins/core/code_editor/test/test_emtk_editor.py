@@ -865,7 +865,7 @@ def test_native_notebook_svg_uses_existing_qt_free_renderer():
     from chisurf.plugins.core.code_editor.gui.notebook_app import NativeNotebook
 
     if not shutil.which("rsvg-convert"):
-        pytest.skip("Qt-free SVG renderer is not installed")
+        pytest.skip("GUI-free SVG renderer is not installed")
     notebook = NativeNotebook.new()
     payload = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8"><rect width="12" height="8" fill="red"/></svg>'
     output = {"output_type": "display_data", "data": {"image/svg+xml": payload}, "metadata": {}}

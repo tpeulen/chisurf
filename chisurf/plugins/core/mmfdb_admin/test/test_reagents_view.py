@@ -1,4 +1,4 @@
-"""The Reagent Lots panel of the native MMFDB Admin (ported from the Qt ``ReagentLotsView`` tests).
+"""The Reagent Lots panel of the native MMFDB Admin.
 
 List lots, filter by kind, show expired lots on request, show a lot's details on a row
 click, create a lot and refuse a blank name -- through the emtk Driver over a seeded

@@ -44,7 +44,7 @@ class TestPluginRegistryDiscovery:
                     "version": "2.0.0",
                     "display_name": "Burst Selection",
                     "entrypoints": {
-                        "services": "chisurf.plugins.burst.burst_selection.server.services:register_burst_selection_services",
+                        "services": "chisurf.plugins.burst.burst_selection.backend.services:register_services",
                     },
                 },
             )

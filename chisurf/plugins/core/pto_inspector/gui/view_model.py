@@ -1,9 +1,8 @@
-"""Qt-free view model for the ``.pto`` inspector.
+"""GUI-free view model for the ``.pto`` inspector.
 
 Holds the open container, the current selection, and the sources the view spec
 names — the artifact list, the provenance graph, the selected payload as a table
-or a curve, and the prose that says how it was made. No Qt import, so the whole
-thing is testable headlessly and the same object drives the CLI's output.
+or a curve, and the prose that says how it was made. The same object drives the CLI's output.
 
 The one piece of behaviour worth naming is the **jump to the tool**. A container
 records the *operation* that produced a result, never the program that ran it;
@@ -26,15 +25,12 @@ from ..core import PtoInspection, settings_text, short_uid
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "pto.view.json"
-
 
 class PtoInspectorViewModel:
     """One open container, one selected artifact, and the views onto both."""
 
     def __init__(self) -> None:
         """Start with nothing open."""
-        self._view_json = _VIEW_JSON
         self._observers: list[Callable[[str], None]] = []
 
         self.filename: str = ""
@@ -56,12 +52,6 @@ class PtoInspectorViewModel:
                 cb(event)
             except Exception:
                 logger.debug("pto inspector observer failed", exc_info=True)
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(self._view_json)
 
     # -- opening --------------------------------------------------------------
 
@@ -388,8 +378,4 @@ class PtoInspectorViewModel:
     def open_node(self, node: Any) -> None:
         """Select a node and ask the host to open its tool (graph double-click)."""
         self.select_node(node)
-        self.notify("open_tool")
-
-    def request_tool(self) -> None:
-        """Ask the host to open the tool for the current selection."""
         self.notify("open_tool")

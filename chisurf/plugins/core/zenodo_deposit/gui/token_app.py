@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def _token_sections() -> list:
-    spec = json.loads((HERE / "zenodo_deposit_emtk.view.json").read_text(encoding="utf-8"))
+    spec = json.loads((HERE / "zenodo_deposit.view.json").read_text(encoding="utf-8"))
 
     def find(x):
         # The token panel: titled "Token" since the deposit tabs were de-cluttered

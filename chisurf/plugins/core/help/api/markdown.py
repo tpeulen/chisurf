@@ -15,7 +15,7 @@ converter over what is left, and put the pieces back. The page is then wrapped
 in a stylesheet built for the running theme, so it belongs to the window it is
 shown in.
 
-Rendering stays Qt-free and Sphinx-free: the browser must open a page in
+Rendering stays GUI-free and Sphinx-free: the browser must open a page in
 milliseconds, and a full Sphinx build needs the whole documentation environment.
 """
 
@@ -214,7 +214,7 @@ class _Placeholders:
                 if token not in text:
                     continue
                 # A block fragment the converter wrapped in a paragraph would
-                # nest a <div> inside a <p>, which Qt lays out badly.
+                # nest a <div> inside a <p>, which is no valid HTML.
                 # a plain replacement string would read the HTML's backslashes as escapes
                 text = re.sub(rf"<p>\s*{token}\s*</p>", functools.partial(_constant, html), text)
                 text = text.replace(token, html)
@@ -243,11 +243,8 @@ def _constant(text: str, _match: re.Match[str]) -> str:
 def _admonition(kind: str, title: str, inner_html: str) -> str:
     """Render an admonition as a one-cell table.
 
-    A ``<div>`` would be the obvious element, but Qt's rich-text engine paints
-    a block background behind the block's *own* line boxes only, so a coloured
-    div showed a stripe behind the title and left its content on the page
-    background. A table cell is painted as one rectangle, which is what an
-    admonition has to look like.
+    A table cell is painted as one rectangle, title and content together, also by a
+    viewer with a small subset of CSS.
     """
     klass = "admonition" if kind == "admonition" else f"admonition {kind}"
     heading = f'<p class="admonition-title">{_html.escape(title)}</p>' if title else ""

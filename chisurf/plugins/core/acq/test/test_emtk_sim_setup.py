@@ -295,7 +295,7 @@ def test_path_fields_are_declared_as_text():
     import json
     from pathlib import Path
 
-    spec = Path(__file__).resolve().parents[1] / "gui" / "sim_setup_emtk.view.json"
+    spec = Path(__file__).resolve().parents[1] / "gui" / "sim_setup.view.json"
 
     def walk(node):
         if isinstance(node, dict):

@@ -195,7 +195,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Split by H2MM state | `split_by_state` | bool |  | Fit each burst once more per H2MM state (Tau S0 (G\|G) ... beside Tau (G\|G)), after a fit of each state's decay pooled over the measurement, whose lifetime also starts the per-burst fits. Needs an H2MM run of this burst folder. |
+| Split by H2MM state | `split_by_state` | bool |  | Fit each burst once more per H2MM state (Tau S0 (G\|G) ... beside Tau (G\|G)), after a fit of each state's decay pooled over the measurement, whose lifetime also starts the per-burst fits. Needs an H2MM run in the measurement's container. |
 | State min photons | `state_min_photons` | int | 1 … 100000 | A burst's state with fewer photons in the window is not fitted (its columns stay empty). |
 
 ### Fit options
@@ -218,7 +218,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Method | Long-running | Summary |
 | --- | --- | --- |
-| `burst_mle.workflow.prepare` | no | Resolve MLE burst files and channel definitions from workflow context. |
+| `burst_mle.workflow.prepare` | no | Resolve the burst runs and channel definitions from the workflow context. |
 | `burst_mle.contract.describe` | no | Return the Burst MLE workflow contract. |
 
 ## Source

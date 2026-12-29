@@ -2,35 +2,33 @@
 
 The H2MM photon table is written here for the in-repository BH sample: within every burst of ``m000`` the first half
 of the photons is state 0 and the second half state 1. ``MleSession.run_batch`` with ``split_by_state`` must then give
-``Tau S0 (G|G)`` / ``Tau S1 (G|G)`` beside ``Tau (G|G)``, a pooled lifetime per state and detector, and write
-``Info/state_lifetimes.csv`` beside the analysis.
+``Tau S0 (G|G)`` / ``Tau S1 (G|G)`` beside ``Tau (G|G)`` and a pooled lifetime per state and detector, and write
+both into the run of the bursts.
 """
 
 from __future__ import annotations
 
-import json
 import shutil
 
 import numpy as np
 import pytest
 
-from chisurf.core.datastore import numeric_column, store_from_arrays, write_csv_table
-from chisurf.plugins.burst.burst_mle_analysis import engine, state_split
+from chisurf.core.datastore import column_names, numeric_column, row_count, store_from_arrays
+from chisurf.plugins.burst.burst_mle_analysis import engine
+from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
+from chisurf.plugins.core.formats.pto import Measurement
 
-from .conftest import BURST_TABLE, CHANNEL_SETTINGS
+from .conftest import CHANNEL_SETTINGS, PTO_RUN, pack_bursts
 
 
 @pytest.fixture(scope="module")
 def split_session(sample_copy, tmp_path_factory):
     folder = tmp_path_factory.mktemp("split") / "data"
     shutil.copytree(sample_copy, folder)
-    analysis = folder / BURST_TABLE.parent.parent
-    h2mm = analysis / "h2mm"
-    shutil.rmtree(h2mm, ignore_errors=True)
-    h2mm.mkdir()
+    containers = pack_bursts(folder)
     session = engine.MleSession()
     session.set_detectors(CHANNEL_SETTINGS["detectors"], CHANNEL_SETTINGS["file_type"])
-    session.add_burst_files([folder / BURST_TABLE])
+    session.add_burst_files(containers)
     table = session.df_bursts
     stems = [
         str(v).replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0] for v in table["First File"]
@@ -45,18 +43,20 @@ def split_session(sample_copy, tmp_path_factory):
         photon.append(idx)
         state.append(np.r_[np.zeros(half, dtype=int), np.ones(idx.size - half, dtype=int)])
     photon, state = np.concatenate(photon), np.concatenate(state)
-    write_csv_table(
-        h2mm / "h2mm_photons.csv",
-        store_from_arrays({"Photon": photon, "State": state, "Source": np.zeros_like(photon)}),
-        delimiter=",",
+    write_burst_artifact(
+        containers[0],
+        store_from_arrays({"Photon": photon, "State": state}),
+        name=f"{PTO_RUN}/h2mm states",
+        artifact_kind="state_trajectory",
+        operation_type="photon_hmm",
+        row_grain="photon",
     )
-    (h2mm / "h2mm_result.json").write_text(json.dumps({"output_paths": {"sources": "m000.spc"}}))
     for det in ("G|G", "R|G"):
         session.current_detector = det
         session.auto_extract()
     session.split_by_state = True
     session.run_batch(max_workers=2)
-    return session, analysis
+    return session, containers
 
 
 def test_the_batch_has_a_column_block_per_state(split_session):
@@ -85,15 +85,19 @@ def test_each_state_has_a_pooled_lifetime(split_session):
 
 
 def test_export_writes_state_columns_and_the_state_table(split_session):
-    session, analysis = split_session
-    written = session.export_results()
-    table = analysis / "Info" / "state_lifetimes.csv"
-    assert table in written and table.is_file()
-    header = next(p for p in written if p.suffix == ".bg4").read_text().splitlines()[0]
-    assert "Tau S0 (G|G)" in header and "Tau S1 (G|G)" in header
+    session, containers = split_session
+    assert sorted(session.export_results()) == sorted(containers)
+    with Measurement.open(containers[0], writable=False) as m:
+        columns = column_names(m.get_store(f"{PTO_RUN}/mle G|G"))
+        assert "Tau S0 (G|G)" in columns and "Tau S1 (G|G)" in columns
+        assert row_count(m.get_store(f"{PTO_RUN}/mle state lifetimes")) == 4
 
 
-def test_without_an_h2mm_run_the_split_says_why(sample_copy, tmp_path):
-    arrays, n_states, message = state_split.load_state_arrays(tmp_path, {})
-    assert (arrays, n_states) == ({}, 0) and message.startswith("Split by state:")
-    assert state_split.load_state_arrays(None, {})[1] == 0
+def test_without_an_h2mm_run_the_split_says_why(split_session):
+    session, containers = split_session
+    other = engine.MleSession()
+    other.set_detectors(CHANNEL_SETTINGS["detectors"], CHANNEL_SETTINGS["file_type"])
+    other.add_burst_files(containers[1:2])
+    arrays, n_states, message = other.state_arrays_by_measurement()
+    assert (arrays, n_states) == ({}, 0)
+    assert message == "Split by state: m001.pto has no H2MM run."

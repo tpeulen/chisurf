@@ -17,7 +17,6 @@ This plugin is essential for users to identify the version of ChiSurf they are u
 ## Requirements
 
 - Python packages:
-  - PyQt5
   - chisurf core modules
 
 ## Usage

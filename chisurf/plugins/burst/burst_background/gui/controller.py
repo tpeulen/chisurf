@@ -1,4 +1,4 @@
-"""Native input configuration and background execution without Qt."""
+"""The inputs of the window and the background run."""
 
 import copy
 import json

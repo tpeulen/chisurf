@@ -45,8 +45,8 @@ def test_bid_output_help_reaches_translated_sink_without_changing_conversion_set
     try:
         before = copy.deepcopy(app.export_settings())
         sources = (
-            "Add a numeric suffix instead of reusing an existing output folder.",
-            "Archive generated analysis files while keeping the output folder.",
+            "Pick photon streams in the Input section first.",
+            "Nothing is running; a conversion in progress can be stopped here.",
         )
         translations, observed = translated_tooltip_sink(monkeypatch, owner, sources)
         Driver(app, (1100, 720)).draw(3)

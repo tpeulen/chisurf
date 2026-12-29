@@ -152,4 +152,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/core/plot_settings/`
 - Manifest: {src}`chisurf/plugins/core/plot_settings/manifest.json`
-- UI spec: {src}`chisurf/plugins/core/plot_settings/gui/plot_settings_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/core/plot_settings/gui/plot_settings.view.json`

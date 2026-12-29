@@ -1,12 +1,11 @@
-"""The data-loading (slow-storage staging) settings as a model both shells' forms bind to.
+"""The data-loading (slow-storage staging) settings as a model.
 
 The fields are declared in ``staging_settings.view.json`` and bound (via
 ``attr``) to :class:`DataLoadingSettingsModel`, whose property setters persist
 each change to ``settings_chisurf.yaml`` and the live ``cs_settings`` dict (see
 :func:`chisurf.core.settings.settings_utils.set_data_loading_settings`). The
-byte-valued core settings are exposed in friendlier units (MB). Qt-free: the
-Qt dialog (``chisurf/gui/widgets/staged_loading_settings.py``) and the emtk
-shell's *Settings* menu draw the same spec.
+byte-valued core settings are exposed in friendlier units (MB). The
+*Settings* menu of the main window draws the spec.
 """
 
 from __future__ import annotations
@@ -27,12 +26,6 @@ class DataLoadingSettingsModel:
     Properties mirror the ``data_loading`` settings section; setters persist
     immediately. Values that the core stores in bytes are presented in MB.
     """
-
-    def view_spec(self):
-        """Return the AutoForm view-spec loaded from ``staging_settings.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(VIEW_JSON)
 
     # -- helpers ---------------------------------------------------------
     @staticmethod

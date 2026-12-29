@@ -15,11 +15,11 @@ artifact rows.
 | --- | --- | --- |
 | Models | `api/models.py` | Dataclass request, settings, result, and MMFDB context types. |
 | Contract | `api/contract.py` | JSON-safe payload normalization, canonical RPC method names, contract descriptor. |
-| Pure analysis | `api/selection.py`, `api/features.py`, `api/io.py` | Compute burst tables and write requested analysis files. No MMFDB, no Qt, no RPC transport. |
+| Pure analysis | `api/selection.py`, `api/features.py`, `api/io.py` | Search bursts and store them in the measurement's container. No MMFDB, no GUI, no RPC transport. |
 | MMFDB archival | `api/mmfdb.py` | Register successful analysis inputs and outputs with MMFDB using result-registry APIs. |
 | Service adapter | `backend/services.py` | Accept JSON/RPC params, build `AnalysisRequest`, run pure analysis, then run MMFDB archival. |
 | Client | `gui/client.py`, `server/client.py` | Send canonical method calls and JSON-safe payloads. |
-| GUI | `gui/tool.py` | Build request context from controls and render results. It does not own analysis behavior. |
+| GUI | `gui/native.py`, `gui/model.py`, `gui/native.view.json` | Build the request from the controls and show the results. It does not own analysis behavior. |
 | Tests | `tests/`, `test/fio/test_burst_pipeline_mmfdb.py` | Verify API contract, plugin behavior, and MMFDB provenance. |
 
 Future plugins should copy this split before copying individual code.
@@ -41,8 +41,9 @@ GUI / CLI / RPC / Python caller
 
 - `files`: input TTTR paths.
 - `filetype`, `windows`, `detectors`, `selected_setup`: reader and detector setup context.
-- `settings`: photon filter, burst detection, GMM, and output settings.
-- `output_dir`, `legacy_output`, `legacy_output_folder_name`: output file layout.
+- `settings`: photon filter, burst detection and Gaussian mixture settings.
+- `output_dir`, `container_dirs`: where the containers are.
+- `store`: write the bursts, or only search.
 - `mmfdb`: nested `MMFDBContext`.
 
 MMFDB context is intentionally nested:
@@ -65,12 +66,8 @@ inside `MMFDBContext` so the request boundary stays stable.
 
 ## GUI MMFDB Output Preflight
 
-The GUI exposes MMFDB as an output mode alongside file outputs such as CSV
-(`.bur`) and HDF5. Selecting MMFDB does not remove the other output choices;
-MMFDB-only runs are valid, while zip/remove-folder controls remain tied to file
-outputs.
-
-Before batch processing starts with MMFDB selected, `gui/tool.py` resolves each
+The window can register a run in MMFDB besides storing it in the container.
+Before the search starts with this switched on, `gui/native.py` resolves each
 raw TTTR file to its content MD5 and asks MMFDB whether that content is already
 linked to a sample. The sample represents the molecular definition of the
 measurement: host molecule, attached dyes, buffer/conditions, and related
@@ -91,12 +88,11 @@ preflight.
 
 ## Setup Storage
 
-Detector and PIE-window definitions are MMFDB setup definitions. The detector
-wizard persists setups to `mmfdb_setup` via `load_detector_setups()` and
-`save_detector_setups()`; an installation without
-the database keeps them in `detector_setups.json`. The setup row stores the original wizard payload
-in `configuration_json`, detector routing in `detectors_json`, TTTR timing in
-`timing_resolution_json`, and burst defaults in `burst_defaults_json`.
+Detector and PIE-window definitions are MMFDB setup definitions, read and
+written by `load_detector_setups()` and `save_detector_setups()`. The setup row
+stores the definition in `configuration_json`, detector routing in
+`detectors_json`, TTTR timing in `timing_resolution_json`, and burst defaults in
+`burst_defaults_json`.
 
 Setup IDs are deterministic from the setup name, for example
 `tttr_detector_setup:bh_spc_130`. GUI MMFDB preflight ensures the selected setup
@@ -108,9 +104,8 @@ than parsing detector definitions from artifact metadata.
 
 ## Pure Analysis Contract
 
-`analyze_request(request)` is pure with respect to MMFDB. It may read TTTR files
-and write requested analysis outputs such as `.bur`, HDF5, zip files, or legacy
-output folders, but it does not require a database.
+`analyze_request(request)` is pure with respect to MMFDB. It reads photon files
+and stores the bursts in their containers; it does not require a database.
 
 This keeps scientific behavior directly testable:
 
@@ -123,9 +118,9 @@ result = analyze_request(AnalysisRequest(files=["m000.spc"]))
 The result contains:
 
 - `dataframes`: per-input burst rows as JSON-safe records.
-- `output_paths`: compatibility role map for callers that only need the last path
-  for a role.
-- `output_paths_by_file`: stable per-input role map used for provenance.
+- `output_paths_by_file`: per input file the container (`pto`) and the address of the
+  run (`output_folder`).
+- `output_paths`: the same of the last file, for a run of one file.
 - `metadata`: run counts and analysis metadata.
 - `mmfdb_artifacts`: filled by the service/archival layer, not by pure analysis.
 - `warnings`: non-fatal warnings, including MMFDB archival warnings.
@@ -134,8 +129,8 @@ For multi-file runs, `output_paths_by_file` is the authoritative output map:
 
 ```json
 {
-  "/data/m000.spc": {"bur": "/out/m000.bur"},
-  "/data/m001.spc": {"bur": "/out/m001.bur"}
+  "/data/m000.spc": {"pto": "/data/m000.pto", "output_folder": "/data/m000.pto/<run>"},
+  "/data/m001.spc": {"pto": "/data/m001.pto", "output_folder": "/data/m001.pto/<run>"}
 }
 ```
 
@@ -160,14 +155,14 @@ The archival graph is:
 raw TTTR artifact
   -> operation: burst_selection
   -> burst_table artifact
-  -> optional sidecar artifacts
+  -> container artifact
 ```
 
 `api/mmfdb.py` uses result-registry APIs:
 
 - `register_raw_measurement()` for input TTTR files.
 - `register_result(kind="burst_table", ...)` for primary burst outputs.
-- `register_result(kind="processed_data" | "external_reference", ...)` for sidecars.
+- `register_result(kind="processed_data", ...)` for the containers.
 
 It accepts `mmfdb.MMFDBClientBase` implementations, not just the
 local SQLite `MFDatabase` repository. This keeps plugins compatible with future
@@ -210,12 +205,7 @@ artifact/object rows.
 
 The primary scientific output is always a `burst_table` artifact.
 
-Payload choice is deterministic:
-
-1. If a per-file `.bur` path exists in `output_paths_by_file`, register that file
-   as a `burst_table` artifact with `data_format="bur"`.
-2. If no `.bur` path exists but per-file rows exist in `dataframes`, convert the
-   rows to a DataFrame and register a typed msgpack `BurstTable` payload.
+Its payload is the text form of a `.bur` table (`data_format="bur"`).
 
 Each burst table receives:
 
@@ -239,20 +229,12 @@ Scalar parameters include:
 
 Nested settings are metadata, not parameter rows.
 
-## Sidecar Rules
+## Container Rules
 
-Sidecars are registered only after at least one primary burst table exists.
-
-| Role | Artifact kind | Parent |
-| --- | --- | --- |
-| `hdf5` | `processed_data` | first burst table artifact |
-| `zip` | `processed_data` | first burst table artifact |
-| `output_folder` | `external_reference` or `processed_data` | first burst table artifact |
-| `mti_dir` | `external_reference` | matching burst table artifact |
-
-Sidecar metadata includes `plugin`, `contract_version`, `output_role`, and
-`path`. Sidecars are convenience outputs; MMFDB consumers should treat
-`burst_table` artifacts as the primary scientific result.
+After the burst table of an input file, the container its bursts were written into is
+registered as `processed_data` with `data_format="pto"`, with the burst table as its parent.
+ndXplorer opens it from the database. Its metadata includes `plugin`, `contract_version`,
+`output_role`, and `path`.
 
 ## Failure Semantics
 
@@ -263,7 +245,7 @@ MMFDB archival is best effort in user-facing flows:
 - Invalid `sample_id`: keep analysis success and return warnings.
 - Invalid source artifact ID: skip that input and return warnings.
 - Failed primary table registration: continue with other files.
-- Failed sidecar registration: keep primary table artifacts.
+- Failed container registration: keep primary table artifacts.
 
 Tests may assert stricter database behavior by constructing
 `BurstMMFDBPipeline(db)` with an explicit temporary `MFDatabase`.
@@ -273,14 +255,13 @@ Tests may assert stricter database behavior by constructing
 Only canonical dotted method names are part of the reference contract:
 
 - `burst_selection.jobs.analyze_files`
+- `burst_selection.jobs.store_results`
 - `burst_selection.results.inspect_bur`
 - `burst_selection.gmm.fit`
 - `burst_selection.diagnostics.load`
 - `burst_selection.contract.describe`
 
-Do not add legacy aliases for new plugins. If a compatibility alias is
-temporarily required during migration, keep it outside the reference contract and
-remove it before declaring the plugin a reference implementation.
+Do not add aliases.
 
 ## What Future Plugins Should Copy
 
@@ -308,18 +289,12 @@ Run the reference implementation checks:
 
 ```bash
 PYTHONPATH="modules/chinet:modules/imp-tricks/src:." \
-  /Users/tpeulen/mambaforge/envs/arm64/bin/python3 \
-  -m pytest -p no:cov -o addopts='' \
+  python -m pytest -p no:cov -o addopts='' \
   test/fio/test_payload_codec.py \
   test/fio/test_result_registry.py \
   test/fio/test_burst_pipeline_mmfdb.py
 
 PYTHONPATH="modules/chinet:modules/imp-tricks/src:." \
-  /Users/tpeulen/mambaforge/envs/arm64/bin/python3 \
-  -m pytest -p no:cov -o addopts='' \
+  python -m pytest -p no:cov -o addopts='' \
   chisurf/plugins/burst/burst_selection/tests
-
-rg 'artifact_type|storage_mode="local"|status="success"|parameter_name|parameter_value|db\.con' \
-  chisurf/plugins/burst/burst_selection \
-  test/fio/test_burst_pipeline_mmfdb.py
 ```

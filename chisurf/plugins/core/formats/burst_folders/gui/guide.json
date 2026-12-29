@@ -1,11 +1,11 @@
 [
   {
     "title": "Burstwise → PTO Import",
-    "text": "This tool packages legacy burst analysis folders (bi4_bur, bg4, br4, Info, .mti) into the project: each measurement's burst runs become children of its photon stream in the Datasets workspace."
+    "text": "This tool brings burst folders (bi4_bur, bg4, br4, Info, .mti) into the project: each measurement's burst runs become children of its photon stream in the Datasets workspace."
   },
   {
     "title": "Start with the sample folder",
-    "text": "<b>Load example</b> points the importer at the legacy burstwise folder that ships with the plugin and scans it, so the inventory, the source resolution and the conversion below all have something to show.",
+    "text": "<b>Load example</b> points the importer at the burst folder that ships with the plugin and scans it, so the inventory, the source resolution and the conversion below all have something to show.",
     "target": "load_example",
     "await": {
       "hint": "Press <b>Load example</b>."
@@ -13,7 +13,7 @@
   },
   {
     "title": "Select analysis folder",
-    "text": "The folder to import. Drop a legacy burstwise folder on the ChiSurf window: the drop hands it to this tool, which scans it.",
+    "text": "The folder to import. Drop a burst folder on the ChiSurf window: the drop hands it to this tool, which scans it.",
     "target": "folder_input"
   },
   {

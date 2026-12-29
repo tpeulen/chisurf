@@ -34,10 +34,9 @@ from chisurf.plugins.burst.burst_selection.api.models import (
 )
 from chisurf.plugins.burst.burst_selection.api.selection import (
     analyze_file,
-    analyze_request,
     apply_photon_filters,
     find_bursts,
-    legacy_output_folder_name,
+    search_run_name,
     summarize_bursts,
 )
 from chisurf.plugins.burst.burst_selection.api.serialization import settings_from_dict, to_jsonable
@@ -53,14 +52,8 @@ STREAM_CHANNELS = [0, 1, 8, 9]
 
 
 def real_data_settings() -> AnalysisSettings:
-    """Return deterministic settings for the bundled BH SPC example.
-
-    Asks for ``"bur"`` explicitly. The default is ``["pto"]`` — the
-    measurement's own container — and these tests read the *legacy* companion,
-    so they have to say they need one written.
-    """
+    """Return deterministic settings for the bundled BH SPC example."""
     settings = AnalysisSettings()
-    settings.output_formats = ["pto", "bur"]
     settings.photon_filter = PhotonFilterSettings(
         channels=STREAM_CHANNELS,
         filter_active=False,
@@ -132,9 +125,8 @@ def test_analysis_request_payload_roundtrip_normalizes_json_inputs() -> None:
                     "microtime_ranges": None,
                     "used_filter": "burst",
                 },
-                "output_formats": ["bur", "hdf5"],
             },
-            "legacy_output": True,
+            "store": False,
             "selected_setup": "Test",
         }
     )
@@ -147,8 +139,7 @@ def test_analysis_request_payload_roundtrip_normalizes_json_inputs() -> None:
     }
     assert request.settings.photon_filter.microtime_ranges == []
     assert request.settings.photon_filter.used_filter == BurstFilterMode.BURST
-    assert request.settings.output_formats == ["bur", "hdf5"]
-    assert request.legacy_output is True
+    assert request.store is False
     assert request.selected_setup == "Test"
 
     payload = analysis_request_to_payload(request)
@@ -192,7 +183,7 @@ def test_analysis_result_payload_is_json_safe() -> None:
         AnalysisResult(
             files=[str(BH_SPC_FILE)],
             dataframes={str(BH_SPC_FILE): [{"First Photon": 0}]},
-            output_paths={"bur": str(BH_SPC_FILE.with_suffix(".bur"))},
+            output_paths={"pto": str(BH_SPC_FILE.with_suffix(".pto"))},
             metadata={"n_photons": 1},
             mmfdb_artifacts={"burst_table_artifacts": {str(BH_SPC_FILE): "artifact_1"}},
             warnings=["mmfdb unavailable"],
@@ -201,7 +192,7 @@ def test_analysis_result_payload_is_json_safe() -> None:
 
     assert payload["files"] == [str(BH_SPC_FILE)]
     assert payload["dataframes"][str(BH_SPC_FILE)][0]["First Photon"] == 0
-    assert payload["output_paths"]["bur"].endswith(".bur")
+    assert payload["output_paths"]["pto"].endswith(".pto")
     assert payload["mmfdb_artifacts"]["burst_table_artifacts"][str(BH_SPC_FILE)] == "artifact_1"
     assert payload["warnings"] == ["mmfdb unavailable"]
 
@@ -282,73 +273,31 @@ def test_delta_macro_time_prefilter_keeps_bursts_in_original_index_space() -> No
     assert selected.any()
 
 
-def test_analyze_file_writes_bur(tmp_path: Path) -> None:
-    """API analysis should produce a ChiSurf-compatible .bur file from real data."""
-    settings = real_data_settings()
-    result = analyze_file(BH_SPC_FILE, settings=settings, output_dir=tmp_path)
-    bur_path = tmp_path / "m000.bur"
-    assert bur_path.exists()
-    assert set(result.output_paths) == {"bur"}
-    df = pd.read_csv(bur_path, sep="\t")
-    assert len(df) == len(result.dataframes[str(BH_SPC_FILE)])
+def test_the_burst_table_keeps_the_zero_rows_of_a_bur_file(tmp_path: Path) -> None:
+    """One zero row stands between the bursts; the table the window shows has none."""
+    result = analyze_file(BH_SPC_FILE, settings=real_data_settings())
+    assert result.output_paths == {}, "a search of one file writes nothing"
+    df = pd.DataFrame(result.dataframes[str(BH_SPC_FILE)])
+    assert len(df) == 2 * result.metadata["n_bursts"] + 1
     assert "First Photon" in df.columns
     assert (pd.to_numeric(df["Number of Photons"], errors="coerce").fillna(0) == 0).any()
     assert len(make_ui_dataframe(df)) < len(df)
 
 
-def test_legacy_folder_name_reflects_the_filter_mode() -> None:
-    """The legacy output folder is prefixed by the search that produced it.
-
-    A registry-driven search names the folder after the algorithm itself, so a
-    maxtree run and a sliding-window run of the same data do not collide, while
-    the built-in modes keep their historical prefixes.
-    """
+def test_a_run_is_named_after_its_search() -> None:
+    """A maxtree run and a sliding-window run of the same data do not collide."""
     settings = AnalysisSettings()
     settings.photon_filter.channels = []
 
     settings.photon_filter.used_filter = BurstFilterMode.CUSUM
-    assert legacy_output_folder_name(settings).startswith("cusum_")
+    assert search_run_name(settings).startswith("cusum_")
 
     settings.photon_filter.used_filter = BurstFilterMode.TTTRLIB
     settings.photon_filter.tttrlib_search.algorithm = "sliding_window"
-    assert legacy_output_folder_name(settings).startswith("sliding_window_")
+    assert search_run_name(settings).startswith("sliding_window_")
 
     settings.photon_filter.used_filter = BurstFilterMode.BURST
-    assert legacy_output_folder_name(settings).startswith("burstwise_")
-
-
-def test_analyze_request_writes_legacy_burstwise_output(tmp_path: Path) -> None:
-    """API legacy-output mode should own the old burstwise folder layout."""
-    source = tmp_path / BH_SPC_FILE.name
-    source.write_bytes(BH_SPC_FILE.read_bytes())
-    settings = real_data_settings()
-    settings.photon_filter.channels = []
-    settings.output_formats = ["bur"]
-    settings.photon_filter.delta_macro_time_filter.dT_max = 0.2
-    settings.burst_detection.min_photons = 60
-
-    result = analyze_request(
-        AnalysisRequest(
-            files=[str(source)],
-            settings=settings,
-            legacy_output=True,
-            selected_setup="Test",
-        )
-    )
-
-    output_folder = tmp_path / legacy_output_folder_name(settings)
-    bur_path = output_folder / "bi4_bur" / f"{source.stem}.bur"
-    info_dir = output_folder / "Info"
-    mti_files = list(info_dir.glob("*.mti"))
-
-    assert output_folder.is_dir()
-    assert bur_path.exists()
-    assert (info_dir / "photon_selection_parameters.json").exists()
-    assert (info_dir / "datetime.txt").exists()
-    assert len(mti_files) == 1
-    assert str(source) in mti_files[0].read_text()
-    assert result.output_paths["output_folder"] == str(output_folder)
-    assert result.metadata["output_folder"] == str(output_folder)
+    assert search_run_name(settings).startswith("burstwise_")
 
 
 def test_every_file_of_a_batch_is_reported_in_its_own_clock(monkeypatch) -> None:
@@ -373,7 +322,7 @@ def test_every_file_of_a_batch_is_reported_in_its_own_clock(monkeypatch) -> None
     selection_module.analyze_request(
         AnalysisRequest(
             files=["first.spc", "second.spc"],
-            settings=AnalysisSettings(output_formats=[]),
+            store=False,
         )
     )
 
@@ -402,7 +351,7 @@ def test_analyze_request_reports_progress_per_file(monkeypatch) -> None:
     selection_module.analyze_request(
         AnalysisRequest(
             files=["first.spc", "second.spc", "third.spc"],
-            settings=AnalysisSettings(output_formats=[]),
+            store=False,
         ),
         progress_callback=lambda done, total, path: progress_calls.append((done, total, path)),
     )
@@ -426,9 +375,7 @@ def test_analyze_request_with_no_progress_callback_is_unchanged(monkeypatch) -> 
 
     monkeypatch.setattr(selection_module, "analyze_file", fake_analyze_file)
 
-    result = selection_module.analyze_request(
-        AnalysisRequest(files=["only.spc"], settings=AnalysisSettings(output_formats=[]))
-    )
+    result = selection_module.analyze_request(AnalysisRequest(files=["only.spc"], store=False))
 
     assert result.files == ["only.spc"]
 

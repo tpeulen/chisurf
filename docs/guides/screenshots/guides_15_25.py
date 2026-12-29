@@ -275,8 +275,8 @@ def _sm_dna_copy():
 def _pto_from_bur(work: pathlib.Path, bur: pathlib.Path) -> pathlib.Path:
     """The measurement container of *bur*: its photons with the burst table as one run.
 
-    Burst MLE reads runs of containers; a burst folder of the old program goes through
-    *File, Data, Legacy Export* first, which does the same.
+    Burst MLE reads runs of containers; a burst folder of another program is imported
+    first (*File, Data, Formats*).
     """
     from chisurf.plugins.burst.burst_selection.api.io import write_container
     from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file

@@ -198,9 +198,6 @@ class MotorAxis:
             self.box.wait()
         return target
 
-    def move_by(self, d, wait=True):
-        return self.move_to(self.position() + int(d), wait)
-
     def set_speed(self, hs_per_s):
         """step rate of this motor: lower is more torque (a 28BYJ-48 loses steps on stiff, old grease when fast)"""
         self.box.speed(self.motor, int(hs_per_s))
@@ -221,8 +218,3 @@ class MotorAxis:
             if wait:
                 self.box.wait()
         return t
-
-
-def axes_from_map(boxes: dict, axis_map: dict, **kw):
-    """MotorAxis per entry of an axis map {name: {"box": id, "motor": n}} (the instrument profile)"""
-    return {k: MotorAxis(k, boxes[v["box"]], v["motor"], **kw) for k, v in axis_map.items()}

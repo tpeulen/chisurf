@@ -93,7 +93,7 @@
   "rpc_methods": [
     {
       "name": "burst_mle.workflow.prepare",
-      "summary": "Resolve MLE burst files and channel definitions from workflow context.",
+      "summary": "Resolve the burst runs and channel definitions from the workflow context.",
       "long_running": false
     },
     {

@@ -244,7 +244,7 @@ def test_cancellation_after_first_publish_rolls_back_previous_outputs(source):
 def test_native_maxent_preset_fields_are_actual_effective_grid_and_auto_is_explicit(
     source, tmp_path
 ):
-    """The GUI exposes the legacy fixed grid while zero remains an explicit automatic API request."""
+    """The GUI shows the fixed grid while zero remains an explicit automatic API request."""
     from emtk.testing import Driver
 
     from chisurf.plugins.burst.burst_fcs_correlator.core.algorithms import BurstFcsSettings

@@ -18,7 +18,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.core.formats import read_vv_vh
+from chisurf.plugins.core.formats import read_vv_vh_pair
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
     action_caption,
@@ -421,7 +421,7 @@ class GFactorApp(TourTarget, ImApp):
             m.sample_file = path
             if Path(path).is_file():
                 try:
-                    vv, vh = read_vv_vh(str(path), split=True)
+                    vv, vh = read_vv_vh_pair(str(path))
                     vv = np.asarray(vv, dtype=float)
                     vh = np.asarray(vh, dtype=float)
                     n = min(len(vv), len(vh))

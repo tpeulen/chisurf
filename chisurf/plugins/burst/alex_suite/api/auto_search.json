@@ -15,9 +15,6 @@
   "reg_covar": 1e-06,
   "tol": 0.001
  },
- "output_formats": [
-  "pto"
- ],
  "photon_filter": {
   "bocpd_filter": {
    "changepoint_prob": 1e-05,
@@ -66,7 +63,5 @@
   },
   "use_gap_fill": true,
   "used_filter": "cusum"
- },
- "remove_folder": false,
- "zip_output": false
+ }
 }

@@ -3396,12 +3396,12 @@ the five channel-definition failures.
 
 ## `plugins.toolbar_plugins` pins nothing in the emtk shell (found 2026-10-19, branch `mcts-native-baseline`)
 
-status: open — with the owner; recommendation: remove the setting and its column in the plugin manager.
+status: open — with the owner; recommendation: remove the setting.
 
-The setting is still read (the plugin manager's *Toolbar* column edits it), but no emtk toolbar
-or ribbon is built from it, so a plugin pinned there appears nowhere. Measure: add a plugin
-address to `plugins.toolbar_plugins`, start the shell, look for it. Either the ribbon gains a
-pinned group read from it, or the key and the column go. `docs/reference/settings.md` says so.
+No toolbar or ribbon is built from the setting, so a plugin named there appears nowhere. The Plugin
+Manager has no column for it (removed 2026-12-29). Left: the key itself in
+`chisurf/core/settings/settings_chisurf.yaml`, its address migration in
+`chisurf/core/settings/settings_utils.py`, `docs/reference/settings.md` and the tests that read it.
 
 ## PTO explanation marker sits past 64 KiB (found 2026-10-18, branch `mcts-native-baseline`)
 
@@ -3441,9 +3441,6 @@ status: open — texts and tests; nothing a user meets. `chisurf.cs`, `skip_qt_w
 
 Nothing here imports Qt (`test/test_no_qt_imports.py` is green); this is what the deletion of the Qt shell left.
 
-- **`boarding.view.json`** still declares two `embed` sections naming deleted Qt widgets
-  (`DetectorWizardPage`, `FCSChannelEmbed`); it is the frozen declaration of the Qt wizard that
-  `test_emtk_boarding_parity.py` reads, the emtk wizard is `boarding_emtk.view.json`.
 - **Style Manager** still edits `.qss` files and converts them to emtk palette entries (`convert_qss`); its
   default folder (`chisurf/gui/styles`) is gone, so it starts empty. Decide: emtk themes only, or keep `.qss` as
   an import format.
@@ -4367,7 +4364,7 @@ Still open (counted, not fixed): the remaining 69 hits are real writes to fit pa
 
 ## The run picker cannot tell the burst analyses apart (found 2026-10-10)
 
-status: resolved 2026-10-10 — MLE, H2MM and burst FCS each write a run of their own (`mle <hash>`, `h2mm <hash>`, `burst fcs <hash>`, via `burst_container.analysis_run`) with `derived_from` the burst table they read, so lineage runs result -> `.bur` -> photons and the picker lists 4 runs (search, MLE incl. IRFs, H2MM, FCS). `export_legacy` takes a parent burst table as grid. Guard: `test/fio/test_legacy_export.py::test_mle_h2mm_fcs_are_runs_of_their_own_derived_from_the_burst_table`; e2e `run_picker` is now a plain assertion. Open remainder: batch rows do not carry the burst run, so the parent is the container's most recent search unless the source is `m.pto/<run>`.
+status: resolved 2026-10-10 — MLE, H2MM and burst FCS each write a run of their own (`mle <hash>`, `h2mm <hash>`, `burst fcs <hash>`, via `burst_container.analysis_run`) with `derived_from` the burst table they read, so lineage runs result -> `.bur` -> photons and the picker lists 4 runs (search, MLE incl. IRFs, H2MM, FCS). `export_burst_folder` takes a parent burst table as grid. Guard: `test/fio/test_burst_folder_export.py::test_mle_h2mm_fcs_are_runs_of_their_own_derived_from_the_burst_table`; e2e `run_picker` is now a plain assertion. Open remainder: batch rows do not carry the burst run, so the parent is the container's most recent search unless the source is `m.pto/<run>`.
 
 After selection → MLE → H2MM → sub-ensemble decay → burst-wise FCS on the Burst Selection demo, the container holds every
 table (`mle green`/`mle red`, `h2mm`, `burst fcs`, `<run>/sub-ensemble decay`), each with `lineage()` ending at the

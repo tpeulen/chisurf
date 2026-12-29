@@ -1,4 +1,4 @@
-"""The Studies panel of the native MMFDB Admin (ported from the Qt ``StudiesView`` tests).
+"""The Studies panel of the native MMFDB Admin.
 
 List studies, show a study's members and fields on a row click, and create one -- through
 the emtk Driver over a seeded temporary MMFDB.

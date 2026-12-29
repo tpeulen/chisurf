@@ -25,7 +25,6 @@ After the update completes, the user needs to restart ChiSurf manually to apply 
 ## Requirements
 
 - Python packages:
-  - PyQt5
   - conda (for package management)
   - chisurf core modules
 
@@ -33,7 +32,7 @@ After the update completes, the user needs to restart ChiSurf manually to apply 
 
 1. Open the unified Settings dialog and select the **Updates** panel
    (and **Packages** for the conda package manager). The plugin is
-   `menu_hidden`, so it is no longer launched from the ribbon/menu directly.
+   `menu_hidden`: it has no entry in the ribbon.
 2. The plugin will display the current version of ChiSurf
 3. Click "Check for Updates" to check if updates are available
 4. If updates are available, the "Update Now" button will be enabled

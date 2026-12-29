@@ -3,7 +3,7 @@
 :class:`BurstDataSelectionModel` holds the raw TTTR files every later step reads and the role
 each is assigned to -- measurement, buffer, and per colour of the detector setup an IRF and a
 reference dye (:mod:`..samples`) -- and registers each newly added local file in MMFDB (object
-store + raw-data registry) through :func:`import_raw_file`. Nothing in it imports Qt.
+store + raw-data registry) through :func:`import_raw_file`.
 
 :class:`BurstDataSelectionApp` draws a *source* -- the model, or any object that speaks the same
 few methods (``paths``, ``add_paths``, ``remove_index``, ``clear``, ``mmfdb_payload``,
@@ -160,7 +160,7 @@ SWAPPED_BELOW = -0.05
 
 
 class BurstDataSelectionModel:
-    """The raw TTTR files of a burst workflow, what each is, and their MMFDB registration (no Qt, no emtk).
+    """The raw TTTR files of a burst workflow, what each is, and their MMFDB registration (no GUI toolkit).
 
     Every file is assigned to a row of the step's assignment table (:attr:`assignments`,
     ``{path: row key}``): ``measurement`` (searched for bursts), ``buffer``, and per colour of the
@@ -382,17 +382,6 @@ class BurstDataSelectionModel:
         self.selected_index = None
         self._changed()
 
-    def add_database_selection(self, selection: Any, local_path: str) -> None:
-        """A dataset chosen in the MMFDB picker: remembered, then added as a file (not registered again)."""
-        path = Path(local_path).resolve()
-        self.selections[str(path)] = {
-            "artifact_id": getattr(selection, "artifact_id", ""),
-            "artifact_kind": getattr(selection, "artifact_kind", ""),
-            "label": getattr(selection, "label", ""),
-        }
-        self._imported.add(str(path))
-        self.add_paths([path])
-
     # -- rows ------------------------------------------------------------------------------------------------ #
     def assign(self, paths, row: str) -> int:
         """Move *paths* to *row*; returns how many changed."""
@@ -439,10 +428,6 @@ class BurstDataSelectionModel:
     def measurement_paths(self) -> list[Path]:
         """The files in the Measurement row: what Burst Selection searches."""
         return [p for p in self._paths if self.row_of(p) == "measurement"]
-
-    def paths_in(self, row: str) -> list[Path]:
-        """The files shown in *row*."""
-        return [p for p in self._paths if self.row_of(p) == row]
 
     # -- views --------------------------------------------------------------------------------------------- #
     def imported_count(self) -> int:
@@ -659,7 +644,7 @@ class _SampleInput(NamedWorkspaceInput):
 
 
 class BurstDataSelectionApp(TourTarget, ImApp):
-    """What the workflow works on, by role, and the calibrations of the non-measurement files (emtk; no Qt).
+    """What the workflow works on, by role, and the calibrations of the non-measurement files.
 
     The Input section (top) lists the workspace's photon streams; the assignment table (bottom)
     has one row per role -- Measurement, Buffer, and per colour of the detector setup an IRF and

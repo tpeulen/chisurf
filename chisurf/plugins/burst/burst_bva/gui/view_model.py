@@ -1,4 +1,4 @@
-"""Qt-free view-model behind the Burst Variance Analysis (BVA) tool.
+"""GUI-free view-model behind the Burst Variance Analysis (BVA) tool.
 
 Holds the source folder, BVA settings, and last computed BVA results,
 and produces the plot coordinates for EMTK immediate-mode rendering.

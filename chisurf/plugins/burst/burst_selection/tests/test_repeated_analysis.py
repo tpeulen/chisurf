@@ -28,7 +28,6 @@ def run(tmp_path) -> str:
     source = tmp_path / SPC.name
     source.write_bytes(SPC.read_bytes())
     settings = AnalysisSettings()
-    settings.output_formats = ["pto"]
     result = analyze_request(AnalysisRequest(files=[str(source)], settings=settings))
     return result.output_paths["output_folder"]
 

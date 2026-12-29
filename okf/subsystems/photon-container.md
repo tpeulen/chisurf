@@ -140,8 +140,7 @@ Consequences worth not re-deriving:
      even rows, so a caller that has *tagged* the table with a constant column
      (a source filename, a BID index) has filled the padding rows too and the
      heuristic correctly concludes there is none. A caller that asked for the
-     padding knows it is there and should say so rather than let it be detected
-     — see `bid_to_analysis._write_container(interleaved=...)`.
+     padding knows it is there and should say so rather than let it be detected.
 
 7. Open: **Capture the legacy baseline BEFORE touching each writer.** Once a writer is
    changed its output is unrecoverable and the migration cannot be reviewed by
@@ -157,10 +156,10 @@ Consequences worth not re-deriving:
 
 ## Resume history (moved out of Where to pick this up)
 
-- **the legacy export is `legacy_export.export_legacy`** — `export_tree` for the `.bur` tree
+- **the burst folder export is `burst_folder_export.export_burst_folder`** — `export_tree` for the `.bur` tree
    plus `write_companion` for every per-burst result, with a sentinel row for each skipped burst and a
    refusal for a result that cannot be placed on the burst grid. It is the only writer of a companion
-   (PTO inspector *Export legacy…*, `csg_pto_inspect export-legacy`); see
+   (*File → Data → Burst folder export*, `csc export-burst-folder`); see
    [burst companions](/subsystems/burst-companions.md). It is lossy by construction for anything not at
    burst grain: only per-burst results are exported.
 - **Run picker and sub-ensemble decay.** `pto_inspector.core.RUN_PICKER_SECTION` / `RunPickerMixin`
@@ -242,8 +241,7 @@ Moved here unchanged: notes that are history, done work or standing rules rather
    preference** — "in the end .pto (mfdb) should be the main filetype for tttr
    data in chisurf (this is objective)". A vendor file is an *import source*:
    `staging.import_measurement` turns one into its container, leaving the
-   original untouched, and `AnalysisSettings.output_formats` defaults to
-   `["pto"]`.
+   original untouched, and Burst Selection stores its bursts in the container.
 
    **Opening a file creates nothing.** `onLoadSample` calls
    `import_measurement(create=False)`: it prefers an existing container and

@@ -1,4 +1,4 @@
-# GlobalView pure API layer (no Qt, no ZMQ)
+# GlobalView pure API layer (no ZMQ)
 
 from chisurf.plugins.core.globalview.api.graph import (
     GraphEdge,

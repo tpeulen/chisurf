@@ -1,4 +1,4 @@
-"""Qt-free project browsing and the existing MMFDB version/archive contract."""
+"""GUI-free project browsing and the existing MMFDB version/archive contract."""
 
 from __future__ import annotations
 
@@ -211,7 +211,7 @@ class ProjectBrowserModel:
         return project, staged
 
     def _publish_current(self, result, project, staged, version_id=None):
-        """Adopt prevalidated identity and synchronize legacy GUI fields."""
+        """Adopt the checked identity in the document and in the shell."""
         document = getattr(self.context, "_project_document", None)
         if document is not None and staged is not None:
             document.adopt(staged)

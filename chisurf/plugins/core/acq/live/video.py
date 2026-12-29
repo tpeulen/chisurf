@@ -93,14 +93,6 @@ def opencv_available() -> bool:
     return True
 
 
-def first_card_address() -> str | None:
-    """The first registered SDK capture card's address (``mv:0`` for the
-    Matrix Vision adapter), or ``None`` when no card adapter is registered."""
-    for prefix in SDK_ADAPTERS:
-        return f"{prefix}:0"
-    return None
-
-
 class MatrixVisionSource:
     """Capture monochrome frames through an installed mvIMPACT Acquire driver.
 

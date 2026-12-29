@@ -24,7 +24,6 @@
   },
   "optional_requires": {
     "fcs_channel_preset": "*",
-    "plugin_manager": "*",
     "setup_channel_definition": "*",
     "formats": "*"
   },

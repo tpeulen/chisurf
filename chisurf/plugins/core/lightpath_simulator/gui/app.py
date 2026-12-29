@@ -529,11 +529,6 @@ class LightPathApp(TourTarget, ImApp):
         self._form("mmfdb", SPEC["mmfdb"], True)
         self.remember("components", tuple(box))
 
-    def _add_component(self, type_id):
-        x, y, width, height = self.graph_control._box
-        position = self.graph_control.editor.canvas.to_grid((x + width / 2, y + height / 2))
-        return self._call(self.controller.add_node, type_id, position)
-
     def _draw_easy(self, box):
         im.begin_disabled(self.controller.running)
         # The form's inputs take the whole line otherwise; a short number does not need 500 px.

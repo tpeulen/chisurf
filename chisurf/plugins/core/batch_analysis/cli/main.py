@@ -1,6 +1,6 @@
 """CLI for Batch-Analysis.
 
-Two commands, both backed by the Qt-free
+Two commands, both backed by the GUI-free
 :mod:`chisurf.plugins.core.batch_analysis.core.runner`:
 
 * ``run`` — apply a template fit (already present in the ChiSurf session) to a

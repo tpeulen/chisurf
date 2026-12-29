@@ -34,7 +34,7 @@ def test_the_view_model_turns_diagnostics_into_plottable_series():
     """The plotted content is Qt-free and testable without a widget."""
     from chisurf.plugins.burst.burst_background.view_model import BackgroundViewModel
 
-    model = BackgroundViewModel(show_channel_definition=False)
+    model = BackgroundViewModel()
     assert model.iht_series() == []
 
     model.diagnostics = _diagnostics()

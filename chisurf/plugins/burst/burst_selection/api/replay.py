@@ -56,8 +56,8 @@ def burst_selection_replay_executor(spec: ComputeSpec, db: Any) -> str:
         raise ValueError("burst_selection replay needs a source artifact")
     source_id = spec.source_artifact_ids[0]
 
-    # The outputs are copied into the database when they are registered. A reader may still hold a file
-    # on Windows; the replay does not fail for a folder that cannot be removed.
+    # A reader may still hold the file on Windows; the replay does not fail for a folder that cannot be
+    # removed.
     with tempfile.TemporaryDirectory(
         prefix="mmfdb_replay_burst_", ignore_cleanup_errors=True
     ) as work_dir:
@@ -69,7 +69,7 @@ def burst_selection_replay_executor(spec: ComputeSpec, db: Any) -> str:
             settings=settings_from_parameters(
                 parameters, f"the operation {spec.recorded_operation_id or 'to replay'}"
             ),
-            output_dir=work_dir,
+            store=False,  # the bursts go into the database as a table
             **recorded_context(parameters),
             mmfdb=MMFDBContext(
                 enabled=True,

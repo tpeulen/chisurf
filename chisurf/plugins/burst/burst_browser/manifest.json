@@ -29,7 +29,7 @@
   "accepts": [
     {
       "name": "bursts",
-      "summary": "Browse and gate a burst run: a run of a measurement container, or a legacy burst folder.",
+      "summary": "Browse and gate a burst run: a run of a measurement container, or a burst folder.",
       "receive": "chisurf.plugins.burst.burst_browser.gui.app:receive_bursts",
       "required": [
         "folder"
