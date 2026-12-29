@@ -89,7 +89,7 @@ def test_the_table_source_is_callable():
     import chisurf.core.models.global_model.globalfit as module
 
     spec = json.loads(pathlib.Path(module.__file__).with_name("globalfit.view.json").read_text())
-    table = spec["sections"][0]["sections"][0]
+    (table,) = [s for s in spec["sections"][0]["sections"] if s["type"] == "table"]
     assert callable(getattr(GlobalFitModel, table["source"]))
 
 
