@@ -171,14 +171,13 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Setup | `setup_name` | setup_selector |  | Detector setup whose named windows (green, red, …) become the pickable image channels — the same vocabulary as the rest of ChiSurf. Setups are created in the Detector Def tool. Leave it empty to use the raw detector channels stored in the file; it does not apply to camera images. |
-| Image | `filename` | data_source |  | The image to analyse: a TIFF stack, or a photon-stream file (PTU/HT3/…) reconstructed into a confocal-scan image — one channel per detector window of the setup above, or per raw routing channel when no setup is picked. Browse the disk, load a dataset registered in the database, or drop a file here. |
+| Setup | `setup_pick` | choice | choices: `setup_choices` | Detector setup whose named windows (green, red, …) become the pickable image channels — the same vocabulary as the rest of ChiSurf. Setups are saved in Setup: Channel Definition (inside Image Tools the hub's Setup supplies them). Keep the raw detector channels to use the routing channels stored in the file; it does not apply to camera images. |
+| Image | `filename` | str |  | The image to analyse: a TIFF stack, or a photon-stream file (PTU/HT3/...) reconstructed into a confocal-scan image - one channel per detector window (the Detectors tab), or per raw routing channel when there is no window. Choosing or dropping a file loads and runs it. Press Enter to select a typed path. |
+| View | `view_tab` | choice | choices: `tab_titles` | Bring any result view forward, also when the row of tabs is wider than the window. |
 | Channel A | `channel_a` | choice | choices: `channel_names` | First channel of the pair. With a detector setup this lists its named windows (green, red, …); otherwise the channels found in the file (available after the first run). |
 | Channel B | `channel_b` | choice | choices: `channel_names` | Second channel of the pair. Manders M1 answers 'how much of A sits with B', M2 the mirror question, so the A/B order matters for those two coefficients. |
 | Frame | `frame` | int | -1 … 100000 (step 1) | Which frame of the stack to analyse. -1 (default) sums every frame, which maximises the signal-to-noise of the coefficients; pick a single frame to follow a time series. |
 | Axis order | `channel_axis_mode` | choice | choices: auto, first axis | Only for images whose axes are unlabelled. 'auto' treats a short leading axis (≤ 4 planes) as the channels and anything longer as frames; 'first axis' forces the leading axis to be the channels. TIFFs written with ImageJ/OME metadata are read exactly as labelled and ignore this. |
-| Setup | `setup_pick` | choice | choices: `setup_choices` | Detector setup whose named windows (green, red, …) become the pickable image channels — the same vocabulary as the rest of ChiSurf. Setups are saved in Setup: Channel Definition (inside Image Tools the hub's Setup supplies them). Keep the raw detector channels to use the routing channels stored in the file; it does not apply to camera images. |
-| View | `view_tab` | choice | choices: `tab_titles` | Bring any result view forward, also when the row of tabs is wider than the window. |
 
 ### Background / thresholds
 
@@ -197,20 +196,20 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | Gate active | `gate_enabled` | bool |  | Restrict the gated coefficients to a rectangle in the intensity-vs-intensity plane. Drag the blue rectangle on the 'Intensity scatter' tab to set it, or type the bounds below; the gated pixels are highlighted in the 'Colocalized pixels' map. |
+| Paint gate | `paint_gate` | bool |  | Paint a population on the intensity scatter with the brush; it combines with the typed box and the drawn regions. Right-drag pans while painting. |
 | A min | `gate_a_min` | float |  | Lower channel-A intensity of the gate rectangle. |
 | A max | `gate_a_max` | float |  | Upper channel-A intensity of the gate rectangle. |
 | B min | `gate_b_min` | float |  | Lower channel-B intensity of the gate rectangle. |
 | B max | `gate_b_max` | float |  | Upper channel-B intensity of the gate rectangle. |
 | Gate regions | `gates` | region_list |  | Every gate on the intensity scatter in one list: the typed box, a painted population, an ellipse or polygon drawn on the plane. Tick to include, ~ for everything outside, and pick how they combine — a cloud AND a threshold, not one overriding the other. |
-| Paint gate | `paint_gate` | bool |  | Paint a population on the intensity scatter with the brush; it combines with the typed box and the drawn regions. Right-drag pans while painting. |
 
 ### Region of interest
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Brush (px) | `brush_size` | int | 1 … 64 | Edge length of the square brush used to paint the region of interest on the Channel A map. Painting restricts every coefficient — thresholds, the null model and the profiles — to that region, the way a hand-drawn cell outline should. |
-| Paint ROI | `paint_roi` | bool |  | Paint an analysis region on the Channel A map with the brush; releasing the pointer recomputes with that region. (The Qt tool painted with a modifier key.) |
+| Paint ROI | `paint_roi` | bool |  | Paint an analysis region on the Channel A map with the brush; releasing the pointer recomputes with that region. |
 | Erase | `erase` | bool |  | Erase painted pixels (region or scatter gate) with the same brush instead of adding. |
+| Brush (px) | `brush_size` | int | 1 … 64 | Edge length of the square brush used to paint the region of interest on the Channel A map. Painting restricts every coefficient — thresholds, the null model and the profiles — to that region, the way a hand-drawn cell outline should. |
 
 ### Objects (punctate signal)
 
@@ -239,5 +238,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/microscopy/img_coloc/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_coloc/manifest.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_coloc/gui/coloc.view.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_coloc/gui/coloc.view.json`

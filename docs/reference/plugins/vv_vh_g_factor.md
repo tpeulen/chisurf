@@ -29,7 +29,7 @@ Determine from reference dyes how your setup treats the two polarizations: the r
 2. Set the range of the [tail](chisurf:tool/vv_vh_g_factor#parameter_rows) and of the background, in micro-time channels. The tail must start when the dye has lost its orientation, 5 to 10 times its rotation time after the pulse.
 3. Move VH with **VH shift** until both rising edges coincide.
 4. Pick the [slow reference](chisurf:tool/vv_vh_g_factor#slow.workspace_input_rows) and enter **rho** (ns), **tau** (ns) and **r0**.
-5. [Export](chisurf:tool/vv_vh_g_factor#export) the calibration, or apply it to a list of samples and save the table of anisotropies.
+5. [Export](chisurf:tool/vv_vh_g_factor#export) the calibration, or apply it to a list of samples and save the table of anisotropies. For samples with known backgrounds tick **Typed background** there and enter the counts per channel.
 
 ## Results
 
@@ -67,35 +67,6 @@ Errors come from the number of photons and, for l₁ and l₂, from the error of
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-### Channels
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| Flip VV/VH | `flip` | bool |  | The file has VV and VH swapped: exchange the VV and VH channels consistently across the calculation and the plots. |
-| Background correction | `background` | bool |  | Subtract separate channel means of the background region before matching the tails. |
-
-### Tail matching
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| Tail start (bin) | `tail_start` | float | 0.0 … 1000000.0 (step 1.0) | First TAC bin of the tail region used to match the reference dye channels. |
-| Tail stop (bin) | `tail_stop` | float | 0.0 … 1000000.0 (step 1.0) | Last TAC bin of the tail region. |
-| Background start (bin) | `background_start` | float | 0.0 … 1000000.0 (step 1.0) | First TAC bin of the signal-free region used for each channel's background (needs Background correction). |
-| Background stop (bin) | `background_stop` | float | 0.0 … 1000000.0 (step 1.0) | Last TAC bin of the background region (needs Background correction). |
-| VH shift (bins) | `shift` | float | -1000.0 … 1000.0 (step 0.1) | Shift the VH time axis by this many TAC bins, fractional bins included. |
-
-### Polarization mixing
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| Channel width (ns) | `fp_dt_ns` | float | 0.0001 … 1000.0 (step 0.01) | Nanoseconds per slow-reference bin. |
-| ρ (ns) | `fp_rho_ns` | float | 0.001 … 100000.0 (step 1.0) | Rotational correlation time used in the Perrin relation. |
-| r0 | `fp_r0` | float | -0.2 … 0.4 (step 0.01) | Limiting (fundamental) anisotropy of the reference fluorophore. |
-| Manual lifetime | `manual_tau` | bool |  | Override the intensity first-moment lifetime of the slow reference. |
-| τ (ns) | `tau_override` | float | 0.0 … 100000.0 (step 0.1) | Lifetime used in place of the estimate. |
-| Manual target rS | `manual_rs` | bool |  | Override the Perrin steady-state anisotropy target. |
-| Target rS | `rs_override` | float | -0.2 … 0.4 (step 0.01) | Steady-state anisotropy the slow reference should have. |
-
 ### General
 
 | Parameter | Attribute | Type | Range / options | Meaning |
@@ -108,6 +79,9 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- | --- | --- |
 | r-inf start (bin) | `sample_region_start` | float | 0.0 … 1000000.0 (step 1.0) | First bin of the region averaged to r-infinity. |
 | r-inf stop (bin) | `sample_region_stop` | float | 0.0 … 1000000.0 (step 1.0) | Last bin of the region averaged to r-infinity. |
+| Typed background | `manual_background` | bool |  | Subtract the two typed backgrounds from every sample instead of the mean of the background region. |
+| BG VV (counts) | `sample_bg_vv` | float | 0.0 … 1000000000.0 (step 1.0) | Counts per channel subtracted from the VV decay of the samples. |
+| BG VH (counts) | `sample_bg_vh` | float | 0.0 … 1000000000.0 (step 1.0) | Counts per channel subtracted from the VH decay of the samples. |
 | r(SS) | `sample_r_ss_text` | str |  | Steady-state anisotropy r_SS calculated from integrated counts using calibrated G, l1, l2. |
 | r(inf) | `sample_r_infty_text` | str |  | Mean anisotropy over the r-infinity region (five decimals). |
 | Applied G | `applied_g_text` | str |  | Detector G-factor applied to sample anisotropy. |

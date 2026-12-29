@@ -63,33 +63,32 @@ The excitation ranges describe the file for the detector setup. They remove no p
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
+### Input file
+
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| File | `input_file` | file |  | The TTTR file being converted: pick it in the Input section below (files dropped on ChiSurf land in the workspace). |
+
 ### Formats
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | Input | `input_format` | choice | choices: `input_format_options` | Force the input container type, or Auto to detect it from the file. |
-| Output | `output_format` | choice | choices: `output_format_options` | Container format written when saving (differs from input ⇒ transcode). |
+| Output | `output_format` | choice | choices: `output_format_options` | Container format written when saving (differs from input: transcode). |
 
 ### ALEX modulation
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | Period | `alex_period` | int | 1 … 65536 (step 100) | ALEX alternation period (macro-time units) mapped onto micro-time. |
-| Shift | `period_shift` | int | -1000000 … 1000000 (step 1) | Phase shift of the ALEX period before the macro→micro mapping. |
+| Shift | `period_shift` | int | -1000000 … 1000000 (step 1) | Phase shift of the ALEX period before the macro-time to micro-time mapping. |
 
 ### Batch
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | Mode | `batch_mode` | choice | choices: Convert each (`convert`), Merge into one (`merge`) | Convert every file to its own ALEX output, or merge them all into one. |
-| batch_files | `batch_files` | path_list |  | Files queued for the batch run. |
 | Output folder | `batch_output_folder` | directory |  | Convert requires a folder; merge defaults to the folder of the first input. |
-
-### Input file
-
-| Parameter | Attribute | Type | Range / options | Meaning |
-| --- | --- | --- | --- | --- |
-| File | `input_file` | file |  | The TTTR file being converted: pick it in the Input section below (files dropped on ChiSurf land in the workspace). |
 
 ### Excitation regions
 
@@ -110,5 +109,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/tttr/ptu_alex_creator/`
 - Manifest: {src}`chisurf/plugins/tttr/ptu_alex_creator/manifest.json`
-- UI spec: {src}`chisurf/plugins/tttr/ptu_alex_creator/gui/alex.view.json`
 - UI spec: {src}`chisurf/plugins/tttr/ptu_alex_creator/gui/alex.view.json`

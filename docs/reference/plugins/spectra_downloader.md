@@ -71,7 +71,7 @@ Only FPbase states an open data policy. Use the others for your own analysis and
 | Menu path | Tools → Calculators → **Spectra Downloader** |
 | Categories | Tools, Calculators, Spectra |
 | Version | 0.2.0 |
-| Surfaces | cli, emtk, gui |
+| Surfaces | cli, emtk |
 
 ## Parameters
 

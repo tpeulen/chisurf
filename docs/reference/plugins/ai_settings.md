@@ -150,9 +150,9 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Provider | `provider` | choice | choices: `available_providers` | Which AI provider to use. The list comes from the provider table in chisurf.core.settings.ai_settings, so it always matches what the rest of the app supports. |
+| Provider | `provider` | choice | choices: `available_providers` | Which AI provider to use. The list comes from the provider table in chisurf.core.settings.ai_settings, so it always matches what the rest of the app supports. Each provider keeps its own base URL, key and models. |
 | Base URL | `base_url` | str |  | OpenAI-compatible API base URL for the selected provider. |
-| API Key | `api_key` | secret |  | Bearer token for the endpoint. Pasting a key auto-saves it and tests the connection. Not needed for most local servers. |
+| API Key | `api_key` | password |  | Bearer token for the endpoint, drawn as stars. Pasting a key (Enter, or a click elsewhere) auto-saves it and tests the connection. Not needed for most local servers. |
 | Show key | `show_key` | bool |  | Show the API key in clear text instead of stars. For this session only: a provider switch hides it again, and the setting is never saved. |
 | ACP command | `command` | str |  | Executable and arguments of the stdio ACP agent; quoted paths are supported. |
 | In-tree server API | `acp_backend_provider` | choice | choices: `acp_backend_options` | HTTP provider the in-tree ACP server uses; an external agent manages its own provider. |
@@ -161,8 +161,8 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Text model | `text_model` | choice | choices: `available_text_models` | Used for chat, code editing, explanations, and other text tasks. Type a model id or pick from fetched models. |
-| Image model | `image_model` | choice | choices: `available_image_models` | Used only for plugin icon and other image-generation tasks. |
+| Text model | `text_model` | str |  | Used for chat, code editing, explanations, and other text tasks. Type any model id, or pick one of the fetched models below. |
+| Image model | `image_model` | str |  | Used only for plugin icon and other image-generation tasks. Type any model id, or pick one of the fetched models below. |
 | Fetched text models | `text_model_pick` | choice | choices: `text_model_choices` | The text-capable models the endpoint listed. Picking one sets the text model. |
 | Fetched image models | `image_model_pick` | choice | choices: `image_model_choices` | The image-capable models the endpoint listed. Picking one sets the image model. |
 
@@ -186,5 +186,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/ai_settings/`
 - Manifest: {src}`chisurf/plugins/ai_settings/manifest.json`
-- UI spec: {src}`chisurf/plugins/ai_settings/gui/ai_settings.view.json`
 - UI spec: {src}`chisurf/plugins/ai_settings/gui/ai_settings.view.json`
