@@ -20,7 +20,6 @@ from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
     button_row,
-    layout_spec,
     path_line,
     tool_header,
     window_size,
@@ -181,7 +180,7 @@ class ClsmGeneratorApp(ImApp):
                 if sec.get("kind") == "float" and not sec.get("step"):
                     decimals = int(sec.get("decimals", 2))
                     sec["step"] = 10.0 ** -(decimals if decimals <= 2 else decimals - 1)
-        self.simulation_spec = layout_spec({"sections": [panel]})
+        self.simulation_spec = {"sections": [panel]}
         self.forms = {
             k: FormState(on_used=lambda n: self.tour.notify_used(n))
             for k in ("lifetimes", "simulation")

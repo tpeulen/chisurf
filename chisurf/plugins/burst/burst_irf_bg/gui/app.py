@@ -32,11 +32,8 @@ from emtk.widgets.view_spec import load_view_spec
 from chisurf.core.support.messages import error_line
 from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     button_row,
-    cap_widths,
     icon_label,
-    labelled,
     tool_header,
     window_size,
 )
@@ -106,10 +103,6 @@ class BurstIrfBackgroundGui:
         self.form_state = FormState()
         spec = load_view_spec(str(Path(__file__).parent / "irf_bg.view.json"))
         self._fields = self._leaf_sections(spec["sections"][0])
-        cap_widths(
-            list(self._fields.values())
-        )  # a photon count is a few digits, not the panel wide
-        self.labels = LabelColumn()
         table = load_view_spec(str(Path(__file__).parent / "irf_bg_results_emtk.view.json"))
         self.results_section = table["sections"][0]
         self.tour = EmTkGuidedTour(
@@ -218,9 +211,6 @@ class BurstIrfBackgroundGui:
             target._observers = []
         im.begin_disabled(running)
         im.separator_text("Burst Search & Baseline")
-        if not self.labels.ready:
-            self.labels.measure([f["label"] for f in labelled(list(self._fields.values()))])
-            self.labels.pad(list(self._fields.values()))
         draw_sections(
             [
                 self._fields[a]

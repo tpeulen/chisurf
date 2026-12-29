@@ -22,11 +22,8 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.card_shell import CardShell
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     action_caption,
     action_tooltip,
-    labelled,
-    layout_spec,
     tool_header,
 )
 
@@ -35,47 +32,10 @@ from ..core.pair_run import PairParams, PairResult, missing_trajectory, run_pair
 HERE = Path(__file__).resolve().parent
 RES = HERE / "resources" / "pair_selection"
 SPEC = HERE / "pair_selection.view.json"
-TRAJ_FILTER = "Trajectories (*.dcd *.xtc *.trr *.h5 *.nc *.pdb);;All files (*)"
-TOP_FILTER = "PDB files (*.pdb);;All files (*)"
-FPS_FILTER = "JSON-Files (*.fps.json *.json);;All files (*)"
 EXPORT_FILTER = "Text files (*.txt);;All files (*)"
 TOPOLOGY_SUFFIXES = (".pdb", ".ent", ".cif")
 
 #: ``(key, caption, attr, dialog title, filters, tooltip, browse tooltip, placeholder)`` of the file rows, in order.
-PATH_ROWS = (
-    (
-        "trajectory",
-        "Trajectory",
-        "trajectory",
-        "Open Trajectory",
-        TRAJ_FILTER,
-        "The trajectory to select pairs from, picked in the Input section above.",
-        "Choose the trajectory file.",
-        "Pick a trajectory in the Input section",
-    ),
-    (
-        "topology",
-        "Topology (optional)",
-        "topology",
-        "Open Topology",
-        TOP_FILTER,
-        "The PDB that names the atoms; a DCD stores coordinates only, so it needs one.",
-        "Choose the topology PDB.",
-        "PDB naming the atoms (needed for a DCD)",
-    ),
-    (
-        "fps_json",
-        "FPS JSON (optional)",
-        "fps_json",
-        "Open FPS JSON",
-        FPS_FILTER,
-        "Labelling positions and distances: when given they are the candidate sites and pairs "
-        "(the residue fields are then not used).",
-        "Choose the FPS JSON file.",
-        "Candidate pairs from an fps.json (optional)",
-    ),
-)
-
 #: The example's settings: every fifth of the 894 frames, so that a run takes seconds.
 EXAMPLE = {
     "chain": "A",
@@ -254,12 +214,10 @@ class PairSelectionCard(CardShell):
         self.session = session or PairSession()
         spec = json.loads(SPEC.read_text(encoding="utf-8"))
         _spin(spec["sections"])
-        self.spec = layout_spec(spec)
-        self.labels = LabelColumn()
+        self.spec = spec
         super().__init__("Optimal FRET Pair Selection", RES, "pairs")
         self.view = _View(self.session)
         self.form = FormState(on_used=self.used)
-        self.form.custom["pair_paths"] = self._draw_paths
         self.result_form = FormState(on_used=self.used)
         self.session.on_change = self.request_frame
         self.session.on_message = self.notify
@@ -332,33 +290,6 @@ class PairSelectionCard(CardShell):
     def next_frame_in(self):
         return 0.1 if self.session.running else super().next_frame_in()
 
-    def label_column(self) -> float:
-        if not self.labels.ready:
-            captions = [r[1] for r in PATH_ROWS] + [
-                s["label"] for s in labelled(self.spec["sections"])
-            ]
-            self.labels.measure(captions)
-            self.labels.pad(self.spec["sections"])
-        return self.labels.x
-
-    def _draw_paths(self, section, model, state, width) -> None:
-        label_w = self.label_column()
-        for row in PATH_ROWS:
-            key, caption, attr, _title, _filters, tip, _browse_tip, hint = row
-            im.align_text_to_frame_padding()
-            im.text(caption)
-            im.same_line(label_w)
-            im.set_next_item_width(max(80.0, width - label_w))
-            im.input_text(
-                f"##{key}",
-                getattr(self.session, attr) or "",
-                hint=hint,
-                flags=im.InputTextFlags.READ_ONLY,
-                elide_start=True,
-            )
-            im.set_item_tooltip(tip)
-            self.remember(key)
-
     def _draw_inputs(self, box) -> None:
         s = self.session
         tool_header(
@@ -414,7 +345,6 @@ class PairSelectionCard(CardShell):
         self.files_input.draw(rects, on_used=lambda _k: self.used("pair_inputs"))
         im.end_disabled()
         self.form.rects.clear()
-        self.label_column()
         draw_form(self.spec, s, self.form)
         self.item_rects.update(self.form.rects)
         if rects:

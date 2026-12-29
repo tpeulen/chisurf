@@ -34,11 +34,8 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.core.metadata_editor.core import flrcif_schema
 from chisurf.plugins.core.metadata_editor.gui.widget import MetadataEditorWidget
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     action_caption,
     button_row,
-    cap_widths,
-    labelled,
     tool_header,
     window_size,
 )
@@ -91,14 +88,6 @@ class _ModelClient:
 
 def _sections(spec: dict, *titles: str) -> list[dict]:
     return [s for s in spec["sections"] if s.get("title") in titles]
-
-
-def _stretch_sliders(sections: list[dict]) -> None:
-    """Drop the field width :func:`cap_widths` gave the sliders of *sections*: a slider stretches."""
-    for sec in sections:
-        if sec.get("style") == "slider":
-            sec.pop("width", None)
-        _stretch_sliders(sec.get("sections") or [])
 
 
 def _without(sections: list[dict], attr: str) -> list[dict]:
@@ -195,7 +184,6 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         self.inner_search_form = FormState()
         spec = load_view_spec(str(HERE / "native.view.json"))
         self.window_size = window_size(spec, (1100, 720))
-        cap_widths(spec["sections"])
         self.files_sections = _sections(spec, "Files")
         self.output_sections = _sections(spec, "Output")
         self.search_sections = _sections(spec, "Burst search")
@@ -203,7 +191,6 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         self.filter_sections = _without(self.filter_sections, "detector")
         #: The visible window and what the plots draw: above the plots, in every mode.
         self.display_sections = _sections(spec, "Display")
-        _stretch_sliders(self.display_sections)  # the window's start takes the width there is
         self.display_form = FormState()
         self.hist_sections = _sections(spec, "Histogram")
         self.gmm_table = _sections(spec, "GMM")
@@ -212,7 +199,6 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         self.gmm_settings_sections = _sections(spec, "GMM settings")
         #: The one metadata editor (core plugin): typed flrCIF fields + extras.
         self.metadata_editor = MetadataEditorWidget(on_apply=self._apply_metadata)
-        self.labels = LabelColumn()
         self.dialog: FileDialog | None = None
         self.dialog_action = ""
         self._dialog_window: DialogWindow | None = None
@@ -811,11 +797,6 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             for item in nested:
                 if item.get("attr") == "L":
                     item["label"] = "Min photons per detector"
-        static = self.search_sections + self.filter_sections
-        if not self.labels.ready:
-            self.labels.measure([f["label"] for f in labelled(static + params + nested)])
-            self.labels.pad(static)
-        self.labels.pad(params + nested)
         self._search_line()
         im.begin_disabled(busy)
         draw_sections(self.search_sections, target, self.form)

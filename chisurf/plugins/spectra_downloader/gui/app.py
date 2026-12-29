@@ -22,10 +22,7 @@ from emtk.view_form import FormState, draw_form
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     begin_with_margin,
-    labelled,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -123,7 +120,6 @@ class SpectraApp(TourTarget, ImApp):
             owner=self,
             wait_for_controls=True,
         )
-        self.labels = None
         self.overview = Fields()
         self.refresh_overview()
         self.refresh_session()
@@ -165,20 +161,7 @@ class SpectraApp(TourTarget, ImApp):
             "mmfdb": src["mmfdb"],
             "endpoint": {"sections": endpoint["sections"]},
         }
-        out = {}
-        for key, spec in specs.items():
-            out[key] = layout_spec(translated(deepcopy(spec)))
-        labels = LabelColumn()
-        labels.measure(
-            [
-                f["label"]
-                for key in ("endpoint", "download", "browse")
-                for f in labelled(out[key]["sections"])
-            ]
-        )
-        for key in ("endpoint", "download", "browse"):
-            labels.pad(out[key]["sections"])
-        return out
+        return {key: translated(deepcopy(spec)) for key, spec in specs.items()}
 
     @staticmethod
     def _spin_ports(section):

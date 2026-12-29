@@ -1,13 +1,10 @@
-"""Layout helpers the emtk tool windows share: capped field widths, one label column, wrapped button rows.
+"""Layout helpers the emtk tool windows share: rows drawn by hand, wrapped button rows, one vocabulary of actions.
 
-AutoForm's grid gives every row of a column the same width and one label column per run of fields, so a form
-whose fields differ (a stride beside a file name beside a choice) stretches the short ones across the whole
-window and starts each group's fields at its own x. The helpers here work on the spec *after* it is loaded:
+A form lays its fields out itself (their widths, columns and the caption column come from the theme); the
+helpers here are for what a tool draws beside its forms:
 
-- :func:`cap_widths` declares a ``width`` for number, text and choice fields;
-- :func:`group_by_width` puts each run of same-kind fields in a grid of its own so those widths hold;
-- :class:`LabelColumn` pads the captions of every field to the widest one, and gives the hand-drawn rows
-  (file rows, matrices) the same label x;
+- :func:`captioned` and :func:`field_beside` draw a field with its caption on the left, as a form does;
+- :func:`number_width` is the width of a number field, from the digits the theme gives one;
 - :func:`button_row` draws actions in one row that wraps instead of stacking one button per line;
 - :func:`icon_label` sets a pictogram clear of its caption;
 - :data:`ACTIONS`, :func:`action_button` and :func:`sound_toggle` are the one UI vocabulary for the actions
@@ -40,14 +37,11 @@ from typing import Any, Callable, Iterator, Sequence
 
 from emtk import im, implot
 from emtk.i18n import tr
+from emtk.style import METRICS
 from emtk.view_form import icon_caption
 
 from chisurf.core.support.messages import short_address
 
-#: Widest a number field / a choice / a free-text field is drawn (pixels): a stride is a few digits, not a window wide.
-NUMBER_WIDTH = 110.0
-CHOICE_WIDTH = 170.0
-TEXT_WIDTH = 320.0
 #: Between a colour pictogram and its caption (the glyph is drawn wider than the font measures it).
 ICON_GAP = "  "
 
@@ -390,144 +384,6 @@ def action_item(key: str, action: str, description: str | None = None) -> dict:
     return item
 
 
-def labelled(sections: Sequence[dict]) -> Iterator[dict]:
-    """The field sections of a spec that carry a caption the form's grid aligns."""
-    for section in sections:
-        if section.get("type") in ("value", "choice") and section.get("label"):
-            yield section
-        yield from labelled(section.get("sections", []))
-
-
-def _long_choice(section: dict) -> bool:
-    """Whether a choice offers a sentence rather than a word: it then takes the rest of its line."""
-    offered = section.get("labels") or section.get("options") or ()
-    return any(len(str(text)) > 20 for text in offered)
-
-
-def cap_widths(sections: Sequence[dict]) -> None:
-    """Declare a width for number, text and choice fields that have none (paths stay as wide as the window)."""
-    for section in sections:
-        kind = section.get("type")
-        if kind == "value" and not section.get("width") and not section.get("read_only"):
-            if section.get("kind") in ("int", "float"):
-                section["width"] = NUMBER_WIDTH
-            elif section.get("kind") not in ("directory", "file"):
-                section["width"] = TEXT_WIDTH
-        elif (
-            kind == "choice"
-            and not section.get("width")
-            and section.get("style") not in ("radio", "radio_list")
-            and not _long_choice(section)
-        ):
-            section["width"] = CHOICE_WIDTH
-        cap_widths(section.get("sections", []))
-
-
-def _width_class(section: dict) -> str | None:
-    kind = section.get("type")
-    if kind == "value":
-        if section.get("kind") in ("int", "float"):
-            return "number"
-        return "path" if section.get("kind") in ("directory", "file") else "text"
-    if kind == "choice":
-        return "choice"
-    return None
-
-
-def group_by_width(sections: list, toggles_join: bool = True) -> list:
-    """Wrap each run of same-kind fields in an untitled panel, so each run is a grid of its own.
-
-    A grid gives one width to a whole column, so a number field, a text field and a choice (each its own
-    width) cannot sit in the same grid without all being the widest. A toggle takes no width of its own and
-    joins the run it follows, so it stays indented under the fields' column like the others of its form
-    (*toggles_join* false: a narrow panel keeps them at the left edge, where their caption has room).
-    """
-    sections = [
-        dict(s, sections=group_by_width(s["sections"], toggles_join))
-        if isinstance(s.get("sections"), list)
-        else s
-        for s in sections
-    ]
-
-    def width_class(section):
-        if not toggles_join and section.get("type") in ("toggle", "toggle_row"):
-            return "toggle"
-        return _width_class(section)
-
-    if len({c for c in map(width_class, sections) if c}) < 2:
-        return sections
-    out: list = []
-    run: list = []
-    run_class = None
-    for section in sections + [None]:
-        cls = width_class(section) if section else None
-        joins = (
-            toggles_join and section is not None and section.get("type") in ("toggle", "toggle_row")
-        )
-        if joins and run:
-            run.append(section)
-            continue
-        if run and cls != run_class:
-            out.append({"type": "panel", "title": "", "n_col": 1, "sections": run})
-            run = []
-        if cls:
-            run.append(section)
-            run_class = cls
-        elif section:
-            out.append(section)
-    return out
-
-
-def layout_spec(spec: dict) -> dict:
-    """*spec* laid out as the tool windows are: capped widths, one grid per kind of field."""
-    cap_widths(spec["sections"])
-    spec["sections"] = group_by_width(spec["sections"])
-    return spec
-
-
-class LabelColumn:
-    """One caption column for every field row of a window (needs a live emtk context to measure).
-
-    The first :meth:`measure` takes the widest caption, and :meth:`pad` pads every field caption of a spec to
-    it with trailing spaces (they measure as space), so the fields of separate grids start at the same x as
-    the hand-drawn rows, which read :attr:`x` for theirs.
-    """
-
-    def __init__(self) -> None:
-        self.text_w: float | None = None
-
-    @property
-    def ready(self) -> bool:
-        return self.text_w is not None
-
-    def measure(self, captions: Sequence[str]) -> None:
-        # The column holds what is drawn: the translated captions, not their sources.
-        self.text_w = max((im.calc_text_size(_shown(c))[0] for c in captions), default=0.0)
-
-    @property
-    def x(self) -> float:
-        """Where the fields start, relative to the left edge: the widest caption and the gap the grid leaves.
-
-        The gap is a full item spacing, as emtk's form grid leaves after its label column; with the inner
-        spacing the hand-drawn rows started 4 px left of the grid fields they are meant to align with.
-        """
-        return (self.text_w or 0.0) + im.get_style().item_spacing[0]
-
-    def pad(self, sections: Sequence[dict]) -> None:
-        """Pad the field captions of *sections* to the column (idempotent)."""
-        space = im.calc_text_size(" ")[0] or 1.0
-        for section in labelled(sections):
-            # The source stays the source (the form translates it, keeping the padding);
-            # the padding is measured against the translation that is drawn.
-            text = section["label"].rstrip()
-            gap = (self.text_w or 0.0) - im.calc_text_size(_shown(text))[0]
-            section["label"] = text + " " * max(int(gap // space), 0)
-        self.text_w = max(
-            [self.text_w or 0.0]
-            + [im.calc_text_size(_shown(s["label"]))[0] for s in labelled(sections)]
-        )
-
-
 def path_line(path: Any, template: str = "{name}", empty: str = "") -> None:
     """Draw which file is used: its name, the whole path as tooltip; *empty* without a path.
 
@@ -591,6 +447,12 @@ def _shown(caption: str) -> str:
     if not core:
         return text
     return text[: len(text) - len(text.lstrip())] + tr(core) + text[len(text.rstrip()) :]
+
+
+def number_width() -> float:
+    """The width of a number field drawn by hand: the digits the theme gives a number, and its stepper."""
+    digits = int(METRICS["number_digits"]) or 8
+    return button_width("0" * digits) + im.get_frame_height()
 
 
 def button_width(label: str) -> float:
@@ -903,14 +765,10 @@ __all__ = [
     "DANGER_VERBS",
     "NEUTRAL_CAPTIONS",
     "PRIMARY_VERBS",
-    "CHOICE_WIDTH",
     "caption_verb",
     "row_roles",
     "verb_role",
     "ICON_GAP",
-    "LabelColumn",
-    "NUMBER_WIDTH",
-    "TEXT_WIDTH",
     "action_button",
     "action_caption",
     "action_item",
@@ -918,15 +776,13 @@ __all__ = [
     "button_row",
     "same_line_or_wrap",
     "button_width",
-    "cap_widths",
+    "captioned",
     "field_beside",
-    "group_by_width",
     "header_height",
     "header_text",
     "icon_label",
-    "labelled",
+    "number_width",
     "open_menu_below",
-    "layout_spec",
     "sound_toggle",
     "strip_height",
     "tool_header",

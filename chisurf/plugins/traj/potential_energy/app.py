@@ -212,9 +212,6 @@ class PotentialEnergyApp(TrajToolApp):
                 },
             ]
         }
-        self.layout_spec(self._weight_spec)
-        self.layout_spec(self._choice_spec)
-        self._editors_padded = False
         self._specs: dict[str, dict] = {}
         self._file_rows: dict[str, dict] = {}
 
@@ -238,24 +235,12 @@ class PotentialEnergyApp(TrajToolApp):
         return f" {self.frames_done} frame(s)" if self.frames_done else ""
 
     # -- the potential editor: the type, its parameters, the weight, Add ------------------------------- #
-    def extra_captions(self) -> list[str]:
-        captions = ["Potential", "Weight"]
-        for name in potential_names():
-            spec = get_spec(name)
-            captions += [p.label for p in (spec.params if spec else ())]
-        return captions
-
     def draw_extra_io(self, width: float) -> None:
         self.editor_form.rects.clear()
-        if not self._editors_padded:
-            self._editors_padded = True
-            self.pad_labels(self._choice_spec["sections"])
-            self.pad_labels(self._weight_spec["sections"])
         name = self.editor.potential_type
         spec = self._specs.get(name)
         if spec is None:
-            spec = self._specs[name] = self.layout_spec(editor_spec(name))
-            self.pad_labels(spec["sections"])
+            spec = self._specs[name] = editor_spec(name)
             potential = get_spec(name)
             self.editor_form.custom = {
                 f"file:{p.attr}": self._draw_file_param(p)
@@ -280,10 +265,10 @@ class PotentialEnergyApp(TrajToolApp):
 
         def draw(section, model, state, width) -> None:
             values = self._editor_values.setdefault(self.editor.potential_type, {})
-            label_w = self.label_column()
+            label_w = self.field_x(tr(param.label))
             picker_w = 4.0 * (im.get_frame_height() + 6.0)  # the workspace picker beside the path
             im.align_text_to_frame_padding()
-            im.text(param.label)
+            im.text(tr(param.label))
             im.same_line(label_w)
             im.set_next_item_width(max(80.0, width - label_w - picker_w - 8.0))
             changed, text = im.input_text(

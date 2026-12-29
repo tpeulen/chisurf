@@ -28,7 +28,6 @@ from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
-    layout_spec,
     path_line,
     same_line_or_wrap,
     tool_header,
@@ -44,7 +43,7 @@ def _controls_spec(spec: dict) -> dict:
     """The spec's Calibration panel (its plot section is the plot dock)."""
     dock = spec["sections"][0]
     panel = next(s for s in dock["sections"] if s.get("title") == "Calibration")
-    return layout_spec({"sections": panel["sections"]})
+    return {"sections": panel["sections"]}
 
 
 def label(text):

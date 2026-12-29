@@ -41,8 +41,6 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.emtk_layout import (
     begin_with_margin,
-    cap_widths,
-    group_by_width,
     tool_header,
     window_size,
 )
@@ -134,12 +132,6 @@ class TTTRImageBrowserApp(ImApp):
         self._reported_error = ""
         self.spec = json.loads((HERE / "browser.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (1200, 800))
-        # capped widths everywhere; the Files column also gets one grid per kind of field (the spec file stays as the
-        # AutoForm dialect reads it). The toolbar and the display strip keep their rows of mixed fields.
-        cap_widths(self.spec["sections"])
-        for panel in self.spec["sections"]:
-            if panel["window"] == "files":
-                panel["sections"] = group_by_width(panel["sections"])
         self.panels = {p["window"]: p for p in self.spec["sections"]}
         self.form = FormState()
         self.form.custom["annotation"] = lambda s, m, st, w: self._draw_annotation()

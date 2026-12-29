@@ -23,7 +23,7 @@ from emtk.view_form import FormState, draw_sections
 from emtk.widgets.text_editor import TextEditor
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import cap_widths, tool_header, window_size
+from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from .gui.model import (
     CSV_FILTER,
@@ -83,19 +83,7 @@ def build_spec(view: dict | None = None) -> dict:
                 }
             )
         panels.append(panel)
-    spec = {"params": panels, "results": view["results"], "output": view["output"]}
-    for part in spec.values():
-        cap_widths(part)
-    for section in _walk(spec["params"]):
-        if section.get("attr") in ("exe_path", "struct_files"):
-            section.pop("width", None)  # paths stay as wide as the window
-    return spec
-
-
-def _walk(sections):
-    for section in sections:
-        yield section
-        yield from _walk(section.get("sections", []))
+    return {"params": panels, "results": view["results"], "output": view["output"]}
 
 
 def soft_wrap(text: str, columns: int) -> str:

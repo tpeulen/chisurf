@@ -31,11 +31,7 @@ from chisurf.core.plugin.handoff import HandoffRefused
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 from chisurf.plugins.emtk_layout import (
-    NUMBER_WIDTH,
-    LabelColumn,
     icon_label,
-    labelled,
-    layout_spec,
     path_line,
     tool_header,
     window_size,
@@ -178,21 +174,12 @@ class MicrotimeShifterApp(TourTarget, ImApp):
         self.item_rects = {}
         spec = json.loads((HERE / "shifter.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1100, 720))
-        self.spec = layout_spec(spec)
-        self.labels = LabelColumn()  # one caption column for the fields of every panel
-        for panel in self.spec["sections"]:
-            for group in panel["sections"]:
-                for field in group.get("sections", ()):
-                    if field.get("attr") == "output_folder":
-                        field.pop("width", None)
+        self.spec = spec
         self.form = FormState()
         self.form.custom["channel_shifts"] = self.draw_channel_shifts
         self.form.custom["sample_list"] = self.draw_sample_list
-        self.sample_spec = layout_spec(
-            json.loads((HERE / "sample.view.json").read_text(encoding="utf-8"))
-        )
+        self.sample_spec = json.loads((HERE / "sample.view.json").read_text(encoding="utf-8"))
         self.sample_form = FormState()
-        self.sample_labels = LabelColumn()
         self.shift_fields = ShiftFields(self)
         self.shift_form = FormState()
         self.shift_channels = ()
@@ -728,9 +715,6 @@ class MicrotimeShifterApp(TourTarget, ImApp):
             json.loads(self.sample_definition)
         except ValueError:
             return
-        if not self.sample_labels.ready:
-            self.sample_labels.measure([s["label"] for s in labelled(self.sample_spec["sections"])])
-            self.sample_labels.pad(self.sample_spec["sections"])
         self.sample_form.rects.clear()
         draw_form(self.sample_spec, self.sample_fields, self.sample_form)
         self.item_rects.update({f"sample_{k}": v for k, v in self.sample_form.rects.items()})
@@ -802,11 +786,6 @@ class MicrotimeShifterApp(TourTarget, ImApp):
 
     def draw_controls(self, box):
         im.begin_disabled(self.dialog is not None or self.sample_definition is not None)
-        if not self.labels.ready:
-            self.labels.measure(
-                [f["label"] for f in labelled(self.spec["sections"])] + ["Channel 00"]
-            )
-            self.labels.pad(self.spec["sections"])
         self.form.rects.clear()
         draw_form(self.spec, self, self.form)
         self.item_rects.update(self.form.rects)
@@ -832,7 +811,6 @@ class MicrotimeShifterApp(TourTarget, ImApp):
                         "kind": "int",
                         "style": "spin",
                         "step": 1,
-                        "width": NUMBER_WIDTH,
                         "description": "Shift micro-times cyclically; the global and routing-channel shifts "
                         "are added modulo the bin count.",
                     }
@@ -851,7 +829,6 @@ class MicrotimeShifterApp(TourTarget, ImApp):
                     }
                 )
             self.shift_sections = [{"type": "panel", "title": "", "n_col": 2, "sections": rows}]
-            self.labels.pad(self.shift_sections)
         self.shift_form.rects.clear()
         draw_sections(self.shift_sections, self.shift_fields, self.shift_form)
         self.item_rects.update(self.shift_form.rects)

@@ -21,7 +21,6 @@ from chisurf.plugins.emtk_layout import (
     action_caption,
     action_tooltip,
     button_row,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -289,7 +288,7 @@ class AudifierApp(TourTarget, ImApp):
             if panel.get("title") in ("Audio", "Waterfall params"):
                 spec = {"sections": json.loads(json.dumps(panel["sections"]))}
                 _spin(spec["sections"])
-                self.specs[panel["title"]] = layout_spec(spec)
+                self.specs[panel["title"]] = spec
         self.forms = {
             name: FormState(on_used=self.guide.notify_used)
             for name in (*self.specs, "range", "channel")

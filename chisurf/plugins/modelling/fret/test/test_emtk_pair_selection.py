@@ -16,7 +16,7 @@ from emtk import keys
 
 from chisurf.plugins.emtk_layout import help_close_caption
 from chisurf.plugins.modelling.fret.core.pair_run import PairParams, run_pair_selection
-from chisurf.plugins.modelling.fret.gui.pair_selection_app import PATH_ROWS, make_app
+from chisurf.plugins.modelling.fret.gui.pair_selection_app import make_app
 from chisurf.plugins.traj.traj_save_topology.test.real_input import CTRL_A, Ui
 
 REPO = next(p for p in Path(__file__).parents if (p / "pyproject.toml").exists())
@@ -314,7 +314,7 @@ def test_controls_that_do_nothing_are_greyed(inputs):
     ui.app.close()
 
 
-@pytest.mark.parametrize("row", [r[0] for r in PATH_ROWS])
+@pytest.mark.parametrize("row", ["trajectory", "topology", "fps_json"])
 def test_workspace_picks_fill_the_path_rows(inputs, row):
     """No ``...`` per row: the files come from the workspace Input section, sorted by kind."""
     from chisurf.plugins.modelling.fret.gui.app import receive_pair_inputs

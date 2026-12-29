@@ -25,14 +25,10 @@ from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.residual_plot import ResidualPlot, Residuals
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     action_button,
     action_caption,
     action_tooltip,
     button_row,
-    group_by_width,
-    labelled,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -52,12 +48,8 @@ class MaxentApp(ImApp):
         spec = json.loads((HERE / "maxent.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1100, 720))
         panels = spec["panels"]
-        self.panels = {n: layout_spec(copy.deepcopy(p)) for n, p in panels.items()}
-        self.panels["fret"]["sections"] = group_by_width(
-            self.panels["fret"]["sections"], toggles_join=False
-        )
+        self.panels = {n: copy.deepcopy(p) for n, p in panels.items()}
         self.forms = {n: FormState() for n in panels}
-        self.columns = {n: LabelColumn() for n in panels}
         self.jobs = MEMJobs(self.model)
         self.fits = []
         self.fit_index = 0
@@ -146,12 +138,8 @@ class MaxentApp(ImApp):
                 self.item_rects[alias] = rect
 
     def form(self, name):
-        """Draw the panel *name*; its captions share one column."""
-        spec, column = self.panels[name], self.columns[name]
-        if not column.ready:
-            column.measure([f["label"] for f in labelled(spec["sections"])])
-        column.pad(spec["sections"])
-        draw_form(spec, self.mform, self.forms[name])
+        """Draw the panel *name*."""
+        draw_form(self.panels[name], self.mform, self.forms[name])
 
     def do(self, key):
         """Run what the button *key* does; its tour aliases are told."""

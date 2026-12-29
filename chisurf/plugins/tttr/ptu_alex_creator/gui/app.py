@@ -30,12 +30,9 @@ from chisurf.emtk.i18n import install
 from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.core.formats.staging import TTTR_FILE_FILTER
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     action_caption,
     action_tooltip,
     button_row,
-    labelled,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -619,23 +616,21 @@ class AlexApp(TourTarget, ImApp):
         )
         locale = get_locale()
         if self.spec is None or locale != self.spec_locale:
-            self.spec, self.spec_locale = (
-                layout_spec(translated(deepcopy(self.spec_source))),
-                locale,
-            )
-            labels = LabelColumn()  # one caption column for every field of the window
-            labels.measure([f["label"] for f in labelled(self.spec["sections"])])
-            labels.pad(self.spec["sections"])
+            self.spec, self.spec_locale = translated(deepcopy(self.spec_source)), locale
         self.form.custom["events"] = self.draw_events
+        self.form.custom["batch_input"] = lambda *_: self._input(self.batch_input, "batch_files")
+        self.form.custom["file_input"] = lambda *_: self._input(self.file_input, "choose_input")
         self.form.rects.clear()
         im.begin_disabled(self.job.running)
-        controls = [s for s in self.spec["sections"] if s.get("name") != "excitation_regions"]
-        for panel in controls:
+        controls = []
+        for panel in self.spec["sections"]:
             if panel.get("title") == "Batch":  # the queue's input, above the Batch panel
-                self._input(self.batch_input, "batch_files")
-            draw_form({"sections": [panel]}, self, self.form, titles=True)
+                controls.append({"type": "custom", "key": "batch_input"})
+            if panel.get("name") != "excitation_regions":
+                controls.append(panel)
             if panel.get("title") == "Input file":  # the file to convert
-                self._input(self.file_input, "choose_input")
+                controls.append({"type": "custom", "key": "file_input"})
+        draw_form({"sections": controls}, self, self.form, titles=True)
         im.end_disabled()
         self.item_rects.update(self.form.rects)
         if "queue_rows" in self.form.rects:

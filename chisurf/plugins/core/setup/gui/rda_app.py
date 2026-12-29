@@ -6,7 +6,6 @@ from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.fit_docks import load_view
 from chisurf.emtk.shell_session import RdaAxisForm
-from chisurf.plugins.emtk_layout import LabelColumn, labelled
 
 
 class RdaSettingsApp(ImApp):
@@ -17,7 +16,6 @@ class RdaSettingsApp(ImApp):
         self.model = RdaAxisForm(on_saved=self._update_fits)
         self.form = FormState()
         self.sections = load_view("fret_rda_axis")["sections"]
-        self.labels = LabelColumn()
         super().__init__(self.render, continuous=False)
 
     @staticmethod
@@ -34,9 +32,6 @@ class RdaSettingsApp(ImApp):
         x, y = viewport.pos
         width, height = viewport.size
         im.begin_child((x + 10, y + 6, max(1, width - 20), max(1, height - 12)))
-        if not self.labels.ready:
-            self.labels.measure([field["label"] for field in labelled(self.sections)])
-            self.labels.pad(self.sections)
         draw_sections(self.sections, self.model, self.form)
         if self.model.saved is not None:
             im.text_wrapped("Axis saved." if self.model.saved else "Could not save the axis.")

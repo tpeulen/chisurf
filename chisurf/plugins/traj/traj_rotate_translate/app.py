@@ -14,13 +14,12 @@ from emtk import im
 from emtk.i18n import tr
 
 from chisurf.emtk.status_colours import STATUS
-from chisurf.plugins.emtk_layout import NUMBER_WIDTH, icon_label
+from chisurf.plugins.emtk_layout import icon_label, number_width
 from chisurf.plugins.traj.emtk_tool import SaveAction, TrajToolApp, topology_field, trajectory_field
 
 from .view_model import RotateTranslateViewModel
 
 HERE = pathlib.Path(__file__).parent
-CELL_WIDTH = NUMBER_WIDTH  # one matrix / translation cell lines up with the stride field below it
 
 MATRIX_TIP = (
     "The 3x3 rotation matrix. The coordinates of every frame are multiplied by this matrix; "
@@ -91,18 +90,16 @@ class RotateTranslateApp(TrajToolApp):
                 return number
         return None
 
-    def extra_captions(self) -> list[str]:
-        return ["Rotation matrix", "Translation (Å)"]
-
     def draw_extra_io(self, width: float) -> None:
-        """The matrix and the translation as label/field rows: the caption in the label column, the cells beside it."""
+        """The matrix and the translation as label/field rows: the caption, the cells beside it."""
         spacing = im.get_style().item_spacing[0]
-        label_w = self.label_column()
-        cell = min(CELL_WIDTH, (width - label_w - 2 * spacing) / 3.0)
+        rotation, translation = tr("Rotation matrix"), tr("Translation (Å)")
+        label_w = self.field_x(rotation, translation)
+        cell = min(number_width(), (width - label_w - 2 * spacing) / 3.0)
         matrix = np.array(self.model.rotation_matrix, dtype=np.float32)
         top = (0.0, 0.0)  # the first row's cell position, read below
         for i in range(3):
-            im.text("Rotation matrix" if i == 0 else "")
+            im.text(rotation if i == 0 else "")
             im.same_line(label_w)
             if i == 0:
                 top = im.get_cursor_screen_pos()
@@ -118,7 +115,7 @@ class RotateTranslateApp(TrajToolApp):
             "rotation_matrix",
             (top[0], top[1], 3 * cell + 2 * spacing, im.get_cursor_screen_pos()[1] - top[1]),
         )
-        im.text(tr("Translation (Å)"))
+        im.text(translation)
         im.same_line(label_w)
         top = im.get_cursor_screen_pos()
         vector = np.array(self.model.translation_vector, dtype=np.float32)

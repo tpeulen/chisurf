@@ -26,7 +26,6 @@ from chisurf.plugins.calculator.form import plain
 from chisurf.plugins.emtk_layout import (
     action_caption,
     button_row,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -228,8 +227,8 @@ class SpotFinderApp(ImApp):
             panel["collapsible"] = True
             panel["sections"] = [x for x in panel["sections"] if x.get("type") != "button_row"]
         _spin(panels)
-        self.spec_top = layout_spec({"sections": json.loads(json.dumps(top))})
-        self.spec_detector = layout_spec({"sections": panels})
+        self.spec_top = {"sections": json.loads(json.dumps(top))}
+        self.spec_detector = {"sections": panels}
         self.forms = {
             k: FormState(on_used=lambda n: self.tour.notify_used(n))
             for k in ("files", "main", "detector", "input", "tables")

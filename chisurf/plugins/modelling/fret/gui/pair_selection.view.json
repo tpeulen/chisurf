@@ -5,8 +5,15 @@
       "type": "panel", "title": "Input", "n_col": 1, "collapsible": true,
       "description": "The trajectory to select pairs from and how to read it.",
       "sections": [
-        {"type": "custom", "key": "pair_paths",
-         "description": "Choose a trajectory, its optional topology and an optional FPS JSON defining candidate labeling pairs."},
+        {"type": "value", "attr": "trajectory", "kind": "str", "label": "Trajectory", "read_only": true, "elide": "start",
+         "placeholder": "Pick a trajectory in the Input section",
+         "description": "The trajectory to select pairs from, picked in the Input section above."},
+        {"type": "value", "attr": "topology", "kind": "str", "label": "Topology (optional)", "read_only": true, "elide": "start",
+         "placeholder": "PDB naming the atoms (needed for a DCD)",
+         "description": "The PDB that names the atoms; a DCD stores coordinates only, so it needs one."},
+        {"type": "value", "attr": "fps_json", "kind": "str", "label": "FPS JSON (optional)", "read_only": true, "elide": "start",
+         "placeholder": "Candidate pairs from an fps.json (optional)",
+         "description": "Labelling positions and distances: when given they are the candidate sites and pairs (the residue fields are then not used)."},
         {"type": "value", "attr": "stride", "label": "Stride", "kind": "int", "minimum": 1, "maximum": 1000000,
          "description": "Read every n-th frame of the trajectory (1 = all frames)."}
       ]

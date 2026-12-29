@@ -24,10 +24,7 @@ from emtk.view_form import FormState, draw_form
 from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, _clean_html_text
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     button_row,
-    labelled,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -70,9 +67,8 @@ class AnisotropyApp(ImApp):
         self.plot_info = {}
         self.item_rects = {}
         panels = primary["panels"]
-        self.panels = {name: layout_spec(copy.deepcopy(spec)) for name, spec in panels.items()}
+        self.panels = {name: copy.deepcopy(spec) for name, spec in panels.items()}
         self.forms = {name: FormState() for name in panels}
-        self.labels = {name: LabelColumn() for name in panels}
         self.dialog = None
         self.file_window = None
         self.file_action = ""
@@ -198,12 +194,8 @@ class AnisotropyApp(ImApp):
 
     # -- one step -------------------------------------------------------------------------------- #
     def form(self, name, model=None):
-        """Draw the panel *name*; its captions share one column."""
-        spec, column = self.panels[name], self.labels[name]
-        if not column.ready:
-            column.measure([f["label"] for f in labelled(spec["sections"])])
-        column.pad(spec["sections"])
-        draw_form(spec, model or self.model, self.forms[name])
+        """Draw the panel *name*."""
+        draw_form(self.panels[name], model or self.model, self.forms[name])
 
     def load_example(self):
         """Fill the four paths and the reader settings from the simulated example (known answer);

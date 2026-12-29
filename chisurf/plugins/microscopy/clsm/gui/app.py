@@ -23,7 +23,6 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.regions import RegionControls
 from chisurf.plugins.emtk_layout import (
     button_row,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -62,52 +61,48 @@ def _pointer_masked(active):
         ) = saved
 
 
-CHANNEL_SPEC = layout_spec(
-    {
-        "sections": [
-            {
-                "type": "value",
-                "attr": "channels_text",
-                "kind": "str",
-                "label": "Detector channels",
-                "width": 150,
-                "description": "Comma-separated photon routing channels.",
-            }
-        ]
-    }
-)
-MARKER_SPEC = layout_spec(
-    {
-        "sections": [
-            {
-                "type": "toggle",
-                "attr": "use_pixel_markers",
-                "label": "Use pixel markers",
-                "description": "Use explicit per-pixel marker records instead of time-derived raster positions.",
-            },
-            {
-                "type": "value",
-                "attr": "marker_pixel",
-                "kind": "int",
-                "style": "spin",
-                "label": "Pixel marker",
-                "minimum": 0,
-                "maximum": 255,
-                "description": "Routing marker code for the beginning of a pixel.",
-            },
-            {
-                "type": "value",
-                "attr": "n_lines",
-                "kind": "int",
-                "style": "spin",
-                "label": "Lines/frame",
-                "minimum": 0,
-                "maximum": 65536,
-                "description": "Explicit scanner line count; zero uses pixels/line.",
-            },
-        ]
-    }
-)
+CHANNEL_SPEC = {
+    "sections": [
+        {
+            "type": "value",
+            "attr": "channels_text",
+            "kind": "str",
+            "label": "Detector channels",
+            "width": 150,
+            "description": "Comma-separated photon routing channels.",
+        }
+    ]
+}
+MARKER_SPEC = {
+    "sections": [
+        {
+            "type": "toggle",
+            "attr": "use_pixel_markers",
+            "label": "Use pixel markers",
+            "description": "Use explicit per-pixel marker records instead of time-derived raster positions.",
+        },
+        {
+            "type": "value",
+            "attr": "marker_pixel",
+            "kind": "int",
+            "style": "spin",
+            "label": "Pixel marker",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Routing marker code for the beginning of a pixel.",
+        },
+        {
+            "type": "value",
+            "attr": "n_lines",
+            "kind": "int",
+            "style": "spin",
+            "label": "Lines/frame",
+            "minimum": 0,
+            "maximum": 65536,
+            "description": "Explicit scanner line count; zero uses pixels/line.",
+        },
+    ]
+}
 
 
 #: The schema saved settings carry (a setup of the Datasets workspace).
@@ -356,9 +351,7 @@ class ClsmApp(TourTarget, ImApp):
                         and not sec.get("read_only")
                     ):
                         sec["style"] = "spin"
-                out.append(
-                    (panel["title"] if i == 0 else "", target, layout_spec({"sections": secs}))
-                )
+                out.append((panel["title"] if i == 0 else "", target, {"sections": secs}))
         return out
 
     def controls(self, box):

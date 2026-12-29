@@ -18,13 +18,10 @@ from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     action_caption,
     action_tooltip,
     button_row,
     explain_greyed,
-    labelled,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -48,9 +45,8 @@ class HmmApp(TourTarget, ImApp):
         spec = json.loads((HERE / "hmm_emtk.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1200, 800))
         panels = spec["panels"]
-        self.panels = {n: layout_spec(copy.deepcopy(p)) for n, p in panels.items()}
+        self.panels = {n: copy.deepcopy(p) for n, p in panels.items()}
         self.forms = {n: FormState() for n in panels}
-        self.columns = {n: LabelColumn() for n in panels}
         self.item_rects = {}
         self.plot_info = {}
         self.dialog = None
@@ -108,10 +104,7 @@ class HmmApp(TourTarget, ImApp):
 
     # -- plumbing ---------------------------------------------------------------------------- #
     def form(self, name):
-        spec, column = self.panels[name], self.columns[name]
-        if not column.ready:
-            column.measure([f["label"] for f in labelled(spec["sections"])])
-        column.pad(spec["sections"])
+        spec = self.panels[name]
         explain_greyed(spec, self.model)
         draw_form(spec, self.model, self.forms[name])
 

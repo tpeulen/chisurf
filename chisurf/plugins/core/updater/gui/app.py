@@ -29,7 +29,6 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
     action_button,
     begin_with_margin,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -73,9 +72,7 @@ class UpdaterApp(RestsWhenIdle, ImApp):
         self.exit_hook = exit_hook or (lambda: sys.exit(0))
         spec = json.loads((HERE / "updater.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1200, 800))
-        self.panels = {
-            p["name"]: layout_spec(p) if p["name"] == _UPDATER else p for p in spec["sections"]
-        }
+        self.panels = {p["name"]: p for p in spec["sections"]}
         self.form = FormState()
         self.form.custom["changelog"] = self._draw_changelog
         self.form.custom["version_line"] = self._draw_version

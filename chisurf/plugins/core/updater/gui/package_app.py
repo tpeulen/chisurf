@@ -29,7 +29,6 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
     action_button,
     begin_with_margin,
-    layout_spec,
     tool_header,
 )
 
@@ -48,9 +47,7 @@ class PackagePanel:
         self.job = SnapshotJob(self.model)
         self.model.runner = self.start_job
         spec = json.loads((HERE / "packages.view.json").read_text(encoding="utf-8"))
-        self.panels = {
-            p["name"]: layout_spec(p) if p["name"] in _NAMES else p for p in spec["sections"]
-        }
+        self.panels = {p["name"]: p for p in spec["sections"]}
         self.form = FormState()
         self.form.custom["env_line"] = self._draw_env
         self.form.custom["operation_log"] = self._draw_log

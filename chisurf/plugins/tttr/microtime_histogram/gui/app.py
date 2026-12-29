@@ -31,11 +31,8 @@ from chisurf.core.support.i18n import tr
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     action_button,
     button_row,
-    labelled,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -181,16 +178,12 @@ class HistogramApp(TourTarget, ImApp):
         self.add_dataset = add_dataset
         self.item_rects = {}
         self.fields = HistogramFields(self)
-        spec = layout_spec(json.loads((HERE / "histogram.view.json").read_text(encoding="utf-8")))
+        spec = json.loads((HERE / "histogram.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1100, 720))
         self.run_spec = {
             "sections": [p for p in spec["sections"] if p.get("title") == "Run"]
         }  # always on top
         self.spec = {"sections": [p for p in spec["sections"] if p.get("title") != "Run"]}
-        for section in self.walk(self.spec["sections"]):
-            if section.get("kind") in ("text", "str"):
-                section.pop("width", None)  # a text field takes the dock's width, never more
-        self.labels = LabelColumn()
         self.form = FormState()
         self.help = EmTkHelpWindow(
             title="Micro-time histogram — Help",
@@ -244,12 +237,6 @@ class HistogramApp(TourTarget, ImApp):
         )
         self.native_layouts = {"main": self.docks}
         super().__init__(gui=self.render, continuous=False)
-
-    @staticmethod
-    def walk(sections):
-        for section in sections:
-            yield section
-            yield from HistogramApp.walk(section.get("sections", ()))
 
     def animating(self):
         return self.job.running or self.editor._future is not None or super().animating()
@@ -693,11 +680,6 @@ class HistogramApp(TourTarget, ImApp):
         self.remember("burst_header")
         if open_bursts:
             self.draw_burst_list()
-        if not self.labels.ready:
-            self.labels.measure(
-                [f["label"] for f in labelled(self.spec["sections"] + self.run_spec["sections"])]
-            )
-            self.labels.pad(self.spec["sections"])
         im.begin_disabled(self.job.running or self.dialog is not None)
         self.form.rects.clear()
         draw_form(self.spec, self.fields, self.form)

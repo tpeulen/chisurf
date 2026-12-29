@@ -20,12 +20,9 @@ from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.core.formats import read_vv_vh
 from chisurf.plugins.emtk_layout import (
-    LabelColumn,
     action_caption,
     action_tooltip,
     button_row,
-    labelled,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -52,7 +49,7 @@ class GFactorApp(TourTarget, ImApp):
         self.client = client or VvVhGFactorClient()
         self.item_rects: dict[str, tuple[float, float, float, float]] = {}
         panels = primary["panels"]
-        self.panels = {n: layout_spec(copy.deepcopy(p)) for n, p in panels.items()}
+        self.panels = {n: copy.deepcopy(p) for n, p in panels.items()}
         self.forms = {n: FormState() for n in panels}
         from chisurf.plugins.curve_input import CurveInput
 
@@ -69,7 +66,6 @@ class GFactorApp(TourTarget, ImApp):
             },
         )
         self.forms["batch"].custom["path_list"] = self.draw_batch_list
-        self.labels = {n: LabelColumn() for n in panels}
         self.help = EmTkHelpWindow(
             title="VV/VH G-factor: Help", resource=HERE / "help.md", owner=self
         )
@@ -150,11 +146,7 @@ class GFactorApp(TourTarget, ImApp):
         return json.dumps(settings, sort_keys=True)
 
     def form(self, name, model=None):
-        spec, column = self.panels[name], self.labels[name]
-        if not column.ready:
-            column.measure([f["label"] for f in labelled(spec["sections"])])
-        column.pad(spec["sections"])
-        draw_form(spec, model or self.model, self.forms[name])
+        draw_form(self.panels[name], model or self.model, self.forms[name])
 
     def choose(
         self,

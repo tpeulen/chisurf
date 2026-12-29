@@ -11,10 +11,10 @@ from emtk.i18n import tr
 from chisurf.core.frame_stack import FrameStack
 from chisurf.plugins.calculator.inputs import bounded_float, bounded_int
 from chisurf.plugins.emtk_layout import (
-    NUMBER_WIDTH,
     button_width,
     captioned,
     field_beside,
+    number_width,
     same_line_or_wrap,
 )
 
@@ -180,7 +180,7 @@ class ImageCanvas:
             minimum=0.1,
             maximum=5.0,
             step=0.1,
-            width=NUMBER_WIDTH,
+            width=number_width(),
         )
         im.set_item_tooltip(
             tr(
@@ -194,13 +194,13 @@ class ImageCanvas:
         )
         if not self.auto_levels:
             _, self.low = field_beside(
-                im.input_float, "Display minimum", self.low, step=1.0, width=NUMBER_WIDTH
+                im.input_float, "Display minimum", self.low, step=1.0, width=number_width()
             )
             im.set_item_tooltip(
                 tr("Set the lower display level without changing stored pixel values.")
             )
             _, self.high = field_beside(
-                im.input_float, "Display maximum", self.high, step=1.0, width=NUMBER_WIDTH
+                im.input_float, "Display maximum", self.high, step=1.0, width=number_width()
             )
             im.set_item_tooltip(
                 tr("Set the upper display level without changing stored pixel values.")

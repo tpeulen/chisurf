@@ -35,13 +35,7 @@ from chisurf.core.support.messages import short_paths
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import (
-    NUMBER_WIDTH,
-    LabelColumn,
-    cap_widths,
-    group_by_width,
     icon_label,
-    labelled,
-    layout_spec,
     tool_header,
     window_size,
 )
@@ -236,16 +230,15 @@ class TrajToolApp(TourTarget, ImApp):
                 for s in spec["sections"]
             ]
         )  # several panels fold
-        self.spec = {"sections": [self._host_section(s) for s in top]}
+        self.spec = {"sections": self._host_sections(top, io_key)}
         _spin_numbers(self.spec["sections"])
-        self.spec = layout_spec(self.spec)
-        self.labels = LabelColumn()  # the one label column every row of the window shares
         if not action_key:  # the action closes the inputs, above the log
             action_key = f"{io_key}_action"
             if not _insert_before_log(self.spec["sections"], {"type": "custom", "key": action_key}):
                 self.spec["sections"].append({"type": "custom", "key": action_key})
         self.form = FormState()
-        self.form.custom[io_key] = self._draw_io
+        self.form.custom[io_key] = lambda *args: self._draw_workspace_input()
+        self.form.custom[f"{io_key}_more"] = lambda _s, _m, _f, width: self.draw_extra_io(width)
         self.form.custom[LOG_KEY] = self._draw_log
         self.action_key = action_key
         self.form.custom[action_key] = lambda *args: self._draw_action()
@@ -269,14 +262,41 @@ class TrajToolApp(TourTarget, ImApp):
         self.form.on_used = self.tour.notify_used
         super().__init__(gui=self.render, continuous=False)
 
-    @classmethod
-    def _host_section(cls, section: dict) -> dict:
-        """The log ``info`` section becomes a scrolling region; everything else draws as declared."""
-        if section.get("type") == "info" and section.get("source") == "log_html":
-            return {"type": "custom", "key": LOG_KEY}
-        if isinstance(section.get("sections"), list):
-            return dict(section, sections=[cls._host_section(s) for s in section["sections"]])
-        return section
+    def _host_sections(self, sections: Sequence[dict], io_key: str) -> list[dict]:
+        """The log ``info`` section becomes a scrolling region, the io section the workspace input
+        and one read-only row per path; everything else draws as declared."""
+        out: list[dict] = []
+        for section in sections:
+            if section.get("type") == "info" and section.get("source") == "log_html":
+                out.append({"type": "custom", "key": LOG_KEY})
+            elif section.get("key") == io_key:
+                out += [section, *map(self._path_row, self.paths)]
+                out.append({"type": "custom", "key": f"{io_key}_more"})
+            elif isinstance(section.get("sections"), list):
+                out.append(dict(section, sections=self._host_sections(section["sections"], io_key)))
+            else:
+                out.append(section)
+        return out
+
+    def _path_row(self, path_field: PathField) -> dict:
+        """The row of a path: read-only, as the workspace fills it; an output folder has a ``…``."""
+        row = {
+            "type": "value",
+            "kind": "str",
+            "attr": path_field.attr,
+            "label": path_field.label,
+            "read_only": True,
+            "elide": "start",
+            "placeholder": path_field.placeholder,
+            "description": path_field.tooltip,
+        }
+        if not path_field.output:
+            return row
+        action = f"{path_field.key}_browse"
+        setattr(self.model, action, lambda: self.browse(path_field))
+        button = {"action": action, "label": "…", "description": path_field.browse_tooltip}
+        buttons = {"type": "button_row", "weight": 0, "buttons": [button]}
+        return {"type": "row", "n_col": 2, "sections": [row, buttons]}
 
     # ── state ─────────────────────────────────────────────────────────────
 
@@ -458,65 +478,21 @@ class TrajToolApp(TourTarget, ImApp):
             enabled=not self.running,
         )
         self.form.rects.clear()
-        self.label_column()
         im.begin_disabled(self.running)
         draw_form(self.spec, self.model, self.form)
         im.end_disabled()
         self.item_rects.update(self.form.rects)
+        for path_field in self.paths:  # the guide knows a path by its row
+            if path_field.attr in self.form.rects:
+                self.item_rects[path_field.key] = self.form.rects[path_field.attr]
 
-    def label_column(self) -> float:
-        """Where the fields start: the label column every row shares (file rows, fields, editors).
-
-        The first call measures the widest caption of the window and pads every field caption of the spec to it
-        (:class:`~chisurf.plugins.emtk_layout.LabelColumn`).
-        """
-        if not self.labels.ready:
-            captions = [p.label for p in self.paths]
-            captions += [
-                s["label"] for s in labelled(self.spec["sections"])
-            ] + self.extra_captions()
-            self.labels.measure(captions)
-            self.labels.pad(self.spec["sections"])
-        return self.labels.x
-
-    def layout_spec(self, spec: dict) -> dict:
-        """A spec a tool draws itself, laid out as the window's own: capped widths, one grid per kind of field."""
-        return layout_spec(spec)
-
-    def extra_captions(self) -> list[str]:
-        """Captions a tool draws itself (not in its spec) in the shared label column."""
-        return []
-
-    def pad_labels(self, sections) -> None:
-        """Pad the field captions of *sections* to the window's label column (see :meth:`label_column`)."""
-        self.labels.pad(sections)
-
-    def _draw_io(self, section, model, state, width) -> None:
-        self._draw_workspace_input()  # the data to pick first, then what is picked
-        label_w = self.label_column()
-        button_w = im.get_frame_height() + 6.0
-        for path_field in self.paths:
-            im.align_text_to_frame_padding()
-            im.text(path_field.label)
-            im.same_line(label_w)  # the paths start in one column
-            im.set_next_item_width(max(80.0, width - label_w - button_w - 8.0))
-            im.input_text(
-                f"##{path_field.key}",
-                getattr(model, path_field.attr) or "",
-                hint=path_field.placeholder,
-                flags=im.InputTextFlags.READ_ONLY,
-                elide_start=True,
-            )
-            im.set_item_tooltip(path_field.tooltip)
-            self.remember(path_field.key)
-            if path_field.output:
-                im.same_line()
-                if im.button(f"…##{path_field.key}.browse", (button_w, 0)):
-                    self.tour.notify_used(path_field.key)
-                    self.browse(path_field)
-                im.set_item_tooltip(path_field.browse_tooltip)
-                self.remember(f"{path_field.key}_browse")
-        self.draw_extra_io(width)
+    def field_x(self, *captions: str) -> float:
+        """Where the fields of rows drawn by hand start: under the path fields, or further right
+        where one of the *captions* (translated) needs more room."""
+        gap = im.get_style().item_spacing[0]
+        widest = max((im.calc_text_size(caption)[0] for caption in captions), default=0.0) + gap
+        path = self.form.rects.get(self.paths[0].attr) if self.paths else None
+        return max(widest, path[0] - im.get_cursor_screen_pos()[0]) if path else widest
 
     def load_example(self) -> None:
         """The family demo affordance: the shipped example in, this tool's action run on it.
@@ -554,7 +530,7 @@ class TrajToolApp(TourTarget, ImApp):
         return ""
 
     def draw_extra_io(self, width: float) -> None:
-        """Controls a tool's io section has between the file rows and the action (none here)."""
+        """Controls a tool draws itself between the file rows and its fields (none here)."""
 
     def _draw_log(self, section, model, state, width) -> None:
         im.text(tr("Log"))
@@ -630,8 +606,9 @@ def _spin_numbers(sections) -> None:
 
 
 def _fields(sections):
+    """The fields a user sets (a path row is read-only: its path is kept by its own name)."""
     for section in sections:
-        if section.get("attr"):
+        if section.get("attr") and not section.get("read_only"):
             yield section
         yield from _fields(section.get("sections", []))
 

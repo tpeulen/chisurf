@@ -26,7 +26,6 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
     begin_with_margin,
     button_row,
-    layout_spec,
     path_line,
     tool_header,
     window_size,
@@ -211,7 +210,7 @@ class MfdPrepareApp(TourTarget, ImApp):
         self.model = model or MfdPrepareModel()
         self.job = SnapshotJob(self.model)
         self.panel = MfdPreparePanel(self)
-        self.spec = layout_spec(json.loads(json.dumps(SPEC)))
+        self.spec = json.loads(json.dumps(SPEC))
         self.form_state = FormState(on_used=lambda name: self.tour.notify_used(name))
         self.item_rects: dict = {}
         #: The Input section: which burst run of the workspace is prepared.

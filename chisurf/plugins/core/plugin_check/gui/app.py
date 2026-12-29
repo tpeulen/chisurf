@@ -20,7 +20,7 @@ from emtk.view_form import FormState, draw_sections
 from emtk.widgets.text_editor import TextEditor
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, cap_widths, tool_header, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import PluginCheckModel
 
@@ -31,9 +31,7 @@ DETAILS_MIN = 280.0
 
 
 def _load_spec() -> dict:
-    spec = json.loads((HERE / "plugin_check_emtk.view.json").read_text(encoding="utf-8"))
-    cap_widths(spec["sections"])
-    return spec
+    return json.loads((HERE / "plugin_check_emtk.view.json").read_text(encoding="utf-8"))
 
 
 class PluginCheckApp(ImApp):
