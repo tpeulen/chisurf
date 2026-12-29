@@ -1,4 +1,4 @@
-"""Qt-free dataset/fit registration shared with the legacy macro adapter."""
+"""Adding, linking and removing datasets and fits: what the windows and the macros share."""
 
 from __future__ import annotations
 

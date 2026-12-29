@@ -123,7 +123,7 @@ class MfdMarginalPlot(plotbase.Plot):
 
     def emtk_draw(self, box) -> None:
         """The proximity-ratio marginal above the mean-micro-time marginal."""
-        from emtk import im, implot
+        from emtk import im
 
         width, height = im.get_content_region_avail()
         half = max((height - 8.0) / 2.0, 60.0)

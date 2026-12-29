@@ -12,10 +12,8 @@ from chisurf.emtk import job_gate
 
 def _listen(listener, active: bool) -> None:
     """Tell *listener* of every form edit from now on, or no longer."""
-    try:
-        from emtk.view_form import listen_to_edits
-    except ImportError:  # an emtk without the hook: nothing to replay
-        return
+    from emtk.view_form import listen_to_edits
+
     listen_to_edits(listener, active)
 
 

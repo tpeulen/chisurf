@@ -1,10 +1,10 @@
-"""Qt-free state of the Setup row of the shared channel-definition editor.
+"""State of the Setup row of the shared channel-definition editor.
 
-What the Qt page puts on one row above its sections -- the Setup choice, Save, Rename, Delete, Public and
+The row above the sections -- the Setup choice, Save, Rename, Delete, Public and
 Calibration -- is a small state machine of its own: Save and Rename ask for a name, Delete asks for
 confirmation, Rename onto an existing name asks before it overwrites, Public is only available for a saved
 setup the user owns. That state lives here so it can be tested without drawing, against the same temporary
-setups file or MMFDB the Qt page would use. :class:`~chisurf.emtk.channel_definition.ChannelDefinitionWidget`
+setups file or MMFDB. :class:`~chisurf.emtk.channel_definition.ChannelDefinitionWidget`
 draws it and owns the instance as ``widget.toolbar``.
 """
 
@@ -100,7 +100,7 @@ class SetupToolbar:
         return owner is None or owner == setup_store.resolve_active_user_id()
 
     def can_public(self) -> bool:
-        """Public is available for a saved setup its owner is looking at (as in the Qt tool)."""
+        """Public is available for a saved setup its owner is looking at."""
         return bool(self.selected) and self.is_owner()
 
     def calibration_items(self) -> list[str]:
@@ -111,8 +111,8 @@ class SetupToolbar:
     def reload(self, open_last: bool = False) -> None:
         """Read the saved setups again from the setups file or the MMFDB.
 
-        With *open_last* the setup the store names as last used is opened, as the Qt page does when it
-        starts; a store without one (or without that setup any more) leaves the working definition alone.
+        With *open_last* the setup the store names as last used is opened (a window does this when it
+        starts); a store without one (or without that setup any more) leaves the working definition alone.
         """
         try:
             self.definition.refresh_setups()
@@ -183,9 +183,9 @@ class SetupToolbar:
                 self.select(name, remember=False)
 
     def select(self, name: str, remember: bool = True) -> None:
-        """Choose a saved setup, or ``""`` for none, as the Qt Setup combo does.
+        """Choose a saved setup, or ``""`` for none.
 
-        A saved setup becomes the *last used* one (the Qt page writes that on every choice), so the next start
+        A saved setup becomes the *last used* one, so the next start
         opens it; *remember* false skips that (opening the last used one at start).
         """
         if not name:
@@ -210,7 +210,7 @@ class SetupToolbar:
     def select_calibration(self, label: str) -> None:
         """Apply a stored calibration snapshot to the detectors' G, l1 and l2.
 
-        ``Latest`` leaves the working factors untouched, as in the Qt tool.
+        ``Latest`` leaves the working factors untouched.
         """
         self.page.calibration = label
         if label == LATEST or not self.selected:
@@ -325,7 +325,7 @@ class SetupToolbar:
         return True
 
     def _refresh_after_store(self) -> None:
-        """Re-read the store (the Qt tool reloads its combo) and the calibration history."""
+        """Re-read the store and the calibration history."""
         try:
             self.definition.refresh_setups()
             self.page.calibrations = self.definition.calibration_dates()

@@ -1,10 +1,9 @@
-r"""A read-only emtk text view with the plain-text call surface.
+"""A read-only emtk text view that asks for a frame when its text changes.
 
 The fit Info page's report and the Export tab's mmCIF preview are emtk's
-read-only :class:`~emtk.widgets.text_editor.TextEditor`. This wrapper is no
-widget: it is the editor plus the ``setPlainText``/``toPlainText`` spelling the
-code that fills it (and the tests that read it) use, and a refresh target so a
-new text is drawn without waiting for input. Whatever draws it -- the fit
+read-only :class:`~emtk.widgets.text_editor.TextEditor`. This wrapper is the
+editor plus a refresh target, so a new text is drawn without waiting for input.
+Whatever draws it -- the fit
 window's surface, the *Plot settings* dock -- hosts :attr:`editor` (or the view
 itself: it forwards the control contract to the editor).
 
@@ -30,14 +29,14 @@ class EmtkTextView:
         self.editor.config.show_matching_brackets = False
         self._refresh_target: Callable[[], None] | None = None
 
-    # -- the plain-text surface ----------------------------------------------
-    def setPlainText(self, text: str) -> None:  # noqa: N802 - the text-edit spelling
+    def set_text(self, text: str) -> None:
         """Replace the text."""
         self.editor.set_text(str(text))
         if self._refresh_target is not None:
             self._refresh_target()
 
-    def toPlainText(self) -> str:  # noqa: N802 - the text-edit spelling
+    @property
+    def text(self) -> str:
         """The text."""
         return self.editor.text
 

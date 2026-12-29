@@ -295,7 +295,7 @@ class CardShell(TourTarget, ImApp):
         entered = False
         if modal["kind"] == "prompt":
             im.set_next_item_width(-1)
-            if not modal.get("focused"):  # typed into at once, as Qt's input dialog is
+            if not modal.get("focused"):  # typed into at once
                 im.set_keyboard_focus_here()
                 modal["focused"] = True
             entered, value = im.input_text(

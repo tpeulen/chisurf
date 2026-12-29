@@ -1,4 +1,4 @@
-"""The base of every fit-window page: Qt-free, drawn by emtk.
+"""The base of every fit-window page.
 
 A page is what the fit window's emtk surface draws for one tab, plus the
 settings the main window's *Plot settings* dock shows while that tab is current.
@@ -32,7 +32,7 @@ from chisurf.core.actions.fit_actions import change_fit_range as set_fit_range  
 
 
 class Hook:
-    """A callback list with the ``connect``/``emit`` spelling of a Qt signal."""
+    """A callback list: :meth:`connect` a function, :meth:`emit` calls them all."""
 
     def __init__(self) -> None:
         self._callbacks: list[typing.Callable] = []

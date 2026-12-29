@@ -13,7 +13,7 @@ a plot object; what it shows is read once by
 :func:`emtk.im.host_control`). A right click on a plot offers that plot's menu
 (export data or image, auto-range, the plot's own entries).
 
-Qt-free: importing this module imports neither Qt nor emtk.
+Importing this module does not import emtk.
 """
 
 from __future__ import annotations

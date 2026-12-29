@@ -10,7 +10,6 @@ import numpy as np
 import chisurf as cs
 import chisurf.core.fitting
 from chisurf.core.models.grid_images import fitted_points, grid_box_of_indices
-from chisurf.core.roi import RectangleROI
 from chisurf.emtk.fit_pages.pages import native, plotbase
 
 #: The selection's rim (a data colour: the gate on the image), and its drag tool's colour --
@@ -552,7 +551,7 @@ class Residual2DPlot(plotbase.Plot):
         self.panel.draw()
 
     def _render(self, size) -> None:
-        from emtk import im, implot
+        from emtk import implot
 
         if self._image is None or self._extent is None:
             return

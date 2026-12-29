@@ -1,11 +1,6 @@
-"""The fit Info plot's visible contents are drawn by emtk.
+"""The fit Info page: its report, its metadata tables and its mmCIF preview.
 
-The fit window's plot surface is emtk (FitPlotsArea, the chiplot emtk
-backend). The Info page was the last plot page whose visible content was
-still a classic Qt widget: a white read-only ``QPlainTextEdit`` pasted into
-the dark emtk window. The report and the mmCIF preview are emtk's
-``TextEditor`` now, and the view that wraps it is no widget either: the fit
-window's surface draws the report, the *Plot settings* dock the preview.
+The fit window's surface draws the report, the *Plot settings* dock the preview.
 """
 
 from __future__ import annotations
@@ -36,30 +31,30 @@ def plain_fit():
 
 def test_text_view_round_trips_text():
     view = EmtkTextView()
-    view.setPlainText("chi2r=1.02\nrange=5..90")
-    assert view.toPlainText() == "chi2r=1.02\nrange=5..90"
-    view.setPlainText("replaced")
-    assert view.toPlainText() == "replaced"
+    view.set_text("chi2r=1.02\nrange=5..90")
+    assert view.text == "chi2r=1.02\nrange=5..90"
+    view.set_text("replaced")
+    assert view.text == "replaced"
 
 
 @pytest.mark.skipif(not HAVE_EMTK, reason="emtk not importable")
 def test_text_view_draws_with_emtk():
-    """The view is emtk's read-only TextEditor, and no Qt widget."""
+    """The view is emtk's read-only TextEditor."""
     from emtk.widgets.text_editor import TextEditor
 
     view = EmtkTextView()
-    view.setPlainText("drawn by emtk")
+    view.set_text("drawn by emtk")
     assert isinstance(view.editor, TextEditor)
     assert view.editor.config.read_only is True
     asked = []
     view.set_refresh_target(lambda: asked.append(1))
-    view.setPlainText("again")
+    view.set_text("again")
     assert asked, "a new text must ask for a frame"
 
 
 @pytest.mark.skipif(not HAVE_EMTK, reason="emtk not importable")
 def test_the_info_page_is_no_widget_and_draws_its_report(plain_fit):
-    """The page body is the report editor; nothing on the page is Qt."""
+    """The page body is the report editor."""
     from chisurf.emtk.fit_pages.pages.emtk_page import page_body
     from chisurf.emtk.fit_pages.pages.fitinfo import FitInfo
 
@@ -71,13 +66,13 @@ def test_the_info_page_is_no_widget_and_draws_its_report(plain_fit):
 
 @pytest.mark.skipif(not HAVE_EMTK, reason="emtk not importable")
 def test_fit_info_report_is_drawn_by_emtk(plain_fit):
-    """The Info page's report is an emtk view with the old text contract."""
+    """The Info page's report is an emtk text view."""
     from chisurf.emtk.fit_pages.pages.fitinfo import FitInfo
 
     info = FitInfo(plain_fit)
     assert isinstance(info.textedit, EmtkTextView)
     info.update()
-    text = info.textedit.toPlainText()
+    text = info.textedit.text
     assert str(plain_fit) in text
 
 
@@ -89,16 +84,16 @@ def test_cif_preview_is_drawn_by_emtk(plain_fit):
     info = FitInfo(plain_fit)
     assert isinstance(info.cif_preview, EmtkTextView)
     info._update_cif_preview(full=False)
-    assert isinstance(info.cif_preview.toPlainText(), str)
+    assert isinstance(info.cif_preview.text, str)
 
 
-def test_mfd_surface_summary_contract_still_holds(plain_fit):
-    """The existing readers of ``textedit`` keep their text."""
+def test_the_report_names_the_analysis(plain_fit):
+    """The report has its *Analysis* part."""
     from chisurf.emtk.fit_pages.pages.fitinfo import FitInfo
 
     info = FitInfo(plain_fit)
     info.update()
-    text = info.textedit.toPlainText()
+    text = info.textedit.text
     assert isinstance(text, str)
     assert "--- Analysis:" in text
 

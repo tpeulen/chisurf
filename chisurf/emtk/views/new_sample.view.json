@@ -1,5 +1,5 @@
 {
-  "_comment": "New… of the emtk shell's sample question: an MMFDB sample definition, the fields the Qt 'New Sample' dialog asked for. Model: chisurf.emtk.sample_picker.NewSample; OK sends it to mmfdb.samples.create_structured.",
+  "_comment": "New… of the emtk shell's sample question: an MMFDB sample definition. Model: chisurf.emtk.sample_picker.NewSample; OK sends it to mmfdb.samples.create_structured.",
   "sections": [
     {
       "type": "panel",

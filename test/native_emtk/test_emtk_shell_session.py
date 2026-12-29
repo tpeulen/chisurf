@@ -441,7 +441,6 @@ def test_the_fit_window_close_asks_then_removes_the_fit(shell):
 
 def test_in_the_browser_every_save_goes_to_the_downloads(shell, isolated, monkeypatch):
     """Only the file dialog told the page about a file: a second Save stayed inside the page."""
-    pytest.importorskip("emtk.web.outbox", reason="an emtk that has no downloads for saved files")
     from emtk.web import outbox, page
 
     box = outbox.Outbox(send=lambda name, data: None)

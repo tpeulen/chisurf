@@ -1,5 +1,5 @@
 {
-  "_comment": "The emtk shell's Analysis dock: the current fit, its controller (the Qt fit controller's fitting_controls.view.json, actions bound to chisurf.emtk.fit_docks.AnalysisModel) and, below it, the model's own editor (chisurf.emtk.model_editor). The flat parameter table stands in only for a model without an editor.",
+  "_comment": "The emtk shell's Analysis dock: the current fit, its controller (actions bound to chisurf.emtk.fit_docks.AnalysisModel) and, below it, the model's own editor (chisurf.emtk.model_editor). The flat parameter table stands in only for a model without an editor.",
   "title": "Analysis",
   "sections": [
     {

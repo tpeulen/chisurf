@@ -238,7 +238,7 @@ def test_the_summary_lives_in_the_info_plot_not_the_analysis_dock(fit):
     info = FitInfo(fit)
     info.update()
     # Merged into the one report, not floated above it in a widget of its own.
-    text = info.textedit.toPlainText()
+    text = info.textedit.text
     assert "Bursts in the folder" in text
     assert "covariance are not valid" in text
     assert not hasattr(info, "model_summary")
@@ -258,7 +258,7 @@ def test_a_model_without_a_summary_leaves_the_panel_hidden():
     )
     info = FitInfo(plain)
     info.update()
-    text = info.textedit.toPlainText()
+    text = info.textedit.text
     assert "--- Model ---" not in text
 
 
@@ -558,7 +558,7 @@ def test_what_the_histogram_excluded_is_reported_once(fit):
 
     info = FitInfo(fit)
     info.update()
-    text = info.textedit.toPlainText()
+    text = info.textedit.text
     assert "2980" in text and "Excluded" in text
 
 

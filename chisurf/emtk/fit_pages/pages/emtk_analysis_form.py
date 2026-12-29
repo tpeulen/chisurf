@@ -1,9 +1,6 @@
 r"""The fit Info page's Analysis tab, drawn by emtk.
 
-The Qt page laid a ``QFormLayout`` over two line edits, an editable sample
-combo, a UUID tool button and two small plain-text edits. This module keeps
-every behaviour but draws the controls with emtk widgets in one control,
-like every other surface on the page:
+The fields of the analysis record in one control:
 
 * *Sample* is emtk's :class:`~emtk.widgets.combo.EditableComboBox` -- the
   database's samples in the list, a new id typed straight into the frame;
@@ -15,9 +12,7 @@ like every other surface on the page:
 * the UUID regenerate button is an emtk :class:`~emtk.widgets.buttons.Button`.
 
 Focus follows the click: a press routes into the field it landed on and keys
-go there until another field is clicked. The Qt-facing call surface
-(``sample_combo.setEditText``, ``sample_details_edit.setPlainText`` and
-friends) is preserved on the form so ``_refresh`` keeps its vocabulary.
+go there until another field is clicked.
 """
 
 from __future__ import annotations
@@ -33,7 +28,7 @@ from emtk.widgets.text_editor import TextEditor
 
 
 class _DetailEditor:
-    """A small read-write emtk text editor standing in for a QPlainTextEdit."""
+    """A small read-write emtk text editor."""
 
     def __init__(self, on_change: Callable[[], None]) -> None:
         self.editor = TextEditor()
@@ -96,7 +91,7 @@ class EmtkAnalysisForm:
         self._sample_details_box: tuple[float, float, float, float] | None = None
         self._condition_box: tuple[float, float, float, float] | None = None
 
-    # -- values (the vocabulary _refresh speaks) ----------------------- #
+    # -- values -------------------------------------------------------- #
 
     def set_method(self, text: str) -> None:
         self.method.set_text(text)

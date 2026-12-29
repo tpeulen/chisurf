@@ -7,9 +7,8 @@ headless, in a test, in a browser, or drawn by :mod:`emtk.nodes`, which owns no
 items at all.
 
 So the graph is a plain object here, and drawing it is somebody else's job. The
-serialised form is unchanged: it is still schema v1 from ``json_schema.md``, the
-same file every consumer already reads and writes, so a project saved by the Qt
-editor loads into this one.
+serialised form is schema v1 from ``json_schema.md``, the
+file every consumer reads and writes.
 
 Ids, and why there are two kinds
 --------------------------------

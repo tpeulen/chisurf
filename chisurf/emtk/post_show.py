@@ -1,18 +1,11 @@
 """What the emtk shell does once its main window is up: the ``post_show`` startup stages.
 
-The Qt window runs ``chisurf/startup/services.d/30_gui_post_show.json`` after it is shown; most of
-those stages build Qt state the emtk shell makes for itself (history, autosave, plugin menus). One
-is not about the window: the startup update check. It is the ``surface="emtk"``, ``phase="post_show"``
-set in
-``chisurf/startup/services.d/35_emtk_post_show.json``, run by the same
-:class:`~chisurf.startup.services.AppStartupServiceManager`, on a worker thread once the shell has
-adopted its session, never on the frame loop.
-
-The Qt window's other non-window stage, ``warmup_imports``, has no shell twin. By the time the
-shell's session has settled, its own startup stages have imported everything a first fit needs, so
-a warm-up would import nothing (it measured 3 ms) -- and a worker thread importing a package
-while the frame loop imports into the same package is how two threads deadlock on CPython's
-per-module import locks (see :mod:`chisurf.emtk.session`).
+The stages (the startup update check) are the ``surface="emtk"``, ``phase="post_show"`` set in
+``chisurf/startup/services.d/35_emtk_post_show.json``, run by
+:class:`~chisurf.startup.services.AppStartupServiceManager` on a worker thread once the shell has
+adopted its session, never on the frame loop. No stage imports packages ahead: a worker thread
+importing a package while the frame loop imports into the same package is how two threads deadlock
+on CPython's per-module import locks (see :mod:`chisurf.emtk.session`).
 
 A stage only *finds* things out; what it found travels in the manager's shared ``metadata``
 (``update_offer``) and the shell acts on it on its own thread (:meth:`PostShow.poll`): the
@@ -33,8 +26,8 @@ _log = logging.getLogger(__name__)
 def update_check_wanted(settings: dict | None = None) -> bool:
     """Whether the user lets ChiSurf look for a newer version on start.
 
-    The same two preferences the Qt window reads (``plugins.updater.check_on_startup`` and
-    ``plugins.updater.ignore_updates_on_startup``), so one setting governs both windows.
+    Two preferences: ``plugins.updater.check_on_startup`` and
+    ``plugins.updater.ignore_updates_on_startup``.
     """
     if settings is None:
         try:
@@ -153,7 +146,7 @@ class PostShow:
             self.offer_update(offer)
 
     def offer_update(self, offer: dict) -> None:
-        """Ask whether to open the updater (the Qt window's *Update Available* question)."""
+        """Ask whether to open the updater (the *Update Available* question)."""
         from emtk.i18n import tr
 
         text = tr("A new version of ChiSurf ({version}) is available.").format(

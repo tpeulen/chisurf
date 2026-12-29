@@ -2,7 +2,7 @@
 
 :class:`ChimolView` embeds chimol's offscreen renderer (its own chrome included: object list, mouse panel, command
 prompt) where an emtk layout puts it, and hands it the pointer, wheel and keys that land on it. A card draws it like any
-widget, ``view.draw()``, and talks to ``view.viewer`` with the same calls the Qt windows make on their embedded viewer
+widget, ``view.draw()``, and talks to ``view.viewer`` with the viewer's own calls
 (``add_structure``, ``add_surface_overlay``, ``add_sphere``, ``add_measurement``, ``atomSelectionChanged``).
 
 The whole-window host :mod:`chisurf.plugins.chimol.app` is the same embedding for a window that is nothing but the viewer.
@@ -49,10 +49,9 @@ class ChimolView:
     min_size : tuple of int, optional
         The smallest size chimol renders at; a smaller region shows the frame scaled down. chimol keeps its chrome at
         full size in a narrow region (its menu bar and toolbar wrap, its mouse block and, when tiny, its object list
-        fold), so this is only the floor below which even that does not fit; it used to be 760x420, which scaled
-        the menus of every embedded view narrower than that down until they could not be read.
+        fold), so this is only the floor below which even that does not fit.
     viewer_options : dict, optional
-        Keyword options for chimol's Viewer, as a Qt host would construct it with.
+        Keyword options for chimol's Viewer.
     skip_idle_frames : bool, optional
         Re-use the last picture while chimol has not asked for a repaint (no camera move, no scene change) and the
         size is unchanged. A still view then costs an emtk frame nothing; leave it off for a scene that animates or

@@ -14,7 +14,7 @@ one emtk surface:
 * the coding assistant beside the editor when toggled, the same chat the Code
   Editor tool carries, reading and editing the open files through this face.
 
-It holds no Qt. What "apply" means for a model is the window's business and is
+What "apply" means for a model is the window's business and is
 handed in as ``on_apply(path, text)``.
 """
 

@@ -6,7 +6,7 @@ its value on a badge, the externally driven transition (a laser) as ``k_exc``.
 The marks are ChiSurf's node-link vocabulary -- dark grid, gradient discs, cyan and
 pink arrows.
 
-Two halves, neither of which imports Qt:
+Two halves:
 
 * :class:`SchemeBinding` reads the scheme from the model, whatever shape the
   model keeps it in, and writes a rate, a preset, a file back;
@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Callable
 
 import numpy as np
 
@@ -420,7 +420,7 @@ class SchemeCanvas:
         # The plot area of the theme (emtk.theme), so the canvas sits in a light window too.
         backdrop = tuple(style.PLOT_BG[:3])
         p.fill_rect(x, y, w, h, backdrop)
-        # The text colour at 8% over the backdrop, as the Qt canvas drew it; a solid
+        # The text colour at 8% over the backdrop; a solid
         # colour, because a line's alpha is not honoured by every painter.
         grid = style.lerp_colour(backdrop, style.TEXT, 0.08)[:3]
         gx = x + GRID_STEP
@@ -586,8 +586,7 @@ class SchemeCanvas:
 class StateSchemePlot(Plot):
     """The fit window's "State Scheme" page, drawn by emtk.
 
-    A Qt-free page (:class:`~chisurf.emtk.fit_pages.pages.plotbase.Plot`); what it shows is
-    :meth:`emtk_draw`: the preset bar (when the model has presets or a scheme
+    What it shows is :meth:`emtk_draw`: the preset bar (when the model has presets or a scheme
     file) and a :class:`SchemeCanvas`,
     with the rate field a double-clicked badge opens. *Load*/*Save* open
     emtk's file dialog in place of the diagram. It has no plot settings.

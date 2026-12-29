@@ -154,11 +154,3 @@ def _open_document(path: pathlib.Path, anchor: str = "") -> bool:
     except Exception:
         logger.debug("could not launch native documentation viewer", exc_info=True)
         return _open_web(path.as_uri())
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-# MyST cross-reference roles
-# ──────────────────────────────────────────────────────────────────────────────
-# Resolution itself lives in the Qt-free help API, because the manual's
-# reStructuredText renderer needs exactly the same answers and cannot import a
-# widget module. These names stay here as the GUI-side entry points.

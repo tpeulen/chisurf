@@ -1,8 +1,8 @@
 """The emtk shell's boot splash: a frameless window with the ChiSurf art while the session starts.
 
 The art (``chisurf/gui/resources/icons/splashscreen.svg``) was designed as a splash *screen*: a
-shaped picture standing on the desktop, with the start's progress written over its lower part. So,
-like the Qt window's ``QSplashScreen``, it opens as its own top-level window -- undecorated,
+shaped picture standing on the desktop, with the start's progress written over its lower part. So
+it opens as its own top-level window -- undecorated,
 floating above other windows, centred on the primary screen, its framebuffer transparent where the
 art is (:class:`emtk.native.NativeHost` ``decorated=False, floating=True, transparent=True,
 centred=True``) -- and the main window opens only once the session is ready; the splash closes as
@@ -19,7 +19,7 @@ soon as the main window has drawn its first frame (no moment without a window).
 3. when the session is up (or failed: the main window then says why) the main window opens;
 4. after the main window's first frame the splash closes.
 
-What it shows, where the Qt splash shows it on the art: a progress bar, the stage under way
+What it shows on the art: a progress bar, the stage under way
 (translated where it is drawn), the last log line (INFO and up), the copyright, version and
 licence on the left, the contributors on the right.
 
@@ -49,23 +49,23 @@ _log = logging.getLogger("chisurf.emtk.shell")
 ART = Path(__file__).with_name("splash.png")
 #: The art's natural size in logical pixels (the SVG's ``width`` / ``height``): the splash window's.
 ART_SIZE = (532, 271)
-#: Who wrote ChiSurf, as the Qt splash credits it.
+#: Who wrote ChiSurf.
 CONTRIBUTORS = "Thomas-Otavio Peulen, Katherina Hemmen, Jakub Kubiak"
-#: The Qt splash cuts a log line at this many characters.
+#: A log line is cut at this many characters.
 LOG_CHARACTERS = 75
 #: The stage text before the first stage starts.
 STARTING = "Starting up…"
 #: Seconds between the splash's frames while it waits (its stage text changes from a worker).
 POLL = 0.05
 
-#: Where the parts sit on the art (logical pixels), as the Qt splash places them.
+#: Where the parts sit on the art (logical pixels).
 BAR = (130.0, 211.0, 272.0, 5.0)
 STAGE_TOP = 218.0
 LOG_TOP = 236.0
 #: The left column (copyright, version, licence) and the right one (contributors): x, top, width.
 LEFT_COLUMN = (10.0, 175.0, 220.0)
 RIGHT_COLUMN = (240.0, 178.0, 284.0)
-#: Small print, relative to the interface font (the Qt splash's 8 pt).
+#: Small print, relative to the interface font.
 SMALL = 0.7
 
 BAR_TRACK = (255, 255, 255, 40)
@@ -133,7 +133,7 @@ class SplashState:
             self._handler = _LastLine(self)
             logging.getLogger().addHandler(self._handler)
             # ChiSurf's INFO lines (the stages' timings, the server's start) are what the line
-            # shows, as the Qt splash shows them; the shell keeps WARNING otherwise.
+            # shows; the shell keeps WARNING otherwise.
             chisurf_log = logging.getLogger("chisurf")
             if chisurf_log.getEffectiveLevel() > logging.INFO:
                 self._level = chisurf_log.level

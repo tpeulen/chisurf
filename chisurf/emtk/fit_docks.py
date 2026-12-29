@@ -1,8 +1,6 @@
 """The emtk shell's data and fit docks: Read data, Datasets, Analysis, Plot settings and the fit windows.
 
-These are the Qt shell's ``dockWidgetReadData``, ``dockWidgetDatasets``,
-``dockWidgetAnalysis`` and ``dockWidgetPlot`` and its MDI fit sub-windows, drawn
-by emtk inside :class:`chisurf.emtk.main_app.EmtkShellApp`. Every panel is a
+They are drawn inside :class:`chisurf.emtk.main_app.EmtkShellApp`. Every panel is a
 ``view.json`` spec beside this module (``views/``), rendered by
 :func:`emtk.view_form.draw_form` over a small model object here; tables are the
 spec's ``table`` sections.
@@ -39,7 +37,7 @@ from chisurf.emtk.background_build import BackgroundBuild
 _log = logging.getLogger("chisurf.emtk.fit_docks")
 
 VIEWS = Path(__file__).with_name("views")
-#: Dock keys of the four panels, in the Qt shell's tab order.
+#: Dock keys of the four panels, in tab order.
 READ_KEY, DATASETS_KEY, ANALYSIS_KEY, PLOT_KEY = (
     "data.read",
     "data.sets",
@@ -64,7 +62,7 @@ class _Rows(list):
 
 
 def _dataset_display_name(dto: dict) -> str:
-    """Make legacy burst-search labels readable without changing their stored identity."""
+    """The words of a burst run's stored name (``cusum_sprt_0,2 0.1500#30``) for the list."""
     name = str(dto.get("name", ""))
     if dto.get("kind") != "bursts":
         return name
@@ -432,7 +430,7 @@ class DatasetsModel:
         return None
 
     def model_names(self) -> list[str]:
-        """The models the selected dataset can be fitted with, as the Qt shell lists them.
+        """The models the selected dataset can be fitted with.
 
         One experiment holds data of more than one shape (PDA reads two- and three-colour data), so
         the experiment's list is filtered by the dataset; models the user disabled are left out.
@@ -563,7 +561,7 @@ class DatasetsModel:
         return bool(self.selected_rows()) and not self.docks.busy
 
     def save_dataset(self, record: Any = None) -> None:
-        """*Save*: the first selected dataset to a pickle file, as the Qt list did."""
+        """*Save*: the first selected dataset to a pickle file."""
         rows = self.selected_rows()
         if rows:
             self.docks.save_dataset(str(rows[0]["uid"]), str(rows[0].get("name", "")))
@@ -589,7 +587,7 @@ class DatasetsModel:
         self.docks.refresh()
 
     def add_fit(self) -> None:
-        """Add a fit of the chosen model to each selected dataset (one fit per curve, as the Qt shell does).
+        """Add a fit of the chosen model to each selected dataset (one fit per curve).
 
         Datasets of a kind no fit takes (a photon stream, a burst run) are left out.
         """
@@ -893,7 +891,7 @@ class AnalysisModel:
         self.docks.set_result(max(0, int(value) - 1))
 
     def search_fit_settings_changed(self, value: Any) -> None:
-        """Keep *Search fit settings* in the user settings, as the Qt controller does."""
+        """Keep *Search fit settings* in the user settings."""
         self.docks.store_mcts_setting("search_fit_settings", bool(value))
 
     def mcts(self) -> None:
@@ -1484,7 +1482,7 @@ class DataDocks:
                     if members:
                         self._lengths[str(d.get("uid", ""))] = int(members[0].get("length") or 0)
                 uids = {row["uid"] for row in rows}
-                # A dataset just read is the one the next fit is for, as in the Qt shell.
+                # A dataset just read is the one the next fit is for.
                 fresh = [
                     row
                     for row in rows
@@ -2140,7 +2138,7 @@ class DataDocks:
         return True
 
     def group_datasets(self, indices: list[int]) -> bool:
-        """Group the datasets at *indices* (``dataset.group``, as the Qt list's *Group*)."""
+        """Group the datasets at *indices* (``dataset.group``)."""
         if len(indices) < 2 or self.session is None:
             return False
         api = self.session.api
@@ -2149,7 +2147,7 @@ class DataDocks:
         )
 
     def ungroup_datasets(self, indices: list[int]) -> bool:
-        """Ungroup the groups at *indices* (``dataset.ungroup``, as the Qt list's *Ungroup*)."""
+        """Ungroup the groups at *indices* (``dataset.ungroup``)."""
         if not indices or self.session is None:
             return False
         api = self.session.api
@@ -2170,7 +2168,7 @@ class DataDocks:
         return None
 
     def save_dataset(self, uid: str, name: str = "") -> None:
-        """Ask for a file, then pickle the dataset *uid* into it (the Qt list's *Save*)."""
+        """Ask for a file, then pickle the dataset *uid* into it (*Save*)."""
         if not uid or self.session is None:
             return
         stem = Path(name or "dataset").stem or "dataset"
@@ -2195,7 +2193,7 @@ class DataDocks:
         )
 
     def load_dataset_file(self) -> None:
-        """Ask for a pickle file, then add the dataset in it to the session (the Qt list's *Load*)."""
+        """Ask for a pickle file, then add the dataset in it to the session (*Load*)."""
         if self.session is None:
             return
         api = self.session.api
@@ -2267,7 +2265,7 @@ class DataDocks:
         return handled
 
     def _import_burst_folder(self, path: str) -> bool:
-        """A legacy burstwise folder goes to Burstwise import, which brings its runs into the
+        """A folder of burst tables goes to Burstwise import, which brings its runs into the
         project's analysis containers as children of their photon streams."""
         from chisurf.core.plugin.handoff import HandoffError
 
@@ -2808,8 +2806,7 @@ class DataDocks:
             window.key,
             title,
             lambda box, u=uid: self._draw_window(u, box),
-            # A window inside the workspace, at the next cascade place (the Qt MDI's new
-            # subwindow); a tab only while the user keeps the workspace's fits tabbed.
+            # A window inside the workspace, at the next cascade place; a tab only while the user keeps the workspace's fits tabbed.
             dock="center" if tabbed else None,
             box=None if tabbed else self._next_workspace_box(),
             scrollable=False,

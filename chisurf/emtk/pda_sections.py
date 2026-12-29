@@ -1,9 +1,9 @@
 """The PDA reader's settings sections, drawn natively: detector rows, time windows, the file list.
 
-``pda.view.json`` declares three ``custom`` sections the Qt panel fills with
-hand-built widgets: ``pda_detector`` (Setup, Routine and one row per colour),
+``pda.view.json`` declares three ``custom`` sections:
+``pda_detector`` (Setup, Routine and one row per colour),
 ``pda_tw`` (the time-window list) and ``pda_files`` (the files a read takes).
-Here each one is a view spec of its own beside the reader
+Each one is a view spec of its own beside the reader
 (``pda_detector.view.json``, ``pda_tw.view.json``, ``pda_files.view.json`` in
 ``chisurf/core/experiments/pda2c/``) drawn by :func:`emtk.view_form.draw_sections`
 over :class:`PdaSectionsModel` -- the reader's

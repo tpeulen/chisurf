@@ -1,7 +1,7 @@
 """Draw the posterior's structure: what constrains what, and what is one measurement.
 
 The render data comes from :mod:`chisurf.core.fitting.graphview`, which is
-Qt-free and laid out already; this module is only paint. Three tabs, following
+laid out already; this module is only paint. Three tabs, following
 the vocabulary probabilistic-graphical-model tools settled on:
 
 - **Structure** — parameters against the datasets that constrain them.

@@ -59,7 +59,7 @@ def node_graph_settings() -> dict:
     dict
         Every key of :data:`NODE_GRAPH_DEFAULTS`, coerced to its default's
         type. Reads the live ``cs_settings`` when ChiSurf's settings are
-        importable and the defaults when they are not -- a Qt-free test, or a
+        importable and the defaults when they are not -- a test, or a
         host that has not loaded a settings folder, still gets a styleable
         editor.
     """

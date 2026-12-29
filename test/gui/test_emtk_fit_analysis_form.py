@@ -1,12 +1,7 @@
-"""The fit Info page's Analysis tab is drawn by emtk, not classic Qt.
+"""The Analysis tab of the fit Info page.
 
-The report and the mmCIF preview already render through emtk
-(`test_emtk_fit_info_view`). The Analysis tab beneath them was still a
-``QFormLayout`` of ``QLineEdit``/``QComboBox``/``QPlainTextEdit`` -- the last
-classic Qt controls on the page. This pins the emtk port: one emtk form
-(editable sample combo, two single-line fields, two multi-line detail
-editors) drawn in the *Plot settings* dock's Analysis tab, writing through
-the same ``_on_changed`` contract the Qt widgets fed.
+One form in the *Plot settings* dock: an editable list of samples, two fields of one line and
+two editors of several lines. What is typed goes into the fit's metadata.
 """
 
 from __future__ import annotations
@@ -47,7 +42,7 @@ def test_analysis_tab_is_an_emtk_form(info):
 
 def test_sample_typing_updates_the_uuid_line(info):
     info.sample_type("S3")
-    assert info.sample_uuid_label.text(), "a new sample id gets a UUID"
+    assert info.analysis_form.uuid_text, "a new sample id gets a UUID"
     assert info.method_value() == "ParseModel", "the model hint prefills"
     info.method_type("mfm")
     assert info.method_value() == "mfm"
@@ -55,16 +50,6 @@ def test_sample_typing_updates_the_uuid_line(info):
     info.condition_details_type("pH=7.4; T=293.15 K")
     assert info.sample_details_value() == "20 mM Tris"
     assert info.condition_details_value() == "pH=7.4; T=293.15 K"
-
-
-def test_qt_api_surface_still_serves_readers(info):
-    """Every reader of the old attributes finds the same call surface."""
-    info.sample_combo.setEditText("from-qt-code")
-    assert info.sample_value() == "from-qt-code"
-    info.method_edit.setText("over-the-top")
-    assert info.method_value() == "over-the-top"
-    info.sample_details_edit.setPlainText("details")
-    assert info.sample_details_value() == "details"
 
 
 def test_picking_a_known_sample_from_the_list(info):

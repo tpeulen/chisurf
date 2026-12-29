@@ -1,7 +1,7 @@
 """The ProteinMC pages of a fit window: trajectory curves, structure, distance network.
 
-Pages are Qt-free (:class:`~chisurf.emtk.fit_pages.pages.plotbase.Plot`): the fit window's
-emtk surface draws them, and their settings are AutoForm specs beside this
+The fit window's emtk surface draws the pages
+(:class:`~chisurf.emtk.fit_pages.pages.plotbase.Plot`), and their settings are AutoForm specs beside this
 module (``proteinmc_*_settings.view.json``) drawn in the *Plot settings* dock.
 Playback is driven by the frames that draw the page or its settings
 (:meth:`_FramePlayback.tick`), not by a timer. The trajectory and network plots are drawn in

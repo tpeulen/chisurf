@@ -1064,11 +1064,7 @@ class LinePlot(plotbase.Plot):
         self.settings.set_reference_modes(modes)
 
     def _build_metrics_overlay_text(self, current_fit) -> str:
-        """Build a plain-text variant of the metrics overlay.
-
-        Using plain text avoids Qt rich-text parsing paths that have shown
-        instability in some Windows save/switch workflows.
-        """
+        """The metrics overlay as plain text."""
         grouped_fits = getattr(self.fit, "grouped_fits", None) or []
         show_group = (
             bool(self.settings.display_group)
