@@ -26,7 +26,7 @@ easy to misread.
 - **ALEX Creator** folds alternation encoded in the macro-time into the micro-time,
   $\varphi = (t - s)\ \mathrm{mod}\ T$, so PIE pipelines can gate the excitation windows. A wrong period $T$ smears the folded
   phase histogram without raising an error ({ref}`concept-us-alex`).
-- **Micro-time Shifter** applies a global and a per-channel cyclic offset,
+- **Microtime Shifter** applies a global and a per-channel cyclic offset,
   $\tau' = (\tau + s_\mathrm{global} + s_c)\ \mathrm{mod}\ N$, to put detectors with different delays on one axis
   ({ref}`concept-microtime-shift`).
 - **Photon Table** lists the records (routing channel, micro-time, macro-time) with a channel filter.
