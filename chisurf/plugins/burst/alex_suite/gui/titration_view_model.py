@@ -291,7 +291,7 @@ class TitrationViewModel:
         """Axis labels/scale for the isotherm plot."""
         return {
             "x_label": f"[ligand] ({self.concentration_unit})",
-            "y_label": "fraction",
+            "y_label": "Fraction",
             "log_x": True,
         }
 

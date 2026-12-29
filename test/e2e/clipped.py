@@ -124,6 +124,7 @@ def lost_texts(app, size, frames: int = 3) -> list[tuple[str, str, tuple]]:
         for text, box in painter.rotated
         if text in whole
     ]
+    seen: dict[tuple, list[tuple[float, float]]] = {}  # the parts of a text that are in sight
     for entry, meta, (kind, table) in zip(
         painter.visible_texts, painter.text_metadata, painter.origins, strict=True
     ):
@@ -143,8 +144,15 @@ def lost_texts(app, size, frames: int = 3) -> list[tuple[str, str, tuple]]:
             right, bottom = min(right, cx + max(cw, 0.0)), min(bottom, cy + max(ch, 0.0))
         if min(y + h, bottom) - max(y, top) < 0.5 * h or right - left < 2.0:
             continue  # scrolled out of sight, or in a closed fold
-        hidden = w - max(min(x + w, right) - max(x, left), 0.0)
-        if hidden > 0.75 * w / len(text.strip()):  # a letter, not the edge of one
+        # a slider draws its value in two parts, one on the filled side: together they are whole
+        seen.setdefault((kind, text, box), []).append((max(x, left), min(x + w, right)))
+    for (kind, text, box), parts in seen.items():
+        shown, end = 0.0, float("-inf")
+        for start, stop in sorted(parts):
+            shown += max(stop - max(start, end), 0.0)
+            end = max(end, stop)
+        hidden = box[2] - shown
+        if hidden > 0.75 * box[2] / len(text.strip()):  # a letter, not the edge of one
             lost.append((kind, f"{text!r} cut by {hidden:.0f} px", box))
     return list(dict.fromkeys(lost))
 

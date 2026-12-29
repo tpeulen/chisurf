@@ -60,6 +60,7 @@
             "editable": false,
             "height": 120,
             "fit_columns": false,
+            "min_column_width": 30,
             "columns": [
               {
                 "key": "run",

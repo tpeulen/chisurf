@@ -319,7 +319,7 @@ class TitrationGui(TourTarget):
         series = model.binding_series()
         axes = model.binding_axes()
         if implot.begin_plot("##binding", (-1, -1)):
-            implot.setup_axes(axes.get("x_label", "[ligand]"), axes.get("y_label", "fraction"))
+            implot.setup_axes(axes.get("x_label", "[ligand]"), axes.get("y_label", "Fraction"))
             if axes.get("log_x"):
                 implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             implot.setup_legend()
@@ -819,8 +819,10 @@ def _draw_summary(summary: str) -> None:
             return
         header, *body = rows
         if im.begin_table("titration_summary", len(header)):
-            for name in header:
-                im.table_setup_column(name)
+            for i, name in enumerate(header):
+                # as wide as its longest text: equal columns cut "fraction (low → high)"
+                width = max(im.calc_text_size(row[i])[0] for row in rows if i < len(row))
+                im.table_setup_column(name, 0, width)
             im.table_headers_row()
             for row in body:
                 im.table_next_row()

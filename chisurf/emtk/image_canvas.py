@@ -201,7 +201,8 @@ class ImageCanvas:
             input_map.pan, input_map.fit = 2, 2
         plot_flags = implot.FLAGS_EQUAL | (implot.FLAGS_NO_LEGEND if labels else 0)
         try:
-            if implot.begin_plot("##" + self.key, (-1, height), plot_flags):
+            # the width there is, stated: "-1" is at least 200 px and ran out of a narrow panel
+            if implot.begin_plot("##" + self.key, (max(available[0], 1.0), height), plot_flags):
                 x_label, y_label = self.axis_labels
                 implot.setup_axes(tr(x_label), tr(y_label), y_flags=implot.AXIS_FLAGS_INVERT)
                 for axis, ticks in zip((implot.AXIS_X1, implot.AXIS_Y1), self.axis_ticks):
