@@ -58,7 +58,7 @@ acceptor emission); AD is dropped. Without alternation every photon is under don
 and AA is empty.
 
 The burst search is tttrlib's all-photon sliding window
-{cite}`nir2006`: a burst is where *m* consecutive
+{cite}`fries1998,nir2006`: a burst is where *m* consecutive
 photons arrive within *T*; overlapping ranges are merged and bursts with fewer than
 *Min photons* dropped. Defaults (`BurstSettings`): `min_photons = 30`, `m = 10`,
 `T = 500 µs`. The background of each stream is its count rate outside the bursts.

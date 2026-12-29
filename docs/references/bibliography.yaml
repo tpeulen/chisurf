@@ -98,6 +98,17 @@ eggeling2001:
   note: Burst selection and multi-parameter detection.
   topics: [smfret, mfd]
 
+fries1998:
+  authors: J. R. Fries, L. Brand, C. Eggeling, M. Köllner, C. A. M. Seidel
+  title: Quantitative identification of different single molecules by selective time-resolved confocal fluorescence spectroscopy
+  journal: Journal of Physical Chemistry A
+  year: 1998
+  volume: 102
+  pages: 6601-6613
+  doi: 10.1021/jp980965t
+  note: Bursts found in the photon stream from the times between photons; the origin of the sliding-window burst search.
+  topics: [smfret, mfd]
+
 peulen2017:
   authors: T. O. Peulen, O. Opanasyuk, C. A. M. Seidel
   title: Combining graphical and analytical methods with molecular simulations to analyze time-resolved FRET measurements of labeled macromolecules accurately

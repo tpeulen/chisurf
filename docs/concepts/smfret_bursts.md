@@ -42,7 +42,7 @@ A measurement is a long timestamp stream that is mostly background with
 occasional bright bursts. The **sliding-window** search runs a window of $m$
 consecutive photons along the stream and opens a burst where those $m$ photons
 fall inside a time $T$, i.e. where the local count rate exceeds the threshold
-$m/T$; it closes when the rate falls back {cite}`nir2006`. The defaults are $m=10$, $T=0.5$ ms
+$m/T$; it closes when the rate falls back {cite}`fries1998,nir2006`. The defaults are $m=10$, $T=0.5$ ms
 (2 × 10⁴ s⁻¹) and a minimum burst size $L=20$. The threshold is one global rate,
 so it should sit well above the background rate (estimated in
 {doc}`/guides/15_background_rates`); a threshold defined as a multiple of the
@@ -339,6 +339,8 @@ gives 0.0707.
   inter-laboratory $E$ actually is.
 - {cite}`eggeling2001` — burst selection and the multiparameter analysis the
   E-S histogram sits inside.
+- {cite}`fries1998` — bursts found in the photon stream from the times between
+  the photons, the origin of the sliding-window search.
 - {cite}`nir2006` — the search with $m$ photons within a time $T$ and a smallest
   burst size $L$, on all photons or on two channels together; the shot-noise
   width of a proximity-ratio histogram.
