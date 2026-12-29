@@ -1007,7 +1007,7 @@ class ChatGui:
         shown = (
             self.model.history
             if self.model.history.messages
-            else [ChatMessage(role="system", content=self.model.greeting)]
+            else [ChatMessage(role="assistant", content=self.model.greeting)]  # drawn unfolded
         )
         draw_chat_transcript(
             shown,
@@ -1042,9 +1042,11 @@ class ChatGui:
             send_while_generating=True,
             send_label=self.model.busy_send_label() if self.model.is_generating else None,
             send_tooltip=(
-                busy_tips.get(self.model.busy_mode) if self.model.is_generating else None
+                busy_tips.get(self.model.busy_mode)
+                if self.model.is_generating
+                else tr("Enter sends, Shift+Enter: new line, ↑/↓: earlier prompts.")
             ),
-            hint=tr("Ask the agent… (Enter sends, Shift+Enter: new line, ↑/↓: earlier prompts)"),
+            hint=tr("Ask the agent…"),
         )
         self.model.input_text = new_prompt
         self.remember("input", (bar_x, bar_y, width, im.get_cursor_screen_pos()[1] - bar_y))
@@ -1056,7 +1058,11 @@ class ChatGui:
 
     def _draw_toolbar(self, width: float) -> None:
         avail_w = im.get_content_region_avail()[0]
-        combo_w = max(70.0, (avail_w - 34.0) / 2.0)  # room for the status dot
+        dot_w = 34.0  # room for the status dot
+        combo_w = (avail_w - dot_w) / 2.0
+        stacked = combo_w < 140.0  # a narrow dock: one box per line, so their texts can be read
+        if stacked:
+            combo_w = max(70.0, avail_w - dot_w)
 
         # Provider and mode belong to the turn that is currently running.
         im.begin_disabled(self.model.is_generating)
@@ -1065,9 +1071,14 @@ class ChatGui:
         current_p_idx = (
             PROVIDERS.index(self.model.provider) if self.model.provider in PROVIDERS else 0
         )
-        p_labels = [PROVIDER_LABELS.get(p, p) for p in PROVIDERS]
+        # The examples in brackets are for the tooltip: the box is half a dock wide.
+        p_labels = [PROVIDER_LABELS.get(p, p).split(" (")[0] for p in PROVIDERS]
         changed_p, new_p_idx = im.combo("##p_select", current_p_idx, p_labels)
-        im.set_item_tooltip(tr("Choose the assistant provider"))
+        im.set_item_tooltip(
+            tr("Choose the assistant provider")
+            + "\n"
+            + PROVIDER_LABELS.get(self.model.provider, self.model.provider)
+        )
         self.remember("provider")
         if changed_p:
             self.model.provider = PROVIDERS[new_p_idx]
@@ -1076,7 +1087,8 @@ class ChatGui:
         im.text_colored(_style.TEXT_TIP if ready else _style.TEXT_DANGER, "●")
         im.set_item_tooltip(why)
 
-        im.same_line()
+        if not stacked:
+            im.same_line()
 
         # Mode selector
         im.set_next_item_width(combo_w)
