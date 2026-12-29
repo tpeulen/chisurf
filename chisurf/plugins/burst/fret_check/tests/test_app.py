@@ -153,8 +153,6 @@ def test_windows_of_each_mode_draw(app, mode):
 
 
 def test_help_and_guide_open(app):
-    if app.help is None:
-        pytest.skip("emtk without help_guide")
     app.show_help()
     grab(app, (1300, 860), frames=2)
     app.help.hide()

@@ -1049,11 +1049,8 @@ def supported_container_types() -> tuple:
     """
     import tttrlib
 
-    try:
-        with _FORMATS_LOCK:
-            return tuple(tttrlib.TTTR.get_supported_container_names())
-    except Exception:  # pragma: no cover - very old tttrlib
-        return ("PTU", "HT3", "SPC-130", "SPC-600_256", "SPC-600_4096", _PHOTON_H5)
+    with _FORMATS_LOCK:
+        return tuple(tttrlib.TTTR.get_supported_container_names())
 
 
 def resolve_container_type(routine=None):

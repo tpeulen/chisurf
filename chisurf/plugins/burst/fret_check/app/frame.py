@@ -79,10 +79,7 @@ def _help_guide():
         # ChiSurf's own follow links into the program; the page on the web has only emtk's.
         from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow  # noqa: PLC0415
     except ImportError:
-        try:
-            from emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow  # noqa: PLC0415
-        except ImportError:  # an older emtk without it
-            return None, None
+        from emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow  # noqa: PLC0415
     return EmTkHelpWindow, EmTkGuidedTour
 
 
@@ -114,22 +111,14 @@ class SmFretApp(ImApp):
         for key, (title, region, _modes) in WINDOWS.items():
             self.docks.add_window(key, title, self._drawer(key), dock=region, closable=False)
         help_cls, tour_cls = _help_guide()
-        self.help = (
-            help_cls(
-                title="smFRET help", resource=HERE / "help.md", on_start_guide=self.start_guide
-            )
-            if help_cls
-            else None
+        self.help = help_cls(
+            title="smFRET help", resource=HERE / "help.md", on_start_guide=self.start_guide
         )
-        self.tour = (
-            tour_cls(
-                HERE / "guide.json",
-                get_target_rect=self._target_rect,
-                on_step_change=self._tour_step,
-                wait_for_controls=True,
-            )
-            if tour_cls
-            else None
+        self.tour = tour_cls(
+            HERE / "guide.json",
+            get_target_rect=self._target_rect,
+            on_step_change=self._tour_step,
+            wait_for_controls=True,
         )
         for form in self.forms.values():
             form.on_used = self._used
@@ -168,22 +157,14 @@ class SmFretApp(ImApp):
 
     # -- help and guide ------------------------------------------------------- #
     def show_help(self) -> None:
-        if self.help is not None:
-            self.help.show()
-        else:
-            self.session.status = "Help needs emtk.help_guide (emtk too old)."
+        self.help.show()
 
     def start_guide(self) -> None:
-        if self.tour is not None:
-            if self.help is not None:
-                self.help.hide()
-            self.tour.start()
-        else:
-            self.session.status = "The guide needs emtk.help_guide (emtk too old)."
+        self.help.hide()
+        self.tour.start()
 
     def _used(self, name: str) -> None:
-        if self.tour is not None:
-            self.tour.notify_used(name)
+        self.tour.notify_used(name)
 
     def _tour_step(self, index: int, step: dict) -> None:
         """A step can ask for a mode and a window in front."""
@@ -315,10 +296,8 @@ class SmFretApp(ImApp):
             form.rects.clear()
         self.docks.draw(box)
         self._tour_outcomes()
-        if self.help is not None:
-            self.help.draw(box)
-        if self.tour is not None:
-            self.tour.draw(*vp.size)
+        self.help.draw(box)
+        self.tour.draw(*vp.size)
 
     def _drawer(self, key: str):
         def draw(win_box) -> None:

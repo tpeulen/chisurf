@@ -207,14 +207,6 @@ def compute_2cde(
         else acceptor_excitation_micro_time_ranges
     )
 
-    if not hasattr(tttrlib, "TwoCDE"):
-        raise RuntimeError(
-            "2CDE needs tttrlib's TwoCDE engine, which this build does not "
-            "have. The in-tree NumPy path that used to stand in for it was "
-            "removed: it silently ignored the kernel argument for ALEX-2CDE "
-            "(always Laplace), so it answered a different question than the "
-            "one asked. Rebuild tttrlib."
-        )
     done = 0
     for ff, (rows_idx, bursts) in per_file.items():
         tttr = tttrs[ff]

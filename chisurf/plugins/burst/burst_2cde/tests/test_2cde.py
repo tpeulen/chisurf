@@ -103,26 +103,6 @@ def test_the_kernel_setting_changes_the_answer(variant):
     )
 
 
-def test_the_engine_is_required():
-    """Without the compiled engine, 2CDE says so instead of quietly differing."""
-    import tttrlib as _t
-
-    if hasattr(_t, "TwoCDE"):
-        pytest.skip("the engine is present, which is the normal case")
-    tttrs, df, _, _ = _build([(np.random.random(50) < 0.5).astype(int)])
-    with pytest.raises(RuntimeError, match="TwoCDE"):
-        core.compute_2cde(
-            df,
-            tttrs,
-            donor_channels=[0],
-            acceptor_channels=[1],
-            donor_micro_time_ranges=[],
-            acceptor_micro_time_ranges=[],
-            tau=30.0,
-            variant="fret",
-        )
-
-
 def test_static_bursts_near_ten():
     """FRET-2CDE ~10 for static bursts (no within-burst dynamics)."""
     rng = np.random.default_rng(9)
