@@ -64,7 +64,7 @@ closes its steps.
 To open the workflow on its own, from the command line:
 
 ```bash
-pixi run -e test python -m chisurf.emtk --plugin fcs_correlator --size 1200x800
+python -m chisurf.emtk --plugin fcs_correlator --size 1200x800
 ```
 
 The same command accepts `fcs_merger` for the merger alone,
@@ -76,9 +76,9 @@ below run without a window.
 ## 1. Detector setup
 
 A *detector setup* names groups of routing channels (and micro-time ranges) as
-logical detectors, for example `G|G` for the green detectors after green
-excitation and `R|G` for the red ones. This step pairs those detectors for
-correlation.
+logical detectors, for example `G|G` for green emission after green
+excitation and `R|G` for red emission after green excitation. This step pairs
+those detectors for correlation.
 
 ```{figure} figures/fcs_toolbox_channels.png
 :name: fig-fcs-toolbox-channels
