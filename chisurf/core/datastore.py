@@ -135,12 +135,6 @@ def column_at(store: Any, index: int) -> Any:
     array, so the symptom is a column that silently goes blank rather than an
     error.
 
-    Appending used to invalidate too, which was the worse case because it
-    happens while a table is merely being built. The library now holds its
-    columns in a container whose references survive an append, but an
-    environment carrying the older build still dangles there, so this is the
-    rule on both counts.
-
     Parameters
     ----------
     store : tttrlib.DataStore

@@ -67,16 +67,14 @@ __all__ = ["BasicAV", "ACV", "DynamicAV", "dye_definition", "dye_names"]
 
 
 def _compute_av():
-    """``IMP.bff.get_av`` (``compute_av`` under its earlier name), imported on first use.
+    """``IMP.bff.get_av``, imported on first use; it takes one ``(N, 4)`` xyz+radius array.
 
     Lazy on purpose: importing ``IMP`` pulls a large native stack in, and
-    ``import chisurf.core.structure`` must stay cheap. The upstream imp.bff
-    build moved the builder from the ``IMP.bff.av`` Python subpackage into the
-    ``IMP.bff`` C++ surface, which takes one ``(N, 4)`` xyz+radius array.
+    ``import chisurf.core.structure`` must stay cheap.
     """
-    from IMP.bff import get_av as compute_av
+    from IMP.bff import get_av
 
-    return compute_av
+    return get_av
 
 
 def _link_search_stencil(link_search: str) -> int:
@@ -111,11 +109,7 @@ def av_defaults() -> dict:
         # hop from every node) or "fast" (the hop out of the seed only). The
         # process default: IMP_BFF_AV_LINK_SEARCH, else IMP.bff's "fast"
         # (read here, when the defaults are built, so the variable applies).
-        "link_search": str(
-            IMP.bff.av_default_link_search()
-            if hasattr(IMP.bff, "av_default_link_search")
-            else IMP.bff.AV_DEFAULT_LINK_SEARCH
-        ),
+        "link_search": str(IMP.bff.av_default_link_search()),
         # The allowed sphere around the attachment atom, on by default: FPS's
         # 2.25 A at the default width; ``linker_initial_sphere`` is the same
         # sphere in linker widths (FPS's rule, 0.5 W, for any other width).

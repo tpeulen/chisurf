@@ -45,9 +45,8 @@ def algorithms() -> dict[str, dict[str, typing.Any]]:
     """The burst searches tttrlib advertises, keyed by algorithm name.
 
     A thin view onto the ``burst_search`` category of
-    :mod:`chisurf.core.registry.tttrlib`, which is where version differences and
-    the fallback for older tttrlib builds are handled. Returns an empty dict when
-    no registry is published, so callers can fall back to chisurf's own filters.
+    :mod:`chisurf.core.registry.tttrlib`. Returns an empty dict when tttrlib cannot be
+    read, so callers can fall back to chisurf's own filters.
 
     Returns
     -------

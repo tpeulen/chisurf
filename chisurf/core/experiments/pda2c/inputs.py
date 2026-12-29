@@ -251,11 +251,10 @@ def tttr_extensions() -> frozenset[str]:
     try:
         import tttrlib
 
-        if hasattr(tttrlib, "get_supported_filetypes"):
-            for ext in tttrlib.get_supported_filetypes():
-                text = str(ext).strip().lower()
-                if text:
-                    exts.add(text if text.startswith(".") else "." + text)
+        for ext in tttrlib.get_supported_filetypes():
+            text = str(ext).strip().lower()
+            if text:
+                exts.add(text if text.startswith(".") else "." + text)
     except Exception:  # noqa: BLE001 - no tttrlib: the fallback list
         exts = set()
     return frozenset(exts or FALLBACK_TTTR_EXTENSIONS)

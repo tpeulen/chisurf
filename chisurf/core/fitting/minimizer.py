@@ -732,8 +732,6 @@ def _fcs_mdf_producer(fit, model):
 
     Returns ``(node, output_port, carried)`` or ``None``.
     """
-    if not hasattr(_bff, "FCSMdfCurve"):
-        return None  # an older build; the director path still fits
     try:
         from chisurf.core.models.fcs.mdf import MdfFCSModel
     except Exception:  # pragma: no cover
@@ -848,8 +846,6 @@ def _fcs_kinetics_full_producer(fit, model):
 
     Returns ``(node, output_port, carried)`` or ``None``.
     """
-    if not hasattr(_bff, "FCSSaturationCurve"):
-        return None  # an older build; the director path still fits
     sat = model.saturation
     tau_ms = np.ascontiguousarray(np.asarray(fit.data.x, dtype=np.float64).ravel())
     if tau_ms.size == 0:

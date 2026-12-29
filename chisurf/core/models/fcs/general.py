@@ -73,7 +73,7 @@ class GaussDiffusion(FittingParameterGroup):
     brightness are derived, read-only outputs (see :meth:`GeneralFCSModel.
     _gauss_shape`) rather than independent fit parameters — this group still
     parametrises absolute ``w_r``/``w_z`` (see the module docstring), ``s``
-    is reported for comparison with the legacy dimensionless parametrization.
+    is reported for comparison with the dimensionless parametrization.
     ``w_r`` starts fixed: in a single focus only ``D/w_r**2`` and ``D/w_z**2``
     are measured, so ``D``, ``w_r`` and ``w_z`` cannot all be free.
     ``bg`` is a background count rate (kHz) subtracted before computing

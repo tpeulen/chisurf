@@ -109,7 +109,6 @@ def test_static_bound_covers_static_bursts():
     assert abs(float(np.mean(cls[ok] == 1)) - 0.9) < 0.05
 
 
-@pytest.mark.skipif(variance.native_engine() is None, reason="tttrlib without BurstVariance")
 @pytest.mark.parametrize("mode", ["photons", "time", "time_aligned", "anisotropy"])
 def test_numpy_and_tttrlib_agree(mode):
     rng = np.random.default_rng(3)
@@ -131,8 +130,6 @@ def test_numpy_and_tttrlib_agree(mode):
             l2=0.02,
         ),
     }[mode]
-    if mode == "anisotropy" and not hasattr(variance.native_engine(), "set_statistic"):
-        pytest.skip("tttrlib without BurstVariance.set_statistic")
     py = variance.burst_variance(first, last, a, b, native=False, **kw)
     cc = variance.burst_variance(first, last, a, b, tttr=tttr, native=True, **kw)
     for name in ("mean", "sd", "ratio", "chi2", "mean_slice_photons", "pooled"):

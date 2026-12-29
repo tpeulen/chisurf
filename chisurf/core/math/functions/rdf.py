@@ -4,8 +4,6 @@ from math import exp
 
 import numpy as np
 
-_trapz = getattr(np, "trapezoid", getattr(np, "trapz", None))
-
 
 def gaussian_chain_ree(segment_length: float, number_of_segments: int) -> float:
     """Calculates the root mean square end-to-end distance of a Gaussian chain

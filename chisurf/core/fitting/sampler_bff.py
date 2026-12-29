@@ -69,7 +69,7 @@ def have_sampler() -> bool:
 
 def _kernel_entry(algorithm: str) -> dict:
     """The IMP.bff registry entry of a sampler kernel (category ``sampler``)."""
-    entries = _bff.registry("sampler") if hasattr(_bff, "registry") else {}
+    entries = _bff.registry("sampler")
     if algorithm in entries:
         return entries[algorithm]
     for entry in entries.values():

@@ -42,11 +42,6 @@ DEFAULT = True
 #: Crossings of the last calls (Python -> C++ calls and bytes handed over), for the benchmark.
 last_stats: dict = {}
 
-#: Environment switch of :func:`photon_mle_enabled`; overrides the setting.
-PHOTON_MLE_ENV = "CHISURF_BURST_PHOTON_MLE"
-#: The setting (``cs_settings["burst"]["photon_mle"]``) when present.
-PHOTON_MLE_SETTING = ("burst", "photon_mle")
-
 
 def available() -> bool:
     """Whether the installed tttrlib has the fused pipeline."""
@@ -74,38 +69,6 @@ def enabled() -> bool:
     else:
         on = bool(value)
     return on and available()
-
-
-def photon_mle_enabled() -> bool:
-    """Legacy capability probe; fitting now selects the separate model explicitly.
-
-    The environment setting is retained for callers of this probe but does not
-    replace a selected fit23 model. PhotonMLE requires its own registry entry.
-    """
-    value = os.environ.get(PHOTON_MLE_ENV)
-    if value is None:
-        try:
-            import chisurf.core.settings as _settings
-
-            value = (_settings.cs_settings.get(PHOTON_MLE_SETTING[0]) or {}).get(
-                PHOTON_MLE_SETTING[1]
-            )
-        except Exception:  # noqa: BLE001 - no settings (a bare test process): off
-            value = None
-    if isinstance(value, str):
-        on = value.strip().lower() not in ("", "0", "false", "no", "off")
-    else:
-        on = bool(value)
-    try:
-        import tttrlib
-    except ImportError:  # pragma: no cover - tttrlib is a hard dependency
-        return False
-    return (
-        on
-        and hasattr(tttrlib, "PhotonMLE")
-        and hasattr(tttrlib.BurstPipeline, "photon_mle")
-        and hasattr(tttrlib.BurstPipeline, "photon_mle_fit23_compatible")
-    )
 
 
 def _photon_mle_part(result, d: str) -> dict:
@@ -701,7 +664,7 @@ def _photon_mle_config(entry: dict, chs, period: float, binning: int, prior: flo
                 "Soft BIFL with PhotonMLE needs a background rate: attach a buffer, or "
                 "extract the background of the bursts first."
             )
-        setup[6] = 0.0  # PhotonMLE's own soft_bifl is fit23's legacy term; the prior replaces it
+        setup[6] = 0.0  # PhotonMLE's own soft_bifl is fit23's term; the prior replaces it
     resolved = bool(entry.get("polarization_resolved", len(list(chs)) > 1))
     cfg = dict(
         entry,

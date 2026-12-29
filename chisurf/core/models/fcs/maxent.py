@@ -299,9 +299,7 @@ def fcs_maxent(
         Explicit diffusion-time grid. If given, ``td_min``, ``td_max`` and
         ``n_td`` are ignored.
     **kwargs
-        Additional options forwarded to the internal solver. For historical
-        reasons ``regularization_factor`` is accepted as an alias for
-        ``reg``. The maximum number of iterations can be controlled via
+        Additional options forwarded to the internal solver. The maximum number of iterations can be controlled via
         ``num_iter`` or ``max_iter``.
 
     Returns
@@ -328,11 +326,6 @@ def fcs_maxent(
     g = np.asarray(g, dtype=float).ravel()
     if tau.size != g.size:
         raise ValueError("tau and g must have the same length")
-
-    # Backwards compatibility: allow callers to still pass
-    # ``regularization_factor=...`` and map it onto ``reg``.
-    if "regularization_factor" in kwargs:
-        reg = float(kwargs.pop("regularization_factor"))
 
     # Mode switch: in QuickFit, the correlation passed to MEM typically decays
     # to 0 (offset-subtracted), while in ChiSurf FCS curves are usually stored

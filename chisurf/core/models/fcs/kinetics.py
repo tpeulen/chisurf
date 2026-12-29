@@ -21,7 +21,6 @@ returns to the analytical Gaussian shape with G(0) = b + 1/N.
 
 from __future__ import annotations
 
-import IMP.bff as _bff
 import numpy as np
 
 import chisurf as cs
@@ -780,11 +779,7 @@ class FCSKineticsModel(ModelCurve):
         Only "full" mode with active saturation takes the graph route; the
         analytical Gaussian and "fast" bunching stay eval-only.
         """
-        if (
-            self.saturation_mode == "full"
-            and self.saturation.active
-            and hasattr(_bff, "FCSSaturationCurve")
-        ):
+        if self.saturation_mode == "full" and self.saturation.active:
             return self.func
         return None
 

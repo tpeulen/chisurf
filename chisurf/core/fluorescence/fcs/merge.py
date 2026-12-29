@@ -94,7 +94,7 @@ def _correlation_from_cor_array(arr: np.ndarray) -> dict[str, Any]:
 
 
 def parse_correlation_folder(folder: pathlib.Path) -> list[dict[str, Any]]:
-    """Load all ``.cor`` (and legacy ``.json.gz``) correlation chunks in a folder."""
+    """Load all ``.cor`` and ``.json.gz`` correlation chunks in a folder."""
     return [curve for curve, _path in parse_correlation_folder_with_paths(folder)]
 
 

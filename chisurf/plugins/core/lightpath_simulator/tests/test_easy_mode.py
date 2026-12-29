@@ -86,8 +86,7 @@ class TestBuildEasyGraph:
         config = {
             "lasers": "488:1.0, 640:1.0",
             "excitation_dichroic_probe_id": 1,
-            "emission_splitter_type": "Dichroic",
-            "emission_splitter_probe_id": 2,
+            "emission_splitters": [{"type": "Dichroic", "probe_id": 2}],
             "detectors": [
                 {"name": "Green", "bandpass_probe_id": 3, "qe_probe_id": 4},
                 {"name": "Red", "bandpass_probe_id": 5, "qe_probe_id": 6},
@@ -116,8 +115,7 @@ class TestBuildEasyGraph:
         config = {
             "lasers": "488:1.0",
             "excitation_dichroic_probe_id": 1,
-            "emission_splitter_type": "Dichroic",
-            "emission_splitter_probe_id": 2,
+            "emission_splitters": [{"type": "Dichroic", "probe_id": 2}],
             "detectors": [
                 {"name": "Main", "bandpass_probe_id": 3, "qe_probe_id": 4},
                 {"name": "Ref", "qe_probe_id": 5},
@@ -430,8 +428,7 @@ class TestBuildEasyGraph:
         config = {
             "lasers": "488:1.0, 640:1.0",
             "excitation_dichroic_probe_id": 1,
-            "emission_splitter_type": "Dichroic",
-            "emission_splitter_probe_id": 2,
+            "emission_splitters": [{"type": "Dichroic", "probe_id": 2}],
             "detectors": [
                 {"name": "Ch1", "bandpass_probe_id": 3, "qe_probe_id": 4},
                 {"name": "Ch2", "qe_probe_id": 5},
@@ -445,8 +442,7 @@ class TestBuildEasyGraph:
         loaded = load_easy_preset(path)
         assert loaded["lasers"] == config["lasers"]
         assert loaded["excitation_dichroic_probe_id"] == config["excitation_dichroic_probe_id"]
-        assert loaded["emission_splitter_type"] == config["emission_splitter_type"]
-        assert loaded["emission_splitter_probe_id"] == config["emission_splitter_probe_id"]
+        assert loaded["emission_splitters"] == config["emission_splitters"]
         assert loaded["detectors"] == config["detectors"]
         assert loaded["dyes"] == config["dyes"]
 

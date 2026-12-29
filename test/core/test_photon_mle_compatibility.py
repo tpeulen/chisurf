@@ -1,33 +1,8 @@
-"""An older tttrlib must not silently run the non-equivalent photon scorer."""
-
-import sys
-from types import SimpleNamespace
+"""The configuration of the photon-by-photon MLE says what the selected model says."""
 
 import pytest
 
 from chisurf.core.fluorescence.burst import fused_pipeline
-
-
-def test_photon_mle_requires_fit23_compatibility(monkeypatch):
-    monkeypatch.setenv(fused_pipeline.PHOTON_MLE_ENV, "1")
-
-    class OldPipeline:
-        photon_mle = object()
-
-    monkeypatch.setitem(
-        sys.modules, "tttrlib", SimpleNamespace(PhotonMLE=object(), BurstPipeline=OldPipeline)
-    )
-    assert not fused_pipeline.photon_mle_enabled()
-
-    class CompatiblePipeline(OldPipeline):
-        photon_mle_fit23_compatible = object()
-
-    monkeypatch.setitem(
-        sys.modules,
-        "tttrlib",
-        SimpleNamespace(PhotonMLE=object(), BurstPipeline=CompatiblePipeline),
-    )
-    assert fused_pipeline.photon_mle_enabled()
 
 
 def test_photon_model_uses_global_fit_and_rejects_other_objectives():
