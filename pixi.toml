@@ -160,7 +160,7 @@ rmf = ">=1.7.0,<2"
 # list is metadata for a bare `pip install chisurf`, not consumed by pixi.
 # Pinned to a commit of the branch release-prep (0.1.63): emtk's main is older than
 # chisurf.emtk.requirement.EMTK_MIN_VERSION. `branch = "main"` again once it is merged there.
-emtk = { git = "https://github.com/tpeulen/emtk.git", rev = "274560cf08da2061451feec229d8086a3373608b" }
+emtk = { git = "https://github.com/tpeulen/emtk.git", rev = "00aed2d4c86ebb429f91312e7f621eaf0bcb42a8" }
 # imp-bff (PyPI name; imports as IMP.bff) is the structure/dye-simulation/
 # scoring engine: AV backend, structure I/O and kappa-squared correction all
 # import it unguarded. Bare `imp` (the full IMP suite) is no longer a chisurf
