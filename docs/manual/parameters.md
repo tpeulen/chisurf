@@ -19,9 +19,9 @@ of a row, with the links.
 
 | Column | Meaning |
 | --- | --- |
-| *Value* | Click to edit. |
-| *Fixed* | Holds the value during fitting and sampling. |
-| *Lo*, *Hi*, *Bounds* | The allowed range; it applies while *Bounds* is ticked. |
+| *Value* | Double-click to type a new value. |
+| *Fixed* | Click to toggle. A fixed parameter keeps its value during fitting and sampling. |
+| *Lo*, *Hi*, *Bounds* | The allowed range; it applies while *Bounds* is ticked. Double-click a bound to type it. |
 | *Error* | The uncertainty from the last fit. |
 | *Prior* | What is known about the parameter besides its bounds. |
 
