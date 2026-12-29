@@ -176,15 +176,12 @@ def test_the_shell_is_built_in_a_fresh_process():
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-@pytest.mark.parametrize(
-    "argv", [["--screenshot", "SHOT"], ["--emtk-shell", "--screenshot", "SHOT"]]
-)
-def test_python_m_chisurf_opens_the_emtk_surface(argv, tmp_path):
-    """``python -m chisurf`` runs the emtk host; ``--emtk-shell`` is accepted."""
+def test_python_m_chisurf_opens_the_emtk_surface(tmp_path):
+    """``python -m chisurf`` runs the emtk host."""
     pytest.importorskip("wgpu")
     pytest.importorskip("rendercanvas")
     shot = tmp_path / "shell.png"
-    argv = [str(shot) if arg == "SHOT" else arg for arg in argv]
+    argv = ["--screenshot", str(shot)]
     # A scratch settings folder: the run must never reach the user's layout or preferences.
     settings = tmp_path / "settings"
     env = dict(os.environ, CHISURF_SETTINGS_DIR=str(settings))
@@ -213,7 +210,7 @@ class _Opened(Exception):
 
 
 def test_python_m_chisurf_opens_the_emtk_window_whatever_the_flags(monkeypatch):
-    """The emtk shell is the only window: ``--emtk-shell`` is dropped, every other flag reaches it."""
+    """The emtk shell is the only window, and every flag reaches it."""
     import chisurf.__main__ as entry
     import chisurf.emtk.main_app as main_app
 
@@ -221,7 +218,7 @@ def test_python_m_chisurf_opens_the_emtk_window_whatever_the_flags(monkeypatch):
         raise _Opened("emtk " + " ".join(argv))
 
     monkeypatch.setattr(main_app, "main", emtk)
-    monkeypatch.setattr(sys, "argv", ["chisurf", "--emtk-shell", "--size", "800x600"])
+    monkeypatch.setattr(sys, "argv", ["chisurf", "--size", "800x600"])
     with pytest.raises(_Opened, match=r"^emtk --size 800x600$"):
         entry.main()
 
