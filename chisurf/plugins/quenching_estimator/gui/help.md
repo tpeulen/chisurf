@@ -19,15 +19,15 @@ QuEst (Peulen, Opanasyuk and Seidel, [10.1021/acs.jpcb.7b03441](https://doi.org/
 | Panel | Content |
 |---|---|
 | **Structure** | The structure file and the attachment site (chain, residue, atom) of the donor. |
-| **Dye** | Linker length and width and the dye radius: they define the accessible volume. The grid resolution is the voxel size. |
-| **Simulation** | Unquenched lifetime, the dye's diffusion coefficient, simulation time and step, the number of photons and the decay bins. |
+| **Dye** | Linker length and width and the dye radius: they define the accessible volume. The allowed sphere lets the linker leave its attachment atom; the obstacle radius scale is the factor on the atom radii. The grid resolution is the voxel size. |
+| **Simulation** | Unquenched lifetime, the dye's diffusion coefficient, the ensemble (*walk*, *equilibrium* or *pde*), simulation time and step, the number of photons and the decay bins. |
 | **Quenching** | The fallback contact radius; the per-residue chemistry is in the **Quenching Chemistry** tab. |
 | **FRET** | Switch on to add an acceptor dye with its own attachment site, linker and diffusion, the Förster radius and κ². |
 | **Advanced** | Parallel trajectories, slowing radius, random seed and output options. |
 
 ## Results
 
-**Simulate** runs the project in the background; **Cancel** discards the result of a run (a single trajectory cannot be interrupted). The state line shows the donor quantum yield QY (1 means no quenching), the mean lifetime and, with FRET, the transfer efficiency E. The plots are the decay, the dye's distance from its mean position over the trajectory and its position autocorrelation. **Project JSON** shows the project as the command line (`quest`) reads it.
+**Simulate** runs the project in the background; **Cancel** discards the result of a run (a single trajectory cannot be interrupted). The state line shows the donor quantum yield QY (1 means no quenching), the mean lifetime and, with FRET, the transfer efficiency E. The plots are the decay, the dye's distance from its mean position over the trajectory and its position autocorrelation. **Project JSON** shows the project as the command line (`csc quest`) reads it.
 
 ## Analysis page
 
@@ -36,7 +36,7 @@ The **Analysis** page (the switch at the top of the window) works in the other d
 ## Problems
 
 - **Quenching is a step in distance.** A quencher inside its contact radius quenches at its full rate, one outside not at all; the rates are a reference table, not a fit to your data.
-- **The accessible volume defines the answer.** The defaults are IMP.bff's (linker 20 Å, width 4.5 Å, dye radius 3.5 Å, grid 0.9 Å). At that width a third of the Cβ sites of T4 lysozyme have **no** accessible volume and the run stops with "Accessible Volume is empty"; a narrower linker width (for example 0.5 Å) labels every site.
+- **The accessible volume defines the answer.** The defaults are IMP.bff's (linker 20 Å, width 4.5 Å, dye radius 3.5 Å, grid 0.9 Å). At that width 41 of the 151 Cβ sites of T4 lysozyme (148L, chain E) have **no** accessible volume and the run stops with "Accessible Volume is empty"; a narrower linker width (for example 0.5 Å) labels every site.
 - **A prediction, not a measurement.** Compare with a measured donor-only lifetime; a mismatch is evidence about the structure or the linker.
 
 ## Learn more
