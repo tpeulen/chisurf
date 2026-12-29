@@ -184,7 +184,7 @@ readers:
   DEER:
     DEER (BES3T/CSV): [concepts/deer#concept-deer, guides/121_deer_distance_distribution]
   Modelling:
-    StructureReader: [reference/file_formats/structure_files, getting_started/intro_structure#intro-structure]
+    Structure (PDB/mmCIF): [reference/file_formats/structure_files, getting_started/intro_structure#intro-structure]
   Single photon counting:
     Photon stream: [guides/12_handling_tttr_files, concepts/file_tools#concept-file-tools]
     Burst run: [guides/52_send_bursts_to_analysis, getting_started/intro_bursts#intro-bursts]
