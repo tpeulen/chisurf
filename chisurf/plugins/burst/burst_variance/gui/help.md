@@ -10,7 +10,7 @@ A burst run of the Datasets, with PIE or ALEX data for the stoichiometry and sep
 
 1. Pick the [burst run](chisurf:tool/burst_variance#workspace_input_rows) and press **Use selected**.
 2. Set the [photons per slice](chisurf:tool/burst_variance#bva__photons_per_slice).
-3. Press [Run](chisurf:tool/burst_variance#run).
+3. Press [Run variance analysis](chisurf:tool/burst_variance#run).
 4. Read the [FRET plot](chisurf:tool/burst_variance#bva_plot) first, then the [combined map](chisurf:tool/burst_variance#tab_3), which separates a change of distance from bleaching.
 
 ## How it works
