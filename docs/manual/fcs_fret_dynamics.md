@@ -48,6 +48,9 @@ G(t_c) = b + \frac{1}{N}\left[\frac{a_1}{1+t_c/t_{D1}} + \frac{1-a_1}{1+t_c/t_{D
          \left[1 - a_R\, e^{-t_c/t_R}\right]
 $$
 
+This is the equation of the anticorrelation model; in the relaxation model the last bracket is
+$\left[1 - a_R + a_R\, e^{-t_c/t_R}\right]$ ({doc}`fcs_live_cell`). Lag times are in ms.
+
 Link $t_{D1}$, $t_{D2}$ and $t_R$ over all five curves
 ({doc}`joint fit step by step <fit_of_a_fcs_curve>`). In the simulation both colours see the same volume. In an experiment they do not: link only $t_R$ there.
 
