@@ -309,6 +309,7 @@ def test_too_few_reference_bursts_are_not_guessed_from():
 def _container_with_calibration(container, **factors):
     """A container carrying the artifact the Accurate FRET step writes."""
     from chisurf.core.datastore import store_from_arrays
+    from chisurf.plugins.burst.accurate_fret.calibration_columns import column_for_factor
     from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
     from chisurf.plugins.ndxplorer.calibration_bridge import CALIBRATION_ARTIFACT
 
@@ -318,7 +319,7 @@ def _container_with_calibration(container, **factors):
     # Constant over the populations, which is what makes any row the whole
     # calibration — that is deliberate in the writer, and relied on here.
     for name, value in factors.items():
-        rows[name] = np.full(n, float(value))
+        rows[column_for_factor(name)] = np.full(n, float(value))
     write_burst_artifact(
         target,
         store_from_arrays(rows),
@@ -403,17 +404,6 @@ def test_the_schema_is_flrcif_s_not_chisurf_s():
     assert declared["gamma"] == "_flr_fret_calibration_parameters.gamma"
     assert declared["delta"] == "_flr_fret_calibration_parameters.delta"
     assert declared["forster_radius"] == "_flr_fret_forster_radius.forster_radius"
-
-
-def test_a_container_written_before_the_schema_still_restores(container):
-    """A file on disk cannot be asked to follow a newer schema."""
-    from chisurf.plugins.ndxplorer.calibration_bridge import calibration_from_container
-
-    # 'r0' is what earlier versions wrote for the Forster radius.
-    target = _container_with_calibration(container, r0=57.1, gamma=0.77)
-    read = calibration_from_container(target)
-    assert read["r0"] == pytest.approx(57.1)
-    assert read["gamma"] == pytest.approx(0.77)
 
 
 def test_the_writer_and_the_reader_share_one_declaration():

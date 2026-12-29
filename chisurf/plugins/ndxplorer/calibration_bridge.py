@@ -267,7 +267,7 @@ def calibration_from_container(source) -> dict:
 
     A calibration belongs to the measurement it was determined on, and the
     Accurate FRET step already writes it there — one ``parameter_table``
-    artifact whose ``alpha`` / ``beta`` / ``gamma`` / ``delta`` / ``r0`` columns
+    artifact whose ``alpha`` / ``beta`` / ``gamma`` / ``delta`` / ``forster_radius`` columns
     are constant over the populations. Nothing read it back, so opening the
     container in ndX gave a window with the *previous* measurement's constants
     still in it: numbers that look determined, belong to another file, and
@@ -310,8 +310,7 @@ def calibration_from_container(source) -> dict:
                     continue
                 names = [store.column(i).name() for i in range(store.n_columns())]
                 # By the declared schema, not by guessing the headers: the same
-                # file the writer emits from, so the two cannot drift. It also
-                # understands what older containers were written with.
+                # file the writer emits from, so the two cannot drift.
                 from chisurf.plugins.burst.accurate_fret.calibration_columns import (
                     factor_for_column,
                     is_derived,
