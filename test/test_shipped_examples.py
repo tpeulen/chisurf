@@ -23,7 +23,6 @@ GONE = {
     "notebooks/fdb_burst_selection_roundtrip.ipynb": "chisurf.core.mmfdb has no FluorescenceDatabase",
     "notebooks/mem_sampling_minimal.ipynb": "maxent_decay.fmem is gone",
     "notebooks/old/FRET-BVA_int.ipynb": "written for modules that are gone",
-    "notebooks/Reaction_SSA_Example.ipynb": "not a readable notebook",
 }
 
 

@@ -653,6 +653,8 @@ names development versions, no released version had the error.
 
 ### Removed
 
+- **Stochastic (Gillespie) reaction simulation.** `chisurf.core.math.reaction` keeps the deterministic reaction system;
+  the two example notebooks of the stochastic one are gone with it.
 - **Burst searches write containers only.** *Zip output*, *Remove folder* and the choice of output formats are gone, with
   `--format` and `--legacy-output` of `csc burst-selection` and `output_formats`, `legacy_output` and
   `legacy_output_folder_name` of the server's method. `--output-dir` names the folder of the containers; `"store": false`

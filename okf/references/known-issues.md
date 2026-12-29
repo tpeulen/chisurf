@@ -67,9 +67,8 @@ status: open — with the owner: remove them or write them anew. They stop at th
 | `examples/fret_examples.py` | `docking`, `refine` and `bootstrap` of `chisurf.plugins.modelling.fret` | partly: `chisurf/plugins/modelling/fret/core/` |
 | `examples/notebooks/mem_sampling_minimal.ipynb` | `maxent_decay.fmem.sampling` | none |
 | `examples/notebooks/old/FRET-BVA_int.ipynb` | its modules | the Burst Variance Analysis tool |
-| `examples/notebooks/Reaction_SSA_Example.ipynb` | the file is not valid JSON | `Reaction_SSA_Demo.ipynb`, nearly the same |
 
-`test/test_shipped_examples.py` names them in `GONE`. Recommendation: remove the last two and the MEM notebook, write the round
+`test/test_shipped_examples.py` names them in `GONE`. Recommendation: remove the last one and the MEM notebook, write the round
 trip anew.
 
 ## Three-colour PDA: rates of three and more states come out too fast (found 2026-07-26)
