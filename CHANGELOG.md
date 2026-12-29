@@ -667,9 +667,13 @@ names development versions, no released version had the error.
   `client.fit__run(...)`; the short names `list_datasets`, `run_fit` and so on are gone. Undo and redo use
   `history.navigate(index)`; the replay of events and the `.jsonl` files of the history are gone.
 - **For plugins:** a plugin is what its `manifest.json` declares. `name`, `icon` and `gui` in `__init__.py` do nothing.
-- **Second names, ignored parameters and modules that only forwarded** are gone from the core: a TCSPC reader takes
-  `polarization` (not `mode`), region properties have one name each (`area`, not scikit-image's older synonyms).
+- **Second names, ignored parameters, modules that only forwarded and functions that nothing used** are gone from the
+  core: a TCSPC reader takes `polarization` (not `mode`), region properties have one name each (`area`, not scikit-image's
+  older synonyms), the fit range of a decay comes from `get_analysis_range` (not `initial_fit_range`).
   `test/test_no_legacy_components.py` keeps them out.
+- **View specs (`*.view.json`):** the scheme refuses options that no part of the program reads, among them
+  `rebuild_on_change`, `dock_group`, `axes_source`, `nav_width` and the `guards` of a file list. The setting
+  `data_loading: drop_guards` is gone with them.
 - **GROMACS XTC trajectories are not read.** ChiSurf reads and writes DCD; a trajectory that exists only as
   `.xtc` has to be converted by the program that wrote it.
 - **pdb2pqr is not needed:** ProteinMC builds the amide hydrogen of the backbone itself.
