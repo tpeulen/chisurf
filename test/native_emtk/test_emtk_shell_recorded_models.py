@@ -178,7 +178,7 @@ def test_the_proteinmc_structure_page_shows_the_structure(shell, caplog):
 
     caplog.set_level(logging.WARNING)
     driver = Driver(shell, size=(1500, 1100))
-    structure = _load(driver, shell, PDB, "Modelling", "StructureReader")
+    structure = _load(driver, shell, PDB, "Modelling", "Structure (PDB/mmCIF)")
     uid = _add_fit(driver, shell, structure, "ProteinMC")
     assert isinstance(_model(shell, uid).structure, Structure)
     data = shell.data
@@ -208,7 +208,7 @@ def _wait_for_rect(driver: Driver, shell, key: str) -> None:
 def test_proteinmc_sampling_starts_and_stops_from_its_buttons(shell, tmp_path):
     """The editor's ▶ Sample / ■ Stop (``background_run``) drive the model's run."""
     driver = Driver(shell, size=(1500, 2400))
-    structure = _load(driver, shell, PDB, "Modelling", "StructureReader")
+    structure = _load(driver, shell, PDB, "Modelling", "Structure (PDB/mmCIF)")
     uid = _add_fit(driver, shell, structure, "ProteinMC")
     model = _model(shell, uid)
     # Enough frames that the run is still going when Stop is pressed.

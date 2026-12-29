@@ -7,12 +7,12 @@
       "description": "Single molecular structure source.",
       "options": {
         "attr": "filename",
-        "label": "PDB file",
+        "label": "Structure file",
         "mode": "open",
-        "filter": "PDB structures (*.pdb *.pdb.gz)",
-        "extensions": [".pdb", ".gz"],
+        "filter": "Structures (*.pdb *.cif *.pdb.gz)",
+        "extensions": [".pdb", ".cif", ".gz"],
         "mmfdb": false,
-        "description": "Choose one PDB structure file to import. A folder is not a structure file."
+        "description": "Choose one structure file (PDB or mmCIF) to import. A folder is not a structure file."
       }
     },
     {

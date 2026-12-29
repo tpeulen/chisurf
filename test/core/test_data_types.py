@@ -143,3 +143,20 @@ def test_the_models_offered_for_a_dataset_are_the_registers():
         dt.experiment_models("tcspc") == dt.experiment_models("TCSPC")
         and dt.experiment_models("nothing") == []
     )
+
+
+def test_every_file_type_of_the_read_data_list_has_a_plain_name():
+    """The list showed ``StructureReader``, the name of a class, for a type registered without one."""
+    import json
+    from pathlib import Path
+
+    register = json.loads(
+        Path(dt.__file__).with_name("data_types.json").read_text(encoding="utf-8")
+    )
+    readers = [
+        reader
+        for experiment in register["experiments"].values()
+        for reader in experiment.get("readers", [])
+    ]
+    assert readers
+    assert not [r["class"] for r in readers if not r.get("params", {}).get("name")]
