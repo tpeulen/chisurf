@@ -272,12 +272,13 @@ class ImageCanvas:
                     ("Found", found, (60, 220, 100, 255)),
                     ("Picked", picked, (255, 130, 50, 255)),
                 ]:
-                    for i, entry in enumerate(collection):
-                        roi = getattr(entry, "roi", entry)
-                        points = self.outline(roi)
+                    # One name for all: hundreds of rows in the legend covered the image.
+                    name = f"{tr(label)} ({len(collection)})"
+                    for entry in collection:
+                        points = self.outline(getattr(entry, "roi", entry))
                         if points is not None:
                             implot.set_next_line_style(color, 1.5)
-                            implot.plot_line(f"{tr(label)} {i + 1}", points[:, 0], points[:, 1])
+                            implot.plot_line(name, points[:, 0], points[:, 1])
                 if fit_circle and int(fit_circle["z"]) == self.z:
                     phi = np.linspace(0, 2 * np.pi, 65)
                     implot.set_next_line_style((255, 225, 50, 255), 2.0)

@@ -23,6 +23,18 @@ def test_existing_canvas_label_remains_intensity_by_default():
     assert "Intensity" in painter.strings
 
 
+def test_the_outlines_of_all_regions_are_one_row_of_the_legend():
+    """One row for each of the hundreds of spots covered the image."""
+    from chisurf.core.roi import EllipseROI
+
+    found = [EllipseROI(cy=10.0 + 8 * i, cx=30.0, ry=3.0, rx=3.0) for i in range(5)]
+    painter = RecordingPainter()
+    with im.frame(painter, (0, 0, 800, 600)):
+        ImageCanvas("spots").draw(np.ones((64, 64)), found=found)
+    rows = [text for text in painter.strings if text.startswith("Found")]
+    assert rows == ["Found (5)"]
+
+
 def test_shared_canvas_translates_axis_and_map_labels_in_all_six_locales():
     from emtk import i18n as toolkit_i18n
 
