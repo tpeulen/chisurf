@@ -20,7 +20,7 @@ Pages cite a work by its **key** — the name each entry is anchored under below
 and the citation renders as a link to the paper. The source of truth is
 [`bibliography.yaml`](bibliography.yaml) — add a work there and it appears here.
 
-*405 works.*
+*411 works.*
 
 
 ## FRET: mechanism, accuracy and corrections
@@ -183,6 +183,11 @@ and the citation renders as a link to the paper. The source of truth is
 **[Steinberg (1971)](https://doi.org/10.1146/annurev.bi.40.070171.000503)** — I. Z. Steinberg. *Long-range nonradiative transfer of electronic excitation energy in proteins and polypeptides*. Annual Review of Biochemistry **40**, 83-114. (1971).  
 *The effective orientation factor 0.476 for rigid, randomly oriented and distributed acceptors (static averaging).*
 
+(stryer1967)=
+
+**[Stryer & Haugland (1967)](https://doi.org/10.1073/pnas.58.2.719)** — L. Stryer, R. P. Haugland. *Energy transfer: a spectroscopic ruler*. Proceedings of the National Academy of Sciences **58**, 719-726. (1967).  
+*The 1/R^6 distance dependence measured on poly-L-proline oligomers of known length.*
+
 (taniguchi2018)=
 
 **[Taniguchi & Lindsey (2018)](https://doi.org/10.1111/php.12860)** — M. Taniguchi, J. S. Lindsey. *Database of Absorption and Fluorescence Spectra of >300 Common Compounds for use in PhotochemCAD*. Photochemistry and Photobiology **94**, 290-327. (2018).  
@@ -225,6 +230,11 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Eggeling et al. (2001)](https://doi.org/10.1016/s0168-1656(00)00412-0)** — C. Eggeling, S. Berger, L. Brand, J. R. Fries, J. Schaffer, A. Volkmer, C. A. M. Seidel. *Data registration and selective single-molecule analysis using multi-parameter fluorescence detection*. Journal of Biotechnology **86**, 163-180. (2001).  
 *Burst selection and multi-parameter detection.*
+
+(fries1998)=
+
+**[Fries et al. (1998)](https://doi.org/10.1021/jp980965t)** — J. R. Fries, L. Brand, C. Eggeling, M. Köllner, C. A. M. Seidel. *Quantitative identification of different single molecules by selective time-resolved confocal fluorescence spectroscopy*. Journal of Physical Chemistry A **102**, 6601-6613. (1998).  
+*Bursts found in the photon stream from the times between photons; the origin of the sliding-window burst search.*
 
 (goetz2022)=
 
@@ -279,6 +289,11 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Lerner et al. (2018)](https://doi.org/10.1063/1.5004606)** — E. Lerner, A. Ingargiola, S. Weiss. *Characterizing highly dynamic conformational states: the transcription bubble in RNAP-promoter open complex as an example*. Journal of Chemical Physics **148**, 123315. (2018).  
 *H2MM with a modified Bayesian information criterion for the number of states.*
+
+(mckinney2006)=
+
+**[McKinney et al. (2006)](https://doi.org/10.1529/biophysj.106.082487)** — S. A. McKinney, C. Joo, T. Ha. *Analysis of single-molecule FRET trajectories using hidden Markov modeling*. Biophysical Journal **91**, 1941-1951. (2006).  
+*HaMMy, the maximum-likelihood hidden Markov analysis of FRET trajectories, and the transition-density plot.*
 
 (vandemeent2014)=
 
@@ -549,7 +564,7 @@ and the citation renders as a link to the paper. The source of truth is
 
 (kapusta2010)=
 
-**[Kapusta (2010)](https://www.picoquant.com/images/uploads/page/files/7353/appnote_diffusioncoefficients.pdf)** — P. Kapusta. *Absolute Diffusion Coefficients - Compilation of Reference Data for FCS Calibration*. PicoQuant application note. (2010).
+**[Kapusta (2010)](https://web.archive.org/web/20251120024759/https://www.picoquant.com/images/uploads/page/files/7353/appnote_diffusioncoefficients.pdf)** — P. Kapusta. *Absolute Diffusion Coefficients - Compilation of Reference Data for FCS Calibration*. PicoQuant application note. (2010).
 
 (kask1999)=
 
@@ -815,6 +830,11 @@ and the citation renders as a link to the paper. The source of truth is
 (digman2009)=
 
 **[Digman & Gratton (2009)](https://doi.org/10.1016/j.bpj.2009.04.048)** — M. A. Digman, E. Gratton. *Imaging barriers to diffusion by pair correlation functions*. Biophysical Journal **97**, 665-673. (2009).
+
+(digman2009cross)=
+
+**[Digman et al. (2009)](https://doi.org/10.1073/pnas.0806036106)** — M. A. Digman, P. W. Wiseman, C. Choi, A. R. Horwitz, E. Gratton. *Stoichiometry of molecular complexes at adhesions in living cells*. Proceedings of the National Academy of Sciences **106**, 2170-2175. (2009).  
+*Cross Number & Brightness: the covariance of two detection channels per pixel gives the brightness and number of complexes that carry both labels.*
 
 (digman2012)=
 
@@ -1779,6 +1799,11 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Campello et al. (2013)](https://doi.org/10.1007/978-3-642-37456-2_14)** — R. J. G. B. Campello, D. Moulavi, J. Sander. *Density-based clustering based on hierarchical density estimates*. PAKDD, Lecture Notes in Computer Science **7819**, 160-172. (2013).
 
+(edelsbrunner2002)=
+
+**[Edelsbrunner et al. (2002)](https://doi.org/10.1007/s00454-002-2885-2)** — H. Edelsbrunner, D. Letscher, A. Zomorodian. *Topological persistence and simplification*. Discrete & Computational Geometry **28**, 511-533. (2002).  
+*Persistence pairs every peak with the saddle at which it merges into a higher one.*
+
 (ensign2010)=
 
 **[Ensign & Pande (2010)](https://doi.org/10.1021/jp906786b)** — D. L. Ensign, V. S. Pande. *Bayesian Detection of Intensity Changes in Single Molecule and Molecular Dynamics Trajectories*. The Journal of Physical Chemistry B **114**, 280-292. (2010).  
@@ -1843,6 +1868,11 @@ and the citation renders as a link to the paper. The source of truth is
 **[Lauritzen & Spiegelhalter (1988)](https://doi.org/10.1111/j.2517-6161.1988.tb01721.x)** — S. L. Lauritzen, D. J. Spiegelhalter. *Local computations with probabilities on graphical structures and their application to expert systems*. Journal of the Royal Statistical Society Series B **50**, 157-194. (1988).  
 *Moralisation, triangulation and the junction tree - the construction that turns a factorisation into cliques and separators.*
 
+(leban2006)=
+
+**[Leban et al. (2006)](https://doi.org/10.1007/s10618-005-0031-5)** — G. Leban, B. Zupan, G. Vidmar, I. Bratko. *VizRank: Data visualization guided by machine learning*. Data Mining and Knowledge Discovery **13**, 119-136. (2006).  
+*Scores every projection of a table and ranks them; the nearest-neighbour score for classes.*
+
 (loeliger2004)=
 
 **[Loeliger (2004)](https://doi.org/10.1109/MSP.2004.1267047)** — H.-A. Loeliger. *An introduction to factor graphs*. IEEE Signal Processing Magazine **21**, 28-41. (2004).  
@@ -1850,7 +1880,7 @@ and the citation renders as a link to the paper. The source of truth is
 
 (mcinnes2018)=
 
-**[McInnes et al. (2018)](https://arxiv.org/abs/1802.03426)** — L. McInnes, J. Healy, J. Melville. *UMAP: uniform manifold approximation and projection for dimension reduction*. arXiv **1802.03426**. (2018).
+**[McInnes et al. (2018)](https://doi.org/10.48550/arXiv.1802.03426)** — L. McInnes, J. Healy, J. Melville. *UMAP: uniform manifold approximation and projection for dimension reduction*. arXiv **1802.03426**. (2018).
 
 (motulsky1987)=
 

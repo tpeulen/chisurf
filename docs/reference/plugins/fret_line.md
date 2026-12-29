@@ -33,7 +33,7 @@ between them. Along every line E = 1 − τ_X/τ_D0, and the model sets how
 
 ## Controls
 
-The Components, Sweep and FRET lines tabs are on the left, the live model editor of the selected component on the right, the two plots below, the actions at the bottom.
+The window opens on the **Your dyes** tab. Its **Advanced** fold shows the tabs Components, Sweep and FRET lines on the left and the live model editor of the selected component on the right. The two plots are in the middle, the actions at the bottom.
 
 - Components: the table lists the models whose lifetime spectra are mixed (C0, C1, ...). Select a row to edit that component. Add appends a component of the selected one's model, Remove deletes the selected one (one stays). Model replaces the selected component: FD (Gaussian) for distance distributions (the width s0 is the linker width), FD (Discrete) for sharp distances, FD (Worm-like chain) for a chain, Lifetime for plain exponentials. Weight is the mixing weight.
 - Live model editor: the Model parameters table lists every parameter the model uses (double-click a Value, Lower or Upper cell to type a number; click a Fixed or Bounds box). Only the donor, FRET parameters and distances matter: the IRF and background have no effect, because no decay is convolved. Orientation factor κ²: dynamic κ² gives every pair the model's one scalar κ² (fast reorientation); static κ² gives every molecule its own κ² from the isotropic distribution of frozen orientations, a spread of rates even at one distance. The two give different lines (up to ΔE = 0.17 for the standard Gaussian line). show κ², compute κ² and calc R0 are the fit editor's κ² tools. See [The orientation factor κ²](/concepts/kappa2_orientation.md).

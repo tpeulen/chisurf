@@ -21,7 +21,7 @@ A photon file (TTTR) of a scan with line and frame markers, from the **Input** s
 
 ## Steps
 
-1. Pick the scan in the [Input section](chisurf:tool/img_pixel_micro_time#workspace_input_rows) and press **Use selected**.
+1. Click the row of the scan in the [Input section](chisurf:tool/img_pixel_micro_time#workspace_input_rows).
 2. Set [Min. photons](chisurf:tool/img_pixel_micro_time#n_ph_min). Pixels with fewer photons are set to 0.
 3. Check the windows in **Detectors**.
 4. Press [Run](chisurf:tool/img_pixel_micro_time#run). **Cancel** drops an unfinished result.

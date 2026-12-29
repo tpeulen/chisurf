@@ -113,7 +113,7 @@ appear the next time ChiSurf starts.
 - Theory: [The application shell: settings, interface, account and help](/concepts/application_shell.md)
 - Guide: [Checking that every plugin starts (Plugin Check)](/guides/96_plugin_check.md)
 - Guide: [The Settings window: one list, every settings panel](/guides/97_settings_hub.md)
-- Manual: [ChiSurf Plugin Architecture & Migration Plan](/development/plugin_architecture.md)
+- Manual: [Plugins (for developers)](/development/plugin_architecture.md)
 
 ## Identity
 

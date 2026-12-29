@@ -35,7 +35,7 @@ A photon stream (TTTR) from the **Input** section, of a solution at rest with ab
 - **⟨N⟩**: mean number of molecules in the detection volume.
 - **fraction** of each species.
 
-ε · ⟨N⟩, summed over the species, is the mean number of counts per bin; check this against the count rate. A dimer has twice the brightness of the monomer. χ²ᵣ near 1 means that the model describes the histogram; look at the fit on the logarithmic scale too, where the rare bright bins show.
+0.157 · ε · ⟨N⟩, summed over the species, is the mean number of counts per bin: ⟨N⟩ counts the molecules in the volume 4πw³ of the Gaussian focus. Check this against the count rate. A dimer has twice the brightness of the monomer. χ²ᵣ near 1 means that the model describes the histogram; look at the fit on the logarithmic scale too, where the rare bright bins show.
 
 ## Problems
 
@@ -43,7 +43,7 @@ A photon stream (TTTR) from the **Input** section, of a solution at rest with ab
 - ε depends on the bin time: the bin is not short compared with the diffusion time, or the molecules blink.
 - Dead time and afterpulsing of the detector change P(k) at high count rates. Compare with a dilute dye on the same setup.
 
-On the command line: `pch analyze data.ptu --components 2 --bin-time 50`.
+On the command line: `csc pch analyze data.ptu --components 2 --bin-time 50`.
 
 ## Learn more
 

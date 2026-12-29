@@ -19,7 +19,7 @@ follow PyMOL, so PyMOL scripts and habits largely carry over.
 
 ## Steps
 
-1. [Load example](chisurf:example/chimol), or open a structure of your own.
+1. [Load example](chisurf:example/chimol) (T4 lysozyme, 148L; the protein is chain E), or open a structure of your own.
 2. [Turn it](chisurf:tool/chimol#viewport) with the mouse.
 3. Type a command at the [prompt](chisurf:tool/chimol#command_line), or use the menus of the object list.
 4. **File** saves a picture, the coordinates or the session.
@@ -31,7 +31,7 @@ Plane, Surf, Cfg, AA, SS, Seq, Info, Density, Tree) sit at the top, the
 **sequence strip** below them, the **object list** at the top right, the
 **list of the mouse buttons** at the bottom right and the **command prompt** along the
 bottom edge. All of them are part of the viewer's frame; the line under it
-counts the open objects and holds **Help** and **Guide**.
+counts the open objects and holds **Load example**, **Help** and **Guide**.
 
 ## Opening a structure
 
