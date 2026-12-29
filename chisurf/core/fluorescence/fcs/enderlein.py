@@ -10,8 +10,8 @@ accurate effective volume :math:`V_\mathrm{eff}` (hence absolute concentrations)
 and the diffusion autocorrelation without the Gaussian approximation — important
 for absolute-number FCS and two-focus/dual-focus calibration.
 
-This is a port of the Fretica ``FEnderleinMDF`` / ``FVeffEnderlein`` /
-``FGdiffEnderlein`` functions.  The MDF (Fretica ``FEnderleinMDF``) is
+The equations are those of Enderlein et al., ChemPhysChem 6, 2324 (2005), and Dertinger
+et al., ChemPhysChem 8, 433 (2007).  The MDF is
 
 .. math::
 
@@ -28,7 +28,7 @@ with
     \kappa(z) &= 1 - \exp\!\big(-2 a^2 / R(z)^2\big), \qquad
     \mathrm{norm} = \big(1 - e^{-2a^2/R_0^2}\big)/w_0^2 .
 
-The effective volume (Fretica ``FVeffEnderlein``) is
+The effective volume is
 :math:`V_\mathrm{eff} = \pi\,(\int \kappa\,dz)^2 / \int (\kappa^2/w^2)\,dz`, and
 the normalised diffusion autocorrelation follows from convolving the MDF with
 the 3-D diffusion propagator (see :func:`g_diff`).
@@ -132,8 +132,8 @@ def effective_volume(
 ) -> float:
     r"""Effective detection volume :math:`V_\mathrm{eff}` (femtolitres-scale, um^3).
 
-    :math:`V_\mathrm{eff} = \pi\,(\int \kappa\,dz)^2 / \int (\kappa^2/w^2)\,dz`
-    (Fretica ``FVeffEnderlein``), computed by ``IMP.bff.fcs_mdf_effective_volume``.
+    :math:`V_\mathrm{eff} = \pi\,(\int \kappa\,dz)^2 / \int (\kappa^2/w^2)\,dz`,
+    computed by ``IMP.bff.fcs_mdf_effective_volume``.
     :math:`\int \kappa\,dz` covers the whole axis: the collection efficiency falls only as
     :math:`1/z^2`, and an integral cut at 60 Rayleigh lengths gives 4.3 % less volume. The
     second integral falls much faster and ends at *span* Rayleigh lengths.
