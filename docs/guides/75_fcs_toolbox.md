@@ -124,10 +124,10 @@ One photon file in the list (the BH SPC-132 test file); **Photon / Burst
 Filter** is off and **FCS Merger** on, as at the start.
 ```
 
-* **The files** — the table at the top lists the photon data of the
+* **Files to correlate** — the table at the top lists the photon data of the
   **Datasets** workspace. Drop photon files (`.ptu`, `.ht3`, `.spc`, Photon-HDF5,
   `.pto`) on the ChiSurf window or use **File → Add data…**, select their rows
-  and press **Use selected**: they appear under **Files to correlate**. Untick
+  and press **Use selected**: they appear in the table below it. Untick
   **Use** to leave a file out; **All** and **None** tick or untick every file,
   **Remove** and **Clear** take files out of the list (no file is deleted).
   Several ticked files are joined into one stream before correlating (unless
