@@ -1321,6 +1321,28 @@ campello2013:
   doi: 10.1007/978-3-642-37456-2_14
   topics: [statistics, exploration]
 
+leban2006:
+  authors: G. Leban, B. Zupan, G. Vidmar, I. Bratko
+  title: "VizRank: Data visualization guided by machine learning"
+  journal: Data Mining and Knowledge Discovery
+  year: 2006
+  volume: 13
+  pages: 119-136
+  doi: 10.1007/s10618-005-0031-5
+  note: Scores every projection of a table and ranks them; the nearest-neighbour score for classes.
+  topics: [statistics, exploration]
+
+edelsbrunner2002:
+  authors: H. Edelsbrunner, D. Letscher, A. Zomorodian
+  title: Topological persistence and simplification
+  journal: Discrete & Computational Geometry
+  year: 2002
+  volume: 28
+  pages: 511-533
+  doi: 10.1007/s00454-002-2885-2
+  note: Persistence pairs every peak with the saddle at which it merges into a higher one.
+  topics: [statistics, exploration]
+
 koshioka1995:
   authors: M. Koshioka, K. Sasaki, H. Masuhara
   title: Time-dependent fluorescence depolarization analysis in three-dimensional microspectroscopy
