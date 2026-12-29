@@ -1623,9 +1623,6 @@ class DescriptionModel(ModelCurve):
                     found.append(fit)
         return found
 
-    #: The name the mixture editor section reads.
-    lifetime_fits = source_fits
-
     def append_model(self, model, name: typing.Optional[str] = None) -> None:
         """Read ``model``'s published output as one more source."""
         info = self.source_info

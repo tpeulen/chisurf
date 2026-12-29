@@ -457,7 +457,7 @@ exit condition rather than the fitting.
 No — and here that is not a small effect but the whole picture. A 1 024-channel
 two-component `LifetimeModel` fit calls **no numba kernel at all**, which
 `test_a_lifetime_fit_calls_no_numba_kernel` now pins. In a `GaussianModel` fit
-the numba-backed kernels (`distribution2rates`, `rates2lifetimes_new`,
+the numba-backed kernels (`distribution2rates`, `rates2lifetimes`,
 `combine_distributions`) come to about **4%** of the fit, while numba's own
 dispatcher type-resolution (`numba/core/types/abstract.py:__hash__`, 1 470
 calls) profiles *above* them.

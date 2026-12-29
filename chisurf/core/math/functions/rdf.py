@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from math import exp
-
 import numpy as np
 
 
@@ -125,15 +123,6 @@ def ising_chain(
         coupling,
         field,
         n_k,
-    )
-
-
-# TODO: needs docstring
-def Qd(r, kappa) -> float:
-    return (
-        pow((3.0 / (4.0 * 3.14159265359 * kappa)), (3.0 / 2.0))
-        * exp(-3.0 / 4.0 * r * r / kappa)
-        * (1.0 - 5.0 / 4.0 * kappa + 2.0 * r * r - 33.0 / 80.0 * r * r * r * r / kappa)
     )
 
 

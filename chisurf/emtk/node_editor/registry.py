@@ -67,12 +67,6 @@ class NodeRegistry:
             grouped.setdefault(nt.category, []).append(nt)
         return grouped
 
-    def workflow_types(self) -> list[NodeType]:
-        """Return nodes that define a runtime or executor."""
-        return [
-            nt for nt in self._types.values() if nt.runtime is not None or nt.executor is not None
-        ]
-
     def get(self, type_id: str) -> NodeType | None:
         """Get a node type by ID."""
         return self._types.get(type_id)

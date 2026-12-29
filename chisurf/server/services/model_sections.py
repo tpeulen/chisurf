@@ -443,7 +443,7 @@ def _fit_mixer(model, section, fit, state) -> dict:
     uid = str(getattr(fit, "unique_identifier", "") or "")
     candidates = [
         {"uid": _session_uid(state, f), "name": str(getattr(f, "name", ""))}
-        for f in (_read(model, "lifetime_fits", []) or [])
+        for f in (_read(model, "source_fits", []) or [])
     ]
     try:
         fractions = list(getattr(model, "_fractions", []) or [])
@@ -747,7 +747,7 @@ def _run(model, section, fit, state, which: str) -> dict:
 
 def _mixer_add(model, section, fit, state, fit_uids: list, name: str = "") -> dict:
     by_uid = {}
-    for f in _read(model, "lifetime_fits", []) or []:
+    for f in _read(model, "source_fits", []) or []:
         by_uid[str(getattr(f, "unique_identifier", "") or "")] = f
         by_uid[_session_uid(state, f)] = f
     wanted = [str(u) for u in (fit_uids or [])]

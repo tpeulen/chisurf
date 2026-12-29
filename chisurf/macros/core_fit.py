@@ -12,8 +12,7 @@ from chisurf import typing
 from chisurf.core.actions import get_action_catalog, record_action
 from chisurf.core.project import Project as CSProject
 from chisurf.core.project import capture_session
-from chisurf.core.project.archive import PROJECT_ARCHIVE_SUFFIX
-from chisurf.core.project.project import project_file_name, project_input_path
+from chisurf.core.project.project import PROJECT_SUFFIX, project_file_name, project_input_path
 from chisurf.core.project.storage import load_file, save_file
 from chisurf.emtk.datasets import (
     _apply_anisotropy_calibration_to_fit,
@@ -47,9 +46,9 @@ def _record_history(
 def _project_archive_path(target_path: str, project_name: str) -> tuple[pathlib.Path, str]:
     """Return the ``.cs.pto`` save path and canonical project name."""
     path = pathlib.Path(target_path)
-    if str(path).lower().endswith(PROJECT_ARCHIVE_SUFFIX):
+    if str(path).lower().endswith(PROJECT_SUFFIX):
         return path, project_file_name(path) or project_name
-    return path / f"{project_name}{PROJECT_ARCHIVE_SUFFIX}", project_name
+    return path / f"{project_name}{PROJECT_SUFFIX}", project_name
 
 
 def export_action_catalog(

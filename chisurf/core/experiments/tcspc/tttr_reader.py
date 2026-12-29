@@ -334,23 +334,6 @@ class TCSPCTTTRReader(TCSPCReader):
         """Shift a linearization table like a histogram; the bins shifted in are one, not zero."""
         return 1.0 - self._apply_shift(1.0 - np.asarray(lin, dtype=float), shift) if shift else lin
 
-    def _compute_histogram(self, filename: str) -> typing.Tuple[np.ndarray, np.ndarray]:
-        """Compute the micro-time histogram of the routing channels.
-
-        Parameters
-        ----------
-        filename : str
-            Path to the TTTR file.
-
-        Returns
-        -------
-        tuple of np.ndarray
-            ``(y, x)`` where *y* is the histogram counts and *x* the
-            micro-time axis in nanoseconds.
-        """
-        (y,), x = self._compute_histograms(filename, [self._get_channels()])
-        return y, x
-
     def read(self, filename: str | None = None, *args, **kwargs) -> chisurf.core.data.DataGroup:
         """Read a TTTR file and return a TCSPC decay curve.
 

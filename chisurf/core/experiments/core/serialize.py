@@ -58,29 +58,6 @@ def encode_array(arr: np.ndarray) -> dict[str, Any]:
     }
 
 
-def decode_array(obj: dict[str, Any]) -> np.ndarray:
-    """Decode a base64-encoded array dict back to a NumPy array.
-
-    Parameters
-    ----------
-    obj : dict
-        Dictionary with keys ``dtype``, ``shape``, and ``data``.
-
-    Returns
-    -------
-    np.ndarray
-        The decoded array.
-    """
-    return (
-        np.frombuffer(
-            base64.b64decode(obj["data"]),
-            dtype=obj["dtype"],
-        )
-        .reshape(obj["shape"])
-        .copy()
-    )
-
-
 def _curve_to_dict(curve: chisurf.core.data.DataCurve) -> dict[str, Any]:
     """Serialize a single DataCurve to a JSON-serializable dict."""
     result: dict[str, Any] = {"name": getattr(curve, "name", "")}

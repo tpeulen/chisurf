@@ -556,9 +556,6 @@ class EmTkGuidedTour:
             self._step_used = True
             _safe_request_frame()
 
-    next_step = next
-    prev_step = prev
-
     def _open_link(self, link: dict[str, Any]) -> bool:
         """Open a step's link: a documentation page, a paper, a source file or a program link."""
         from chisurf.emtk.doc_links import open_link

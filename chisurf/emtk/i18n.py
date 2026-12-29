@@ -48,11 +48,6 @@ LANGUAGE_FLAGS = {
 _installed = False
 
 
-def catalog_directory() -> Path:
-    """The folder of ChiSurf's own catalogues."""
-    return core_i18n.catalogue_directory()
-
-
 def read_catalog(
     path: str | Path, *, include_unfinished: bool = False
 ) -> dict[str, dict[str, str]]:

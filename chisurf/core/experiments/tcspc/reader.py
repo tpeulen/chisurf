@@ -354,7 +354,7 @@ class TCSPCReader(ExperimentReader):
     def autofitrange(self, data, **kwargs) -> typing.Tuple[int, int]:
         """Determine the default fit range for TCSPC data.
 
-        Delegates to :func:`chisurf.core.fluorescence.tcspc.initial_fit_range`.
+        Delegates to :func:`chisurf.core.fluorescence.tcspc.get_analysis_range`.
 
         Parameters
         ----------
@@ -366,7 +366,7 @@ class TCSPCReader(ExperimentReader):
         tuple of int
             ``(start, stop)`` indices for the fit region.
         """
-        return chisurf.core.fluorescence.tcspc.initial_fit_range(
+        return chisurf.core.fluorescence.tcspc.get_analysis_range(
             data.y,
             self.fit_count_threshold,
             self.fit_area,

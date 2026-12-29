@@ -447,10 +447,10 @@ without the value) and `chisurf.core.fitting.default_noise_model`.
 
 - **`fit_area`**  
   Fraction of the decay used for automatic fit‑range selection
-  (`initial_fit_range`).
+  (`get_analysis_range`).
 
 - **`fit_count_threshold`**  
-  Minimum count threshold used by `initial_fit_range` when locating the
+  Minimum count threshold used by `get_analysis_range` when locating the
   significant part of the decay.
 
 - **`fit_start_fraction`**  

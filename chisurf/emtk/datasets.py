@@ -70,15 +70,6 @@ def _resolve_dataset_anisotropy_calibration(data_group):
     return calibration
 
 
-def _resolve_dataset_g_factor(data_group):
-    calibration = _resolve_dataset_anisotropy_calibration(data_group)
-    return calibration.get("g_factor")
-
-
-def _apply_g_factor_to_fit(fit_group, g_factor: float) -> None:
-    _apply_anisotropy_calibration_to_fit(fit_group, {"g_factor": g_factor})
-
-
 def _apply_anisotropy_calibration_to_fit(fit_group, calibration: dict[str, typing.Any]) -> None:
     if not isinstance(calibration, dict):
         return

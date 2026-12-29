@@ -641,10 +641,6 @@ class StateSchemePlot(Plot):
         super().set_refresh_target(callback)
         self.canvas.set_refresh_target(callback)
 
-    def update_plot(self, *args, **kwargs):
-        """Redraw on a fit/model change (the canvas reads the model every frame)."""
-        self.canvas.refresh()
-
     def update(self, *args, **kwargs):
         super().update(*args, **kwargs)
         self.canvas.refresh()

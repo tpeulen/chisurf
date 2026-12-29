@@ -1510,23 +1510,12 @@ class ShellConsole:
         """The code recorded so far."""
         return self._macro
 
-    def save_macro(self, filename: str | os.PathLike) -> str:
-        """Write the recorded macro to *filename* (zipped when it ends in ``.zip``); its path."""
-        import chisurf.plugins.core.formats as io
-
-        self.stop_recording()
-        with io.zipped.open_maybe_zipped(filename=str(filename), mode="w") as handle:
-            handle.write(self._macro)
-        return str(filename)
-
     def run_file(self, path: str | os.PathLike, *, wait: bool = False) -> Any:
         """Run a Python file in the console's namespace (``%run -i``), as *Run Macro…* does.
 
         Like a typed cell it runs on the worker; *wait* as :meth:`execute` takes it.
         """
         return self.execute(f"%run -i {pathlib.Path(path).as_posix()!r}", wait=wait)
-
-    run_macro = run_file
 
     # ── keys ──────────────────────────────────────────────────────────────
 

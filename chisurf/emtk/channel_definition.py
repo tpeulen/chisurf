@@ -1294,8 +1294,6 @@ class ChannelDefinitionWidget:
         """Remember the Preview G target; calculator and delete buttons retain their row."""
         self._preview_detector = record["id"]
 
-    select_window = select_detector
-
     def select_lut(self, record):
         """Remember the channel Assign LUT and the LUT tools act on."""
         self.selected_channel = int(record["id"]) if isinstance(record, dict) else None

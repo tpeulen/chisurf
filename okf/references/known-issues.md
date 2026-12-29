@@ -3561,15 +3561,7 @@ which now states the current behaviour.
 
 ## `calc_transfer_matrix` never zeroes its donor-only bins (found 2026-10-14)
 
-status: resolved 2026-10-14
-
-Resolved 2026-10-14. `chisurf/core/fluorescence/general.py::calc_transfer_matrix` documents
-that the `n_donor_bins` (default 10) longest distances get rate 0 (donor-only), but did
-`rates[-1:-n_donor_bins] = 0.0` -- an empty slice, so nothing was zeroed. It now zeroes
-`rates[-n_donor_bins:]` (none for `n_donor_bins=0`). Its only caller is `et2pRDA`, which
-nothing in the tree calls; no test held the old values. Pinned from first principles by
-`test/fluorescence/test_transfer_matrix_donor_only.py`. Found with it: `gaussian2rates`
-ignored its `kappa2` argument (hard-coded 0.66667); its doctest values were regenerated.
+status: resolved 2026-12-29 — the function and `et2pRDA`, its only caller, are gone: nothing used them.
 
 ## mmfdb: `AnalysisReconstructor` has never been run against a real container
 

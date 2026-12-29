@@ -445,10 +445,6 @@ class Panel:
         self._fit_next = True
         return self
 
-    def add_menu_action(self, label: str, callback) -> None:
-        """Offer *callback* as *label* in the right-click menu."""
-        self._extra_menu_actions.append((label, callback))
-
     def export_csv(self, path: str) -> None:
         """Write every series as ``<name> x`` / ``<name> y`` columns, padded with blanks."""
         import csv

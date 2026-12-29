@@ -336,13 +336,8 @@ def rmf_unavailable_reason() -> str | None:
     return None
 
 
-#: The name the ProteinMC tool imports the writer by.
-ProteinMCRmfWriter = StructureRmfWriter
-
-
 __all__ = [
     "RmfWriterError",
     "StructureRmfWriter",
     "rmf_unavailable_reason",
-    "ProteinMCRmfWriter",
 ]

@@ -252,8 +252,7 @@ scale-invariant) to keep the Jacobian well-conditioned.
 - **IRF helpers** — `chisurf/core/fluorescence/tcspc/irf.py` (synthetic IRF,
   rising-edge/prompt detection) and `blind_irf.py` (the response and the lifetimes of a
   decay estimated together, without a measured IRF).
-- **Weighting** — `counting_noise` and
-  `combined_counting_noise_parallel_perpendicular` in the `tcspc` package
+- **Weighting** — `counting_noise` in the `tcspc` package
   (`__init__.py`); analysis-range selection via `get_analysis_range`.
 - **Lifetime models** — `chisurf/core/models/tcspc/lifetime.py` (the `Lifetime`
   group and the multi-exponential model, with the two average lifetimes),

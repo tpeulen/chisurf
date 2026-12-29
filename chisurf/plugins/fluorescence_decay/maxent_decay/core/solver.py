@@ -98,7 +98,7 @@ def auto_fit_range_tcspc(
     skip_first: int = 0,
     skip_last: int = 0,
 ) -> tuple[int, int]:
-    """Auto fit range similar to chisurf.core.fluorescence.tcspc.initial_fit_range.
+    """Auto fit range similar to chisurf.core.fluorescence.tcspc.get_analysis_range.
 
     Parameters
     ----------

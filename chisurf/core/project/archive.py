@@ -18,7 +18,6 @@ PathLike = str | pathlib.Path
 PROJECT_JSON = "project.json"
 HISTORY_FILENAME = "history.jsonl"
 DATA_DIR = "data"
-PROJECT_ARCHIVE_SUFFIX = PROJECT_SUFFIX
 
 # V5 MMFDB artifact layer
 MMFDB_DIR = "mmfdb"
@@ -56,7 +55,7 @@ class ProjectArchive:
             ``project.json``.
         """
         with tempfile.TemporaryDirectory() as directory:
-            path = pathlib.Path(directory) / f"project{PROJECT_ARCHIVE_SUFFIX}"
+            path = pathlib.Path(directory) / f"project{PROJECT_SUFFIX}"
             path.write_bytes(data)
             archive = cls.open(path)
         archive._path = None
@@ -188,7 +187,7 @@ class ProjectArchive:
         Complete ``.cs.pto`` project bytes.
         """
         with tempfile.TemporaryDirectory() as directory:
-            path = pathlib.Path(directory) / f"project{PROJECT_ARCHIVE_SUFFIX}"
+            path = pathlib.Path(directory) / f"project{PROJECT_SUFFIX}"
             self.save(path)
             return path.read_bytes()
 
@@ -236,24 +235,6 @@ class ProjectArchive:
             True if the entry exists.
         """
         return self._normalize_name(name) in self._entries
-
-    def getinfo(self, name: str) -> Any:
-        """Return metadata for an archive entry.
-
-        Parameters
-        ----------
-        name : str
-            Archive-internal entry name.
-
-        Returns
-        -------
-        object
-            Entry metadata with ``filename`` and ``file_size`` attributes.
-        """
-        entry = self._normalize_name(name)
-        if entry not in self._entries:
-            raise KeyError(entry)
-        return SimpleNamespace(filename=entry, file_size=len(self._entries[entry]))
 
     def list_entries(self) -> list[str]:
         """Return archive entry names.

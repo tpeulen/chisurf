@@ -135,12 +135,12 @@ def test_rmf_writer_replaces_blank_chain_ids(tmp_path: Path) -> None:
     pytest.importorskip("RMF")
     pytest.importorskip("IMP")
     _require_rmf_writer()
-    from chisurf.core.models.structure.rmf import ProteinMCRmfWriter
+    from chisurf.core.models.structure.rmf import StructureRmfWriter
 
     structure = load_structure(PDB_148L)
     structure.atoms["chain"] = b""
     output = tmp_path / "blank_chain.rmf3"
-    writer = ProteinMCRmfWriter(output, structure)
+    writer = StructureRmfWriter(output, structure)
     writer.append(structure.xyz)
     writer.close()
     assert output.exists()
@@ -152,7 +152,7 @@ def test_rmf_writer_writes_pmi_stat_metadata(tmp_path: Path) -> None:
     _require_rmf_writer()
     from chimol.io.rmf import load_rmf_full
 
-    from chisurf.core.models.structure.rmf import ProteinMCRmfWriter
+    from chisurf.core.models.structure.rmf import StructureRmfWriter
 
     atoms = np.zeros(
         2,
@@ -170,7 +170,7 @@ def test_rmf_writer_writes_pmi_stat_metadata(tmp_path: Path) -> None:
     structure = SimpleNamespace(atoms=atoms)
 
     output = tmp_path / "stat.rmf3"
-    writer = ProteinMCRmfWriter(output, structure)
+    writer = StructureRmfWriter(output, structure)
     writer.append(
         atoms["xyz"],
         metadata={
