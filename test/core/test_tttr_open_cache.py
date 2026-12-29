@@ -34,6 +34,10 @@ def measurement(tmp_path, monkeypatch):
         def __len__(self):
             return 1000
 
+        @staticmethod
+        def get_supported_container_names():
+            return ("PTU", "HT3", "SPC-130")
+
         # The LUT path mutates through these; a stub needs them to exist.
         def apply_channel_luts(self, *_a, **_k):
             pass
