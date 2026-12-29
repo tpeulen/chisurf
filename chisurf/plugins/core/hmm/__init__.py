@@ -14,3 +14,6 @@ and the ``csc hmm`` command line.
 For photon-by-photon kinetics without binning use the H2MM plugin; for an
 empirical-Bayes treatment of many short FRET traces, ebFRET.
 """
+
+# The command that the conda package installs (rattler-recipe/collect_entry_points.py reads this line).
+cli_entrypoint = "hmm=chisurf.plugins.core.hmm.cli.main:cli"
