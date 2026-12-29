@@ -317,8 +317,9 @@ def test_a_long_path_is_wrapped_rather_than_run_off_the_panel():
     assert max(len(line) for line in gui._info_lines) <= gui.INFO_MAX_CHARS
 
 
-def test_the_panel_pulls_its_text_and_palette_from_the_viewer(session):
+def test_the_panel_pulls_its_text_and_colours_from_the_viewer(session, monkeypatch):
     """It is chrome, so it is pulled at paint time rather than pushed."""
+    from chimol.core.viewer import info
     from chimol.ui.gui_state import refresh_gui_state
 
     _run, win = session
@@ -331,7 +332,12 @@ def test_the_panel_pulls_its_text_and_palette_from_the_viewer(session):
 
     assert gui.info_visible is True
     assert "System: coordinates" in gui.info_text
-    assert set(gui.info_colors) == {"background", "text", "border"}
+    assert gui.info_colors == {}, "without a colour of the user the theme's are drawn"
+
+    own = dict(info._DISPLAY_CONFIG.get("info_overlay") or {}, backdrop_color=[10, 20, 30, 40])
+    monkeypatch.setitem(info._DISPLAY_CONFIG, "info_overlay", own)
+    refresh_gui_state(gui, viewer)
+    assert set(gui.info_colors) == {"background"}
     assert len(gui.info_colors["background"]) == 4
 
     viewer.set_system_info_visible(False)
