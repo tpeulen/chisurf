@@ -148,6 +148,20 @@ def test_the_written_folder_reads_back_through_the_ordinary_path(tmp_path):
     assert preparation.summary["mean_micro_time_source"] == "bur column"
 
 
+def test_the_reader_of_the_mfd_experiment_takes_the_detectors_of_the_folder(tmp_path):
+    """The registered reader asked for detectors ``green`` and ``red``, which no setup names any more:
+    every folder read with *MFD (burst folder)* was refused."""
+    import chisurf
+    from chisurf.core.experiments.bootstrap import ensure_experiments_registered
+
+    _simulated, folder = _folder(tmp_path, "intermediate", n_bursts=400)
+    ensure_experiments_registered()
+    (reader,) = chisurf.experiment["MFD"].readers
+    data = reader.read(str(folder))[0]
+    assert tuple(data.mfd.channels) == ("G|G", "R|G")
+    assert float(np.sum(data.y)) > 50
+
+
 def test_the_burst_tables_reproduce_the_generated_photons(tmp_path):
     """Per-detector counts in the `.bur` must be the photons that were emitted."""
     simulated, folder = _folder(tmp_path, "static", n_bursts=200)

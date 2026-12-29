@@ -591,7 +591,8 @@ def test_the_auto_fit_fields_are_typed_clamped_and_the_fit_runs(drv):
     drv.type_into("autofit_components", "2")
     drv.click("autofit")
     drv.settle()
-    assert "Reduced chi2" in " ".join(drv.draw(2).strings)
+    line = next(s for s in drv.draw(2).strings if "Reduced chi2" in s)
+    assert len(line.split(": ")[1]) <= 6, line  # four digits, not all sixteen
     assert len(drv.app.panel.parameter_rows()) >= 3
 
 

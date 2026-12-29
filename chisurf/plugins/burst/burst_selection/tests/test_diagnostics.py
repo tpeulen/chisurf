@@ -190,3 +190,5 @@ def test_the_visible_window_counts_the_bursts_of_its_file_only() -> None:
     assert sorted(set(np.asarray(frame["First File"]).astype(str))) == ["a.spc", "b.spc"]
     for name, n in (("a.spc", 3), ("b.spc", 5)):
         assert len(rows_in_window(frame, 0.0, 10.0, name)["Duration (ms)"]) == n
+        # a length of 0 reads to the end of the file, as the trace above the histogram does
+        assert len(rows_in_window(frame, 0.0, 0.0, name)["Duration (ms)"]) == n

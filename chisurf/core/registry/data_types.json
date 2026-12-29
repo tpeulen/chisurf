@@ -253,8 +253,6 @@
           "class": "chisurf.core.experiments.mfd.MfdReader",
           "params": {
             "name": "MFD (burst folder)",
-            "green": "green",
-            "red": "red",
             "n_ratio_bins": 41,
             "n_micro_time_bins": 41,
             "micro_time_min": 0.0,
