@@ -1,7 +1,7 @@
 """The shape the per-run burst tools share: one burst run in, a computation off the GUI thread, a
 result stored beside the bursts, a settings form (``view.json``) beside the plots.
 
-SVA, the burst cleanup and burst-wise PDA are each one Qt-free computation over a container run
+SVA, the burst cleanup and burst-wise PDA are each one GUI-free computation over a container run
 (``m.pto/<run>``). :class:`RunStepModel` holds the run, the detector setup and the status, and runs
 :meth:`RunStepModel.compute` in a thread; :class:`RunStepApp` draws the declared form (AutoForm
 ``view.json`` through :func:`emtk.view_form.draw_form`), the Input section of the workspace's

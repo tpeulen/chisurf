@@ -1,4 +1,4 @@
-"""The native MMFDB Admin as a whole: Qt-free, drawn offline at both sizes, settings, the worker.
+"""The native MMFDB Admin as a whole: GUI-free, drawn offline at both sizes, settings, the worker.
 
 The click tests (``test_native_clicks``) and the model tests (``test_native_model``)
 cover what the panels do; these cover what the window owes every port: no Qt on

@@ -1,4 +1,4 @@
-"""Settings ▸ Plots: how every fit plot looks, with a live preview (emtk, Qt-free).
+"""Settings ▸ Plots: how every fit plot looks, with a live preview (emtk, GUI-free).
 
 The controls are ``plot_settings_emtk.view.json`` drawn by
 :func:`emtk.view_form.draw_sections` over :class:`~.model.PlotSettingsModel`;

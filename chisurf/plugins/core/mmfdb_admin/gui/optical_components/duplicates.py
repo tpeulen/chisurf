@@ -1,4 +1,4 @@
-"""Finding probes that are probably the same component (Qt-free).
+"""Finding probes that are probably the same component (GUI-free).
 
 The curation of the fluorophore / optical-component table groups entries that a
 name-similarity and spectral-maximum likelihood ratio calls duplicates. Shared by

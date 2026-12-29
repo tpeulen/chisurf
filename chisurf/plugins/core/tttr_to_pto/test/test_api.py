@@ -1,6 +1,6 @@
 """Tests for ``tttr_to_pto.api``.
 
-Wires up a written, tested, Qt-free conversion
+Wires up a written, tested, GUI-free conversion
 (``pto.Measurement.create``/``disassemble``) that nothing in the tree called
 before. These tests pin the contract the bare drop tool relies on: pack keeps the source untouched,
 delete only happens after verification, and unpack recovers byte-identical

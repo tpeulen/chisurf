@@ -1,4 +1,4 @@
-"""Qt-free model of the native model manager.
+"""GUI-free model of the native model manager.
 
 :class:`ModelManagerModel` is the shared :class:`~.view_model.ModelManagerViewModel`
 (registry rows, the disabled list, save and revert) plus what only the painted

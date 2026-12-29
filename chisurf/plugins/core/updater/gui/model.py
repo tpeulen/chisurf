@@ -1,4 +1,4 @@
-"""Qt-free state and behaviour of the updater window (version check, changelog, update).
+"""GUI-free state and behaviour of the updater window (version check, changelog, update).
 
 Everything the window does that is not drawing lives here: the startup settings (``plugins.updater`` in the user's settings file), the changelog formatting, the version
 list and the changelog of the selected version, and the update itself. The network and the machine are reached

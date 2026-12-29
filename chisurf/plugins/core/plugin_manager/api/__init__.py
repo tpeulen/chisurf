@@ -1,4 +1,4 @@
-"""Qt-free plugin-manager logic: rows, settings, install.
+"""GUI-free plugin-manager logic: rows, settings, install.
 
 The manager used to be one 1856-line widget in which the data model, the
 settings writer, the installer and an AI icon client were all tangled into Qt

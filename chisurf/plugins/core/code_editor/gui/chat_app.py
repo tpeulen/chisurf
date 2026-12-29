@@ -858,7 +858,7 @@ class ChatModel:
                 self.event_queue.put(lambda: self.history.add_message("system", "\n".join(lines)))
 
     def _run_in_process_prompt(self, prompt: str) -> None:
-        """Use the same persistent, Qt-free agent contract as the CLI (:meth:`agent_session_for`)."""
+        """Use the same persistent, GUI-free agent contract as the CLI (:meth:`agent_session_for`)."""
         try:
             session = self.agent_session_for(AgentMode(self.mode))
             if session is None:

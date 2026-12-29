@@ -677,7 +677,7 @@ class NativeNotebook:
                             converter = shutil.which("rsvg-convert")
                             if not converter:
                                 raise RuntimeError(
-                                    "SVG preview requires an available Qt-free rsvg-convert executable; the original output remains saved"
+                                    "SVG preview requires an available GUI-free rsvg-convert executable; the original output remains saved"
                                 )
                             result = subprocess.run(
                                 [converter],

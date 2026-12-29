@@ -36,7 +36,7 @@ __all__ = [
 
 
 def is_burst_source(address) -> bool:
-    """True for a legacy burst-analysis folder or a measurement container (or a run in one)."""
+    """True for a burst-analysis folder or a measurement container (or a run in one)."""
     from chisurf.plugins.core.formats.fluorescence import burst_tree
 
     path = Path(str(address))

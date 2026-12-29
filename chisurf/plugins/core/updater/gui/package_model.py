@@ -1,4 +1,4 @@
-"""Qt-free state and behaviour of the package manager window (installed packages, search, environments, channels).
+"""GUI-free state and behaviour of the package manager window (installed packages, search, environments, channels).
 
 Everything the window does that is not drawing: each button's call reaches the solver only through
 :class:`~chisurf.plugins.core.updater.updater.PackageManager` (``_popen``), so a test replaces that one method and sees the

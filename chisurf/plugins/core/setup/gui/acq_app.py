@@ -1,4 +1,4 @@
-"""The Acquisition destination of the Settings hub, native emtk (Qt-free).
+"""The Acquisition destination of the Settings hub, native emtk (GUI-free).
 
 Parity target: the Qt ``AcquisitionSettingsWidget`` of the hub -- the standard output folder, the chunk size, the
 real-time pacing switch, the active device type and, for the simulator, its parameters. Every edit is stored at once

@@ -1,4 +1,4 @@
-"""The Spectra panel (optical-component curation) and its Find Duplicates dialog (Qt-free).
+"""The Spectra panel (optical-component curation) and its Find Duplicates dialog (GUI-free).
 
 The model behind the Qt ``OpticalComponentDock``: the component types of
 ``optical_components/components.json`` (fluorophores, filters, dichroics,

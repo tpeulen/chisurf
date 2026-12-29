@@ -8,7 +8,7 @@ cards and the PicoQuant Sepia II laser; no vendor libraries).
 
 The window is the native Record tool (``gui/record_app.py``); the demo dataset and
 its *Acquisition* fit window are ``dataset.py`` and ``chisurf.core.models.acquisition``.
-The package is Qt-free to import.
+The package is GUI-free to import.
 """
 
 name = "Tools:Views:Acquisition"

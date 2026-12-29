@@ -5,7 +5,7 @@ searchable rail of panels on the left, the open panel on the right and a status
 bar with Back / Next -- drawn without Qt. Everything a panel shows is declared:
 ``admin.view.json`` (the toolbar, the entity panel, every dialog) and
 ``admin_panels.view.json`` (the other panels), drawn by
-:func:`emtk.view_form.draw_sections` over the Qt-free models of ``gui/native``.
+:func:`emtk.view_form.draw_sections` over the GUI-free models of ``gui/native``.
 The entity forms are generated from the mmCIF dictionary
 (:func:`~.entity_values.view_section`). Only what a spec cannot express is drawn
 here: the menu bar, the rail, the status bar, the connection dot, the spectrum

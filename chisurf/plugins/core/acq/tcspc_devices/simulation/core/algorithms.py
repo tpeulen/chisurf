@@ -1,4 +1,4 @@
-"""Qt-free simulation core over tttrlib's photon simulator.
+"""GUI-free simulation core over tttrlib's photon simulator.
 
 Maps the acquisition plugin's flat ``simulation_params`` dict onto tttrlib
 ``SimEngine`` objects and produces Becker & Hickl SPC-132 records as a ``uint32``

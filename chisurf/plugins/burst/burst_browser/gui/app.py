@@ -633,8 +633,8 @@ def create_app(**kwargs):
 def receive_bursts(app: BurstBrowserApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``bursts``): browse the burst run ``payload["folder"]``.
 
-    ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a legacy
-    burst folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it.
+    ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a burst
+    folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it.
     """
     from chisurf.plugins.burst.workspace_io import is_burst_source
 

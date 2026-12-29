@@ -5,7 +5,7 @@ traces and reports what a kinetic analysis needs: the emission of each state,
 the decoded state path, dwell times, transition probabilities and rates, and an
 AIC/BIC scan over the number of states.
 
-The plugin is the seam, not a private analysis: the Qt-free core
+The plugin is the seam, not a private analysis: the GUI-free core
 (:mod:`.core.analysis`) is what other plugins call so that state ordering,
 dwell-time definition and model selection are the same everywhere states are
 reported, and the same code answers the ``hmm.fit`` / ``hmm.scan`` RPC methods

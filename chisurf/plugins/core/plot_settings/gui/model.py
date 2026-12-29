@@ -1,4 +1,4 @@
-"""Qt-free model of Settings ▸ Plots: the ``gui.plot`` settings, field by field, applied live.
+"""GUI-free model of Settings ▸ Plots: the ``gui.plot`` settings, field by field, applied live.
 
 Every field is a :class:`_Setting` bound to one key of the live ``gui.plot``
 dictionary: reading it reads the settings, writing it changes them at once --

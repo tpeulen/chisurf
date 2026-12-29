@@ -15,7 +15,7 @@ converter over what is left, and put the pieces back. The page is then wrapped
 in a stylesheet built for the running theme, so it belongs to the window it is
 shown in.
 
-Rendering stays Qt-free and Sphinx-free: the browser must open a page in
+Rendering stays GUI-free and Sphinx-free: the browser must open a page in
 milliseconds, and a full Sphinx build needs the whole documentation environment.
 """
 

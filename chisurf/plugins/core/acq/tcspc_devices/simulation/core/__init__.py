@@ -1,4 +1,4 @@
-"""Qt-free simulation core: generate TCSPC photon streams via the tttrlib photon
+"""GUI-free simulation core: generate TCSPC photon streams via the tttrlib photon
 simulator (replaces the bundled Burbulator DLL).
 """
 

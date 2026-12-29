@@ -1,4 +1,4 @@
-"""Qt-free model of the TTTR <-> .pto conversion tool.
+"""GUI-free model of the TTTR <-> .pto conversion tool.
 
 Holds the history of conversions the user asked for and runs them one at a
 time on a worker. The input is the Datasets workspace (the Input section, *Open

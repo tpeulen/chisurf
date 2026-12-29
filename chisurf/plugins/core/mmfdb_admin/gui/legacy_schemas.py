@@ -1,4 +1,4 @@
-"""The legacy per-entity field lists of the MMFDB Admin forms (Qt-free).
+"""The legacy per-entity field lists of the MMFDB Admin forms (GUI-free).
 
 Entities whose dictionary category is sparse (a sample's foreign keys, a probe's
 optical columns) are still described by these lists; everything else is derived

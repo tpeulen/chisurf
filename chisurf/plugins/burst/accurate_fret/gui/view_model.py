@@ -1,6 +1,6 @@
-"""Qt-free view-model behind the accurate-FRET tool.
+"""GUI-free view-model behind the accurate-FRET tool.
 
-Holds the settings the AutoForm binds to, runs the Qt-free calibration from
+Holds the settings the AutoForm binds to, runs the GUI-free calibration from
 :mod:`chisurf.plugins.burst.accurate_fret.core`, and exposes the tables and plot
 series that ``accurate_fret.view.json`` reads.
 """
@@ -45,7 +45,7 @@ BACKGROUND_FIELDS = (
 
 
 class AccurateFretViewModel:
-    """State and logic of the accurate-FRET calibration tool (no Qt)."""
+    """State and logic of the accurate-FRET calibration tool (no GUI toolkit)."""
 
     def __init__(self) -> None:
         #: The authored view spec (also the anchor for view-relative resources).

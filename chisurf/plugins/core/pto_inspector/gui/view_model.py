@@ -1,4 +1,4 @@
-"""Qt-free view model for the ``.pto`` inspector.
+"""GUI-free view model for the ``.pto`` inspector.
 
 Holds the open container, the current selection, and the sources the view spec
 names — the artifact list, the provenance graph, the selected payload as a table

@@ -1,11 +1,11 @@
-"""Qt-free view-model backing the Burst Background Estimation tool.
+"""GUI-free view-model backing the Burst Background Estimation tool.
 
 :class:`BackgroundViewModel` holds the loaded TTTR files and the per-file,
 per-detector background diagnostics from
 :func:`chisurf.core.fluorescence.burst.background_diagnostics_from_bursts` (the
 inter-photon-time histogram, the fitted background-tail model, and the resulting
 rate in kHz). The detector channel definition comes from the detector editor
-via an injected ``channels_provider`` callable, keeping this model Qt-free. The
+via an injected ``channels_provider`` callable, keeping this model GUI-free. The
 emtk app (``gui/app``) draws it. Mirrors :class:`~...burst_irf_bg.gui.view_model.IrfBackgroundViewModel`.
 """
 
@@ -53,7 +53,7 @@ def det_color(name: str) -> tuple[int, int, int]:
 
 
 class BackgroundViewModel:
-    """State + logic for the Burst Background Estimation tool (no Qt)."""
+    """State + logic for the Burst Background Estimation tool (no GUI toolkit)."""
 
     def __init__(
         self,

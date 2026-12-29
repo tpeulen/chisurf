@@ -390,7 +390,7 @@ def test_the_mouse_wheel_scrolls_a_report_that_does_not_fit_the_small_window(pre
     assert hidden()  # and back up to the top
 
 
-# ---- Qt-free ------------------------------------------------------------------------------------------------------------- #
+# ---- GUI-free ------------------------------------------------------------------------------------------------------------- #
 def test_the_app_is_qt_free():
     from test.gui.emtk_port_parity import qt_free
 

@@ -1,4 +1,4 @@
-"""Qt-free view-model backing the Batch-Analysis wizard.
+"""GUI-free view-model backing the Batch-Analysis wizard.
 
 Holds the wizard's state (selected files, template fit, save path, loaded-dataset
 selection) and exposes the ``source`` methods (HTML info panels), the

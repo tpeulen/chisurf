@@ -1,4 +1,4 @@
-"""Qt-free orchestration behind the Gopich-Szabo plugin.
+"""GUI-free orchestration behind the Gopich-Szabo plugin.
 
 Turns burst tables and TTTR files into :class:`PhotonBursts`, runs the fit, the
 transition-time scan and the H2MM cross-check, and packages the result for the

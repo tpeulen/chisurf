@@ -1,4 +1,4 @@
-"""Qt-free model of the native plugin manager.
+"""GUI-free model of the native plugin manager.
 
 :class:`PluginManagerModel` is the shared :class:`~.view_model.PluginManagerViewModel`
 (discovery rows, the settings working copy, selection, save and revert) plus what
@@ -6,7 +6,7 @@ only the painted window needs: record lists for the two tables that keep their
 identity between frames, the in-app dialogs (confirm, notice, rename), the
 icon panel, and the background rescan / install / uninstall.
 
-Nothing here imports Qt, and every file operation goes through the Qt-free
+Nothing here imports Qt, and every file operation goes through the GUI-free
 ``api`` package, so the whole manager is testable against a throwaway plugin
 directory.
 """

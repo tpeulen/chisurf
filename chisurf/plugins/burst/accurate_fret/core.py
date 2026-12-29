@@ -1,6 +1,6 @@
 """Accurate-FRET calibration on a burst table — loading, calibration, export.
 
-Qt-free layer of the plugin. It turns a burst table (any delimited text file, or
+GUI-free layer of the plugin. It turns a burst table (any delimited text file, or
 the columns of a live ndX window) into the arrays the accurate-FRET core
 needs, runs the automatic calibration
 (:func:`chisurf.core.fluorescence.fret.accurate.auto_calibrate`), and hands back

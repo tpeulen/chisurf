@@ -1,4 +1,4 @@
-"""Qt-free project browsing and the existing MMFDB version/archive contract."""
+"""GUI-free project browsing and the existing MMFDB version/archive contract."""
 
 from __future__ import annotations
 

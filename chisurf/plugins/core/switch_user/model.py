@@ -1,4 +1,4 @@
-"""Qt-free model of the switch-user (MMFDB login) window.
+"""GUI-free model of the switch-user (MMFDB login) window.
 
 It carries the server (or MMFDB URL) and port, the account, the password, the two
 remember-options, the server history and the offered accounts, and the login itself --

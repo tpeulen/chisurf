@@ -1,6 +1,6 @@
 """The photon-simulator setup dialog, drawn by emtk from an AutoForm ``view.json``.
 
-The dialog edits :class:`SimulationSetupModel`, the Qt-free
+The dialog edits :class:`SimulationSetupModel`, the GUI-free
 :class:`~chisurf.plugins.core.acq.tcspc_devices.simulation.settings_model.SimulationSettingsModel`
 that the CLI serializes too, so both say the same thing about what a value means. What this
 module adds is the emtk side of that model: the species grid (molecules, diffusion, per-colour

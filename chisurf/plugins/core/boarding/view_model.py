@@ -1,4 +1,4 @@
-"""Qt-free-ish view-model backing the onboarding wizard.
+"""GUI-free-ish view-model backing the onboarding wizard.
 
 Holds the small amount of state the onboarding wizard needs and exposes the
 ``source`` methods (HTML for the info panels), the zero-arg ``action`` methods

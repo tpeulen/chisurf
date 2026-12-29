@@ -1,4 +1,4 @@
-"""Qt-free state of the onboarding wizard drawn by :mod:`.app`.
+"""GUI-free state of the onboarding wizard drawn by :mod:`.app`.
 
 ``boarding.view.json`` declares the wizard as an AutoForm ``wizard`` section: seven steps in a
 navigation list with a check mark for each completed step, a Back / Next bar and a Finish button

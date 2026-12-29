@@ -1,7 +1,7 @@
-"""Qt-free view-model for the hidden-Markov-model tool.
+"""GUI-free view-model for the hidden-Markov-model tool.
 
 Holds the trace files and settings edited through ``hmm.view.json``, runs the
-Qt-free core (:mod:`...core.analysis`) and exposes the result as plot series
+GUI-free core (:mod:`...core.analysis`) and exposes the result as plot series
 and HTML tables for the AutoForm view. No Qt imports: the heavy :meth:`run` is
 driven from a background thread by the tool.
 """
@@ -42,7 +42,7 @@ def state_color(index: int) -> str:
 
 
 class HmmViewModel:
-    """State and logic of the HMM tool (no Qt)."""
+    """State and logic of the HMM tool (no GUI toolkit)."""
 
     def __init__(self) -> None:
         self._observers: list = []

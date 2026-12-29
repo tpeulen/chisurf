@@ -10,7 +10,7 @@ This plugin follows the **new standard architecture** with clean separation:
 help/
   manifest.json         Plugin manifest (source of truth)
   __init__.py           Package init, loads manifest
-  api/                  Pure Python layer (no Qt)
+  api/                  Pure Python layer (no GUI toolkit)
     contract.py         Workflow contract & JSON schemas
     models.py           Dataclass models
     markdown.py         Markdown rendering (with/without `markdown` package)

@@ -24,7 +24,7 @@ consolidated table) and a **ZIP** of the per-run numeric exports.
 ```
 batch_analysis/
   manifest.json           plugin metadata + gui/cli entrypoints
-  core/runner.py          Qt-free batch runner + CSV/DOCX/ZIP exporters
+  core/runner.py          GUI-free batch runner + CSV/DOCX/ZIP exporters
   gui/view_model.py       BatchViewModel (state, info sources; the run is gui/model.py)
   gui/tool.py             AutoForm host (BatchProcessingWizard)
   gui/loaded_datasets.py  embedded dataset check-list widget
@@ -33,7 +33,7 @@ batch_analysis/
   test/                   headless tests (no Qt / no live session)
 ```
 
-The numeric work lives entirely in `core/runner.py` (no Qt), so it is exercised
+The numeric work lives entirely in `core/runner.py` (no GUI toolkit), so it is exercised
 by headless tests and reused by both the GUI and the CLI.
 
 ## CLI

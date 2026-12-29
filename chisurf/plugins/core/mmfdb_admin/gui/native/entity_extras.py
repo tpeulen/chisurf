@@ -1,4 +1,4 @@
-"""Per-entity extras of the native entity panel (Qt-free).
+"""Per-entity extras of the native entity panel (GUI-free).
 
 What the Qt ``sample_database`` tool offered besides plain CRUD, as model methods behind
 the ``x_`` sources and actions declared in ``gui/entity_extras.view.json``: the

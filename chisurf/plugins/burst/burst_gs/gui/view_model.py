@@ -25,7 +25,7 @@ _VIEW_JSON = pathlib.Path(__file__).parent / "burst_gs.view.json"
 
 
 class BurstGsViewModel:
-    """State and logic of the photon-by-photon kinetics tool (no Qt)."""
+    """State and logic of the photon-by-photon kinetics tool (no GUI toolkit)."""
 
     def __init__(self) -> None:
         #: The authored view spec (also the anchor for view-relative resources).

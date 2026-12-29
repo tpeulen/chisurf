@@ -1,4 +1,4 @@
-"""Headless tests for the batch-analysis view-model + view spec (no Qt)."""
+"""Headless tests for the batch-analysis view-model + view spec (no GUI toolkit)."""
 
 from __future__ import annotations
 

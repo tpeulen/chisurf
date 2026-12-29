@@ -50,7 +50,7 @@ source/user database resolution.
 ## UI Surface
 
 The window is the native emtk app `chisurf.plugins.core.mmfdb_admin.gui.app:make_app`
-(`entrypoints.emtk`) over the Qt-free view models in `gui/native/` and the view
+(`entrypoints.emtk`) over the GUI-free view models in `gui/native/` and the view
 specs `gui/admin.view.json`, `gui/admin_panels.view.json` and
 `gui/entity_extras.view.json`; the Qt `MMFDBWidget` is retired. The app uses
 `MMFDBClient`, which can talk to a ZMQ JSON-RPC endpoint or an in-process
@@ -91,7 +91,7 @@ missing, add it to emtk (with tests) first, then consume it here.
 - `backend/ndxplorer_services.py`: ndX handoff/query handlers.
 - `backend/fluorophore_services.py`: fluorophore curation handlers.
 - `gui/app.py`: the emtk window (menu bar, rail, status bar, spectra plot, provenance graph).
-- `gui/native/`: the Qt-free view models (`model.py` AdminModel, `entity.py`, `panels.py`,
+- `gui/native/`: the GUI-free view models (`model.py` AdminModel, `entity.py`, `panels.py`,
   `spectra.py`, `provenance.py`, `dialogs.py`).
 - `gui/*.view.json` and `gui/optical_components/*.view.json`: the declarative view specs.
 - `test/`: focused handler, view, auth/session, navigation, and optical-component

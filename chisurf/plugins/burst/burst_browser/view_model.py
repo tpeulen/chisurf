@@ -1,4 +1,4 @@
-"""Qt-free view-model backing the Burst Browser (AutoForm) tool.
+"""GUI-free view-model backing the Burst Browser (AutoForm) tool.
 
 :class:`BurstBrowserViewModel` reads burstwise ``.bur`` tables (merging the ``…4``
 companions — BVA ``bv4``, 2CDE ``2c4`` … — via
@@ -53,7 +53,7 @@ def _stream_counts(values) -> np.ndarray:
 
 
 class BurstBrowserViewModel:
-    """State + logic for the Burst Browser (no Qt)."""
+    """State + logic for the Burst Browser (no GUI toolkit)."""
 
     def view_spec(self):
         """Resolve AutoForm's view spec from the authored ``burst_browser.view.json``."""

@@ -1,4 +1,4 @@
-"""The aggregate and workflow panels of the native MMFDB Admin (Qt-free).
+"""The aggregate and workflow panels of the native MMFDB Admin (GUI-free).
 
 Each class is the model one ``view.json`` panel of ``admin_panels.view.json`` is
 drawn over: Overview, All items, Measurements, Sample Metadata, Import / Export,

@@ -2,7 +2,7 @@
 
 :class:`TCSPCDeviceABC` is the FIFO-style surface (initialize / start / read_fifo / stop) that
 :class:`~chisurf.plugins.core.acq.tcspc_devices.simulation.wrapper.SimulationDevice` implements,
-and :class:`Signal` is its Qt-free ``connect`` / ``emit`` signal. Real hardware no longer goes
+and :class:`Signal` is its GUI-free ``connect`` / ``emit`` signal. Real hardware no longer goes
 through this interface: it is driven by the phacq library.
 """
 
@@ -34,7 +34,7 @@ class _BoundSignal:
 
 
 class Signal:
-    """Qt-free signal descriptor with the ``connect`` / ``emit`` surface of a Qt signal.
+    """GUI-free signal descriptor with the ``connect`` / ``emit`` surface of a Qt signal.
 
     Parameters
     ----------

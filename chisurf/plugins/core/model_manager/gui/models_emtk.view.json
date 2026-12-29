@@ -55,7 +55,7 @@
               {"key": "spec", "title": "Spec", "width": 90,
                "tooltip": "Whether the model declares a view spec and whether that file resolves."},
               {"key": "ui", "title": "Parameter UI", "width": 110,
-               "tooltip": "spec-driven models are Qt-free; a Qt class is remaining migration debt."},
+               "tooltip": "spec-driven models are GUI-free; a Qt class is remaining migration debt."},
               {"key": "shared", "title": "Shared", "width": 130,
                "tooltip": "Other experiments offering a model of the same name. Disabling matches on the name, so a shared name disables all of them."}
             ]

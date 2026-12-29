@@ -1,4 +1,4 @@
-"""Qt-free statistical state shared by the native and reference F-test tools."""
+"""GUI-free statistical state shared by the native and reference F-test tools."""
 
 import math
 from pathlib import Path

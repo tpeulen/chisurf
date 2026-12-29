@@ -1,4 +1,4 @@
-"""Qt-free model of the native user editor.
+"""GUI-free model of the native user editor.
 
 :class:`UserEditorModel` is the shared :class:`~.view_model.UserEditorViewModel`
 (the accounts, the edited copy, validation, save and delete through the MMFDB

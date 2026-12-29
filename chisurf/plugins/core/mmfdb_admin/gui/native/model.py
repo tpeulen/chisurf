@@ -1,4 +1,4 @@
-"""The native MMFDB Admin's shell model: connection, login, the rail, dialogs and jumps (Qt-free).
+"""The native MMFDB Admin's shell model: connection, login, the rail, dialogs and jumps (GUI-free).
 
 :class:`AdminModel` is what the toolbar, the menu bar, the rail and the status
 bar of ``gui/app.py`` are drawn over, and the hub every panel talks through:

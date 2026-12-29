@@ -1,4 +1,4 @@
-"""Qt-free state of the batch-analysis wizard drawn by :mod:`.app`.
+"""GUI-free state of the batch-analysis wizard drawn by :mod:`.app`.
 
 The wizard has five steps (Welcome, Loaded data, Files & fit, Run, Results), a check mark for every completed step and a
 Back / Next / Finish bar. This model extends :class:`~.view_model.BatchViewModel`, which holds the selection (datasets,

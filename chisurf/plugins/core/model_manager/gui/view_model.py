@@ -1,4 +1,4 @@
-"""Qt-free view model behind the model manager."""
+"""GUI-free view model behind the model manager."""
 
 from __future__ import annotations
 

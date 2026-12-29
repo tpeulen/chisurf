@@ -1,4 +1,4 @@
-"""The Qt-free view model behind the project browser window: what the specs of ``project_browser_emtk.view.json`` read and call."""
+"""The GUI-free view model behind the project browser window: what the specs of ``project_browser_emtk.view.json`` read and call."""
 
 from __future__ import annotations
 

@@ -1,8 +1,8 @@
-"""The Qt-free background view model."""
+"""The GUI-free background view model."""
 
 
 def test_background_view_model_estimate_reports_reason():
-    """The Qt-free view-model refuses to estimate without files/detectors."""
+    """The GUI-free view-model refuses to estimate without files/detectors."""
     from chisurf.plugins.burst.burst_background.view_model import BackgroundViewModel
 
     model = BackgroundViewModel()

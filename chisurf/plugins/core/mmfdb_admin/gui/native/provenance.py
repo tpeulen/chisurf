@@ -1,4 +1,4 @@
-"""The Provenance Graph panel: a seed, its upstream / downstream / full graph, the export (Qt-free).
+"""The Provenance Graph panel: a seed, its upstream / downstream / full graph, the export (GUI-free).
 
 The Qt panel showed the edge table and the read-only node graph but kept the
 seed controls on a hidden legacy tab, and *Use as provenance seed* only switched

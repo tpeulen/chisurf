@@ -27,7 +27,7 @@ class NodeState:
 
 class OpticalPathSimulator:
     """
-    Runs signal propagation on a plain graph dict (no Qt).
+    Runs signal propagation on a plain graph dict (no GUI toolkit).
 
     Usage (headless):
         sim = OpticalPathSimulator(db)

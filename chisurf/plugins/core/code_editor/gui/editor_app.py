@@ -509,7 +509,7 @@ class EditorModel:
     def start_rpc(
         self, host: str | None = None, cmd_port: int | None = None, pub_port: int | None = None
     ) -> bool:
-        """Enable the existing Qt-free loopback transport for live native buffers."""
+        """Enable the existing GUI-free loopback transport for live native buffers."""
         from chisurf.plugins.core.code_editor.rpc_server import EditorRpcServer
 
         self.stop_rpc()

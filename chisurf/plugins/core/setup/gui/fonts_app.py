@@ -1,4 +1,4 @@
-"""Settings ▸ Fonts: the faces, sizes and magnification of the ChiSurf window (emtk, Qt-free).
+"""Settings ▸ Fonts: the faces, sizes and magnification of the ChiSurf window (emtk, GUI-free).
 
 The form is ``fonts.view.json`` drawn by :func:`emtk.view_form.draw_sections` over
 :class:`~.fonts_model.FontSettingsModel`; every change applies on the next frame (emtk

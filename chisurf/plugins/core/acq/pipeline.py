@@ -1,7 +1,7 @@
 """Acquisition is a stream: raw device words in, display state out.
 
 One object owns everything that happens to a photon between the card and the
-screen — decode, the live consumers, the stop conditions — and it is Qt-free,
+screen — decode, the live consumers, the stop conditions — and it is GUI-free,
 so the GUI thread, a standalone CLI and a test drive the *same* pipeline
 instead of three that resemble each other.
 

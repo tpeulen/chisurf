@@ -1,4 +1,4 @@
-"""Qt-free simulation settings model behind the simulation setup dialog.
+"""GUI-free simulation settings model behind the simulation setup dialog.
 
 The model is the one place that knows how the editable simulator settings map onto the
 ``simulation_params`` dictionary the engine consumes (:meth:`SimulationSettingsModel.to_parameters`)
