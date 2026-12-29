@@ -88,6 +88,16 @@ class CurveColoursMixin(RecordHost):
             return hex_rgba(NAMED[chosen])
         return hex_rgba(default) if isinstance(default, str) else default
 
+    def chosen_colour(self, name: str, default):
+        """The colour the user set for *name* (or for its short name: ``G`` for ``G (1)``), else
+        *default*: a decay without one stays in its detector's colour, although a correlation of
+        the same name has a place, and with it a colour, in the FCS palette."""
+        colours = self.curve_colours or {}
+        for key in (str(name), str(name).split(" (", 1)[0]):
+            if colours.get(key) in NAMED:
+                return hex_rgba(NAMED[colours[key]])
+        return default
+
     def set_curve_colour(self, name: str, colour: str) -> None:
         """Set *name*'s colour (a palette name); its default (or ``""``) clears the setting."""
         colours = dict(self.curve_colours or {})

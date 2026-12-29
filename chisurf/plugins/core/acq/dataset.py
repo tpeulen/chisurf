@@ -230,10 +230,11 @@ def open_demo(main: Any = None, *, stream: bool = True) -> AcquisitionDataset:
     # became the first of the models offered for every decay.
     ensure_experiments_registered()
     dataset.experiment = experiment_types["tcspc"]
-    # Two detection channels: draw only their decays, on a log axis where a
-    # two-species decay is readable.
-    for window in range(len(dataset.live._config_channels)):
-        setattr(dataset.live, f"decay_show{window}", window < int(params["N_channels"]))
+    # Two detection channels: draw only their decays, on a log axis where a two-species decay is
+    # readable. The simulator writes its channels as routing channels 8, 9, ...
+    written = [8 + i for i in range(int(params["N_channels"]))]
+    for window, channel in enumerate(dataset.live._config_channels):
+        setattr(dataset.live, f"decay_show{window}", channel in written)
     dataset.live.decay_log_y = True
     config = PipelineConfig(
         record_type=record_type_for_device(_Device()), n_microtime_bins=params["N_tac_channels"]

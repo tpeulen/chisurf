@@ -144,6 +144,7 @@ class FileDialog:
             if im.small_button(tr("next >")) and self.page < pages - 1:
                 self.page += 1
         im.separator()
+        im.align_text_to_frame_padding()
         im.text(tr("file name:"))
         im.same_line()
         im.set_next_item_width(360)
