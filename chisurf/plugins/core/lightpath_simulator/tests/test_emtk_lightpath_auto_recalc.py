@@ -48,12 +48,12 @@ def click_easy(drv, label):
 def edit_laser_lines(drv, text):
     drv.draw(2)
     for _ in range(14):  # the laser field is near the top of the form: scroll back up to it
-        rect = drv.text_rect("Laser lines wavelength:power:")
+        rect = drv.text_rect("Laser lines (nm:power)")
         if rect[1] >= 0:
             break
         drv.wheel(EASY_X, 300.0, 3)
-    x, y, w, h = [t[:4] for t in drv.draw(2).texts if t[5] == "Laser lines wavelength:power:"][0]
-    drv.click_at(x + 40, y + 24)
+    x, y, w, h = [t[:4] for t in drv.draw(2).texts if t[5] == "Laser lines (nm:power)"][0]
+    drv.click_at(x + w + 40, y + h / 2)  # the field beside its caption
     drv.select_all()
     drv.type_text(text)
     drv.enter()

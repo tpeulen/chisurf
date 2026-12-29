@@ -42,10 +42,7 @@ from .controls import MainControls
 
 SPECS = dlg.SPECS
 
-__all__ = ["EbfretGui", "App", "MENU_H", "GEOMETRY"]
-
-MENU_H = 22.0
-ACTIONS_H = 28.0
+__all__ = ["EbfretGui", "App", "GEOMETRY"]
 
 TOUR_TARGETS = {
     "ebfret_menu_file": "menu.File",
@@ -73,10 +70,9 @@ TOUR_TARGETS = {
     "ebfret_reset": "reset",
     "load_example": "load_example",
 }
-#: Button / control-row height of the MATLAB layout (``bh = 40`` there, raised
-#: to fit a titled frame around an emtk field row).
-ROW_H = 50.0
 PAD = 4.0
+#: The caption that breaks a panel's frame.
+CAPTION_H = 12.0
 
 #: A plot line without a colour of its own: a mid grey, readable on either theme. The
 #: window's own colours (panel frames, titles, the dialog) come from emtk.style as it draws.
@@ -687,6 +683,8 @@ class App:
         self.menubar = MenuBar(list(self.menus.values()))
         self.box = (0.0, 0.0, 0.0, 0.0)
         self.panels: dict[str, tuple] = {}
+        #: Heights of the window's rows, measured from the theme as it draws (:meth:`_measure`).
+        self.row_h = self.menu_h = self.actions_h = self.controls_h = 0.0
 
     def _used(self, control: str) -> None:
         """A control was used: the tour hears it under the control's name and the tour's own."""
@@ -771,14 +769,22 @@ class App:
         dict
             Panel title -> ``(x, y, w, h)`` with ``y`` downwards.
         """
-        top = y + MENU_H + ACTIONS_H
-        body_h = max(h - MENU_H - ACTIONS_H, 200.0)
-        hp, vp, bh = PAD / w, PAD / body_h, ROW_H / body_h
+        above = self.menu_h + self.actions_h
+        top = y + above
+        body_h = max(h - above, 200.0)
+        hp, vp, bh = PAD / w, PAD / body_h, self.controls_h / body_h
         boxes = {}
         for title, geometry in GEOMETRY.items():
             nx, ny, nw, nh = geometry(hp, vp, bh)
             boxes[title] = (x + nx * w, top + (1.0 - ny - nh) * body_h, nw * w, nh * body_h)
         return boxes
+
+    def _measure(self, painter: Any) -> None:
+        """The heights of the bars and of a panel with one row of controls, from the theme's row."""
+        self.row_h = painter.line_height() + 2.0 * style.METRICS["frame_padding"][1]
+        self.menu_h = self.row_h + 1.0
+        self.actions_h = self.row_h + 2.0 * PAD
+        self.controls_h = CAPTION_H + self.row_h + 3.0 * PAD
 
     def draw(self, painter: Any, x: float, y: float, w: float, h: float) -> None:
         """Draw the window: panels, dialogs, popups and the menu bar."""
@@ -788,6 +794,7 @@ class App:
         self._sync_menus()
         self.menubar.set_viewport(x + w, y + h)
         painter.fill_rect(x, y, w, h, style.WINDOW_BG)
+        self._measure(painter)
         self.panels = self.layout(x, y, w, h)
         for title, (px, py, pw, ph) in self.panels.items():
             _panel_frame(painter, px, py, pw, ph, title)
@@ -796,9 +803,9 @@ class App:
         with emtk.frame(painter, (x, y, w, h), io=self.io, storage=self.storage):
             # Windows without a box of their own: the panel's frame is the one drawn around them.
             bare = im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_BACKGROUND
-            row_h = im.get_frame_height()
-            gap = max(ACTIONS_H - row_h, 0.0) / 2.0
-            im.begin("##example-actions", (x + 6, y + MENU_H + gap, w - 12, row_h + gap), bare)
+            im.push_style_var("window_padding", (0.0, 0.0))
+            actions = (x + 6, y + self.menu_h + PAD, w - 12, self.row_h + PAD)
+            im.begin("##example-actions", actions, bare)
             tool_header(
                 self,
                 example=self.load_example,
@@ -821,16 +828,17 @@ class App:
             }
             for title, body in bodies.items():
                 px, py, pw, ph = self.panels[title]
-                inner = (px + 6.0, py + 12.0, pw - 12.0, ph - 16.0)
+                inner = (px + 6.0, py + CAPTION_H, pw - 12.0, ph - CAPTION_H - PAD)
                 if title not in ("Time Series", "Ensemble"):
                     # One row of controls, halfway between the caption and the frame.
-                    gap = max(inner[3] - row_h, 0.0) / 2.0
-                    inner = (inner[0], inner[1] + gap, inner[2], row_h + gap)
+                    gap = max(inner[3] - self.row_h, 0.0) / 2.0
+                    inner = (inner[0], inner[1] + gap, inner[2], self.row_h + gap)
                 im.begin(f"##panel-{title}", inner, bare)
                 im.begin_disabled(modal or self.help.open)
                 body(inner[2] - 8.0, inner[3] - 8.0)
                 im.end_disabled()
                 im.end()
+            im.pop_style_var()
             # Inside the panels' frame, so a choice's list -- drawn over
             # that frame at its end (emtk.overlays) -- lies over the tables too.
             self._draw_tables(painter, x, y, w, h, modal or self.help.open)
@@ -843,9 +851,9 @@ class App:
         g.dialogs = [d for d in g.dialogs if not d.done]
         if g.error:
             painter.text(
-                x + w - 520.0, y + 3.0, 510.0, MENU_H - 6.0, 2, g.error[:90], style.TEXT_DANGER
+                x + w - 520.0, y + 3.0, 510.0, self.menu_h - 6.0, 2, g.error[:90], style.TEXT_DANGER
             )
-        self.menubar.draw(painter, x, y, w, MENU_H)
+        self.menubar.draw(painter, x, y, w, self.menu_h)
         self._remember_menu_rects()
 
     def _draw_tables(
@@ -877,7 +885,7 @@ class App:
         dialog = self.gui.dialogs[-1]
         painter.fill_rect(x, y, w, h, style.MODAL_DIM_BG)
         dw, dh = min(dialog.size[0], w - 20.0), min(dialog.size[1] + 24.0, h - 40.0)
-        dx, dy = x + (w - dw) / 2.0, y + max(MENU_H + 10.0, (h - dh) / 2.0)
+        dx, dy = x + (w - dw) / 2.0, y + max(self.menu_h + 10.0, (h - dh) / 2.0)
         painter.fill_rect(dx - 1, dy - 1, dw + 2, dh + 2, style.BORDER)
         painter.fill_rect(dx, dy, dw, dh, style.POPUP_BG)
         painter.text(dx + 8.0, dy + 3.0, dw - 16.0, 18.0, 0, dialog.title, style.HEADING_1)
@@ -925,14 +933,14 @@ class App:
         x, y, w, h = self.box
         clicks = extra[5] if len(extra) > 5 else 1
         if not (self.help.open or holding(self.storage) or holding(self.dialog_storage)):
-            result = self.menubar.press(px, py, x, y, w, MENU_H)
+            result = self.menubar.press(px, py, x, y, w, self.menu_h)
             if result.item is not None:
                 for name, item in self.items.items():
                     if item is result.item:
                         self.command(name)
                 return
-            if result.consumed or py < y + MENU_H:
-                if py < y + MENU_H:
+            if result.consumed or py < y + self.menu_h:
+                if py < y + self.menu_h:
                     for menu, rect in getattr(self.menubar, "_titles", []):
                         if rect[0] <= px < rect[0] + rect[2]:
                             self.gui.track(f"menu.{menu.label}")

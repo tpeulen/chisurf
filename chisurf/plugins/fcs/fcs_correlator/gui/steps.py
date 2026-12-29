@@ -501,6 +501,7 @@ class FilesStepApp(ImApp):
         """The file to draw on, Draw / Clear / To all, and its count-rate trace with the regions shaded."""
         im.separator()
         files = self.listed_files()
+        im.align_text_to_frame_padding()
         im.text(tr("Regions:"))
         im.set_item_tooltip(
             tr(

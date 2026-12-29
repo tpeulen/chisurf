@@ -1126,11 +1126,10 @@ class SettingsPanel:
         # content through the editor's bound-text sync.
         from emtk.widgets.text_editor import draw_editor
 
-        avail_h = im.get_content_region_avail()[1]
         _, new_text = draw_editor(
             "SettingsJsonSource",
             self._json_text,
-            height=max(260.0, avail_h - 45.0),
+            height=im.stretch_height("settings_json", minimum=260.0),
             language="json",
         )
         im.set_item_tooltip(tr("Edit the settings' JSON source; Apply to Hardware commits it."))

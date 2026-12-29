@@ -643,8 +643,7 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
         model = self.model
         current = model.current_file
         self._plot_header(current)
-        avail_h = float(im.get_content_region_avail()[1])
-        plot_h = max(120.0, avail_h - NOTES_HEIGHT - 34.0)
+        plot_h = im.stretch_height("trace_plot", minimum=120.0)
         view = self._current_view()
         if view is not None and view.series:
             self._draw_trace(view, plot_h)

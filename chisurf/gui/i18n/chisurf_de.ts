@@ -13714,8 +13714,8 @@ Das größte reduzierte χ², das beim gewählten Konfidenzniveau noch mit dem �
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5551" />
-            <source>Molar extinction coefficient (M^-1 cm^-1).</source>
-            <translation>Molarer Extinktionskoeffizient (M^-1 cm^-1).</translation>
+            <source>Molar extinction coefficient (M⁻¹ cm⁻¹).</source>
+            <translation>Molarer Extinktionskoeffizient (M⁻¹ cm⁻¹).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5557" />
@@ -88593,10 +88593,6 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Lower limit of the trace plot's y axis (counts per bin). Equal limits (0 and 0) show the range of the data. Entered the wrong way round with Y max, the two are swapped.</source>
             <translation>Untere Grenze der y-Achse der Zeitspur (Counts pro Bin). Gleiche Grenzen (0 und 0) zeigen den Bereich der Daten. Sind Y min und Y max vertauscht eingegeben, werden sie getauscht.</translation>
-        </message>
-        <message>
-            <source>Molar extinction coefficient (M⁻¹ cm⁻¹).</source>
-            <translation>Molarer Extinktionskoeffizient (M⁻¹ cm⁻¹).</translation>
         </message>
         <message>
             <source>N exchanging states with Gaussian distances (R, s) and a free n×n rate scheme k_ij (state i to j, Hz).</source>
