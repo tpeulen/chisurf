@@ -131,8 +131,8 @@ The arguments of `compute` are, in this order or by name, `slice_mode`,
 slice), `min_slices` and `ddof`. `set_masks` takes per-photon 0/1 masks instead of
 channels, and `set_time_axis` a per-photon time axis (a folded µs-ALEX clock, or period
 indices with alignment 1). For an anisotropy,
-`bv.set_statistic(bv.ANISOTROPY, g_factor, l1, l2)` before `compute`, with A = parallel
-and B = perpendicular.
+`bv.set_statistic(bv.ANISOTROPY, g_factor, l1, l2)` before `compute`, with A = VV
+and B = VH.
 `static_bound(q, n_mc, seed, dispersion, ddof, background_a, background_b)` takes
 background rates in photons per time-axis tick.
 

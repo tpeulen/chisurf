@@ -61,7 +61,7 @@ This page describes the stand-alone BVA tool:
 
 1. Drop the measurement container (`.pto`) with its burst run on the ChiSurf window, or run Burst Selection first. The
    **Input** list of the BVA window shows the burst runs of the workspace. Click the run. *Open in…* on a row of the
-   Datasets view does the same.
+   Datasets view does the same. Without data, **Load example** puts a burst run into the list.
 2. On the **Detectors** tab choose the detector setup of the measurement.
 3. Set **Photons per slice** and press **Run**. With **Auto update** ticked the plot follows every change.
 
