@@ -4,6 +4,8 @@ The look itself is emtk's (:mod:`emtk.theme`: colours, distances, rounding and f
 windows, docks, tabs, tables, fields, menus, plots and the workspace). This module only keeps
 which one the user chose: :func:`apply_stored` hands it to emtk at startup, :func:`choose`
 switches the running window and writes the choice, so the next start opens in it too.
+What the user changes about every theme -- compact or roomy, corners, accent, tint, outlines,
+table lines, shadows -- is ``gui.theme_options`` (:func:`options`, :func:`change_options`).
 The Settings menu calls these.
 """
 
@@ -17,6 +19,18 @@ _log = logging.getLogger(__name__)
 KEY = "theme"
 #: The theme a missing or unknown setting falls back to.
 DEFAULT = "dark"
+#: Key of what the user changes about every theme, under ``gui``.
+OPTIONS_KEY = "theme_options"
+#: The changes there are, each with the value that changes nothing (:class:`emtk.theme.Adjustments`).
+OPTIONS = {
+    "compact": True,
+    "corners": None,
+    "accent": None,
+    "tint": None,
+    "outlines": None,
+    "table_lines": None,
+    "shadows": None,
+}
 
 
 def stored() -> str:
@@ -30,6 +44,68 @@ def stored() -> str:
     from emtk.theme import THEMES
 
     return name if name in THEMES else DEFAULT
+
+
+def options() -> dict:
+    """What the user changes about every theme: a value for each name of :data:`OPTIONS`.
+
+    A stored value that cannot be used counts as none, and the log says which.
+    """
+    from emtk.theme import Adjustments
+
+    from chisurf.core.settings import cs_settings
+
+    given = (cs_settings.get("gui") or {}).get(OPTIONS_KEY)
+    found = dict(OPTIONS)
+    for name, value in (given if isinstance(given, dict) else {}).items():
+        if name not in OPTIONS or value is None:
+            continue
+        try:
+            if name not in ("corners", "accent", "tint") and not isinstance(value, bool):
+                raise ValueError(f"{value!r} is neither true nor false")
+            Adjustments(**{name: value})
+        except (TypeError, ValueError) as error:
+            _log.warning("gui.%s.%s is left out: %s", OPTIONS_KEY, name, error)
+            continue
+        found[name] = value
+    return found
+
+
+def apply_options() -> None:
+    """Give emtk what the user changes about every theme; the running window takes it at once."""
+    from emtk import theme
+
+    theme.set_adjustments(theme.Adjustments(**options()))
+
+
+def change_options(**changes) -> bool:
+    """Change entries of :func:`options` in the running window and keep them for the next start.
+
+    Parameters
+    ----------
+    **changes
+        Names of :data:`OPTIONS`; the value there takes a change back.
+
+    Returns
+    -------
+    bool
+        True when the settings file was written.
+
+    Raises
+    ------
+    KeyError, ValueError
+        For a name that is not an option, or a value it cannot have.
+    """
+    from emtk import theme
+
+    from chisurf.core.settings.settings_utils import set_gui_setting
+
+    unknown = set(changes) - set(OPTIONS)
+    if unknown:
+        raise KeyError(f"{sorted(unknown)} are not among {sorted(OPTIONS)}")
+    wanted = {**options(), **changes}
+    theme.set_adjustments(theme.Adjustments(**wanted))
+    return set_gui_setting(OPTIONS_KEY, wanted)
 
 
 def _source(name: str):
@@ -75,7 +151,11 @@ def _apply(name: str, styles=()) -> str:
 
 
 def read(name: str):
-    """The :class:`emtk.theme.Theme` that :func:`choose` would apply for *name*, without applying it."""
+    """The :class:`emtk.theme.Theme` that :func:`choose` would apply for *name*, without applying it.
+
+    It is the plain one: what the user changes about every theme (:func:`options`) lies over it when
+    it is drawn.
+    """
     from emtk import theme
     from emtk.stylesheet import read_stylesheet
 
@@ -105,6 +185,10 @@ def apply_stored(styles=()) -> str:
     """Apply the stored theme or style sheet to emtk (and to *styles* that already exist); returns its name."""
     from emtk import theme
 
+    try:
+        apply_options()
+    except Exception:  # noqa: BLE001 - neither must a change to it
+        _log.warning("Could not apply gui.%s", OPTIONS_KEY, exc_info=True)
     try:
         from chisurf.core.settings import cs_settings
 
@@ -245,10 +329,15 @@ def choose(name: str, styles=()) -> bool:
 __all__ = [
     "DEFAULT",
     "KEY",
+    "OPTIONS",
+    "OPTIONS_KEY",
+    "apply_options",
     "apply_stored",
     "available_styles",
+    "change_options",
     "choose",
     "label",
+    "options",
     "read",
     "stored",
     "stored_style",

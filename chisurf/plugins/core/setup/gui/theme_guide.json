@@ -13,13 +13,23 @@
    "await": {"hint": "Click the Light card."}
   },
   {
+   "title": "More room, or less",
+   "text": "<b>Compact</b> is on: rows stand close together. Switch it off to give every window more room between the rows.",
+   "target": {"name": "compact"}
+  },
+  {
+   "title": "Another accent",
+   "text": "The accent is the colour of the main button, of ticks and of what is chosen. <b>As the theme</b> leaves it to the theme; the cards show the one you pick.",
+   "target": {"name": "accent_choice"}
+  },
+  {
    "title": "A theme of your own",
    "text": "<b>Edit style sheets…</b> opens the Styles page. A sheet you save there under a new name gets a card here.",
    "target": {"name": "edit_style_sheets"}
   },
   {
    "title": "Back to the shipped theme",
-   "text": "<b>Reset to defaults</b> returns to Dark and saves it. Your own style sheets stay.",
+   "text": "<b>Reset to defaults</b> returns to Dark without changes and saves it. Your own style sheets stay.",
    "target": {"name": "reset_defaults"}
   }
  ]

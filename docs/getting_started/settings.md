@@ -35,6 +35,28 @@ light and a dark variant of their own.
 Settings → Theme. Each card is drawn in its own theme.
 ```
 
+**Changes to every theme** on that page lie over whatever theme is in use and stay when you choose
+another one. The cards show them at once.
+
+| Setting | Meaning |
+|---|---|
+| Compact | Rows stand close together; on by default. Off, a field is 20 pixels high instead of 17 and a row takes 24 instead of 19. Also in the menu: *Settings → Compact layout*. |
+| Accent | The colour of the main button, of ticks, of the chosen row and the chosen tab. **Own colour** takes any. |
+| Tint | The colour the greys of windows, fields and tables lean to. |
+| Corners | The radius of fields, buttons and tabs in pixels; 0 is square. |
+| Outlines | A line round fields, tables, lists and tool bars. |
+| Table lines | Lines between the columns of a table. |
+| Shadows | The shadows of floating windows, menus and dialogs. |
+
+A colour gives its hue and its strength, not its brightness, so text keeps its contrast in every
+accent and tint. **Reset changes** brings the themes back as they were made. The settings file keeps
+the changes under `gui.theme_options`; `null` leaves a matter to the theme:
+
+```yaml
+gui:
+  theme_options: {compact: false, corners: 4, accent: "#3d9b5c", tint: null}
+```
+
 **Edit style sheets…** on that page, or the **Styles** destination, edits a theme as a style sheet
 and keeps your own, which then has a card too
 ({doc}`/reference/settings`, `style_sheet`).
@@ -47,6 +69,7 @@ The light theme, with a TCSPC lifetime fit open.
 
 From Python: `from emtk import theme; theme.apply_theme("light")` switches the running window
 without saving; `chisurf.core.settings.theme.choose("light")` also saves it.
+`chisurf.core.settings.theme.change_options(compact=False)` changes every theme and saves that.
 
 ## Fonts
 

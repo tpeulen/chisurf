@@ -68,6 +68,18 @@ gui:
   # Theme of the window when style_sheet is empty or cannot be read: dark, light,
   # classic_dark or classic_light (emtk.theme).
   theme: dark
+  # What you change about every theme (Settings > Theme). compact: rows close
+  # together, false gives them more room. null leaves the rest to the theme:
+  # corners (radius in pixels, 0 is square), accent and tint ("#rrggbb"),
+  # outlines, table_lines and shadows (true or false).
+  theme_options:
+    compact: true
+    corners: null
+    accent: null
+    tint: null
+    outlines: null
+    table_lines: null
+    shadows: null
   # Fonts of the ChiSurf window (Settings > Fonts; emtk.fonts). Per role: a
   # family -- a name, a generic (theme and prose = the faces of the theme,
   # monospace, sans-serif, serif) or a comma-separated fallback chain --, a size

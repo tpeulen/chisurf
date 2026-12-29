@@ -1440,7 +1440,8 @@ class EmtkShellApp(ImApp):
     # ── session menus ─────────────────────────────────────────────────────
 
     def _theme_actions(self) -> list[MenuAction]:
-        """Settings: one checked entry per available style (switch now and keep for next start).
+        """Settings: one checked entry per available style (switch now and keep for next start), and the
+        switches that hold for every style, compact and blur.
 
         Built once per style list and language and kept: the menus are built every frame (menu
         bar, ribbon, shortcut table), and these entries -- whose state is read through their
@@ -1492,6 +1493,23 @@ class EmtkShellApp(ImApp):
 
             return modal_blur()
 
+        def toggle_compact() -> None:
+            if not stored_theme.change_options(compact=not theme.adjustments().compact):
+                _log.warning("the spacing of the rows could not be saved")
+            self.request_frame()
+
+        compact = MenuAction(
+            "style_compact",
+            tr("Compact layout"),
+            toggle_compact,
+            "",
+            "",
+            tr(
+                "Rows stand close together, in every theme. Off: more room in the fields and "
+                "between the rows. Kept for the next start."
+            ),
+            checked=lambda: theme.adjustments().compact,
+        )
         blur = MenuAction(
             "style_modal_blur",
             tr("Blur behind dialogs"),
@@ -1515,7 +1533,7 @@ class EmtkShellApp(ImApp):
                 checked=partial(is_checked, name),
             )
             for name in styles
-        ] + [blur]
+        ] + [compact, blur]
 
     def session_menus(self) -> list[tuple[str, list[MenuAction]]]:
         """*File*, *View* and *Settings* as ``(title, [MenuAction])``; the shortcut table is read from them."""
@@ -1748,6 +1766,10 @@ class EmtkShellApp(ImApp):
             ),
         ]
         theme_actions = self._theme_actions()
+        switches = (
+            "style_compact",
+            "style_modal_blur",
+        )  # of every theme: entries of Settings itself
         settings_menu = [
             MenuAction(
                 "settings_edit",
@@ -1763,9 +1785,9 @@ class EmtkShellApp(ImApp):
                 tr("Themes"),
                 lambda: None,
                 description=tr("Choose the application theme."),
-                children=tuple(a for a in theme_actions if a.key != "style_modal_blur"),
+                children=tuple(a for a in theme_actions if a.key not in switches),
             ),
-            *[a for a in theme_actions if a.key == "style_modal_blur"],
+            *[a for a in theme_actions if a.key in switches],
             MenuAction(
                 "data_loading",
                 tr("Data loading…"),

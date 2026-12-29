@@ -23,6 +23,108 @@
     },
     {
       "type": "panel",
+      "title": "Changes to every theme",
+      "description": "What you want otherwise, whichever theme is in use. The cards above show it too.",
+      "sections": [
+        {
+          "type": "toggle",
+          "attr": "compact",
+          "label": "Compact",
+          "description": "Rows stand close together, so that more of a form, a table or a plot is seen. Off: more room in the fields and between the rows. A distance that a style sheet of your own sets stays as it is."
+        },
+        {
+          "type": "choice",
+          "attr": "accent_choice",
+          "label": "Accent",
+          "options_source": "colour_choices",
+          "description": "Colour of the main button, of ticks, of the chosen row and the chosen tab. Buttons that confirm, warn or delete keep their colours."
+        },
+        {
+          "type": "choice",
+          "attr": "tint_choice",
+          "label": "Tint",
+          "options_source": "colour_choices",
+          "description": "Colour the greys of windows, fields and tables lean to."
+        },
+        {
+          "type": "value",
+          "attr": "accent",
+          "label": "Accent colour",
+          "kind": "color",
+          "hidden_when": {
+            "attr": "accent_choice",
+            "not_equals": "own"
+          },
+          "description": "The accent takes hue and strength of this colour; the brightness stays that of the theme, so that text on it can be read."
+        },
+        {
+          "type": "value",
+          "attr": "tint",
+          "label": "Tint colour",
+          "kind": "color",
+          "hidden_when": {
+            "attr": "tint_choice",
+            "not_equals": "own"
+          },
+          "description": "The greys take the hue of this colour, and a third of its strength; the brightness stays that of the theme."
+        },
+        {
+          "type": "value",
+          "attr": "corners",
+          "label": "Corners",
+          "kind": "float",
+          "decimals": 0,
+          "minimum": -1.0,
+          "maximum": 10.0,
+          "step": 1.0,
+          "style": "spin",
+          "suffix": " px",
+          "special_text": "As the theme",
+          "description": "Radius of the corners of fields, buttons and tabs; 0 is square. Windows and docks are one pixel rounder. One step below 0 is the radius of the theme."
+        },
+        {
+          "type": "choice",
+          "attr": "outlines",
+          "label": "Outlines",
+          "options_source": "switch_choices",
+          "description": "A line round fields, tables, lists and tool bars. As the theme: round the fields in Light, none in Dark."
+        },
+        {
+          "type": "choice",
+          "attr": "table_lines",
+          "label": "Table lines",
+          "options_source": "switch_choices",
+          "description": "Lines between the columns of a table. As the theme: none, but for the classic themes."
+        },
+        {
+          "type": "choice",
+          "attr": "shadows",
+          "label": "Shadows",
+          "options_source": "switch_choices",
+          "description": "Shadows of floating windows, menus and dialogs. As the theme: soft ones."
+        },
+        {
+          "type": "button_row",
+          "buttons": [
+            {
+              "action": "remove_changes",
+              "label": "Reset changes",
+              "enabled_when": "changed",
+              "description": "Every theme as it was made. The chosen theme stays."
+            },
+            {
+              "action": "open_fonts",
+              "label": "Text size and weight…",
+              "description": "Open the Fonts page: face, size and weight of the text, and the magnification of the window."
+            }
+          ]
+        }
+      ],
+      "collapsible": true,
+      "collapsed": false
+    },
+    {
+      "type": "panel",
       "title": "Dialogs",
       "description": "How the window looks while a dialog is open.",
       "sections": [
@@ -42,7 +144,7 @@
         {
           "action": "reset_defaults",
           "label": "Reset to defaults",
-          "description": "The shipped theme, Dark, applied at once and saved."
+          "description": "The shipped theme, Dark, without changes, applied at once and saved."
         },
         {
           "action": "edit_style_sheets",

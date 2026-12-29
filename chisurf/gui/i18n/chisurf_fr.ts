@@ -88521,6 +88521,130 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Semi-bold</source>
             <translation>Demi-gras</translation>
         </message>
+        <message>
+            <source>Changes to every theme</source>
+            <translation>Changements à chaque thème</translation>
+        </message>
+        <message>
+            <source>What you want otherwise, whichever theme is in use. The cards above show it too.</source>
+            <translation>Ce que vous voulez autrement, quel que soit le thème utilisé. Les cartes ci-dessus le montrent aussi.</translation>
+        </message>
+        <message>
+            <source>Compact</source>
+            <translation>Compact</translation>
+        </message>
+        <message>
+            <source>Rows stand close together, so that more of a form, a table or a plot is seen. Off: more room in the fields and between the rows. A distance that a style sheet of your own sets stays as it is.</source>
+            <translation>Les lignes sont serrées, pour voir davantage d'un formulaire, d'un tableau ou d'un graphique. Désactivé : plus de place dans les champs et entre les lignes. Une distance fixée par votre propre feuille de style reste telle quelle.</translation>
+        </message>
+        <message>
+            <source>Accent</source>
+            <translation>Accent</translation>
+        </message>
+        <message>
+            <source>Colour of the main button, of ticks, of the chosen row and the chosen tab. Buttons that confirm, warn or delete keep their colours.</source>
+            <translation>Couleur du bouton principal, des coches, de la ligne choisie et de l'onglet choisi. Les boutons qui confirment, avertissent ou suppriment gardent leurs couleurs.</translation>
+        </message>
+        <message>
+            <source>Tint</source>
+            <translation>Teinte</translation>
+        </message>
+        <message>
+            <source>Colour the greys of windows, fields and tables lean to.</source>
+            <translation>Couleur vers laquelle tendent les gris des fenêtres, des champs et des tableaux.</translation>
+        </message>
+        <message>
+            <source>Accent colour</source>
+            <translation>Couleur d'accent</translation>
+        </message>
+        <message>
+            <source>The accent takes hue and strength of this colour; the brightness stays that of the theme, so that text on it can be read.</source>
+            <translation>L'accent prend la teinte et l'intensité de cette couleur ; la luminosité reste celle du thème, pour que le texte y soit lisible.</translation>
+        </message>
+        <message>
+            <source>Tint colour</source>
+            <translation>Couleur de la teinte</translation>
+        </message>
+        <message>
+            <source>The greys take the hue of this colour, and a third of its strength; the brightness stays that of the theme.</source>
+            <translation>Les gris prennent la teinte de cette couleur et un tiers de son intensité ; la luminosité reste celle du thème.</translation>
+        </message>
+        <message>
+            <source>Corners</source>
+            <translation>Coins</translation>
+        </message>
+        <message>
+            <source>Radius of the corners of fields, buttons and tabs; 0 is square. Windows and docks are one pixel rounder. One step below 0 is the radius of the theme.</source>
+            <translation>Rayon des coins des champs, des boutons et des onglets ; 0 donne des angles droits. Les fenêtres et les panneaux sont arrondis d'un pixel de plus. Un pas sous 0 correspond au rayon du thème.</translation>
+        </message>
+        <message>
+            <source>Outlines</source>
+            <translation>Contours</translation>
+        </message>
+        <message>
+            <source>A line round fields, tables, lists and tool bars. As the theme: round the fields in Light, none in Dark.</source>
+            <translation>Une ligne autour des champs, des tableaux, des listes et des barres d'outils. Comme le thème : autour des champs en Clair, aucune en Sombre.</translation>
+        </message>
+        <message>
+            <source>Table lines</source>
+            <translation>Lignes des tableaux</translation>
+        </message>
+        <message>
+            <source>Lines between the columns of a table. As the theme: none, but for the classic themes.</source>
+            <translation>Lignes entre les colonnes d'un tableau. Comme le thème : aucune, sauf dans les thèmes classiques.</translation>
+        </message>
+        <message>
+            <source>Shadows</source>
+            <translation>Ombres</translation>
+        </message>
+        <message>
+            <source>Shadows of floating windows, menus and dialogs. As the theme: soft ones.</source>
+            <translation>Ombres des fenêtres flottantes, des menus et des dialogues. Comme le thème : douces.</translation>
+        </message>
+        <message>
+            <source>Reset changes</source>
+            <translation>Réinitialiser les changements</translation>
+        </message>
+        <message>
+            <source>Every theme as it was made. The chosen theme stays.</source>
+            <translation>Chaque thème tel qu'il a été conçu. Le thème choisi reste.</translation>
+        </message>
+        <message>
+            <source>Text size and weight…</source>
+            <translation>Taille et graisse du texte…</translation>
+        </message>
+        <message>
+            <source>Open the Fonts page: face, size and weight of the text, and the magnification of the window.</source>
+            <translation>Ouvrir la page Polices : police, taille et graisse du texte, et agrandissement de la fenêtre.</translation>
+        </message>
+        <message>
+            <source>The shipped theme, Dark, without changes, applied at once and saved.</source>
+            <translation>Le thème livré, Sombre, sans changements, appliqué aussitôt et enregistré.</translation>
+        </message>
+        <message>
+            <source>Teal</source>
+            <translation>Bleu canard</translation>
+        </message>
+        <message>
+            <source>Orange</source>
+            <translation>Orange</translation>
+        </message>
+        <message>
+            <source>Violet</source>
+            <translation>Violet</translation>
+        </message>
+        <message>
+            <source>Own colour</source>
+            <translation>Couleur personnelle</translation>
+        </message>
+        <message>
+            <source>Compact layout</source>
+            <translation>Disposition compacte</translation>
+        </message>
+        <message>
+            <source>Rows stand close together, in every theme. Off: more room in the fields and between the rows. Kept for the next start.</source>
+            <translation>Les lignes sont serrées, dans chaque thème. Désactivé : plus de place dans les champs et entre les lignes. Conservé pour le prochain démarrage.</translation>
+        </message>
     </context>
     <context>
         <name>chisurf.emtk.file_places</name>

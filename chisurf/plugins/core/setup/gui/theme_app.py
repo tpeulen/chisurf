@@ -14,7 +14,7 @@ from pathlib import Path
 from emtk import im
 from emtk.app import ImApp
 from emtk.i18n import tr
-from emtk.theme_preview import CARD_SIZE, theme_card
+from emtk.theme_preview import CARD_SIZE, card_size, theme_card
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
@@ -92,6 +92,7 @@ class ThemeSettingsApp(ImApp):
         """The ``theme_cards`` section: one card per theme, the chosen one framed."""
         entries = model.entries()
         columns, card = card_grid(float(width) - 2.0 * CARD_GAP, len(entries))
+        height = card_size()[1]
         current, chosen = model.current, ""
         im.dummy(1.0, CARD_GAP * 0.5)
         left, top = im.get_cursor_screen_pos()
@@ -100,13 +101,13 @@ class ThemeSettingsApp(ImApp):
             im.set_cursor_screen_pos(
                 (
                     left + CARD_GAP + column * (card + CARD_GAP),
-                    top + row * (CARD_SIZE[1] + CARD_GAP),
+                    top + row * (height + CARD_GAP),
                 )
             )
             if theme_card(
                 f"{entry.label}##theme_{entry.name}",
                 entry.look,
-                (card, CARD_SIZE[1]),
+                (card, height),
                 selected=entry.name == current,
             ):
                 chosen = entry.name
@@ -114,7 +115,7 @@ class ThemeSettingsApp(ImApp):
             state.rects[f"theme.{entry.name}"] = self.item_rects[f"theme.{entry.name}"] = rect
             im.set_item_tooltip(self._tooltip(entry, current))
         im.set_cursor_screen_pos(
-            (left, top + math.ceil(len(entries) / columns) * (CARD_SIZE[1] + CARD_GAP))
+            (left, top + math.ceil(len(entries) / columns) * (height + CARD_GAP))
         )
         # After the last card: the theme changes between two frames' worth of cards, never within one.
         if chosen:
