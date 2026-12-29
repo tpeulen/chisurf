@@ -22,7 +22,7 @@ def test_factory_reads_authored_dimensions(tmp_path, monkeypatch):
     """A changed primary declaration reaches the actual factory without a literal override."""
     resource = tmp_path / "gui"
     shutil.copytree(flcs.HERE, resource)
-    path = resource / "flc_2d_emtk.view.json"
+    path = resource / "flc_2d.view.json"
     spec = json.loads(path.read_text())
     spec["window"] = {"width": 1280, "height": 760}
     path.write_text(json.dumps(spec))

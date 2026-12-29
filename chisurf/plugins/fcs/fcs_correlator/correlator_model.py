@@ -129,9 +129,6 @@ class CorrelatorSettingsModel:
         """True when lifetime filters are loaded (species-correlation mode)."""
         return self._lifetime_filters is not None
 
-    def view_spec(self):
-        return load_view_spec(_GUI_DIR / "correlator.view.json")
-
     def get_correlation_settings(self) -> dict:
         return {
             "n_bins": self.n_bins,

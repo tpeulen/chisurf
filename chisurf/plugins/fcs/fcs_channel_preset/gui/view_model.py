@@ -25,7 +25,6 @@ import typing
 from chisurf.core.dataspec import load_view_spec
 
 #: Declarative layout consumed by :meth:`FCSChannelViewModel.view_spec`.
-_VIEW_JSON = pathlib.Path(__file__).with_name("fcs_channel_preset.view.json")
 
 #: Editable keys of a channel-pair record.
 _PAIR_KEYS = ("name", "channel_a", "channel_b", "n_bins", "n_casc", "make_fine")
@@ -452,7 +451,3 @@ class FCSChannelViewModel:
         self.notify("close")
 
     # ── view spec ────────────────────────────────────────────────────
-    def view_spec(self):
-        """Parse the bundled ``view.json`` into a :class:`ModelView`."""
-        spec = json.loads(_VIEW_JSON.read_text(encoding="utf-8"))
-        return load_view_spec(spec)

@@ -13,10 +13,10 @@ REPO = next(p for p in pathlib.Path(__file__).resolve().parents if (p / "pyproje
 SPC = REPO / "test/data/tttr/BH/132/BH_SPC132.spc"
 
 
-def build(out_dir, n_chunks=6, seconds=10.0, *, legacy_seconds=False):
+def build(out_dir, n_chunks=6, seconds=10.0, *, lag_in_seconds=False):
     """Write ``n_chunks`` correlated ``seconds``-long chunks as ``chnk-NNNN.cor`` into *out_dir*; return it.
 
-    ``legacy_seconds`` keeps the lag axis in seconds, the unit chunks written before the switch to ms carry (for the unit-repair tests).
+    ``lag_in_seconds`` keeps the lag axis in seconds, as chunk files of early ChiSurf releases carry it (for the unit tests).
     """
     import tttrlib
 
@@ -34,7 +34,7 @@ def build(out_dir, n_chunks=6, seconds=10.0, *, legacy_seconds=False):
         x, y = np.asarray(correlator.x_axis), np.asarray(correlator.correlation)
         # The TTTR-aware constructor returns seconds; ChiSurf FCS/Kristine uses ms.
         # Reproduce the immutable old wrong-unit oracle only when explicitly requested.
-        if not legacy_seconds:
+        if not lag_in_seconds:
             x = x * 1000.0
         keep = (x > 0) & np.isfinite(y)
         channels = np.asarray(chunk.routing_channels)

@@ -11,8 +11,6 @@ from __future__ import annotations
 import pathlib
 from collections.abc import Callable
 
-_VIEW = pathlib.Path(__file__).with_name("instrument_options.view.json")
-
 #: Field name → default value. These are the instrument constants the plugin uses.
 DEFAULTS: dict[str, float | bool] = {
     # Hellenkamp 2018 nomenclature, matching ``fret.species_decay.Crosstalk``.
@@ -40,11 +38,6 @@ class InstrumentViewModel:
 
     def set_refresh_callback(self, callback: Callable[[], None]) -> None:
         self._refresh = callback
-
-    def view_spec(self):
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW)
 
     def field_changed(self, _value=None) -> None:
         """Any instrument field changed → notify the host (recompute/prepopulate)."""

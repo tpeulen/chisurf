@@ -18,8 +18,7 @@ from .regions import TimeRegions
 
 #: Files the Files step accepts.
 #: Photon-stream inputs: the container first, then the vendor stream files the
-#: container is packed from. Legacy .bst/.bur layouts are reached through the
-#: legacy import/export plugins, never loaded here.
+#: container is packed from. Folders of .bst/.bur files are not loaded here.
 FILE_EXTENSIONS = (".pto", ".spc", ".ht3", ".ptu", ".hdf", ".h5")
 #: The photon files a folder in the Files step stands for (burst lists are added one by one).
 FOLDER_EXTENSIONS = (".spc", ".ht3", ".ptu", ".hdf", ".h5", ".pto")

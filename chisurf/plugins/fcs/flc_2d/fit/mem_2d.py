@@ -35,7 +35,7 @@ from .reproduct import fdc_model
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["solve_mem_2d", "TwoDMEMFitter"]
+__all__ = ["solve_mem_2d"]
 
 
 def solve_mem_2d(
@@ -148,16 +148,3 @@ def solve_mem_2d(
     resid = (model - M) * np.sqrt(W)
     chi2 = float(np.sum(resid**2) / max(n_data * n_data - n_comp, 1))
     return ILTResult2D(P, np.asarray(tau_grid, float), float(offset), model, chi2, float(lam))
-
-
-class TwoDMEMFitter:
-    """Thin object wrapper around :func:`solve_mem_2d` (legacy GUI compatibility)."""
-
-    def __init__(self) -> None:
-        self.logger = logging.getLogger(__name__)
-        self.last_fit_result: ILTResult2D | None = None
-
-    def fit(self, matrix, basis, tau_grid, **kw) -> ILTResult2D:
-        """Run :func:`solve_mem_2d` and cache the result."""
-        self.last_fit_result = solve_mem_2d(matrix, basis, tau_grid, **kw)
-        return self.last_fit_result

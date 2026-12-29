@@ -1,6 +1,6 @@
 """Qt-free model of the 2D-FLCS tool.
 
-:class:`_FlcModel` holds the settings the declarative view edits, the loaded photon
+:class:`FlcModel` holds the settings the declarative view edits, the loaded photon
 stream and IRF, and the results the plots show. Opening a stream, simulating one and
 running the analysis (the lifetime inversion, the L-curve, the species correlation and
 the 1D-MEM) are plain methods; the native emtk app (``gui/app.py``) runs them on a
@@ -41,7 +41,7 @@ def _integers(values: Any) -> np.ndarray:
     return values if values.dtype.kind in "iu" else values.astype(np.int64)
 
 
-class _FlcModel:
+class FlcModel:
     """Settings model consumed by the declarative AutoForm view."""
 
     def __init__(self) -> None:
@@ -131,12 +131,6 @@ class _FlcModel:
         if self.client is None:
             self.client = FlcClient()
         return self.client
-
-    def view_spec(self):
-        """Return the declarative AutoForm view spec."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_GUI_DIR / "flc_2d.view.json")
 
     def spectrum_image(self) -> np.ndarray | None:
         """Return the 2D lifetime-lifetime map."""
@@ -687,9 +681,6 @@ class _FlcModel:
         else:
             self._status(analysis_status)
 
-
-#: The alias the native app and the tests use.
-FlcModel = _FlcModel
 
 #: Scalar settings kept between sessions (attributes of the model).
 PERSISTED_SCALARS = (

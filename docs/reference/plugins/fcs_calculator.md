@@ -190,4 +190,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/fcs/fcs_calculator/`
 - Manifest: {src}`chisurf/plugins/fcs/fcs_calculator/manifest.json`
 - UI spec: {src}`chisurf/plugins/fcs/fcs_calculator/fcs_calculator.view.json`
-- UI spec: {src}`chisurf/plugins/fcs/fcs_calculator/gui/fcs_calculator_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/fcs/fcs_calculator/gui/fcs_calculator.view.json`

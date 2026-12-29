@@ -32,12 +32,6 @@ class LifetimeFcsSimModel:
         self.datasets: list[dict] = []
         self.condition_number = float("nan")
 
-    def view_spec(self):
-        """Return the declarative AutoForm view spec for the parameter form."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_GUI_DIR / "lfcs_sim.view.json")
-
     def run(self) -> list[dict]:
         """Simulate, build filters, and correlate; returns species-pair datasets.
 

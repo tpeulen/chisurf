@@ -28,7 +28,7 @@ from .model import FilterModel
 from .panel import ComponentPanel, FilterPanel, component_spec
 
 HERE = Path(__file__).parent
-SPEC = json.loads((HERE / "filter_emtk.view.json").read_text(encoding="utf-8"))
+SPEC = json.loads((HERE / "filter.view.json").read_text(encoding="utf-8"))
 #: The guide's and the tests' names for the tables (a form records a table under its source).
 #: The names the shared guide.json gives the toolbar actions.
 TOUR_NAMES = {

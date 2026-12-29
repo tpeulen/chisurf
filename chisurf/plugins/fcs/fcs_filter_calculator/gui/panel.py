@@ -1,4 +1,4 @@
-"""The Qt-free view model behind the filter calculator window: what ``filter_emtk.view.json`` reads and calls.
+"""The Qt-free view model behind the filter calculator window: what ``filter.view.json`` reads and calls.
 
 The app owns the worker, the dialogs and the plots; this panel gives the spec forms the model's fields, the tables
 (components, detectors, instrument, per-detector ranges, auto-fit parameters) as records, and the actions.

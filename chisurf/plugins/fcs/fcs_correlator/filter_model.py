@@ -146,9 +146,6 @@ class FilterSettingsModel:
         data["sections"] = prune(data["sections"])
         return data
 
-    def view_spec(self):
-        return load_view_spec(self.view_spec_dict())
-
     # -- live update ---------------------------------------------------------
 
     def on_param_changed(self, value=None) -> None:

@@ -75,8 +75,6 @@ __all__ = [
     "species_correlation",
     "rate_matrix_kinetics",
     "global_lifetime_mem",
-    "correlate_tttr",
-    "fit_tikhonov_2d",
     "fit_mem_2d",
     "fit_gaussian_components",
     "search_irf_rise",
@@ -407,30 +405,6 @@ def two_d_fdc_scan(
     return {"matrices": mats, "dT_ticks": lags}
 
 
-# keep the historical name as a thin alias
-def correlate_tttr(
-    macro_times,
-    micro_times,
-    dT=0.1,
-    ddT=0.05,
-    tMin=1.0,
-    tMax=12.0,
-    logt_imax=100,
-    progress_callback=None,
-) -> dict[str, np.ndarray]:
-    """Build a 2D-FDC matrix (deprecated alias for :func:`two_d_fdc`)."""
-    return two_d_fdc(
-        macro_times,
-        micro_times,
-        dT=dT,
-        ddT=ddT,
-        tMin=tMin,
-        tMax=tMax,
-        logt_imax=logt_imax,
-        progress_callback=progress_callback,
-    )
-
-
 def _rebin_square(matrix: np.ndarray, target: int) -> tuple[np.ndarray, int]:
     """Block-sum a square matrix down to about ``target`` bins; return (matrix, factor)."""
     n = matrix.shape[0]
@@ -509,13 +483,6 @@ def two_d_spectrum(
         tau_grid=tau_grid,
     )
     return ilt_2d(M2, E, tau, method=method, reg=reg)
-
-
-# alias requested by the manifest / older callers
-def fit_tikhonov_2d(matrix, time_axis_ns, **kw) -> ILTResult2D:
-    """Alias for :func:`two_d_spectrum` with ``method='tikhonov'``."""
-    kw.setdefault("method", "tikhonov")
-    return two_d_spectrum(matrix, time_axis_ns, **kw)
 
 
 def fit_mem_2d(matrix, time_axis_ns, **kw) -> ILTResult2D:

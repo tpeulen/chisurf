@@ -35,7 +35,7 @@ from .kinetics import (
     make_generator_matrix,
 )
 from .mem_1d import OneDMEMResult, mi_prior, solve_mem_1d
-from .mem_2d import TwoDMEMFitter, solve_mem_2d
+from .mem_2d import solve_mem_2d
 
 __all__ = [
     "build_exp_basis",
@@ -54,7 +54,6 @@ __all__ = [
     "mi_prior",
     "OneDMEMResult",
     "solve_mem_2d",
-    "TwoDMEMFitter",
     "fit_rate_matrix",
     "make_generator_matrix",
     "equilibrium_populations",
