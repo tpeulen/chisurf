@@ -37,14 +37,15 @@ wf = BurstWorkflow.demo()
 handle = wf.register("multispot_measurement.ptu")
 per_spot = {}
 for spot, (g_ch, r_ch) in enumerate(spot_channel_pairs):   # e.g. [((0,), (8,)), ((1,), (9,)), ...]
-    bursts = wf.select_bursts(handle, setup=Setup.from_channels(green=g_ch, red=r_ch))
+    # the keyword is the detector's name; G|G and R|G are the names .bva() and .two_cde() look for
+    bursts = wf.select_bursts(handle, setup=Setup.from_channels(**{"G|G": g_ch, "R|G": r_ch}))
     per_spot[spot] = bursts.h2mm(states=(1, 2)).fret      # or .bva(), .two_cde()
 
 # shared-model fit across spots (populations common, fractions per spot)
 ```
 
 There is no dedicated multispot window: in the GUI, each spot is a detector pair defined
-under the channel definitions of **Burst Selection** (one search per pair), and the
+in the panel **Detector setup** of **Burst Selection** (one search per pair), and the
 per-spot histograms are compared or fitted globally afterwards. Multispot files that
 keep each spot in a photon group of its own (`/photon_data0`, `/photon_data1`, … in
 Photon-HDF5) are not read: the reader takes `/photon_data` only, and opening such a file names the

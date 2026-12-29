@@ -30,9 +30,10 @@ rather than failing later.
 
 ## Doing it
 
-1. Open ndX from ChiSurf (or start it with `--chisurf-rpc host:port`). Without a
+1. Open ndX from ChiSurf (*Tools → Views → ndX*, or **Open in ndX** in Burst Selection, which
+   brings the bursts of the run with it; or start ndX with `--chisurf-rpc host:port`). Without a
    connection there is nothing to send *to*, and the menu says exactly that.
-2. Load a burst table with photon provenance — **File → Import →
+2. Load a burst table with photon provenance — in ndX **File → Import →
    Analysis-Folder** (Ctrl+I) on a Seidel-style folder whose `bi4_bur/` holds
    the `.bur` files, or bursts computed in the trace browser.
 3. Draw a gate on the 2-D histogram, or add one in the selection table.

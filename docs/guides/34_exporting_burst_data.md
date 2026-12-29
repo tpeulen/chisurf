@@ -29,8 +29,8 @@ other tools. Three levels are common:
 
 Every burst step writes its result as a **run into the measurement's `.pto`**:
 the burst search, BVA, 2CDE, the lifetime fits, H2MM, burst FCS, fusion. Nothing
-writes a `bv4/`, `2c4/`, `bh4/` … companion folder any more, and the burst search
-writes no `.bur` table either — on a vendor file (`.spc`, `.ptu`, …) its container
+writes a `bv4/`, `2c4/`, `bh4/` … companion folder, and the burst search
+writes no `.bur` table — on a vendor file (`.spc`, `.ptu`, …) its container
 simply sits beside the measurement, and every later step reads the bursts back out
 of a container. When an older tool
 (ndX's folder reader, the Seidel/Margarita software, ALEX-Suite-era scripts) needs
