@@ -26,7 +26,13 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, layout_spec, tool_header, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    begin_with_margin,
+    layout_spec,
+    tool_header,
+    window_size,
+)
 
 from .model import UpdaterModel
 from .package_app import PackagePanel
@@ -152,7 +158,7 @@ class UpdaterApp(RestsWhenIdle, ImApp):
         self.form.rects.clear()
         im.set_next_window_pos(vp.pos, im.Cond.ALWAYS)
         im.set_next_window_size(vp.size, im.Cond.ALWAYS)
-        if im.begin("ChiSurf Updater", box):
+        if begin_with_margin("ChiSurf Updater", box):
             self._toolbar()
             im.begin_disabled(model.dialog_blocks)
             draw_sections(self.panels[_UPDATER]["sections"], model, self.form, titles=True)

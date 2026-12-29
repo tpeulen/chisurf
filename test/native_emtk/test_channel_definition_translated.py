@@ -44,7 +44,8 @@ def test_table_buttons_and_sections_are_translated_and_not_clipped(language, tmp
             painter = RecordingPainter()
             for _ in range(3):
                 painter = RecordingPainter()
-                app.draw(painter, 0.0, 0.0, 800.0, 600.0)
+                # high enough for all sections: this is about the words, not about scrolling
+                app.draw(painter, 0.0, 0.0, 800.0, 1000.0)
             # a section header is drawn behind its fold triangle
             shown = {text.strip().lstrip("▼▶").strip() for text in painter.strings}
             missing = EXPECTED[language] - shown

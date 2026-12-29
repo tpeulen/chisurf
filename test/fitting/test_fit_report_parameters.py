@@ -102,3 +102,20 @@ def test_a_global_run_refreshes_the_chi2_its_local_fits_list():
     assert after[1] > 2 * before[1]  # the global run did move the slow curve off its own optimum
     for member, value in zip(members, after):
         assert member.__dict__["_last_chi2r"] == pytest.approx(value, rel=1e-6)
+
+
+def test_the_columns_of_the_table_stand_under_their_titles():
+    from chisurf.core.fitting.parameter import FittingParameter, parameter_table
+
+    first = FittingParameter(name="a_name_longer_than_its_column", value=0.99998, fixed=True)
+    second = FittingParameter(name="td", value=0.025337)
+    second.link = first
+    text = parameter_table([("1:a_name_longer_than_its_column", first), ("2:td", second)])
+    header, *rows = text.splitlines()
+    assert len(rows) == 2
+    starts = [header.index(title) for title in ("Value", "Error", "Source", "Link")]
+    for row in rows:
+        for start in starts[:2]:
+            assert row[start - 1] == " " and row[start] != " ", text
+    assert rows[1].index("→") == starts[3], text
+    assert not any(line.endswith(" ") for line in text.splitlines())

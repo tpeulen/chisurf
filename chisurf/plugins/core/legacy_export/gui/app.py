@@ -17,7 +17,13 @@ from emtk.dialog_window import DialogWindow
 from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 
-from chisurf.plugins.emtk_layout import action_button, captioned, path_line, tool_header
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    begin_with_margin,
+    captioned,
+    path_line,
+    tool_header,
+)
 
 from .. import core
 
@@ -176,6 +182,18 @@ class LegacyExportApp(ImApp):
 
     # -- drawing ------------------------------------------------------------------ #
     def _render(self) -> None:
+        """One frame: the page in a window with the margin a dock has, then the help and the guide."""
+        vp = im.get_main_viewport()
+        box = (*vp.pos, *vp.size)
+        choosing = self.dialog is not None
+        if begin_with_margin("##legacy_export", box):
+            self._page()
+        im.end()
+        if not choosing:  # the file chooser is modal: no help and no guide over it
+            self.help_window.draw(box)
+            self.tour.draw(*vp.size)
+
+    def _page(self) -> None:
         m = self.model
         tool_header(
             self,
@@ -301,10 +319,6 @@ class LegacyExportApp(ImApp):
             im.text_wrapped(m.status)
             for path in m.written[-8:]:
                 im.text_disabled(path)
-
-        vp = im.get_main_viewport()
-        self.help_window.draw((*vp.pos, *vp.size))
-        self.tour.draw(*vp.size)
 
 
 def make_app() -> LegacyExportApp:

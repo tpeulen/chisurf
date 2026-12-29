@@ -1192,32 +1192,7 @@ class Fit(cs.core.base.Base):
         # which fixed-point prints as a 180-digit line
         shown = f"{chi2r:.4f}" if chi2r == 0 or 1e-3 <= abs(chi2r) < 1e5 else f"{chi2r:.4e}"
         s = f"chi2r={shown}  range={self.xmin}..{self.xmax}\n\n"
-        s += f"  {'Name':<12s}  {'Value':<11s}  {'Error':<13s}  {'Source'}  {'Link'}\n"
-        for label, p in reported_parameters(self.model):
-            if not isinstance(p, cs.core.fitting.parameter.FittingParameter):
-                continue
-            if getattr(p, "is_output", False):
-                continue
-            val = f"{p.value:.5g}"
-            if p.fixed:
-                s += f"  {label:<12s}  {val:<11s}  fixed"
-            else:
-                try:
-                    ee = p.error_estimate
-                    if isinstance(ee, float) and math.isfinite(ee):  # nan: never estimated
-                        rel = abs(ee / (p.value + 1e-12) * 100.0)
-                        err = f"±{ee:.3g}({rel:.1f}%)"
-                        src = "sp" if p.scan_result is not None else "cov"
-                    else:
-                        err = "±N/A"
-                        src = ""
-                except Exception:
-                    err = "±N/A"
-                    src = ""
-                s += f"  {label:<12s}  {val:<11s}  {err:<13s}  {src:<6s}"
-            if p.is_linked and p.link is not None:
-                s += f"  →{p.link.name}"
-            s += "\n"
+        s += cs.core.fitting.parameter.parameter_table(reported_parameters(self.model))
         s += self._prior_posterior_report()
         return s
 

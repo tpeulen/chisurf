@@ -10,7 +10,7 @@ import numpy as np
 import chisurf.core.curve
 import chisurf.core.parameter
 from chisurf import typing
-from chisurf.core.fitting.parameter import FittingParameterGroup
+from chisurf.core.fitting.parameter import FittingParameterGroup, parameter_table
 
 #: Held while a caller moves live models' parameters away from the values they
 #: show and back (finite-difference curvature, chi2 scans), and while a project
@@ -130,7 +130,7 @@ class Model(FittingParameterGroup, metaclass=abc.ABCMeta):
         import inspect
         import pathlib
 
-        from chisurf.core.fitting.parameter import FittingParameterGroup
+        from chisurf.core.fitting.parameter import FittingParameterGroup, parameter_table
         from chisurf.core.models import view_spec as _vs
 
         # Resolve ``view_spec_file`` relative to the module of the class that
@@ -404,34 +404,8 @@ class Model(FittingParameterGroup, metaclass=abc.ABCMeta):
     def __str__(self):
         """Return a readable summary of model parameters with uncertainty and links."""
         s = f"Model: {self.name}\n\n"
-        s += f"  {'Name':<12s}  {'Value':<11s}  {'Error':<13s}  {'Source'}  {'Link'}\n"
         pd = self.parameters_all_dict
-        for k in sorted(pd.keys()):
-            p = pd[k]
-            if not isinstance(p, chisurf.core.fitting.parameter.FittingParameter):
-                continue
-            if getattr(p, "is_output", False):
-                continue
-            val = f"{p.value:.5g}"
-            if p.fixed:
-                s += f"  {p.name:<12s}  {val:<11s}  fixed"
-            else:
-                try:
-                    ee = p.error_estimate
-                    if isinstance(ee, float):
-                        rel = abs(ee / (p.value + 1e-12) * 100.0)
-                        err = f"±{ee:.3g}({rel:.1f}%)"
-                        src = "sp" if p.scan_result is not None else "cov"
-                    else:
-                        err = "±N/A"
-                        src = ""
-                except Exception:
-                    err = "±N/A"
-                    src = ""
-                s += f"  {p.name:<12s}  {val:<11s}  {err:<13s}  {src:<6s}"
-            if p.is_linked and p.link is not None:
-                s += f"  →{p.link.name}"
-            s += "\n"
+        s += parameter_table((pd[k].name, pd[k]) for k in sorted(pd.keys()))
         return s
 
 

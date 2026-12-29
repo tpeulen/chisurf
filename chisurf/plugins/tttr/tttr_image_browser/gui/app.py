@@ -39,7 +39,13 @@ from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.plot_ink import readable
-from chisurf.plugins.emtk_layout import cap_widths, group_by_width, tool_header, window_size
+from chisurf.plugins.emtk_layout import (
+    begin_with_margin,
+    cap_widths,
+    group_by_width,
+    tool_header,
+    window_size,
+)
 
 from .model import ImageBrowserModel, MosaicLoader
 
@@ -383,7 +389,7 @@ class TTTRImageBrowserApp(ImApp):
         self.tour.draw(width, height)
 
     def _window(self, name: str, box: tuple, body: Any) -> None:
-        if im.begin(name, box, _window_flags()):
+        if begin_with_margin(name, box, _window_flags()):
             body()
         im.end()
 

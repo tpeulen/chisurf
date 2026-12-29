@@ -564,18 +564,22 @@ def stack(key: str, panels: list, weights: list, state: dict, gap: float = 8.0) 
 
     *state* is page state: ``"weights"`` (as dragged) and ``"user_sized"`` (once a bar was
     moved). A panel dragged below :data:`COLLAPSED` pixels is folded away -- its bar stays, so
-    it can be dragged back.
+    it can be dragged back. The plots of all panels begin and end at the same x, however wide
+    the numbers beside their y axes are.
     """
-    from emtk import im
+    from emtk import im, implot
     from emtk.flags import Axis
 
     weights_now = state.get("weights")
     if not weights_now or len(weights_now) != len(panels):
         weights_now = state["weights"] = [float(w) for w in weights]
     width, height = im.get_content_region_avail()
-    usable = max(height - gap * (len(panels) - 1), 1.0)
+    # a bar stands between two panels with the theme's space above and below it
+    space = gap + 2.0 * float(im.get_style().item_spacing[1])
+    usable = max(height - space * (len(panels) - 1), 1.0)
     total = sum(weights_now) or 1.0
     heights = [usable * w / total for w in weights_now]
+    aligned = implot.begin_aligned_plots(f"##{key}-aligned")
     for index, panel in enumerate(panels):
         h = heights[index]
         if h >= COLLAPSED:
@@ -592,6 +596,8 @@ def stack(key: str, panels: list, weights: list, state: dict, gap: float = 8.0) 
                 weights_now[index + 1] = b / usable * total
                 heights[index + 1] = b
                 state["user_sized"] = True
+    if aligned:
+        implot.end_aligned_plots()
 
 
 #: A stacked panel shorter than this (pixels) is folded away.

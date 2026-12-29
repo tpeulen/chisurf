@@ -22,7 +22,12 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.core.project.link_repair import LinkRepairModel, ProjectFileSource
 from chisurf.emtk.background_build import BackgroundBuild
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    begin_with_margin,
+    tool_header,
+    window_size,
+)
 
 HERE = Path(__file__).resolve().parent
 
@@ -173,7 +178,7 @@ class ProjectDataApp(ImApp):
         self._requests()
         vp = im.get_main_viewport()
         box = (*vp.pos, *vp.size)
-        im.begin(tr("Project data"), box)
+        begin_with_margin(tr("Project data"), box)
         tool_header(
             self,
             example=self.load_example,

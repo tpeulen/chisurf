@@ -2635,6 +2635,13 @@ def run_one(plugin_id, mode, variant=None):
                 if not fresh:
                     seed_workspace(plugin_id, scratch, result)
                 _guards(stack, result)
+                # The look, as chisurf.emtk.main_app.main sets it before the first window: a tool
+                # that is no ImApp (ndxplorer, ebFRET) does not apply a theme by itself.
+                from chisurf.core.settings import fonts as stored_fonts
+                from chisurf.core.settings import theme as stored_theme
+
+                stored_fonts.apply_stored()
+                stored_theme.apply_stored()
                 with warnings.catch_warnings(record=True):
                     warnings.simplefilter("always")
                     if VARIANT.get("compute"):

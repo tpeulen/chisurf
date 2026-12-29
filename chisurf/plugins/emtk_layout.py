@@ -342,6 +342,16 @@ def action_button(
     return pressed and enabled
 
 
+def open_menu_below(name: str) -> None:
+    """Open the menu *name* under the item drawn last, over everything else in the window.
+
+    Draw it with ``im.begin_popup(name)`` and ``im.menu_item`` rows. ``im.open_popup`` is for a question
+    that belongs in the page: its contents are laid out in place, and a bar one row high cuts them off.
+    """
+    left, top, _width, height = im.get_item_rect()
+    im.get_current_context().open_context_popup(name, (left, top + height))
+
+
 def sound_toggle(enabled: bool, *, available: bool = True, shortcut: str | None = None) -> bool:
     """Draw the shared Sound toggle; True on the frame it is clicked (the caller flips its own state).
 
@@ -846,6 +856,7 @@ __all__ = [
     "group_by_width",
     "icon_label",
     "labelled",
+    "open_menu_below",
     "layout_spec",
     "sound_toggle",
     "tool_header",

@@ -363,6 +363,63 @@ def test_the_data_panel_takes_the_golden_share():
         assert acorr == pytest.approx(wres, abs=1e-6)
 
 
+@pytest.mark.parametrize("theme_name", ["dark", "classic_dark"])
+def test_the_panel_stack_fits_its_window_in_every_theme(theme_name):
+    """The panels, the bars and the theme's space between them end where the window ends.
+
+    The space was left out, and the title of the time axis was cut off at the bottom.
+    """
+    from emtk import im, theme
+    from emtk.testing import Driver
+
+    from chisurf.emtk.fit_pages.pages import native
+
+    ends: list = []
+
+    class _Pane:
+        def draw(self, size):
+            ends.append(im.get_cursor_screen_pos()[1] + size[1])
+            im.dummy(size)
+
+    def gui():
+        im.begin("w", (0.0, 0.0, 400.0, 500.0), im.WindowFlags.NO_TITLE_BAR)
+        x, y = im.get_cursor_screen_pos()
+        room.append(y + im.get_content_region_avail()[1])
+        native.stack("s", [_Pane(), _Pane(), _Pane()], [1.0, 1.0, 3.0], {})
+        im.end()
+
+    room: list = []
+    before = theme.current_theme()
+    try:
+        driver = Driver(gui, (400, 500))
+        theme.apply_theme(theme_name)
+        driver.frame(3)
+        assert ends[-1] <= room[-1] + 0.01
+        assert ends[-1] >= room[-1] - 6.0, "the window is used to its end"
+    finally:
+        theme.apply_theme(before)
+
+
+def test_the_three_plots_begin_and_end_at_the_same_x():
+    """They share the time axis: a residual stands above its data point."""
+    import emtk
+    from emtk.testing import RecordingPainter
+
+    from test.gui.tcspc_fixtures import _simulated_fit
+
+    plot = LinePlot(_simulated_fit())
+    plot.update()
+    io, storage = emtk.IO(), {}
+    for _ in range(4):
+        with emtk.frame(RecordingPainter(), (0, 0, 800, 600), io=io, storage=storage):
+            emtk.begin("w")
+            plot.emtk_draw(None)
+            emtk.end()
+    boxes = [panel.box for panel in plot.panels.values()]
+    assert len(boxes) == 3
+    assert len({(round(x, 1), round(x + w, 1)) for x, _y, w, _h in boxes}) == 1, boxes
+
+
 def test_the_panel_stack_remembers_a_dragged_split():
     """A split the user dragged is saved with the project and restored."""
     from test.gui.tcspc_fixtures import _simulated_fit

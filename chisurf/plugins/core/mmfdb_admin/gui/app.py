@@ -33,7 +33,12 @@ from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.node_editor.control import GraphControl, NodeContentRenderer
 from chisurf.emtk.node_editor.document import GraphDocument
 from chisurf.emtk.side_rail import SideRail
-from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    begin_with_margin,
+    window_size,
+)
 
 from .native.model import AdminModel
 from .native.provenance import ProvenancePanel
@@ -199,7 +204,7 @@ class MMFDBAdminApp(ImApp):
     # ── menu bar and toolbar ───────────────────────────────────────────
     def _draw_top(self, width: float) -> None:
         model = self.model
-        im.begin("##mmfdb_top", (0.0, 0.0, width, self.top_h))
+        begin_with_margin("##mmfdb_top", (0.0, 0.0, width, self.top_h))
         if im.begin_main_menu_bar():
             if im.begin_menu("File"):
                 for label, action, tip in (
@@ -312,7 +317,7 @@ class MMFDBAdminApp(ImApp):
     def _draw_rail(self, box) -> None:
         model = self.model
         x, y, w, h = box
-        im.begin("##mmfdb_rail", box)
+        begin_with_margin("##mmfdb_rail", box)
         if self.rail.folded:
             for kind, value in model.rail():
                 if kind == "panel":
@@ -360,7 +365,7 @@ class MMFDBAdminApp(ImApp):
     # ── status bar ─────────────────────────────────────────────────────
     def _draw_status(self, box) -> None:
         model = self.model
-        im.begin("##mmfdb_status", box)
+        begin_with_margin("##mmfdb_status", box)
         status = model.status if not model.busy else "Working..."
         column = max(160.0, box[2] * 0.36)
         # Cut to its column: a long status (an exported path) ran under Back and Next.
@@ -407,7 +412,7 @@ class MMFDBAdminApp(ImApp):
         key = model.selected
         panel = model.current
         x, y, w, h = box
-        im.begin("##mmfdb_panel", box)
+        begin_with_margin("##mmfdb_panel", box)
         im.text_unformatted(model.panel_name(key))
         im.same_line()
         description = model.panel_description(key)
