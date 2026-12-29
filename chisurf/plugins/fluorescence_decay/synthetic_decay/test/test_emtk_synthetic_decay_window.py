@@ -224,8 +224,14 @@ def test_add_and_remove_buttons_edit_both_tables(app):
         "tau": 2.0,
     }
     app.model.selected_row = 2
+    draw(app)
     click(app, app.form.rects["remove_row"])
     assert len(app.model.spectrum_rows) == 2
+    x, y, _, _ = app.form.tables["spectrum_records"].control._body_box
+    click(app, (x, y, 40.0, 16.0))  # a click on the first row selects it
+    click(app, app.form.rects["remove_row"])
+    assert app.model.spectrum_rows == [{"amp": 1.0, "tau": 4.0}]
+    click(app, app.form.rects["add_row"])
     app.model.spectrum_rows = app.model.spectrum_rows[:1]
     app.model.selected_row = 0
     click(app, app.form.rects["remove_row"])
@@ -233,6 +239,7 @@ def test_add_and_remove_buttons_edit_both_tables(app):
     click(app, app.form.rects["add_rotation_row"])
     assert app.model.rotation_rows[-1] == {"b": 0.1, "rho": 2.0}
     app.model.selected_rotation_row = 1
+    draw(app)
     click(app, app.form.rects["remove_rotation_row"])
     assert len(app.model.rotation_rows) == 1
 

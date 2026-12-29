@@ -102,14 +102,24 @@ class SyntheticDecayModel:
         except (TypeError, ValueError):
             pass
 
+    @staticmethod
+    def _selected_index(selected: Any, rows: list) -> int:
+        """The index of the selected row, -1 for none; a table hands over the row itself."""
+        if not isinstance(selected, dict):
+            return int(selected)
+        for index, row in enumerate(rows):
+            if row is selected:
+                return index
+        return rows.index(selected) if selected in rows else -1
+
     def enabled(self, name: str) -> bool:
         """Whether a control can be used now (removing needs a row, and one lifetime stays)."""
         if name == "remove_row":
-            return len(self.spectrum_rows) > 1 and 0 <= int(self.selected_row) < len(
-                self.spectrum_rows
-            )
+            index = self._selected_index(self.selected_row, self.spectrum_rows)
+            return len(self.spectrum_rows) > 1 and 0 <= index < len(self.spectrum_rows)
         if name == "remove_rotation_row":
-            return 0 <= int(self.selected_rotation_row) < len(self.rotation_rows)
+            index = self._selected_index(self.selected_rotation_row, self.rotation_rows)
+            return 0 <= index < len(self.rotation_rows)
         return True
 
     def add_row(self) -> None:
@@ -117,9 +127,10 @@ class SyntheticDecayModel:
         self._refresh_fields()
 
     def remove_row(self) -> None:
-        idx = int(self.selected_row)
+        idx = self._selected_index(self.selected_row, self.spectrum_rows)
         if 0 <= idx < len(self.spectrum_rows) and len(self.spectrum_rows) > 1:
             self.spectrum_rows.pop(idx)
+            self.selected_row = -1
             self._refresh_fields()
 
     # -- rotation spectrum (anisotropy) table -----------------------------
@@ -137,9 +148,10 @@ class SyntheticDecayModel:
         self._refresh_fields()
 
     def remove_rotation_row(self) -> None:
-        idx = int(self.selected_rotation_row)
+        idx = self._selected_index(self.selected_rotation_row, self.rotation_rows)
         if 0 <= idx < len(self.rotation_rows):
             self.rotation_rows.pop(idx)
+            self.selected_rotation_row = -1
             self._refresh_fields()
 
     def set_polarization(self, value: Any) -> None:
