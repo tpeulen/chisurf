@@ -78,13 +78,16 @@ the histogram of photon counts), {ref}`concept-fcs-saturation`.
 (intro-fcs-path)=
 ## The path through the program
 
-1. **Correlate.** *Spectroscopy → Correlation → FCS* turns a photon file into
-   correlation curves with error bars ({doc}`/guides/09_diffusion_fcs`,
-   {doc}`/manual/correlator`). Curves from a hardware correlator or another
-   program are read directly in the **Read data** dock with *Experiment* `FCS`
-   ({doc}`/reference/file_formats/fcs_files`).
+1. **Correlate.** Drop the photon file on the ChiSurf window and open
+   *Spectroscopy → Correlation → FCS*. The tool turns the file into a
+   correlation curve with error bars and adds it to **Datasets**
+   ({doc}`/guides/75_fcs_toolbox`, {doc}`/manual/correlator`). A curve from a
+   hardware correlator or another program is read in the **Read data** dock:
+   **Experiment** `FCS`, **File type** the format of that program
+   ({doc}`/reference/file_formats/fcs_files`). The lag time is in ms.
 2. **Fit.** Select the curve in **Datasets**, choose a model, press
-   **Add fit** and **Fit** ({doc}`/manual/fit_of_a_fcs_curve`). The first
+   **Add fit** and **Fit** ({doc}`/guides/09_diffusion_fcs`,
+   {doc}`/manual/fit_of_a_fcs_curve`). The first
    fit of the {ref}`first hour <first-hour-first-fit>` is exactly this.
 3. **Calibrate.** Fit the reference dye, then convert diffusion times and
    numbers into diffusion coefficients and concentrations
