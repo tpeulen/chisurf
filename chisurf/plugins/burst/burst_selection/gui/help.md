@@ -32,8 +32,8 @@ closes when the rate falls back.
 *m*/*T* is **one fixed threshold for the whole measurement**. Set *T* so that
 *m*/*T* is several times the background rate (about six times is common), and
 check it again when the background or the laser power drifts over a long
-acquisition. **Max-tree**, **Kalman**, **Bayesian changepoint (BOCPD)** and
-**Bayesian Blocks** in the same list have no global rate threshold; they
+acquisition. **Max-tree (threshold-free)**, **Kalman (rate change)**, **Bayesian changepoint (BOCPD)** and
+**Bayesian Blocks (optimal segmentation)** in the list **Search** have no global rate threshold; they
 follow the local rate.
 
 **Search detectors** selects the photons that drive burst detection. Check one
