@@ -106,7 +106,7 @@ tools are therefore not in its menus:
 |---|---|
 | Acquisition | needs the instruments |
 | Terminal, HydroPro | start other programs |
-| FRET Docking & Screening | its library does not run in a browser |
+| Docking & Screening | its library does not run in a browser |
 | MMFDB (measurement database), Switch User, User Editor, Spectra Downloader, Light Path Simulator | need the database |
 | Microtime Shifter | not yet adapted |
 | Updates & Packages | the page is always the current version |
