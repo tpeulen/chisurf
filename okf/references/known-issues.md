@@ -4,6 +4,23 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## The Project Browser opens a project past the main window (found 2026-12-29)
+
+status: open — read in the code, not tried. It can cost a user unsaved work.
+
+*Open / Restore* in the Project Browser asks nothing when the open project has unsaved changes, and the main window does not
+learn that another project is open: it keeps the name, the file and the database identity of the former one. *Save Project*
+(Ctrl+S) then writes the restored project over the former file, or as a new version of the former database project.
+
+What to do until then: save first, and save under a new name (*Export Project…*) after a restore.
+
+**Where to pick this up.** The browser keeps its own document at the `chisurf` module (`current_context`,
+`_project_document`, `_publish_current` in `chisurf/plugins/core/project_browser/gui/model.py`) and asks a function
+`_guard_project_transition` that nothing provides (`gui/app.py`, `open_selected`). The main window has both:
+`chisurf.emtk.main_app.active_shell().project` with `guard(then)` and `document` (`chisurf/emtk/shell_session.py`). Let the
+browser call `guard` before it fetches the version, and adopt the identity in that document. The *file* branch of
+`save_remote` in the same model asks for `_save_project_snapshot`, which nothing provides either: it always fails.
+
 ## A project does not keep the plot settings, the panel split and the zoom (found 2026-12-29)
 
 status: open — with the owner. Nothing of the science is lost: data, fits, parameters, links and the current fit come back.
