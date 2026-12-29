@@ -116,8 +116,8 @@ suspicious of.
 ## The parameters, in the order that matters
 
 These are the arguments of the photon library's `hdbscan`. ndX exposes the first two;
-its panel starts at `min_samples` = 5 and `min_cluster_size` = 50 (the library defaults
-are 5 and `min_cluster_size`).
+its panel starts at `min_samples` = 5 and `min_cluster_size` = 50 (the library itself
+starts at `min_cluster_size` = 5 and sets `min_samples` to `min_cluster_size`).
 
 | Parameter | What it decides |
 |---|---|
