@@ -4,9 +4,8 @@ status: current
 group: subsystems
 updated: 2026-09-03
 type: Subsystem
-description: 'ChiSurf shows graphs in four places: the lightpath simulator''s optical
-  path, MMFDB''s provenance DAG, the AutoForm section, and the standalone demo. All
-  four are drawn by one editor, and since 2026-09-'
+description: 'One graph control, drawn by emtk, for the light path, Global View, the provenance
+  graph of MMFDB and the PTO inspector: the document, the control, the port numbers and the zoom.'
 tags:
 - subsystems
 timestamp: '2026-10-06T22:45:08+02:00'
@@ -14,57 +13,29 @@ timestamp: '2026-10-06T22:45:08+02:00'
 
 # The node editor
 
-ChiSurf shows graphs in four places: the lightpath simulator's optical path,
-MMFDB's provenance DAG, the AutoForm `node_graph` section, and the standalone
-demo (`python -m chisurf.gui.widgets.node_editor`). All four are drawn by one
-editor, and since 2026-09-03 that editor is
-[emtk](../plugins/chimol-emtk.md) end to end. The PyQt `QGraphicsScene` editor it grew out
-of is **deleted** — `editor.py`, `scene.py`, `view.py`, the graphics items, the
-read-only `NodeViewerWidget`, the timeline/side-panel chrome, the eval modules
-and the theme layer are gone; nothing imports them.
+ChiSurf shows graphs in the light path simulator, in Global View, in MMFDB Admin (where a record comes
+from) and in the PTO inspector. All of them are drawn by one control on [emtk](../plugins/chimol-emtk.md),
+in `chisurf/emtk/node_editor/`:
 
-## What there is now
+* **Document** (`document.py`): the graph as a plain object, written as schema v1.
+* **Node types** (`registry.py`, `model.py`) and the check of a graph (`validation.py`).
+* **Control** (`control.py`): `GraphControl` draws the document through `emtk.nodes` and turns what the user
+  does into edits; `NodeContentRenderer` draws what stands inside a node.
+* **Look** (`style_settings.py`): what *Settings ▸ Plots* says about graphs.
 
-Three layers in `chisurf/gui/widgets/node_editor/`, only the last of which
-imports Qt:
+| window | adds |
+|---|---|
+| Light path simulator | a double click in the palette makes a node; the beam path inside the nodes |
+| Global View | `on_link` / `on_unlink`: the fit model decides whether a link is allowed; discs and squares (`MARK_SHAPES`) |
+| MMFDB Admin, PTO inspector | nothing: they only show |
 
-* **Document** (`document.py`) — the graph as a plain object, serialising to
-  the schema v1 in `json_schema.md`.
-* **Control** (`emtk_control.py`) — `GraphControl` draws the document through
-  `emtk.nodes` and turns events into edits; `NodeContentRenderer` draws node
-  bodies. Qt-free, so the editor's behaviour is testable headlessly
-  (`test/test_node_editor_emtk.py`).
-* **Widget** (`widget.py`) — `NodeGraphWidget`, the class consumers
-  instantiate: a `ControlHost` around the control plus the Qt signals
-  (`graphChanged`, `nodeSelected`, `edgeSelected`, `nodeActivated`,
-  `selectionCleared`) and the programmatic surface (`load_graph_dict`,
-  `graph_dict`, `select_node`, `selected_node`, `fit_graph`).
+## Port numbers count per direction
 
-Consumers, and what they add on top:
-
-| consumer | hosts | adds |
-|---|---|---|
-| lightpath simulator | `NodeGraphWidget` + `BeampathContent` | palette double-click to create nodes |
-| globalview | `GraphControl` drawn inside `GlobalViewSurface` (one `ImApp` frame) | `on_link`/`on_unlink` arbitration against the fit model; discs and squares (`MARK_SHAPES`) |
-| mmfdb_admin | `NodeGraphWidget(read_only=True)` | nothing — a pure viewer |
-| AutoForm `node_graph` | `NodeGraphWidget(read_only=True)` | nothing — a viewer bound to a model method |
-
-## The port-index convention, and the trap it left
-
-Schema v1 indexes **per direction**: an edge's `source_port` counts through the
-source node's `outputs`, its `target_port` through the target's `inputs`. The
-deleted scene editor indexed one flat per-node list, inputs first — and so did
-the lightpath easy-mode builder and the headless simulator until 2026-09-03,
-which is how the first post-migration week could pass every test while
-propagation silently skipped every edge leaving a node that had inputs (a
-flat index below the input count decodes as an input on both sides, and the
-edge was dropped). Both now speak schema v1; `test_easy_mode.py` pins the
-pass-through.
-
-Graphs **saved by the deleted editor** (flat indices) are not translated back:
-on load, out-of-range edges are dropped loudly by `GraphDocument.from_dict`,
-and an in-range flat index lands on the wrong pin of a multi-output node.
-Rebuild those via Easy Mode or Reset to Default rather than loading them.
+An edge's `source_port` counts through the `outputs` of its source node, its `target_port` through the
+`inputs` of its target. A flat number over all ports of a node (inputs first) decodes as another pin and the
+edge is dropped or lands wrong; `test_easy_mode.py` of the light path simulator pins this. A graph file with
+flat numbers is not translated: `GraphDocument.from_dict` drops an edge out of range and says so. Make such a
+graph again with Easy Mode or *Reset to Default*.
 
 ## Zoom
 

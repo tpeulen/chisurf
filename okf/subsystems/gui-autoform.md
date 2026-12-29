@@ -48,11 +48,6 @@ in particular:
   whose config says `"shape": "circle"` is drawn as a coloured circle with its
   name beneath it (see [the node editor](/subsystems/graph.md)), which is the
   right shape for a graph whose nodes *name* things rather than hold editors.
-- **`store_table`** — a table bound straight to a `tttrlib.DataStore`. The built-in
-  `table` section takes a list of row mappings, which is right for a few dozen
-  records and wrong for data. A store column states its own unit, and the header
-  shows it (see [tables](/subsystems/gui-tables.md)).
-
 `table` has **`selected_call`** (the row dict
 on every selection change, `{}` when cleared) — a master list driving a detail
 panel is the commonest table idiom there is, and `selected_attr` covered it only

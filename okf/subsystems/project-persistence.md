@@ -14,7 +14,7 @@ timestamp: '2026-10-10T00:00:00Z'
 A fit member's `sampling_chain` / `sampling_diagnostics` are captured into the
 `.cs.pto` (see [Sampling runs](#sampling-runs) below). Open front:
 
-1. Measure: `QT_QPA_PLATFORM=offscreen pixi run -e test python -m pytest
+1. Measure: `pixi run -e test python -m pytest
    test/project/test_sampling_roundtrip.py test/gui/test_sampling_diagnostics_reasons.py
    test/project/test_scientific_state_roundtrip.py -q -p no:cacheprovider` (5 + 6 + 15 passed
    on 2026-10-10). Trap: `add_fit` makes a `FitGroup` even for one dataset; the run lives on
@@ -36,20 +36,13 @@ A fit member's `sampling_chain` / `sampling_diagnostics` are captured into the
 The silent autosave and the undo/save/reload e2e landed (see [Autosave](#autosave)
 below). Open front, in order:
 
-1. Measure: `QT_QPA_PLATFORM=offscreen pixi run -e test python -m pytest
-   test/project/test_project_autosave.py test/history/test_action_history_audit.py
-   test/project/test_e2e_undo_redo_save_reload.py test/project/test_project_lifecycle.py
-   -q -p no:cacheprovider` (31 passed on 2026-10-10), then
-   `test/gui/test_autosave_main_window.py` (real offscreen Main, `interval_s=1`, decay
-   loaded, file present after 3 s, no modal). Trap: the hermetic settings dir looks like a
-   first run and schedules the onboarding wizard, a modal unrelated to autosave — the test
-   marks it shown; without that the "no modal" assertion measures the wizard.
+1. Measure: `pytest test/project/test_project_autosave.py test/history/test_action_history_audit.py
+   test/project/test_e2e_undo_redo_save_reload.py test/project/test_project_lifecycle.py`.
 2. Open: crash recovery is manual (open the `*.autosave.cs.pto`). Nothing offers it at
    start-up; a recovery prompt would have to sit outside the timer path (autosave itself
    must never open a dialog).
-3. Open: the timer is a `QTimer` owned by `Main` (`chisurf/startup/gui_services.py:
-   start_autosave`); the tick (`ProjectMixin._autosave_tick`, `lifecycle.Autosave.run`) is
-   Qt-free so a frame clock can drive it instead. Settings changes apply at the next start.
+3. Open: the interval is read when the window starts (`chisurf/emtk/shell_session.py`); a change of the setting
+   applies at the next start.
 4. Measure: each tick that is due captures the full live project to fingerprint it
    (`snapshot_fingerprint` base64-encodes resource entries). Sampling chain entries
    (`sampling/*.er4`) are now hashed by name+length, never encoded (2026-10-10); other
@@ -245,11 +238,11 @@ session still counts as modified and the close guard still asks. It writes throu
 `storage.save_file` directly — never by dispatching `project.archive`/`project.save`,
 which would add a history row per tick — so both existing atomic writers
 (`write_project`, `Project.save`) are reused and no third writer exists. It never opens a
-dialog; failures are logged (`ProjectMixin._autosave_tick`). An explicit save (file or
+dialog; failures are logged. An explicit save (file or
 MMFDB) deletes the autosave copy for the document identity before and after the save
-(`main_helper._discard_autosave`). Settings: `project.autosave.{enabled, interval_s}` in
-`settings_chisurf.yaml` (deep-merged defaults). Started by the `start_autosave`
-post-show service (after `bind_history_science`), stopped in `Main.closeEvent`.
+(`_discard_autosave`). Settings: `project.autosave.{enabled, interval_s}` in
+`settings_chisurf.yaml`. `chisurf/emtk/shell_session.py` looks from the frame loop whether a copy is due and
+writes it in a worker (`_autosave_tick`).
 User guide: [Saving projects](../../docs/guides/saving_projects.md) "Autosave".
 
 ## Path and damaged parts

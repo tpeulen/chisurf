@@ -412,7 +412,7 @@ repository, and ndX's item-based editor — the richest table of the lot —
 crashed on nullable pandas dtypes and wrote filtered edits to the wrong row.
 
 **Fixed** by [PRD-66](/prds/prd-66.md): the
-[chitable](/subsystems/gui-tables.md) family is now the shared implementation,
+shared table (today the one of [emtk](/subsystems/gui-tables.md)) is the only implementation,
 the delegates are consolidated, both `DataFrameEditor` call sites are gone and
 `guidata` is dropped from every packaging file with a guardrail test. Migrating
 the remaining hand-rolled plugin tables stays open under that PRD.

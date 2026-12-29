@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 
+- **The pages of the subsystems describe the present window only.** Rewritten: [plotting](subsystems/chiplot.md), [tables](subsystems/gui-tables.md), [GUI layout](architecture/gui-layout.md), [start-up](architecture/gui-startup.md), [help and tours](subsystems/gui-help-and-guides.md), [node editor](subsystems/node-editor.md), [console and csc](subsystems/macros-cli.md), [games](subsystems/games.md) and passages of ten others. The page of the former toolbar buttons is gone; the shared buttons are in [emtk UI action vocabulary](subsystems/ui-vocabulary.md). The history of the port stays in [Qt retirement](subsystems/qt-retirement.md) and in the plans.
 - **No component for old callers in the core.** Gone: `chisurf.cs` and everything that only a main window object used, the class registry and deprecation helpers, `chisurf.action_execute` / `action_catalog`, API mode `hybrid`, the short names of the RPC client, replay and JSON lines of the history, migrations of settings and setup files, widget hooks of parameters and readers, forwarding modules, second names, ignored parameters, about 80 pictures. Rule: `test/test_no_legacy_components.py` with `test/legacy_allowlist.txt`, which may only shrink. Kept on purpose: readers of projects and files that earlier releases wrote ([Project persistence](subsystems/project-persistence.md)), and the manifest keys `deprecated` / `deprecation_message`, which the Plugin Manager shows. Traps: a name can be used only from C++ or from a JSON description of IMP.bff (`fret_efficiency_from_spectra`, `evaluate_with_gradient`), so search there before deleting.
 - **A theme is the whole look, and the look follows Blender (emtk 0.1.63).** Colours, corner radii, spacing, shadows, faces and button colours come from `emtk.theme`; `dark` and `light` are new, the old look is `classic_dark` / `classic_light`. ChiSurf's own style sheets are gone, ndXplorer and ChiMOL draw with the same colours. Rules for drawing code and the traps: [Light and dark theme](subsystems/theme.md).
 - **The screenshots of the documentation show the present look** (emtk 0.1.63), except for twelve of a measurement that is not in the test data: 388 pictures made again by scripts at twice the size, read beside their captions; which script makes which picture, how a round is run without paths and names of the computer, and what was not made again: [Pictures of windows](workflows/documentation-review.md).
@@ -17464,7 +17465,7 @@ front, not this).
   search shows both. `test/gui/test_tool_buttons.py` now pins the hue spacing
   and the stop-outweighs-clear relation so a future accent cannot quietly
   collide; concept
-  [/subsystems/gui-action-vocabulary.md](subsystems/gui-action-vocabulary.md)
+  `subsystems/gui-action-vocabulary.md`
   updated with the palette and the reasoning.
 
 * **The controls that drive a computation read as media controls.** Run was a
@@ -17482,7 +17483,7 @@ front, not this).
   has `cancel()` and no suspend — so it exists for the first tool that can
   genuinely pause rather than as a dead button. The rocket keeps its one honest
   use, the *Getting Started* onboarding entry. New concept:
-  [/subsystems/gui-action-vocabulary.md](subsystems/gui-action-vocabulary.md),
+  `subsystems/gui-action-vocabulary.md`,
   which also records why `flag_attention` rewrites a stylesheet instead of
   toggling a `[attention="true"]` property (the selector does not re-evaluate on
   a widget carrying its own stylesheet, so the outline silently never drew).

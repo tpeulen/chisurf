@@ -61,7 +61,7 @@ Consequences worth not re-deriving:
    trusting a new writer:
 
    ```
-   QT_QPA_PLATFORM=offscreen python -m build_tools.dev_utils.lineage_audit
+   python -m build_tools.dev_utils.lineage_audit
    ```
 
    It stands at **25 artifacts, 2 incomplete** — `img_tracking` has no fixture,

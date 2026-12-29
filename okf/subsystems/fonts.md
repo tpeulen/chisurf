@@ -19,15 +19,8 @@ timestamp: '2026-10-12T00:00:00Z'
    painter (the default) or it sees no change at all. Second trap: a script run outside the
    emtk checkout imports the *installed* emtk; reinstall (`pip install --no-deps
    --force-reinstall git+file://…@<rev>`) before judging.
-2. Open: **the Qt shell has no font settings.** `--qt` keeps `gui.application_font_size` (Qt
-   points; 13 is not 8 emtk points). Only its console takes a *named* face from
-   `gui.fonts.code` (`chisurf/core/console/settings.py`). Mapping sizes between the two point
-   systems was not attempted: Qt is legacy.
-3. Measure: **zoom lives in `emtk.app.ControlSurface`** (and `OverlaySurface`, the test drivers).
-   The Qt-hosted surfaces (`emtk.qt_host.ControlHost`, `emtk.wgpu_host` Qt canvas) follow
-   font changes live (`fonts.generation()`) but **do not zoom** -- nothing in the emtk shell
-   uses them; a Qt-hosted emtk panel in the `--qt` window stays at 1.0.
-4. Open: **the `zoom_125` click-all variant (800 × 600, magnification 1.25) equals a 640 × 480
+2. Measure: **zoom lives in `emtk.app.ControlSurface`** (and `OverlaySurface`, the test drivers).
+3. Open: **the `zoom_125` click-all variant (800 × 600, magnification 1.25) equals a 640 × 480
    window.** Measured 2026-10-12 on a 12-plugin sample (`CHISURF_E2E_MATRIX=sample
    CHISURF_E2E_MATRIX_SAMPLE=12 pytest test/e2e/test_click_all_plugins.py -k "real_use and
    zoom_125"`) and re-run on the six failures with a temporary unzoomed 640 × 480 realistic

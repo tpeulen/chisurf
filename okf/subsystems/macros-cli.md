@@ -43,7 +43,7 @@ Three overlapping ways to drive ChiSurf without clicking the GUI:
 | Surface | Entry | Code |
 | --- | --- | --- |
 | Macros | `import chisurf.macros` | `chisurf/macros/` |
-| CLI | `csc <sub> …` | `chisurf/core/cli.py` |
+| CLI | `csc <sub> …` | `chisurf/core/cli/` |
 | Console | Console dock = Terminal app (`chisurf/plugins/core/terminal/`) | `chisurf/emtk/console.py` + `chisurf/core/console/` |
 
 All three ultimately go through the [API facade](/architecture/api-facade.md)
@@ -67,7 +67,7 @@ Macros call `record_action(...)` (`chisurf/macros/*._record_history`) so
 scripted state changes land in the [action layer](/architecture/action-layer.md)
 and history exactly like GUI clicks.
 
-# CLI — `csc` (`chisurf/core/cli.py`)
+# CLI — `csc` (`chisurf/core/cli/`)
 
 A Click `Group` (`PluginCLI`) that lazily discovers and registers
 plugin-provided subcommands on first invocation (no plugin import at load
@@ -83,32 +83,21 @@ script `chimol-cli` targets the chimol app. Examples from the group docstring:
 `csg_batch_analysis`) and `chisurf_update`. Each maps to a plugin `__main__:main`.
 The headless [server](/architecture/server.md) runs via `python -m chisurf.server`.
 
-# Console — chinsole (`chisurf/gui/chinsole/`, `chisurf/core/console/`)
+# Console (`chisurf/emtk/console.py`, `chisurf/core/console/`)
 
-The in-GUI console is ChiSurf's own, written to replace the `qtconsole`
-dependency (retired 2026-08-06). It is split in two, and the split is the point:
+The console of the window is ChiSurf's own, in two parts:
 
-| Package | Holds | Imports Qt |
-| --- | --- | --- |
-| `chisurf/core/console/` | the interpreter — input transformation, completeness detection, compilation, execution, output capture, tracebacks, magics, completion, introspection, history | **no** |
-| `chisurf/gui/chinsole/` | the widget — view, prompts, themes, completion popup, calltips, inline images, output pump | yes |
+| Part | Holds |
+| --- | --- |
+| `chisurf/core/console/` | the interpreter: input transformation, completeness detection, compilation, execution, output capture, tracebacks, magics, completion, introspection, history |
+| `chisurf/emtk/console.py` | the control: transcript, prompt, completion list, inline images (`ConsoleControl`), and the console of the main window (`ShellConsole`) |
 
-An AST test enforces the Qt-free half, so the whole interpreter is testable
-without a `QApplication` — which the qtconsole-based console never was, because
-execution lived inside an in-process Jupyter kernel.
-
-**One widget, three roles.** `ConsoleRole.INTERACTIVE` (main-window dock),
-`COMMAND` (a one-line input under the output, for chimol) and `OUTPUT`
-(read-only, for the code editor's panel). Where input lives was the only
-structural difference between ChiSurf's three hand-rolled consoles.
+The interpreter imports no window code, so all of it is tested without a window.
 
 **Command or Python is one rule, in `chisurf/core/console/dispatch.py`.** A
 console that accepts both has to decide per line, and the rule is short but
-every clause of it was paid for by a bug report — so it lives in the Qt-free
-half and every prompt calls it. It was written out once per prompt until
-2026-08-06 (the widget, chimol's ptpython binding, that REPL's `input()`
-fallback) and the three had drifted into three different rules, two carrying
-defects the third had already fixed.
+every clause of it was paid for by a bug report — so it lives in the
+core half and every prompt calls it.
 
 The rule: a line that does not compile is a command; a line that compiles is
 Python only when the name it would evaluate is actually bound. So `fetch 1f5n`
@@ -126,12 +115,9 @@ The widget submits whole cells and never sees a partial block. Guarded by
 `test/console/test_dispatch_rule.py`, which fails on any prompt that compiles
 the line itself.
 
-`Chinsole` is the only name of the widget. `chisurf.run(...)` runs a command in the
-main window's console.
-
 # Scriptability & tests
 
-Because the [core](/subsystems/core.md) is Qt-free, macros and `csc` run
+Because the [core](/subsystems/core.md) imports no window code, macros and `csc` run
 headless against `ChiSurfAPI` in `local` or `server` mode.
 [PRD-46](/prds/prd-46.md) promotes such scripts to first-class citizens of the
 test pipeline.

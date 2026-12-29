@@ -19,12 +19,12 @@
 * [Qt retirement (shell)](qt-retirement.md) - Record of the finished move of the main window from Qt to one emtk surface, with the few remainders that are still open.
 * [Fit window](fit-window.md) - A fit window's content (plot pages, tabs and regions, data table, report, Code face) is one emtk surface in the Qt MDI frame.
 * [Columnar store](columnar-store.md) - The typed, masked, dictionary-encoded table container underneath ChiSurf's tables, and the seam that converts to and from a data frame without pretending the two mean the same thing by "missing".
-* [Plotting (emtk.implot; chiplot retired)](chiplot.md) - How ChiSurf draws plots -- immediate mode with emtk.implot, fit-window pages through native.py -- the rules every plot follows, and the record of the retired chiplot layer.
-* [Tables (chitable)](gui-tables.md) - The shared model/view table family: sources, vectorised filtering, value colouring, column hiding and export.
+* [Plotting (emtk.implot)](chiplot.md) - How ChiSurf draws plots -- immediate mode with emtk.implot, fit-window pages through native.py -- and the rules every plot follows (residual strips, settings, colours, log axes).
+* [Tables](gui-tables.md) - One table control for every window, declared as a section of a view.json: sorting, filtering, column hiding, bars, editing.
 * [Porting a widget into chimol's chrome](chimol-ui-ports.md) - How the in-viewport control families were transcribed from Dear ImGui, ImGuiColorTextEdit and imgui_club, the scaffolder that makes the data half of the next port mechanical, and the Qt host that puts any of them in a form.
-* [Game engine (chigame)](chigame.md) - The shared 2-D game engine on WebGPU: scene, orthographic camera, instanced sprite/SDF batcher, a nine-action abstract controller, synthesised audio, and the AssetPack seam that makes the whole look and soundtrack swappable.
+* [Game engine of Lumis Quest (chigame)](chigame.md) - The 2-D engine of the game Lumis Quest, which has a repository of its own: scene, camera, sprites, the nine-action controller, sound, asset packs.
+* [Games](games.md) - How the five small games are built: one shared base for the window, the keys and the sound; rules and drawing in each game.
 * [Ribbon and hubs](ribbon.md) - How a plugin's manifest address becomes a ribbon tab, group and button, how hubs (meta tools) host other plugins, and the guards that keep every tool in exactly one place.
-* [Toolbar action vocabulary](gui-action-vocabulary.md) - One icon, colour, tooltip and position per semantic action, including the run/restart/pause/stop transport controls.
 * [Fonts and magnification](fonts.md) - One font configuration (emtk.fonts) for every role -- interface, code, documentation prose and headings, formulas, captions -- plus zoom, oversampling and fallback chains; Settings → Fonts stores it in gui.fonts and applies it live.
 * [Light and dark theme](theme.md) - emtk.theme sets every palette name (windows, docks, tables, plots, code, host surface) for a dark or a light look; Settings → Dark/Light theme switches live and stores gui.theme; a guard keeps literal colours out of the windows.
 * [Tool windows, layout and first steps](tool-window-layout.md) - The order every tool window follows, the helpers that draw it, tools as steps of a workflow, greyed controls that say why, and the rules the sweep checks.
