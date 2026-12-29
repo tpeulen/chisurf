@@ -55,6 +55,8 @@ def test_rows_name_the_used_inputs_and_an_edit_reaches_the_device(tmp_path, monk
             "edge",
             "offset_ps",
         ]
+        # a number is drawn on the right, and there "Falling" lay under the selector's arrow
+        assert trigger_columns(VALUES)[2]["align"] == "left"
         assert [c["key"] for c in trigger_columns({"sync_divider": 1})] == ["input"]
     finally:
         model.device = None

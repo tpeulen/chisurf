@@ -73,6 +73,7 @@ def trigger_columns(values: dict) -> list[dict]:
                 "key": "edge",
                 "title": "Edge",
                 "width": 75,
+                "align": "left",  # on the right the label lies under the selector's arrow
                 "editable": True,
                 "choices": [{"value": v, "label": t} for v, t in EDGE_CHOICES],
             }
