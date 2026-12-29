@@ -91,7 +91,6 @@ QUENCH_TABLE = {
                 "expand": True,
                 "row_key": "residue",
                 "edited_call": "edit_quencher",
-                "status": True,
                 "columns": QUENCHER_COLUMNS,
             },
         }

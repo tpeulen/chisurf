@@ -83,7 +83,7 @@ def _table(source, columns, **extra):
                 "type": "custom",
                 "key": "data_table",
                 "description": extra.pop("description"),
-                "options": {"source": source, "columns": columns, "status": True, **extra},
+                "options": {"source": source, "columns": columns, **extra},
             }
         ]
     }
@@ -137,7 +137,6 @@ MEASURE_SPEC = {
                 "source": "measure_rows",
                 "columns_source": "measure_columns",
                 "expand": True,
-                "status": True,
                 "fit_columns": True,
             },
         }

@@ -91,7 +91,6 @@ RESULT_TABLE = {
                 "row_key": "key",
                 "selected_call": "select_result",
                 "sort": {"key": "score", "descending": False},
-                "status": True,
                 "columns": [
                     {
                         "key": "trial",

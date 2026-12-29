@@ -86,10 +86,10 @@ class FRETLineApp(ImApp):
                 "v",
                 0.9,
                 Split(
-                    "v",
-                    0.58,
-                    Split("h", 0.4, Region("controls"), Region("editor")),
-                    Split("h", 0.5, Region("efficiency"), Region("lifetime")),
+                    "h",
+                    0.45,
+                    Split("v", 0.5, Region("controls"), Region("editor")),
+                    Split("v", 0.5, Region("efficiency"), Region("lifetime")),
                 ),
                 Region("actions"),
             )

@@ -46,7 +46,6 @@ LIFETIME_SPEC = {
                 "row_key": "detector",
                 "selected_call": "select_lifetime",
                 "delete_call": "delete_lifetime",
-                "status": True,
                 "columns": [
                     {
                         "key": "detector",

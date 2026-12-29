@@ -108,7 +108,6 @@ def test_the_executable_and_structure_fields_take_typed_text_and_enter(drv, worl
     assert [p.name for p in drv.app.model.struct_list()] == ["148l.pdb", "small.pdb"]
     rows = [r["file"] for r in drv.app.model.result_rows()]
     assert rows == [str(world["files"]["148l"]), str(world["files"]["small"])]
-    assert "2 rows × 2 columns" in drv.draw(2).strings
 
 
 def test_a_typed_structure_list_is_committed_when_the_pointer_goes_elsewhere(drv, world):
@@ -469,7 +468,7 @@ def test_clear_empties_files_status_and_results(drv, world):
         [],
     )
     assert not model.enabled("save_csv")
-    assert "1.047e-06" not in table_strings(drv) and "0 rows × 2 columns" in table_strings(drv)
+    assert "1.047e-06" not in table_strings(drv)
 
 
 # -- the table ---------------------------------------------------------------------------------------------------------------- #

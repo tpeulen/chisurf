@@ -152,7 +152,7 @@
       "source": "file_rows",
       "delete_call": "remove_file",
       "selected_call": "select_file",
-      "height": 110, "stretch": 1, "min_height": 110,
+      "height": 110, "fit_rows": true,
       "row_key": "path",
       "columns": [
        {

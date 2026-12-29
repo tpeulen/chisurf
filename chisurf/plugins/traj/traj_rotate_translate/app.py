@@ -99,6 +99,7 @@ class RotateTranslateApp(TrajToolApp):
         matrix = np.array(self.model.rotation_matrix, dtype=np.float32)
         top = (0.0, 0.0)  # the first row's cell position, read below
         for i in range(3):
+            im.align_text_to_frame_padding()
             im.text(rotation if i == 0 else "")
             im.same_line(label_w)
             if i == 0:
@@ -115,6 +116,7 @@ class RotateTranslateApp(TrajToolApp):
             "rotation_matrix",
             (top[0], top[1], 3 * cell + 2 * spacing, im.get_cursor_screen_pos()[1] - top[1]),
         )
+        im.align_text_to_frame_padding()
         im.text(translation)
         im.same_line(label_w)
         top = im.get_cursor_screen_pos()
