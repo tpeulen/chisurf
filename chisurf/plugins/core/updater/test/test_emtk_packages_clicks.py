@@ -57,7 +57,6 @@ def app(fakes):
 
     application = PackageApp()
     yield application
-    application.close()
 
 
 @pytest.fixture

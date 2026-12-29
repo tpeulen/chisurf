@@ -265,9 +265,6 @@ class PackageApp(RestsWhenIdle, ImApp):
         self.model.restore_settings(settings)
         self.panel.select_tab(self.model.tab)
 
-    def close(self) -> None:
-        self.panel.close()
-
 
 def make_package_app() -> PackageApp:
     """Build the package manager as an app of its own."""

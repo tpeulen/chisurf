@@ -239,7 +239,6 @@ def test_settings_round_trip_through_the_host_hooks():
     app.auto_check = False
     app.restore_settings({"check_on_startup": False, "ignore_updates": True})
     assert app.export_settings() == {"check_on_startup": False, "ignore_updates": True}
-    app.close()
 
 
 # ---------------------------------------------------------------------------------------------- 3. the update command line
@@ -351,7 +350,6 @@ def test_an_update_script_that_ends_the_process_asks_the_app_to_exit(fakes, monk
     assert exits == [1] and app.close_requested
     app.draw(RecordingPainter(), 0, 0, 800, 600)
     assert exits == [1]  # once
-    app.close()
 
 
 def test_the_package_manager_button_is_available(fakes):
@@ -414,7 +412,6 @@ def test_every_control_has_a_tooltip():
 
     app = build_emtk_app("updater", "chisurf.plugins.core.updater.gui.app:make_app")
     inventory = emtk_inventory(app)
-    app.close()
     assert inventory["controls_without_tooltip"] == []
 
     def check(sections):
@@ -458,4 +455,3 @@ def test_the_app_draws_empty_and_after_a_check_at_both_sizes(size):
         "Version 26.10.02" in painter.strings
         and "Update available: version 26.10.02" in painter.strings
     )
-    app.close()
