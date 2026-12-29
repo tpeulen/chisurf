@@ -176,8 +176,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
         # -- trace view ------------------------------------------------
         #: Bin window of the trace in milliseconds.
         self.window_ms = 10.0
-        self.y_min = 0.0
-        self.y_max = 1000.0
+        self.y_min = self.y_max = 0.0  # equal: the range of the data
         #: Paths (str) of the selected rows.
         self.selected_files: list[str] = []
         #: The file whose trace is shown.

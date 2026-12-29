@@ -224,10 +224,8 @@ def test_the_y_range_is_applied_to_the_trace_axis(alex_dir, recorder):
     try:
         open_and_show(app, alex_dir)
         recorder.last_frame_lines(app)
-        y_limits = [a for a in recorder.limits if a[0] == implot.AXIS_Y1]
-        assert y_limits and all(
-            a[1:3] == (0.0, 1000.0) for a in y_limits
-        )  # the default y range: 0..1000
+        # by default the range of the data: a trace of 60 counts was a line at the bottom of 0..1000
+        assert not [a for a in recorder.limits if a[0] == implot.AXIS_Y1]
         commit(app, "y_min", 5.0)
         commit(app, "y_max", 300.0)
         recorder.last_frame_lines(app)

@@ -188,6 +188,7 @@ class TitrationGui(TourTarget):
         draw_form(self.input_spec, self.input, self.input_form)
         for name, rect in self.input_form.rects.items():
             self.remember(name, tuple(rect))
+        im.begin_disabled(not model.rows)
         if im.button("➖"):
             model.remove_last_row()
         im.set_item_tooltip(tr("Remove the last row of the titration series."))
@@ -195,15 +196,25 @@ class TitrationGui(TourTarget):
         if im.button("🗑️"):
             model.clear_rows()
         im.set_item_tooltip(tr("Clear the whole titration series."))
+        im.end_disabled()
         same_line_or_wrap(tr("📈 Fit series"))
+        problem = model.can_run()
+        im.begin_disabled(bool(problem))
         if im.button(tr("📈 Fit series"), role="primary"):
             model.run()
-        im.set_item_tooltip(tr("Fit the selected binding model to the titration series."))
+        im.set_item_tooltip(
+            tr(problem)
+            if problem
+            else tr("Fit the selected binding model to the titration series.")
+        )
+        im.end_disabled()
         self.remember("run")
         same_line_or_wrap(tr("💾 Export CSV"))
+        im.begin_disabled(not model.rows)
         if im.button(tr("💾 Export CSV")):
             self.panel.export_csv()
         im.set_item_tooltip(tr("Export the titration series and fit results to a CSV file."))
+        im.end_disabled()
         self.remember("export")
         if not getattr(self, "workflow_step", False):
             same_line_or_wrap(action_caption("help"))
@@ -213,7 +224,8 @@ class TitrationGui(TourTarget):
 
         im.separator()
         rows = model.series_rows()
-        table_h = min(220.0, max(80.0, len(rows) * 26.0 + 34.0))
+        row_h = im.get_text_line_height() + 2.0 * im.get_style().cell_padding[1]
+        table_h = min(max(len(rows), 1) + 1.0, 9.0) * row_h + 2.0  # the titles and every row, to 8
         if im.begin_table("titration_rows", 2, _TABLE_FLAGS, (0, table_h)):
             im.table_setup_column("Concentration", im.TableColumnFlags.WIDTH_FIXED, 150.0)
             im.table_setup_column("Burst file", im.TableColumnFlags.WIDTH_STRETCH)

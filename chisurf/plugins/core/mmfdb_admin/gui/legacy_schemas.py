@@ -229,8 +229,8 @@ SCHEMAS: dict[str, list[dict[str, Any]]] = {
     "condition": [
         {"name": "condition_id", "label": "Condition ID", "type": "str", "required": True},
         {"name": "ph", "label": "pH", "type": "float"},
-        {"name": "temperature", "label": "Temperature [K]", "type": "float"},
-        {"name": "ionic_strength", "label": "Ionic Strength [M]", "type": "float"},
+        {"name": "temperature", "label": "Temperature (K)", "type": "float"},
+        {"name": "ionic_strength", "label": "Ionic strength (M)", "type": "float"},
         {"name": "buffer_composition", "label": "Buffer", "type": "str"},
         {"name": "details", "label": "Details", "type": "text"},
     ],

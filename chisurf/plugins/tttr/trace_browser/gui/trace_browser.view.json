@@ -88,10 +88,10 @@
       "sections": [
         {"type": "value", "attr": "y_min", "label": "Y min", "kind": "float",
          "minimum": -1000000000.0, "maximum": 1000000000000.0, "decimals": 0, "step": 100.0,
-         "description": "Lower limit of the trace plot's y axis (counts per bin). Entered the wrong way round with Y max, the two are swapped."},
+         "description": "Lower limit of the trace plot's y axis (counts per bin). Equal limits (0 and 0) show the range of the data. Entered the wrong way round with Y max, the two are swapped."},
         {"type": "value", "attr": "y_max", "label": "Y max", "kind": "float",
          "minimum": -1000000000.0, "maximum": 1000000000000.0, "decimals": 0, "step": 100.0,
-         "description": "Upper limit of the trace plot's y axis (counts per bin)."}
+         "description": "Upper limit of the trace plot's y axis (counts per bin). Equal limits show the range of the data."}
       ]
     },
     {
