@@ -223,7 +223,8 @@ def _files_of(store, table: str, stem: str) -> list[tuple[str, str, np.ndarray |
 
 
 def _write_bur(folder: pathlib.Path, stem: str, store, rows: np.ndarray | None) -> pathlib.Path:
-    """Write the burst rows as ``bi4_bur/<stem>.bur``: ``2N + 1`` rows, the data on the odd ones."""
+    """Write the burst rows as ``bi4_bur/<stem>.bur``: ``2N + 1`` rows, the data on the odd ones,
+    and a last column without name and values, which gives the format its tab at the end of a line."""
     from chisurf.core.datastore import column_names, store_from_arrays, write_csv_table
 
     columns = {}
@@ -234,6 +235,7 @@ def _write_bur(folder: pathlib.Path, stem: str, store, rows: np.ndarray | None) 
         column = np.full(2 * len(values) + 1, "0" if text else 0, object if text else values.dtype)
         column[1::2] = values
         columns[name] = column
+    columns[""] = np.full(len(column), "", object)
     out = folder / "bi4_bur" / f"{valid_file_name(stem)}.bur"
     out.parent.mkdir(parents=True, exist_ok=True)
     write_csv_table(out, store_from_arrays(columns))

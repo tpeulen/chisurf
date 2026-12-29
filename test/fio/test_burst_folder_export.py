@@ -378,6 +378,7 @@ def test_skipped_bursts_keep_their_place_on_the_way_out_and_back(exported, tmp_p
     for table in ("bi4_bur/bs_demo.bur", "2c4/bs_demo.2c4", "bv4/bs_demo.bv4"):
         lines = (out / "burstwise" / table).read_text().splitlines()
         assert len(lines) == 1 + (2 * 12 + 1), table
+        assert lines[0].endswith("\t"), table
     first, second = (
         read_companion(p / "burstwise" / "2c4" / "bs_demo.2c4") for p in (out, tmp_path / "again")
     )
