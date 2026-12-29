@@ -15,9 +15,7 @@ such attribute and the load stays a load). ChiSurf no longer answers it:
 the fps.json editor is chimol's own labelling window, which ``fps_load``
 fills itself; the tests set the hook only to observe the payload.
 
-Everything here runs in the toolkit-free subprocess probe: no Qt can be
-imported in the child, which is the rule for any test of chimol's
-behaviour.
+Everything here runs in the subprocess probe of :mod:`.toolkit_free`.
 """
 
 from __future__ import annotations

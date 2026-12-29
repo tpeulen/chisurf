@@ -1,9 +1,8 @@
 """The menu bar, drawn in the 3-D view.
 
-Asked directly: *"where are my menus in the 3d view?"* — and the answer was
-that they were a Qt menu bar, which on macOS is taken away to the **system**
-bar at the top of the screen, nowhere near the viewport, and in a browser does
-not exist at all. Drawn by the chrome they are in the same place everywhere.
+Drawn by the chrome, the menus are in the same place everywhere: on macOS a menu
+bar of the window goes to the **system** bar at the top of the screen, nowhere
+near the viewport, and in a browser there is none.
 
 The menu *contents* were already viewport-drawable: `ui/menus/objects.py` has fed
 the in-view A/S/H/L/C pop-ups through the same painter for a long time. What

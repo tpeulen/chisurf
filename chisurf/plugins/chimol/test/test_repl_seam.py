@@ -2,13 +2,8 @@
 
 Why this exists
 ---------------
-``chimol.cli`` used to import ``chisurf.core.console.dispatch`` at module
-scope. That is a toolkit-free module with a hard dependency on ChiSurf, which
-is the dependency the relocation is about -- and it hid behind the Qt audit,
-because the CLI has no Qt in it at all.
-
-The fix was not to leave the CLI in the integration layer but to make the
-routing attachable. So there are two things to check, and the second is the one
+``chimol.cli`` does not import ``chisurf.core.console.dispatch``: chimol has no
+hard dependency on ChiSurf. The routing is attachable instead. So there are two things to check, and the second is the one
 that usually rots: that a host *can* take the decision over, and that the
 answer chimol gives when nobody does is the **real rule** rather than a stub
 that quietly routes everything one way.
@@ -164,7 +159,7 @@ def test_the_builtin_rule_needs_nothing_but_the_standard_library():
         else:
             continue
         for name in names:
-            assert name not in {"chisurf", "qtpy", "PyQt5", "PySide2", "wgpu"}, (
+            assert name not in {"chisurf", "wgpu"}, (
                 f"chimol.repl imports {name}, which a browser build has no way "
                 "to provide -- the fallback exists precisely for that build"
             )

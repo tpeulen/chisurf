@@ -1,11 +1,9 @@
-"""Run a probe against the toolkit-free viewer, in a child process.
+"""Run a probe against the viewer, in a child process.
 
 Why a subprocess
 ----------------
 A fresh interpreter is the configuration the desktop window and the page run
-in, and ``block_qt`` makes Qt unimportable there, which proves a gesture needs
-no toolkit. (This used to be the only way to get a viewer that was not a
-``QWidget``; since chimol's Qt host was retired the viewer never is one.)
+in: nothing another test imported or set is there.
 
 Use
 ---
@@ -80,26 +78,6 @@ def open_app(size=(900, 600)):
     return ChimolApp(backend="offscreen", size=size)
 '''
 
-#: Prepended when a probe asks for ``block_qt``: Qt must be *unimportable*,
-#: not merely unused. ``view`` imports the toolkit inside a ``try`` and
-#: tolerates its absence, so the only honest form of "this host has no Qt"
-#: is a finder that raises -- on a machine with Qt installed, "not in
-#: sys.modules" would just mean "nothing happened to import it yet".
-_QT_BLOCK = '''
-
-class _NoQtFinder:
-    """A meta-path hook that refuses to import any Qt binding."""
-
-    def find_spec(self, fullname, path=None, target=None):
-        root = fullname.split(".")[0]
-        if root in ("qtpy", "PyQt5", "PyQt6", "PySide2", "PySide6"):
-            raise ImportError(f"{root} is blocked in this probe")
-        return None
-
-
-sys.meta_path.insert(0, _NoQtFinder())
-'''
-
 
 def _looks_like_key(text: str) -> bool:
     """Whether *text* is an ``emit`` key: a plain ASCII label starting its line.
@@ -114,7 +92,7 @@ def _looks_like_key(text: str) -> bool:
     )
 
 
-def probe(script: str, *, timeout: int = 300, block_qt: bool = False) -> dict[str, str]:
+def probe(script: str, *, timeout: int = 300) -> dict[str, str]:
     """Run *script* against the toolkit-free viewer and return what it emitted.
 
     Parameters
@@ -123,11 +101,6 @@ def probe(script: str, *, timeout: int = 300, block_qt: bool = False) -> dict[st
         Python, dedented for you. ``open_app`` and ``emit`` are in scope.
     timeout : int, optional
         Seconds before the child is killed.
-    block_qt : bool, optional
-        Make every Qt binding **unimportable** in the child, so a probe can
-        prove a feature works with no Qt on the machine at all. Not the
-        default: ``view`` imports the toolkit opportunistically when it is
-        present, and most probes do not care.
 
     Returns
     -------
@@ -141,7 +114,7 @@ def probe(script: str, *, timeout: int = 300, block_qt: bool = False) -> dict[st
     # Never write into the developer's own settings while testing.
     env.setdefault("CHIMOL_SETTINGS_DIR", str(ROOT / "build" / "test-chimol-settings"))
 
-    source = _PREAMBLE + (_QT_BLOCK if block_qt else "") + textwrap.dedent(script)
+    source = _PREAMBLE + textwrap.dedent(script)
     try:
         result = subprocess.run(
             [sys.executable, "-c", source],

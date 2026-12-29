@@ -163,11 +163,7 @@ def _three_level_tree():
     return root
 
 
-# The Qt `HierarchyModel`/`HierarchyDock` tests lived here. Both were deleted
-# with the dock when the 3-D view became the window's only widget: the tree is
-# drawn in the viewport now, and two trees over one model is two things that
-# can disagree. What they pinned is pinned in
-# `test_hierarchy_window.py` against the panel that replaced them -- the
+# The panel that draws the tree is tested in `test_hierarchy_window.py`: the
 # molecule level is not dropped, switching a node off takes its subtree, and
 # what reaches the viewer is the rows those nodes cover.
 #

@@ -10,7 +10,7 @@ can select anything:
 * the **size** is in pixels and stays the same on screen at any depth, which is
   what an indicator is for.
 * the **geometry** is built by :mod:`chimol.render.markers`, an engine module
-  with no toolkit, so the Qt widget and the browser cannot disagree about what a
+  with no toolkit, so the desktop and the browser cannot disagree about what a
   selection looks like.
 
 The rendering half needs a GPU and skips without one; everything else is

@@ -46,7 +46,7 @@ def session():
     shared.set_message_callback(lambda _m: None)
     shared.set_error_callback(errors.append)
     shared.do(f"load {PDB}")
-    yield win, shared, errors, None
+    yield win, shared, errors
     shared.do("wizard done")
     shared.do("delete all")
     win.close()
@@ -63,7 +63,7 @@ def _cb_119(viewer) -> int:
 
 def test_the_panel_walks_pick_mutate_dye_attach(session):
     """As simple as introducing a mutation: pick a residue, (CYS by default), a dye, Attach."""
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     shared.do("wizard labelling")
     viewer = win.viewer
     state = viewer.wizard
@@ -109,7 +109,7 @@ def test_the_panel_walks_pick_mutate_dye_attach(session):
 
 def test_keep_attaches_to_the_residue_as_it_is(session):
     """`Mutate to: keep` labels the residue's own CB (auto: SG, else CB, else CA)."""
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     shared.do("wizard labelling")
     viewer = win.viewer
     state = viewer.wizard
@@ -131,7 +131,7 @@ def test_keep_attaches_to_the_residue_as_it_is(session):
 
 
 def test_the_second_site_is_one_click_and_attach(session):
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     shared.do("wizard labelling")
     viewer = win.viewer
     state = viewer.wizard
@@ -148,7 +148,7 @@ def test_the_second_site_is_one_click_and_attach(session):
 
 
 def test_delete_last_removes_the_av_object(session):
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     shared.do("wizard labelling")
     viewer = win.viewer
     state = viewer.wizard
@@ -169,7 +169,7 @@ def test_attach_keeps_the_structure_the_active_object(session):
     `add_av` used to hand the AV the active role; camera commands with no
     selection measure the active object, and a dye cloud has no atoms.
     """
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     viewer = win.viewer
     before = viewer.get_active_object_id()
     shared.do("wizard labelling")
@@ -184,7 +184,7 @@ def test_attach_keeps_the_structure_the_active_object(session):
 
 
 def test_a_pick_without_a_dye_attach_says_so(session):
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     shared.do("wizard labelling")
     viewer = win.viewer
     viewer.pick_hook(_cb_119(viewer))
@@ -197,7 +197,7 @@ def test_a_residue_picked_in_the_sequence_strip_is_the_wizards_pick(session):
     """The strip's click applies a selection; a running wizard adopts it (bus: selection.changed)."""
     from chimol.hosts.base import apply_sequence_selection
 
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     shared.do("wizard labelling")
     viewer = win.viewer
     state = viewer.wizard

@@ -1,15 +1,11 @@
 """Switching a node off in the hierarchy hides it -- and its children -- in the view.
 
 The report was "hierarchy seems to do nothing, disabling item in hier should
-disable item (and children) in view", and it was exact on two of the three
-hosts. The panel reached the picture through ``ctx.window._apply_hidden_rows``
--- a **private method of the Qt window**, handed in by the panel factory. The
-toolkit-free window and the page have no such method, so ``on_change`` was
-``None`` and every check box was inert.
+disable item (and children) in view".
 
 Hiding rows of an object is the viewer's own operation, so the panel tells the
 viewer (``Viewer.set_hidden_rows``) and works wherever a viewer does. What is
-pinned here is that, on a host with no Qt window at all: the rows really leave
+pinned here is that the rows really leave
 the picture, the subtree goes with its parent, switching back restores exactly
 what was there, and the panel opened from the registry (rather than
 hand-constructed) is wired the same way.
@@ -65,10 +61,10 @@ if leaf is not None:
 
 @pytest.fixture(scope="module")
 def ran():
-    return probe(SCRIPT, timeout=600, block_qt=True)
+    return probe(SCRIPT, timeout=600)
 
 
-def test_the_panel_opens_on_a_host_with_no_qt(ran):
+def test_the_panel_opens(ran):
     assert ran["panel"] == "HierarchyWindow"
     assert ran["root"] == "148l"
     assert int(ran["chain_rows"]) > 0, "the tree carries no rows to hide"

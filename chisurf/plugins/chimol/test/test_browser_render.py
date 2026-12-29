@@ -41,9 +41,8 @@ _WEB = pathlib.Path(inspect.getfile(__import__("chimol"))).resolve().parent / "h
 #: made on pixels rather than on the prompt agreeing with itself.
 TYPED_COMMAND = "bg_color white"
 
-#: Typed after it. Selecting is the second thing the browser could not do: the
-#: marker geometry lived in the Qt widget, so a selection made in the page
-#: highlighted nothing in 3-D.
+#: Typed after it. The second thing to show in the page: a selection is
+#: highlighted in 3-D.
 SELECT_COMMAND = "select sele, resi 20-40"
 
 #: And the third: a representation change. The page opens on a cartoon -- the

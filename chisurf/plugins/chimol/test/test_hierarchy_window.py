@@ -1,11 +1,10 @@
 """The structure hierarchy, drawn in the viewport.
 
-The Qt dock is a `QTreeView` over a model with per-node check boxes. This reads
-the **same `HierarchyNode` tree** — not a copy — and draws it through the six
-painter operations, so it runs on the desktop and in the browser from one
-implementation.
+The panel reads the **same `HierarchyNode` tree** as the commands — not a copy —
+and draws it through the painter operations, so it runs on the desktop and in
+the browser from one implementation.
 
-The behaviour worth pinning is the one the tri-state check boxes expressed:
+The behaviour worth pinning is the one of a tri-state check box:
 switching a node off takes its **subtree** with it, and what reaches the viewer
 is the set of coordinate rows those nodes cover.
 """
@@ -162,7 +161,7 @@ def test_the_arrow_opens_and_shuts_the_subtree(panel):
 
 
 def test_switching_a_node_off_takes_its_subtree(panel):
-    """What the Qt panel's tri-state check boxes expressed."""
+    """A node works like a tri-state check box: switching it off takes what is below it."""
     window, gui, applied = panel
     _node_, _d, rect, indent = _row(window, "Nup85")
 
@@ -281,11 +280,7 @@ def test_a_match_keeps_its_ancestors(panel):
 
 
 def test_no_match_shows_nothing_rather_than_everything(panel):
-    """An empty result is empty -- not the unfiltered tree.
-
-    Ported from the Qt dock's filter tests when that dock was deleted: the
-    proxy model made this free and a hand-written walk does not.
-    """
+    """An empty result is empty -- not the unfiltered tree."""
     window, gui, _applied = panel
     window.attach(gui)
     gui.focus_field(window.search)
@@ -308,8 +303,7 @@ def test_the_search_is_case_insensitive(panel):
 def test_filtering_does_not_change_what_is_drawn(panel):
     """A search must not hide a single bead.
 
-    What is *typed* never touches what is *switched off*. That separation is
-    why the Qt panel put a proxy model between the tree and the view.
+    What is *typed* never touches what is *switched off*.
     """
     window, gui, applied = panel
     window.attach(gui)

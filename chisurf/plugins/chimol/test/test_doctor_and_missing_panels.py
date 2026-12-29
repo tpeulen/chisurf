@@ -2,8 +2,8 @@
 
 The reports that prompted this were "density: no such panel", then "dbg: no
 such panel, many issues, seems like tests do not catch issues". Both are true
-and neither could be reproduced here: the Qt dock, the toolkit-free window and
-the page all open both panels, by command and by menu click. That is exactly
+and neither could be reproduced here: the desktop window and
+the page open both panels, by command and by menu click. That is exactly
 when a message has to carry its own diagnosis -- a report from a session I
 cannot reproduce is only as good as what the session was able to say.
 

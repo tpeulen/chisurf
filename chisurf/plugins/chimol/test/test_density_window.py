@@ -10,10 +10,9 @@ which is what stops a drag inside a window also rotating the molecule behind
 it.
 
 **One full contour per drag, not one per mouse move.** A contour level is a
-number; turning it into a picture is marching cubes over the whole grid. The Qt
-dock re-contoured at full quality on every value change, so dragging a marker
-asked for a full isosurface per mouse move — reported as slow and prone to
-sticking. Now the drag may re-contour at *preview* quality (the reduced drag
+number; turning it into a picture is marching cubes over the whole grid. A full
+isosurface per mouse move is slow and makes the marker stick. So
+the drag may re-contour at *preview* quality (the reduced drag
 budget, throttled), the full-quality contour is cut once on release, and a
 level change never rebuilds the rest of the scene.
 """
@@ -764,11 +763,11 @@ def test_a_double_press_on_a_slider_still_reaches_the_slider(loaded):
 
 
 def test_the_alpha_slider_drag_works_through_the_host_pointer_layer(loaded):
-    """Press → drag → release through `on_pointer_*`, the layer Qt feeds.
+    """Press → drag → release through `on_pointer_*`, the layer a host feeds.
 
     The InternalGui route and the panel methods both passed while a routing
     bug could still sit between them and the real events; this drives the
-    exact chain the Qt host uses (`wgpu_view` → `on_pointer_press/move/
+    exact chain a host uses (`on_pointer_press/move/
     release` → `_gui_grab` → `gui.drag`), which is where a broken slider
     would actually show.
     """

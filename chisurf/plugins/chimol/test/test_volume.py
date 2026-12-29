@@ -862,10 +862,9 @@ def test_each_repository_builds_the_url_it_should(monkeypatch, tmp_path):
 
 
 def test_a_map_file_loads_as_a_map_object_not_a_point_cloud(tmp_path, blob):
-    """The point cloud threw the volume away: no level, nothing for the panel.
+    """A point cloud throws the volume away: no level, nothing for the panel.
 
-    Through ``load``, which routes a map to ``load_map`` on every host -- the Qt
-    window used to special-case map suffixes inside its own structure reader.
+    Through ``load``, which routes a map to ``load_map`` on every host.
     """
     from native_window import NativeWindow
 

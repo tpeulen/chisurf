@@ -20,14 +20,13 @@ anything at all, because each of them supplied by hand the conditions the
 product did not: they set ``viewer._gl_enabled = True`` -- an attribute no code
 anywhere sets, and the gate the whole picking block hung on -- and replaced
 ``viewer.view`` with a bare ``object()``, so the real widget, the real
-projection and the real Qt events were never involved. A fixture is an assertion
+projection and the real pointer events were never involved. A fixture is an assertion
 too, and these asserted the broken environment into existence.
 
 So the second half drives real pointer events through the real renderer --
 the press/move/release the host's canvas delivers (emtk's ``CanvasEvents`` on
 the desktop, the emtk surface in ChiSurf) -- and reads the selection that comes
-out. It used to send ``QMouseEvent``s to the Qt widget, which only translated
-them into these same three calls.
+out.
 """
 
 from __future__ import annotations
@@ -410,9 +409,7 @@ def test_atoms_project_inside_the_scene_column(viewport):
 
     The column, not the widget: the panel takes a strip on the right and the
     sequence viewer a band on top, and a projection ignoring either is out by
-    that much everywhere. The version this replaced used pyqtgraph's camera API
-    on a renderer that has not been pyqtgraph for a long time, and raised on
-    every click.
+    that much everywhere.
     """
     view, widget, _host = viewport
     sx, sy, visible = widget.project_to_screen(view._all_atom_coords)
@@ -487,11 +484,10 @@ def test_shift_drag_selects_every_residue_in_the_box(viewport):
 
 
 def test_the_box_is_drawn_while_it_is_dragged(viewport):
-    """The band is overlay chrome now, not a `QRubberBand` child.
+    """The band is overlay chrome, so it is in the picture.
 
-    A child widget over the GL surface is invisible to `grab()`, so a
-    screenshot of a box select showed no box -- and the one thing a box select
-    has to do while the button is down is say what it is about to take.
+    The one thing a box select has to do while the button is down is say what
+    it is about to take -- on the screen and in a screenshot.
     """
 
     view, widget, host = viewport

@@ -1,13 +1,11 @@
 """A group is a row in the object list -- on every host.
 
-The Qt window built group rows (a header, its members indented, a closed one
-standing for all of them); the shared host's ``sync_panel`` did not. So the
-same scene was two different lists: folded on the desktop's Qt window, and
-thirty-four flat rows on the toolkit-free host and in the browser, with no
-group visible at all and nothing to collapse.
+The shared host's ``sync_panel`` builds the group rows (a header, its members
+indented, a closed one standing for all of them), so the same scene is the same
+list on the desktop and in the browser.
 
-That is the shape of fault this project keeps finding -- one behaviour, two
-implementations, one of them behind -- and it showed the moment something
+Without them the list is thirty-four flat rows with nothing to collapse, and it
+shows the moment something
 *made* groups: loading a labelling network puts seventeen dye clouds and their
 seventeen mean positions into two, because they are wanted or not wanted as a
 set.
@@ -99,12 +97,10 @@ def test_an_ungrouped_object_is_not_indented():
 
 
 def test_the_two_hosts_build_the_same_list():
-    """The Qt window's own row builder and the shared one must agree.
+    """The hosts share one row builder.
 
-    Compared as *data* rather than by calling the Qt path -- what matters is
-    that the shared builder now knows the three things the Qt one knew: a
-    header row per group, the indent, and that a closed group hides its
-    members.
+    It knows three things: a header row per group, the indent, and that a
+    closed group hides its members.
     """
     import inspect
 

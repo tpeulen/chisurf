@@ -1,14 +1,12 @@
-"""The density panel through the chain the **browser** drives -- no Qt.
+"""The density panel through the chain the **browser** drives.
 
-Why a subprocess and no Qt
---------------------------
-The alpha-slider drag was "verified" through the Qt window while the user
-hit it in the browser, and the two are not the same host: Qt translates
-events in ``wgpu_view``, the page in ``boot.js`` → ``web.page.Page`` →
+Why a subprocess
+----------------
+A host translates its own events: the page in ``boot.js`` → ``web.page.Page`` →
 ``button_from_dom`` → ``canvas_base.on_pointer_*``. The shared part -- the
 part that must be right -- is ``on_pointer_press/move/release`` and
 everything behind them, and *that* is what this file drives, in a process
-where importing Qt is impossible.
+of its own, as the page runs.
 
 What runs where: the browser's own 20-line shim (DOM numbers → engine
 buttons, ``dblclick`` → ``double=True``) is covered by the
@@ -91,10 +89,8 @@ _DRIVE = """
     consumed = renderer.on_pointer_press(x0, y0, LEFT_BUTTON, 0, double=False)
     emit("press", f"{consumed}|{renderer._gui_grab}|{slider._held}|{gui._window_body_drag}")
     # A frame between the press and the first move, as every host that
-    # draws per event delivers it (the page, the Qt window). The panel
-    # rebuilt its sliders on each draw and the held one forgot it was held
-    # -- the slider took the press and ignored the drag; only a double
-    # click ever moved it. A probe that never drew mid-gesture passed.
+    # draws per event delivers it (the page): a panel that rebuilds its
+    # sliders on each draw must not forget which one is held.
     renderer._chrome_quads()
     emit("held_after_frame", str(slider._held))
     for index, fraction in enumerate((0.35, 0.4, 0.45, 0.5)):

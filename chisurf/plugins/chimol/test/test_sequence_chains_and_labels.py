@@ -132,11 +132,10 @@ def test_the_label_size_setting_is_read(session):
 
 
 def test_paint_labels_honours_the_size_it_is_given():
-    """The painter, not just the setting: the two were disconnected before.
+    """The painter, not just the setting.
 
-    The toolkit-free painter every host draws labels with now (the chrome's
-    quad painter); the Qt host's ``QPainter`` version drew them for itself
-    alone, and the other hosts showed a distance's dashes with no number.
+    Asked of the painter every host draws labels with (the chrome's quad
+    painter).
     """
     from chimol.viewport.screen_overlays import DEFAULT_LABEL_SIZE, paint_labels
     from emtk.quad_painter import QuadPainter
@@ -257,12 +256,7 @@ def test_a_measurement_with_no_dashes_draws_no_label(session):
 # The info panel and the in-viewport prompt share a corner
 # --------------------------------------------------------------------------- #
 def test_the_info_panel_is_laid_out_between_the_strip_and_the_prompt():
-    """One object places all three now, so the relation is arithmetic.
-
-    The panel was a ``QPlainTextEdit`` stacked on the surface while the prompt is
-    painted *into* it, so Qt could not see the prompt and the panel covered it;
-    keeping them apart meant a spacer row in the container's layout sized by
-    guessing how tall the prompt would get. `InternalGui` owns both now.
+    """One object, `InternalGui`, places all three, so the relation is arithmetic.
 
     Driven directly rather than through a window: this is a layout rule, and a
     window whose 3-D view happens to be short is testing something else.

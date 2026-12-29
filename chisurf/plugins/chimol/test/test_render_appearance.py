@@ -16,9 +16,7 @@ drawing the old answer.
   Applying it to everything not in the polymer shrank bonded ligands to a
   quarter of their van-der-Waals radius, and ``show spheres, organic`` came out
   as a scatter of dots;
-* the default layout asked for the 3D view and the side panels in a 3:1 split
-  by writing ``sizes: [3, 1]``. QSplitter reads pixels, so the viewport got its
-  minimum width -- about 40% of the window rather than 75%.
+* the 3D view takes most of the window by default, not about 40 % of it.
 
 The assertions are all numbers taken off the rendered arrays rather than
 opinions about how it looks.
@@ -57,7 +55,7 @@ def _window(path):
 @pytest.fixture
 def lysozyme():
     win, shared = _window(_PDB)
-    yield win, shared, None
+    yield win, shared
     win.close()
 
 
@@ -84,7 +82,7 @@ def test_a_rainbow_cartoon_actually_contains_green(lysozyme):
     the load-time gradient cannot produce, so its presence proves the per-atom
     override reached the mesh.
     """
-    win, shared, qapp = lysozyme
+    win, shared = lysozyme
     shared.do("hide everything")
     shared.do("show cartoon, polymer")
     shared.do("spectrum count, rainbow, polymer")
@@ -99,7 +97,7 @@ def test_a_rainbow_cartoon_actually_contains_green(lysozyme):
 
 def test_a_rainbow_spans_all_three_channels(lysozyme):
     """The stale gradient pinned G near 0.5; a rainbow drives it to full."""
-    win, shared, qapp = lysozyme
+    win, shared = lysozyme
     shared.do("hide everything")
     shared.do("show cartoon, polymer")
     shared.do("spectrum count, rainbow, polymer")
@@ -117,7 +115,7 @@ def test_a_rainbow_spans_all_three_channels(lysozyme):
 
 def test_the_per_atom_override_projects_onto_residues(lysozyme):
     """The projection itself, without the renderer in the way."""
-    win, shared, qapp = lysozyme
+    win, shared = lysozyme
     shared.do("hide everything")
     shared.do("show cartoon, polymer")
     shared.do("spectrum count, rainbow, polymer")
@@ -140,7 +138,7 @@ def test_no_override_leaves_the_residue_colours_alone(lysozyme):
     Otherwise it would overwrite ``by_chain`` and every other colour mode with
     a default, which is the same class of bug pointed the other way.
     """
-    win, shared, qapp = lysozyme
+    win, shared = lysozyme
     for _ in range(5):
         process_events()
     viewer = win.viewer
@@ -210,23 +208,20 @@ def test_an_untouched_residue_abstains_from_the_projection():
 
 def test_spectrum_refreshes_the_sequence_strip(lysozyme):
     """The letters and the ribbon are two views of one colouring."""
-    win, shared, qapp = lysozyme
+    win, shared = lysozyme
     shared.do("hide everything")
     shared.do("show cartoon, polymer")
     for _ in range(10):
         process_events()
 
     def strip_colors():
-        # The in-viewport strip, not the deleted `seq_list` dock: one
-        # `SequenceRow` per chain, each carrying the per-residue colours the
-        # strip paints. Flattened, so the comparison is the same one as before
-        # -- "did the colouring change" -- over the same numbers.
+        # The in-viewport strip: one `SequenceRow` per chain, each carrying the
+        # per-residue colours the strip paints. Flattened: the question is
+        # "did the colouring change".
         win.refresh_objects()
         gui = win.viewer.gui
-        # Scaled to 0-255. `SequenceRow.colors` is float 0-1 where the dock's
-        # `QColor.getRgb()` was an int triple, and the green test below is
-        # written in the latter -- left in those units so the threshold still
-        # means what it says rather than becoming 0.16.
+        # Scaled to 0-255: `SequenceRow.colors` is float 0-1, and the green
+        # test below is written in whole numbers.
         return [
             tuple(int(round(float(c) * 255)) for c in colour[:3])
             for row in gui.sequences
@@ -256,7 +251,7 @@ def test_a_bonded_ligand_keeps_its_van_der_waals_radius(lysozyme):
     shrink. The defect appeared exactly in the combination anyone actually
     uses -- protein as cartoon, ligand as spheres.
     """
-    win, shared, qapp = lysozyme
+    win, shared = lysozyme
     shared.do("hide everything")
     shared.do("show cartoon, polymer")
     shared.do("show spheres, organic")
@@ -345,7 +340,7 @@ def test_waters_are_the_atoms_that_do_get_shrunk():
 
 def test_the_unbonded_mask_is_none_without_bonds(lysozyme):
     """With no bond list every atom would qualify, which is worse than none."""
-    win, _shared, _qapp = lysozyme
+    win, _shared = lysozyme
     viewer = win.viewer
     viewer._bond_pairs = None
     assert viewer._unbonded_atom_mask() is None

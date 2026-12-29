@@ -506,9 +506,7 @@ def wizard_cmd(tmp_path):
     cmd.set_error_callback(errors.append)
     cmd.set_message_callback(lambda _m: None)
     cmd._errors = errors
-    # Not closed: tearing down a QOpenGLWidget inside pytest aborts the
-    # interpreter in this environment, which takes the whole run with it. The
-    # window is left to the process, as the other window fixtures here do.
+    # Not closed here: ``conftest.py`` closes the windows a test opened.
     return cmd, window
 
 

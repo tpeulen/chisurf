@@ -6,7 +6,7 @@ to replay a script into), then four -- everything past ``148l.pdb`` needed
 material a page did not ship (``solvated_fragment.pdb``, the trajectory),
 a reader a page could not import (``ihm`` for the NPC, RMF for the biofilm),
 a binary-safe download (``fetch EMD-3061`` arrived as UTF-8 replacement
-characters), or a module that lived in the Qt package (``density_panel``).
+characters), or a module the page did not ship (``density_panel``).
 
 This drives the real page and asserts, per demo, that the prompt shows no
 ``error:`` line and the scene holds an object. It is the only place the
@@ -263,8 +263,7 @@ _PNG_STATS = """() => {
 def test_ray_traces_a_picture_from_the_prompt(page):
     """`ray` typed at the prompt writes a traced image -- in the page.
 
-    Three things had to hold: no Qt on the way (`ray` imported ``qtpy`` for
-    a progress dialog and failed with "No module named 'qtpy'"), a GPU
+    Two things have to hold: a GPU
     readback (WebGPU only maps a buffer asynchronously; the page enters
     Python on a suspendable JSPI stack for Return so ``run_sync`` can wait
     for it), and a compute pipeline within WebGPU's baseline of eight

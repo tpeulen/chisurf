@@ -11,12 +11,11 @@ user meets before they have typed anything.
 It is one difference for a reason worth keeping straight, and it is the only
 one: a browser cannot read the path a user dragged, so the page copies the
 bytes in first and passes the path it wrote. Everything after that -- what a
-dropped file *means* -- is `CanvasRenderer.on_files_dropped`, which all three
-hosts call:
+dropped file *means* -- is `CanvasRenderer.on_files_dropped`, which every
+host calls:
 
 * the page, through `Page.on_files_dropped` (emtk's `WebPage.open_path`);
-* Qt, through `dropEvent`;
-* the toolkit-free window, through glfw's `set_drop_callback`, which
+* the desktop window, through glfw's `set_drop_callback`, which
   `rendercanvas` does not wrap and `emtk.native.CanvasEvents` reaches for.
 
 What it means is `load` -- the same command a typed line takes, so a session, a

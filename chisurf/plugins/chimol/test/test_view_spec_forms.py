@@ -2,10 +2,10 @@
 
 The point
 ---------
-ChiSurf tools declare their interface as data and AutoForm builds Qt widgets
-from it. Chimol has no Qt -- its chrome is painted into the viewport so the
-desktop app and the browser run one code path -- so the same file is read here
-and drawn with the chrome's own controls.
+ChiSurf tools declare their interface as data and AutoForm draws it. Chimol's
+chrome is painted into the viewport so the desktop app and the browser run one
+code path, so the same file is read here and drawn with the chrome's own
+controls.
 
 That is an **adapter**, not a second renderer: the spec becomes
 :class:`~emtk.widgets.settings_editor.Setting` rows over the editor that

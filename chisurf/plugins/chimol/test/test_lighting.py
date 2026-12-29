@@ -233,9 +233,7 @@ def _framebuffer_frame(*, ambient, key, fill=0.0, tilt=0.0):
     ``tilt`` degrees; ``two_sided`` keeps it visible edge-on. ``key=0, fill=0``
     leaves pure ambient, which is what isolates the ambient coefficient.
 
-    Drawn on the offscreen canvas, which renders every frame a window would:
-    the Qt widget this used needed a real GL context and skipped on the
-    offscreen platform, so the assertion below never ran headless.
+    Drawn on the offscreen canvas, which renders every frame a window would.
     """
     from chimol.render.scene import Geometry, Scene, SceneObject
     from native_window import native_viewer
@@ -366,20 +364,16 @@ def _frame(window) -> np.ndarray:
 
 @pytest.mark.xfail(
     strict=True,
-    reason="first headless run (it skipped on the Qt offscreen platform): `lighting "
-    "silhouette=on` moves no pixel of the toolkit-free frame -- known-issues "
+    reason="`lighting silhouette=on` moves no pixel of the offscreen frame -- known-issues "
     "'chimol silhouette / depth cue in the viewport'",
 )
 def test_an_effect_pass_leaves_the_rest_of_the_frame_alone():
     """Turning silhouettes on must change edges, not the whole window.
 
-    Two defects, both invisible to every existing test and both obvious in a
-    screenshot. `_render_overlay` paints with QPainter, which targets the
-    *widget's* framebuffer rather than the bound one, so running it before the
-    composite meant the blit erased it -- the sequence strip vanished the moment
-    any effect was switched on. And the offscreen buffer was given the window's
-    full height while the direct path reserves a band for that strip, so the
-    molecule was rendered centred in a taller frame and visibly jumped.
+    Two defects to catch, both obvious in a screenshot: the composite that
+    erases the sequence strip, and an offscreen buffer of the window's full
+    height where the direct path reserves a band for that strip, which draws the
+    molecule centred in a taller frame, so it jumps.
 
     Together they moved **10.28 %** of the pixels. A real outline moves 0.15 %.
     That ratio is the assertion: an effect pass is a local change, and anything
@@ -413,7 +407,7 @@ def test_an_effect_pass_leaves_the_rest_of_the_frame_alone():
 
 
 def test_the_sequence_strip_survives_an_effect_pass():
-    """The strip is drawn by QPainter and was blitted over.
+    """An effect pass must not draw over the strip.
 
     Checked where the strip actually is -- the band above the 3-D viewport --
     rather than over the whole frame, because the molecule legitimately changes
@@ -442,9 +436,7 @@ def test_the_sequence_strip_survives_an_effect_pass():
 
         # Ink coverage, not pixel equality. The strip is *there* or it is not,
         # and erasure takes this to nearly zero; exact equality would fail on a
-        # difference nobody can see -- painting after a composite leaves QPainter
-        # different GL state, which moves glyph antialiasing by at most 12/255
-        # (mean 0.38) while the two crops are indistinguishable side by side.
+        # difference in glyph antialiasing nobody can see.
         def ink(frame_band):
             return int((frame_band.max(axis=2) > 32).sum())
 
@@ -467,8 +459,7 @@ def test_the_sequence_strip_survives_an_effect_pass():
 # --------------------------------------------------------------------------- #
 @pytest.mark.xfail(
     strict=True,
-    reason="first headless run (it skipped on the Qt offscreen platform): `set "
-    "depth_cue, on` fogs 0.008 % of the molecule's pixels in the toolkit-free "
+    reason="`set depth_cue, on` fogs 0.008 % of the molecule's pixels in the offscreen "
     "frame -- known-issues 'chimol silhouette / depth cue in the viewport'",
 )
 def test_the_viewport_depth_cue_grades_instead_of_dimming():

@@ -1,16 +1,14 @@
-"""The chrome's states, photographed and inventoried -- against the frozen QPainter baseline.
+"""The chrome's states, photographed and inventoried -- against frozen reference pictures.
 
 Why this exists
 ---------------
 The panel down the right, the sequence strip across the top, the wizard, the
-prompt, the movie transport and the menus are drawn by ``InternalGui.paint``.
-They used to be drawn with a ``QPainter`` (``chimol.hosts.qt.overlay``) and are
-now drawn as GPU quads (:class:`emtk.quad_painter.QuadPainter`). Replacing the
-painter makes "the new panel looks fine" the wrong question -- the question is
-*whether anything was lost* -- so the QPainter half was captured while it still
-existed: one PNG per state in :data:`BASELINE_DIR`, and beside it a **control
-inventory** in JSON. Those files are frozen; nothing re-takes them (the QPainter
-chrome is retired with the Qt host).
+prompt, the movie transport and the menus are drawn by ``InternalGui.paint`` as
+GPU quads (:class:`emtk.quad_painter.QuadPainter`). The reference was taken with
+another painter: one PNG per state in :data:`BASELINE_DIR`, and beside it a
+**control inventory** in JSON. "The panel looks fine" is the wrong question -- the
+question is *whether anything was lost*. Those files are frozen; nothing re-takes
+them.
 
 :func:`capture` takes the after-half the same way, with no toolkit: each state
 is painted through the ``QuadPainter`` and rasterised on the CPU
@@ -18,8 +16,8 @@ is painted through the ``QuadPainter`` and rasterised on the CPU
 
 The inventory is what parity is judged on, not the PNG
 ------------------------------------------------------
-The port deliberately changes how text is rasterised -- a glyph atlas replaces
-Qt's font engine, so metrics move by a pixel here and there -- which makes any
+The two painters rasterise text differently -- the glyph atlas has its own
+metrics, which differ by a pixel here and there -- which makes any
 pixel or SSIM threshold either permanently red or so loose it proves nothing.
 What must not change is *what is there and reachable*: every row, button, menu
 item and strip cell present before must be present after, and hit-testable at
@@ -39,7 +37,7 @@ Use
     python -m chisurf.plugins.chimol.test.chrome_baseline
 
 writes ``renders/chrome_quads/<state>.png`` and ``inventory.json`` (the frozen
-QPainter half stays in ``renders/chrome_baseline``).
+reference stays in ``renders/chrome_baseline``).
 """
 
 from __future__ import annotations
@@ -54,7 +52,7 @@ __all__ = ["STATES", "inventory", "capture", "BASELINE_DIR", "OUT_DIR"]
 
 _RENDERS = pathlib.Path(__file__).resolve().parent / "renders"
 
-#: The frozen before-half: the QPainter chrome's PNGs and inventory. Never written.
+#: The frozen reference: PNGs and inventory. Never written.
 BASELINE_DIR = _RENDERS / "chrome_baseline"
 
 #: Where :func:`capture` writes the quad painter's states by default.
@@ -69,9 +67,9 @@ SIZE = (1280, 860)
 #: applied to a live ``InternalGui``.
 #:
 #: A menu is open in one of them on purpose: menus are the only part of the
-#: chrome that clips and scrolls, and ``setClipRect`` is the single QPainter
-#: primitive with no obvious GPU-quad equivalent, so the state that exercises
-#: it has to be in the baseline rather than discovered afterwards.
+#: chrome that clips and scrolls, and clipping is the one operation with no
+#: obvious GPU-quad equivalent, so the state that exercises it has to be in the
+#: baseline.
 STATES: tuple[str, ...] = (
     "panel",
     "panel_and_sequence",
@@ -80,7 +78,7 @@ STATES: tuple[str, ...] = (
     # Added after the four above were frozen. The in-viewport command line did
     # not exist when they were captured, so they switch it *off* explicitly
     # (see ``_apply_state``) rather than being re-photographed with it: their
-    # PNGs are the only record of the QPainter chrome and cannot be re-taken.
+    # PNGs cannot be re-taken.
     "command_line",
 )
 
@@ -187,7 +185,7 @@ def capture(out_dir: pathlib.Path | None = None) -> dict[str, Any]:
     No toolkit and no GPU: the chrome is painted through the quad painter the
     renderer uses and rasterised on the CPU by :mod:`.quad_raster`, which does
     what ``ui.wgsl`` does. Must not be pointed at :data:`BASELINE_DIR`, the
-    frozen QPainter half.
+    frozen reference.
     """
     from chimol.ui.gui import InternalGui
     from emtk.font import load_atlas
@@ -198,7 +196,7 @@ def capture(out_dir: pathlib.Path | None = None) -> dict[str, Any]:
 
     out_dir = pathlib.Path(out_dir or OUT_DIR)
     if out_dir.resolve() == BASELINE_DIR.resolve():
-        raise ValueError("the QPainter baseline is frozen; capture somewhere else")
+        raise ValueError("the reference pictures are frozen; capture somewhere else")
     out_dir.mkdir(parents=True, exist_ok=True)
     width, height = SIZE
     atlas = load_atlas()
@@ -238,8 +236,7 @@ def _apply_state(gui, state: str, width: int, height: int) -> None:
 
     gui.visible = True
     # The four original states are frozen images of a chrome that had no
-    # command line, and their PNGs cannot be re-taken -- the QPainter path they
-    # photograph is the before-half of the quad port. So the prompt is off for
+    # command line, and their PNGs cannot be re-taken. So the prompt is off for
     # them and on for the state that exists to show it, rather than every
     # baseline being invalidated by an addition none of them are about.
     gui.command_line.visible = state == "command_line"

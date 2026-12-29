@@ -63,9 +63,8 @@ def window():
 def test_a_gap_is_not_coloured_like_a_residue(window):
     """A row that is mostly gaps hid its few real residues in an identical band.
 
-    Asked of `chimol.core.colors`, not of the Qt sequence dock: these colours were
-    ``staticmethod``s on a widget, so this test needed a window system to ask
-    what colour a gap is. They are chimol's now and answer in plain RGB.
+    Asked of `chimol.core.colors`, which answers in plain RGB: no window is
+    needed to ask what colour a gap is.
     """
     from chimol.core.colors import gap_palette, sequence_palette
 
@@ -102,11 +101,9 @@ def test_the_info_overlay_is_off_until_it_is_asked_for(window):
 def test_the_info_panel_is_chrome_not_a_stacked_widget(window):
     """It is drawn by the GPU with the rest of the chrome.
 
-    It was a `QPlainTextEdit` stacked on the surface, and a Qt widget cannot see
-    chrome painted *into* the surface -- so it was drawn over the in-viewport
-    prompt. Now one object lays out both and there is nothing to guess. The
-    guard is that the panel is the chrome's: laid out by the gui that draws the
-    prompt, with no widget of any toolkit anywhere.
+    One object lays out the panel and the in-viewport prompt, so neither covers
+    the other. The guard is that the panel is the chrome's: laid out by the gui
+    that draws the prompt.
     """
     win, _ = window
     win.viewer.set_system_info_visible(True)

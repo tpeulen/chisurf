@@ -1,7 +1,7 @@
 """Tests for Chimol cartoon geometry generation.
 
 These tests validate the mesh output from the cartoon extrude pipeline
-without requiring Qt or OpenGL.
+without a window or a GPU.
 """
 
 import numpy as np

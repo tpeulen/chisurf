@@ -406,8 +406,7 @@ def cmd(tmp_path):
     command.set_message_callback(messages.append)
     command._errors = errors
     command._messages = messages
-    # Not closed: tearing down a QOpenGLWidget inside pytest aborts the
-    # interpreter in this environment.
+    # Not closed here: ``conftest.py`` closes the windows a test opened.
     return command, window
 
 

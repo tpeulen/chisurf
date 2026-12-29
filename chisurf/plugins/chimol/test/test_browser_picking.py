@@ -36,9 +36,7 @@ _PDB = (
 
 
 #: Run in a subprocess, as a page runs: a fresh interpreter with nothing else in
-#: it. An earlier version of this file asked for a ``QApplication`` instead --
-#: which made the tests pass while exercising the (since retired) **Qt** viewer,
-#: the one configuration the page never ran.
+#: it.
 _SCRIPT = r"""
 import os, sys
 import numpy as np
@@ -204,7 +202,7 @@ def _run_in_page_configuration(tmp_path):
 
 
 def test_the_browser_picks_where_it_draws(tmp_path):
-    """The page's configuration, end to end: no Qt, no window, a real frame.
+    """The page's configuration, end to end: no window, a real frame.
 
     Covers two failures at once -- the pick that was never asked for, and the
     pick that was asked for in a rectangle the frame was not drawn into.
@@ -245,9 +243,8 @@ def test_the_browser_delivers_the_same_gestures_as_the_desktop():
     """One host claiming fewer gestures is a control nobody can reach.
 
     Judged against :class:`~chimol.hosts.native.canvas.CanvasView` -- the
-    toolkit-free desktop host, which is the like-for-like reference: both are a
-    canvas, a command layer and the in-viewport chrome, and neither has a
-    ``QPainter``.
+    desktop host, which is the like-for-like reference: both are a
+    canvas, a command layer and the in-viewport chrome.
     """
     from chimol.hosts.native.canvas import CanvasView
     from chimol.hosts.web.page import Page

@@ -68,7 +68,7 @@ def cmd(window):
 def _ray(cmd, out: pathlib.Path, size: str = "120, 100", timeout: float = 180.0):
     """Run `ray` and wait for the render thread it starts.
 
-    With a window present `ray` renders on a ``QThread`` and returns at once, so
+    With a window present `ray` renders on a thread and returns at once, so
     a test that looks at the file immediately sees nothing. Waiting also matters
     for the *next* test: a render still running when its window is destroyed
     takes the interpreter down with it.

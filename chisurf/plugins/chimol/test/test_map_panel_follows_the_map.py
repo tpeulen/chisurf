@@ -23,7 +23,7 @@ def window():
     win.resize(800, 600)
     for _ in range(4):
         process_events()
-    yield win, None
+    yield win
     win.close()
 
 
@@ -40,7 +40,7 @@ def _showing(win) -> str:
 
 
 def test_the_panel_follows_the_newest_map(window):
-    win, qapp = window
+    win = window
     viewer = win.viewer
 
     first = viewer.add_volume(_grid("map_ONE", 12.0), name="map_ONE")
@@ -63,7 +63,7 @@ def test_the_panel_follows_the_newest_map(window):
 
 
 def test_deleting_a_map_falls_back_to_one_that_is_still_there(window):
-    win, qapp = window
+    win = window
     viewer = win.viewer
     first = viewer.add_volume(_grid("map_ONE", 12.0), name="map_ONE")
     second = viewer.add_volume(_grid("map_TWO", 40.0), name="map_TWO")

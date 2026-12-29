@@ -1,14 +1,7 @@
 """The scores panel: Chimera's RMF *Features* graph, drawn with quads.
 
-What it replaces
-----------------
-chimol had an RMF dock built out of Qt widgets: two combo boxes, a
-``QPainter`` line plot of one series, and a Refresh button. It was never
-placed in the window, it existed only where a toolkit does, and its one engine
-call was ``set_visible_resolutions`` -- which is the ``resolution`` command now.
-
-What it is instead
-------------------
+What it is
+----------
 UCSF Chimera's RMF Viewer is the reference (its source is mirrored under
 ``junk/chimera-rmf/``; ``libs/rmf/gui.py`` and
 ``docs/UsersGuide/rmfviewer.html``). Its *Features* section shows a tree of

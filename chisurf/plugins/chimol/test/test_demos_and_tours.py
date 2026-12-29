@@ -1,4 +1,4 @@
-"""Every shipped demo runs, and every shipped tour steps to its end -- with no Qt.
+"""Every shipped demo runs, and every shipped tour steps to its end.
 
 The browser had this check (`test_browser_demos`) and the desktop did not: the
 only demo tests here asserted that the menu *lists* them and that `demo <key>`
@@ -9,9 +9,7 @@ found, since a demo is the fastest way to tell whether a host works at all.
 
 So this runs each demo for real in the toolkit-free host, and steps each tour through every step.
 Every demo has a child process of its own: it starts as it does for a user who chose it first, and
-its memory is given back. Together in one process they passed ten gigabytes. Qt is made
-*unimportable* in the child: a demo, an editor or a tour that quietly needs a toolkit is exactly
-what this is here to catch.
+its memory is given back. Together in one process they passed ten gigabytes.
 
 Marked slow: some five minutes. CI runs the file in a step of its own, on Linux.
 """
@@ -130,7 +128,7 @@ def test_a_demo_runs_and_draws_something(name):
         if model not in material.GENERATED_DEMO_DATA and url_for(model):
             assert os.path.isfile(resolve_structure(model)), f"{model} could not be downloaded"
     text = DEMO.replace("{name}", name).replace("{fetches}", str("\nfetch " in script))
-    ran = probe(text, timeout=110, block_qt=True)
+    ran = probe(text, timeout=110)
     skip_if_the_server_is_away(ran.get("errors", ""))
     assert ran.get("errors") == ""
     assert int(ran["size"]) > 0, "the demo left the scene empty"
@@ -166,8 +164,7 @@ for key, _title in available_tours():
     emit(f"tour:{key}", ("errors: " + " | ".join(errors)) if errors
          else f"ok started={started} steps={steps}")
 
-# The script editor: the Qt shell has its own window, every other host gets the
-# in-viewport panel -- and this child has no Qt at all.
+# The script editor is an in-viewport panel.
 errors.clear()
 cmd.do("demo_edit")
 emit("demo_edit", ("errors: " + " | ".join(errors)) if errors
@@ -181,7 +178,7 @@ emit("demo_edit_new", ("errors: " + " | ".join(errors)) if errors
 
 @pytest.fixture(scope="module")
 def ran():
-    return probe(SCRIPT, timeout=110, block_qt=True)
+    return probe(SCRIPT, timeout=110)
 
 
 def _keys(ran, name):
@@ -208,8 +205,8 @@ def test_every_tour_starts_and_reaches_its_end(ran):
     skip_if_the_server_is_away(" ".join(broken.values()))  # the others have reached their end
 
 
-def test_the_script_editor_opens_on_a_host_with_no_qt(ran):
-    """`demo_edit` used to answer "this host has no script editor" everywhere but Qt."""
+def test_the_script_editor_opens(ran):
+    """`demo_edit` opens the editor panel, `demo_edit new` one for a new script."""
     windows = ran.get("demo_edit", "")
     assert "editor:" in windows, windows
     assert "editor:scratch" in ran.get("demo_edit_new", ""), ran.get("demo_edit_new")

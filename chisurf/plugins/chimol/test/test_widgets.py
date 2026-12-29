@@ -1,9 +1,7 @@
 """chimol builds without a toolkit: the viewer and the ChiSurf plugin window.
 
-These used to assert the opposite -- that ``Viewer`` is a ``QWidget`` and the
-plugin window a ``QMainWindow``. ChiSurf now shows chimol on an emtk surface
-(``chisurf.plugins.chimol.app``) around a toolkit-free viewer, so what is worth
-holding is that both build and that neither is a Qt object.
+ChiSurf shows chimol on an emtk surface (``chisurf.plugins.chimol.app``) around
+a viewer that is a plain object. Both build.
 """
 
 import pytest

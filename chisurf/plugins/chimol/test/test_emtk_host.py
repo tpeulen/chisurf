@@ -1,4 +1,4 @@
-"""Qt-free tests for the ChiMOL EMTK host adapter.
+"""Tests for the ChiMOL emtk host adapter.
 
 Imported by absolute path: chimol's conftest loads this suite's modules
 outside the chisurf package, so relative imports cannot resolve here.
@@ -136,14 +136,13 @@ def test_native_mplay_from_a_command_wakes_the_host(app):
         viewer.playback.pause()
 
 
-def test_native_qt_blocked_factory():
-    """The factory import path never needs a QApplication."""
+def test_the_factory_starts_chimol_in_a_fresh_process_without_a_display():
+    """A viewer is built, or the window keeps the error of loading it."""
     import os
     import subprocess
     import sys
 
     code = (
-        "import sys;"
         "from chisurf.plugins.chimol.app import make_app;"
         "app = make_app();"
         "app._ensure_chimol();"
@@ -158,8 +157,8 @@ def test_native_qt_blocked_factory():
         env={k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")},
     )
     # A clean headless machine may lack wgpu/rendercanvas; both a built viewer
-    # and a recorded load error are acceptable, a Qt abort is not.
-    assert "Must construct a QApplication" not in proc.stderr
+    # and a recorded load error are acceptable, an abort is not.
+    assert proc.returncode == 0 and "OK" in proc.stdout, proc.stdout + proc.stderr[-2000:]
 
 
 def test_first_draw_starts_chimol_off_the_ui_thread(monkeypatch):
