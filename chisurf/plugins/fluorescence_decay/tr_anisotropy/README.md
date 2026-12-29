@@ -13,32 +13,28 @@ polarisation-resolved fluorescence decays.
 5. **Components** — define the lifetime and rotation spectra.
 6. **Finish** — create the VV, VH and global fits with all parameters linked.
 
-## Architecture (new plugin standard)
+## Architecture
 
 ```
 tr_anisotropy/
   manifest.json               plugin metadata + emtk/cli entrypoints
-  core/irf.py                 Qt-free IRF background subtraction + normalisation
+  core/irf.py                 IRF background subtraction + normalisation
   core/spectra.py             lifetime/rotation spectrum I/O (*.spk.json)
   core/fits.py                VV/VH parameter link/constraint plan (as data)
   gui/view_model.py           AnisotropyViewModel (state, loading, fit creation)
-  gui/app.py                  native emtk window (make_app); form in gui/anisotropy_emtk.view.json
-  gui/model.py                Qt-free NativeAnisotropyModel (readers, linked fits, spectra tables)
-  anisotropy.view.json        the wizard's step titles and subtitles
+  gui/app.py                  the window (make_app)
+  gui/model.py                NativeAnisotropyModel (readers, linked fits, spectra tables)
+  gui/anisotropy.view.json    step titles and the form of every step
   cli/main.py                 `anisotropy irf-correct` / `anisotropy spectrum`
-  test/                       headless tests (no Qt)
+  test/                       headless tests
 ```
 
 The scientific numerics (IRF correction, spectrum persistence, the VV↔VH link
-plan) live in the Qt-free `core/` package, so they are unit-tested without a GUI
+plan) live in the `core/` package, so they are unit-tested without a GUI
 and reused by the CLI. The genuinely interactive pieces (the draggable IRF
 background region and the component tables) are drawn by the emtk window (`gui/app.py`).
 
-**Fix vs. the legacy wizard:** the old component tables used opposite column
-orders in their *add* buttons versus their *load* path, so manually added
-lifetime/rotation components were silently swapped (amplitude ↔ value). Both
-tables now use one consistent **amplitude, value** order, matching how the
-spectra are stored and consumed.
+Both component tables, the stored spectra and the CLI use the order **amplitude, value**.
 
 ## CLI
 

@@ -1,4 +1,4 @@
-"""Native six-step anisotropy workflow (emtk): forms from ``anisotropy_emtk.view.json``, the IRF plot, pure linked fits.
+"""Six-step anisotropy workflow: forms from ``anisotropy.view.json``, the IRF plot, linked fits.
 
 The polarized IRF and decay curves come from the Datasets workspace: the Input section of the data
 step (the manifest's ``accepts[].from_workspace``) hands them to :func:`receive_decays`; the path
@@ -58,14 +58,10 @@ TARGET_STEP = {
 
 class AnisotropyApp(ImApp):
     def __init__(self, model=None):
-        primary = json.loads((HERE / "anisotropy_emtk.view.json").read_text(encoding="utf-8"))
+        primary = json.loads((HERE / "anisotropy.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(primary, (1100, 720))
         self.model = model or NativeAnisotropyModel()
-        self.steps = json.loads((HERE.parent / "anisotropy.view.json").read_text(encoding="utf-8"))[
-            "sections"
-        ][0]["steps"]
-        for step in self.steps:
-            step.pop("icon", None)  # step pictograms: emtk draws text
+        self.steps = primary["wizard"]["sections"][0]["steps"]
         if model is None:
             self.model.error(
                 self.model.restore_preferences, {}

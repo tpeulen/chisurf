@@ -76,7 +76,7 @@ def save_spectra(
         The spectra to write.
     mirror_to_default : bool, optional
         When *path* differs from the canonical user default, also copy it there
-        (backing up the previous default). Mirrors the legacy wizard behaviour.
+        (backing up the previous default).
     """
     path = pathlib.Path(path)
     payload = {

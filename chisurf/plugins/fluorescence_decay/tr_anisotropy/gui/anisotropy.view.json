@@ -1,6 +1,18 @@
 {
- "window": {"width": 1100, "height": 720},
-  "_comment": "The emtk form of the anisotropy wizard: one panel per step, drawn by emtk.view_form.draw_form over NativeAnisotropyModel. The step titles and subtitles come from ../anisotropy.view.json.",
+  "window": {"width": 1100, "height": 720},
+  "_comment": "The anisotropy wizard: the titles of its steps and one panel per step, drawn by emtk.view_form.draw_form over NativeAnisotropyModel.",
+  "wizard": {
+    "sections": [
+      {"type": "wizard", "steps": [
+        {"title": "Welcome", "subtitle": "Build a linked VV/VH global anisotropy fit."},
+        {"title": "Data", "subtitle": "Select the polarisation-resolved IRF and decay files."},
+        {"title": "Normalize IRF", "subtitle": "Pick a background region; IRFs are subtracted and intensity-matched."},
+        {"title": "Corrections", "subtitle": "Instrumental g-factor and channel-mixing corrections."},
+        {"title": "Components", "subtitle": "Define the lifetime and rotation spectra."},
+        {"title": "Finish", "subtitle": "Create the linked VV/VH global anisotropy fit."}
+      ]}
+    ]
+  },
   "panels": {
     "reader": {
       "sections": [

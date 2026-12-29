@@ -820,7 +820,7 @@ def test_every_control_has_a_tooltip_on_every_step(ui, files):
 
 def test_every_spec_field_and_action_exists_on_the_model_and_has_a_description():
     model = NativeAnisotropyModel()
-    spec = json.loads((PLUGIN / "gui" / "anisotropy_emtk.view.json").read_text())["panels"]
+    spec = json.loads((PLUGIN / "gui" / "anisotropy.view.json").read_text())["panels"]
 
     def walk(sections, owner):
         for section in sections:

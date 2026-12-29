@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
-from chisurf.core.dataspec import WizardSection, WizardStepSection
 from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.view_model import AnisotropyViewModel
+
+SPEC = json.loads(
+    (Path(__file__).parents[1] / "gui" / "anisotropy.view.json").read_text(encoding="utf-8")
+)
 
 
 @pytest.fixture(autouse=True)
@@ -17,36 +23,36 @@ def hermetic_settings(tmp_path, monkeypatch):
     (tmp_path / "settings").mkdir()
 
 
-def test_view_spec_is_a_wizard_of_steps():
-    spec = AnisotropyViewModel().view_spec()
-    assert len(spec.sections) == 1
-    wiz = spec.sections[0]
-    assert isinstance(wiz, WizardSection)
-    assert all(isinstance(s, WizardStepSection) for s in wiz.steps)
-    titles = [s.title for s in wiz.steps]
-    assert titles[0] == "Welcome"
-    assert "Normalize IRF" in titles
-    assert "Components" in titles
-    assert "Finish" in titles
+def test_the_wizard_has_its_six_steps():
+    (wizard,) = SPEC["wizard"]["sections"]
+    assert [s["title"] for s in wizard["steps"]] == [
+        "Welcome",
+        "Data",
+        "Normalize IRF",
+        "Corrections",
+        "Components",
+        "Finish",
+    ]
 
 
 def test_every_reference_resolves_on_the_model():
-    vm = AnisotropyViewModel()
-    wiz = vm.view_spec().sections[0]
-    for step in wiz.steps:
-        if step.complete_when:
-            attr = step.complete_when["attr"]
-            assert hasattr(vm, attr), f"missing complete_when attr {attr!r}"
-        for sec in step.sections:
-            src = getattr(sec, "source", "")
-            if src:
-                assert callable(getattr(vm, src, None)), f"missing source {src!r}"
-            attr = getattr(sec, "attr", None)
-            if attr:
-                assert hasattr(vm, attr), f"missing value/choice attr {attr!r}"
-            for btn in getattr(sec, "buttons", ()):
-                action = btn.get("action", "")
-                assert callable(getattr(vm, action, None)), f"missing action {action!r}"
+    from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import NativeAnisotropyModel
+
+    model = NativeAnisotropyModel()
+
+    def walk(sections):
+        for section in sections:
+            yield section
+            yield from walk(section.get("sections", []))
+
+    # The two spectra tables are drawn over their own small models.
+    own = {"lifetime", "rotation"}
+    for name, panel in SPEC["panels"].items():
+        if name in own:
+            continue
+        for section in walk(panel["sections"]):
+            if section.get("attr"):
+                assert hasattr(model, section["attr"]), section["attr"]
 
 
 def test_corrections_are_float_properties():

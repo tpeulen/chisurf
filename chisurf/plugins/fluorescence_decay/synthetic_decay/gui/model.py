@@ -22,9 +22,6 @@ class _DecayGrid(TypedDict):
     seed: int | None
 
 
-_VIEW = pathlib.Path(__file__).with_name("synthetic_decay.view.json")
-
-
 class SyntheticDecayModel:
     """Backing model for the AutoForm view (``synthetic_decay.view.json``).
 
@@ -78,11 +75,6 @@ class SyntheticDecayModel:
         self._generated_metadata: dict[str, Any] | None = None
 
     # ── view / table binding ─────────────────────────────────────────
-    def view_spec(self):
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW)
-
     def spectrum_source(self) -> list[dict[str, float]]:
         return [dict(row) for row in self.spectrum_rows]
 
