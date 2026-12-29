@@ -213,8 +213,7 @@ def _grab_12_tttr_to_pto() -> None:
     driver.frame(3)
 
     def idle():
-        app.poll()
-        return not app.job.running and not app.pending
+        return not app.model.job.running and not app.model.pending
 
     hand_over(app, "tttr_to_pto", *(work / f"m00{i}.spc" for i in range(3)))
     wait(driver, idle)
@@ -223,7 +222,7 @@ def _grab_12_tttr_to_pto() -> None:
     driver.hover((12.0, 408.0))
     driver.frame(2)
     driver.screenshot(FIG / "12_tttr_to_pto.png")
-    for row in app.rows:
+    for row in app.model.rows:
         print("row", row, flush=True)
     print("wrote 12_tttr_to_pto.png", flush=True)
     app.close()

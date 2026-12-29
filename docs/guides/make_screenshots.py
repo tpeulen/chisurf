@@ -659,7 +659,6 @@ def _grab_hmm_tool():
         print("wrote", name, flush=True)
     fit = app.model.fit
     print("hmm means", [s.mean for s in fit.summaries], "rates", fit.transition_rates, flush=True)
-    app.close()
 
 
 def _grab_burst_fusion_tool():

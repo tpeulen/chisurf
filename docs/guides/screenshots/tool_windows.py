@@ -931,7 +931,7 @@ def reader_structure() -> None:
     """Structure files: the reader after 148L was read."""
     _reader(
         "Modelling",
-        "StructureReader",
+        "Structure (PDB/mmCIF)",
         REPO / "test/data/atomic_coordinates/pdb_files/148l.pdb",
         "structure_reader_native.png",
         460,

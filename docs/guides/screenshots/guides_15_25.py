@@ -118,7 +118,7 @@ def _grab_15_background():
     _, top, _, _ = driver.rect("Fit Settings")
     _, run_y, _, run_h = driver.rect("bg_run")
     right = driver.rect("Inter-photon time")[0] - 14  # the settings column ends where the plot begins
-    crop(FIG / "15_burst_background.png", (0, top - 6, right, run_y + run_h + 6),
+    crop(FIG / "15_burst_background.png", (0, top - 6, right, run_y + run_h + 3),
          FIG / "15_burst_background_fit.png")
     print("wrote 15_burst_background_fit.png", flush=True)
     app.close()

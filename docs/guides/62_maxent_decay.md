@@ -98,7 +98,7 @@ how much structure you are shown.
 
 MEM on a decay built from a **known** bimodal lifetime distribution — Gaussian
 lobes at $\tau = 1.1$ ns and $\tau = 3.6$ ns, not two discrete exponentials.
-**Right**, the recovered distribution: the long lobe comes back at $\approx 3.9$
+**Right**, the recovered distribution: the long lobe comes back at $\approx 3.8$
 ns, and the short one appears split (at $\approx 0.7$ and $1.45$ ns), which is $\nu$ showing more structure than
 the data support — the reason Step 3 exists. **Middle**, the decay with the MEM
 fit over it and the weighted residuals ($\chi^2_r = 1.04$, structureless; the

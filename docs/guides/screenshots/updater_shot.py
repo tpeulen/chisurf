@@ -132,7 +132,6 @@ def main() -> None:
         changed = fakes.mutating_solver_commands
         assert not changed and not fakes.process_attempts, (changed, fakes.process_attempts)
     finally:
-        app.close()
         patcher.undo()
 
 
