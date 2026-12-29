@@ -1,5 +1,5 @@
 """The formats window: one dock per task -- curve import, and the burst-folder import (setup,
-results, log). Files dropped on the window go to the curve import; a legacy burst folder handed
+results, log). Files dropped on the window go to the curve import; a burst folder handed
 over by the shell's drop goes to the burst-folder import."""
 
 from __future__ import annotations
@@ -136,7 +136,7 @@ def receive_curves(app: FormatsApp, payload: dict) -> None:
 
 
 def receive_burst_folder(app: FormatsApp, payload: dict) -> None:
-    """Hand-off receiver (manifest ``accepts`` ``legacy_folder``): a legacy burstwise folder dropped
+    """Hand-off receiver (manifest ``accepts`` ``burst_folder``): a burst folder dropped
     on ChiSurf; it is scanned in the burst-folder dock (its TTTR files found through the .mti)."""
     from chisurf.plugins.core.formats.burst_folders.gui.app import receive_folder
 

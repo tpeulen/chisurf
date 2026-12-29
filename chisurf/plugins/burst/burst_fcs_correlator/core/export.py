@@ -143,7 +143,7 @@ def write_fcs_results_container(rows, burst_counts, *, parameters=None, cancel_c
     -------
     list of pathlib.Path
         Published containers. The legacy ``td4`` companion is made on request by
-        :func:`~chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy`.
+        :func:`~chisurf.plugins.core.formats.fluorescence.burst_folder_export.export_burst_folder`.
     """
     import hashlib
     import json

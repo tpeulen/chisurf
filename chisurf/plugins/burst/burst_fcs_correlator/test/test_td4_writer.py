@@ -41,7 +41,7 @@ def _rows(burst_folder: str, first_file: str) -> list:
 def test_a_skipped_burst_is_a_sentinel_row_not_a_missing_one(tmp_path: Path):
     from chisurf.plugins.burst.burst_fcs_correlator.core.export import write_fcs_results_container
     from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
-    from chisurf.plugins.core.formats.fluorescence.legacy_export import export_legacy
+    from chisurf.plugins.core.formats.fluorescence.burst_folder_export import export_burst_folder
 
     source = Path(__file__).resolve().parents[5] / "test/data/tttr/BH/132/BH_SPC132.spc"
     raw = tmp_path / "m000.spc"
@@ -60,7 +60,7 @@ def test_a_skipped_burst_is_a_sentinel_row_not_a_missing_one(tmp_path: Path):
     assert not (tmp_path / "td4").exists()
 
     out = tmp_path / "legacy"
-    written = export_legacy(container, out)
+    written = export_burst_folder(container, out)
     td4 = [p for p in written if p.suffix == ".td4"]
     assert len(td4) == 1 and td4[0].parent.name == "td4"
     columns, body = read_companion(td4[0])

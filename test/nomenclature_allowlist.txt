@@ -14,7 +14,7 @@ hdf5                chisurf/plugins/core/formats/fluorescence/burst.py  5  # rea
 detector            chisurf/plugins/core/formats/fluorescence/burst_companion.py  1  # detector: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
 detector            chisurf/plugins/core/formats/fluorescence/burst_container.py  1  # detector: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
 hdf5                chisurf/plugins/core/formats/fluorescence/burst_states.py  3  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
-detector            chisurf/plugins/core/formats/fluorescence/burstwise_import.py  1  # read side: legacy headers of external burst files, mapped on read
+detector            chisurf/plugins/core/formats/fluorescence/burst_folder_import.py  1  # read side: legacy headers of external burst files, mapped on read
 hdf5                chisurf/plugins/core/formats/fluorescence/imaging_container.py  2  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
 hdf5                chisurf/plugins/core/formats/fluorescence/photons.py  4  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
 hdf5                chisurf/plugins/core/formats/pto.py  2  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5

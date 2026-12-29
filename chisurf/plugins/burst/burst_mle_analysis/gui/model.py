@@ -446,7 +446,7 @@ class MleViewModel(RunPickerMixin):
     def add_files(self, paths, *, build_decay: bool = True) -> int:
         """Add ``.pto`` containers (a folder adds the containers under it); returns how many were new.
 
-        Legacy ``.bur`` trees are no longer an input: the File:Data:Legacy Export plugin
+        Legacy ``.bur`` trees are no longer an input: the File:Data:Burst folder export plugin
         is the door between them and the container world.
         """
         self._ensure_editable()

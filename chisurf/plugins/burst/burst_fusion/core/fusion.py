@@ -788,7 +788,7 @@ def _write_source_groups(source_path, measurement: MeasurementFusion, frame, par
 
     One row per source burst, so it is an ordinary burst-grain result of the
     measurement. The legacy ``fg4`` companion is what
-    :func:`~chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy` makes of it.
+    :func:`~chisurf.plugins.core.formats.fluorescence.burst_folder_export.export_burst_folder` makes of it.
     """
     from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
 

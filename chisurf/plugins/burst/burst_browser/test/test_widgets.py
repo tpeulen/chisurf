@@ -81,7 +81,7 @@ def test_read_bur_with_companions_merges_bv4_and_2c4(tmp_path):
         burd / "m000.bur", sep="\t", index=False
     )
     # The browser still reads legacy folders; the companions it reads are what
-    # `export_legacy` produces, so write them the way that does.
+    # `export_burst_folder` produces, so write them the way that does.
     legacy_writer(
         tmp_path,
         "bv4",

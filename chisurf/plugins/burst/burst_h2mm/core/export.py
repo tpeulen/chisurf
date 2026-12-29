@@ -451,7 +451,7 @@ def write_burst_states(
     burst table itself has: one per measurement, one row per burst **of that
     measurement**, with zeros and ``H2MM Fitted = 0`` for a burst that was not
     analysed. A skipped burst is a row with a sentinel, never an absent row, so
-    :func:`~chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy` can turn
+    :func:`~chisurf.plugins.core.formats.fluorescence.burst_folder_export.export_burst_folder` can turn
     the run into a ``bh4`` companion that cannot misalign.
 
     Parameters

@@ -157,10 +157,10 @@ Consequences worth not re-deriving:
 
 ## Resume history (moved out of Where to pick this up)
 
-- **the legacy export is `legacy_export.export_legacy`** — `export_tree` for the `.bur` tree
+- **the burst folder export is `burst_folder_export.export_burst_folder`** — `export_tree` for the `.bur` tree
    plus `write_companion` for every per-burst result, with a sentinel row for each skipped burst and a
    refusal for a result that cannot be placed on the burst grid. It is the only writer of a companion
-   (PTO inspector *Export legacy…*, `csg_pto_inspect export-legacy`); see
+   (*File → Data → Burst folder export*, `csc export-burst-folder`); see
    [burst companions](/subsystems/burst-companions.md). It is lossy by construction for anything not at
    burst grain: only per-burst results are exported.
 - **Run picker and sub-ensemble decay.** `pto_inspector.core.RUN_PICKER_SECTION` / `RunPickerMixin`

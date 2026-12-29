@@ -28,18 +28,15 @@ other tools. Three levels are common:
 ## In ChiSurf
 
 Every burst step writes its result as a **run into the measurement's `.pto`**:
-the burst search, BVA, 2CDE, the lifetime fits, H2MM, burst FCS, fusion. Nothing
-writes a `bv4/`, `2c4/`, `bh4/` … companion folder any more, and the burst search
-writes no `.bur` table either — on a vendor file (`.spc`, `.ptu`, …) its container
-simply sits beside the measurement, and every later step reads the bursts back out
-of a container. When an older tool
-(ndX's folder reader, the Seidel/Margarita software, ALEX-Suite-era scripts) needs
-the old layouts, you ask for it once, explicitly. Theory: {doc}`../concepts/legacy_export`.
+the burst search, BVA, 2CDE, the lifetime fits, H2MM, burst FCS, fusion. On a
+vendor file (`.spc`, `.ptu`, …) the container sits beside the measurement, and
+every later step reads the bursts out of it. When another program needs the bursts
+(the Seidel-lab programs, ndX's folder reader, scripts written for ALEX-Suite), you
+export them once, explicitly. Theory: {doc}`../concepts/burst_folder_export`.
 
-### Legacy Export
+### Burst folder export
 
-**File → Data → Legacy Export** (`chisurf/plugins/core/legacy_export/`) is the
-dedicated way out:
+**File → Data → Burst folder export** (`chisurf/plugins/core/burst_folder_export/`) writes them:
 
 1. **Open…** a `.pto` container, drop one on the window, or press **🧪 Load
    example** for a demo container (the Burst Selection demo stream, 12 planted
@@ -59,7 +56,7 @@ dedicated way out:
    `hist_2D`, `original_bursts`) and press **Write ALEX-Suite CSVs**. The files go
    into the output folder as `<container stem>_alex_<part>.csv`.
 
-```{figure} figures/34_legacy_export_folder.png
+```{figure} figures/34_burst_folder_export_folder.png
 :width: 100%
 
 The Burst Selection demo stream (12 planted bursts) in a container with two
@@ -69,7 +66,7 @@ runs: the burst search (`burst_selection` → `bur`) and tttrlib's BVA
 with 12 rows on the burst grid, and the BVA table as text, `bs_demo/bva.csv`.
 ```
 
-```{figure} figures/34_legacy_export_alex.png
+```{figure} figures/34_burst_folder_export_alex.png
 :width: 100%
 
 The same container after *Write ALEX-Suite CSVs* on the run `burstwise`, sample
@@ -80,30 +77,29 @@ The same container after *Write ALEX-Suite CSVs* on the run `burstwise`, sample
 The same export without a window:
 
 ```bash
-csc legacy-export plan m000.pto                        # what each run becomes
-csc legacy-export burst-folder m000.pto out_folder     # out_folder defaults to beside m000.pto
-csc legacy-export alex-csvs m000.pto/burstwise stem \
+csc export-burst-folder m000.pto --plan               # what each run becomes
+csc export-burst-folder m000.pto out_folder           # out_folder defaults to beside m000.pto
+csc alex-suite export-csv m000.pto/burstwise stem \
     --sample "dsDNA" --buffer "TE" --parts meta,hist_E,hist_S,hist_2D,original_bursts
-csc alex-suite export-legacy m000.pto/burstwise stem   # the same CSVs from the ALEX Suite CLI
 ```
 
 and in Python:
 
 ```python
-from chisurf.plugins.core.legacy_export import core
+from chisurf.plugins.burst.alex_suite.api.csv_export import export_alex_csvs
+from chisurf.plugins.core.formats.fluorescence.burst_folder_export import (
+    export_burst_folder,
+    plan_burst_folder,
+)
 
-core.export_plan("m000.pto")                       # [{"run", "container_run", "operation", "ending"}, ...]
-core.export_burst_folder("m000.pto", "out_folder") # every file written
-core.export_alex_csvs("m000.pto/burstwise", "out_folder/m000_alex", sample="dsDNA")
+plan_burst_folder("m000.pto")                  # [{"run", "container_run", "operation", "ending"}, ...]
+export_burst_folder("m000.pto", "out_folder")  # every file written
+export_alex_csvs("m000.pto/burstwise", "out_folder/m000_alex", sample="dsDNA")
 ```
 
-`export_burst_folder` is `chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy`.
-The PTO inspector's **Export legacy (Seidel/Margarita)** button and
-`csc csg_pto_inspect export-legacy m000.pto out_folder` call the same writer.
-`alex-csvs` takes a run inside a container (`m000.pto/<run>`) or an exported
-`.bur` table. Both ALEX-Suite CSV commands take the same options and write the same files
-(see the [ALEX Suite guide](66_alex_suite.md)): default thresholds, neutral
-corrections and no fit curves in `_meta` and the histogram files.
+`export-csv` takes a run inside a container (`m000.pto/<run>`) or a `.bur` table
+(see the [ALEX Suite guide](66_alex_suite.md)). Its files carry default thresholds,
+neutral corrections and no fit curves.
 
 The export writes `bi4_bur/<stem>.bur` for each burst run and, beside it, one
 `<ending>4/<stem>.<ending>` companion per analysis (`bv4`, `2c4`, `bg4`/`br4`/`by4`,
@@ -112,10 +108,11 @@ analysis skipped is a row of zeros, never a missing row, because the folder is
 merged by position. A result that covers only some bursts (H2MM, burst FCS) is
 placed by the burst number its table declares; one that cannot be placed is refused
 rather than guessed. A zero in a companion is therefore the export's "skipped";
-the container still holds the real value.
+the container still holds the real value. `Info/` lists the photon files with their
+lengths (`<stem>.mti`) and how they were read (`analysis.json`).
 
 The door swings both ways: the **Burst folder** tab of
-**File → Data → Formats** (`chisurf/plugins/core/formats/burst_folders/`) reads a legacy burstwise folder back in — `bi4_bur/` (or `bur/`),
+**File → Data → Formats** (`chisurf/plugins/core/formats/burst_folders/`) reads a burst folder back in — `bi4_bur/` (or `bur/`),
 the `…4` companions, `BIDs/`, `Info/` and the `.mti` list — and writes one `.pto`
 container per measurement, its columns carried under their flrCIF dictionary
 names, with any column the dictionary cannot place named in the report instead of
@@ -196,8 +193,8 @@ collapsed, which a screenshot of an empty table would not have told you.
 
 ## See also
 
-- {src}`chisurf/plugins/burst/burst_h2mm/core/export.py`, `chisurf/plugins/core/formats/fluorescence/legacy_export.py`, `chisurf/plugins/core/legacy_export/`, `chisurf/plugins/burst/bid_to_analysis/`.
-- What the legacy export writes and loses: {doc}`../concepts/legacy_export`.
+- {src}`chisurf/plugins/burst/burst_h2mm/core/export.py`, `chisurf/plugins/core/formats/fluorescence/burst_folder_export.py`, `chisurf/plugins/core/burst_folder_export/`, `chisurf/plugins/burst/bid_to_analysis/`.
+- What the export writes and loses: {doc}`../concepts/burst_folder_export`.
 - The rules the export keeps for companion files: `okf/subsystems/burst-companions.md`.
 - What the index ranges being exported mean: [timestamps and bursts](33_timestamps_and_bursts.md).
 - The analysis that produces the `State` column: [H2MM](19_h2mm_hidden_markov.md).

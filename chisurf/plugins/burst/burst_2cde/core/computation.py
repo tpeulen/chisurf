@@ -349,7 +349,7 @@ def write_2cde_container(
         it) receives every row; a burst folder is where relative ``First File``
         names are resolved from, so the container lands beside the instrument
         file rather than in the working directory. A ``…4`` companion is no
-        longer written -- :func:`~chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy`
+        longer written -- :func:`~chisurf.plugins.core.formats.fluorescence.burst_folder_export.export_burst_folder`
         produces it on request.
 
     Returns

@@ -48,9 +48,9 @@ Three things follow, and they are the reason for the change:
   decision; ChiSurf never makes it.
 
 The vendor file still works everywhere a `.pto` does — nothing stops you opening
-a `.ptu` directly. And the legacy `…4` folders are still *read*. Burst Selection
-always writes its bursts into a container: into the `.pto` you gave it, or into a new `.pto` for a vendor file. The old
-`bi4_bur/` folder is written only when you ask for it ({doc}`34_exporting_burst_data`).
+a `.ptu` directly. Burst Selection writes its bursts into a container: into the `.pto`
+you gave it, or into a new `.pto` for a vendor file. A `bi4_bur/` folder for other
+programs is an export ({doc}`34_exporting_burst_data`).
 
 ```python
 from chisurf.plugins.core.formats.staging import import_measurement, open_tttr

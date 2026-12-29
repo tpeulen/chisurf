@@ -189,7 +189,7 @@ def materialize_handoff(
     through ``read_burst_analysis``, which opens one. Anything else gets a container written beside
     each measurement (a vendor file has nowhere to keep the bursts); a user who needs the old folder
     layout asks the exporter for it afterwards (the PTO inspector's **Export legacy…**, or
-    ``csc csg_pto_inspect export-legacy``), the way every other old format is reached.
+    ``csc csg_pto_inspect export-burst-folder``), the way every other old format is reached.
 
     Returns the burst sources to adopt (the first is what the status line and the later steps name),
     or ``None`` when there is nothing to hand on. *frames_by_file* maps a raw file (path or its

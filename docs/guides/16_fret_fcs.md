@@ -83,8 +83,7 @@ on its own it is `python -m chisurf.emtk --plugin burst_fcs_correlator`.
   **Files...**): its burst searches are listed in **Runs**, and the run you click
   is the burst table that is correlated, over the photons stored in the same
   file. The diffusion times are written back into that container as the
-  `burst fcs` object, one row per burst keyed by `Burst Index`; no `td4` folder
-  is made (**Export legacy...** in the PTO inspector writes one on request);
+  `burst fcs` object, one row per burst keyed by `Burst Index`;
 - **Settings** — **Correlator**: **FCS bins (B)** (linear bins per cascade, 3),
   **Cascades** (20), **Fine grid** (micro-time-resolved lags), **Padding
   (±ms)** (100); **Fitting**: **Mode** *None* / *Simple* (one diffusion component)

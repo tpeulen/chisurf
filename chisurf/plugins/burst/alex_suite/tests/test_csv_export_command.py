@@ -1,9 +1,4 @@
-"""The ALEX-Suite CSV converter command: the old export's only surface now that the pipeline is pto end to end.
-
-The workflow has no export step any more (its analysis lands in the ``.pto`` container); a script or spreadsheet
-built on the old five-file layout gets those files from ``csc alex-suite export-legacy`` — from a loose ``.bur``
-table or straight from a container run, which is what the pipeline itself produces.
-"""
+"""``csc alex-suite export-csv``: the CSV files of ALEX-Suite from a container run or a ``.bur`` table."""
 
 from __future__ import annotations
 
@@ -42,9 +37,9 @@ def bur_table(tmp_path):
     return path
 
 
-def test_the_converter_writes_the_old_files_from_a_bur_table(tmp_path, bur_table):
+def test_the_command_writes_the_files_from_a_bur_table(tmp_path, bur_table):
     result = CliRunner().invoke(
-        cli, ["export-legacy", str(bur_table), str(tmp_path / "run"), "--sample", "dsDNA"]
+        cli, ["export-csv", str(bur_table), str(tmp_path / "run"), "--sample", "dsDNA"]
     )
     assert result.exit_code == 0, result.output
     written = sorted(p.name for p in tmp_path.glob("run_*.csv"))
@@ -58,15 +53,8 @@ def test_the_converter_writes_the_old_files_from_a_bur_table(tmp_path, bur_table
     assert "EXPERIMENTAL" in meta and "dsDNA" in meta
 
 
-def test_the_histogram_command_has_no_export_option_any_more(tmp_path, bur_table):
-    """The export flag left the pipeline command: the converter command is the way."""
-    result = CliRunner().invoke(cli, ["histogram", str(bur_table), "--export", "run"])
-    assert result.exit_code != 0
-    assert "No such option" in result.output
-
-
-def test_the_converter_reads_a_container_run(tmp_path):
-    """The pipeline's own output (a ``.pto`` run) converts straight to the old files."""
+def test_the_command_reads_a_container_run(tmp_path):
+    """The pipeline's own output (a ``.pto`` run) is read as it is."""
     import pathlib
 
     from chisurf.core.datastore import store_from_rows
@@ -93,7 +81,7 @@ def test_the_converter_reads_a_container_run(tmp_path):
     )
     run = f"{container}/sliding_window_All 0.1500#60"
     result = CliRunner().invoke(
-        cli, ["export-legacy", run, str(tmp_path / "from_pto"), "--parts", "meta,hist_E"]
+        cli, ["export-csv", run, str(tmp_path / "from_pto"), "--parts", "meta,hist_E"]
     )
     assert result.exit_code == 0, result.output
     assert (tmp_path / "from_pto_meta.csv").is_file()
@@ -103,7 +91,7 @@ def test_the_converter_reads_a_container_run(tmp_path):
 
 def test_an_unknown_part_is_refused(tmp_path, bur_table):
     result = CliRunner().invoke(
-        cli, ["export-legacy", str(bur_table), str(tmp_path / "run"), "--parts", "meta,nope"]
+        cli, ["export-csv", str(bur_table), str(tmp_path / "run"), "--parts", "meta,nope"]
     )
     assert result.exit_code != 0
     assert "unknown part(s)" in result.output

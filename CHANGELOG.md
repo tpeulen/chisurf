@@ -17,8 +17,9 @@ first, the single entries follow.
   work that has no project yet is kept in a temporary one.
 - File dialogs list name, size and date, sort and search, and keep favourite and recent folders;
   the working folder is one click away.
-- Analyses are written into the `.pto` container of the measurement. Burst folders of earlier
-  versions and of other programs are still read, and *File → Data → Legacy Export* writes them.
+- Analyses are written into the `.pto` container of the measurement. Burst folders
+  (`.bur`, `.bg4`, …) are the exchange with other programs: *File → Data → Formats* reads them and
+  *File → Data → Burst folder export* writes them.
 - A part of the tools runs in the browser.
 - An AI agent (*Help → AI Agent*) works with a local or a remote model. The same functions are
   open to scripts through `csc` and to other agents through an MCP server.
@@ -593,6 +594,13 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **Burst folders keep their analyses on the way out and back.** An imported folder could not be written again
+  ("ambiguous"), because every table came in as a lifetime fit. Each table is now taken in as what it is (lifetimes,
+  BVA, 2CDE, H2MM, burst FCS, fusion), and the detectors and micro-time windows of `Info/analysis.json` come with it.
+- **Burst folders of several photon files:** the bursts of the second file and the following were read from the photons
+  of the first file. Import such folders again.
+- **`Info/*.mti`** of a burst folder gives the length of the measurement in ms, as ndXplorer reads it; it was written
+  in s.
 - **A project over 1 MiB can be saved to a separate MMFDB server.** The server takes 1 MiB in one request;
   a project with a few measurements ended with "MMFDB server unavailable: Broken pipe". It is sent as a
   file now, up to 64 MiB. The server needs the mmfdb of this release.
@@ -911,6 +919,9 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Changed
 
+- **Burst folder export** (*File → Data*, was *Legacy Export*) is the one place that writes a burst folder, also with
+  `csc export-burst-folder m000.pto folder`. It writes one `.bur` per photon file and the `Info` folder. The CSV files of
+  ALEX-Suite come from the same window or from `csc alex-suite export-csv`.
 - **Units in round brackets** and written-out labels in all tools; fits are listed by the name of their
   model; the detector setup has one name.
 - **Messages are sentences**; files are shown by name, with the path as the tooltip.

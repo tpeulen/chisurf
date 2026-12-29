@@ -1,0 +1,26 @@
+{
+  "id": "burst_folder_export",
+  "version": "1.0.0",
+  "display_name": "File:Data:Burst folder export",
+  "keywords": ["bur", "Paris", "Margarita", "Seidel", "bi4_bur", "text files", "export", "ASCII", "csv", "ALEX-Suite"],
+  "description": "Write the results of a container (.pto) for other programs: as a burst folder (bi4_bur/*.bur, one table per further analysis, Info), the format of the Seidel-lab programs, or as the CSV files of ALEX-Suite.",
+  "authors": [
+    "Thomas-Otavio Peulen"
+  ],
+  "categories": [
+    "File",
+    "Data"
+  ],
+  "icon": "\ud83d\udce4",
+  "entrypoints": {
+    "cli": "export-burst-folder=chisurf.plugins.core.burst_folder_export.cli.main:cli",
+    "emtk": "chisurf.plugins.core.burst_folder_export.gui.app:make_app"
+  },
+  "optional_requires": {
+    "alex_suite": "*",
+    "burst_bva": "*",
+    "burst_selection": "*",
+    "fret_check": "*",
+    "formats": "*"
+  }
+}

@@ -24,7 +24,7 @@ In the example, each of the six bursts has exactly *last − first + 1* photons.
 ## Problems
 
 - Zero photons in one detector: the setup names another routing channel than the file.
-- To write the folders and files that older programs read, use [Legacy Export](chisurf:tool/legacy_export).
+- To write the folders and files that older programs read, use [Burst folder export](chisurf:tool/burst_folder_export).
 
 ## Learn more
 

@@ -545,7 +545,7 @@ def search_task(handle, path: str, uid: str, container_dir: str) -> str:
     model = BurstSelectionModel()
     model.set_setup({**setup, "setup_name": setup_name})
     model.import_settings(selection)
-    # the pipeline writes .pto only; zipped folders are Legacy Export's
+    # the pipeline writes .pto only; zipped folders are Burst folder export's
     model.zip_output = model.remove_folder = False
     if not model.add_paths([file]):
         raise ValueError(f"{file.name} is not a photon file Burst Selection reads")

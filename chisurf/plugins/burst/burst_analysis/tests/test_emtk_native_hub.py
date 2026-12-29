@@ -427,7 +427,7 @@ print('QT-FREE OK')
 
 def test_the_pipeline_selection_shows_no_legacy_exports(hub, files):
     """On the pipeline Burst Selection writes .pto only: no zipped folders, no flrCIF export, no
-    example or Clear (its files are step 1's) -- File > Data > Legacy Export has the legacy formats."""
+    example or Clear (its files are step 1's) -- File > Data > Burst folder export has the legacy formats."""
     drv = Driver(hub, (1400, 900))
     hub.set_advanced(True)  # Advanced shows everything the pipeline step has
     hub.context.raw_files = list(files)

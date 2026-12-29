@@ -1,4 +1,4 @@
-"""Legacy burstwise folder -> PTO.MFDB container import, against real data.
+"""Burst folder -> container import, against real data.
 
 The fixture is a real 2014 T4L burstwise tree (87 measurement stems, pulled
 from the deposition server): ``bi4_bur`` bursts, ``bg4``/``br4`` MLE
@@ -14,18 +14,18 @@ import pathlib
 import numpy as np
 import pytest
 
-from chisurf.plugins.core.formats.fluorescence.burstwise_import import (
-    BurstwiseImportError,
+from chisurf.plugins.core.formats.fluorescence.burst_folder_import import (
+    BurstFolderImportError,
     convert_folder,
     dictionary_columns,
     parse_info,
     parse_mti,
-    read_legacy_table,
+    read_burst_folder_table,
     rename_columns,
     scan_folder,
 )
 
-#: A folder of the old software with 45 measurements, from ndXplorer's repository.
+#: A folder of the Seidel-lab programs with 45 measurements, from ndXplorer's repository.
 SAMPLE = (
     pathlib.Path(importlib.util.find_spec("ndxplorer").origin).parents[1]
     / "tests/mfd/burstwise_All 0.1500#30"
@@ -33,7 +33,7 @@ SAMPLE = (
 pytestmark = pytest.mark.skipif(not SAMPLE.is_dir(), reason="ndXplorer without its source tree")
 
 
-# -- the legacy layout is read correctly ----------------------------------------
+# -- the folder is read correctly ----------------------------------------------
 
 
 def test_scan_finds_tables_info_and_mti():
@@ -41,8 +41,8 @@ def test_scan_finds_tables_info_and_mti():
     assert len(inv["tables"]) == 45
     roles = inv["tables"]["m000"]
     assert "bursts" in roles and roles["bursts"].name.endswith(".bur")
-    assert roles["mle_green"].name.endswith(".bg4")
-    assert roles["mle_red"].name.endswith(".br4")
+    assert roles["mle G|G"].name.endswith(".bg4")
+    assert roles["mle R|G"].name.endswith(".br4")
     assert inv["info"] is not None and inv["info"].name.endswith(".txt")
     assert inv["mti"] is not None
 
@@ -57,7 +57,7 @@ def test_burst_table_deinterleaves_and_keeps_columns():
     inv = scan_folder(SAMPLE)
     path = inv["tables"]["m000"]["bursts"]
     lines = path.read_text().splitlines()[1:]  # a row of zeros, a burst, a row of zeros, ...
-    table = read_legacy_table(path)
+    table = read_burst_folder_table(path)
     first = [float(line.split("\t")[0]) for line in lines[1::2]]
     assert table["First Photon"].tolist() == first and len(first) == 77
     assert (table["Number of Photons"] >= 30).all()
@@ -75,8 +75,8 @@ def test_mti_maps_stems_to_original_paths():
     inv = scan_folder(SAMPLE)
     mti = parse_mti(inv["mti"])
     assert len(mti) == 45
-    (duration,) = [value for path, value in mti.items() if path.endswith("\\m000.spc")]
-    assert duration == pytest.approx(104220.241751)
+    (length_ms,) = [value for path, value in mti.items() if path.endswith("\\m000.spc")]
+    assert length_ms == pytest.approx(104220.241751)
 
 
 # -- renaming to dictionary terms -----------------------------------------------
@@ -106,7 +106,7 @@ def test_a_name_spelled_differently_gets_the_dictionary_spelling():
 
 def test_the_detector_names_of_an_old_folder_are_kept_and_reported():
     """Old burst files are not translated (chisurf.core.fluorescence.detector_names)."""
-    table = read_legacy_table(scan_folder(SAMPLE)["tables"]["m000"]["bursts"])
+    table = read_burst_folder_table(scan_folder(SAMPLE)["tables"]["m000"]["bursts"])
     renames, unmapped = rename_columns(list(table))
     assert renames == {}
     assert "Mean Macrotime (green) (ms)" in unmapped and "Number of Photons (red)" in unmapped

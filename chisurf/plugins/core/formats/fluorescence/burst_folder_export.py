@@ -1,17 +1,16 @@
-"""The one explicit export of a measurement container to the legacy burst folder.
+"""The export of a measurement container as a burst folder.
 
 A burst analysis lives in the measurement's ``.pto``: one run per analysis, every
-result a table joined to the bursts by declared parentage. Older tools -- ndX's
-folder reader, the Seidel/Margarita software -- read something else: a folder
-holding ``bi4_bur/<stem>.bur`` and, beside it, one ``<ending>4/<stem>.<ending>``
-**companion** per analysis, merged onto the burst table *by position*.
+result a table joined to the bursts by declared parentage. The burst folder is the
+exchange format of the Seidel-lab programs, which ndX reads too: ``bi4_bur/<stem>.bur``
+and, beside it, one ``<ending>4/<stem>.<ending>`` **companion** per analysis, merged
+onto the burst table *by position*, and ``Info/`` with the photon file and its length
+(``<stem>.mti``) and how it was read (``analysis.json``).
 
-This module is the only place that turns the first into the second. No burst
-plugin writes a companion any more; they write runs, and this is what "export for
-the old software" means. It is deliberately a single, explicit action
-(``pto_inspector``'s *Export legacy* button, or ``export-legacy`` on the CLI),
-because a companion is a lossy, positional rendering of a result that is
-otherwise stated by key.
+This module is the only place that turns the first into the second (its way back is
+:mod:`~chisurf.plugins.core.formats.fluorescence.burst_folder_import`). The burst tools
+write runs. The export is one explicit action: **File > Data > Burst folder export**, the
+button of the PTO inspector, or ``csc burst-folder-export write``.
 
 Alignment is the whole job. The merge is positional and nothing validates it at
 read time, so a companion that is one row short does not fail: it shifts every
@@ -48,8 +47,8 @@ from chisurf.plugins.core.formats.fluorescence.burst_companion import (
 __all__ = [
     "COMPANIONS",
     "COMPANION_ENDINGS",
-    "export_legacy",
-    "plan_legacy",
+    "export_burst_folder",
+    "plan_burst_folder",
 ]
 
 logger = logging.getLogger(__name__)
@@ -122,7 +121,7 @@ def _ending_for(operation: str, name: str) -> str:
     """
     if operation not in COMPANIONS:
         raise CompanionError(
-            f"operation {operation!r} has no registered legacy companion "
+            f"operation {operation!r} has no registered companion "
             f"(known: {', '.join(sorted(COMPANIONS))}); it is not guessed"
         )
     entry = COMPANIONS[operation]
@@ -150,7 +149,7 @@ def _numeric_columns(table, skip: Iterable[str] = ()) -> dict[str, np.ndarray]:
         try:
             values = np.asarray(numeric_column(table, name), dtype=float)
         except (TypeError, ValueError):
-            logger.info("legacy export: column %r is not numeric and is left out", name)
+            logger.info("burst folder export: column %r is not numeric and is left out", name)
             continue
         out[name] = values
     return out
@@ -203,8 +202,98 @@ def _on_grid(
     return out
 
 
-def plan_legacy(container) -> list[dict]:
-    """One row per run of *container*: what :func:`export_legacy` writes for it.
+def _files_of(store, table: str, stem: str) -> list[tuple[str, str, np.ndarray | None]]:
+    """The photon files of a burst table: ``(stem of the .bur, file name, its rows)``.
+
+    The rows are ``None`` for all of them. A table stored as ``bi4_bur/<stem>.bur`` stays one
+    file; one over several photon files (an imported measurement) is split by its
+    ``First File`` column, as the format has one ``.bur`` per photon file.
+    """
+    from chisurf.core.datastore import column_names
+
+    names = (
+        np.asarray(store["First File"]).astype(str) if "First File" in column_names(store) else []
+    )
+    files = list(dict.fromkeys(names))
+    if table.endswith(".bur"):
+        return [(pathlib.PurePosixPath(table).stem, files[0] if files else "", None)]
+    if len(files) > 1:
+        return [(pathlib.PurePath(f).stem, f, np.flatnonzero(names == f)) for f in files]
+    return [(pathlib.PurePath(files[0]).stem if files else stem, files[0] if files else "", None)]
+
+
+def _write_bur(folder: pathlib.Path, stem: str, store, rows: np.ndarray | None) -> pathlib.Path:
+    """Write the burst rows as ``bi4_bur/<stem>.bur``: ``2N + 1`` rows, the data on the odd ones."""
+    from chisurf.core.datastore import column_names, store_from_arrays, write_csv_table
+
+    columns = {}
+    for name in column_names(store):
+        values = np.asarray(store[name])
+        values = values if rows is None else values[rows]
+        text = values.dtype.kind not in "iufb"
+        column = np.full(2 * len(values) + 1, "0" if text else 0, object if text else values.dtype)
+        column[1::2] = values
+        columns[name] = column
+    out = folder / "bi4_bur" / f"{valid_file_name(stem)}.bur"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    write_csv_table(out, store_from_arrays(columns))
+    return out
+
+
+def _write_info(
+    folder: pathlib.Path, container: pathlib.Path, members: list[str], entry: dict[str, Any]
+) -> list[pathlib.Path]:
+    """Write ``Info/``: each photon file with its length (``.mti``) and how it was read
+    (``analysis.json``: container type, resolutions, detectors and windows of the search).
+
+    A container whose photon files are not at hand gives no ``Info/``, and the log says so.
+    """
+    import chisurf
+    from chisurf.core.fluorescence.excitation import STORED_WINDOWS_KEY
+    from chisurf.plugins.core.formats.address import join_address
+    from chisurf.plugins.core.formats.fluorescence.burst import write_mti_summary
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
+        describe_tttr_source,
+        write_analysis_manifest,
+    )
+    from chisurf.plugins.core.formats.staging import open_tttr
+
+    settings = entry["settings"]
+    reading = {k: settings[k] for k in (STORED_WINDOWS_KEY, "detectors") if settings.get(k)}
+    written, sources = [], []
+    for stem, name, _rows in entry["files"]:
+        several = len(entry["files"]) > 1 and name in members
+        try:
+            tttr = open_tttr(join_address(container, name) if several else str(container))
+        except Exception as exc:  # noqa: BLE001 - the tables are complete without it
+            logger.warning("burst folder export: no Info for %s: %s", stem, exc)
+            continue
+        # The photon file as the burst table names it, beside the container it came from.
+        raw = container.with_name(name or container.name)
+        resolution = float(tttr.header.macro_time_resolution)
+        length = float(tttr.macro_times[-1]) * resolution if len(tttr) else 0.0
+        write_mti_summary(raw, folder, length, append=bool(sources))  # one .mti for the folder
+        if not sources:
+            written.append(folder / "Info" / f"{raw.stem}.mti")
+        sources.append(
+            describe_tttr_source(
+                raw, tttr, settings={**reading, "macro_time_resolution": resolution}
+            )
+        )
+    if sources:
+        written.append(
+            write_analysis_manifest(
+                folder,
+                sources,
+                settings={k: v for k, v in settings.items() if k not in reading},
+                software_version=getattr(chisurf, "__version__", None),
+            )
+        )
+    return written
+
+
+def plan_burst_folder(container) -> list[dict]:
+    """One row per run of *container*: what :func:`export_burst_folder` writes for it.
 
     The preview of the export, decided by the same rules the writer applies, so
     it cannot drift: a burst-table run becomes ``bi4_bur/<stem>.bur`` (ending
@@ -254,19 +343,20 @@ def plan_legacy(container) -> list[dict]:
     return rows
 
 
-def export_legacy(
+def export_burst_folder(
     container,
     out_dir=None,
     *,
     operations: Iterable[str] | None = None,
 ) -> list[pathlib.Path]:
-    """Write a container out as the Seidel/Margarita burst folder.
+    """Write a container out as burst folders, one per burst run.
 
-    The folder holds, per burst run, ``bi4_bur/<stem>.bur`` (every table in the
-    container unpacked by
-    :func:`~chisurf.plugins.core.formats.analysis_path.export_tree`) and, beside it, one
-    companion per analysis ending (``bv4/``, ``2c4/``, ``bg4/``, ``bh4/``, ...)
-    with **one row per burst of the measurement, skipped bursts included**.
+    A folder holds ``bi4_bur/<stem>.bur``, one companion per analysis ending (``bv4/``,
+    ``2c4/``, ``bg4/``, ``bh4/``, ...) with **one row per burst of the measurement,
+    skipped bursts included**, and ``Info/`` (``<stem>.mti``, ``analysis.json``). A burst
+    table over several photon files becomes one ``.bur`` and one companion per file. Every
+    other table of the container is written as text beside them
+    (:func:`~chisurf.plugins.core.formats.analysis_path.export_tree`).
 
     Parameters
     ----------
@@ -283,7 +373,7 @@ def export_legacy(
     Returns
     -------
     list of pathlib.Path
-        The files written: the ``.bur`` tree first, then the companions.
+        The files written: the tables first, then the companions and ``Info/``.
 
     Raises
     ------
@@ -296,7 +386,7 @@ def export_legacy(
     Notes
     -----
     When two runs of one analysis write the same column, the **most recent** one
-    wins -- the legacy folder holds the current state, and a duplicate column
+    wins -- the folder holds the current state, and a duplicate column
     name would otherwise be dropped silently by the reader that merges them.
     A zero in a companion is the export sentinel for "skipped"; the container
     still holds the real NaN.
@@ -318,15 +408,16 @@ def export_legacy(
         unknown = [op for op in wanted if op not in COMPANIONS]
         if unknown:
             raise CompanionError(
-                f"operation(s) {unknown} have no registered legacy companion "
+                f"operation(s) {unknown} have no registered companion "
                 f"(known: {', '.join(sorted(COMPANIONS))}); they are not guessed"
             )
-    written = list(export_tree(path, target))
+    written = export_tree(path, target, skip=_BURST_TABLE_NAMES)
 
     # -- read the catalogue once -----------------------------------------------
     bursts: list[dict[str, Any]] = []  # burst tables, oldest first
     results: list[dict[str, Any]] = []
     with Measurement.open(path, writable=False) as m:
+        members = m.photon_member_names()
         for obj in m.artifacts():
             operation = str(m.tag(obj.uid, _OPERATION))
             if not operation:
@@ -345,13 +436,15 @@ def export_legacy(
             }
             if _is_burst_table(name, operation):
                 entry["store"] = deinterleave_bursts(m.get_store(obj.uid))
+                entry["settings"] = m.provenance(obj.uid)["settings"]
+                entry["files"] = _files_of(entry["store"], table, path.stem)
                 bursts.append(entry)
             elif entry["grain"] == "burst" and operation not in _NOT_COMPANIONS:
                 if wanted is not None and operation not in wanted:
                     continue
                 if operation not in COMPANIONS:
                     logger.warning(
-                        "legacy export: %r (operation %r) has no companion ending; skipped",
+                        "burst folder export: %r (operation %r) has no companion ending; skipped",
                         name,
                         operation,
                     )
@@ -359,9 +452,17 @@ def export_legacy(
                 entry["store"] = m.get_store(obj.uid)
                 results.append(entry)
 
-    # -- place every result on its burst grid ------------------------------------
+    # -- the burst tables and what they were read from -----------------------------
     from chisurf.core.datastore import row_count
 
+    for entry in bursts:
+        folder = target / valid_file_name(entry["run"] or path.stem)
+        if not entry["table"].endswith(".bur"):
+            for stem, _name, rows in entry["files"]:
+                written.append(_write_bur(folder, stem, entry["store"], rows))
+        written += _write_info(folder, path, members, entry)
+
+    # -- place every result on its burst grid ------------------------------------
     #: (directory, ending, stem) -> {column: values}; later runs overwrite earlier.
     grouped: dict[tuple[str, str, str], dict[str, np.ndarray]] = {}
     sizes: dict[tuple[str, str, str], int] = {}
@@ -409,13 +510,11 @@ def export_legacy(
                     "them by"
                 )
         if owns_grid:
-            n_bursts, out_run, stem = n_rows, entry["run"], path.stem
+            n_bursts, out_run, files = n_rows, entry["run"], [(path.stem, "", None)]
             matrix = _on_grid(columns, n_bursts, None, entry["name"])
         elif grid is not None:
             n_bursts = row_count(grid["store"])
-            out_run = grid["run"] or path.stem
-            bur = grid["table"].endswith(".bur")
-            stem = pathlib.PurePosixPath(grid["table"]).stem if bur else path.stem
+            out_run, files = grid["run"] or path.stem, grid["files"]
             matrix = _on_grid(columns, n_bursts, key, entry["name"])
         else:
             if key is not None:
@@ -423,18 +522,19 @@ def export_legacy(
                     f"{entry['name']!r} is placed by {key_name!r} but the container has "
                     "no burst table to say how many bursts there are"
                 )
-            n_bursts, out_run, stem = n_rows, path.stem, path.stem
+            n_bursts, out_run, files = n_rows, path.stem, [(path.stem, "", None)]
             matrix = _on_grid(columns, n_bursts, None, entry["name"])
-        slot = (out_run, ending, stem)
-        if slot in sizes and sizes[slot] != n_bursts:
-            raise CompanionError(
-                f"two results exported as {ending}/{stem} disagree on the number of bursts "
-                f"({sizes[slot]} vs {n_bursts})"
-            )
-        sizes[slot] = n_bursts
-        merged = grouped.setdefault(slot, {})
-        for j, column in enumerate(columns):
-            merged[column] = matrix[:, j]
+        for stem, _name, rows in files:
+            part = matrix if rows is None else matrix[rows]
+            slot = (out_run, ending, stem)
+            if sizes.setdefault(slot, len(part)) != len(part):
+                raise CompanionError(
+                    f"two results exported as {ending}/{stem} disagree on the number of bursts "
+                    f"({sizes[slot]} vs {len(part)})"
+                )
+            merged = grouped.setdefault(slot, {})
+            for j, column in enumerate(columns):
+                merged[column] = part[:, j]
 
     for (out_run, ending, stem), merged in grouped.items():
         names = list(merged)

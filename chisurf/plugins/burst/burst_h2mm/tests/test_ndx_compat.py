@@ -194,7 +194,7 @@ def test_the_burst_states_line_up_with_the_burst_rows(tmp_path):
         write_burst_states,
     )
     from chisurf.plugins.core.formats.fluorescence.burst_companion import read_companion
-    from chisurf.plugins.core.formats.fluorescence.legacy_export import export_legacy
+    from chisurf.plugins.core.formats.fluorescence.burst_folder_export import export_burst_folder
 
     class _Data:
         burst_offsets = np.array([0, 3, 6])
@@ -216,7 +216,7 @@ def test_the_burst_states_line_up_with_the_burst_rows(tmp_path):
     )
     assert not (tmp_path / "bh4").exists(), "a companion is an explicit export"
 
-    exported = export_legacy(written[0], tmp_path / "legacy")
+    exported = export_burst_folder(written[0], tmp_path / "legacy")
     bh4 = next(p for p in exported if p.suffix == ".bh4")
     columns, data_rows = read_companion(bh4)
     assert columns == H2MM_COMPANION_COLUMNS

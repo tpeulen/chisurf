@@ -1,6 +1,6 @@
 """A container to export: the Burst Selection demo stream with two analysis runs.
 
-The legacy export needs a ``.pto`` that holds analyses, and the user should not
+The export needs a ``.pto`` that holds analyses, and the user should not
 need one of their own to learn the window. :func:`make_demo` writes one whose
 contents are known:
 
@@ -41,7 +41,7 @@ def demo_folder() -> Path:
     """Return the settings-owned demonstration folder for this plugin."""
     from chisurf.core.settings import get_path
 
-    return get_path("settings") / "demos" / "legacy_export"
+    return get_path("settings") / "demos" / "burst_folder_export"
 
 
 def _digest(path: Path) -> str:
@@ -75,7 +75,7 @@ def _write_container(folder: Path) -> Path:
     from chisurf.plugins.core.formats.pto import Measurement
 
     spc = stream_demo.make_demo(folder)
-    with Measurement.create(spc, title="Legacy export demo"):
+    with Measurement.create(spc, title="Burst folder export demo"):
         pass
     search = DEMO["search"]
     result = fret_check.analyse(

@@ -1,4 +1,4 @@
-"""The legacy-export plugin: plan preview, burst-folder writer, ALEX CSVs, model, CLI."""
+"""The burst folder export: plan preview, burst-folder writer, ALEX CSVs, model, CLI."""
 
 from __future__ import annotations
 
@@ -50,9 +50,9 @@ def container(tmp_path: Path) -> Path:
 
 
 def test_the_plan_names_run_operation_and_ending(container: Path):
-    from chisurf.plugins.core.legacy_export import core
+    from chisurf.plugins.core.formats.fluorescence.burst_folder_export import plan_burst_folder
 
-    rows = core.export_plan(container)
+    rows = plan_burst_folder(container)
     by_op = {row["operation"]: row for row in rows}
     assert by_op["burst_selection"]["ending"] == "bur"
     assert by_op["burst_variance_analysis"]["ending"] == "bv4"
@@ -60,14 +60,14 @@ def test_the_plan_names_run_operation_and_ending(container: Path):
     assert by_op["burst_selection"]["run"] == "bi4_bur/m000.bur"
     assert by_op["burst_selection"]["container_run"] == "run"
     assert by_op["burst_variance_analysis"]["container_run"] == ""
-    assert core.export_plan(container.parent / "nowhere.pto") == []
+    assert plan_burst_folder(container.parent / "nowhere.pto") == []
 
 
 def test_the_model_offers_burst_search_runs_for_the_alex_csvs(container: Path):
     """The Run choice lists run names of burst tables, and picks one by default."""
-    from chisurf.plugins.core.legacy_export.gui.app import LegacyExportModel
+    from chisurf.plugins.core.burst_folder_export.gui.app import BurstFolderExportModel
 
-    model = LegacyExportModel()
+    model = BurstFolderExportModel()
     assert "burst-search run" in model.export_alex_csvs()
     model.set_file(str(container))
     assert model.alex_runs() == ["run"]
@@ -75,9 +75,9 @@ def test_the_model_offers_burst_search_runs_for_the_alex_csvs(container: Path):
 
 
 def test_burst_folder_export_writes_bur_and_companions(container: Path, tmp_path: Path):
-    from chisurf.plugins.core.legacy_export import core
+    from chisurf.plugins.core.formats.fluorescence.burst_folder_export import export_burst_folder
 
-    written = core.export_burst_folder(container, tmp_path / "legacy")
+    written = export_burst_folder(container, tmp_path / "folder")
     names = sorted(p.name for p in written)
     assert "m000.bur" in names
     suffixes = {p.suffix for p in written}
@@ -91,9 +91,9 @@ def test_burst_folder_export_writes_bur_and_companions(container: Path, tmp_path
 
 
 def test_the_model_exports_and_reports(container: Path, tmp_path: Path):
-    from chisurf.plugins.core.legacy_export.gui.app import LegacyExportModel
+    from chisurf.plugins.core.burst_folder_export.gui.app import BurstFolderExportModel
 
-    model = LegacyExportModel()
+    model = BurstFolderExportModel()
     assert "container" in model.export_burst_folder().lower()
     model.set_file(str(container))
     assert model.plan and model.out_folder == str(container.parent)
@@ -103,13 +103,15 @@ def test_the_model_exports_and_reports(container: Path, tmp_path: Path):
 
 
 def test_the_cli_plans_and_exports(container: Path, tmp_path: Path):
-    from chisurf.plugins.core.legacy_export.cli.main import cli
+    from chisurf.plugins.core.burst_folder_export.cli.main import cli
 
     runner = CliRunner()
-    plan = runner.invoke(cli, ["plan", str(container)])
+    plan = runner.invoke(cli, [str(container), str(tmp_path / "folder"), "--plan"])
     assert plan.exit_code == 0 and "burst_selection" in plan.output
-    out = runner.invoke(cli, ["burst-folder", str(container), str(tmp_path / "legacy")])
+    assert not (tmp_path / "folder").exists()
+    out = runner.invoke(cli, [str(container), str(tmp_path / "folder")])
     assert out.exit_code == 0 and "m000.bur" in out.output
+    assert (tmp_path / "folder" / "run" / "bi4_bur" / "m000.bur").is_file()
 
 
 def test_the_manifest_loads():
@@ -125,39 +127,28 @@ def test_the_manifest_loads():
 @pytest.fixture(scope="module")
 def demo_container(tmp_path_factory) -> Path:
     pytest.importorskip("tttrlib")
-    from chisurf.plugins.core.legacy_export import demo
+    from chisurf.plugins.core.burst_folder_export import demo
 
-    return demo.make_demo(tmp_path_factory.mktemp("legacy_demo"))
+    return demo.make_demo(tmp_path_factory.mktemp("demo"))
 
 
 def test_the_demo_is_cached_and_holds_a_burst_search_and_a_companion(demo_container: Path):
-    from chisurf.plugins.core.legacy_export import core, demo
+    from chisurf.plugins.core.burst_folder_export import demo
+    from chisurf.plugins.core.formats.fluorescence.burst_folder_export import plan_burst_folder
 
     stamp = demo_container.stat().st_mtime_ns
     assert demo.make_demo(demo_container.parent) == demo_container
     assert demo_container.stat().st_mtime_ns == stamp  # reused, not rewritten
-    by_op = {row["operation"]: row for row in core.export_plan(demo_container)}
+    by_op = {row["operation"]: row for row in plan_burst_folder(demo_container)}
     assert by_op["burst_selection"]["container_run"] == "burstwise"
     assert by_op["burst_variance_analysis"]["ending"] == "bv4"
-
-
-def test_the_cli_writes_the_alex_csvs_from_a_container_run(demo_container: Path, tmp_path: Path):
-    """``alex-csvs m000.pto/<run>``: the container form the docstring promises."""
-    from chisurf.plugins.core.legacy_export.cli.main import cli
-
-    out = CliRunner().invoke(
-        cli, ["alex-csvs", f"{demo_container}/burstwise", str(tmp_path / "csv" / "bs_demo")]
-    )
-    assert out.exit_code == 0, out.output
-    written = sorted(p.name for p in (tmp_path / "csv").iterdir())
-    assert len(written) == 4 and all(name.endswith(".csv") for name in written), written
 
 
 def _window(tmp_path: Path, demo_container: Path, monkeypatch):
     from emtk.testing import Driver
 
-    from chisurf.plugins.core.legacy_export import demo
-    from chisurf.plugins.core.legacy_export.gui.app import make_app
+    from chisurf.plugins.core.burst_folder_export import demo
+    from chisurf.plugins.core.burst_folder_export.gui.app import make_app
 
     monkeypatch.setattr(demo, "demo_folder", lambda: demo_container.parent)
     app = make_app()
@@ -175,7 +166,7 @@ def test_the_window_exports_the_folder_and_the_alex_csvs(
     driver.frame(2)
     assert app.model.filename == str(demo_container)
     assert app.model.alex_run == "burstwise"
-    app.model.out_folder = str(tmp_path / "legacy")
+    app.model.out_folder = str(tmp_path / "folder")
     driver.frame(1)
     driver.click("export")
     driver.frame(2)
@@ -205,7 +196,7 @@ def test_every_tour_target_is_drawn_and_the_awaits_wait_for_real_clicks(
     driver.click("load_example")
     driver.frame(2)
     assert not tour.awaiting
-    app.model.out_folder = str(tmp_path / "legacy")
+    app.model.out_folder = str(tmp_path / "folder")
     driver.frame(2)
     drawn = set(driver.ids())
     targets = {tour._target_key(s.get("target")) for s in tour.steps} - {""}

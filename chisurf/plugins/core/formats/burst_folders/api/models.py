@@ -19,7 +19,7 @@ CANONICAL_METHODS = (
 
 @dataclass
 class ImportSettings:
-    """Settings of one legacy-folder import.
+    """Settings of one burst-folder import.
 
     Attributes
     ----------
@@ -72,7 +72,7 @@ def contract_descriptor() -> dict[str, Any]:
         "methods": [
             {
                 "name": METHOD_IMPORT_FOLDER,
-                "summary": "Convert a legacy burstwise analysis folder to PTO.MFDB containers.",
+                "summary": "Convert a burst folder to one container per measurement.",
                 "parameters": {
                     "folder": "path to the burstwise_* folder",
                     "settings": "ImportSettings as a dict (optional)",

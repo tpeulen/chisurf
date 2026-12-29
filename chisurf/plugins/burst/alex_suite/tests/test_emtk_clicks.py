@@ -63,15 +63,6 @@ def test_tabs_switch_by_click(app, drv):
     assert app.suite_gui.selected_tab == "alternation"
 
 
-def test_the_legacy_export_tab_is_gone(app, drv):
-    """The pto pipeline has no ALEX-Suite CSV export step: old formats are the converter's job."""
-    drv.draw(2)
-    assert not hasattr(app.suite_gui, "export_gui")
-    assert not hasattr(app.suite_gui, "export_state")
-    assert not drv.drawn("💾 Legacy Export")
-    assert not drv.drawn("💾 Write ALEX-Suite CSVs")
-
-
 def test_help_button_opens_the_help_window(app, drv):
     app.suite_gui.selected_tab = "titration"
     drv.draw(2)

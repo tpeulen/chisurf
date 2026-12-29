@@ -4382,7 +4382,7 @@ Still open (counted, not fixed): the remaining 69 hits are real writes to fit pa
 
 ## The run picker cannot tell the burst analyses apart (found 2026-10-10)
 
-status: resolved 2026-10-10 — MLE, H2MM and burst FCS each write a run of their own (`mle <hash>`, `h2mm <hash>`, `burst fcs <hash>`, via `burst_container.analysis_run`) with `derived_from` the burst table they read, so lineage runs result -> `.bur` -> photons and the picker lists 4 runs (search, MLE incl. IRFs, H2MM, FCS). `export_legacy` takes a parent burst table as grid. Guard: `test/fio/test_legacy_export.py::test_mle_h2mm_fcs_are_runs_of_their_own_derived_from_the_burst_table`; e2e `run_picker` is now a plain assertion. Open remainder: batch rows do not carry the burst run, so the parent is the container's most recent search unless the source is `m.pto/<run>`.
+status: resolved 2026-10-10 — MLE, H2MM and burst FCS each write a run of their own (`mle <hash>`, `h2mm <hash>`, `burst fcs <hash>`, via `burst_container.analysis_run`) with `derived_from` the burst table they read, so lineage runs result -> `.bur` -> photons and the picker lists 4 runs (search, MLE incl. IRFs, H2MM, FCS). `export_burst_folder` takes a parent burst table as grid. Guard: `test/fio/test_burst_folder_export.py::test_mle_h2mm_fcs_are_runs_of_their_own_derived_from_the_burst_table`; e2e `run_picker` is now a plain assertion. Open remainder: batch rows do not carry the burst run, so the parent is the container's most recent search unless the source is `m.pto/<run>`.
 
 After selection → MLE → H2MM → sub-ensemble decay → burst-wise FCS on the Burst Selection demo, the container holds every
 table (`mle green`/`mle red`, `h2mm`, `burst fcs`, `<run>/sub-ensemble decay`), each with `lineage()` ending at the

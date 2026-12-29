@@ -1,9 +1,9 @@
 {
-    "_comment": "Guided tour for the legacy export window. Steps point at the controls the window registers (item_rects) and wait for the user to press them; the tour never presses a button itself.",
+    "_comment": "Guided tour for the burst folder export window. Steps point at the controls the window registers (item_rects) and wait for the user to press them; the tour never presses a button itself.",
     "steps": [
         {
             "title": "What this does",
-            "text": "The workflow tools read and write <b>.pto</b> containers only. This window writes the layouts older tools still read: the Seidel/Margarita burst folder (<b>bi4_bur/*.bur</b> plus one companion folder per analysis) and the five ALEX-Suite CSV files. The container stays the record; the export is a view of it.",
+            "text": "This window writes the bursts of a container (<b>.pto</b>) for other programs: as a burst folder (<b>bi4_bur/*.bur</b> and one companion folder per analysis), the format of the Seidel-lab programs, or as the CSV files of ALEX-Suite. The container stays the record; the export is a view of it.",
             "target": {}
         },
         {

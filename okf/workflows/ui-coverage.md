@@ -149,7 +149,7 @@ python test/e2e/coverage_table.py okf/workflows/ui-coverage.md \
 | `intensity_trace` | yes | 41 | 2: 🧪 Load example, Processing | first 3 steps | passed / passed |  |
 | `irf_estimator` | yes | 15 | 2: 🧪 Load example, 🔮 Estimate IRF | first 4 steps | passed / passed | "w.res." stayed English: fixed (7bf606575). The estimate was wrong on its own example (one lifetime, 1.106 ns, chi2r 262): new estimate gives 1.13 and 3.99 ns, chi2r 1.12; true 1.1 and 3.9 ns (897843d15, adaa7a571) |
 | `kappa2_dist` | yes | 12 | 2: 🧪 Load example, Compute | first 3 steps | passed / passed |  |
-| `legacy_export` | yes | 12 | 2: 🧪 Load example, Refresh | first 3 steps | passed / passed |  |
+| `burst_folder_export` | yes | 12 | 2: 🧪 Load example, Refresh | first 3 steps | passed / passed |  |
 | `lightpath_simulator` | yes, 5 pages | 31 | 4: Add to Graph, Reset to Default, Fit, Calculate Emission Intensity | first 3 steps | passed / passed |  |
 | `lltf` | yes, 5 pages | 24 | 2: 🧪 Load example, ▶ Fit | first 3 steps | passed / passed |  |
 | `maxent_decay` | yes | 32 | 4: 🧪 Load example, Run MEM, Sample, Refresh | first 3 steps | passed / passed | Compute variant: run alone with a long limit: passed (84 s) |

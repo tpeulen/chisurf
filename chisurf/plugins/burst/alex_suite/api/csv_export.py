@@ -1,24 +1,17 @@
-"""Write the CSV files the old ALEX-Suite wrote.
+"""Write a burst run as the CSV files of the ALEX-Suite program.
 
-People who used ALEX-Suite have scripts, spreadsheets and figure templates that
-read its export: five files sharing one stem, each fully quoted, each with the
-section headers the old ``SessionFile.write`` emitted. Asking them to rewrite all
-of that is the real cost of switching, and it is avoidable — the numbers ChiSurf
-has are the same numbers, so this module lays them out the old way.
-
-It is a *compatibility* writer, not the storage format. ChiSurf's own record of a
-burst analysis is the `.pto` container and the burst companions beside it
-(``okf/subsystems/burst-companions.md``); this is what you hand to the script you
-did not write.
-
-Qt-free.
+Scripts, spreadsheets and figure templates read them: five files sharing one stem,
+each fully quoted, each with the section headers of ALEX-Suite. The record of the
+analysis stays the ``.pto`` container.
 """
 
 from __future__ import annotations
 
 import csv
+import dataclasses
 import datetime
 import pathlib
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -27,17 +20,18 @@ from chisurf.plugins.burst.alex_suite.api.histograms import (
     Corrections,
     EsHistograms,
     Thresholds,
+    es_histograms,
 )
 
-__all__ = ["Metadata", "LegacyExport", "write_legacy_export", "LEGACY_PARTS"]
+__all__ = ["CSV_PARTS", "CsvParts", "Metadata", "export_alex_csvs", "write_alex_csvs"]
 
 #: The five files of an ALEX-Suite export, by the suffix appended to the stem.
-LEGACY_PARTS = ("meta", "hist_E", "hist_S", "hist_2D", "original_bursts")
+CSV_PARTS = ("meta", "hist_E", "hist_S", "hist_2D", "original_bursts")
 
 
 @dataclass
 class Metadata:
-    """The old *Experimental* panel: what the sample was.
+    """The *Experimental* block of the ``_meta`` file: what the sample was.
 
     Free-form on purpose — it is written verbatim into the ``_meta`` file and
     read by nobody but a human.
@@ -51,7 +45,7 @@ class Metadata:
     description: str = ""
 
     def rows(self) -> list[tuple[str, str]]:
-        """Return the ``(name, value)`` rows, in the old panel's order."""
+        """Return the ``(name, value)`` rows, in the order ALEX-Suite writes them."""
         return [
             ("sample_name", self.sample_name),
             ("date", self.date),
@@ -63,7 +57,7 @@ class Metadata:
 
 
 @dataclass
-class LegacyExport:
+class CsvParts:
     """Which of the five files to write."""
 
     metadata: bool = True
@@ -74,14 +68,14 @@ class LegacyExport:
 
 
 def _write(path: pathlib.Path, rows) -> None:
-    """Write fully-quoted CSV rows, the way the old exporter did."""
+    """Write fully-quoted CSV rows."""
     with open(path, "w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle, quoting=csv.QUOTE_ALL)
         for row in rows:
             writer.writerow(row)
 
 
-def write_legacy_export(
+def write_alex_csvs(
     stem: str | pathlib.Path,
     histograms: EsHistograms,
     *,
@@ -89,7 +83,7 @@ def write_legacy_export(
     thresholds: Thresholds = Thresholds(),
     metadata: Metadata | None = None,
     search_parameters: dict | None = None,
-    parts: LegacyExport = LegacyExport(),
+    parts: CsvParts = CsvParts(),
     e_fit=None,
     e_components=(),
     s_fit=None,
@@ -112,7 +106,7 @@ def write_legacy_export(
         The sample description block.
     search_parameters : dict, optional
         Burst-search settings, written as the ``BURST SEARCH PARAMETERS`` block.
-    parts : LegacyExport
+    parts : CsvParts
         Which files to write.
     e_fit, s_fit : array_like, optional
         Fitted curves on the E and S axes.
@@ -125,7 +119,7 @@ def write_legacy_export(
     Returns
     -------
     list of pathlib.Path
-        The files written, in :data:`LEGACY_PARTS` order.
+        The files written, in :data:`CSV_PARTS` order.
     """
     stem = pathlib.Path(stem)
     if stem.suffix.lower() == ".csv":
@@ -239,3 +233,49 @@ def _histogram_rows(axis: str, centres, counts, fit, components) -> list:
     height = max((c.size for c in columns), default=0)
     padded = [np.pad(c, (0, height - c.size)) for c in columns]
     return [header, *zip(*padded)]
+
+
+def export_alex_csvs(
+    burst_table: str | pathlib.Path,
+    stem: str | pathlib.Path,
+    *,
+    sample: str = "",
+    buffer: str = "",
+    parts: Sequence[str] = CSV_PARTS[:4],
+) -> list[pathlib.Path]:
+    """Write the ALEX-Suite CSV files beside *stem* from the bursts of one run.
+
+    Parameters
+    ----------
+    burst_table : str or pathlib.Path
+        A run in a container (``m000.pto/<run>``) or a ``.bur`` table.
+    stem : str or pathlib.Path
+        Output stem; its folder is created if missing.
+    sample, buffer : str
+        Written into the ``_meta`` file.
+    parts : sequence of str
+        Which of :data:`CSV_PARTS` to write.
+
+    Raises
+    ------
+    ValueError
+        For a part that is not one of :data:`CSV_PARTS`.
+    """
+    unknown = [part for part in parts if part not in CSV_PARTS]
+    if unknown:
+        raise ValueError(f"unknown part(s) {unknown}; the parts are {', '.join(CSV_PARTS)}")
+    fields = [f.name for f in dataclasses.fields(CsvParts)]  # in the order of CSV_PARTS
+    selected = CsvParts(**{field: part in parts for part, field in zip(CSV_PARTS, fields)})
+    columns = None
+    if selected.original_bursts:
+        from chisurf.core.fluorescence.burst.table import read_burst_table
+
+        columns = read_burst_table(burst_table)
+    pathlib.Path(stem).parent.mkdir(parents=True, exist_ok=True)
+    return write_alex_csvs(
+        stem,
+        es_histograms(burst_table),
+        metadata=Metadata(sample_name=sample, buffer=buffer),
+        parts=selected,
+        burst_table=columns,
+    )

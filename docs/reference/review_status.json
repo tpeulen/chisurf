@@ -286,13 +286,6 @@
     "sha256": "8bd6ce88b9568ffe41a532278ebd6068290208a32bfdd6e0eed9008738b6235c",
     "status": "ai-reviewed"
   },
-  "plugins/burstwise_import.md": {
-    "date": "2026-10-26",
-    "reviewer": "claude",
-    "reviewer_kind": "ai",
-    "sha256": "fc58a37734bd23f0d3fa4ef6d794fa31fec6a0e83d560145f96f79819e5a126d",
-    "status": "ai-reviewed"
-  },
   "plugins/calculators.md": {
     "date": "2026-10-14",
     "reviewer": "agent",
@@ -608,7 +601,7 @@
     "sha256": "ee01a9ada9c47bfcc18abc6cdf7b6fc51364a80845aeb91daf1888837027cf7f",
     "status": "ai-reviewed"
   },
-  "plugins/legacy_export.md": {
+  "plugins/burst_folder_export.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",

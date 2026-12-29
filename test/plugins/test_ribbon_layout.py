@@ -32,8 +32,8 @@ EXPECTED = {
         "Setup": ["Excitation Windows", "Menu Switch", "Settings", "Switch User"],
         "Data": [
             "BID\u2192Analysis",
+            "Burst folder export",
             "Formats",
-            "Legacy Export",
             "MFD Prepare",
             "Metadata Editor",
             "PTO Inspector",

@@ -318,7 +318,7 @@ def write_bva_container(
     analysis_folder : str or Path, optional
         What the bursts were read from: a container receives every row, a burst
         folder is where relative ``First File`` names are resolved from. No
-        ``bv4`` companion is written -- :func:`~chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy`
+        ``bv4`` companion is written -- :func:`~chisurf.plugins.core.formats.fluorescence.burst_folder_export.export_burst_folder`
         produces it on request.
 
     Returns

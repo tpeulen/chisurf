@@ -1,7 +1,7 @@
 ---
 type: Plugin Reference
 title: ALEX Suite
-description: 'The classic ALEX-Suite workflow, as a linear ChiSurf pipeline: files, µs-ALEX alternation, burst search, background, accurate FRET, E-S. Plus the titration/stack-plot analysis; the old ALEX-Suite CSV export is the converter command (csc alex-suite export-legacy), not a pipeline step. Writes the same .pto container and burst companions as the PIE burst workflow.'
+description: 'The classic ALEX-Suite workflow, as a linear ChiSurf pipeline: files, µs-ALEX alternation, burst search, background, accurate FRET, E-S. Plus the titration/stack-plot analysis. Writes the same .pto container as the PIE burst workflow; csc alex-suite export-csv writes the CSV files of the original program from it.'
 resource: chisurf/plugins/burst/alex_suite/
 tags: [reference, plugins, alex-suite, spectroscopy, single-molecule, fret]
 anchor: plugin-alex_suite
@@ -79,10 +79,9 @@ click. Generated photons and their parameter sidecar live in
 | *BVA* | **4.2 Burst variance** (BVA with SVA and anisotropy) |
 | — | **7. Burst cleanup** ([guide](/guides/117_burst_sva.md)); burst variance [guide](/guides/119_burst_variance.md) |
 
-*Export* (the five CSVs) is no longer a step: the analysis
-lives in the `.pto` container, and the old files come from the converter
-afterwards — `csc alex-suite export-legacy bursts.bur run` — whenever a script
-or spreadsheet built on that layout needs them.
+*Export* (the five CSVs) is not a step: the analysis lives in the `.pto`
+container, and `csc alex-suite export-csv m000.pto/<run> stem` writes the files
+from it when a script or spreadsheet needs them.
 
 Two things are gone: the **channel
 flip** checkbox (the alternation step works out which detector is which from
@@ -103,11 +102,11 @@ filled in.
   and the gates, writes a setup called **ALEX Suite (auto)**, and fills this step
   in — come back and check it.
 
-The old *channel flip* checkbox is gone because the answer is in the data: under
+There is no *channel flip* checkbox because the answer is in the data: under
 acceptor excitation G|G sees essentially nothing, whatever the
 sample's FRET efficiency or labelling. On the calibration file this was built
 against, the donor is routing channel **1** and is 5 % as bright under acceptor
-excitation — a flipped assignment that the old program needed a checkbox for.
+excitation — a flipped assignment, found without a checkbox.
 
 ## Results
 
@@ -163,7 +162,7 @@ against each other, and both come back precise and wrong.
 ```
 csc alex-suite alternation *.sm --donor 0 --acceptor 1
 csc burst-selection ...            # the ordinary burst search
-csc alex-suite export-legacy bursts.bur run   # the five ALEX-Suite CSVs
+csc alex-suite export-csv bursts.bur run   # the CSV files of ALEX-Suite
 csc alex-suite titration series.csv --populations 2
 ```
 

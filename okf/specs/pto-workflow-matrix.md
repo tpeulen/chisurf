@@ -30,8 +30,8 @@ then analyze — must be visible and battle-tested with the click-all program.
 3. **Readable everywhere.** ndX opens `.cs.pto` projects and `.pto`
    measurement containers and lists their stores (this exists:
    `ndx/io/pto_reader.list_tables`, `loading.py`'s `cs_project` importer);
-   pto_inspector lists runs; legacy export writes the old formats OUT of a
-   container.
+   pto_inspector lists runs; the burst folder export writes the bursts of a
+   container for other programs.
 
 ## Workflow matrix
 
@@ -48,7 +48,7 @@ then analyze — must be visible and battle-tested with the click-all program.
 
 Verified at API level: the e2e release scenario walks load `.pto` → burst
 selection → MLE → H2MM → sub-ensemble decay → burstwise FCS → picker →
-sampling → autosave → reopen → ndX → legacy export (14 steps, green).
+sampling → autosave → reopen → ndX → burst folder export (14 steps, green).
 
 Missing, and the reason this item exists:
 

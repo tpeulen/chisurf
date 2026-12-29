@@ -6,7 +6,7 @@ reported as unmapped while their green twins resolved, because the dictionary ha
 The detectors carry ``emission|excitation`` names there (R|G is the FRET acceptor signal).
 """
 
-from chisurf.plugins.core.formats.fluorescence.burstwise_import import (
+from chisurf.plugins.core.formats.fluorescence.burst_folder_import import (
     dictionary_columns,
     rename_columns,
 )

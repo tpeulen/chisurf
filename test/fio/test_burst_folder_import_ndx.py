@@ -15,7 +15,10 @@ import shutil
 
 import pytest
 
-from chisurf.plugins.core.formats.fluorescence.burstwise_import import convert_folder, scan_folder
+from chisurf.plugins.core.formats.fluorescence.burst_folder_import import (
+    convert_folder,
+    scan_folder,
+)
 
 pytest.importorskip("ndxplorer.io.pto_reader")
 

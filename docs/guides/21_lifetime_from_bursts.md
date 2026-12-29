@@ -626,8 +626,8 @@ with the pooled states and the IRF/background curves (`<run>/irf G|G`). So ndX
 opens the run with `Tau (G|G)`, `Tau (R|G)`, `Tau (R|R)`, `gamma`, `r0`, `2I*`
 ... beside the burst columns, the workspace lists them under that run, and a new
 search (another run) does not inherit them; a refit replaces them. **Save
-results** writes them again. **Export legacy...** in the PTO inspector makes
-`bg4`/`br4` folders on request. **Split by H2MM state** still reads
+results** writes them again. **File → Data → Burst folder export** writes them as
+`bg4`/`br4` tables for other programs. **Split by H2MM state** still reads
 the loose `h2mm` folder and does not apply to a container.
 
 Saved detector definitions carry LUTs and channel shifts to the photon reader.

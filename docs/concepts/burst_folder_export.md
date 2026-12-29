@@ -1,22 +1,23 @@
 ---
 type: Concept
-title: 'Legacy export: the burst folder and the ALEX-Suite CSVs as views of a container'
-description: What the legacy export writes from a .pto container -- the Seidel/Margarita burst folder and the five ALEX-Suite CSVs -- why the folder is merged by position, and what the export loses.
-tags: [concepts, bursts, legacy, export]
-anchor: concept-legacy-export
+title: 'Burst folder export: the burst folder and the ALEX-Suite CSVs as views of a container'
+description: What the burst folder export writes from a .pto container -- the burst folder of the Seidel-lab programs and the five ALEX-Suite CSVs -- why the folder is merged by position, and what the export loses.
+tags: [concepts, bursts, export]
+anchor: concept-burst-folder-export
 ---
 
-(concept-legacy-export)=
-# Legacy export: the burst folder and the ALEX-Suite CSVs as views of a container
+(concept-burst-folder-export)=
+# Burst folder export: the burst folder and the ALEX-Suite CSVs as views of a container
 
 A burst analysis lives in the measurement's `.pto`: one run per analysis, every
 result a table joined to the bursts by declared parentage
-({ref}`concept-smfret-bursts` for the observables). No workflow tool writes the
-old layouts. Older readers -- ndX's folder reader, the Seidel/Margarita software,
-ALEX-Suite-era scripts -- need them, so the export is one explicit action:
-**File → Data → Legacy Export** (`chisurf/plugins/core/legacy_export/`), the PTO
-inspector's *Export legacy*, or the CLI. All three call one writer,
-{src}`chisurf/plugins/core/formats/fluorescence/legacy_export.py`.
+({ref}`concept-smfret-bursts` for the observables). Other programs read other
+formats: the Seidel-lab programs and ndX's folder reader a **burst folder**,
+scripts written for ALEX-Suite its CSV files. Both come from one explicit action,
+**File → Data → Burst folder export** (`chisurf/plugins/core/burst_folder_export/`)
+or `csc export-burst-folder`. One writer makes the folder,
+{src}`chisurf/plugins/core/formats/fluorescence/burst_folder_export.py`, and one
+reader brings it back, {src}`chisurf/plugins/core/formats/fluorescence/burst_folder_import.py`.
 
 ## The burst folder
 
@@ -25,10 +26,13 @@ inspector's *Export legacy*, or the CLI. All three call one writer,
   <run>/bi4_bur/<stem>.bur      one row per burst (the burst table)
   <run>/bv4/<stem>.bv4          one companion per analysis
   <run>/bg4/<stem>.bg4 ...
+  <run>/Info/<stem>.mti         the photon files and their lengths (ms)
+  <run>/Info/analysis.json      how the photon files were read
   <run or stem>/<table>.csv     every other table of the container, as text
 ```
 
-A burst-table run becomes `bi4_bur/<stem>.bur`. Each per-burst analysis
+A burst-table run becomes `bi4_bur/<stem>.bur`; one over several photon files
+becomes one `.bur` per file. Each per-burst analysis
 becomes a **companion** `<ending>/<stem>.<ending>` beside it, with the ending
 chosen by the run's `operation_type`:
 
@@ -36,7 +40,10 @@ chosen by the run's `operation_type`:
 | --- | --- |
 | `kde_cde`, `burst_2cde` | `2c4` |
 | `burst_variance_analysis` | `bv4` |
-| `burst_lifetime_fitting` | `bg4` / `br4` / `by4` (green / red / yellow, from the artifact name) |
+| `stoichiometry_variance_analysis` | `sv4` |
+| `anisotropy_variance_analysis` | `av4` |
+| `burst_filtering` | `bc4` |
+| `burst_lifetime_fitting` | `bg4` / `br4` / `by4` (`G\|G` / `R\|G` / `R\|R`, from the table's name) |
 | `photon_hmm` | `bh4` |
 | `burst_correlation`, `time_delay` | `td4` |
 | `burst_fusion` | `bf4` |
@@ -62,6 +69,11 @@ the writer keeps the rules for companion files
 5. tab-separated, with a trailing tab on the header line;
 6. every column numeric and uniquely named.
 
+`Info/<stem>.mti` lists each photon file with its length in milliseconds.
+`Info/analysis.json` records how each file was read: file type, time resolutions,
+and the detectors and micro-time windows of the burst search. The import reads
+them back, so an imported run knows its detectors.
+
 A result that covers only some bursts (H2MM, burst FCS) is placed by the burst
 number its artifact declares (`_mmfdb_edge.source_row_column`). Bursts with no
 result get the sentinel row, zeros. A result that cannot be placed (no key, row
@@ -69,8 +81,8 @@ count matching no burst table, key outside the burst range) raises
 `CompanionError` instead of being written misaligned. When two runs of one
 analysis write the same column, the most recent one wins.
 
-The **plan** (`plan_legacy`, shown in the window's table and by
-`csc legacy-export plan`) applies the same rules as the writer. One row per
+The **plan** (`plan_burst_folder`, shown in the window's table and by
+`csc export-burst-folder --plan`) applies the same rules as the writer. One row per
 analysis: `run` (the table's name inside its run, e.g. `bi4_bur/m000.bur`),
 `container_run` (the run itself, e.g. `burstwise`, empty for a table stored
 outside any run), `operation`, and `ending`, the companion it becomes; an
@@ -78,9 +90,9 @@ empty ending means skipped.
 
 ## The ALEX-Suite CSVs
 
-`export_alex_csvs` writes the files the old ALEX-Suite wrote, sharing one stem.
-They are fully quoted CSV with the old section headers
-({src}`chisurf/plugins/burst/alex_suite/api/legacy_export.py`):
+`export_alex_csvs` writes the files of the ALEX-Suite program, sharing one stem.
+They are fully quoted CSV with its section headers
+({src}`chisurf/plugins/burst/alex_suite/api/csv_export.py`):
 
 | file | content |
 | --- | --- |
@@ -94,14 +106,14 @@ The histograms come from `es_histograms` of the chosen burst table, either a
 `.bur` file or a container run (`m000.pto/<run>`). A container path names the
 **run**, not the table inside it, so only runs that hold a burst table
 (`container_run` of a plan row with ending `bur`) can feed the CSVs; the window
-offers exactly those, and `csc legacy-export alex-csvs` takes either form. The export writes default
+offers exactly those, and `csc alex-suite export-csv` takes either form
+([ALEX Suite guide](../guides/66_alex_suite.md)). The export writes default
 thresholds and neutral corrections (γ = β = 1, α = δ = 0, zero backgrounds) into
-`_meta`, and no fit curves: the `E FIT` and `S FIT` columns are zeros. The same holds for
-`csc alex-suite export-legacy` ([ALEX Suite guide](../guides/66_alex_suite.md)).
+`_meta`, and no fit curves: the `E FIT` and `S FIT` columns are zeros.
 
 ## A view, not a backup
 
-The legacy layouts hold less than the container:
+These formats hold less than the container:
 
 - **Provenance.** Operation, parameters, parentage and checksums stay in the
   `.pto`. The folder holds bare numbers.
@@ -111,8 +123,8 @@ The legacy layouts hold less than the container:
 - **Run history.** Repeated runs of one analysis collapse to the most recent.
 - **Unregistered analyses.** They get no companion, only the text dump.
 
-Keep the `.pto` as the record and export again when a reader needs the old layout. The
-way back in, a legacy burstwise folder to `.pto`, is the **Burst folder** tab of **File
+Keep the `.pto` as the record and export again when a reader needs the folder. The
+way back in, a burst folder to `.pto`, is the **Burst folder** tab of **File
 → Data → Formats** (`chisurf/plugins/core/formats/burst_folders/`).
 
 ## See also

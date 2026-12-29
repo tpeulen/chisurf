@@ -263,7 +263,7 @@ A batch of large files is searched in parallel: one worker process per file, as
 many as there are cores (at most 8). The results are merged in file order, so
 they match a sequential run exactly. Files averaging under 32 MB are searched
 one after the other, because starting a worker (about 1 s) would cost more
-than the search. So is a batch writing the legacy burstwise folder.
+than the search.
 `CHISURF_BURST_WORKERS=1` turns the parallel search off; any other number caps
 the workers.
 

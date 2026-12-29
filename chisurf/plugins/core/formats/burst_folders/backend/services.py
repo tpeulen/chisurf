@@ -26,7 +26,7 @@ def register_services(dispatcher: Any) -> None:
 
 def list_methods() -> dict[str, str]:
     return {
-        METHOD_IMPORT_FOLDER: "Convert a legacy burstwise analysis folder to PTO.MFDB containers.",
+        METHOD_IMPORT_FOLDER: "Convert a burst folder to one container per measurement.",
         METHOD_DESCRIBE_CONTRACT: "Return the burst-folder import workflow contract.",
     }
 

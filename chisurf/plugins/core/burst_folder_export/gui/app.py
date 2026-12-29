@@ -1,9 +1,7 @@
-"""The legacy-export window: one explicit way out of the ``.pto`` world.
+"""The burst folder export window.
 
 Drop a container, see the plan (which run becomes which companion, what is
 skipped), press Export. The ALEX-Suite CSVs are the second, optional part.
-The workflow plugins themselves read and write ``.pto`` only -- this window is
-where the old formats are reached.
 """
 
 from __future__ import annotations
@@ -17,6 +15,11 @@ from emtk.dialog_window import DialogWindow
 from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 
+from chisurf.plugins.burst.alex_suite.api.csv_export import CSV_PARTS, export_alex_csvs
+from chisurf.plugins.core.formats.fluorescence.burst_folder_export import (
+    export_burst_folder,
+    plan_burst_folder,
+)
 from chisurf.plugins.emtk_layout import (
     action_button,
     begin_with_margin,
@@ -25,14 +28,11 @@ from chisurf.plugins.emtk_layout import (
     tool_header,
 )
 
-from .. import core
-
 _FILTERS = [("Photon containers", ["*.pto"]), ("All files", ["*"])]
-_PARTS = ("meta", "hist_E", "hist_S", "hist_2D", "original_bursts")
 
 
-class LegacyExportModel:
-    """Qt-free state: the container, its plan, and what the last export wrote."""
+class BurstFolderExportModel:
+    """The state: the container, its plan, and what the last export wrote."""
 
     def __init__(self) -> None:
         self.filename: str = ""
@@ -45,7 +45,7 @@ class LegacyExportModel:
         self.sample: str = ""
         self.buffer: str = ""
         #: Which CSV parts to write; original_bursts needs the burst table.
-        self.parts: set[str] = set(_PARTS[:4])
+        self.parts: set[str] = set(CSV_PARTS[:4])
 
     # -- inputs ---------------------------------------------------------------- #
     def alex_runs(self) -> list[str]:
@@ -64,7 +64,7 @@ class LegacyExportModel:
 
     def set_file(self, path: str) -> None:
         self.filename = str(path)
-        self.plan = core.export_plan(self.filename)
+        self.plan = plan_burst_folder(self.filename)
         runs = self.alex_runs()
         self.alex_run = runs[0] if runs else ""
         if not self.out_folder:
@@ -85,7 +85,7 @@ class LegacyExportModel:
         except Exception as exc:  # noqa: BLE001 - shown in the window
             self.status = tr("Could not write the example: {}").format(exc)
             return self.status
-        self.out_folder = str(path.parent / "legacy")
+        self.out_folder = str(path.parent / "burst_folder")
         self.set_file(str(path))
         return self.status
 
@@ -98,7 +98,7 @@ class LegacyExportModel:
             return tr("Choose the output folder first.")
         self.out_folder = str(target)
         try:
-            written = core.export_burst_folder(self.filename, target)
+            written = export_burst_folder(self.filename, target)
         except Exception as exc:  # noqa: BLE001 - shown in the window
             self.status = tr("Export failed: {}").format(exc)
             return self.status
@@ -118,7 +118,7 @@ class LegacyExportModel:
             pathlib.Path(self.filename).stem + "_alex"
         )
         try:
-            written = core.export_alex_csvs(
+            written = export_alex_csvs(
                 join_address(self.filename, self.alex_run),
                 stem,
                 sample=self.sample,
@@ -133,23 +133,21 @@ class LegacyExportModel:
         return self.status
 
 
-class LegacyExportApp(ImApp):
-    """The EMTK window over :class:`LegacyExportModel`."""
+class BurstFolderExportApp(ImApp):
+    """The EMTK window over :class:`BurstFolderExportModel`."""
 
-    def __init__(self, model: LegacyExportModel | None = None) -> None:
-        self.model = model if model is not None else LegacyExportModel()
+    def __init__(self, model: BurstFolderExportModel | None = None) -> None:
+        self.model = model if model is not None else BurstFolderExportModel()
         #: Control rectangles by id: the tour's targets and the driver's click names.
         self.item_rects: dict[str, tuple[float, float, float, float]] = {}
         self.dialog: FileDialog | None = None
         self.file_window = DialogWindow(
-            "Legacy export — choose container", size=(640.0, 460.0), key="legacy-export-file"
+            tr("Open photon container"), size=(640.0, 460.0), key="burst-folder-export-file"
         )
         from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 
         here = pathlib.Path(__file__).resolve().parent
-        self.help_window = EmTkHelpWindow(
-            title="Legacy export — Help", resource=here / "help.md", owner=self
-        )
+        self.help_window = EmTkHelpWindow(title=tr("Help"), resource=here / "help.md", owner=self)
         self.tour = EmTkGuidedTour(
             steps=here / "guide.json",
             owner=self,
@@ -186,7 +184,7 @@ class LegacyExportApp(ImApp):
         vp = im.get_main_viewport()
         box = (*vp.pos, *vp.size)
         choosing = self.dialog is not None
-        if begin_with_margin("##legacy_export", box):
+        if begin_with_margin("##burst_folder_export", box):
             self._page()
         im.end()
         if not choosing:  # the file chooser is modal: no help and no guide over it
@@ -266,7 +264,7 @@ class LegacyExportApp(ImApp):
         self.remember("out_folder")
         pressed = im.button(tr("📤 Export burst folder") + "###export", role="primary")
         im.set_item_tooltip(
-            tr("Unpack the container into the Seidel/Margarita burst folder (.bur/.bg4).")
+            tr("Write the bursts and their analyses as a burst folder (.bur, .bg4, ... and Info).")
         )
         if pressed:
             m.export_burst_folder()
@@ -296,7 +294,7 @@ class LegacyExportApp(ImApp):
             )
             im.set_item_tooltip(tr("Buffer description written into the _meta file."))
             self.remember("buffer")
-            for part in _PARTS:
+            for part in CSV_PARTS:
                 _, on = im.checkbox(tr(part) + f"###part_{part}", part in m.parts)
                 im.set_item_tooltip(tr("Include this table in the export."))
                 if on:
@@ -321,8 +319,8 @@ class LegacyExportApp(ImApp):
                 im.text_disabled(path)
 
 
-def make_app() -> LegacyExportApp:
-    return LegacyExportApp()
+def make_app() -> BurstFolderExportApp:
+    return BurstFolderExportApp()
 
 
-__all__ = ["LegacyExportApp", "LegacyExportModel", "make_app"]
+__all__ = ["BurstFolderExportApp", "BurstFolderExportModel", "make_app"]

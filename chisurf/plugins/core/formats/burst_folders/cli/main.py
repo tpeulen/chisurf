@@ -9,7 +9,7 @@ from chisurf.plugins.core.formats.burst_folders.api import ImportSettings, impor
 
 @click.group(name="burstwise-import")
 def cli():
-    """Convert legacy burstwise analysis folders to PTO.MFDB containers."""
+    """Convert burst folders to one container per measurement."""
 
 
 @cli.command()
@@ -64,7 +64,7 @@ def convert(
 @click.argument("folder", type=click.Path(exists=True, file_okay=False))
 def scan(folder: str):
     """Inventory FOLDER: stems, tables, Info file, mti map."""
-    from chisurf.plugins.core.formats.fluorescence.burstwise_import import scan_folder
+    from chisurf.plugins.core.formats.fluorescence.burst_folder_import import scan_folder
 
     inv = scan_folder(folder)
     click.echo(f"stems: {len(inv['tables'])}")

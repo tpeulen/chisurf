@@ -1,13 +1,14 @@
-"""Import a legacy burstwise analysis folder into a PTO.MFDB container.
+"""Import a burst folder into a PTO container.
 
-The old layout — ``bi4_bur/*.bur`` merged by position with ``bg4``/``br4``
-companions, ``BIDs/*.bst`` photon indices, an ``Info`` folder holding the
-analysis settings, and an ``.mti`` file naming the raw TTTR each burst
-search consumed — is the analysis output of the Paris/SoftCorr era. fdb4chembio
-deposits need it as one ``.mmfdb.pto`` per measurement: the instrument file
-verbatim at the front, the burst table and every companion as artifacts at
-``burst`` grain, columns renamed to the dictionary's spelling, and the
-provenance the folder could only carry in its name and its Info file.
+The burst folder is the exchange format of the Seidel-lab programs: ``bi4_bur/*.bur``
+merged by position with companions (``bg4``, ``br4``, ``bv4``, ...), ``BIDs/*.bst``
+photon indices, an ``Info`` folder holding the analysis settings, and an ``.mti``
+file naming the raw TTTR each burst search consumed. The import writes one
+``.mmfdb.pto`` per measurement: the instrument file verbatim at the front, the burst
+table and every companion as artifacts at ``burst`` grain, columns renamed to the
+dictionary's spelling, and the provenance the folder could only carry in its name
+and its Info file. The way back is
+:mod:`~chisurf.plugins.core.formats.fluorescence.burst_folder_export`.
 """
 
 from __future__ import annotations
@@ -19,25 +20,42 @@ from pathlib import Path
 
 import numpy as np
 
+from chisurf.core.fluorescence import detector_names
+from chisurf.core.fluorescence.excitation import STORED_WINDOWS_KEY
+from chisurf.plugins.core.formats.fluorescence.burst_manifest import read_analysis_manifest
+
 __all__ = [
-    "BurstwiseImportError",
+    "BurstFolderImportError",
     "ImportReport",
     "convert_folder",
     "parse_info",
-    "read_legacy_table",
+    "read_burst_folder_table",
     "rename_columns",
     "scan_folder",
 ]
 
-#: directory endings this importer knows, mapped to their table role.
-COMPANION_DIRS = {
-    "bi4_bur": "bursts",
-    "bur": "bursts",
-    "bg4": "mle_green",
-    "br4": "mle_red",
-    "bv4": "bva",
-    "2c4": "kde_cde",
+#: Companion directory -> (table of the run, operation that computed it). The operations are the
+#: ones ChiSurf's own steps record, so an imported result is shown and exported like theirs.
+COMPANIONS: dict[str, tuple[str, str]] = {
+    "bg4": (f"mle {detector_names.DONOR}", "burst_lifetime_fitting"),
+    "br4": (f"mle {detector_names.ACCEPTOR}", "burst_lifetime_fitting"),
+    "by4": (f"mle {detector_names.ACCEPTOR_DIRECT}", "burst_lifetime_fitting"),
+    "bv4": ("bva", "burst_variance_analysis"),
+    "sv4": ("sva", "stoichiometry_variance_analysis"),
+    "av4": ("ava", "anisotropy_variance_analysis"),
+    "2c4": ("2cde", "burst_2cde"),
+    "bc4": ("cleanup", "burst_filtering"),
+    "bh4": ("h2mm", "photon_hmm"),
+    "td4": ("burst fcs", "burst_correlation"),
+    "bf4": ("fusion groups", "burst_fusion"),
 }
+
+#: Directories of the folder, mapped to the table they hold.
+_TABLES = {"bi4_bur": "bursts", "bur": "bursts", **{d: t for d, (t, _op) in COMPANIONS.items()}}
+_OPERATIONS = dict(COMPANIONS.values())
+
+#: What ``Info/analysis.json`` says about reading the photons, kept with the imported run.
+_READING_KEYS = ("detectors", STORED_WINDOWS_KEY)
 
 #: analysis parameters carried in the folder name, e.g. ``All 0.1066#60``.
 _FOLDER_NAME_RE = re.compile(
@@ -46,11 +64,11 @@ _FOLDER_NAME_RE = re.compile(
 )
 
 
-class BurstwiseImportError(ValueError):
+class BurstFolderImportError(ValueError):
     """A folder that cannot be imported as-is — raised instead of guessing."""
 
 
-# -- reading the legacy layout -------------------------------------------------
+# -- reading the folder --------------------------------------------------------
 
 
 def scan_folder(folder: str | Path) -> dict:
@@ -69,12 +87,12 @@ def scan_folder(folder: str | Path) -> dict:
     """
     folder = Path(folder)
     if not folder.is_dir():
-        raise BurstwiseImportError(f"{folder} is not a directory")
+        raise BurstFolderImportError(f"{folder} is not a directory")
     out: dict = {"tables": {}, "info": None, "mti": None, "parameters": {}}
     for sub in sorted(folder.iterdir()):
         if not sub.is_dir() or sub.name.startswith("."):
             continue
-        role = COMPANION_DIRS.get(sub.name.lower())
+        role = _TABLES.get(sub.name.lower())
         if role is None:
             continue
         for f in sorted(sub.iterdir()):
@@ -121,7 +139,7 @@ def _stem_of(filename: str) -> str:
     return re.sub(r"_\d+$", "", stem)
 
 
-def _deduplicate_legacy_header(header: list[str]) -> list[str]:
+def _unique_header(header: list[str]) -> list[str]:
     """Ensure all column names in `header` are unique."""
     from collections import Counter
 
@@ -153,10 +171,10 @@ def _deduplicate_legacy_header(header: list[str]) -> list[str]:
     return result
 
 
-def read_legacy_table(path: str | Path) -> dict[str, np.ndarray]:
-    """Read one legacy ``.bur``/``.bg4``/``.br4`` file into name -> column.
+def read_burst_folder_table(path: str | Path) -> dict[str, np.ndarray]:
+    """Read one ``.bur``/``.bg4``/``.br4`` file into name -> column.
 
-    Applies the legacy contract: zero-interleaved rows (a zero row precedes
+    The format: zero-interleaved rows (a zero row precedes
     every data row), trailing-tab header, numeric columns beside optional
     string columns (``First File``/``Last File`` hold file names).
 
@@ -168,7 +186,7 @@ def read_legacy_table(path: str | Path) -> dict[str, np.ndarray]:
     lines = path.read_text(errors="replace", encoding="utf-8").split("\n")
     header = [c.strip() for c in lines[0].split("\t")]
     header = [c for c in header if c]
-    header = _deduplicate_legacy_header(header)
+    header = _unique_header(header)
     data_rows: list[list[str]] = []
     for line in lines[1:]:
         if not line.strip():
@@ -224,7 +242,7 @@ def parse_info(path: str | Path) -> dict:
 
 
 def parse_mti(path: str | Path) -> dict[str, float]:
-    """Parse an ``.mti`` file: original TTTR path -> duration (s)."""
+    """Parse an ``.mti`` file: original TTTR path -> its length (ms)."""
     out: dict[str, float] = {}
     for line in Path(path).read_text(encoding="utf-8", errors="replace").split("\n"):
         parts = line.split("\t")
@@ -240,7 +258,7 @@ def parse_mti(path: str | Path) -> dict[str, float]:
 
 
 def dictionary_columns() -> dict[str, dict]:
-    """Return {legacy column name: {term, units, symbol}} from the dictionary.
+    """Return {column name: {term, units, symbol}} from the dictionary.
 
     Loaded from mmfdb's ``mmfdb_workflow_ext.dic`` — never hardcoded, so a
     dictionary change moves this map with it.
@@ -341,7 +359,7 @@ def convert_folder(
     dry_run: bool = False,
     raw_data: str = "embed",
 ) -> ImportReport:
-    """Convert a legacy burstwise measurement into ONE ``.mmfdb.pto``.
+    """Convert the burst folders of one measurement into ONE ``.mmfdb.pto``.
 
     The deposition unit is the *measurement* — one folder of raw files with
     its ``burstwise_*`` analysis trees — so one container is written per
@@ -418,14 +436,13 @@ def convert_measurement(
         trees = sorted(
             p
             for p in folder.iterdir()
-            # a tree is a folder that holds the legacy subfolders; the deposition
-            # tree names them `burstwise_*`, fixtures and local copies may not
+            # a tree is a folder that holds the burst tables, whatever its name
             if p.is_dir()
             and not p.name.startswith(".")
             and ((p / "bi4_bur").is_dir() or (p / "bur").is_dir())
         )
     if not trees:
-        raise BurstwiseImportError(f"no burstwise analysis tree in {folder}")
+        raise BurstFolderImportError(f"no burstwise analysis tree in {folder}")
     out_dir = Path(out_dir) if out_dir else folder
     dictionary = dictionary_columns()
 
@@ -459,7 +476,7 @@ def convert_measurement(
 
     # all rollover files of one acquisition are ONE measurement: per tree
     # (threshold setting) the stems' tables concatenate into ONE bursts table
-    # and ONE table per companion -- rows carry their file origin in the legacy
+    # and ONE table per companion -- rows carry their file origin in the
     # First File/Last File columns -- instead of one table set per file
     wrote_any = False
     for tree, inventory, info_params, mti in per_tree:
@@ -484,6 +501,7 @@ def convert_measurement(
             write_burst_artifact,
             raw_data,
             run=tree.name,
+            reading=_recorded_reading(tree),
         )
         wrote_any = True
     if wrote_any:
@@ -522,7 +540,7 @@ def _compact_container(container):
     target = container.with_name(container.name + ".compact")
     with Measurement.open(container, writable=True) as m:
         if not m._f.compact(str(target), False, 0.25):
-            raise BurstwiseImportError(f"could not compact {container}: {m._f.error()}")
+            raise BurstFolderImportError(f"could not compact {container}: {m._f.error()}")
     container.unlink()
     target.replace(container)
 
@@ -530,7 +548,7 @@ def _compact_container(container):
 def _concat(table_paths: list[Path], dictionary, report, label):
     """Read, rename, and concatenate one role's tables across all stems.
 
-    Row order follows stem order (lexical), and the legacy string columns
+    Row order follows stem order (lexical), and the string columns
     ``First File``/``Last File`` carry each row's file origin, so the merged
     table stays traceable to its raw file without one table per file.
     """
@@ -538,7 +556,7 @@ def _concat(table_paths: list[Path], dictionary, report, label):
     unmapped: list[str] = []
     renames_all: dict[str, str] = {}
     for table_path in table_paths:
-        table = read_legacy_table(table_path)
+        table = read_burst_folder_table(table_path)
         renames, unm = rename_columns(list(table), dictionary)
         unmapped.extend(u for u in unm if u not in unmapped)
         renames_all.update(renames)
@@ -551,6 +569,17 @@ def _concat(table_paths: list[Path], dictionary, report, label):
     return {c: np.asarray(v) for c, v in merged.items()}, renames_all
 
 
+def _recorded_reading(tree: Path) -> dict:
+    """The detectors and micro-time windows ``Info/analysis.json`` records (``{}``: none, or the
+    files were read differently), under the names a burst search records them."""
+    sources = (read_analysis_manifest(tree, max_up=0) or {}).get("sources") or []
+    records = [
+        {k: v for k, v in (s.get("settings") or {}).items() if k in _READING_KEYS and v}
+        for s in sources
+    ]
+    return records[0] if records and all(r == records[0] for r in records) else {}
+
+
 def _write_concatenated(
     container,
     stems_here,
@@ -560,7 +589,8 @@ def _write_concatenated(
     report,
     write_burst_artifact,
     raw_data,
-    run: str = "",
+    run: str,
+    reading: dict,
 ):
     """Write one tree's analysis of the WHOLE measurement into the container, as the run *run*
     (the tree's folder name, ``burstwise_All 0.1000#15``): ``<run>/bursts`` and one
@@ -577,18 +607,19 @@ def _write_concatenated(
     burst_paths = [roles["bursts"] for _stem, roles in stems_here]
     burst_table, renames = _concat(burst_paths, dictionary, report, f"{label}/bursts")
     settings = {
-        "source": "legacy burstwise folder",
+        "source": "burst folder",
         "folder_parameters": folder_params,
         "info": info_params,
         "column_renames": renames,
         "n_files": len(stems_here),
+        **reading,
     }
     from chisurf.plugins.core.formats.analysis_path import artifact_name
 
     write_burst_artifact(
         Path(container),
         burst_table,
-        name=artifact_name(run, "bursts") if run else "bursts",
+        name=artifact_name(run, "bursts"),
         artifact_kind="burst_table",
         operation_type="burst_selection",
         row_grain="burst",
@@ -596,10 +627,8 @@ def _write_concatenated(
         out_dir=str(Path(container).parent),
         raw_data=raw_data,
     )
-    # companion tables are per-burst analyses of the same search: bg4/br4 are
-    # the burst-wise MLE lifetime fits. `burst_lifetime_fitting` is the
-    # dictionary term AND what ndX's reader recognises as a companion.
-    # folder_parameters is in the identity: one measurement has several trees
+    # companion tables are per-burst analyses of the same search, each with the
+    # operation ChiSurf's own step records (COMPANIONS). folder_parameters is in the identity: one measurement has several trees
     # (thresholds); without it every tree's companions share one settings
     # hash and the second tree would REPLACE the first's fits.
     roles_present = sorted({r for _stem, roles in stems_here for r in roles if r != "bursts"})
@@ -613,9 +642,9 @@ def _write_concatenated(
         write_burst_artifact(
             Path(container),
             table,
-            name=artifact_name(run, role) if run else role,
+            name=artifact_name(run, role),
             artifact_kind="burst_table",
-            operation_type="burst_lifetime_fitting",
+            operation_type=_OPERATIONS[role],
             row_grain="burst",
             parameters={
                 "source_role": role,
@@ -623,7 +652,7 @@ def _write_concatenated(
                 "folder_parameters": folder_params,
                 "n_files": len(stems_here),
             },
-            derived_from=artifact_name(run, "bursts") if run else "bursts",
+            derived_from=artifact_name(run, "bursts"),
             out_dir=str(Path(container).parent),
             raw_data=raw_data,
         )
