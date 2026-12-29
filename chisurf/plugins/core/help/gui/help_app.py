@@ -2525,7 +2525,6 @@ class HelpGui:
         im.text_disabled(tr("Grounded Q&A from ChiSurf docs"))
         if im.small_button("Provider settings…"):
             if self.provider_settings is None:
-                # (was AISettingsGui, which no longer exists: this button raised ImportError)
                 from chisurf.plugins.ai_settings.gui.app import AISettingsApp
 
                 self.provider_settings = AISettingsApp()

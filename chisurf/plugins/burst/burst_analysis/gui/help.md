@@ -104,7 +104,7 @@ Burst MLE has fitted the first data. Until then its row is grey
 and its tooltip says what is missing.
 
 **Every search is its own analysis.** A search writes a run into the project's
-analysis container of the measurement, named the way the old folder was
+analysis container of the measurement, named after the search and its settings
 (`sliding_window_All 0.1500#60`). A search with other settings is a new run
 (`… (2)`, `… (3)`) beside the earlier ones -- the same settings again replace
 their run. The later steps take the new run as soon as it is written (MLE drops

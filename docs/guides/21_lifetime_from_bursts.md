@@ -814,7 +814,8 @@ Two practical points:
 * A burst split by colour *and* state holds far fewer photons than the whole
   burst, so the per-state passes have their own floor, **State min photons**. Below it the
   row is still written, with the photon counts and an empty fit — never omitted,
-  because a missing row would shift every later burst against the `.bur` grid.
+  because the exported tables of a burst folder are matched to the bursts by their
+  row, and a missing row would shift every later burst.
 * Photons H2MM did not assign to any state (outside a burst, or dropped by its
   stream definitions) take part in the all-photon fit only.
 

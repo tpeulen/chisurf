@@ -317,10 +317,7 @@ def write_2cde_container(
 ) -> list[str]:
     """Write the 2CDE result into each measurement's own container.
 
-    One row per burst, joined to the burst table by declared key. The `2n+1`
-    grid and the nameless trailing column the `.2c4` needed are not reproduced:
-    they exist so a positional merge has something to count against, and nothing
-    here counts.
+    One row per burst, joined to the burst table by declared key.
 
     Parameters
     ----------
