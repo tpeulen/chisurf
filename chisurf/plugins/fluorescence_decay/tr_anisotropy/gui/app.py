@@ -250,6 +250,7 @@ class AnisotropyApp(ImApp):
         self.item_rects.update(rects)
         im.text_disabled(tr("Files"))
         for attr, label in fields:
+            im.align_text_to_frame_padding()  # level with the text in the field
             im.text(label)
             im.same_line(label_w)
             im.set_next_item_width(field_w + browse_w + spacing)

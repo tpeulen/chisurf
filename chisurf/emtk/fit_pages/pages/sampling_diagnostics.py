@@ -116,6 +116,7 @@ class SamplingDiagnosticsPlot(Plot):
         def body(index: int) -> None:
             if index == 0:
                 if self._names:
+                    im.align_text_to_frame_padding()
                     im.text(tr("Parameter"))
                     im.same_line()
                     im.set_next_item_width(-1.0)

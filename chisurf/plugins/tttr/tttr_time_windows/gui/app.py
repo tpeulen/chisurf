@@ -177,6 +177,7 @@ class TimeWindowGui(TourTarget):
         if "workspace_input_rows" in self.input_form.rects:
             self.item_rects["workspace_input_rows"] = self.input_form.rects["workspace_input_rows"]
         im.separator()
+        im.align_text_to_frame_padding()
         im.text(tr("Queued"))
         im.same_line()
         paths = self.tool._file_paths

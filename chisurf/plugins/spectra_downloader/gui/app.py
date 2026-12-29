@@ -620,6 +620,7 @@ class SpectraApp(TourTarget, ImApp):
         im.set_next_window_size((width - left - 4.0, bar), im.Cond.ALWAYS)
         if begin_with_margin("##spectra-status", flags=im.WindowFlags.NO_TITLE_BAR):
             index = PANELS.index(self.panel)
+            im.align_text_to_frame_padding()
             im.text_unformatted(tr(self.status))
             im.same_line(max(120.0, width - left - 200.0))
             im.begin_disabled(index <= 0)

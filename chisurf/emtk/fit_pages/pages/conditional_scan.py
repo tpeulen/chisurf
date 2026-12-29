@@ -137,7 +137,7 @@ class ConditionalScanPlot(Plot):
             if changed:
                 self.set_held(z)
             im.next_cell()
-            im.push_font({"family": "sans-serif", "bold": True})
+            im.push_font({"bold": True})
             im.text(self.held_text)
             im.pop_font()
             im.next_cell()

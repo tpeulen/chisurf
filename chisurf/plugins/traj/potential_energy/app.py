@@ -282,6 +282,7 @@ class PotentialEnergyApp(TrajToolApp):
             values = self._editor_values.setdefault(self.editor.potential_type, {})
             label_w = self.label_column()
             picker_w = 4.0 * (im.get_frame_height() + 6.0)  # the workspace picker beside the path
+            im.align_text_to_frame_padding()
             im.text(param.label)
             im.same_line(label_w)
             im.set_next_item_width(max(80.0, width - label_w - picker_w - 8.0))

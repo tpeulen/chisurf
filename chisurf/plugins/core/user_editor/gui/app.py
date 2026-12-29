@@ -260,6 +260,7 @@ class UserEditorApp(RestsWhenIdle, ImApp):
                 "Type the new password again; it must match.",
             ),
         ):
+            im.align_text_to_frame_padding()
             im.text(label)
             im.same_line(label_w + 14.0)
             im.set_next_item_width(max(width - label_w - 22.0, 80.0))

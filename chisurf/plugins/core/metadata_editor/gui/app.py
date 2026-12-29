@@ -132,6 +132,7 @@ class MetadataEditorApp(ImApp):
     def _render(self) -> None:
         names = [n for n, _ in _SCHEMAS]
         tool_header(self)
+        im.align_text_to_frame_padding()
         im.text(tr("Schema:"))
         im.same_line()
         im.set_next_item_width(220.0)

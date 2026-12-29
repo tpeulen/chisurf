@@ -545,6 +545,7 @@ class SpotFinderApp(ImApp):
         column = 8.0 + max(
             im.calc_text_size(tr(t))[0] for t in ("Filter regions", "Selected region")
         )
+        im.align_text_to_frame_padding()
         im.text(tr("Filter regions"))
         im.same_line(column)
         im.set_next_item_width(-1)
@@ -562,6 +563,7 @@ class SpotFinderApp(ImApp):
             (i for i, e in enumerate(displayed) if e["id"] == self.model.current_region), 0
         )
         if displayed:
+            im.align_text_to_frame_padding()
             im.text(tr("Selected region"))
             im.same_line(column)
             im.set_next_item_width(-1)
