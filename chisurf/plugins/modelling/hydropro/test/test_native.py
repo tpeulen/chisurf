@@ -9,7 +9,7 @@ from ..core import HydroProSettings
 from ..gui.model import HydroProModel
 
 
-def test_native_settings_conversion_matches_qt_model():
+def test_the_native_settings_conversion():
     m = HydroProModel()
     m.indmode = "2"
     s = m.to_settings()

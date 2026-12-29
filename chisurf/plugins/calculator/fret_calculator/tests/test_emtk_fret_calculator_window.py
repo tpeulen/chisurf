@@ -535,7 +535,7 @@ def test_help_text_is_plain_and_its_links_are_live(app):
     assert "FRET calculator" in " ".join(draw(app).strings) or draw(app).strings
 
 
-# ── 5. persistence, manifest, no Qt import, host ---------------------------------------------------------- #
+# ── 5. persistence, manifest, clean start, host ---------------------------------------------------------- #
 
 
 def test_settings_round_trip_and_invalid_values_are_ignored(app):
@@ -577,10 +577,10 @@ def test_settings_round_trip_and_invalid_values_are_ignored(app):
     assert draw(other).strings
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("fret_calculator")
+    result = opens_in_fresh_process("fret_calculator")
     assert result["ok"], result["output"]
 
 

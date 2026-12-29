@@ -1,13 +1,10 @@
-"""The toolbar, migrated from Qt into the 3-D view.
+"""The toolbar in the 3-D view.
 
-The Qt row's buttons were wired to Qt **slots**, so the toolbar worked only on
-the desktop and taught nobody the command behind it. Every button here is a
-command, which is what lets the same row serve the browser and what makes each
-press echo at the prompt like a typed one.
+Every button is a command, which is what lets the same row serve the desktop
+and the browser and what makes each press echo at the prompt like a typed one.
 
 Two commands had to exist for that: `toggle_rep` (a button that only ever
-*shows* is a button you press once — the Qt widget was checkable, which is
-exactly the coupling being removed) and `info_panel`.
+*shows* is a button you press once) and `info_panel`.
 """
 
 from __future__ import annotations

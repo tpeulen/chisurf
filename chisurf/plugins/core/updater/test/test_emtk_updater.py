@@ -1,4 +1,4 @@
-"""The emtk updater tab: statuses, version list, changelog, settings, update command lines, no Qt.
+"""The emtk updater tab: statuses, version list, changelog, settings, update command lines, clean start.
 
 SAFETY: every system action is a fake (``fakes.py``): no update, install, removal or environment change, no network. The
 expected values come from the fakes' own inputs: the listed releases (``RELEASES``), the commit list the fake GitHub
@@ -390,19 +390,19 @@ def test_every_spec_key_exists_on_the_model():
             assert hasattr(model, hidden)
 
 
-def test_the_model_imports_no_qt(monkeypatch):
-    """A child Python imports and draws the app three times with Qt imports forbidden (it reaches for no network: the
+def test_the_window_opens_in_a_fresh_process(monkeypatch):
+    """A child Python imports and draws the app three times (it reaches for no network: the
     start-up check waits for a moment of real running, and the child draws for a few milliseconds)."""
     import subprocess
 
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
     from .fakes import REAL_POPEN, REAL_RUN
 
     monkeypatch.setattr(subprocess, "Popen", REAL_POPEN)
     monkeypatch.setattr(subprocess, "run", REAL_RUN)
 
-    result = qt_free("updater", "chisurf.plugins.core.updater.gui.app:make_app")
+    result = opens_in_fresh_process("updater", "chisurf.plugins.core.updater.gui.app:make_app")
     assert result["ok"], result["output"]
 
 

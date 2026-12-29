@@ -118,7 +118,7 @@ consent (terminal prompt, GUI confirm dialog, or `-y`).
 ## Python API for scripts
 
 `chisurf.core.api.ChiSurfAPI` is the stable facade (modes `local` / `hybrid` /
-`server` over ZMQ JSON-RPC to the Qt-free server in `chisurf/server/`). In a
+`server` over ZMQ JSON-RPC to the server in `chisurf/server/`). In a
 headless process, register results without a GUI session by appending to
 `chisurf.imported_datasets` / `chisurf.fits` (see
 `chisurf/plugins/burst/burst_selection/api/io.py::_register_decay` for the

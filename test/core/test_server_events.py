@@ -1,9 +1,8 @@
-"""The Qt-free subscriber hears the server's PUB events and dispatches them on the caller's thread."""
+"""The subscriber hears the server's PUB events and dispatches them on the caller's thread."""
 
 from __future__ import annotations
 
 import socket
-import sys
 import threading
 import time
 
@@ -95,17 +94,3 @@ def test_drain_limit_keeps_the_rest_queued(server):
         assert "dataset.added" in got
     finally:
         subscriber.stop()
-
-
-def test_the_subscriber_module_does_not_import_qt():
-    import subprocess
-
-    code = (
-        "import sys, chisurf.core.server_events as m; "
-        "bad = [k for k in sys.modules if k.split('.')[0] in ('PyQt5', 'PyQt6', 'PySide2', "
-        "'PySide6', 'qtpy')]; print(bad); sys.exit(1 if bad else 0)"
-    )
-    result = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True, timeout=120
-    )
-    assert result.returncode == 0, result.stdout + result.stderr

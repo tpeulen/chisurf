@@ -1,4 +1,4 @@
-"""Native filter workflows, synthetic numerical results and Qt import isolation."""
+"""Native filter workflows, synthetic numerical results and a clean start."""
 
 import json
 import subprocess
@@ -67,14 +67,8 @@ def test_native_independent_and_stacked_detector_filters():
     assert all(entry["result"].filters.shape[1] == 256 for entry in model.results())
 
 
-def test_native_factories_and_render_forbid_qt():
+def test_the_factories_draw_in_a_fresh_process():
     script = """
-import sys
-class Block:
-    def find_spec(self,fullname,path=None,target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:
-            raise AssertionError('Qt import: '+fullname)
-sys.meta_path.insert(0,Block())
 from emtk.pil_painter import PilPainter
 from chisurf.plugins.fcs.fcs_filter_calculator.gui.app import create_app
 from chisurf.plugins.fcs.fcs_merger.gui.app import create_app as merger

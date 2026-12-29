@@ -1,8 +1,8 @@
-"""A fit window's right-click *Export image…* / *Export data as CSV…* write the panel, without Qt.
+"""A fit window's right-click *Export image…* / *Export data as CSV…* write the panel.
 
 The two entries ask with emtk's save dialog and write through the plot's own exporters
 (:class:`chisurf.emtk.fit_pages.pages.native.Panel`; the image on emtk's CPU rasteriser). Run in
-a fresh interpreter, so Qt staying unloaded is measured.
+a fresh interpreter.
 """
 
 from __future__ import annotations
@@ -15,10 +15,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 
 
-def test_the_panel_menu_exports_write_files_without_qt(tmp_path):
+def test_the_panel_menu_exports_write_files(tmp_path):
     code = textwrap.dedent(
         f"""
-        import sys
         import numpy as np
         from emtk.export import grab
         from chisurf.emtk.fit_pages.pages import native
@@ -41,14 +40,12 @@ def test_the_panel_menu_exports_write_files_without_qt(tmp_path):
             dialog.draw = lambda name=name: [{str(tmp_path)!r} + "/" + name]
             grab(surface, (900, 600), frames=2)
             assert surface._export is None, "the dialog closes once a path is chosen"
-        print(sorted(m for m in ("qtpy", "PyQt5") if m in sys.modules))
         """
     )
     out = subprocess.run(
         [sys.executable, "-c", code], cwd=REPO, capture_output=True, text=True, timeout=300
     )
     assert out.returncode == 0, out.stderr[-3000:]
-    assert out.stdout.strip().splitlines()[-1] == "[]", out.stdout
     assert (tmp_path / "panel.png").stat().st_size > 0
     header = (tmp_path / "panel.csv").read_text().splitlines()[0]
     assert header == "d x,d y"

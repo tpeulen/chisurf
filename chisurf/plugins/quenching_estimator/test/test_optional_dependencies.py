@@ -1,15 +1,15 @@
 """The optional dependencies must stay optional — proved by simulating absence.
 
-Qt, LabelLib and `IMP.bff` are imported behind `try`/`except` with fallbacks.
+LabelLib and `IMP.bff` are imported behind `try`/`except` with fallbacks.
 That is what lets the CLI, the API and the web backend run where those are not
 installed, and it is the reason a Windows box without a compiled `IMP.bff` can
 still compute accessible volumes through LabelLib.
 
 **Until 2026-07-28 the rule was enforced by an interpreter that genuinely lacked
-them** — the mambaforge base environment had no Qt and no compiled `IMP.bff`, so
+them** — the mambaforge base environment had no compiled `IMP.bff`, so
 running the suite there exercised every fallback for free. That environment is
 retired ([okf/specs/programme-2026-07.md](../okf/specs/programme-2026-07.md),
-decisions 4 and 5), and the canonical `arm64` environment has all three. Nothing
+decisions 4 and 5), and the canonical `arm64` environment has both. Nothing
 would enter those branches again on its own.
 
 The failure mode this guards against is documented and has already happened
@@ -31,7 +31,7 @@ import pytest
 
 
 class TestTheDomainImportsWithoutOptionalPackages:
-    """`import quest.core` must not need Qt or LabelLib, and must not *pull IMP in*.
+    """`import quest.core` must not need LabelLib, and must not *pull IMP in*.
 
     IMP is a hard dependency since the quenching model moved into IMP.bff, so it is no longer in the blocked
     list — but importing the domain must still not load it, which
@@ -42,10 +42,10 @@ class TestTheDomainImportsWithoutOptionalPackages:
     (okf/references/known-issues.md).
 
     Run in a subprocess with the module blocked at import, because the parent
-    has all three loaded and cannot un-load them.
+    has it loaded and cannot un-load it.
     """
 
-    @pytest.mark.parametrize("blocked", ["PyQt5", "qtpy", "LabelLib"])
+    @pytest.mark.parametrize("blocked", ["LabelLib"])
     def test_the_service_layer_still_imports(self, blocked: str) -> None:
         script = textwrap.dedent(
             f"""

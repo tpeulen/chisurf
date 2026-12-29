@@ -1,9 +1,8 @@
 """The editor is a viewport window on every host: scrollbar, wheel, Save; ``fps_edit`` reloads on save.
 
-``editor <file>`` used to need Qt (a ControlHost top-level window), so the
-toolkit-free host and the browser had no editor. Now it is an
-``EditorPanel`` in the chrome; the text and hex editors draw a scrollbar
-when they are taller than their box, take the wheel, and drag its thumb.
+``editor <file>`` opens an ``EditorPanel`` in the chrome; the text and hex
+editors draw a scrollbar when they are taller than their box, take the wheel,
+and drag its thumb.
 """
 
 from __future__ import annotations

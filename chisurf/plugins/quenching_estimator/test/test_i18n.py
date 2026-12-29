@@ -6,7 +6,7 @@ API are all generated from the result — so what these tests protect is the
 property that makes that work: **a translation is complete, structurally
 identical to English, and never changes what the software computes.**
 
-No Qt and no browser: locale files are data.
+No window and no browser: locale files are data.
 """
 
 from __future__ import annotations

@@ -259,12 +259,12 @@ def test_help_opens_with_its_page():
     assert app.help_window.open and "Write the first frame" in strings
 
 
-# 6/7. no Qt, tooltips
-def test_port_is_qt_free():
+# 6/7. clean start, tooltips
+def test_the_window_opens_in_a_fresh_process():
     sys.path.insert(0, str(REPO))
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("traj_save_topology")
+    result = opens_in_fresh_process("traj_save_topology")
     assert result["ok"], result["output"]
 
 

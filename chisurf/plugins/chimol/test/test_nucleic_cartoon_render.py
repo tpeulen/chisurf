@@ -1,17 +1,12 @@
 """Headless verification of the DNA/RNA (nucleic) cartoon geometry.
 
 This test exercises ``_generate_nucleic_cartoon_arrays`` directly (the mesh
-builder used by ``Viewer`` for DNA/RNA) without a live OpenGL context or a Qt
-widget, so it runs anywhere numpy + matplotlib are available.
+builder used by ``Viewer`` for DNA/RNA) without a window or a GPU, so it runs
+anywhere numpy + matplotlib are available.
 
 It:
 
-* imports ``chimol.geometry.cartoon`` normally. It used to load that file **by
-  path**, to dodge a ``chimol`` package ``__init__`` that imported Qt -- and
-  that stopped working the moment ``ambient.py`` grew a relative import of its
-  own, since a by-path module has no package to be relative to. The test had
-  been red ever since. The dodge is also no longer needed: the engine imports
-  without a toolkit;
+* imports ``chimol.geometry.cartoon`` as a module of its package;
 * builds the same inputs ``Viewer`` passes (full atom array, scaled/centered
   coordinates, per-residue trace ids, per-residue colors) from the FRET docking
   example ``fps_hiv_rt/dna.pdb`` (DA/DC/DG/DT + modified 2DA, mixed ' / * sugar

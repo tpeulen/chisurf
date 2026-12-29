@@ -1,4 +1,4 @@
-"""The switch-user window: reading the settings, logging in, the actions, drawing, no Qt.
+"""The switch-user window: reading the settings, logging in, the actions, drawing, clean start.
 
 Every expected value is built from the inputs: the :data:`BASE` settings block and the fields
 typed into the model (see :func:`expected_mmfdb`).
@@ -505,7 +505,7 @@ def test_remote_app_shows_the_url_label_and_no_port(world):
     assert "Server" not in painter.strings
 
 
-# ---------------------------------------- spec, tooltips, guide, no Qt
+# ---------------------------------------- spec, tooltips, guide, clean start
 def test_every_spec_key_exists_on_the_model(model):
     spec = json.loads(SPEC_FILE.read_text())
 
@@ -568,10 +568,10 @@ def test_guide_targets_are_real_controls_and_awaits_are_noticed(world):
     assert (PLUGIN / "help.md").read_text().startswith("# Switch User")
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("switch_user")
+    result = opens_in_fresh_process("switch_user")
     assert result["ok"], result["output"]
 
 

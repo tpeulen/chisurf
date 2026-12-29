@@ -189,13 +189,9 @@ def test_without_a_database_the_status_says_what_to_do_and_is_no_error(monkeypat
         app.close()
 
 
-def test_factory_all_dialogs_and_context_menu_render_without_qt(tmp_path):
+def test_all_dialogs_and_the_context_menu_draw_in_a_fresh_process(tmp_path):
     script = """
-import importlib.abc,sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self,fullname,path=None,target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:raise RuntimeError('Qt '+fullname)
-sys.meta_path.insert(0,BlockQt())
+import sys
 from emtk.testing import RecordingPainter
 import chisurf.plugins.core.project_browser.gui.app as app_module
 from chisurf.plugins.core.project_browser.gui.client import ProjectBrowserClient

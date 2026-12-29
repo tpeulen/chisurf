@@ -1,14 +1,11 @@
 """`ray` must leave the object panel on screen.
 
 Reported as "after ray the menu disappears -- it should never disappear, only
-shouldn't be on screenshot", and that is exactly the distinction the old
-implementation lost. The traced image was shown in a ``QLabel`` laid over the
-viewport, and PyMOL's object panel is drawn *in* the viewport rather than beside
-it -- so the label covered the A/S/H/L/C menus, the mouse-mode block and the
-sequence strip along with the scene. The panel is the only way to switch a
-representation back on, so it went away exactly when it was next needed, and the
-click that dismissed the overlay was swallowed instead of reaching the button it
-landed on.
+shouldn't be on screenshot". PyMOL's object panel is drawn *in* the viewport
+rather than beside it, so a traced image laid over the whole viewport covers the
+A/S/H/L/C menus, the mouse-mode block and the sequence strip along with the
+scene. The panel is the only way to switch a representation back on, so it must
+stay, and a click must reach the button it lands on.
 
 The image belongs *behind* the chrome: absent from the saved file, never from
 the window. These tests read back the frame the renderer draws on the offscreen

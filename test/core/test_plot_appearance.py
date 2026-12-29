@@ -67,23 +67,3 @@ def test_the_shipped_defaults_are_the_packaged_settings():
     shipped = yaml.safe_load(PACKAGED.read_text(encoding="utf-8"))["gui"]["plot"]
     for key, value in appearance.DEFAULTS.items():
         assert shipped[key] == value, key
-
-
-def test_no_setting_key_or_value_names_pyqtgraph():
-    """The packaged settings name no removed renderer: a key nobody reads looks like a setting."""
-    found = []
-
-    def walk(node, path):
-        if isinstance(node, dict):
-            for key, value in node.items():
-                if "pyqtgraph" in str(key).lower():
-                    found.append(path + (key,))
-                walk(value, path + (key,))
-        elif isinstance(node, list):
-            for i, value in enumerate(node):
-                walk(value, path + (i,))
-        elif isinstance(node, str) and "pyqtgraph" in node.lower():
-            found.append(path)
-
-    walk(yaml.safe_load(PACKAGED.read_text(encoding="utf-8")), ())
-    assert not found, found

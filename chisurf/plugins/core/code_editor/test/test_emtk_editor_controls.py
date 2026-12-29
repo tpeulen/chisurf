@@ -201,10 +201,10 @@ def test_the_settings_menu_toggles_line_numbers_and_whitespace(app, driver):
     assert app.model.show_whitespace is not whitespace
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    assert qt_free("code_editor")["ok"] is True
+    assert opens_in_fresh_process("code_editor")["ok"] is True
 
 
 def test_the_open_file_hand_off_opens_the_file_at_its_line(app, driver):

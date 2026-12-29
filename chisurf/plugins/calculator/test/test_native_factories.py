@@ -1,4 +1,4 @@
-"""Standalone calculators must operate when Qt imports are forbidden."""
+"""Every calculator window builds and draws in an interpreter of its own."""
 
 import os
 import subprocess
@@ -19,14 +19,8 @@ import pytest
         "fcs_saturation_calc",
     ],
 )
-def test_factory_without_qt(plugin):
+def test_the_factory_draws_in_a_fresh_process(plugin):
     code = """
-import sys
-class NoQt:
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:
-            raise ImportError('Qt forbidden: ' + fullname)
-sys.meta_path.insert(0, NoQt())
 from importlib import import_module
 module = import_module('chisurf.plugins.calculator.PLUGIN.gui.app')
 app = module.make_app(restore=False)
@@ -36,7 +30,6 @@ for width, height in [(900, 620), (1200, 800)]:
     painter = RecordingPainter()
     app.draw(painter, 0, 0, width, height)
     assert painter.strings
-assert not any(n.split('.')[0] in {'qtpy','PyQt5','PySide6'} for n in sys.modules)
 """.replace("PLUGIN", plugin)
     result = subprocess.run(
         [sys.executable, "-c", code], text=True, capture_output=True, env=os.environ.copy()
@@ -99,14 +92,8 @@ def test_rics_export_requires_prediction(tmp_path):
 @pytest.mark.parametrize(
     "module", ["chisurf.plugins.fcs.fcs_calculator.gui.app", "chisurf.plugins.fret_line.gui.app"]
 )
-def test_additional_factory_without_qt(module):
+def test_an_additional_factory_draws_in_a_fresh_process(module):
     code = """
-import sys
-class NoQt:
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:
-            raise ImportError('Qt forbidden: ' + fullname)
-sys.meta_path.insert(0,NoQt())
 from importlib import import_module
 from emtk.testing import RecordingPainter
 app=import_module('MODULE').make_app()

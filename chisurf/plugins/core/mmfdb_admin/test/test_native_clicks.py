@@ -195,7 +195,7 @@ def test_everything_reachable_at_800x600(app):  # noqa: F811
     assert app.model.current.selected_id == "sample_gui"
 
 
-def test_the_menus_offer_every_qt_menu_action(driver, app):  # noqa: F811
+def test_the_menus_offer_every_menu_action(driver, app):  # noqa: F811
     expected = {
         "File": [
             "Import...",

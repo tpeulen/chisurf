@@ -17,8 +17,8 @@ So this file pins the seam from chimol's side:
 * every ``kind`` chimol claims to render is a kind the AutoForm loader
   implements, and every section type it edits is a real section type -- so the
   adapter cannot quietly accept a spelling nobody else does;
-* the same spec that chimol paints also loads in the Qt loader, which is what
-  "one dialect" means operationally.
+* the same spec that chimol paints also loads in ChiSurf's own loader, which is
+  what "one dialect" means operationally.
 """
 
 from __future__ import annotations
@@ -58,13 +58,13 @@ def test_a_chimol_spec_follows_the_shared_scheme(path):
 
 @pytest.mark.parametrize("path", TOURS, ids=_label)
 def test_a_chimol_tour_follows_the_shared_scheme(path):
-    """Chimol's tours are painted rather than Qt, and are the same format."""
+    """Chimol's tours are drawn in the viewport, and are the same format."""
     problems = validate_guide(json.loads(path.read_text(encoding="utf-8")))
     assert not problems, f"{path.name}:\n  " + "\n  ".join(problems)
 
 
 @pytest.mark.parametrize("path", VIEW_SPECS, ids=_label)
-def test_a_chimol_spec_also_loads_in_the_qt_loader(path):
+def test_a_chimol_spec_also_loads_in_the_chisurf_loader(path):
     """The operational meaning of "one dialect".
 
     A spec chimol can paint but AutoForm cannot parse would be a second format

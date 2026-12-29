@@ -1,4 +1,4 @@
-"""Headless tests for the :class:`PsfViewModel` (no Qt/pyqtgraph)."""
+"""Headless tests for the :class:`PsfViewModel` (no window)."""
 
 from __future__ import annotations
 

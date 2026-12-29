@@ -1,18 +1,12 @@
-"""Standalone EMTK controller behavior, with Qt imports forbidden."""
+"""Standalone emtk controller behavior."""
 
 import subprocess
 import sys
 from types import SimpleNamespace
 
 
-def test_factories_do_not_import_qt():
+def test_the_factories_draw_in_a_fresh_process():
     script = """
-import sys
-class BlockQt:
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:
-            raise AssertionError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
 from chisurf.plugins.tttr.tttr_time_windows.gui.controller import create_app
 from chisurf.plugins.tttr.tttr_splitter.gui.controller import create_app as splitter
 from types import SimpleNamespace

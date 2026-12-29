@@ -1,4 +1,4 @@
-"""The plugin manager: rows, search, edits, file operations, drawing, no Qt.
+"""The plugin manager: rows, search, edits, file operations, drawing, clean start.
 
 Hermetic: the settings folder is a temporary one (Save writes there, never to the user's
 ``~/.chisurf``) and the user plugin directory is a temporary one too, so Install,
@@ -1243,7 +1243,7 @@ def test_guide_steps_point_at_controls_the_app_draws(trio):
     awaiting = [EmTkGuidedTour._target_key(s["target"]) for s in steps if s.get("await")]
     assert awaiting == ["row_selected", "save"]
     text = " ".join(s["text"] for s in steps)
-    assert "📥" not in text and "💾" not in text  # no Qt-era glyph names in the emtk text
+    assert "📥" not in text and "💾" not in text  # no pictograms in the text
 
 
 def test_the_tour_hears_the_row_pick_and_the_save(trio):
@@ -1281,7 +1281,7 @@ def test_help_exists_and_its_links_are_live(trio):
     assert draw(app).strings
 
 
-# ── 13. persistence, no Qt ──────────────────────────────────────────────
+# ── 13. persistence, clean start ──────────────────────────────────────────────
 
 
 def test_settings_round_trip(trio):
@@ -1306,8 +1306,8 @@ def test_settings_round_trip(trio):
     assert other.model.selected.plugin_id == "gamma"
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("plugin_manager")
+    result = opens_in_fresh_process("plugin_manager")
     assert result["ok"], result["output"]

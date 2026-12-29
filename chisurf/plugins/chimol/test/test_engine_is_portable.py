@@ -1,24 +1,13 @@
-"""The engine imports no GUI toolkit and names no GPU binding.
+"""The engine starts on its own and names no GPU binding.
 
-This is the whole point of the work it guards, stated as two assertions.
+chimol runs in a browser as well as on the desktop. ``wgpu-py``'s browser
+backend is an explicit stub, so a module that says ``import wgpu`` cannot run
+there: the GPU is reached through ``emtk.gpu``. And every engine module, the
+default entry path and ``python -m chisurf.plugins.chimol`` work in a fresh
+process, where nothing another test imported is there to help.
 
-chimol has to run in a browser, and it could not -- not because the browser
-lacked anything, but because the desktop code had two properties. The renderer
-called ``wgpu.*`` directly, and ``wgpu-py``'s browser backend is an explicit
-stub, so there was nothing to point that code at. And the engine imported Qt:
-not just the windows, but the colour tables, the file readers, the panel's
-layout arithmetic, and -- worst -- two package ``__init__`` files that eagerly
-imported a widget, which alone made ``import chimol.render.pack`` require a
-window system.
-
-Both are fixed, and both are the kind of thing that comes back one import at a
-time. A module that says ``import wgpu`` cannot run where ``wgpu-py`` does not;
-a module that says ``from qtpy import ...`` cannot run where there is no window
-server. Finding those one at a time during a port is how a port stops being
-finishable, so they are found here instead.
-
-Neither assertion has an allow-list. If one is ever needed it should be a
-*shrinking* list with a dated reason, not a place to add a module to.
+The check has no allow-list. If one is ever needed it should be a *shrinking*
+list with a dated reason, not a place to add a module to.
 """
 
 from __future__ import annotations
@@ -47,9 +36,7 @@ _ROOT = pathlib.Path(__file__).resolve().parents[4]
 _ENGINE_ROOT = _ROOT / "modules" / "chimol"
 
 #: The modules that make up the engine: everything needed to build a scene,
-#: shade it, lay the panel out and decide what a click means. Deliberately not
-#: "every module" -- ``renderer.view`` and ``renderer.wgpu_view`` *are* the Qt
-#: host, and a host is allowed to need a toolkit.
+#: shade it, lay the panel out and decide what a click means.
 ENGINE_MODULES = (
     "chimol",
     "chimol.core.colors",
@@ -80,9 +67,8 @@ ENGINE_MODULES = (
     "chimol.render.lighting",
     "chimol.render.markers",
     "chimol.render.pack",
-    # The viewer itself. It is a ``QWidget`` when there is a toolkit and a plain
-    # object when there is not (`chimol.core.toolkit`), which is what lets a page
-    # run *the* viewer and *the* command layer rather than a second set of both.
+    # The viewer itself, a plain object: a page runs *the* viewer and *the*
+    # command layer rather than a second set of both.
     "chimol.core.viewer",
     "chimol.render.scene",
     "emtk.widgets.command_line",
@@ -90,15 +76,6 @@ ENGINE_MODULES = (
     "emtk.quad_painter",
     "chimol.render.wgpu_backend",
 )
-
-#: The host layer: the modules that are *allowed* to import Qt at module scope.
-#:
-#: Empty since the Qt host (``hosts/qt/``) was retired on 2026-10-13: no chimol
-#: module imports a toolkit. It was a **shrinking** worklist (nine modules once,
-#: seven of them Qt panels that the in-viewport chrome replaced with quads), and
-#: ``test_the_host_list_is_not_padded`` keeps it from regrowing as a habit.
-#: Never add to it.
-HOSTS: frozenset[str] = frozenset()
 
 #: ``import wgpu`` or ``from wgpu[.x] import ...``.
 #:
@@ -108,38 +85,10 @@ HOSTS: frozenset[str] = frozenset()
 _IMPORTS_WGPU = re.compile(r"^\s*(?:import\s+wgpu\b|from\s+wgpu[\s.])", re.M)
 
 
-def test_the_engine_imports_without_a_gui_toolkit():
-    """Every engine module loads in a process where Qt cannot be imported.
-
-    Run in a subprocess with a meta-path finder that refuses every binding. The
-    finder implements ``find_spec``, and the test asserts the blocker actually
-    blocks before trusting a single result -- the first version of this guard
-    used ``find_module``/``load_module``, **removed in Python 3.12**, so it was
-    silently skipped and every module "passed" with Qt fully available.
-    """
-    script = textwrap.dedent(
+def test_every_engine_module_imports_in_a_fresh_process():
+    """The engine loads outside the test process, module by module."""
+    result = _run(
         f"""
-        import sys
-
-        _BLOCKED = {{"qtpy", "PyQt5", "PyQt6", "PySide2", "PySide6"}}
-
-
-        class _BlockQt:
-            def find_spec(self, fullname, path=None, target=None):
-                if fullname.split(".")[0] in _BLOCKED:
-                    raise ImportError("Qt is blocked: " + fullname)
-                return None
-
-
-        sys.meta_path.insert(0, _BlockQt())
-
-        try:
-            __import__("qtpy")  # the blocker must refuse this
-        except ImportError:
-            pass
-        else:
-            raise SystemExit("the Qt blocker is a no-op; this guard proves nothing")
-
         import importlib
 
         failed = []
@@ -153,61 +102,19 @@ def test_the_engine_imports_without_a_gui_toolkit():
         print("ok")
         """
     )
-    env = dict(os.environ)
-    env["PYTHONPATH"] = os.pathsep.join([str(_ENGINE_ROOT), env.get("PYTHONPATH", "")]).rstrip(
-        os.pathsep
-    )
-    result = subprocess.run(
-        [sys.executable, "-c", script],
-        capture_output=True,
-        text=True,
-        cwd=str(_ROOT),
-        env=env,
-    )
     assert result.returncode == 0, (
-        "these engine modules need a GUI toolkit to import:\n"
+        "these engine modules do not import on their own:\n"
         + (result.stdout + result.stderr)[-3000:]
     )
 
 
-#: The Qt-blocking preamble, shared by every subprocess below.
-#:
-#: It asserts the blocker *blocks* before anything else runs. The first version
-#: of this guard used ``find_module``/``load_module``, **removed in Python
-#: 3.12**, so it was silently skipped and every module "passed" with Qt fully
-#: available -- which is the failure mode a portability guard cannot afford,
-#: because it reports success either way.
-_BLOCK_QT = """
-import sys
-
-_BLOCKED = {"qtpy", "PyQt5", "PyQt6", "PySide2", "PySide6"}
-
-
-class _BlockQt:
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split(".")[0] in _BLOCKED:
-            raise ImportError("Qt is blocked: " + fullname)
-        return None
-
-
-sys.meta_path.insert(0, _BlockQt())
-
-try:
-    __import__("qtpy")  # the blocker must refuse this
-except ImportError:
-    pass
-else:
-    raise SystemExit("the Qt blocker is a no-op; this guard proves nothing")
-"""
-
-
-def _run_without_qt(script: str) -> subprocess.CompletedProcess:
-    """Run *script* in a subprocess where Qt cannot be imported.
+def _run(script: str) -> subprocess.CompletedProcess:
+    """Run *script* in a fresh interpreter.
 
     Parameters
     ----------
     script : str
-        Python source, appended to :data:`_BLOCK_QT`.
+        Python source, dedented here.
 
     Returns
     -------
@@ -217,14 +124,11 @@ def _run_without_qt(script: str) -> subprocess.CompletedProcess:
     env["PYTHONPATH"] = os.pathsep.join([str(_ENGINE_ROOT), env.get("PYTHONPATH", "")]).rstrip(
         os.pathsep
     )
-    # The offscreen canvas, forced: `rendercanvas.auto`'s last resort is to
-    # `import PyQt5` and pick its Qt backend if that succeeds, so "automatic"
-    # means Qt on any machine that has it. chimol never asks `auto` for exactly
-    # that reason; this pins the backend so the test does not depend on whether
-    # a windowing library happens to be installed.
+    # The offscreen canvas, forced: the test does not depend on whether a
+    # windowing library happens to be installed.
     env["CHIMOL_CANVAS"] = "offscreen"
     return subprocess.run(
-        [sys.executable, "-c", _BLOCK_QT + textwrap.dedent(script)],
+        [sys.executable, "-c", textwrap.dedent(script)],
         capture_output=True,
         text=True,
         cwd=str(_ROOT),
@@ -232,20 +136,19 @@ def _run_without_qt(script: str) -> subprocess.CompletedProcess:
     )
 
 
-def test_the_default_entry_path_runs_without_a_gui_toolkit():
+def test_the_default_entry_path_runs_in_a_fresh_process():
     """``chimol``'s default run mode builds a viewer and renders a frame.
 
     Importing the modules is not the claim; *running* them is. This drives
-    :class:`chimol.hosts.native.app.ChimolApp` end to end in a process where Qt raises
-    on import -- the viewer, the command layer, the in-viewport panel and one
-    real frame through the WGSL renderer -- because every previous version of
-    "chimol without Qt" imported cleanly and then reached for a toolkit at the
-    first click, the first menu or the first frame.
+    :class:`chimol.hosts.native.app.ChimolApp` end to end in a fresh process --
+    the viewer, the command layer, the in-viewport panel and one real frame
+    through the WGSL renderer: a missing piece shows at the first click, the
+    first menu or the first frame.
 
     Skipped where there is no WebGPU adapter, which is the one thing a build
     machine can legitimately lack.
     """
-    result = _run_without_qt(
+    result = _run(
         """
         from chimol.hosts.native.canvas import is_available
 
@@ -278,42 +181,38 @@ def test_the_default_entry_path_runs_without_a_gui_toolkit():
         assert app.viewer.list_objects(), "the command layer loaded nothing"
 
         # A click, all the way through: the press/release pair is what the
-        # window's own pointer handlers call, and picking used to be gated on
-        # there being a QWidget.
+        # window's own pointer handlers call.
         from emtk.events import LEFT_BUTTON
 
         app.renderer.click(320.0, 240.0, LEFT_BUTTON)
 
-        assert "qtpy" not in sys.modules, "something imported Qt after all"
         app.close()
         print("ok")
         """
     )
     assert result.returncode == 0, (
-        "the default entry path needs a GUI toolkit:\n" + (result.stdout + result.stderr)[-4000:]
+        "the default entry path failed:\n" + (result.stdout + result.stderr)[-4000:]
     )
     if "SKIP" in result.stdout:
         pytest.skip(result.stdout.strip())
     assert "ok" in result.stdout
 
 
-def test_the_real_module_entry_point_runs_without_a_gui_toolkit():
-    """``python -m chisurf.plugins.chimol`` opens chimol with no toolkit.
+def test_the_real_module_entry_point_runs_in_a_fresh_process():
+    """``python -m chisurf.plugins.chimol`` opens chimol.
 
     The **real** dotted path, through ``runpy``, and that is the whole point of
-    this test rather than the one above it. ``python -m <package>`` executes the
-    package's ``__init__`` before its ``__main__``, so a single eager
-    ``from ...app import MolViewPluginWindow`` at plugin-root scope imports Qt
-    before the Qt-free entry point is ever reached -- which is exactly what
-    happened, and which importing bare ``chimol.*`` off ``PYTHONPATH`` cannot
-    see, because that never runs the plugin-root ``__init__`` at all.
+    this test rather than the one above it: ``python -m <package>`` executes the
+    package's ``__init__`` before its ``__main__``, and importing bare
+    ``chimol.*`` off ``PYTHONPATH`` never runs the plugin-root ``__init__``.
 
     ``--check`` builds the viewer, the command layer and the panel, renders one
     frame and exits, so what is asserted is a run and not an import.
     """
-    result = _run_without_qt(
+    result = _run(
         """
         import runpy
+        import sys
 
         sys.argv = ["chimol", "--check", "--size", "320x240"]
         try:
@@ -323,28 +222,19 @@ def test_the_real_module_entry_point_runs_without_a_gui_toolkit():
         else:
             code = 0
         assert code == 0, f"the entry point exited {code}"
-        assert "qtpy" not in sys.modules, "the default entry point imported Qt"
         print("ok")
         """
     )
     assert result.returncode == 0, (
-        "`python -m chisurf.plugins.chimol` needs a GUI toolkit:\n"
-        + (result.stdout + result.stderr)[-4000:]
+        "`python -m chisurf.plugins.chimol` failed:\n" + (result.stdout + result.stderr)[-4000:]
     )
     assert "ok" in result.stdout
 
 
-def test_the_entry_point_has_no_qt_branch():
-    """``python -m chimol`` reaches the toolkit-free host and nothing else.
-
-    A source-level check: the Qt window it once dispatched to with ``--qt`` was
-    retired, and the flag now only says so before opening the desktop window.
-    """
+def test_the_entry_point_reaches_the_native_host():
+    """``python -m chimol`` opens the desktop window of ``hosts/native``."""
     source = (_CHIMOL / "__main__.py").read_text(encoding="utf-8")
-    assert "from .hosts.native.app import main" in source, (
-        "the entry point no longer reaches the toolkit-free host"
-    )
-    assert "hosts.qt" not in source, "the entry point reaches a Qt host again"
+    assert "from .hosts.native.app import main" in source
 
 
 def test_chimol_never_imports_the_gpu_binding():
@@ -369,48 +259,6 @@ def test_chimol_never_imports_the_gpu_binding():
     assert not offenders, (
         "these modules reach the GPU binding directly instead of through "
         "emtk.gpu.api: " + ", ".join(offenders)
-    )
-
-
-def test_the_engine_does_not_import_qt_at_module_scope():
-    """A source-level cross-check on the import guard above.
-
-    The subprocess test is the real one -- it catches transitive imports, which
-    reading source cannot. This catches the opposite case: a module that grows a
-    module-scope Qt import but is not in :data:`ENGINE_MODULES`, so the
-    subprocess never loads it and the graph quietly re-poisons itself.
-    """
-    pattern = re.compile(r"^(?:from\s+(?:qtpy|PyQt5|PySide6)\b|import\s+qtpy\b)", re.M)
-    offenders = []
-    for path in sorted(_CHIMOL.rglob("*.py")):
-        if "__pycache__" in path.parts:
-            continue
-        relative = str(path.relative_to(_CHIMOL))
-        if relative in HOSTS:
-            continue
-        if pattern.search(path.read_text(encoding="utf-8")):
-            offenders.append(relative)
-    assert not offenders, (
-        "these modules import Qt at module scope; move it inside the one "
-        "function that needs it, or into `chimol.hosts`: " + ", ".join(offenders)
-    )
-
-
-def test_the_host_list_is_not_padded():
-    """Every exemption is a module that really does import Qt.
-
-    An allow-list that names modules which do not need exempting reads as more
-    debt than there is, and hides the moment one of them becomes portable. This
-    is what keeps :data:`HOSTS` a worklist rather than a habit.
-    """
-    pattern = re.compile(r"^(?:from\s+(?:qtpy|PyQt5|PySide6)\b|import\s+qtpy\b)", re.M)
-    stale = [
-        name
-        for name in sorted(HOSTS)
-        if not pattern.search((_CHIMOL / name).read_text(encoding="utf-8"))
-    ]
-    assert not stale, (
-        "these no longer import Qt at module scope -- strike them from HOSTS: " + ", ".join(stale)
     )
 
 

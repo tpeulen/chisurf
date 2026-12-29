@@ -162,8 +162,8 @@ def test_the_readline_shortcuts(modifier):
     assert line.text == ""
 
 
-def test_ctrl_a_arrives_as_a_control_character_from_qt():
-    r"""Qt reports ctrl+A as ``\x01``; the editor must still read it as 'a'."""
+def test_ctrl_a_may_arrive_as_a_control_character():
+    r"""A host may report ctrl+A as ``\x01``; the editor must still read it as 'a'."""
     line = _line()
     _type(line, "zoom")
     line.key(0, "\x01", events.CONTROL_MODIFIER)

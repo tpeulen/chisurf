@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Render the PSF calculator (the native emtk window) for docs/guides/72_psf_calculator.md.
 
-Headless through ``emtk.testing.Driver``; no Qt. Run from the repository root::
+Headless through ``emtk.testing.Driver``. Run from the repository root::
 
     CHISURF_SETTINGS_DIR=$(mktemp -d) python docs/guides/make_screenshot_psf.py
 """

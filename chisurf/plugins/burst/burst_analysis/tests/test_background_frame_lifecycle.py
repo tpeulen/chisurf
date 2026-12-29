@@ -50,7 +50,6 @@ if __name__ == "__main__":
     os.environ.setdefault("CHISURF_SETTINGS_DIR", str(_scratch / "settings"))
     os.environ.setdefault("MMFDB_SETTINGS_DIR", str(_scratch / "mmfdb"))
     os.environ.setdefault("MMFDB_DATABASE_PATH", str(_scratch / "db.sqlite"))
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 
 def _isolate_settings(tmp: Path) -> None:
@@ -59,7 +58,6 @@ def _isolate_settings(tmp: Path) -> None:
     os.environ["CHISURF_SETTINGS_DIR"] = str(tmp / "settings")
     os.environ["MMFDB_SETTINGS_DIR"] = str(tmp / "mmfdb")
     os.environ["MMFDB_DATABASE_PATH"] = str(tmp / "db.sqlite")
-    os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
 
 def test_background_publishes_through_a_lazy_host(tmp_path=None):

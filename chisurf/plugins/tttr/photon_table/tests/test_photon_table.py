@@ -241,17 +241,11 @@ def test_sp5_marker_channels_follow_the_header():
     assert {r["kind"] for r in rows} == {"frame"} and {r["channel"] for r in rows} == set(frames)
 
 
-def test_standalone_factory_blocks_qt_imports():
+def test_the_factory_draws_in_a_fresh_process():
     import subprocess
     import sys
 
     script = """
-import sys
-class BlockQt:
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:
-            raise AssertionError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
 # the standalone controller was replaced by the native app (gui/app.py, make_app)
 from chisurf.plugins.tttr.photon_table.gui.app import make_app
 app = make_app()

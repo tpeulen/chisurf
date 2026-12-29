@@ -1,4 +1,4 @@
-"""Unit tests for the tttr_lut_tools pure api (no Qt)."""
+"""Unit tests for the tttr_lut_tools pure api (no window)."""
 
 import pathlib
 

@@ -20,7 +20,7 @@ HERE = Path(__file__).parent
 REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
 sys.path.insert(0, str(REPO))
 # isort: off
-from test.gui.emtk_port_parity import build_emtk_app, emtk_inventory, qt_free  # noqa: E402
+from test.gui.emtk_port_parity import build_emtk_app, emtk_inventory, opens_in_fresh_process  # noqa: E402
 
 from emtk.testing import PixelPainter, RecordingPainter  # noqa: E402
 
@@ -374,9 +374,9 @@ def test_help_opens_with_its_page():
         app.close()
 
 
-# 6/7. no Qt import, tooltips
-def test_port_is_qt_free():
-    result = qt_free("microtime_shifter")
+# 6/7. clean start, tooltips
+def test_the_window_opens_in_a_fresh_process():
+    result = opens_in_fresh_process("microtime_shifter")
     assert result["ok"], result["output"]
 
 

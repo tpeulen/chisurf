@@ -9,14 +9,12 @@ from __future__ import annotations
 
 import copy
 import os
-import sys
 from pathlib import Path
 
 import pytest
 from emtk.app import ImApp
 from emtk.testing import RecordingPainter
 
-from chisurf.emtk.validation import BlockQt
 from chisurf.plugins.core.project_browser.test.driving import (
     clipped_texts,
     draw_clip,
@@ -260,7 +258,7 @@ def test_the_pipeline_context_reaches_open_tools_and_a_new_source_is_remembered(
     app.close()
 
 
-# -- drawing, layout, tooltips, Qt-free, settings -------------------------------------------------------------------------- #
+# -- drawing, layout, tooltips, clean start, settings -------------------------------------------------------------------------- #
 
 
 @pytest.mark.parametrize("size", [BIG, SMALL])
@@ -295,9 +293,7 @@ def test_a_long_description_and_an_error_grow_the_header_instead_of_overlapping_
 
 
 @pytest.mark.parametrize("role", ROLES)
-def test_all_native_children_render_without_qt(role):
-    blocker = BlockQt()
-    sys.meta_path.insert(0, blocker)
+def test_all_native_children_render(role):
     app = ImagingToolsApp(client=Client())
     try:
         assert app.goto_role(role), app.error
@@ -307,7 +303,6 @@ def test_all_native_children_render_without_qt(role):
         assert app.child._coordinator is app and app.child._pipeline_role == role
     finally:
         app.close()
-        sys.meta_path.remove(blocker)
 
 
 def test_every_control_has_a_tooltip():
@@ -316,10 +311,10 @@ def test_every_control_has_a_tooltip():
     assert emtk_inventory(build_emtk_app("imaging_tools"))["controls_without_tooltip"] == []
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("imaging_tools")
+    result = opens_in_fresh_process("imaging_tools")
     assert result["ok"], result["output"]
 
 

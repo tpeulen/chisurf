@@ -334,13 +334,13 @@ def test_guide_steps_point_at_real_controls(app, files):
         assert app.item_rects.get(key) or app.form.rects.get(key), key
 
 
-def test_native_app_is_qt_free():
+def test_the_window_opens_in_a_fresh_process():
     import sys
 
     sys.modules.pop("test", None)
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free(
+    result = opens_in_fresh_process(
         "burst_selection", "chisurf.plugins.burst.burst_selection.gui.native:create_app"
     )
     assert result["ok"], result["output"]

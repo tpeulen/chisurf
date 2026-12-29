@@ -1,4 +1,4 @@
-"""Native helper imports and translations must remain independent of Qt."""
+"""Native helpers: what they import, and their translations."""
 
 import os
 import subprocess
@@ -6,15 +6,9 @@ import sys
 from pathlib import Path
 
 
-def test_native_helpers_do_not_load_qt():
+def test_native_helpers_do_not_load_chisurf_gui():
     script = """
-import importlib.abc
 import sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'}:
-            raise RuntimeError('Qt import blocked: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
 from chisurf.emtk import code_links, doc_links, help_guide, i18n, dataset_picker  # noqa: F401
 from chisurf.plugins.core.mmfdb_admin.gui.client import MMFDBClient
 from chisurf.plugins.core.mmfdb_admin.gui.session import cached_token
@@ -99,7 +93,7 @@ def test_shared_image_and_region_controls_use_all_six_locales():
         toolkit_i18n.set_locale(previous)
 
 
-def test_native_document_launch_does_not_construct_qt(monkeypatch, tmp_path):
+def test_a_document_opens_in_the_native_help_window(monkeypatch, tmp_path):
     from chisurf.emtk import doc_links
     from chisurf.plugins.core.help.gui import help_app
 

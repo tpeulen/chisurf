@@ -74,14 +74,11 @@ def _names(viewer, group):
 def _rows(win):
     """(kind, label) for each panel row, in order.
 
-    Read from the in-viewport panel rather than a ``QListWidget``. The Qt
-    object dock this used to inspect is gone; the panel that replaced it holds
-    the same list as :class:`~chimol.ui.gui.GuiRow` records,
-    which is a better thing to assert against anyway -- it is the state the
-    renderer draws from, not a widget mirroring it.
+    Read from the in-viewport panel: it holds the list as
+    :class:`~chimol.ui.gui.GuiRow` records, the state the renderer draws from.
 
     The ``all`` header and the ``sele`` pseudo-object are filtered out: they
-    are chrome, not objects, and the dock did not list them.
+    are chrome, not objects.
     """
     gui = win.viewer.gui
     return [
@@ -346,12 +343,7 @@ def test_a_closed_group_hides_its_members_but_keeps_them_loaded(session):
 
 
 def test_the_members_are_indented_and_the_header_is_not(session):
-    """Asked of the row's own ``indent``, not a widget's left margin.
-
-    The Qt dock expressed this as ``contentsMargins().left()`` on a row widget;
-    the panel that replaced it carries the depth on the row itself, which is
-    the thing the renderer actually offsets by.
-    """
+    """Asked of the row's own ``indent``, the depth the renderer offsets by."""
     win, do, _ = session
     do("group ligands, lig")
     rows = {row.name: row for row in win.viewer.gui.rows}

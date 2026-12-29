@@ -989,7 +989,7 @@ def test_the_wheel_zooms_the_trajectory_plot(app, drv):
     assert numeric_ticks(drv.draw(2)) != before
 
 
-# ── 8. the spec, the tooltips, no Qt ───────────────────────────────────────────────────────────────────────── #
+# ── 8. the spec, the tooltips, clean start ───────────────────────────────────────────────────────────────────────── #
 
 
 def walk(sections):
@@ -1063,10 +1063,10 @@ def test_the_populated_window_has_a_tooltip_on_every_control_too(app, drv):
     assert missing == [], missing
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("img_tracking")
+    result = opens_in_fresh_process("img_tracking")
     assert result["ok"], result["output"]
 
 

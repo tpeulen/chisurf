@@ -1,6 +1,6 @@
 """The Global View parameter network: what it draws, and what a gesture does.
 
-The window is one emtk surface over a Qt-free model; what it draws and what a
+The window is one emtk surface over a plain model; what it draws and what a
 gesture does is covered by the plugin's ``tests/test_model.py``. These tests
 cover the graph builder the model reads.
 """

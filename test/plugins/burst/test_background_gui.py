@@ -1,6 +1,6 @@
 """Headless test for the Burst Background Estimation diagnostics plots.
 
-What is drawn is asserted on the Qt-free view model, and that it paints is asserted on the native app.
+What is drawn is asserted on the view model, and that it paints is asserted on the native app.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ def _diagnostics():
 
 
 def test_the_view_model_turns_diagnostics_into_plottable_series():
-    """The plotted content is Qt-free and testable without a widget."""
+    """The plotted content is testable without a window."""
     from chisurf.plugins.burst.burst_background.view_model import BackgroundViewModel
 
     model = BackgroundViewModel()

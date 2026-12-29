@@ -198,12 +198,12 @@ def test_every_guide_target_is_drawn_and_folded_targets_unfold():
     gui.tour.active = False
 
 
-# 6/7. no Qt import, tooltips
-def test_port_is_qt_free():
+# 6/7. clean start, tooltips
+def test_the_window_opens_in_a_fresh_process():
     sys.path.insert(0, str(REPO))
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("phasor_calculator")
+    result = opens_in_fresh_process("phasor_calculator")
     assert result["ok"], result["output"]
 
 

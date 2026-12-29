@@ -197,12 +197,12 @@ def test_the_tour_waits_for_load_drag_and_command(app):
     assert app.tour.step_idx == 4 and not app.tour.awaiting
 
 
-# 6. no Qt, no chisurf.gui
-def test_port_is_qt_free():
+# 6. clean start, no chisurf.gui
+def test_the_window_opens_in_a_fresh_process():
     sys.path.insert(0, str(REPO))
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("chimol")
+    result = opens_in_fresh_process("chimol")
     assert result["ok"], result["output"]
 
 

@@ -576,7 +576,7 @@ def test_the_hub_starts_the_run_through_start(app, drv, flim):
     C.hub_start_runs_the_maps(TOOL, flim, drv)
 
 
-# ── 8. static: spec, Qt-free, tooltips, layout ──────────────────────────────────────────────────── #
+# ── 8. static: spec, clean start, tooltips, layout ──────────────────────────────────────────────────── #
 
 
 def _labels(sections):
@@ -648,8 +648,8 @@ def test_every_spec_attribute_and_action_exists_on_the_model():
     ]
 
 
-def test_the_port_is_qt_free():
-    C.qt_free("img_pixel_nb")
+def test_the_window_opens_in_a_fresh_process():
+    C.opens_in_fresh_process("img_pixel_nb")
 
 
 def test_every_control_has_a_tooltip(app, drv, flim):

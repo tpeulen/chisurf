@@ -364,12 +364,12 @@ def test_finite_runs_split_at_gaps():
     assert finite_runs(x, np.full(6, np.nan)) == []
 
 
-# 9. no Qt import
-def test_port_is_qt_free():
+# 9. clean start
+def test_the_window_opens_in_a_fresh_process():
     sys.path.insert(0, str(REPO))
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("rics_precision")
+    result = opens_in_fresh_process("rics_precision")
     assert result["ok"], result["output"]
 
 

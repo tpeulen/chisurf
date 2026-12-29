@@ -1,4 +1,4 @@
-"""The native pch port: model, spec, drawing, workflow, no Qt."""
+"""The native pch port: model, spec, drawing, workflow, clean start."""
 
 import json
 import time
@@ -252,11 +252,11 @@ def test_main_action_end_to_end(tmp_path):
     assert (tmp_path / "run.npz").exists()
 
 
-# 6. no Qt, no chisurf.gui
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+# 6. clean start, no chisurf.gui
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("pch")
+    result = opens_in_fresh_process("pch")
     assert result["ok"], result["output"]
 
 

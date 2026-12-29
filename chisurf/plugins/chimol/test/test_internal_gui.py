@@ -468,10 +468,8 @@ def test_a_menu_that_fits_does_not_scroll(gui):
 # --------------------------------------------------------------------------- #
 # The renderer's side of it
 # --------------------------------------------------------------------------- #
-# Not tested here, deliberately. Constructing a QOpenGLWidget inside pytest
-# aborts the interpreter in this environment -- not an error, an abort that
-# takes the whole run with it -- so a test for the mouse routing would cost
-# every other test in the suite. The two things that go wrong there are:
+# The mouse routing is tested in `test_mouse_selection.py` and
+# `test_wheel_routing.py`. The two things that go wrong there are:
 #
 #   * the drag anchor was only ever *assigned* on a press the camera handled,
 #     so a press taken by the panel left it unset and the following move raised
@@ -1178,9 +1176,7 @@ def test_the_wheel_bindings_come_from_the_table_too():
     assert wheel_action_of(mode, CONTROL_MODIFIER) == "mvsz"
 
 
-# Selection cost is not tested here for the same reason the mouse routing is
-# not: it needs a real `Viewer`, and constructing a QOpenGLWidget inside pytest
-# aborts the interpreter in this environment, taking every other test with it.
+# Selection cost is not tested here: it needs a real `Viewer`.
 #
 # Measured with a standalone probe instead, on 148L:
 #

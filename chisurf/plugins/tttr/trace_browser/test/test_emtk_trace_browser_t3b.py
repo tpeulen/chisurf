@@ -692,7 +692,7 @@ def test_the_model_precompute_methods_run_headless(many_dir):
     )
 
 
-# 7. the page draws populated at both sizes; tooltips; Qt free; the series totals
+# 7. the page draws populated at both sizes; tooltips; clean start; the series totals
 @pytest.mark.parametrize("size", [(1200, 800), (800, 600)])
 def test_the_page_draws_populated_with_the_trace(alex_dir, size):
     app = make_alex_app()
@@ -778,10 +778,10 @@ def test_every_new_spec_key_exists_on_the_model():
     assert model.precompute_after_scan is True
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("trace_browser", ENTRY)
+    result = opens_in_fresh_process("trace_browser", ENTRY)
     assert result["ok"], result["output"]
 
 

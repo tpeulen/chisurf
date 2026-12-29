@@ -9,8 +9,8 @@ script, cannot serve the HTTP layer, cannot be tested headlessly, and cannot
 be reasoned about on its own.
 
 That rule is only worth stating if it is checked, so this walks the tree with
-the AST and fails on any import of a GUI toolkit or of ``chisurf.gui`` from
-under ``chisurf/core``. It used to check two packages
+the AST and fails on any import of ``chisurf.gui`` from under ``chisurf/core``
+(``test/test_no_qt_imports.py`` checks the toolkits). It used to check two packages
 (``chisurf.core.models`` and ``chisurf.core.dataspec``) out of the roughly
 thirty under ``chisurf.core``; it now checks all of them, which is what makes
 "ChiSurf follows MVC" a property of the tree rather than an intention.
@@ -30,14 +30,12 @@ import pathlib
 import chisurf.core
 
 #: Module prefixes the model layer is forbidden to import.
-FORBIDDEN_PREFIXES = ("qtpy", "PyQt5", "PyQt6", "PySide2", "PySide6", "chisurf.gui")
+FORBIDDEN_PREFIXES = ("chisurf.gui",)
 
 #: The model layer. All of it.
 CORE_ROOT = pathlib.Path(chisurf.core.__file__).parent
 
-#: Files that still reach into the view, and why. Empty since the Qt shell went (the
-#: last four -- the experiment bootstrap's QApplication, the reader's sample dialog,
-#: the AutoForm state helper and the registry's plugin windows -- closed with it).
+#: Files that still reach into the view, and why: none.
 #: A new entry is a regression; the test below keeps it empty.
 KNOWN_LEAKS: dict[str, str] = {}
 

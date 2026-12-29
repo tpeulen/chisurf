@@ -1,9 +1,7 @@
 """Draggable windows drawn inside the viewport.
 
-The mechanism the rest of the UI work needs: chimol's panels are moving out of
-Qt docks and into the scene so the desktop app and the browser run one code
-path, and a panel that cannot be moved or folded is not a replacement for a
-dock.
+The mechanism chimol's panels need: they are drawn in the scene, so the desktop
+app and the browser run one code path, and a panel can be moved and folded.
 
 Behaviour is Dear ImGui's, taken from its source rather than from memory --
 `junk/imgui/imgui.cpp`: a 32x32 floor, a 1-pixel border, a 4-pixel grab reach

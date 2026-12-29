@@ -25,7 +25,6 @@ The toolkit-free window's translation is emtk's now
 swap, a shifted symbol, an umlaut, fed as the pair of events glfw emits -- is
 pinned there, in ``emtk/tests/test_native_events.py``. What stays here is
 the page, which must pass on the character the layout produced, untouched.
-(The Qt widget's case went with the Qt host, retired 2026-10-13.)
 """
 
 from __future__ import annotations

@@ -21,11 +21,10 @@ guides/figures/ndxplorer_overlay_axes.png:
   pages:
   - docs/guides/46_ndxplorer.md
   recipe: >-
-    From the repository root, run QT_QPA_PLATFORM=offscreen
+    From the repository root, run
     PYTHONPATH=modules/ndxplorer:modules/mmfdb/src:modules/chinet:.
-    python -c 'from qtpy.QtWidgets import QApplication; import docs.guides.make_screenshots as s;
-    qapp=QApplication([]); s._grab_ndx_overlay_axes()'. Uses a temporary copy of
-    modules/ndxplorer/test/mfd/burstwise_All 0.1500#30, with session autosave disabled.
+    python docs/guides/make_screenshots.py ndx_overlay_axes. Uses a temporary copy of
+    modules/ndxplorer/tests/mfd/burstwise_All 0.1500#30, with session autosave disabled.
     Starts on FRET efficiency/Tau (green), pushes a Gaussian-distance FRET line
     (20-120 Angstrom, donor-only lifetime 4 ns), asserts Tau (green)/FRET efficiency,
     focuses Overlays, and grabs the actual ChiSurf ndX host at 900x600.
@@ -518,7 +517,7 @@ guides/figures/lut_channel_box.png:
   - docs/guides/37_tttr_microtime_lut.md
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/channel_editor_emtk.py.
 guides/figures/lut_tools_workspace.png:
   caption: 'Compute LUT on a BH SPC-130 flat-light file: preview channel 0, the draggable linear region (orange) on the raw TAC histogram, and the corrected, equal-width preview below.'
@@ -905,8 +904,8 @@ guides/figures/kappa2_tool.png:
   origin: docs/guides/make_screenshots.py::_grab_kappa2_tool
   pages:
   - docs/guides/61_kappa2_distribution.md
-  recipe: 'From docs/guides (arm64 env, QT_QPA_PLATFORM=offscreen) run `python -c "from qtpy.QtWidgets
-    import QApplication; q = QApplication([]); import make_screenshots as s; s._grab_kappa2_tool()"`. The
+  recipe: 'From the repository root (arm64 env) run `PYTHONPATH=. python docs/guides/make_screenshots.py
+    kappa2_tool`. The
     native emtk calculator is opened with defaults at 640x820, then r_Dinf is set to 0.15 and r_Ainf to
     0.20 -- deliberately restricted, so the panel shows a real distance penalty instead of the near-zero
     one a mobile pair gives -- and Compute is pressed.'
@@ -1111,7 +1110,7 @@ guides/figures/console.png:
   origin: docs/guides/screenshots/guides_56_65.py::_grab_59_console
   pages:
   - docs/guides/59_console.md
-  recipe: 'From docs/guides/screenshots (arm64 env, QT_QPA_PLATFORM=offscreen, CHISURF_SETTINGS_DIR on a
+  recipe: 'From docs/guides/screenshots (arm64 env, CHISURF_SETTINGS_DIR on a
     scratch folder) run `python -c "import guides_56_65 as g; g._grab_59_console()"`. It starts an emtk
     shell on its own session (server on private ports), loads the FCS demo (Read data, Use demo, Load),
     adds its fit and presses Fit, then hands the session api to the shell''s ShellConsole, drawn alone at
@@ -1131,7 +1130,7 @@ guides/figures/globalview_network.png:
   origin: docs/guides/make_screenshots.py::_grab_global_view
   pages:
   - docs/guides/60_global_analysis.md
-  recipe: 'QT_QPA_PLATFORM=offscreen PYTHONPATH=. python docs/guides/make_screenshots.py. Three FitGroups
+  recipe: 'PYTHONPATH=. python docs/guides/make_screenshots.py. Three FitGroups
     (Donor-only, FRET-low with two curves, FRET-high) are built on synthetic decays and the `t0`
     parameter of the two FRET fits is linked to the donor-only one -- an *unlinked* network shows nothing
     a list of fits would not have shown, so the links are the point. The lifetime parameters are
@@ -1155,7 +1154,7 @@ guides/figures/maxent_distribution.png:
   origin: docs/guides/make_screenshots.py::_grab_maxent_decay
   pages:
   - docs/guides/62_maxent_decay.md
-  recipe: 'QT_QPA_PLATFORM=offscreen PYTHONPATH=. python docs/guides/make_screenshots.py. The decay is
+  recipe: 'PYTHONPATH=. python docs/guides/make_screenshots.py. The decay is
     built from a *distribution* (Gaussian lobes at 1.1 and 3.6 ns) rather than two discrete exponentials,
     because that is the case MEM exists for. Built with `build_lifetime_fit` and installed as
     `chisurf.fits`, then `_on_refresh_data()`, the tau grid set to 0.4-7.0 ns over 120 bins, and
@@ -1175,7 +1174,7 @@ guides/figures/pto_inspector.png:
   origin: docs/guides/make_screenshots.py::_grab_pto_inspector
   pages:
   - docs/guides/63_pto_inspector.md
-  recipe: 'QT_QPA_PLATFORM=offscreen PYTHONPATH=. python docs/guides/make_screenshots.py. A `.pto` is
+  recipe: 'PYTHONPATH=. python docs/guides/make_screenshots.py. A `.pto` is
     created from `test/data/clsm/Leica_SP5.ptu` with a 128-row burst table derived from the instrument
     data and a 256-point decay derived from those bursts, so the provenance tab has the two-step lineage
     the guide describes -- a container holding only the raw file has no graph to draw. Needs the
@@ -1769,8 +1768,8 @@ guides/figures/02_rasp_p_same.png:
   origin: docs/guides/screenshots/guides_02_14.py::_grab_02_rasp_p_same
   recipe: >-
     Run the script named in origin (see the function that saves 02_rasp_p_same.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/02_recurrence_rasp.md
 
@@ -1800,8 +1799,8 @@ guides/figures/04_pch_tool.png:
   origin: docs/guides/screenshots/guides_02_14.py::_grab_04_pch_tool
   recipe: >-
     Run the script named in origin (see the function that saves 04_pch_tool.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/04_fida_pch.md
 
@@ -1817,8 +1816,8 @@ guides/figures/08_bva_tool.png:
   origin: docs/guides/screenshots/guides_02_14.py::_grab_08_bva_tool
   recipe: >-
     Run the script named in origin (see the function that saves 08_bva_tool.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/08_burst_variance_analysis.md
 
@@ -1827,7 +1826,7 @@ guides/figures/102_mmfdb_admin.png:
   origin: docs/guides/screenshots/tool_windows.py::mmfdb_admin
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py mmfdb_admin. Guide
     102: the samples of a seeded database.
   pages:
@@ -1838,8 +1837,8 @@ guides/figures/12_tttr_to_pto.png:
   origin: docs/guides/screenshots/guides_02_14.py::_grab_12_tttr_to_pto
   recipe: >-
     Run the script named in origin (see the function that saves 12_tttr_to_pto.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/12_handling_tttr_files.md
 
@@ -1848,8 +1847,8 @@ guides/figures/13_burst_selection_filter.png:
   origin: docs/guides/screenshots/guides_02_14.py::_grab_13_burst_selection
   recipe: >-
     Run the script named in origin (see the function that saves 13_burst_selection_filter.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/13_burst_identification.md
 
@@ -1858,8 +1857,8 @@ guides/figures/13_burst_selection_mcs.png:
   origin: docs/guides/screenshots/guides_02_14.py::_grab_13_burst_selection
   recipe: >-
     Run the script named in origin (see the function that saves 13_burst_selection_mcs.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/13_burst_identification.md
 
@@ -1868,8 +1867,8 @@ guides/figures/14_accurate_fret.png:
   origin: docs/guides/screenshots/guides_02_14.py::_grab_14_accurate_fret
   recipe: >-
     Run the script named in origin (see the function that saves 14_accurate_fret.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/14_multiparameter_es.md
 
@@ -1878,8 +1877,8 @@ guides/figures/15_burst_background.png:
   origin: docs/guides/screenshots/guides_15_25.py::_grab_15_background
   recipe: >-
     Run the script named in origin (see the function that saves 15_burst_background.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/15_background_rates.md
 
@@ -1888,8 +1887,8 @@ guides/figures/15_burst_background_fit.png:
   origin: docs/guides/screenshots/guides_15_25.py::_grab_15_background
   recipe: >-
     Run the script named in origin (see the function that saves 15_burst_background_fit.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/15_background_rates.md
 
@@ -1898,8 +1897,8 @@ guides/figures/17_filter_calculator.png:
   origin: docs/guides/screenshots/guides_15_25.py::_grab_17_filter_calculator
   recipe: >-
     Run the script named in origin (see the function that saves 17_filter_calculator.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/17_filtered_fcs.md
 
@@ -1908,8 +1907,8 @@ guides/figures/17_filter_calculator_autofit.png:
   origin: docs/guides/screenshots/guides_15_25.py::_grab_17_filter_calculator
   recipe: >-
     Run the script named in origin (see the function that saves 17_filter_calculator_autofit.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/17_filtered_fcs.md
 
@@ -1918,8 +1917,8 @@ guides/figures/18_lfcs_sim.png:
   origin: docs/guides/screenshots/guides_15_25.py::_grab_18_lfcs_sim
   recipe: >-
     Run the script named in origin (see the function that saves 18_lfcs_sim.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/18_tttr_simulation.md
 
@@ -1938,8 +1937,8 @@ guides/figures/19_h2mm_tool.png:
   origin: docs/guides/screenshots/guides_15_25.py::_grab_19_h2mm
   recipe: >-
     Run the script named in origin (see the function that saves 19_h2mm_tool.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/19_h2mm_hidden_markov.md
 
@@ -1948,8 +1947,8 @@ guides/figures/21_burst_mle.png:
   origin: docs/guides/screenshots/guides_15_25.py::_grab_21_burst_mle
   recipe: >-
     Run the script named in origin (see the function that saves 21_burst_mle.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/21_lifetime_from_bursts.md
 
@@ -1972,7 +1971,7 @@ guides/figures/22_trace_browser.png:
   kind: screenshot
   origin: docs/guides/screenshots/guides_15_25.py::_grab_22_trace_browser
   recipe: >-
-    From the repository root run CHISURF_SETTINGS_DIR=$(mktemp -d) QT_QPA_PLATFORM=offscreen
+    From the repository root run CHISURF_SETTINGS_DIR=$(mktemp -d)
     PYTHONPATH=docs/guides/screenshots:modules/mmfdb/src:modules/chinet:.
     python docs/guides/screenshots/guides_15_25.py _grab_22_trace_browser; it opens a copy of the
     BH SPC-132 sm-DNA folder in the standalone Trace Browser (10 ms bins, m000.spc selected).
@@ -1984,8 +1983,8 @@ guides/figures/23_fps_editor.png:
   origin: docs/guides/screenshots/guides_15_25.py::_grab_23_fps_editor
   recipe: >-
     Run the script named in origin (see the function that saves 23_fps_editor.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/23_accessible_volume.md
 
@@ -1994,8 +1993,8 @@ guides/figures/23_fps_editor_network.png:
   origin: docs/guides/screenshots/guides_15_25.py::_grab_23_fps_editor
   recipe: >-
     Run the script named in origin (see the function that saves 23_fps_editor_network.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/23_accessible_volume.md
 
@@ -2004,8 +2003,8 @@ guides/figures/23_fps_editor_distances.png:
   origin: docs/guides/screenshots/guides_15_25.py::_grab_23_fps_editor
   recipe: >-
     Run the script named in origin (see the function that saves 23_fps_editor_distances.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/23_accessible_volume.md
 
@@ -2038,7 +2037,7 @@ guides/figures/24_intensity_tool.png:
   origin: docs/guides/screenshots/tool_windows.py::intensity_tool
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py intensity_tool.
     Guide 24: the summed photons of a scan.
   pages:
@@ -2049,7 +2048,7 @@ guides/figures/24_micro_time_tool.png:
   origin: docs/guides/screenshots/tool_windows.py::micro_time_tool
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py micro_time_tool.
     Guide 24: the mean arrival time of the same scan.
   pages:
@@ -2068,7 +2067,7 @@ guides/figures/24_phasor_tool.png:
   origin: docs/guides/screenshots/tool_windows.py::phasor_tool
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py phasor_tool. Guide
     24: the phasor plot of the same scan, an ellipse round the 1 ns half.
   pages:
@@ -2079,8 +2078,8 @@ guides/figures/25_accurate_fret.png:
   origin: docs/guides/screenshots/guides_15_25.py::_grab_25_accurate_fret
   recipe: >-
     Run the script named in origin (see the function that saves 25_accurate_fret.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/25_rcm_from_fret_samples.md
 
@@ -2089,8 +2088,8 @@ guides/figures/25_accurate_fret_factors.png:
   origin: docs/guides/screenshots/guides_15_25.py::_grab_25_accurate_fret
   recipe: >-
     Run the script named in origin (see the function that saves 25_accurate_fret_factors.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/25_rcm_from_fret_samples.md
 
@@ -2099,8 +2098,8 @@ guides/figures/26_ndx_2d_gaussians.png:
   origin: docs/guides/screenshots/guides_26_36.py::_grab_ndx_2d_gaussians
   recipe: >-
     Run the script named in origin (see the function that saves 26_ndx_2d_gaussians.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/26_2d_peak_fitting.md
 
@@ -2109,8 +2108,8 @@ guides/figures/29_burst_selection_gmm.png:
   origin: docs/guides/screenshots/guides_26_36.py::_grab_burst_selection_guides
   recipe: >-
     Run the script named in origin (see the function that saves 29_burst_selection_gmm.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/29_fret_histogram_fitting.md
 
@@ -2119,8 +2118,8 @@ guides/figures/30_h2mm_results.png:
   origin: docs/guides/screenshots/guides_26_36.py::_grab_h2mm_real
   recipe: >-
     Run the script named in origin (see the function that saves 30_h2mm_results.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/30_h2mm_workflow_results.md
   - docs/guides/h2mm.md
@@ -2130,8 +2129,8 @@ guides/figures/31_h2mm_simulated.png:
   origin: docs/guides/screenshots/guides_26_36.py::_grab_h2mm_simulated
   recipe: >-
     Run the script named in origin (see the function that saves 31_h2mm_simulated.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/31_h2mm_simulation_validation.md
 
@@ -2140,8 +2139,8 @@ guides/figures/32_h2mm_state_decays.png:
   origin: docs/guides/screenshots/guides_26_36.py::_grab_h2mm_real
   recipe: >-
     Run the script named in origin (see the function that saves 32_h2mm_state_decays.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/32_nsalex_lifetime.md
 
@@ -2150,8 +2149,8 @@ guides/figures/33_burst_selection_dt.png:
   origin: docs/guides/screenshots/guides_26_36.py::_grab_burst_selection_guides
   recipe: >-
     Run the script named in origin (see the function that saves 33_burst_selection_dt.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/33_timestamps_and_bursts.md
 
@@ -2160,8 +2159,8 @@ guides/figures/35_burst_selection_files.png:
   origin: docs/guides/screenshots/guides_26_36.py::_grab_burst_selection_guides
   recipe: >-
     Run the script named in origin (see the function that saves 35_burst_selection_files.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/35_combining_repeats.md
 
@@ -2170,8 +2169,8 @@ guides/figures/39_chain_diagnostics.png:
   origin: docs/guides/screenshots/guides_39_53.py::_grab_39_posterior_plots
   recipe: >-
     Run the script named in origin (see the function that saves 39_chain_diagnostics.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/39_parameter_uncertainty.md
 
@@ -2180,8 +2179,8 @@ guides/figures/39_posterior_dependence.png:
   origin: docs/guides/screenshots/guides_39_53.py::_grab_39_posterior_plots
   recipe: >-
     Run the script named in origin (see the function that saves 39_posterior_dependence.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/39_parameter_uncertainty.md
 
@@ -2197,8 +2196,8 @@ guides/figures/47_ndx_bridge_pda.png:
   origin: docs/guides/screenshots/guides_47_52.py::_grab_47_pda_bridge
   recipe: >-
     Run the script named in origin (see the function that saves 47_ndx_bridge_pda.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/47_ndxplorer_bridges.md
 
@@ -2207,8 +2206,8 @@ guides/figures/52_send_selection_menu.png:
   origin: docs/guides/screenshots/guides_47_52.py::_grab_52_send_menu
   recipe: >-
     Run the script named in origin (see the function that saves 52_send_selection_menu.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/52_send_bursts_to_analysis.md
 
@@ -2238,7 +2237,7 @@ guides/figures/82_fret_lines_in_ndx.png:
   origin: docs/guides/screenshots/ndx_measured_shot.py::fret_lines_in_ndx
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py
     fret_lines_in_ndx. Guide 82: two lines of the FRET line tool over bursts scattered about the
     first of them.
@@ -2249,7 +2248,7 @@ guides/figures/88_docking_results.png:
   kind: screenshot
   origin: docs/guides/screenshots/fret_docking_emtk.py::main
   recipe: >-
-    From the repository root, run QT_QPA_PLATFORM=offscreen IMP_BFF_GPU=off
+    From the repository root, run IMP_BFF_GPU=off
     CHISURF_SETTINGS_DIR=<scratch> MMFDB_SETTINGS_DIR=<scratch> MMFDB_DATABASE_PATH=<scratch>/m.sqlite
     PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:.
     python docs/guides/screenshots/fret_docking_emtk.py. The emtk FRET window at 1200x800,
@@ -2266,7 +2265,7 @@ guides/figures/88_microtime_shifter.png:
   origin: docs/guides/screenshots/tool_windows.py::microtime_shifter
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py microtime_shifter.
     Guide 88: two detectors 400 bins apart, brought onto the target bin.
   pages:
@@ -2277,7 +2276,7 @@ guides/figures/94_audifier_waterfall.png:
   origin: docs/guides/screenshots/tool_windows.py::audifier_waterfall
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py audifier_waterfall.
     Guide 94: the micro-time waterfall of a measurement.
   pages:
@@ -2289,7 +2288,7 @@ guides/figures/audifier_native_window.png:
   origin: docs/guides/screenshots/tool_windows.py::audifier_native_window
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     audifier_native_window. Guide 94: the same file with the detectors in front, after the sound was
     made.
@@ -2331,7 +2330,7 @@ guides/figures/98_clsm_generator.png:
   origin: docs/guides/screenshots/tool_windows.py::clsm_generator
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py clsm_generator.
     Guide 98: the scan simulated from the example's lifetime maps.
   pages:
@@ -2342,7 +2341,7 @@ guides/figures/about_application_details.png:
   origin: docs/guides/screenshots/tool_windows.py::about_application_details
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     about_application_details. Guide 103: the *About* window.
   pages:
@@ -2354,7 +2353,7 @@ guides/figures/accurate_fret_native_identification.png:
   origin: docs/guides/screenshots/tool_windows.py::accurate_fret_native_identification
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     accurate_fret_native_identification. Guide 41: a run without a donor-only or acceptor-only
     population.
@@ -2379,8 +2378,8 @@ guides/figures/alex_suite_alternation.png:
   origin: docs/guides/make_screenshots.py::row
   recipe: >-
     Run the script named in origin (see the function that saves alex_suite_alternation.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/66_alex_suite.md
 
@@ -2389,8 +2388,8 @@ guides/figures/alex_suite_titration.png:
   origin: docs/guides/make_screenshots.py::_grab_alex_suite_titration
   recipe: >-
     Run the script named in origin (see the function that saves alex_suite_titration.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/66_alex_suite.md
 
@@ -2399,8 +2398,8 @@ guides/figures/batch_analysis_loaded.png:
   origin: docs/guides/screenshots/batch_analysis_emtk.py
   recipe: >-
     Run the script named in origin (see the function that saves batch_analysis_loaded.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/78_model_comparison_and_batch.md
 
@@ -2409,8 +2408,8 @@ guides/figures/batch_analysis_run.png:
   origin: docs/guides/screenshots/batch_analysis_emtk.py
   recipe: >-
     Run the script named in origin (see the function that saves batch_analysis_run.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/78_model_comparison_and_batch.md
 
@@ -2419,7 +2418,7 @@ guides/figures/burst_2cde_native_primary_window.png:
   origin: docs/guides/screenshots/tool_windows.py::burst_2cde_native_primary_window
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     burst_2cde_native_primary_window. Guide 1: FRET-2CDE of measured bursts with a 50 µs kernel.
   pages:
@@ -2430,7 +2429,7 @@ guides/figures/burst_browser_native_columns.png:
   origin: docs/guides/screenshots/tool_windows.py::burst_browser_native_columns
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     burst_browser_native_columns. Guide 28: the table of one file's bursts, scrolled to its last
     column.
@@ -2455,9 +2454,8 @@ guides/figures/burst_fusion_native_primary_window.png:
   origin: docs/guides/make_screenshots.py::_grab_burst_fusion_tool
   recipe: >-
     From the repository root, with CHISURF_SETTINGS_DIR set to a scratch folder,
-    run QT_QPA_PLATFORM=offscreen PYTHONPATH=modules/mmfdb/src:modules/chinet:.
-    python -c 'import sys; sys.path.insert(0, "docs/guides"); from qtpy.QtWidgets import QApplication;
-    qapp = QApplication([]); import make_screenshots as s; s._grab_burst_fusion_tool()'. It drives the
+    run PYTHONPATH=modules/mmfdb/src:modules/chinet:.
+    python docs/guides/make_screenshots.py burst_fusion_tool. It drives the
     native emtk Burst Fusion window through its demo (Load example: 300 molecules, 419 bursts), sets
     P(same) to 0.7, presses Estimate and Run (Fuse), and writes the whole window at 1100x720, then
     the P(same) and Proximity ratio plot tabs at 1250x800 (the two figures below).
@@ -2469,7 +2467,7 @@ guides/figures/burst_gs_native_primary_window.png:
   origin: docs/guides/screenshots/tool_windows.py::burst_gs_native_primary_window
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     burst_gs_native_primary_window. Guide 49: the simulated two states with all extras, on the *FRET
     states* tab.
@@ -2481,7 +2479,7 @@ guides/figures/burst_irf_bg_native_primary_window.png:
   origin: docs/guides/screenshots/tool_windows.py::burst_irf_bg_native_primary_window
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     burst_irf_bg_native_primary_window. Guide 21: the IRF and the background of the tool's own
     example.
@@ -2493,7 +2491,7 @@ guides/figures/burst_native_selection_verified.png:
   origin: docs/guides/screenshots/tool_windows.py::burst_native_selection_verified
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     burst_native_selection_verified. Guide 13: the bursts of two of the measured files.
   pages:
@@ -2504,7 +2502,7 @@ guides/figures/channel_definition_json_editor.png:
   origin: docs/guides/screenshots/tool_windows.py::channel_definition_json
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     channel_definition_json. Guide 87: the whole definition as text.
   pages:
@@ -2515,8 +2513,8 @@ guides/figures/channel_definition_page.png:
   origin: docs/guides/screenshots/channel_editor_emtk.py::shot
   recipe: >-
     Run the script named in origin (see the function that saves channel_definition_page.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/87_channel_definition.md
 
@@ -2525,8 +2523,8 @@ guides/figures/channel_definition_plot.png:
   origin: docs/guides/screenshots/channel_editor_emtk.py::shot
   recipe: >-
     Run the script named in origin (see the function that saves channel_definition_plot.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/87_channel_definition.md
 
@@ -2535,7 +2533,7 @@ guides/figures/channel_definition_reference_calibration.png:
   origin: docs/guides/screenshots/tool_windows.py::channel_definition_reference
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     channel_definition_reference. Guide 87: G from a reference file inside the editor, then the
     mixing factors below it.
@@ -2547,7 +2545,7 @@ guides/figures/channel_definition_reference_mixing.png:
   origin: docs/guides/screenshots/tool_windows.py::channel_definition_reference
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     channel_definition_reference. Guide 87: G from a reference file inside the editor, then the
     mixing factors below it.
@@ -2559,8 +2557,8 @@ guides/figures/vv_vh_g_factor_window.png:
   origin: docs/guides/make_screenshots.py::_grab_vv_vh_g_factor_window
   recipe: >-
     Run the script named in origin (see the function that saves vv_vh_g_factor_window.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/76_decay_analysis_tools.md
 
@@ -2580,8 +2578,8 @@ guides/figures/ebfret_gui.png:
   origin: docs/guides/make_screenshots.py::_grab_ebfret_tool
   recipe: >-
     Run the script named in origin (see the function that saves ebfret_gui.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/20_ebfret_binned_hmm.md
 
@@ -2597,8 +2595,8 @@ guides/figures/fcs_correlator_step.png:
   origin: docs/guides/make_screenshots.py::_grab_fcs_correlator_step
   recipe: >-
     Run the script named in origin (see the function that saves fcs_correlator_step.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/73_tttr_decay_and_correlation.md
 
@@ -2616,7 +2614,7 @@ guides/figures/fcs_merger_primary_window.png:
   origin: docs/guides/screenshots/tool_windows.py::fcs_merger
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py fcs_merger. Guide
     75: six repeats of a measurement, the third left out.
   pages:
@@ -2637,7 +2635,7 @@ guides/figures/fcs_native_bh132_filter.png:
   origin: docs/guides/screenshots/tool_windows.py::fcs_filter
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py fcs_filter. Guide
     75: the photon filter on a complete measurement.
   pages:
@@ -2648,7 +2646,7 @@ guides/figures/fcs_native_bh132_merger.png:
   origin: docs/guides/screenshots/tool_windows.py::fcs_merger
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py fcs_merger. Guide
     75: six repeats of a measurement, the third left out.
   pages:
@@ -2659,8 +2657,8 @@ guides/figures/fcs_saturation_tool.png:
   origin: docs/guides/screenshots/guides_56_65.py::_grab_56_fcs_saturation
   recipe: >-
     Run the script named in origin (see the function that saves fcs_saturation_tool.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/56_fcs_saturation.md
 
@@ -2681,8 +2679,8 @@ guides/figures/fcs_toolbox_files.png:
   origin: docs/guides/make_screenshots.py::go
   recipe: >-
     Run the script named in origin (see the function that saves fcs_toolbox_files.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/75_fcs_toolbox.md
 
@@ -2720,7 +2718,7 @@ guides/figures/fret_line_tool.png:
   kind: screenshot
   origin: docs/guides/make_screenshots.py::_grab_fret_line_tool
   recipe: >-
-    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    From the repository root, run CHISURF_SETTINGS_DIR=<scratch>
     PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:.
     python -c 'import make_screenshots as s; s._grab_fret_line_tool()'. The emtk FRET Line
     Generator at 1200x800: a static line (one Gaussian, sigma 6 A, RDA0 swept 20-120 A) and a
@@ -2743,7 +2741,7 @@ guides/figures/fret_pair_entry.png:
   origin: docs/guides/screenshots/tool_windows.py::fret_pair_entry
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py fret_pair_entry.
     Guide 82: the FRET line tool as it opens, and its expert tabs.
   pages:
@@ -2774,7 +2772,7 @@ guides/figures/games_number_quest_header.png:
   origin: docs/guides/screenshots/tool_windows.py::number_quest
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py number_quest. Guide
     95: Number Quest in a round.
   pages:
@@ -2809,7 +2807,7 @@ guides/figures/image_browser_mosaic.png:
   kind: screenshot
   origin: docs/guides/screenshots/image_browser_emtk.py::main
   recipe: >-
-    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    From the repository root, run CHISURF_SETTINGS_DIR=<scratch>
     MMFDB_SETTINGS_DIR=<scratch> MMFDB_DATABASE_PATH=<scratch>/mmfdb.sqlite
     PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:.
     python docs/guides/screenshots/image_browser_emtk.py. The emtk Image Browser at 1200x800
@@ -2824,8 +2822,8 @@ guides/figures/image_browser_setup.png:
   origin: docs/guides/screenshots/channel_editor_emtk.py::shot
   recipe: >-
     Run the script named in origin (see the function that saves image_browser_setup.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/86_image_browser.md
 
@@ -2854,7 +2852,7 @@ guides/figures/img_calibration.png:
   origin: docs/guides/screenshots/tool_windows.py::img_calibration
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py img_calibration.
     Guide 99: the decay of a simulated scan with its IRF, the three windows set.
   pages:
@@ -2864,8 +2862,8 @@ guides/figures/intensity_trace.png:
   kind: screenshot
   origin: docs/guides/make_screenshots.py::_grab_intensity_trace
   recipe: >-
-    Run the function named in origin (from the repository root, with docs/guides on PYTHONPATH and
-    QT_QPA_PLATFORM=offscreen); it drives the native app headlessly into the state the guide describes
+    Run the function named in origin (from the repository root, with docs/guides on
+    PYTHONPATH); it drives the native app headlessly into the state the guide describes
     and writes the PNG here.
   pages:
   - docs/guides/74_intensity_traces_and_file_tools.md
@@ -2885,7 +2883,7 @@ guides/figures/lltf_native_optimizer_warning.png:
   origin: docs/guides/screenshots/tool_windows.py::lltf_native_optimizer_warning
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     lltf_native_optimizer_warning. Guide 76: the measured donor decay that ships with the tool, two
     lifetimes.
@@ -2897,7 +2895,7 @@ guides/figures/lltf_vvvh_results.png:
   origin: docs/guides/screenshots/tool_windows.py::lltf_vvvh
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py lltf_vvvh. Guide 76:
     the example's VV and VH decays fitted together, then r(t).
   pages:
@@ -2908,7 +2906,7 @@ guides/figures/lltf_vvvh_rt.png:
   origin: docs/guides/screenshots/tool_windows.py::lltf_vvvh
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py lltf_vvvh. Guide 76:
     the example's VV and VH decays fitted together, then r(t).
   pages:
@@ -2947,8 +2945,8 @@ guides/figures/maxent_decay_window.png:
   kind: screenshot
   origin: docs/guides/make_screenshots.py::_grab_maxent_decay
   recipe: >-
-    Run the function named in origin (from the repository root, with docs/guides on PYTHONPATH and
-    QT_QPA_PLATFORM=offscreen); it drives the native app headlessly into the state the guide describes
+    Run the function named in origin (from the repository root, with docs/guides on
+    PYTHONPATH); it drives the native app headlessly into the state the guide describes
     and writes the PNG here.
   pages:
   - docs/guides/62_maxent_decay.md
@@ -2958,7 +2956,7 @@ guides/figures/maxent_native_amplitudes.png:
   origin: docs/guides/screenshots/tool_windows.py::maxent_native_amplitudes
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     maxent_native_amplitudes. Guide 62: a measured donor-only decay with its measured response.
   pages:
@@ -2969,7 +2967,7 @@ guides/figures/mfd_prepare_native_primary_window.png:
   origin: docs/guides/screenshots/tool_windows.py::mfd_prepare_native_primary_window
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     mfd_prepare_native_primary_window. Guide 85: MFD Prepare on the one-file folder.
   pages:
@@ -2980,8 +2978,8 @@ guides/figures/mfd_prepare_report.png:
   origin: docs/guides/screenshots/spectra_mfd.py::_grab_mfd_prepare
   recipe: >-
     Run the script named in origin (see the function that saves mfd_prepare_report.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/85_mfd_prepare.md
 
@@ -3026,7 +3024,7 @@ guides/figures/nb_brightness_map.png:
   kind: screenshot
   origin: docs/guides/screenshots/guides_56_65.py::_grab_67_nb
   recipe: >-
-    From docs/guides/screenshots (arm64 env, QT_QPA_PLATFORM=offscreen, CHISURF_SETTINGS_DIR on a
+    From docs/guides/screenshots (arm64 env, CHISURF_SETTINGS_DIR on a
     scratch folder) run `python -c "import guides_56_65 as g; g._grab_67_nb()"`. It opens the native
     Number & Brightness tool at 1200x800, presses Load example (monomer / dimer demo), shows the
     Brightness ε tab and saves this frame; the same run then writes nb_parameter_plane.png.
@@ -3038,7 +3036,7 @@ guides/figures/nb_parameter_plane.png:
   kind: screenshot
   origin: docs/guides/screenshots/guides_56_65.py::_grab_67_nb
   recipe: >-
-    From docs/guides/screenshots (arm64 env, QT_QPA_PLATFORM=offscreen, CHISURF_SETTINGS_DIR on a
+    From docs/guides/screenshots (arm64 env, CHISURF_SETTINGS_DIR on a
     scratch folder) run `python -c "import guides_56_65 as g; g._grab_67_nb()"`. It opens the native
     Number & Brightness tool at 1200x800, presses Load example (monomer / dimer demo), shows the
     Brightness ε tab, then adds a gate rectangle (intensity 0-3.5 k, B 1.75-2.5) and saves the Parameter plane tab.
@@ -3050,7 +3048,7 @@ guides/figures/ndxplorer_chisurf_phasor.png:
   origin: docs/guides/screenshots/ndx_measured_shot.py::phasor
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py phasor. Guide
     46: phasor overlays; the reference dialog; the phasor before and after its correction.
   pages:
@@ -3061,7 +3059,7 @@ guides/figures/ndxplorer_curve_populations.png:
   origin: docs/guides/screenshots/ndx_measured_shot.py::curve_populations
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py
     curve_populations. Guide 46: one overlay equation, one curve per population.
   pages:
@@ -3071,7 +3069,7 @@ guides/figures/ndxplorer_find_projections.png:
   kind: screenshot
   origin: docs/guides/screenshots/ndx_projections_shot.py::main
   recipe: >-
-    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    From the repository root, run CHISURF_SETTINGS_DIR=<scratch>
     TTTRLIB_DATA=<tttr-data> PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_projections_shot.py.
     ChiSurf's ndX window at 1500x950 (built without the autosave of the analysis view), the
     measurement sm/cal1/001_60g_25r_cal1_cy3b_8_18_33bp_atto647n_alex.pto of the tttr-data
@@ -3085,7 +3083,7 @@ guides/figures/ndxplorer_find_projections_map.png:
   kind: screenshot
   origin: docs/guides/screenshots/ndx_projections_shot.py::main
   recipe: >-
-    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    From the repository root, run CHISURF_SETTINGS_DIR=<scratch>
     TTTRLIB_DATA=<tttr-data> PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_projections_shot.py.
     ChiSurf's ndX window at 1500x950 (built without the autosave of the analysis view), the
     measurement sm/cal1/001_60g_25r_cal1_cy3b_8_18_33bp_atto647n_alex.pto of the tttr-data
@@ -3100,7 +3098,7 @@ guides/figures/ndxplorer_gaussian_populations.png:
   origin: docs/guides/screenshots/ndx_measured_shot.py::gaussian_populations
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py
     gaussian_populations. Guide 46: one Gaussian with a centre of its own in each of the two
     populations.
@@ -3112,7 +3110,7 @@ guides/figures/ndxplorer_phasor_corrected.png:
   origin: docs/guides/screenshots/ndx_measured_shot.py::phasor
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py phasor. Guide
     46: phasor overlays; the reference dialog; the phasor before and after its correction.
   pages:
@@ -3123,7 +3121,7 @@ guides/figures/ndxplorer_phasor_reference_dialog.png:
   origin: docs/guides/screenshots/ndx_measured_shot.py::phasor
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py phasor. Guide
     46: phasor overlays; the reference dialog; the phasor before and after its correction.
   pages:
@@ -3134,7 +3132,7 @@ guides/figures/ndxplorer_phasor_uncorrected.png:
   origin: docs/guides/screenshots/ndx_measured_shot.py::phasor
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py phasor. Guide
     46: phasor overlays; the reference dialog; the phasor before and after its correction.
   pages:
@@ -3145,7 +3143,7 @@ guides/figures/ndxplorer_session_restored.png:
   origin: docs/guides/screenshots/ndx_measured_shot.py::session_restored
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py
     session_restored. Guide 46: the measurement opened a second time, with the view it was left in.
   pages:
@@ -3156,8 +3154,8 @@ guides/figures/phasor_calculator.png:
   origin: docs/guides/make_screenshots.py::_grab_phasor_calculator
   recipe: >-
     Run the script named in origin (see the function that saves phasor_calculator.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/77_phasor_calculator.md
 
@@ -3166,8 +3164,8 @@ guides/figures/phasor_calculator_controls.png:
   origin: docs/guides/make_screenshots.py::_grab_phasor_calculator
   recipe: >-
     Run the script named in origin (see the function that saves phasor_calculator_controls.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/77_phasor_calculator.md
 
@@ -3175,7 +3173,7 @@ guides/figures/plugin_check.png:
   kind: screenshot
   origin: docs/guides/screenshots/plugin_check_shot.py::main
   recipe: >-
-    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    From the repository root, run CHISURF_SETTINGS_DIR=<scratch>
     PYTHONPATH=docs/guides:. python docs/guides/screenshots/plugin_check_shot.py.
     Plugin Check at 1200x800 after Test safe plugins on the real plugin list (the first
     ten plugins, each built in a child process). The script stops when one of the ten
@@ -3188,7 +3186,7 @@ guides/figures/plugin_check_failure.png:
   kind: screenshot
   origin: docs/guides/screenshots/plugin_check_shot.py::main
   recipe: >-
-    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    From the repository root, run CHISURF_SETTINGS_DIR=<scratch>
     PYTHONPATH=docs/guides:. python docs/guides/screenshots/plugin_check_shot.py.
     A new Plugin Check window with one demonstration entry in front of the list (a
     plugin whose native factory raises, written to a scratch folder), Test safe plugins,
@@ -3201,7 +3199,7 @@ guides/figures/psf_calculator.png:
   origin: docs/guides/make_screenshot_psf.py::main
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/make_screenshot_psf.py.
   pages:
   - docs/guides/72_psf_calculator.md
@@ -3211,7 +3209,7 @@ guides/figures/psf_determination.png:
   origin: docs/guides/screenshots/tool_windows.py::psf_determination
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py psf_determination.
     Guide 93: the example stack, all of its beads fitted.
   pages:
@@ -3222,8 +3220,8 @@ guides/figures/quest_demo_result.png:
   origin: docs/guides/screenshots/quest.py::_grab_quest_demo_result
   recipe: >-
     Run the script named in origin (see the function that saves quest_demo_result.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/80_quenching_estimator.md
 
@@ -3232,7 +3230,7 @@ guides/figures/111_quest_analysis_data.png:
   kind: screenshot
   origin: docs/guides/screenshots/quest.py::_grab_quest_analysis
   recipe: >-
-    From the repository root, QT_QPA_PLATFORM=offscreen <arm64 env>/bin/python
+    From the repository root, <arm64 env>/bin/python
     docs/guides/screenshots/quest.py _grab_quest_analysis (settings and site tables in a scratch
     folder). Builds the QuEst emtk app (make_app) at 1280x820, presses the Analysis page,
     Load example (the shipped MalE demo, examples/male, quick preset, workers = every CPU),
@@ -3248,7 +3246,7 @@ guides/figures/111_quest_analysis_running.png:
   kind: screenshot
   origin: docs/guides/screenshots/quest.py::_grab_quest_analysis
   recipe: >-
-    From the repository root, QT_QPA_PLATFORM=offscreen <arm64 env>/bin/python
+    From the repository root, <arm64 env>/bin/python
     docs/guides/screenshots/quest.py _grab_quest_analysis (settings and site tables in a scratch
     folder). Builds the QuEst emtk app (make_app) at 1280x820, presses the Analysis page,
     Load example (the shipped MalE demo, examples/male, quick preset, workers = every CPU),
@@ -3264,7 +3262,7 @@ guides/figures/111_quest_analysis_sites.png:
   kind: screenshot
   origin: docs/guides/screenshots/quest.py::_grab_quest_analysis
   recipe: >-
-    From the repository root, QT_QPA_PLATFORM=offscreen <arm64 env>/bin/python
+    From the repository root, <arm64 env>/bin/python
     docs/guides/screenshots/quest.py _grab_quest_analysis (settings and site tables in a scratch
     folder). Builds the QuEst emtk app (make_app) at 1280x820, presses the Analysis page,
     Load example (the shipped MalE demo, examples/male, quick preset, workers = every CPU),
@@ -3280,7 +3278,7 @@ guides/figures/111_quest_analysis_fit.png:
   kind: screenshot
   origin: docs/guides/screenshots/quest.py::_grab_quest_analysis
   recipe: >-
-    From the repository root, QT_QPA_PLATFORM=offscreen <arm64 env>/bin/python
+    From the repository root, <arm64 env>/bin/python
     docs/guides/screenshots/quest.py _grab_quest_analysis (settings and site tables in a scratch
     folder). Builds the QuEst emtk app (make_app) at 1280x820, presses the Analysis page,
     Load example (the shipped MalE demo, examples/male, quick preset, workers = every CPU),
@@ -3296,7 +3294,7 @@ guides/figures/111_quest_analysis_water.png:
   kind: screenshot
   origin: docs/guides/screenshots/quest.py::_grab_quest_analysis
   recipe: >-
-    From the repository root, QT_QPA_PLATFORM=offscreen <arm64 env>/bin/python
+    From the repository root, <arm64 env>/bin/python
     docs/guides/screenshots/quest.py _grab_quest_analysis (settings and site tables in a scratch
     folder). Builds the QuEst emtk app (make_app) at 1280x820, presses the Analysis page,
     Load example (the shipped MalE demo, examples/male, quick preset, workers = every CPU),
@@ -3312,7 +3310,7 @@ guides/figures/111_quest_analysis_summary.png:
   kind: screenshot
   origin: docs/guides/screenshots/quest.py::_grab_quest_analysis
   recipe: >-
-    From the repository root, QT_QPA_PLATFORM=offscreen <arm64 env>/bin/python
+    From the repository root, <arm64 env>/bin/python
     docs/guides/screenshots/quest.py _grab_quest_analysis (settings and site tables in a scratch
     folder). Builds the QuEst emtk app (make_app) at 1280x820, presses the Analysis page,
     Load example (the shipped MalE demo, examples/male, quick preset, workers = every CPU),
@@ -3338,8 +3336,8 @@ guides/figures/spectra_browse.png:
   origin: docs/guides/screenshots/spectra_mfd.py::_grab_spectra_tool
   recipe: >-
     Run the script named in origin (see the function that saves spectra_browse.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/83_spectra_and_r0.md
 
@@ -3348,7 +3346,7 @@ guides/figures/spectra_native_primary_window.png:
   origin: docs/guides/screenshots/spectra_mfd.py::_grab_spectra_narrow
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/run.py spectra_mfd
     _grab_spectra_narrow. Browse with one made-up component at the default and at a narrow width
     (guide 83).
@@ -3360,8 +3358,8 @@ guides/figures/spectra_overview.png:
   origin: docs/guides/screenshots/spectra_mfd.py::_grab_spectra_tool
   recipe: >-
     Run the script named in origin (see the function that saves spectra_overview.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/83_spectra_and_r0.md
 
@@ -3370,8 +3368,8 @@ guides/figures/spot_finder_detection.png:
   origin: docs/guides/screenshots/spot_finder.py::_grab_spot_finder
   recipe: >-
     Run the script named in origin (see the function that saves spot_finder_detection.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/84_spot_finder.md
 
@@ -3380,8 +3378,8 @@ guides/figures/spot_finder_hub.png:
   origin: docs/guides/screenshots/spot_finder.py::_grab_spot_finder_hub
   recipe: >-
     Run the script named in origin (see the function that saves spot_finder_hub.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/84_spot_finder.md
 
@@ -3390,7 +3388,7 @@ guides/figures/spot_finder_native_wide_counts.png:
   origin: docs/guides/screenshots/tool_windows.py::spot_finder_native_wide_counts
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     spot_finder_native_wide_counts. Guide 84: the regions found in the example, before anything is
     written.
@@ -3402,8 +3400,8 @@ guides/figures/spot_finder_regions.png:
   origin: docs/guides/screenshots/spot_finder.py::_grab_spot_finder
   recipe: >-
     Run the script named in origin (see the function that saves spot_finder_regions.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/84_spot_finder.md
 
@@ -3423,8 +3421,8 @@ guides/figures/synthetic_decay_vm.png:
   origin: docs/guides/make_screenshots.py::_grab_synthetic_decay
   recipe: >-
     Run the script named in origin (see the function that saves synthetic_decay_vm.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/76_decay_analysis_tools.md
 
@@ -3433,8 +3431,8 @@ guides/figures/synthetic_decay_vvvh.png:
   origin: docs/guides/make_screenshots.py::_grab_synthetic_decay
   recipe: >-
     Run the script named in origin (see the function that saves synthetic_decay_vvvh.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    it drives the tool with emtk's offscreen
+    renderer into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/76_decay_analysis_tools.md
 
@@ -3442,7 +3440,7 @@ guides/figures/traj_tools_align.png:
   kind: screenshot
   origin: docs/guides/make_screenshots.py::_grab_traj_tools
   recipe: >-
-    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    From the repository root, run CHISURF_SETTINGS_DIR=<scratch>
     PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:.
     python -c 'import make_screenshots as s; s._grab_traj_tools()'. Each trajectory tool
     is built on its own (900x640) on the T4L NMSim ensemble (olga_t4l, 894 frames); Align after
@@ -3514,7 +3512,7 @@ guides/figures/updater_checked.png:
   kind: screenshot
   origin: docs/guides/screenshots/updater_shot.py::main
   recipe: >-
-    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    From the repository root, run CHISURF_SETTINGS_DIR=<scratch>
     PYTHONPATH=docs/guides:. python docs/guides/screenshots/updater_shot.py.
     The updater at 1200x800 after the check it runs when it opens, the message that announces the new version closed with OK.
     The release list, the commits, the package list, the search result and the environments
@@ -3527,7 +3525,7 @@ guides/figures/updater_pm_envs.png:
   kind: screenshot
   origin: docs/guides/screenshots/updater_shot.py::main
   recipe: >-
-    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    From the repository root, run CHISURF_SETTINGS_DIR=<scratch>
     PYTHONPATH=docs/guides:. python docs/guides/screenshots/updater_shot.py.
     The page Environments of the package manager.
     The release list, the commits, the package list, the search result and the environments
@@ -3540,7 +3538,7 @@ guides/figures/updater_pm_installed.png:
   kind: screenshot
   origin: docs/guides/screenshots/updater_shot.py::main
   recipe: >-
-    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    From the repository root, run CHISURF_SETTINGS_DIR=<scratch>
     PYTHONPATH=docs/guides:. python docs/guides/screenshots/updater_shot.py.
     Package Manager pressed in the updater: the page Installed Packages.
     The release list, the commits, the package list, the search result and the environments
@@ -3553,7 +3551,7 @@ guides/figures/updater_pm_search_results.png:
   kind: screenshot
   origin: docs/guides/screenshots/updater_shot.py::main
   recipe: >-
-    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    From the repository root, run CHISURF_SETTINGS_DIR=<scratch>
     PYTHONPATH=docs/guides:. python docs/guides/screenshots/updater_shot.py.
     The page Search & Install of the package manager after a search for numpy, the row of version 2.0.1 selected.
     The release list, the commits, the package list, the search result and the environments
@@ -3607,7 +3605,7 @@ guides/figures/107_fret_calculator.png:
   origin: docs/guides/screenshots/tool_windows.py::fret_calculator
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py fret_calculator.
     Guide 107: the HeteroFRET fields and the two distributions.
   pages:
@@ -3628,7 +3626,7 @@ guides/figures/22_trace_browser_handoff.png:
   origin: docs/guides/screenshots/tool_windows.py::trace_browser_handoff
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     trace_browser_handoff. Guide 22: *Intensity trace* of the Trace Browser, opened as a dock beside
     it.
@@ -3640,7 +3638,7 @@ guides/figures/console_inline_plot.png:
   kind: screenshot
   origin: docs/guides/screenshots/guides_56_65.py::_grab_59_console_inline_plot
   recipe: >-
-    From docs/guides/screenshots (arm64 env, QT_QPA_PLATFORM=offscreen) run
+    From docs/guides/screenshots (arm64 env) run
     `python -c "import guides_56_65 as g; g._grab_59_console_inline_plot()"`. It hosts the shell's
     ShellConsole alone at 760x560, runs the one-line pylab sine snippet of the guide, and saves the frame
     with the inline figure under Out[1].
@@ -3662,7 +3660,7 @@ images/settings_fonts.png:
   origin: docs/guides/screenshots/tool_windows.py::settings_fonts
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py settings_fonts. The
     manual's Settings -> Fonts page.
   pages:
@@ -3684,7 +3682,7 @@ reference/file_formats/figures/structure_reader_native.png:
   origin: docs/guides/screenshots/tool_windows.py::reader_structure
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py reader_structure.
     Structure files: the reader after 148L was read.
   pages:
@@ -3695,7 +3693,7 @@ reference/file_formats/figures/tcspc_csv_native.png:
   origin: docs/guides/screenshots/tool_windows.py::reader_csv
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py reader_csv. Decay
     files: the TXT/CSV reader on the IBH sample decay.
   pages:
@@ -3706,7 +3704,7 @@ reference/file_formats/figures/tcspc_sdt_native.png:
   origin: docs/guides/screenshots/tool_windows.py::reader_sdt
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py reader_sdt. Decay
     files: the Becker-SDT reader, the second curve in the preview.
   pages:
@@ -3717,7 +3715,7 @@ guides/figures/notebook_editor.png:
   origin: docs/guides/screenshots/tool_windows.py::notebook_editor
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py notebook_editor.
     Guide 64: a notebook run in the Code Editor.
   pages:
@@ -3728,7 +3726,7 @@ guides/figures/pto_inspector_readable_data.png:
   origin: docs/guides/screenshots/tool_windows.py::pto_inspector
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py pto_inspector. Guide
     63: a wide table scrolled sideways, and an imported decay.
   pages:
@@ -3740,7 +3738,7 @@ guides/figures/pto_inspector_native_curve.png:
   origin: docs/guides/screenshots/tool_windows.py::pto_inspector
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py pto_inspector. Guide
     63: a wide table scrolled sideways, and an imported decay.
   pages:
@@ -3833,7 +3831,7 @@ images/acq_live_decay.png:
   kind: screenshot
   origin: docs/guides/screenshots/guides_56_65.py::_grab_65_live_plots
   recipe: >-
-    From docs/guides/screenshots (arm64 env, QT_QPA_PLATFORM=offscreen, CHISURF_SETTINGS_DIR on a
+    From docs/guides/screenshots (arm64 env, CHISURF_SETTINGS_DIR on a
     scratch folder) run `python -c "import guides_56_65 as g; g._grab_65_live_plots()"`. It streams the
     acquisition simulator (one species, pulsed excitation, 300 000 photons) through the pipeline into
     the live plots, hosted alone at 1000x760, and writes the Decay, Correlation and MCS tabs.
@@ -3845,7 +3843,7 @@ images/acq_live_correlation.png:
   kind: screenshot
   origin: docs/guides/screenshots/guides_56_65.py::_grab_65_live_plots
   recipe: >-
-    From docs/guides/screenshots (arm64 env, QT_QPA_PLATFORM=offscreen, CHISURF_SETTINGS_DIR on a
+    From docs/guides/screenshots (arm64 env, CHISURF_SETTINGS_DIR on a
     scratch folder) run `python -c "import guides_56_65 as g; g._grab_65_live_plots()"`. It streams the
     acquisition simulator (one species, pulsed excitation, 300 000 photons) through the pipeline into
     the live plots, hosted alone at 1000x760, and writes the Decay, Correlation and MCS tabs.
@@ -3857,7 +3855,7 @@ images/acq_live_mcs.png:
   kind: screenshot
   origin: docs/guides/screenshots/guides_56_65.py::_grab_65_live_plots
   recipe: >-
-    From docs/guides/screenshots (arm64 env, QT_QPA_PLATFORM=offscreen, CHISURF_SETTINGS_DIR on a
+    From docs/guides/screenshots (arm64 env, CHISURF_SETTINGS_DIR on a
     scratch folder) run `python -c "import guides_56_65 as g; g._grab_65_live_plots()"`. It streams the
     acquisition simulator (one species, pulsed excitation, 300 000 photons) through the pipeline into
     the live plots, hosted alone at 1000x760, and writes the Decay, Correlation and MCS tabs.
@@ -3869,7 +3867,7 @@ guides/figures/65_acquisition_settings.png:
   kind: screenshot
   origin: docs/guides/screenshots/guides_56_65.py::_grab_65_acquisition_settings
   recipe: >-
-    From docs/guides/screenshots (arm64 env, QT_QPA_PLATFORM=offscreen) run
+    From docs/guides/screenshots (arm64 env) run
     `python -c "import guides_56_65 as g; g._grab_65_acquisition_settings()"`. It opens the native
     settings hub (setup) on a scratch settings folder at 1200x900, picks Acquisition in its sidebar,
     sets the output folder to /data/acquisition, the device type to Simulation and the mode to Pulsed.
@@ -3890,7 +3888,7 @@ guides/figures/ndxplorer_view_menu_rank.png:
   origin: docs/guides/screenshots/ndx_emtk.py::main
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_emtk.py.
   pages:
   - docs/guides/46_ndxplorer.md
@@ -3909,7 +3907,7 @@ images/posterior_graph_structure.png:
   origin: docs/guides/screenshots/guides_39_53.py::_grab_39_structure_whatif
   pages:
   - docs/guides/39_parameter_uncertainty.md
-  recipe: Run `QT_QPA_PLATFORM=offscreen IMP_BFF_GPU=off PYTHONPATH=modules/mmfdb/src:modules/chinet:.:docs/guides
+  recipe: Run `IMP_BFF_GPU=off PYTHONPATH=modules/mmfdb/src:modules/chinet:.:docs/guides
     python docs/guides/screenshots/guides_39_53.py _grab_39_structure_whatif` from the repository root; it builds the
     star-linked global fit of four quadratics `c+a*x**2`, draws the emtk Posterior graph page on its Structure tab, and
     writes this PNG.
@@ -4094,7 +4092,7 @@ guides/figures/65_record_device.png:
   kind: screenshot
   origin: docs/guides/screenshots/guides_56_65.py::_grab_65_record_devices
   recipe: >-
-    From docs/guides/screenshots (arm64 env with libphacq installed, QT_QPA_PLATFORM=offscreen,
+    From docs/guides/screenshots (arm64 env with libphacq installed,
     CHISURF_SETTINGS_DIR on a scratch folder) run `python -c "import guides_56_65 as g;
     g._grab_65_record_devices()"`. The MultiHarp is phacq's replay of a recorded session with the
     real unit (libphacq tests/data/mh150_t3_live.txt), the Sepia II phacq's simulated unit; both
@@ -4107,7 +4105,7 @@ guides/figures/65_record_laser.png:
   kind: screenshot
   origin: docs/guides/screenshots/guides_56_65.py::_grab_65_record_devices
   recipe: >-
-    From docs/guides/screenshots (arm64 env with libphacq installed, QT_QPA_PLATFORM=offscreen,
+    From docs/guides/screenshots (arm64 env with libphacq installed,
     CHISURF_SETTINGS_DIR on a scratch folder) run `python -c "import guides_56_65 as g;
     g._grab_65_record_devices()"`. The MultiHarp is phacq's replay of a recorded session with the
     real unit (libphacq tests/data/mh150_t3_live.txt), the Sepia II phacq's simulated unit; both
@@ -4153,7 +4151,7 @@ guides/figures/115_excitation_windows_donor_only.png:
   origin: docs/guides/screenshots/excitation_windows_shot.py::excitation_windows_donor_only
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py
     excitation_windows_donor_only. Guide 115: the demo without its acceptor pulse.
   pages:
@@ -4166,7 +4164,7 @@ guides/figures/115_excitation_windows_record_alex.png:
   origin: docs/guides/screenshots/excitation_windows_shot.py::record_alex
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/excitation_windows_shot.py. A stored
     µs-ALEX stream (100 µs) replayed in Record with *Alternation period* 60 µs: the warning.
   pages:
@@ -4177,7 +4175,7 @@ guides/figures/115_excitation_windows_burst_selection.png:
   origin: docs/guides/screenshots/excitation_windows_shot.py::burst_selection
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/excitation_windows_shot.py. Burst
     selection previewing the demo with the SPC-130 setup: the warning, the detected windows on
     offer.
@@ -4191,7 +4189,7 @@ guides/figures/65_points_picked.png:
   origin: docs/guides/screenshots/tool_windows.py::points_picked
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py points_picked. Guide
     65: one molecule clicked on the image, the others found by Auto-pick.
   pages:
@@ -4202,7 +4200,7 @@ guides/figures/65_points_running.png:
   origin: docs/guides/screenshots/tool_windows.py::points_running
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py points_running.
     Guide 65: the third of three points being recorded; then the finished sequence.
   pages:
@@ -4215,7 +4213,7 @@ guides/figures/65_points_done.png:
   origin: docs/guides/screenshots/tool_windows.py::points_running
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py points_running.
     Guide 65: the third of three points being recorded; then the finished sequence.
   pages:
@@ -4229,7 +4227,7 @@ guides/figures/65_survey_running.png:
   origin: docs/guides/screenshots/tool_windows.py::survey_running
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py survey_running.
     Guide 65: a survey of 4 x 4 tiles in progress, and finished.
   pages:
@@ -4241,7 +4239,7 @@ guides/figures/65_survey_done.png:
   origin: docs/guides/screenshots/tool_windows.py::survey_running
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py survey_running.
     Guide 65: a survey of 4 x 4 tiles in progress, and finished.
   pages:
@@ -4253,7 +4251,7 @@ guides/figures/fcs_toolbox_regions.png:
   origin: docs/guides/screenshots/tool_windows.py::fcs_regions
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py fcs_regions. Guide
     75: the example with two regions drawn on its count rate.
   pages:
@@ -4264,7 +4262,7 @@ images/settings_theme.png:
   origin: docs/guides/screenshots/tool_windows.py::settings_theme
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py settings_theme. The
     manual's Settings -> Theme page.
   pages:
@@ -4342,7 +4340,7 @@ guides/figures/21_burst_mle_shift_rows.png:
   pages:
   - docs/guides/21_lifetime_from_bursts.md
   recipe: >-
-    QT_QPA_PLATFORM=offscreen python docs/guides/screenshots/guide_21_mle_shifts.py SETTINGS DATA OUT
+    python docs/guides/screenshots/guide_21_mle_shifts.py SETTINGS DATA OUT
     with SETTINGS a settings folder holding the RVZMT150 setup and DATA the owner's
     TP_20261031_DNA_KHM.sptw (DNA13bp_3, Rh110_thick_1, Alexa647_thick_1); the hub in Simple
     mode, DNA13bp_3 handed in, the references proposed, the search, Burst MLE and Fit bursts;
@@ -4400,7 +4398,7 @@ guides/figures/118_h2mm_fold_setting.png:
   - docs/guides/118_alternation_fold.md
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py h2mm_fold. Guide
     118: the settings of H2MM, scrolled to the folding of an alternation.
 
@@ -4450,7 +4448,7 @@ guides/figures/120_burst_ids_details.png:
   - docs/guides/120_pda_histograms.md
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py burst_ids.
     Guide 120: bursts sent to PDA: the tool, the row they are filed under and what it says.
 
@@ -4461,7 +4459,7 @@ guides/figures/120_burst_ids_tooltip.png:
   - docs/guides/120_pda_histograms.md
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py burst_ids.
     Guide 120: bursts sent to PDA: the tool, the row they are filed under and what it says.
 
@@ -4472,7 +4470,7 @@ guides/figures/120_pda_histograms.png:
   - docs/guides/120_pda_histograms.md
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py burst_ids.
     Guide 120: bursts sent to PDA: the tool, the row they are filed under and what it says.
 
@@ -4674,7 +4672,7 @@ guides/figures/40_agent_busy.png:
   - docs/guides/40_ai_assistant.md
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/agent_shot.py busy. Guide 40: a run
     in progress, one message sent while it works and the next one being typed.
 
@@ -4687,7 +4685,7 @@ guides/figures/41_fret_calibration_options.png:
   - docs/guides/41_accurate_fret.md
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py
     fret_calibration_options. Guide 41: what FRET > FRET calibration... offers on this measurement.
 
@@ -4698,7 +4696,7 @@ guides/figures/47_ndx_microtime_histogram.png:
   - docs/guides/47_ndxplorer_bridges.md
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py
     microtime_histogram. Guide 47: the FRET bursts of the simulated ALEX measurement as one
     micro-time decay.
@@ -4722,7 +4720,7 @@ guides/figures/66_alex_advanced_rail.png:
   - docs/guides/66_alex_suite.md
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py alex_suite. Guide
     66: Simple on the demo, then the seven steps of Advanced on its result.
 
@@ -4735,7 +4733,7 @@ guides/figures/66_alex_simple_results.png:
   - docs/guides/66_alex_suite.md
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py alex_suite. Guide
     66: Simple on the demo, then the seven steps of Advanced on its result.
 
@@ -4807,7 +4805,7 @@ guides/figures/lut_reference_decay.png:
   - docs/guides/37_tttr_microtime_lut.md
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/tool_windows.py lut_reference. Guide
     37: the LUT from the decay of a reference dye, when no flat light was recorded.
 
@@ -4818,7 +4816,7 @@ guides/figures/ndxplorer_background_parameters.png:
   - docs/guides/46_ndxplorer.md
   recipe: >-
     From the repository root, with a scratch settings folder and no display
-    (QT_QPA_PLATFORM=offscreen, DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
+    (DISPLAY and WAYLAND_DISPLAY empty): CHISURF_SETTINGS_DIR=$(mktemp
     -d) PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_measured_shot.py
     background_parameters. Guide 46: the background rates ndX took from the measurement, the pointer
     on one of them.

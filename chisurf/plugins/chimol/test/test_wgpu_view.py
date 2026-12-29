@@ -2,8 +2,7 @@
 
 These need a WebGPU adapter, so they skip where there is none. They drive the
 renderer every toolkit-free host draws with -- :class:`CanvasView` on the
-offscreen canvas, the one ChiSurf's emtk surface blits -- where they used to
-drive the Qt widget around the same engine. What they cover is the seam: that
+offscreen canvas, the one ChiSurf's emtk surface blits. What they cover is the seam: that
 the viewer accepts this backend as a renderer, that the camera it reports is the
 camera the offscreen comparison would use, and that the gestures and the chrome
 do what they say.
@@ -39,7 +38,6 @@ class TestFactorySelection:
     def test_without_a_factory_it_is_the_scene_sink(self):
         """A scene-only backend, not a window nobody hosts and not a crash.
 
-        The default was the Qt widget renderer until the Qt host was retired.
         Every host passes its own renderer (the desktop window and ChiSurf's
         emtk surface pass this WebGPU canvas), so a bare ``Viewer()`` -- a
         script, the ray tracer, a scene test -- builds its scene and draws

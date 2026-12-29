@@ -1,4 +1,4 @@
-"""The emtk user editor: rows, fields, edits, drawing, no Qt.
+"""The emtk user editor: rows, fields, edits, drawing, clean start.
 
 Hermetic: the settings folder and the MMFDB database live in a temporary
 directory (``seeded_db.use_folder``), never in ``~/.chisurf``. The tests that need
@@ -1113,7 +1113,7 @@ def test_help_exists_and_its_links_are_live():
     assert draw(app).strings
 
 
-# ── 11. persistence, the status fix, no Qt ──────────────────────────────
+# ── 11. persistence, the status fix, clean start ──────────────────────────────
 
 
 def test_settings_round_trip_restores_the_selection_once_loaded():
@@ -1150,8 +1150,8 @@ def test_a_stale_message_does_not_outlive_the_selection_it_was_about():
     assert model.status_text() == "5 user(s). Signed in as 'admin'."
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("user_editor")
+    result = opens_in_fresh_process("user_editor")
     assert result["ok"], result["output"]

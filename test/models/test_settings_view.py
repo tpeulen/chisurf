@@ -1,4 +1,4 @@
-"""Headless tests for the dict-backed ``SettingsView`` adapter (no Qt required).
+"""Headless tests for the dict-backed ``SettingsView`` adapter.
 
 ``SettingsView`` lets ``AutoForm`` render an arbitrary settings dict: nested
 dicts become collapsible panels, scalars become typed fields, and everything is

@@ -665,8 +665,8 @@ def test_every_spec_guide_and_message_text_is_translated_in_all_five_locales(ui)
         set_locale(previous)
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("ptu_alex_creator")
+    result = opens_in_fresh_process("ptu_alex_creator")
     assert result["ok"], result["output"]

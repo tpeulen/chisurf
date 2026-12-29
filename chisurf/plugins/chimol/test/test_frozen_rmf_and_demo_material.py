@@ -188,11 +188,9 @@ def test_get_area_of_a_selection_is_not_zero_on_a_bare_host():
 # `load` opens a map on every host
 # --------------------------------------------------------------------------- #
 def test_load_routes_a_map_to_load_map_on_a_bare_host(tmp_path):
-    """`load x.mrc` used to feed the MRC bytes to the PDB parser here.
+    """`load x.mrc` opens the map; the MRC bytes never reach the PDB parser.
 
-    The Qt window special-cased map suffixes in its own reader; the
-    toolkit-free window and the page did not, so a dropped or mounted map
-    reported "no coordinates". The command routes it now, for every host.
+    The command routes it, so a dropped or mounted map opens on every host.
     """
     from test_volume import write_mrc
     from toolkit_free import probe

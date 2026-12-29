@@ -143,10 +143,10 @@ class Panel:
 
 
 def test_reference_docstrings_and_non_gui_button_methods_are_not_controls():
-    """The scanner parses code rather than matching comments, tutorial strings or Qt APIs."""
+    """The scanner parses code rather than matching comments, tutorial strings or other APIs."""
     source = '''"""im.button("example")"""
 # im.checkbox("reference", False)
-widget.button("Qt or application method")
+widget.button("application method")
 '''
     assert audit_python(source, "probe.py") == []
     assert _kind("chisurf/plugins/tool/test/gui/app.py") is None

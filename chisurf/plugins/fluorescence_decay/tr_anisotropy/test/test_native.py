@@ -106,16 +106,11 @@ def test_native_preferences_roundtrip_and_stale_inputs_require_reload(tmp_path, 
     assert not chisurf.fits and not chisurf.imported_datasets
 
 
-def test_native_every_step_dialog_and_workflow_without_qt(tmp_path):
+def test_every_step_dialog_and_workflow_runs_in_a_fresh_process(tmp_path):
     model = configured_model(tmp_path)
     state = model.export_preferences()
     script = f"""
-import importlib.abc,sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self,fullname,path=None,target=None):
-        if fullname.split('.')[0] in {{'qtpy','PyQt5','PyQt6','PySide2','PySide6'}}:
-            raise RuntimeError('Qt imported: '+fullname)
-sys.meta_path.insert(0,BlockQt())
+import sys
 from emtk.testing import RecordingPainter
 from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.app import make_app
 app=make_app()

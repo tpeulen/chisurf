@@ -1,19 +1,14 @@
 """The parameter network, as a emtk node graph.
 
-This replaces ``graph_canvas.py``'s ``ParameterGraphCanvas`` -- a hand-painted
-``QWidget`` that drew its own discs, arrows, hit tests and drag handling. The
-graph it draws is the same one: the fits and out-of-fit groups being analysed,
-every parameter they own, and the links between parameters that make a global
-fit global.
+The graph holds the fits and out-of-fit groups being analysed, every parameter
+they own, and the links between parameters that make a global fit global.
 
 Why a node editor rather than a diagram
 ---------------------------------------
-The old canvas drew *marks*: a disc per node, a curve per edge, and a hand-rolled
-hit test to find out which one the pointer was on. That is a node editor with
-the parts that make one usable left out -- no pan, no zoom, no box select, no
-sticking, and a link made by dragging one disc onto another with no pin to aim
-at. Expressing the graph in :mod:`emtk.nodes` gets all of that, and the
-per-node body gets somewhere to put a parameter's actual value.
+A diagram draws *marks*: a disc per node and a curve per edge. Expressing the
+graph in :mod:`emtk.nodes` gives pan, zoom, box select, sticking and a pin to
+aim a link at, and the per-node body has somewhere to put a parameter's actual
+value.
 
 The three kinds of edge, which are three different claims
 ---------------------------------------------------------

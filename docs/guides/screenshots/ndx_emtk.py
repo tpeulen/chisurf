@@ -1,12 +1,11 @@
 """Drive ndX -- the emtk app -- for guide screenshots, without a window.
 
-ndX's GUI is the emtk app (:class:`ndxplorer.app.frame.NdxApp`); its Qt window
-was deleted. A grab builds the app through ndX's own capture driver
+ndX's GUI is the emtk app (:class:`ndxplorer.app.frame.NdxApp`). A grab builds
+the app through ndX's own capture driver
 (:class:`ndxplorer.app.capture.Replay`), which draws every frame with emtk's
 PIL painter, replays the parity-scenario steps (``axis``, ``trigger``,
 ``canvas_click``, ``click``, ``capture`` ...) and photographs the window, a
-dock or a menu. Nothing here imports Qt, and nothing is written into the data a
-grab opens.
+dock or a menu. Nothing is written into the data a grab opens.
 """
 
 from __future__ import annotations

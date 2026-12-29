@@ -15,8 +15,7 @@ tables:
 A note on how the sweep itself misled twice, which is why these tests assert what
 they do. A scene signature counting only *vertices* reported every colour button
 as having no effect — a recolour changes no geometry. And ``button_plane``
-reported no effect under offscreen Qt, where there is no GL context at all; with a
-real window it drew, far too much of it.
+reports no effect where nothing is rendered; with a real frame it draws.
 """
 
 from __future__ import annotations

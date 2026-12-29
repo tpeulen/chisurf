@@ -649,7 +649,7 @@ def test_the_flow_works_in_the_small_window_too(app, measurement):
     assert app.model.files == [] and not app.model.has_results()
 
 
-# -- the guide's targets, both window sizes, no Qt, tooltips ------------------------------------------------------------ #
+# -- the guide's targets, both window sizes, clean start, tooltips ------------------------------------------------------------ #
 
 
 def test_every_guide_target_is_drawn_in_the_small_window(app, measurement):
@@ -676,10 +676,10 @@ def test_draws_empty_and_populated(app, measurement, size):
     )
 
 
-def test_importing_and_drawing_the_app_pulls_in_no_qt():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("burst_irf_bg")
+    result = opens_in_fresh_process("burst_irf_bg")
     assert result["ok"], result["output"]
 
 

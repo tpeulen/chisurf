@@ -629,7 +629,7 @@ def test_the_imaging_hub_drives_the_tool(files):
     app.close()
 
 
-# ── 7. static: spec, Qt-free, tooltips, layout ──────────────────────────────────────────────── #
+# ── 7. static: spec, clean start, tooltips, layout ──────────────────────────────────────────────── #
 
 
 def _labels(sections):
@@ -693,8 +693,8 @@ def test_every_spec_attribute_and_action_exists_on_the_model():
     ]
 
 
-def test_the_port_is_qt_free():
-    C.qt_free("img_pixel_mle")
+def test_the_window_opens_in_a_fresh_process():
+    C.opens_in_fresh_process("img_pixel_mle")
 
 
 def test_every_control_has_a_tooltip(app, drv, files):

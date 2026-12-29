@@ -489,7 +489,7 @@ def test_idle_controls_are_greyed_not_misleading(world):
     assert not model.enabled("clear_log") and not model.enabled("save_log")
 
 
-def test_the_native_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    assert qt_free("hydropro")["ok"] is True
+    assert opens_in_fresh_process("hydropro")["ok"] is True

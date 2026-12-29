@@ -1,7 +1,7 @@
 """The fit controller's sampler settings model, apart from any widget.
 
 The controls are rendered from ``fitting_controls.view.json`` by the emtk shell; what these
-pin is the Qt-free :class:`~chisurf.core.fitting.optimization_settings.OptimizationSettingsModel`
+pin is the :class:`~chisurf.core.fitting.optimization_settings.OptimizationSettingsModel`
 behind them: each sampler keeps its own settings, the selectors come from the sampler registry,
 and what the run is told is what was set.
 """

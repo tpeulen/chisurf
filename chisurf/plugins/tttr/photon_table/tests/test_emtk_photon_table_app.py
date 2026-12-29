@@ -1,4 +1,4 @@
-"""The native Photon Table: rows, summary, actions, errors, drawing, no Qt import.
+"""The native Photon Table: rows, summary, actions, errors, drawing, clean start.
 
 Hermetic: the settings folder is a temporary one, the data is a private copy of
 ``test/data/tttr/BH/132/BH_SPC132.spc`` (183,657 photons on routing channels 0, 1, 8 and 9).
@@ -600,7 +600,7 @@ def test_help_exists_and_draws():
     assert draw(app).strings
 
 
-# ── 6. persistence, no Qt import ───────────────────────────────────────────────
+# ── 6. persistence, clean start ───────────────────────────────────────────────
 
 
 def test_settings_round_trip(sample):
@@ -617,10 +617,10 @@ def test_settings_round_trip(sample):
     assert other.model.rows_per_page == 20_000
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("photon_table")
+    result = opens_in_fresh_process("photon_table")
     assert result["ok"], result["output"]
 
 

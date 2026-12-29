@@ -425,7 +425,7 @@ def test_the_error_pane_is_only_there_for_a_failed_check():
     assert app._error_editor.text == "Traceback\nImportError: foo\nline A\nline B"
 
 
-# -- spec, tooltips, no Qt, settings --------------------------------------------------------------------------------- #
+# -- spec, tooltips, clean start, settings --------------------------------------------------------------------------------- #
 
 
 def test_every_spec_attribute_call_and_action_exists_on_the_model():
@@ -466,10 +466,10 @@ def test_every_control_has_a_tooltip():
     } or inventory["controls"]
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("plugin_check")
+    result = opens_in_fresh_process("plugin_check")
     assert result["ok"], result["output"]
 
 

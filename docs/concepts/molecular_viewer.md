@@ -20,8 +20,8 @@ computes no photophysics.
 Chimol borrows deliberately. Its **command language, selection algebra and representation model follow PyMOL**
 (`show sticks, sele`, `select resi 54`, `png`), so PyMOL scripts and habits largely carry over. Its handling of volumes,
 surfaces and large assemblies follows UCSF ChimeraX. The interface is drawn inside the viewport rather than assembled
-from toolkit widgets, and the renderer targets WebGPU, which lets one renderer sit behind several hosts (a Qt widget, a
-toolkit-free desktop window, a browser canvas).
+from toolkit widgets, and the renderer targets WebGPU, which lets one renderer sit behind several hosts (a ChiSurf
+window, a desktop window of its own, a browser canvas).
 
 ## What it is for, and not for
 

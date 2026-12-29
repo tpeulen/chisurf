@@ -10,7 +10,7 @@ nothing else; the in-tree plugins are ordinary plugins. What is pinned:
   a second command object does not double its menu rows;
 * the registry keeps the *first* owner of a name (core outranks a plugin);
 * ``CHIMOL_PLUGINS=none`` loads nothing; a name list loads only those;
-* the browser zip ships every ``BUILTIN`` package and no ``hosts/qt``.
+* the browser zip ships every ``BUILTIN`` package and no desktop host.
 """
 
 from __future__ import annotations
@@ -279,12 +279,11 @@ def browser_zip(tmp_path_factory):
 
 
 @pytest.mark.slow
-def test_the_browser_zip_ships_the_builtin_plugins_and_no_qt(browser_zip):
+def test_the_browser_zip_ships_the_builtin_plugins_and_no_desktop_host(browser_zip):
     names = browser_zip.namelist()
     for ref in BUILTIN:
         pkg = ref.partition(":")[0].replace(".", "/")
         assert f"{pkg}/__init__.py" in names, f"{pkg} is not in the zip"
-    assert not [n for n in names if n.startswith("chimol/hosts/qt/")]
     assert not [n for n in names if n.startswith("chimol/hosts/native/")]
     assert "chimol/plugins/api.py" in names
 

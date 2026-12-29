@@ -1,19 +1,10 @@
 """The beam path, drawn by emtk: nodes with their spectra inside them.
 
-This replaces the `QGraphicsProxyWidget` node bodies in ``node_types.py``. The
-old arrangement put a real ``QWidget`` -- a combo, a line edit, a plot
--- inside every node, which is why that module contains a function that patches
-``QComboBox.showPopup`` to force an opaque background, another that walks up
-from a proxy through the scene to a view to a parent to find something with a
-``propagate_graph`` method, and a "hack to trigger node resize" that reaches
-into the node item's private ``_build_path``. None of those are bugs in that
-code; they are what embedding widgets in a scene costs.
-
-Immediate mode has none of it. A node body is a function of the node's config,
-called while the node is open. There is no proxy to cross, so an edit reports
-itself by returning ``True``; there is nothing to resize, because the node is
-measured from what was drawn; and a popup is drawn by the same painter as
-everything else, so it cannot be transparent against its own background.
+A node body is a function of the node's config, called while the node is open.
+An edit reports itself by returning ``True``; there is nothing to resize,
+because the node is measured from what was drawn; and a popup is drawn by the
+same painter as everything else, so it is never transparent against its own
+background.
 
 The three-layer spectrum
 ------------------------

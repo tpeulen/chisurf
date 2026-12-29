@@ -135,13 +135,13 @@ def window():
     shared.set_message_callback(lambda _m: None)
     shared.set_error_callback(errors.append)
 
-    yield win, shared, errors, None
+    yield win, shared, errors
     win.close()
 
 
 def test_each_demo_starts_from_a_clean_viewer(window):
     """Otherwise the seventh demo shows a pile of seven molecules."""
-    win, _shared, _errors, qapp = window
+    win, _shared, _errors = window
     for key, _t, _d in DEMOS[:3]:
         win.run_demo(key)
         for _ in range(25):
@@ -159,12 +159,9 @@ def _menubar_of(win):
 def _demo_menu_of(win):
     """The Demo menu as the *viewer* holds it, or ``None``.
 
-    Read from the internal GUI rather than from ``win.menuBar()``: the Qt bar
-    was retired -- on macOS Qt moves it to the system bar at the top of the
-    screen, nowhere near the 3-D view, and a browser host has no Qt at all --
-    and the menus are now drawn in the viewport from the same ``MENU_BAR``
-    table. The property being tested is unchanged: a menu that was built but
-    never handed to the bar is a menu the user cannot open.
+    The menus are drawn in the viewport from the ``MENU_BAR`` table, so they are
+    read from the internal GUI. A menu that was built but never handed to the
+    bar is a menu the user cannot open.
     """
     for title, entries in _menubar_of(win):
         if "Demo" in str(title):
@@ -182,13 +179,13 @@ def test_the_demo_menu_is_on_the_menu_bar(window):
     of the bar without being on it. Reading what the bar was actually *given*
     is what distinguishes the two.
     """
-    win, _shared, _errors, _qapp = window
+    win, _shared, _errors = window
     titles = [str(title) for title, _entries in _menubar_of(win)]
     assert _demo_menu_of(win) is not None, titles
 
 
 def test_every_demo_has_a_menu_entry(window):
-    win, _shared, _errors, _qapp = window
+    win, _shared, _errors = window
     entries = _demo_menu_of(win)
     assert entries is not None, "no Demo menu on the viewport menu bar"
 
@@ -231,7 +228,7 @@ def test_the_demo_menu_comes_from_the_menu_bar_and_appears_once(window):
 
 def test_script_text_runs_line_by_line(window):
     """The editor, the Demo menu and `@file` all go through this one path."""
-    win, _shared, errors, qapp = window
+    win, _shared, errors = window
     win.run_script_text("# a comment\n\nload " + resolve_structure("148l.pdb") + "\nshow cartoon\n")
     for _ in range(25):
         process_events()
@@ -244,7 +241,7 @@ def test_script_text_runs_line_by_line(window):
 # --------------------------------------------------------------------------- #
 @pytest.fixture
 def trajectory(window):
-    win, shared, errors, qapp = window
+    win, shared, errors = window
     if not (_TRAJECTORY.exists() and _TOPOLOGY.exists()):
         pytest.skip("no trajectory fixture")
     win.load_structure_from_path(_TOPOLOGY)
@@ -254,7 +251,7 @@ def trajectory(window):
     for _ in range(30):
         process_events()
     errors.clear()
-    return win, shared, errors, qapp
+    return win, shared, errors
 
 
 def _frames(viewer):
@@ -263,7 +260,7 @@ def _frames(viewer):
 
 
 def test_count_states_reports_the_trajectory_length(trajectory):
-    win, shared, _errors, _qapp = trajectory
+    win, shared, _errors = trajectory
     assert shared.count_states("all") == _frames(win.viewer).shape[0] > 1
 
 
@@ -281,7 +278,7 @@ def test_the_trajectory_topology_is_read(trajectory):
     if it cleared or replaced the atom array while doing so the degradation
     would be identical and just as quiet.
     """
-    win, _shared, _errors, _qapp = trajectory
+    win, _shared, _errors = trajectory
     state = win.viewer.objects[win.viewer.get_active_object_id()].state
     assert state.atoms is not None, "the topology was dropped at load"
     assert len(state.atoms) == np.asarray(state.frames_raw).shape[1]
@@ -296,7 +293,7 @@ def test_the_cartoon_is_whole_rather_than_fragmented(trajectory):
     That drew ~340 disconnected pieces instead of one ribbon per chain, and is
     what "cartoons do not work on trajectories" actually was.
     """
-    win, shared, _errors, qapp = trajectory
+    win, shared, _errors = trajectory
     shared.do("hide everything")
     shared.do("show cartoon, polymer")
     for _ in range(20):
@@ -307,19 +304,19 @@ def test_the_cartoon_is_whole_rather_than_fragmented(trajectory):
 
 def test_a_selection_resolves_on_a_trajectory(trajectory):
     """`intra_fit polymer` needs this, and it silently matched nothing before."""
-    win, shared, _errors, _qapp = trajectory
+    win, shared, _errors = trajectory
     _obj, _name, mask = shared._resolve_selection_to_atom_mask(win.viewer, "polymer")
     assert int(np.asarray(mask, dtype=bool).sum()) > 1000
 
 
 def test_count_states_reports_the_length(trajectory):
-    win, shared, _errors, _qapp = trajectory
+    win, shared, _errors = trajectory
     assert shared.count_states("all") > 1
 
 
 def test_intra_fit_removes_the_rigid_body_drift(trajectory):
     """The whole point: the centroid stops wandering."""
-    win, shared, errors, qapp = trajectory
+    win, shared, errors = trajectory
 
     def drift(frames):
         centres = frames.mean(axis=1)
@@ -337,7 +334,7 @@ def test_intra_fit_removes_the_rigid_body_drift(trajectory):
 
 def test_intra_fit_is_rigid(trajectory):
     """A superposition, not a deformation: internal distances cannot change."""
-    win, shared, _errors, qapp = trajectory
+    win, shared, _errors = trajectory
     before = _frames(win.viewer)[10]
     reference = np.linalg.norm(before[1:200] - before[0], axis=1)
 
@@ -349,7 +346,7 @@ def test_intra_fit_is_rigid(trajectory):
 
 
 def test_intra_rms_measures_without_moving_anything(trajectory):
-    win, shared, _errors, _qapp = trajectory
+    win, shared, _errors = trajectory
     before = _frames(win.viewer).copy()
     values = shared.intra_rms("all", "1")
     assert len(values) == before.shape[0]
@@ -361,7 +358,7 @@ def test_fitting_does_not_change_the_rms(trajectory):
     """Because the RMS is already the best-fit one: `intra_rms` fits internally
     to measure. If fitting changed it, one of the two would be wrong.
     """
-    win, shared, _errors, qapp = trajectory
+    win, shared, _errors = trajectory
     before = shared.intra_rms("all", "1")
     shared.do("intra_fit all, 1")
     for _ in range(20):
@@ -371,7 +368,7 @@ def test_fitting_does_not_change_the_rms(trajectory):
 
 
 def test_intra_fit_on_a_single_state_object_says_so(window):
-    win, shared, errors, qapp = window
+    win, shared, errors = window
     win.run_demo("cartoon")
     for _ in range(25):
         process_events()
@@ -384,7 +381,7 @@ def test_intra_fit_on_a_single_state_object_says_so(window):
 
 def test_get_state_is_one_based(trajectory):
     """PyMOL's states are 1-based; the viewer's frames are 0-based."""
-    win, shared, _errors, qapp = trajectory
+    win, shared, _errors = trajectory
     shared.do("frame 1")
     for _ in range(10):
         process_events()

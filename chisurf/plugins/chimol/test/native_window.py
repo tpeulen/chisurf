@@ -7,13 +7,8 @@ ChiSurf shows chimol through
 blitted onto an emtk surface by ``chisurf.plugins.chimol.app``), and the
 browser and ``python -m chimol`` build the same thing. So the window a test
 drives is that one: the same ``HeadlessViewer``, the same ``Cmd`` wired to the
-in-viewport prompt, the same chrome, with no toolkit in the process.
-
-Why in-process works
---------------------
-``ChimolApp`` builds a ``HeadlessViewer`` whatever was imported first (chimol
-``36d8739``), so a test module here no longer needs the child process that
-:mod:`.toolkit_free` uses for the "Qt must be unimportable" proofs.
+in-viewport prompt, the same chrome, in the process of the test
+(:mod:`.toolkit_free` runs the same thing in a child process).
 
 Use
 ---
@@ -41,8 +36,7 @@ PDB_148L = PDB_DIR / "148l.pdb"
 PDB_1RTD = PDB_DIR / "1rtd.pdb"
 
 
-#: Every live window, so :func:`process_events` can draw them all -- what a
-#: test used to get from ``QApplication.processEvents``.
+#: Every live window, so :func:`process_events` can draw them all.
 _LIVE: weakref.WeakSet[NativeWindow] = weakref.WeakSet()
 
 #: Windows opened since :func:`take_opened` was last asked.
@@ -59,10 +53,9 @@ def take_opened() -> list[weakref.ref[NativeWindow]]:
 def process_events(frames: int = 1) -> None:
     """Draw *frames* frames on every live window.
 
-    The toolkit-free host has no event queue to drain: a command applies at
-    once and a frame is drawn when asked for. So the one thing a pumped
-    ``QApplication`` still did for a test -- render, so that what a frame
-    computes (the scene, the chrome, the readouts) is current -- is this.
+    There is no event queue to drain: a command applies at once and a frame is
+    drawn when asked for. This renders, so that what a frame computes (the
+    scene, the chrome, the readouts) is current.
     """
     for window in list(_LIVE):
         window.pump(frames)
@@ -121,7 +114,7 @@ class NativeWindow:
         _LIVE.add(self)
         _OPENED.append(weakref.ref(self))
 
-    # -- what the Qt window called these -------------------------------------
+    # -- what a user does ----------------------------------------------------
 
     def load_structure_from_path(self, path, *, name: str | None = None) -> str:
         """Load *path* as an object, through the host the commands use."""
@@ -169,9 +162,7 @@ class NativeWindow:
         """Open the in-viewport panel *key* and return it.
 
         Through the panel registry, the one way every host opens a panel
-        (``density_panel on`` and its siblings end there). The Qt window kept a
-        few panels' models as attributes of its own (``volume_panel``); here the
-        panel holds its model, as on every other host.
+        (``density_panel on`` and its siblings end there). The panel holds its model.
         """
         self.cmd.panels.toggle(self.cmd, key, "on")
         self.pump()

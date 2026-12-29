@@ -2,9 +2,8 @@
 
 This is the contract every backend relies on and none of them can check for
 itself: float32 attributes, uint32 indices, C-contiguous, in-range, finite. The
-Qt backend used to coerce each array at upload time, so the guarantee lived in
-one backend rather than in the scene, and a second backend had no way to know
-what it was being handed.
+guarantee belongs to the scene: a backend that coerced each array at upload time
+would keep it to itself, and the next backend could not know what it is handed.
 """
 
 from __future__ import annotations

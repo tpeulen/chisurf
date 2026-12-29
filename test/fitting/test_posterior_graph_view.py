@@ -3,7 +3,7 @@
 A global fit's structure was reported only as text, and the questions it answers
 -- which dataset constrains which parameter, whether the fit separates, which
 parameters are really one measurement -- are the ones text answers worst. These
-tests pin the *render data*: the layout is Qt-free and deterministic, so the
+tests pin the *render data*: the layout is deterministic, so the
 things that go wrong in a picture (colliding labels, ambiguous names, edges
 drawn through nodes) are assertable here rather than only visible in a screenshot.
 """

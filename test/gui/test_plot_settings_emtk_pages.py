@@ -1,4 +1,4 @@
-"""Distribution, parameter scan and 2D residual pages: Qt-free, settings drawn by emtk.
+"""Distribution, parameter scan and 2D residual pages: settings drawn by emtk.
 
 Each page is a plain object; its *Plot settings* are a view spec drawn by
 ``emtk.view_form`` over the page. These drive the settings the way the form
@@ -31,13 +31,6 @@ def _draw_settings(page, width=440.0, height=640.0):
     return set(page.settings_form.rects)
 
 
-def _no_qt(module) -> None:
-    import inspect
-
-    source = inspect.getsource(module)
-    assert "QtWidgets" not in source and "QtCore" not in source and "qtpy" not in source
-
-
 @pytest.fixture
 def quadratic_fit():
     import chisurf.core.data
@@ -62,7 +55,6 @@ def quadratic_fit():
 def test_the_parameter_scan_settings_drive_the_scan(quadratic_fit):
     import chisurf.emtk.fit_pages.pages.parameter_scan.parameter_scan as module
 
-    _no_qt(module)
     page = module.ParameterScanPlot(quadratic_fit)
     assert page.parameter_names() and page.parameter_name in page.parameter_names()
     fields = _draw_settings(page)
@@ -96,7 +88,6 @@ def test_the_parameter_scan_settings_drive_the_scan(quadratic_fit):
 def test_the_distribution_options_are_a_generated_form():
     import chisurf.emtk.fit_pages.pages.distribution as module
 
-    _no_qt(module)
     data = {
         "attribute": "fit",
         "accessor_kwargs": {"sort": False},
@@ -147,7 +138,6 @@ def test_the_residual_2d_settings_follow_the_image():
     from chisurf.core.models.grid_images import get_grid_residual_image
     from test.gui.test_ics_model_editor import _make_ics_fit
 
-    _no_qt(module)
     fit = _make_ics_fit(n_lags=3)
     fit.model.update()
     page = module.Residual2DPlot(

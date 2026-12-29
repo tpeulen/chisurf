@@ -166,7 +166,6 @@ _NOT_ON_PYPI = {
 
 #: Distribution spellings that differ between conda and PyPI.
 _PYPI_NAMES = {
-    "pyqt": "pyqt5",
     "pytables": "tables",
     "msgpack-python": "msgpack",
     "wgpu-py": "wgpu",

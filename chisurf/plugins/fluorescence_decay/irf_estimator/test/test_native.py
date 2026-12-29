@@ -78,14 +78,9 @@ def test_native_async_estimation_and_plot_mouse():
     assert "Intensity:" in app.pointer_text  # the pointer readout: "Time: x ns, Intensity: y"
 
 
-def test_native_surface_workflow_imports_no_qt(tmp_path):
+def test_the_surface_workflow_runs_in_a_fresh_process(tmp_path):
     script = f"""
-import importlib.abc, sys, numpy as np
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {{'qtpy','PyQt5','PyQt6','PySide2','PySide6'}}:
-            raise RuntimeError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
+import sys, numpy as np
 from emtk.testing import RecordingPainter
 from chisurf.plugins.fluorescence_decay.irf_estimator.gui.app import make_app
 from chisurf.core.data import DataCurve

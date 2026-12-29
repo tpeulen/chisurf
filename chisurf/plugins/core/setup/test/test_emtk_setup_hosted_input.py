@@ -168,7 +168,7 @@ def test_typing_an_output_folder_stores_it_at_once(acq, tmp_path):
     assert saved and saved[-1]["output_path"] == str(tmp_path / "runs")
 
 
-def test_typing_a_chunk_size_stores_it_and_it_is_limited_to_the_qt_range(acq):
+def test_typing_a_chunk_size_stores_it_and_it_is_limited_to_its_range(acq):
     hub, model, saved = acq
     child_type(hub, "chunk_size", "20000")
     assert model.config["chunk_size"] == 20000

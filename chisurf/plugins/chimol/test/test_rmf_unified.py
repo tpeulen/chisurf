@@ -54,7 +54,7 @@ def single(tmp_path_factory):
     return path, info
 
 
-def _load(path, qt_app=None):
+def _load(path):
     """Load a file the way the window does and return the viewer."""
     _structure, payload = load_structure_payload(Path(path))
     view = native_viewer()

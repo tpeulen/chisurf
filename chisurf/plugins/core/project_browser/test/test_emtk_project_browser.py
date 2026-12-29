@@ -296,15 +296,10 @@ def test_settings_round_trip(db):
         other.close()
 
 
-# 6/7. no Qt, tooltips
-def test_port_is_qt_free(tmp_path):
+# 6/7. clean start, tooltips
+def test_the_window_opens_in_a_fresh_process(tmp_path):
     script = """
-import importlib.abc, sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'}:
-            raise RuntimeError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
+import sys
 from test.gui.emtk_port_parity import build_emtk_app, draw_app
 app = build_emtk_app('project_browser')
 try:
@@ -313,7 +308,7 @@ try:
 finally:
     app.close()
 """
-    settings = tmp_path / "qt-free-settings"
+    settings = tmp_path / "fresh-settings"
     settings.mkdir()
     env = dict(os.environ, CHISURF_SETTINGS_DIR=str(settings), MMFDB_SETTINGS_DIR=str(settings))
     result = subprocess.run(

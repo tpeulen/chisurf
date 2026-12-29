@@ -1,18 +1,15 @@
-"""Open and Save are the **in-viewport file dialog** -- every host, no Qt.
+"""Open and Save are the **in-viewport file dialog** -- on every host.
 
-The hosts that could show a file chooser each had a different answer -- Qt
-on the desktop, the operating system's own panels on the toolkit-free host
-(``osascript``/``zenity``, removed once this landed), and *nothing* in a
-browser, where a page cannot spawn a process at all. The dialog is now one
-code path drawn by the same engine that draws the menus (a port of the
+A page in a browser cannot open a file chooser of the operating system. So
+the dialog is one code path for every host, drawn by the same engine that
+draws the menus (a port of the
 L2DFileDialog interaction model; the annotated reference lives in the
 chisurf checkout's ``junk/``): folders left, files right, ".." goes up, a
 single click selects, a double click enters or takes, a read-only line
 carries the path, Cancel / Choose at the bottom, a red error when Choose
 runs with nothing chosen.
 
-What is pinned here, in the toolkit-free subprocess probe (Qt
-**unimportable** in the child):
+What is pinned here, in a child process (:mod:`.toolkit_free`):
 
 * the dialog model: filtering, navigation, the save-name default
   extension, the choose/cancel contract;
@@ -179,7 +176,7 @@ def test_open_save_and_render_through_the_dialog():
     from pathlib import Path
 
     out = Path(tempfile.mkdtemp(prefix="fdlg-test-")) / "shot.png"
-    m = probe(_DRIVE.format(start=str(_PDB_DIR), out=str(out)), block_qt=True)
+    m = probe(_DRIVE.format(start=str(_PDB_DIR), out=str(out)))
     assert m["visible"] == "True"
     assert "148l" in m["files"]
     assert m["loaded"] == "True", "the double click did not load the file"
@@ -291,9 +288,9 @@ def test_keys_scrollbars_and_save_typing():
     nothing because the dialog declined them in open mode and let the bare
     TextField take them in save mode (Enter then went nowhere); the
     scrollbar was a 3-pixel strip that could not be dragged. All of it is
-    pinned here through the renderer's real input paths, Qt unimportable.
+    pinned here through the renderer's real input paths.
     """
-    m = probe(_KEYS_DRIVE, block_qt=True)
+    m = probe(_KEYS_DRIVE)
     assert m["focused"] == "True", "a press did not give the dialog the keys"
     assert m["nav"] == "file04.pdb", "arrow navigation did not move the selection"
     assert m["paged"].startswith("file"), "page-down did not page"
@@ -380,7 +377,7 @@ def test_dialog_changes_reach_the_picture_not_just_the_model():
     the quad array must CHANGE, which model-level assertions cannot see
     (the round-16 lesson, one port later).
     """
-    m = probe(_PICTURE_DRIVE, block_qt=True)
+    m = probe(_PICTURE_DRIVE)
     assert m["key_moves_picture"] == "True", "a key did not repaint the dialog"
     assert m["wheel_moves_picture"] == "True", "the wheel did not repaint"
     assert int(m["drag_scrolled"]) > 0, "the thumb drag did not scroll"
@@ -390,16 +387,14 @@ def test_dialog_changes_reach_the_picture_not_just_the_model():
 def test_every_host_wires_the_same_two_prompts():
     """Open and Save reach one dialog, wired one way, on every host.
 
-    The browser had to draw its own (nothing in a page may spawn a process),
-    the toolkit-free window drew the same one, and the (since retired) Qt shell
-    called ``QFileDialog`` -- so the chooser depended on how the viewer had been
-    started. The two hooks come from `ui/dialogs/prompts.py` now, and this is
-    what says every host still uses them.
+    The chooser must not depend on how the viewer was started. The two hooks
+    come from `ui/dialogs/prompts.py`, and this is what says every host uses
+    them.
     """
     import inspect
 
     from chimol.hosts.native.app import ChimolApp
-    from chimol.hosts.web.page import Page  # noqa: F401 - import proves Qt-free
+    from chimol.hosts.web.page import Page
     from chimol.ui.dialogs.prompts import file_prompt, open_structure_dialog
 
     for source in (

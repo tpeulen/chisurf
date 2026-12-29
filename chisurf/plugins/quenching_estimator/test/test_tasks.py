@@ -1,7 +1,7 @@
 """Long-running work: one mechanism, observable and cooperatively cancelable.
 
 `LAY-07` recorded three unrelated mechanisms — a thread pool in the web backend,
-a blocking call in the CLI, a `QProgressDialog` in the GUI — none of which could
+a blocking call in the CLI, a progress dialog in the GUI — none of which could
 be observed or stopped from outside.
 
 These tests hold two things in place. First, the **contract** matches

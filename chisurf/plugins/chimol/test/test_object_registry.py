@@ -3,19 +3,12 @@
 The architecture, and why it needed one
 ---------------------------------------
 Everything on screen is a view of one list: the object panel, the sequence
-strip, the density controls, the hierarchy, the Qt window's list, the browser's.
-That list was a bare ``OrderedDict`` on the viewer, mutated by six of the
-viewer's own methods and by two other modules reaching in, and it announced
-nothing at all.
-
-So each view was kept in step by whoever remembered. The loader called the host,
-the Qt window called itself from four places it happened to think of, and the
-commands that make an object without loading a file -- ``load_map``,
-``molmap``, ``create``, ``delete`` -- called nobody. A density map therefore
-never appeared in the object list on any host; with no row it could not be made
-active; and the density panel, which edits "the active object's map", could not
-be pointed back at the first of two maps. Three reported symptoms, one missing
-signal.
+strip, the density controls, the hierarchy, the browser's. A list that announces
+nothing leaves each view to whoever remembers to refresh it: the commands that
+make an object without loading a file -- ``load_map``, ``molmap``, ``create``,
+``delete`` -- would call nobody, a density map would have no row, could not be
+made active, and the density panel, which edits "the active object's map", could
+not be pointed back at the first of two maps.
 
 The fix is not another call site. It is
 :class:`~chimol.core.model.objects.ObjectRegistry`: the list counts its
@@ -179,8 +172,7 @@ def test_every_host_consumes_the_registry():
     Checked by reading the source, deliberately: the browser host cannot be
     constructed here, and the property that matters is that no host is left
     keeping the list in step by hand. The hosts are *discovered* -- every
-    package under ``chimol/hosts`` -- not listed, so a retired host (the Qt
-    window went in October) does not fail this and a new one is not missed. A
+    package under ``chimol/hosts`` -- not listed, so a new one is not missed. A
     host that is a subclass of another (the notebook page is the web page)
     consumes through it.
     """
@@ -298,8 +290,7 @@ def measured_measurements():
 def test_a_measurement_is_listed_as_an_object(measured_measurements):
     """A `distance` has a name, a row and an on/off switch -- it is an object.
 
-    The Qt window listed them; the toolkit-free window and the browser did not,
-    so a measurement could be made there and never seen again.
+    Without a row a measurement could be made and never found again.
     """
     assert measured_measurements["errors"] == "none"
     assert "d1" in measured_measurements["rows"].split(",")

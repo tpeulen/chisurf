@@ -1,4 +1,4 @@
-"""Guide 10: the Anisotropy Wizard on its built-in example (headless emtk, no Qt).
+"""Guide 10: the Anisotropy Wizard on its built-in example (headless emtk).
 
 Presses **Load example** (four simulated VV/VH text decays: one 4 ns lifetime, one 2 ns rotation,
 r0 0.38), then **Load / reload data**, and writes three steps of the wizard to

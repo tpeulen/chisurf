@@ -26,13 +26,8 @@ def finish(app):
     assert not app.job.error, app.job.error
 
 
-def test_populated_native_frame_without_qt():
+def test_a_populated_frame_draws_in_a_fresh_process():
     code = """
-import sys
-class BlockQt:
-    def find_spec(self,fullname,path=None,target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:raise ImportError('Qt forbidden: '+fullname)
-sys.meta_path.insert(0,BlockQt())
 import numpy as np
 from emtk.testing import RecordingPainter
 from chisurf.plugins.microscopy.psf_determination.gui.app import make_app
@@ -49,7 +44,6 @@ for size in [(900,650),(1200,800)]:
     app.draw(painter,0,0,*size)
     assert any(call[0] == "image" for call in painter.calls)
     assert 'Data' in painter.strings  # the stack comes from the Data dock's workspace input
-assert 'qtpy' not in sys.modules
 """
     result = subprocess.run(
         [sys.executable, "-c", code], text=True, capture_output=True, env=os.environ.copy()

@@ -1,10 +1,9 @@
-"""Guard: nothing shipped imports Qt (the end of the Qt retirement).
+"""Guard: nothing imports Qt, and nothing imports pyqtgraph.
 
 The ChiSurf window is the emtk shell (:mod:`chisurf.emtk.main_app`) and every plugin is an
-emtk app; ``qtpy`` / ``PyQt`` / ``PySide`` are not dependencies any more. So an import of a
-Qt binding anywhere under ``chisurf/`` -- or of emtk's and rendercanvas's Qt hosts, or of
-pytest-qt -- is a defect. There is no allow-list: the plugin allow-list that tracked the
-retirement (505 entries at its start) reached zero and was deleted with the Qt shell.
+emtk app; ``qtpy`` / ``PyQt`` / ``PySide`` are not dependencies. So an import of a Qt binding
+anywhere under ``chisurf/`` or ``test/`` -- or of a Qt host of emtk or rendercanvas, of pytest-qt
+or of pyqtgraph -- is a defect. There is no allow-list, and no other test repeats this check.
 
 Lazy imports count (any indentation): a function that imports Qt fails on the user's machine
 when it runs, which is later and harder to find than at import.
@@ -16,7 +15,7 @@ import pathlib
 import re
 
 _ROOT = pathlib.Path(__file__).resolve().parent.parent
-_PACKAGE = _ROOT / "chisurf"
+_FOLDERS = (_ROOT / "chisurf", _ROOT / "test")
 
 #: ``import qtpy...`` / ``from PyQt5...`` / ``from emtk.qt_host import ...`` at any indentation.
 _QT_RE = re.compile(
@@ -52,17 +51,18 @@ def _imports_qt(path: pathlib.Path) -> list[int]:
     return sorted(text.count("\n", 0, at) + 1 for at in hits)
 
 
-def test_nothing_under_chisurf_imports_qt():
-    """No module under ``chisurf/`` (tests and the plugin template included) imports Qt."""
+def test_nothing_imports_qt():
+    """No module of ChiSurf, no plugin, no plugin template and no test imports Qt."""
     offenders = [
         f"{path.relative_to(_ROOT).as_posix()}:{line}"
-        for path in sorted(_PACKAGE.rglob("*.py"))
+        for folder in _FOLDERS
+        for path in sorted(folder.rglob("*.py"))
         if "__pycache__" not in path.parts
         for line in _imports_qt(path)
     ]
     assert not offenders, (
-        "Qt is retired: draw with emtk (an AutoForm view.json, or emtk draw code for what a spec "
-        "cannot express), see test/test_no_qt_imports.py:\n  " + "\n  ".join(offenders)
+        "Draw with emtk (an AutoForm view.json, or emtk draw code for what a spec cannot "
+        "express), see test/test_no_qt_imports.py:\n  " + "\n  ".join(offenders)
     )
 
 

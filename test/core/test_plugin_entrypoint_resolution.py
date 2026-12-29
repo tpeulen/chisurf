@@ -10,7 +10,7 @@ attribute the manifest names is nowhere to be found (RF-138).
 These tests resolve every ``entrypoints.emtk`` / ``.cli`` / ``.services`` target
 statically — module path to file, honouring the package-shadows-module rule, then
 AST-scan that file for the named attribute — so the whole class of defect is
-caught without importing Qt or any plugin.
+caught without importing any plugin.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ ENTRYPOINT_KINDS = ("cli", "services", "emtk")
     ids=["lazy-import", "lazy-class", "wrong-guard", "unbound-return", "unrelated-function"],
 )
 def test_export_scan_recognizes_guarded_lazy_exports(tmp_path, source, expected):
-    """Qt-free packages may export a widget lazily, but not any arbitrary name."""
+    """A package may export a widget lazily, but not any arbitrary name."""
     module = tmp_path / "__init__.py"
     module.write_text(source)
     assert _binds_name(module, "Tool") is expected

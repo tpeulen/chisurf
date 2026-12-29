@@ -3,10 +3,8 @@
 The plot package is a registry, not a scratchpad: a plot is used by being named
 in a model widget's ``plot_classes`` (or imported by
 ``chisurf/emtk/fit_pages/pages/__init__.py``). Nothing discovers plot modules dynamically,
-so a module nobody imports is dead — and dead plot modules are not harmless.
-They keep obsolete dependencies alive: ``av_plot.py`` was the last
-``pyqtgraph.opengl`` entry on the PRD-64 migration tracker, and
-``surfaceplot/`` carried the guiqwt compatibility shim, which the repo removed.
+so a module nobody imports is dead — and dead plot modules are not harmless:
+they keep obsolete dependencies alive.
 
 This test fails when a module under ``chisurf/emtk/fit_pages/pages`` has no importer
 anywhere in ``chisurf/`` outside its own subtree. Fix it by wiring the plot up

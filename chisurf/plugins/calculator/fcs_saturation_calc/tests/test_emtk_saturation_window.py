@@ -475,7 +475,7 @@ def test_the_tabs_are_in_order():
     )
 
 
-# -- tooltips, descriptions, no Qt import ------------------------------------------------------------------------------ #
+# -- tooltips, descriptions, clean start ------------------------------------------------------------------------------ #
 
 
 def walk(node):
@@ -516,10 +516,10 @@ def test_every_control_has_a_tooltip(app, tab):
     assert len(inventory["interactive"]) >= 12
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    verdict = qt_free("fcs_saturation")
+    verdict = opens_in_fresh_process("fcs_saturation")
     assert verdict["ok"], verdict["output"]
 
 

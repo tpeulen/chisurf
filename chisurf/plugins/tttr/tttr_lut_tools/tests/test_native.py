@@ -121,7 +121,7 @@ def test_preferences_preserve_hand_tuned_region_selection_and_callback(workspace
     assert applied[0]["channel_luts"]
 
 
-def test_actual_factory_is_qt_free(tmp_path):
+def test_the_factory_passes_the_window_check(tmp_path):
     result = subprocess.run(
         [
             sys.executable,
@@ -135,7 +135,7 @@ def test_actual_factory_is_qt_free(tmp_path):
     )
     assert result.returncode == 0, result.stdout + result.stderr
     record = json.loads(result.stdout.splitlines()[-1])
-    assert record["qt_modules"] == []
+    assert record["status"] == "pass"
 
 
 def test_populated_both_stages_render_with_tooltips_in_all_languages(workspace, caplog):

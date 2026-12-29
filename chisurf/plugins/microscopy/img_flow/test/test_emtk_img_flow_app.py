@@ -952,7 +952,7 @@ def test_the_idle_window_does_not_ask_for_frames(app, drv):
     assert not app.job.busy
 
 
-# ── 9. the spec, the tooltips, no Qt ───────────────────────────────────────────────────────────────────────── #
+# ── 9. the spec, the tooltips, clean start ───────────────────────────────────────────────────────────────────────── #
 
 
 def options_of(section):
@@ -1040,10 +1040,10 @@ def test_the_populated_window_has_a_tooltip_on_every_control_too(app, drv, flow_
     assert sorted(missing) == [], sorted(missing)
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("img_flow")
+    result = opens_in_fresh_process("img_flow")
     assert result["ok"], result["output"]
 
 

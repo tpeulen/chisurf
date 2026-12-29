@@ -4,7 +4,7 @@ import numpy as np
 from emtk.testing import RecordingPainter
 
 
-def test_native_ndx_factory_draws_without_qt_and_registers_session_source(tmp_path, monkeypatch):
+def test_the_ndx_factory_draws_and_registers_the_session_source(tmp_path, monkeypatch):
     monkeypatch.setenv("NDXPLORER_SETTINGS_DIR", str(tmp_path / "ndxplorer"))
     monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path / "chisurf"))
     monkeypatch.setenv("MMFDB_SETTINGS_DIR", str(tmp_path / "chisurf"))

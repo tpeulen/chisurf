@@ -1,4 +1,4 @@
-"""The Qt-free live-object write seam GUI code uses instead of poking fits."""
+"""The live-object write seam GUI code uses instead of poking fits."""
 
 import types
 

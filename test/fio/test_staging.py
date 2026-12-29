@@ -1,4 +1,4 @@
-"""Tests for the Qt-free slow-storage staging helper.
+"""Tests for the slow-storage staging helper.
 
 Covers :mod:`chisurf.plugins.core.formats.staging`: the slow/fast decision, progress
 reporting, cancellation, ephemeral cleanup, and that a staged load produces

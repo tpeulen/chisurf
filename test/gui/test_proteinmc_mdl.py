@@ -232,7 +232,7 @@ def test_state_round_trips_through_a_project(tmp_path):
 
 
 def test_start_sampling_runs_the_runner_in_a_thread(monkeypatch, tmp_path):
-    """Sampling runs headless: no Qt worker, no dialog, just the model."""
+    """Sampling runs headless: no dialog, just the model."""
     import chisurf.core.models.structure.proteinmc_model as module
 
     class FakeRunner:

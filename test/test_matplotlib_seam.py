@@ -9,7 +9,7 @@ What matplotlib was doing in the tree, and where each use goes instead:
 
 * **Colour tables and colour parsing** -- ``emtk.colormaps``.
 * **Static figures written to a file** -- ``chiplot.figure``, drawn by emtk on
-  the CPU rasteriser, so no window, GPU or Qt is needed.
+  the CPU rasteriser, so no window or GPU is needed.
 * **Interactive plots** -- ``chiplot.Panel``, which is the plotting API anyway.
 * **LaTeX formulas as images** -- a math typesetter in emtk (``emtk.mathtext``
   still hands the layout to matplotlib).

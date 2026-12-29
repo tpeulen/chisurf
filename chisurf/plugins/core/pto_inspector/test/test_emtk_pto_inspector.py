@@ -1,4 +1,4 @@
-"""The PTO inspector app: rows, details, payloads, actions, errors, drawing, no Qt.
+"""The PTO inspector app: rows, details, payloads, actions, errors, drawing, clean start.
 
 Hermetic: the settings folder and the containers live in temporary folders (the container is built
 from a private copy of ``test/data/clsm/Leica_SP5.ptu`` by the plugin's own fixture); nothing reads or
@@ -470,7 +470,7 @@ def test_help_exists_its_links_are_live_and_it_draws(app):
     assert draw(app).strings
 
 
-# ── 6. persistence, translations, no Qt ─────────────────────────────────
+# ── 6. persistence, translations, clean start ─────────────────────────────────
 
 
 def test_settings_round_trip(shared_container):
@@ -520,10 +520,10 @@ def test_the_new_strings_are_translated_in_all_locales():
         i18n.set_locale(original)
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("pto_inspector")
+    result = opens_in_fresh_process("pto_inspector")
     assert result["ok"], result["output"]
 
 

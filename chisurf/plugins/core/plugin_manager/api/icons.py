@@ -1,14 +1,8 @@
 """Generate a plugin icon through an AI image provider.
 
-Lifted out of the manager widget, where it was roughly 60 % of a 1856-line file
-and every network call blocked the GUI thread -- up to five minutes of frozen
-window, with ``QApplication.processEvents()`` as the only mitigation and a
-``time.sleep`` on a server-supplied ``Retry-After``. Here it is ordinary
-functions over an explicit :class:`IconConfig`, so the caller decides which
-thread pays, and the existing tests can call them directly instead of binding
-unbound methods to a ``SimpleNamespace``.
-
-Behaviour is otherwise unchanged: same endpoints, same retry policy, same prompt.
+Ordinary functions over an explicit :class:`IconConfig`: a network call can take
+minutes (the server may name a ``Retry-After``), so the caller decides which
+thread pays for it, and a test calls the functions directly.
 """
 
 from __future__ import annotations

@@ -4,10 +4,8 @@ Regression guard for "keys do not land": a host once forwarded presses only, so 
 never saw a key go up -- the key stayed held, the action kept going, and the next press
 of the same key was dropped as a repeat. Each game is built from its manifest's
 ``entrypoints.emtk`` (what the menu opens) and driven by :class:`emtk.testing.Driver`
-through the native host's surface. How the Qt host turns ``QKeyEvent`` presses,
-releases, auto-repeat releases and focus changes into these calls is emtk's own
-``tests/test_qt_host.py``; the native window releases every held key when it loses
-focus (``emtk.native``'s focus callback), and the Qt host calls ``focus_lost``.
+through the native host's surface. The native window releases every held key when it
+loses focus (``emtk.native``'s focus callback); a game also stops at ``focus_lost``.
 """
 
 from __future__ import annotations
@@ -84,7 +82,7 @@ def test_focus_loss_releases_held_keys():
     drv = _open("pong")
     app = drv.app
     _press(drv, KEY_UP)
-    app.focus_lost()  # the Qt host's call when the window loses focus
+    app.focus_lost()  # the call of a host whose window loses focus
     assert not app.keys.held
     _press(drv, KEY_UP)
     _release(drv, KEY_UP)  # the native window's: a release for every held key

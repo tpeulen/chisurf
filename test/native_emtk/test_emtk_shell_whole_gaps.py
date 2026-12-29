@@ -414,15 +414,14 @@ def test_current_fit_all_fits_and_load_fit_round_trip(fitted, tmp_path):
 
 def test_the_save_fit_macro_writes_the_report_files(fitted, tmp_path):
     """``chisurf.macros.core_fit.save_fit`` (*Current Fit*) draws its report with emtk."""
-    from types import SimpleNamespace
-
     import docx
 
     from chisurf.macros import core_fit
 
     _shell, _driver_, session = fitted
     fit = session.server.state.fits[-1]
-    core_fit.save_fit(str(tmp_path), fit_window=SimpleNamespace(fit=fit))
+    assert core_fit._current_fit_group() is fit
+    core_fit.save_fit(str(tmp_path))
     report = docx.Document(str(tmp_path / "fcs_demo.docx"))
     assert len(report.inline_shapes) == 2
     assert (tmp_path / "fcs_demo.fit.cs.pto").is_file()

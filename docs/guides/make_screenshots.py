@@ -468,9 +468,6 @@ def _grab_chimol_viewer():
     * the **panel** is drawn by ``docs/guides/screenshots/guides_plugins_emtk.py`` (emtk);
     * the **render** goes through chimol's own ray tracer, which needs no GPU and
       no display -- the same path the plugin's visual tests use.
-
-    Note ``objects.widget`` is a **property**; calling it raises ``TypeError``
-    rather than doing anything useful.
     """
     import pathlib as _pathlib
 
@@ -481,21 +478,6 @@ def _grab_chimol_viewer():
     ).resolve()
 
     # -- the object panel: drawn by docs/guides/screenshots/guides_plugins_emtk.py (chimol) --
-    # (kept: why the old Qt grabs were retired)
-    # `chimol_objects_panel.png` and `chimol_groups_panel.png` were grabs of a
-    # Qt dock reached through `window.objects.widget`. That dock no longer
-    # exists: chimol's WebGPU port moved the object list into the viewport and
-    # marked the dock permanently hidden ("Objects is permanently hidden (the
-    # list is in the viewport)", chimol/hosts/qt/window.py). The attribute is
-    # gone, so this section raised AttributeError and took the accessibility
-    # figure below down with it.
-    #
-    # The two figures are NOT regenerated from the viewport overlay either,
-    # because that overlay does not yet list the objects: with obj2/obj3/obj4 in
-    # `viewer.objects` it still draws only `all` and `sele`, before and after
-    # `refresh_objects()`. Regenerating now would replace two figures that show
-    # the old UI correctly with two that show the new UI wrongly.
-    # Tracked in okf/references/known-issues.md.
 
     # -- a ray-traced render, coloured by solvent accessibility ---------------
     # Driven through a bare MolView rather than the plugin window: inside the

@@ -14,9 +14,9 @@ from chisurf.plugins.burst.burst_fusion.gui.app import create_app
 from chisurf.plugins.core.formats.analysis_path import list_runs
 
 
-def test_rendered_native_factories_without_qt():
+def test_the_native_factories_draw_in_a_fresh_process():
     code = """
-import sys, logging
+import logging
 class Errors(logging.Handler):
     def emit(self, record):
         if record.levelno>=40: raise AssertionError(record.getMessage())
@@ -29,8 +29,6 @@ for factory in (fusion,browser):
     app.draw(RecordingPainter(),0.,0.,1200.,800.)
     app.draw(RecordingPainter(),0.,0.,800.,600.)
     app.close()
-qt=[m for m in sys.modules if m.startswith(('qtpy','PyQt','PySide'))]
-assert not qt,qt
 """
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, timeout=60

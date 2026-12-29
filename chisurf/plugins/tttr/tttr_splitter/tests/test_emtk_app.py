@@ -121,7 +121,7 @@ def test_batch_start_without_files_reports(tmp_path, tool, monkeypatch):
     assert tool.message == "Add PTU files or folders first."
 
 
-def test_split_options_restore_qt_controls(tool, monkeypatch):
+def test_split_options_restore_the_controls(tool, monkeypatch):
     import emtk.im as im
 
     seen = []

@@ -51,7 +51,7 @@ def make():
 
 
 def test_the_manifest_names_only_the_emtk_factory():
-    """No Qt window: the shell opens ``make_app``."""
+    """The shell opens ``make_app``; the manifest names no other window."""
     from chisurf.core.plugin.manifest import load_manifest
 
     manifest = load_manifest(PLUGIN_DIR / "manifest.json")

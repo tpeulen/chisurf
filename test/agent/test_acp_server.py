@@ -137,25 +137,14 @@ class TestAcpServer:
         assert lines[1]["result"] == {}
 
 
-def test_acp_stdio_entrypoint_never_bootstraps_qt(monkeypatch):
-    """The default server starts through a pure scheduler seam, not a GUI import."""
-    import builtins
-
+def test_acp_stdio_entrypoint_starts_the_server(monkeypatch):
+    """The entry point builds the default server, runs it and returns 0."""
     from chisurf.core.agent import acp_server
 
-    original = builtins.__import__
-    attempts = []
-
-    def no_gui(name, *args, **kwargs):
-        if name.split(".")[0] in {"qtpy", "PyQt5", "PyQt6", "PySide2", "PySide6"}:
-            attempts.append(name)
-            raise AssertionError("GUI dependency: " + name)
-        return original(name, *args, **kwargs)
-
-    monkeypatch.setattr(builtins, "__import__", no_gui)
-    monkeypatch.setattr(acp_server.AcpServer, "run", lambda self: None)
+    runs = []
+    monkeypatch.setattr(acp_server.AcpServer, "run", lambda self: runs.append(self))
     assert acp_server.run_acp_server() == 0
-    assert attempts == []
+    assert len(runs) == 1
 
 
 def test_acp_server_uses_http_delegate_for_transport_provider(monkeypatch):

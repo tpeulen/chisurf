@@ -34,11 +34,11 @@ from chisurf.plugins.quenching_estimator.gui.form_model import (
 from chisurf.plugins.quenching_estimator.settings import parameter_catalog
 
 
-def test_the_model_needs_no_qt() -> None:
+def test_the_form_model_works_without_a_window() -> None:
     """The desktop form's state must not be trapped inside a widget.
 
-    Checked in a subprocess: this suite runs in environments that have Qt and
-    other modules import it, so `sys.modules` in *this* process proves nothing.
+    Checked in a subprocess: other tests of this suite draw windows, so
+    `sys.modules` in *this* process proves nothing.
     """
     import subprocess
     import sys
@@ -51,8 +51,7 @@ def test_the_model_needs_no_qt() -> None:
         model = ProjectFormModel()
         model.tau0 = 1.0
         assert model.project["tau0"] == 1.0
-        leaked = [n for n in sys.modules if n.split(".")[0] in
-                  ("PyQt5", "PyQt6", "PySide2", "PySide6", "qtpy")]
+        leaked = [n for n in sys.modules if n.split(".")[0] == "emtk"]
         assert not leaked, leaked
         print("clean")
         """

@@ -39,7 +39,7 @@ def node_types(app):
     return sorted(n.type for n in app.controller.document.nodes)
 
 
-def test_the_template_list_names_the_templates_as_the_qt_list_did(app):
+def test_the_template_list_names_the_templates(app):
     labels = app.easy.template_labels
     assert "Template: 2-color (2 detector)" in labels
     assert all(label.startswith("Template: ") for label in labels)
@@ -60,7 +60,7 @@ def test_a_picked_template_replaces_the_optical_path_topology_included(app, cata
     assert len(app.easy.config["detectors"]) == 3
 
 
-def test_the_default_paths_detectors_are_named_as_the_qt_easy_mode_named_them(app, catalogue):
+def test_the_default_paths_detectors_are_named(app, catalogue):
     """The default path titles both detector nodes "Detector" and names them in ``detector_name``."""
     load_catalogue(app)
     drv = easy(app)

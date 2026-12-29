@@ -18,12 +18,8 @@ screenshot is taken from the renderer:
 No window server, no GL context and no GUI toolkit: it runs over ssh and in CI
 wherever a WebGPU adapter exists.
 
-What this replaced, because it cost a rule its teeth once already: the helper
-was written for a ``QOpenGLWidget`` and captured with ``grabFramebuffer()``.
-When the renderer became a plain ``QWidget`` presenting a WebGPU surface the
-search for the GL widget found nothing, the grab fell through to
-``QWidget.grab()``, and **every chimol screenshot was a blank** -- silently.
-So a grab here never falls back to "something": no renderer is an error, and
+A grab here never falls back to "something", or a screenshot can be blank
+without a word: no renderer is an error, and
 :func:`save_png` refuses an empty or uniform image rather than writing one.
 
 Use

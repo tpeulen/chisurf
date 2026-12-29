@@ -1,12 +1,7 @@
-"""No Qt allowed in emtk plugins — enforced, not assumed.
+"""Every manifest that declares an ``entrypoints.emtk`` names a factory that imports.
 
-Every manifest declaring an ``entrypoints.emtk`` must import its factory in a
-process where Qt cannot load. A single violation (an eager ``from qtpy import
-...`` anywhere in the factory's import chain) breaks the plugin on hosts
-without Qt and silently pulls a GUI toolkit into headless tooling. The
-scan that also draws each window is ``build_tools/dev_utils/check_tool_windows.py``; this test
-runs the same import gate over all declared factories in one batched
-subprocess so it stays in regular CI.
+The scan that also draws each window is ``build_tools/dev_utils/check_tool_windows.py``; this test
+imports all declared factories in one batched subprocess so it stays in regular CI.
 """
 
 from __future__ import annotations
@@ -22,14 +17,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 _PROBE = r"""
 import json, sys
-
-class BlockQt:
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split(".")[0] in {"qtpy", "PyQt5", "PyQt6", "PySide2", "PySide6"}:
-            raise ImportError("Qt forbidden: " + fullname)
-        return None
-
-sys.meta_path.insert(0, BlockQt())
 
 spec = json.loads(sys.argv[1])
 failures = {}
@@ -58,7 +45,7 @@ def _factories() -> list[tuple[str, str]]:
     return spec
 
 
-def test_emtk_plugin_factories_import_without_qt():
+def test_every_emtk_plugin_factory_imports():
     factories = _factories()
     assert len(factories) >= 100, (
         f"only {len(factories)} native factories discovered; the manifest glob broke"
@@ -73,6 +60,6 @@ def test_emtk_plugin_factories_import_without_qt():
     assert proc.returncode == 0, f"probe crashed: {proc.stderr[-2000:]}"
     failures = json.loads(proc.stdout.strip().splitlines()[-1])
     assert not failures, (
-        f"{len(failures)} of {len(factories)} emtk factories import Qt:\n"
+        f"{len(failures)} of {len(factories)} emtk factories do not import:\n"
         + "\n".join(f"  {k}: {v}" for k, v in sorted(failures.items())[:20])
     )

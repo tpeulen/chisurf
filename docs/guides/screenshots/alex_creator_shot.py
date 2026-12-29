@@ -1,4 +1,4 @@
-"""Guide 100: the ALEX Creator on a real two-colour µs-ALEX calibration (headless emtk, no Qt).
+"""Guide 100: the ALEX Creator on a real two-colour µs-ALEX calibration (headless emtk).
 
 Loads ``tttr-data/sm/cal1/001_60g_25r_cal1_cy3b_8_18_33bp_atto647n.sm`` (a sibling checkout of
 the repository, or ``$CHISURF_TTTR_DATA``), presses **Detect period**, lets the excitation regions

@@ -1,4 +1,4 @@
-"""The native region_mle port: model, spec, drawing, workflow, no Qt."""
+"""The native region_mle port: model, spec, drawing, workflow, clean start."""
 
 import json
 import shutil
@@ -307,11 +307,11 @@ def test_files_picked_from_the_workspace_join_the_imaging_list(workdir):
         held[:] = before
 
 
-# 6. no Qt, no chisurf.gui
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+# 6. clean start, no chisurf.gui
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("region_mle")
+    result = opens_in_fresh_process("region_mle")
     assert result["ok"], result["output"]
 
 

@@ -106,8 +106,7 @@ def window(tmp_path, monkeypatch):
 def test_an_ordinary_structure_gets_the_window(window):
     """Nothing beside the 3-D view takes the space: the view *is* the window.
 
-    The Qt window hid empty side docks so the molecule kept the room; the
-    panels are drawn inside the viewport now, so the canvas is the whole
+    The panels are drawn inside the viewport, so the canvas is the whole
     window and the scene column most of it.
     """
     renderer = window.renderer

@@ -7,10 +7,9 @@ menu bar, the object list's ``A/S/H/L/C`` buttons, the right-click object
 menu. ``Viewer.release`` in ``hosts/web/page.py`` rebuilt the whole panel after
 *every* release ("so the sequence strip follows the pick") and
 ``InternalGui.set_rows`` dismisses menus -- so the release of the click
-that opened a menu put it away before a frame was drawn. The Qt window and
-the toolkit-free host never did that, which is why no probe saw it: the
-defect was in the browser host's own twenty lines, and only the page runs
-them.
+that opened a menu put it away before a frame was drawn. No probe of the
+desktop host sees it: the defect was in the browser host's own twenty lines,
+and only the page runs them.
 
 The second failure this replays: the DOM's ``dblclick`` is a fifth event
 with no ``pointerup`` of its own (``BUGS/001``), so the double press left

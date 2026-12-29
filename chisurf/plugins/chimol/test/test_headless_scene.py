@@ -50,7 +50,7 @@ def _build_scene(renderer_factory, script):
     from chimol.io.structure import load_structure_payload
 
     viewer = HeadlessViewer(renderer_factory=renderer_factory)
-    # The one route from a file into the viewer, and the Qt-free one: the parser
+    # The one route from a file into the viewer: the parser
     # falls back to the built-in PDB reader when the core Structure (and IMP
     # behind it) is unavailable, which is exactly the web build's situation.
     _structure, payload = load_structure_payload(_PDB)
@@ -112,13 +112,13 @@ def test_headless_scene_matches_the_drawn_scene(script):
     )
 
     head = _scene_fingerprint(head_scene)
-    qt = _scene_fingerprint(drawn_scene)
+    drawn = _scene_fingerprint(drawn_scene)
 
-    assert [o[0] for o in head] == [o[0] for o in qt], (
+    assert [o[0] for o in head] == [o[0] for o in drawn], (
         "the two backends assembled different scene objects: "
-        f"{[o[0] for o in head]} vs {[o[0] for o in qt]}"
+        f"{[o[0] for o in head]} vs {[o[0] for o in drawn]}"
     )
-    for (hid, hmode, hkind, harr), (_, qmode, qkind, qarr) in zip(head, qt):
+    for (hid, hmode, hkind, harr), (_, qmode, qkind, qarr) in zip(head, drawn):
         assert (hmode, hkind) == (qmode, qkind), f"{hid}: render mode or kind differs"
         for field, hvalue in harr.items():
             qvalue = qarr[field]
@@ -138,9 +138,8 @@ def test_view_state_survives_a_round_trip():
     """``set_view_state(get_view_state())`` must return the same camera.
 
     A view tuple that changes on the way through cannot reproduce a frame, and
-    reproducing a frame is the only reason to record one. The Qt backend widens
-    the far plane to protect depth precision; copying that here silently moved
-    slot 16 from 166.78 to 1167.82.
+    reproducing a frame is the only reason to record one. A far plane widened
+    for depth precision, for example, must not get into slot 16.
     """
     import numpy as np
     from chimol.viewport.headless import SceneSink

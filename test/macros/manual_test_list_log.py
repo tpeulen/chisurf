@@ -1,6 +1,6 @@
 """
-Test script for the new QListWidget-based log display.
-This script generates log messages to test line selection behavior.
+Write log messages of every level, to try the line selection and the filter of
+the log window by hand.
 """
 
 import logging

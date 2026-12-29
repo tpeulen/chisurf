@@ -35,7 +35,7 @@ def test_pda_from_bursts_is_registered():
 
 
 def test_no_gui_import_in_server():
-    """The service must stay Qt-free (no chisurf.gui import)."""
+    """The service does not import chisurf.gui."""
     import ast
     import inspect
 

@@ -16,12 +16,8 @@ mechanical.
 
 Why the import graph, not a grep
 --------------------------------
-The same reason ``test_qt_seam.py`` gives for the Qt seam, and it was a real
-failure there: an earlier version of that check matched the text ``from
-qtpy``, and its first run flagged a module whose only mention of Qt was **a
-docstring explaining that it no longer imports Qt**. A comment about a
-dependency is not a dependency. Several modules touched by this refactor now
-carry exactly such a comment, so the graph is what is read.
+A comment or a docstring about a dependency is not a dependency, so the graph is
+what is read.
 """
 
 from __future__ import annotations
@@ -148,19 +144,13 @@ def test_the_allowlist_has_no_stale_entries():
 #: degrade rather than fail; that is what :func:`test_soft_dependencies_are_guarded`
 #: checks.
 SOFT = {
-    # `commands/builtin/exporting.py` used to be here: it asked for ChiSurf's progress
-    # dialog (and a QThread) when the window was a Qt widget. Severed on
-    # 2026-08-17 -- `ray` uses the in-viewport progress overlay on every
-    # host, and the module imports neither ChiSurf nor Qt.
     # `io/atoms.py` used to be here -- it imported chisurf's `atom_dtype`
     # inside a try. The direction was inverted on 2026-08-14: chimol owns
     # `ATOM_DTYPE` and the host re-exports it, so the guarded import is gone
     # entirely and there is nothing left to sever.
     # `analysis/ss.py` used to be here: chimol assigns the secondary structure itself.
     # Attaches ChiSurf's console as the prompt's router when it is importable,
-    # and uses chimol's own rule when it is not -- see `chimol/repl.py`. This
-    # one was found by moving the CLI out of `hosts/qt/`: it is toolkit-free, so the
-    # Qt audit never saw it, and it imported ChiSurf at module scope.
+    # and uses chimol's own rule when it is not -- see `chimol/repl.py`.
     "cli.py",
 }
 
@@ -178,13 +168,10 @@ HARD: set[str] = set()
 def test_the_engine_does_not_import_chisurf():
     """The half that actually moves must reach a state where it can.
 
-    ``hosts/qt/`` is the ChiSurf integration layer and may stay behind; everything
-    else -- the renderer, the command language, the toolkit, the hosts -- is
-    the engine, and it is what the new repository will contain. This is the
-    check that says how close the *move* is, independently of how much of
-    ``hosts/qt/`` is left.
+    The renderer, the command language, the toolkit and the hosts are the
+    engine, and it is what the repository of chimol contains.
     """
-    engine = {name for name in _offenders() if not name.startswith("hosts/qt/")}
+    engine = set(_offenders())
     assert engine == SOFT | HARD, (
         "the engine's ChiSurf dependencies changed: "
         + repr(sorted(engine))

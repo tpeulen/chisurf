@@ -36,8 +36,7 @@ def test_shift_and_keypad_are_not_application_shortcuts(module):
 def test_keypad_arrows_reach_games_through_the_host(module):
     """A Shift+keypad arrow arrives as the plain arrow with Shift, and the game takes it.
 
-    Every host strips the keypad bit before the control sees the key: emtk's
-    ``tests/test_qt_host.py`` proves it for the Qt host; here the native host
+    The host strips the keypad bit before the control sees the key: the native host
     (:class:`emtk.testing.Driver`, the glfw window's surface) delivers the press and release.
     """
     from emtk.testing import Driver

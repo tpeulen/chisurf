@@ -9,7 +9,7 @@ the fit changed (:meth:`FitWindow.refresh`).
 The surface, the page registry, the Code face and the page classes
 (:mod:`chisurf.emtk.fit_pages`, pages in :mod:`chisurf.emtk.fit_pages.pages`) draw with
 ``emtk.implot`` (:mod:`chisurf.emtk.fit_pages.pages.native`). The guard is
-``test/native_emtk/test_fit_window_is_qt_free.py``.
+``test/native_emtk/test_fit_window_opens_in_a_fresh_process.py``.
 """
 
 from __future__ import annotations

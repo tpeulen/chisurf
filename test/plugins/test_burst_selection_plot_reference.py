@@ -1,21 +1,21 @@
-"""The plot data of Burst Selection against the arrays the Qt tool drew.
+"""The plot data of Burst Selection against frozen reference arrays.
 
-``fixtures/burst_selection_plot_reference.json`` froze what the Qt ``BurstSelectionTool`` handed to its six plots on the
-two in-repository BH SPC-132 files (SHA-256 of every plotted array). The Qt tool is retired; the Qt-free model behind
-the emtk app reads the same photons:
+``fixtures/burst_selection_plot_reference.json`` holds what the reference tool handed to its six plots on the
+two in-repository BH SPC-132 files (SHA-256 of every plotted array). The model behind the emtk app reads the same
+photons:
 
 * the photons the search picks in the first ten seconds, their count-rate trace and their inter-photon times are
   **bit-identical**, and so are the micro-time decay of the whole file and the Proximity-Ratio histogram of the window's
   preview table (its eight bursts);
-* what the panes *show* as selected is narrower than what the Qt tool showed: the photons of the bursts in the table
+* what the panes *show* as selected is narrower than in the reference: the photons of the bursts in the table
   (gaps filled, photon minimum applied), not the fragments the photon minimum drops. That is counted here from the
   table's first and last photons;
-* the all-photon traces (count rate and dT) differ from the Qt arrays by the three or four samples at the window's
-  edge: the Qt tool cut its window on a timeline concatenated over the files, the emtk model cuts it on the file's own
+* the all-photon traces (count rate and dT) differ from the reference by the three or four samples at the window's
+  edge: the reference cuts its window on a timeline concatenated over the files, the model cuts it on the file's own
   macro-time clock (``BurstSelectionClient._window_indices``). Their length agrees to within five samples and every
   other sample is the same function of the same photons.
 
-The model's plot budget is lifted for the comparison (the Qt tool drew these arrays unthinned).
+The model's plot budget is lifted for the comparison (the reference arrays are not thinned).
 """
 
 from __future__ import annotations
@@ -131,7 +131,7 @@ def test_the_photons_the_search_picks_are_bit_identical(models, monkeypatch):
     assert _same(trace[0], mcs["x"]) and _same(trace[1], mcs["y"])
     index, times = searched.dt_curves()["all"]
     assert _same(index[picked], dt["x"]) and _same(times[picked], dt["y"])
-    # the Qt tool's decay was the whole file's, the pane's is the window's
+    # the reference decay is the whole file's, the pane's is the window's
     monkeypatch.setattr(searched, "window_length_s", 1e6)
     micro, counts = searched.decay_curves()["all"]
     frozen = REFERENCE["panes"]["decay"]["items"][0]

@@ -57,13 +57,9 @@ def model(hermetic):
     return m
 
 
-def test_model_is_qt_free():
+def test_the_model_loads_without_the_gui_package():
     script = (
-        "import importlib.abc, sys\n"
-        "class B(importlib.abc.MetaPathFinder):\n"
-        "    def find_spec(self, n, p=None, t=None):\n"
-        "        if n.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}: raise RuntimeError(n)\n"
-        "sys.meta_path.insert(0, B())\n"
+        "import sys\n"
         "from chisurf.plugins.burst.burst_selection.gui.model import BurstSelectionModel\n"
         "BurstSelectionModel()\n"
         "bad = [m for m in sys.modules if m == 'chisurf.gui' or m.startswith('chisurf.gui.')]\n"

@@ -160,12 +160,11 @@ def test_actual_pto_burst_run_values_remain_unchanged(tmp_path):
     assert len(columns["First Photon"]) == 152
 
 
-def test_core_bur_read_is_qt_free_in_a_fresh_process():
+def test_core_bur_read_loads_no_gui_library():
     """The shared format path does not import graphical libraries or plugins."""
     script = (
         "import sys; from chisurf.core.fluorescence.burst.table import read_burst_table; "
         "data=read_burst_table(sys.argv[1]); "
-        "assert not any(m.split('.')[0] in "
-        "{'qtpy','PyQt5','PyQt6','PySide2','PySide6','emtk'} for m in sys.modules)"
+        "assert not any(m.split('.')[0] == 'emtk' for m in sys.modules)"
     )
     subprocess.run([sys.executable, "-c", script, str(REAL_BUR)], check=True, capture_output=True)

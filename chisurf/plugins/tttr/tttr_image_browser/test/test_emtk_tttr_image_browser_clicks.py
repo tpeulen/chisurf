@@ -691,7 +691,7 @@ def test_a_wheel_used_for_zooming_does_not_step_the_next_field_the_pointer_reach
     assert app.model.level_low == low
 
 
-def test_the_colormap_combo_lists_the_qt_colormaps_and_recolours_the_image(app, drv, shown):
+def test_the_colormap_combo_lists_the_colormaps_and_recolours_the_image(app, drv, shown):
     from chisurf.plugins.tttr.tttr_image_browser.gui.model import COLORMAPS
 
     before = pixels(app)

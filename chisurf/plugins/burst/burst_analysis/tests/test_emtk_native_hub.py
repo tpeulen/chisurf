@@ -378,27 +378,24 @@ def test_fret_detectors_reads_the_green_and_red_detectors():
     assert fret_detectors({}) == {}
 
 
-def test_native_hub_is_qt_free():
+def test_the_window_opens_in_a_fresh_process():
     sys.modules.pop("test", None)
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("burst_analysis", "chisurf.plugins.burst.burst_analysis.gui.native:create_app")
+    result = opens_in_fresh_process(
+        "burst_analysis", "chisurf.plugins.burst.burst_analysis.gui.native:create_app"
+    )
     assert result["ok"], result["output"]
 
 
-def test_every_step_of_the_hub_opens_without_qt(tmp_path):
-    """Not only the first step: each child app the rail opens is made and drawn in an interpreter that forbids Qt."""
+def test_every_step_of_the_hub_opens_in_a_fresh_process(tmp_path):
+    """Not only the first step: each child app the rail opens is made and drawn, in an interpreter of its own."""
     import os
     import subprocess
 
     repo = Path(__file__).resolve().parents[5]
     script = """
-import importlib.abc, sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'}:
-            raise RuntimeError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
+import sys
 from emtk.testing import RecordingPainter
 from chisurf.plugins.burst.burst_analysis.gui.native import create_app
 hub = create_app()
@@ -410,7 +407,7 @@ for panel in hub.tools:
 bad = sorted(m for m in list(sys.modules) if m == 'chisurf.gui' or m.startswith('chisurf.gui.'))
 assert not bad, 'chisurf.gui imported: ' + ', '.join(bad[:5])
 hub.close()
-print('QT-FREE OK')
+print('OPENED')
 """
     env = dict(
         os.environ,
@@ -421,7 +418,7 @@ print('QT-FREE OK')
     done = subprocess.run(
         [sys.executable, "-c", script], cwd=repo, env=env, capture_output=True, text=True
     )
-    assert done.returncode == 0 and "QT-FREE OK" in done.stdout, (done.stdout + done.stderr)[-3000:]
+    assert done.returncode == 0 and "OPENED" in done.stdout, (done.stdout + done.stderr)[-3000:]
 
 
 def test_the_pipeline_selection_leaves_out_what_step_1_has(hub, files):

@@ -30,19 +30,12 @@ def test_about_preserves_identity_content_and_close_action(monkeypatch):
     assert app.close_requested
 
 
-def test_about_factory_constructs_and_draws_without_qt():
+def test_about_factory_constructs_and_draws_in_a_fresh_process():
     code = """
-import importlib.abc, sys
-class Block(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy', 'PyQt5', 'PySide6', 'pyqtgraph'}:
-            raise ImportError('Qt forbidden')
-sys.meta_path.insert(0, Block())
 from chisurf.plugins.core.about.gui.app import make_app
 from emtk.testing import RecordingPainter
 app = make_app()
 app.draw(RecordingPainter(), 0, 0, 500, 500)
-assert not any(name.startswith('qtpy') for name in sys.modules)
 """
     root = str(Path(__file__).resolve().parents[1])
     code = code.replace(

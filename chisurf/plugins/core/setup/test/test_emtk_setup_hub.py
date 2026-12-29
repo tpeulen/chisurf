@@ -169,7 +169,7 @@ def type_search(drv, text, replace=True):
     drv.type(text)
 
 
-def test_typing_in_the_search_box_filters_by_name_like_qt(hub):
+def test_typing_in_the_search_box_filters_by_name(hub):
     type_search(hub, "plug")
     assert hub.app.filter == "plug"
     assert in_sidebar(hub) == ["Plugins", "Plugin Check"]
@@ -593,19 +593,14 @@ def test_every_hub_control_has_a_tooltip(hub, size):
     assert inventory["controls_without_tooltip"] == []
 
 
-# ----------------------------------------------------------------------------------------------- no Qt
-def test_the_hub_and_every_hosted_destination_draw_with_qt_forbidden(world):
+# ----------------------------------------------------------------------------------------------- clean start
+def test_the_hub_and_every_hosted_destination_draw_in_a_fresh_process(world):
     import os
     import subprocess
     import sys
 
     code = r"""
 import sys
-class BlockQt:
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'}:
-            raise ImportError('Qt forbidden ' + fullname)
-sys.meta_path.insert(0, BlockQt())
 import pytest
 from chisurf.plugins.core.updater.test.fakes import Fakes
 Fakes().install(pytest.MonkeyPatch())
@@ -619,9 +614,8 @@ for size in ((1200, 800), (800, 600)):
         for _ in range(3):
             app.draw(RecordingPainter(), 0, 0, *size)
 app.help.show(); app.tour.start(); app.draw(RecordingPainter(), 0, 0, 1200, 800)
-assert 'qtpy' not in sys.modules
 app.close()
-print('QT-FREE OK')
+print('OPENED')
 """
     import subprocess as sp
 
@@ -635,7 +629,7 @@ print('QT-FREE OK')
         stderr=sp.PIPE,
     )
     out, err = proc.communicate(timeout=300)
-    assert proc.returncode == 0 and "QT-FREE OK" in out, out + err[-3000:]
+    assert proc.returncode == 0 and "OPENED" in out, out + err[-3000:]
 
 
 def test_the_saved_window_state_is_plain_json_and_restores_in_a_new_hub(world):

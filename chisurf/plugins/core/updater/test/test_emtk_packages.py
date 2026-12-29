@@ -361,11 +361,11 @@ def test_settings_round_trip_and_spec_keys(model):
             assert s.get("description"), s
 
 
-def test_the_app_draws_at_both_sizes_and_is_qt_free(fakes, monkeypatch):
+def test_the_app_draws_at_both_sizes_and_opens_in_a_fresh_process(fakes, monkeypatch):
     import subprocess
 
     from chisurf.plugins.core.updater.gui.package_app import PackageApp
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
     from .fakes import REAL_POPEN, REAL_RUN
 
@@ -377,4 +377,6 @@ def test_the_app_draws_at_both_sizes_and_is_qt_free(fakes, monkeypatch):
         assert "Installed Packages" in painter.strings and "Operation Log" in painter.strings
     monkeypatch.setattr(subprocess, "Popen", REAL_POPEN)
     monkeypatch.setattr(subprocess, "run", REAL_RUN)
-    assert qt_free("updater", "chisurf.plugins.core.updater.gui.package_app:make_package_app")["ok"]
+    assert opens_in_fresh_process(
+        "updater", "chisurf.plugins.core.updater.gui.package_app:make_package_app"
+    )["ok"]

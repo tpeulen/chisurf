@@ -123,7 +123,7 @@ def test_a_broken_callback_does_not_break_the_fit():
 
 
 def test_sink_is_scoped_to_the_block():
-    """It must not outlive the block; a stale Qt closure would be called later."""
+    """It must not outlive the block; a stale closure of a window would be called later."""
     fit = _fit()
     assert fit._progress_callback is None
     with fit.reporting_progress(lambda *_: None):

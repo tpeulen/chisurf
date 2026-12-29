@@ -22,10 +22,7 @@ Two mistakes are easy and neither raises:
 Why this runs in a subprocess
 -----------------------------
 The routing lives in the toolkit-free :mod:`chimol.viewport.canvas` and is
-driven in a child process, as the desktop window runs it. (This once chose the
-toolkit-free viewer through an environment variable that bound ``Viewer``'s
-base for the whole session; since chimol's Qt host was retired there is only
-the one viewer.)
+driven in a child process, as the desktop window runs it.
 
 So the whole probe runs in a child process, which is the same device
 ``test_engine_is_portable.py`` uses and for the same reason: a global that can

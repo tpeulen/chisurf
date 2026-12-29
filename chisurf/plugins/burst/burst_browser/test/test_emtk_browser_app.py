@@ -22,7 +22,11 @@ from emtk.testing import RecordingPainter  # noqa: E402
 from chisurf.core.datastore import row_count  # noqa: E402
 from chisurf.plugins.burst.burst_browser.gui.app import create_app  # noqa: E402
 from chisurf.plugins.burst.burst_browser.test.demo_folder import build  # noqa: E402
-from test.gui.emtk_port_parity import build_emtk_app, emtk_inventory, qt_free  # noqa: E402
+from test.gui.emtk_port_parity import (  # noqa: E402
+    build_emtk_app,
+    emtk_inventory,
+    opens_in_fresh_process,
+)
 
 GATES = {"e_min": 0.5, "e_max": 0.9, "s_min": 0.3, "s_max": 0.7}
 
@@ -292,9 +296,9 @@ def test_draws_empty_and_populated(root, size):
         app.close()
 
 
-# 6/7. no Qt, tooltips
-def test_port_is_qt_free():
-    result = qt_free("burst_browser")
+# 6/7. clean start, tooltips
+def test_the_window_opens_in_a_fresh_process():
+    result = opens_in_fresh_process("burst_browser")
     assert result["ok"], result["output"]
 
 

@@ -848,10 +848,10 @@ def test_every_spec_field_and_action_exists_on_the_model_and_has_a_description()
         walk(panel["sections"], model.lifetime if name in ("lifetime", "rotation") else model)
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("tr_anisotropy")
+    result = opens_in_fresh_process("tr_anisotropy")
     assert result["ok"], result["output"]
 
 

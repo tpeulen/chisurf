@@ -1,4 +1,4 @@
-"""Plot framing and hermetic Qt-free proof of the filter calculator's emtk app."""
+"""Plot framing and a clean start of the filter calculator's emtk app."""
 
 import time
 
@@ -50,10 +50,10 @@ def test_the_reconstruction_plot_frames_the_decay_not_the_irf_tail(monkeypatch):
     )
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    verdict = qt_free("fcs_filter_calculator")
+    verdict = opens_in_fresh_process("fcs_filter_calculator")
     assert verdict["ok"], verdict["output"]
 
 

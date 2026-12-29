@@ -17,12 +17,8 @@ some command is probed with.
 The reference half
 ------------------
 :class:`~chimol.hosts.native.app.ChimolApp` on the offscreen canvas -- chimol's own
-toolkit-free desktop entry point, not the Qt plugin window. That is the
-like-for-like comparison: both hosts are a canvas, a command layer and the
-in-viewport chrome, and neither has a ``QPainter``. Judging the page against the
-Qt widget would charge it for the two overlays that are still rasterised with
-one (3-D labels and a traced frame), which the toolkit-free desktop host does
-not have either.
+desktop entry point. That is the like-for-like comparison: both hosts are a
+canvas, a command layer and the in-viewport chrome.
 
 Use
 ---
@@ -92,8 +88,6 @@ def desktop_report(size: tuple[int, int] = SIZE) -> tuple[dict[str, Any], Any]:
     from chimol.hosts.native.app import ChimolApp
     from chimol.testing import parity
 
-    # No application object first: `ChimolApp` builds the toolkit-free
-    # `HeadlessViewer` whatever was imported, so nothing here is a QWidget.
     app = ChimolApp(size=size, backend="offscreen")
     pdb = _demo_pdb()
 

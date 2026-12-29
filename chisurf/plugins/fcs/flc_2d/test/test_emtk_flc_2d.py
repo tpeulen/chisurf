@@ -1,4 +1,4 @@
-"""The native flc-2d port: model, spec, drawing, workflow, no Qt."""
+"""The native flc-2d port: model, spec, drawing, workflow, clean start."""
 
 import json
 import shutil
@@ -355,11 +355,11 @@ def test_main_action_end_to_end(tmp_path):
     assert m.lcurve_data() is not None
 
 
-# 6. no Qt, no chisurf.gui
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+# 6. clean start, no chisurf.gui
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("flc-2d")
+    result = opens_in_fresh_process("flc-2d")
     assert result["ok"], result["output"]
 
 
@@ -454,7 +454,7 @@ def test_guide_targets_are_reachable_and_tour_waits_for_outcomes():
     assert not tour.awaiting
     # the step texts name controls of this app (no emoji labels)
     text = json.dumps(steps, ensure_ascii=False)
-    assert "📈" not in text and "QAction" not in text
+    assert "📈" not in text
 
 
 def test_help_window_shows_from_the_button():

@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 
-def test_view_model_is_qt_free_and_binds_settings():
+def test_view_model_binds_settings():
     from chisurf.plugins.microscopy.region_mle.gui.view_model import RegionMleViewModel
 
     vm = RegionMleViewModel()

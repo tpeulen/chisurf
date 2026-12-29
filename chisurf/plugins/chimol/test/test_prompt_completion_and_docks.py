@@ -1,14 +1,12 @@
-"""Tab completion in the viewport prompt, and the two docks that went away.
+"""Tab completion in the viewport prompt, and one place for objects and commands.
 
-`CommandLine.complete()` had been written all along with **nothing calling it**:
-`key()` did not handle Tab, and Tab would not have arrived anyway — Qt resolves
-it in `QWidget.event` and moves the focus before any key handler sees it. So the
-completion existed, was documented, and could not be reached.
+`key()` handles Tab and calls `CommandLine.complete()`: Tab must arrive at the
+prompt and not move the focus.
 
-The **Objects** and **Command** docks are deleted rather than ported: the object
-list has been in the viewport's panel column all along, and the prompt is the
-in-viewport command line. Two views of one thing that can disagree is worse than
-one — and only one of them exists in a browser.
+There is no **Objects** or **Command** dock: the object list is in the
+viewport's panel column, and the prompt is the in-viewport command line. Two
+views of one thing that can disagree is worse than one — and only one of them
+exists in a browser.
 """
 
 from __future__ import annotations
@@ -126,10 +124,8 @@ def test_the_3d_view_is_the_window(window):
 def test_nothing_but_the_viewport_is_drawn_on_the_window(window):
     """The chrome is the renderer's own: one canvas, one painter.
 
-    In the Qt window stray child widgets (a grey `Command line` box, the
-    status bar, the menu bar) were drawn beside the viewport; here there is one
-    surface, and the prompt, the status line and the panels are all drawn by
-    the chrome that renderer owns.
+    There is one surface, and the prompt, the status line and the panels are
+    all drawn by the chrome that renderer owns.
     """
     renderer = window.viewer.renderer
     assert renderer._internal_gui is window.viewer.gui

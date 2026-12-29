@@ -1,14 +1,13 @@
-"""Guard: pyqtgraph and chiplot are gone; plots are drawn with ``emtk.implot``.
+"""Guard: plots are drawn with ``emtk.implot`` and with nothing else.
 
-**The rule: only emtk.** pyqtgraph was dropped first (W8), then chiplot, the plotting
-layer that had stood in front of it: every plot is drawn in immediate mode with
-``emtk.implot`` -- fit-window pages through :mod:`chisurf.emtk.fit_pages.pages.native`,
+**The rule: only emtk.** Every plot is drawn in immediate mode with ``emtk.implot`` --
+fit-window pages through :mod:`chisurf.emtk.fit_pages.pages.native`,
 data-with-residuals through :mod:`chisurf.emtk.residual_plot`. Concretely:
 
-* no file under ``chisurf/`` may import pyqtgraph or ``chisurf.chiplot``, and there is
-  no allow-list to add yourself to;
-* the ``chisurf/chiplot`` package does not exist;
+* no file imports ``chisurf.chiplot``, the package does not exist, and there is
+  no allow-list to add yourself to (``test_no_qt_imports.py`` says the same of pyqtgraph);
 * ``pixi.toml``, ``pyproject.toml`` and the conda recipe do not declare pyqtgraph;
+* no setting and no text of a window names pyqtgraph;
 * **if emtk cannot draw it, add it to emtk** (with tests, committed there).
 """
 
@@ -22,29 +21,9 @@ import pytest
 
 _ROOT = pathlib.Path(__file__).resolve().parent.parent
 _PKG = _ROOT / "chisurf"
-_IMPORT_RE = re.compile(r"^\s*(?:import\s+pyqtgraph|from\s+pyqtgraph)", re.MULTILINE)
 _CHIPLOT_RE = re.compile(
     r"^\s*(?:from\s+chisurf\s+import\s+chiplot|(?:import|from)\s+chisurf\.chiplot)", re.MULTILINE
 )
-
-
-def _current_importers() -> set[str]:
-    found = set()
-    for path in _PKG.rglob("*.py"):
-        if _IMPORT_RE.search(path.read_text(encoding="utf-8", errors="ignore")):
-            found.add(path.relative_to(_ROOT).as_posix())
-    return found
-
-
-def test_nothing_imports_pyqtgraph():
-    """No file under ``chisurf/`` imports pyqtgraph; there is no allow-list."""
-    offenders = sorted(_current_importers())
-    assert not offenders, (
-        "pyqtgraph was removed -- plot with emtk.implot instead:\n  " + "\n  ".join(offenders)
-    )
-    assert not (_ROOT / "test" / "pyqtgraph_import_allowlist.txt").exists(), (
-        "the import allow-list is retired with the dependency"
-    )
 
 
 def test_nothing_imports_chiplot_and_it_is_gone():
@@ -79,12 +58,10 @@ def test_the_dependency_is_not_declared(manifest):
 
 
 def test_no_setting_or_ui_string_names_pyqtgraph():
-    """No settings key and no user-facing string names the removed renderer.
+    """No settings key or value and no user-facing string names another renderer.
 
-    A setting that names pyqtgraph is a control that changes nothing -- Settings ▸ Plots
-    showed a "pyqtgraph Configuration" section and a renderer choice with one option for
-    as long as the keys were in ``settings_chisurf.yaml``. Shipped settings, view specs,
-    guided tours and help pages are checked.
+    A setting that names pyqtgraph is a control that changes nothing. Shipped settings,
+    view specs, guided tours and help pages are checked.
     """
     import yaml
 
@@ -99,6 +76,8 @@ def test_no_setting_or_ui_string_names_pyqtgraph():
         elif isinstance(node, list):
             for value in node:
                 keys(value, path)
+        elif isinstance(node, str) and "pyqtgraph" in node.lower():
+            offenders.append(path)
 
     for settings in sorted((_PKG / "core" / "settings").glob("*.yaml")):
         keys(yaml.safe_load(settings.read_text(encoding="utf-8")), settings.name)
@@ -113,6 +92,6 @@ def test_no_setting_or_ui_string_names_pyqtgraph():
     for path in sorted(set(ui_files)):
         if "pyqtgraph" in path.read_text(encoding="utf-8", errors="ignore").lower():
             offenders.append(path.relative_to(_ROOT).as_posix())
-    assert not offenders, "the removed renderer is still named in settings / UI text:\n  " + (
+    assert not offenders, "settings / UI text name a renderer that is not there:\n  " + (
         "\n  ".join(offenders)
     )

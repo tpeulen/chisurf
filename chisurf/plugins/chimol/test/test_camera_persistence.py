@@ -56,7 +56,7 @@ def session():
         for _ in range(8):
             process_events()
 
-    yield win, do, errors, None
+    yield win, do, errors
     win.close()
 
 
@@ -85,7 +85,7 @@ ORDINARY_COMMANDS = [
 
 @pytest.mark.parametrize("command", ORDINARY_COMMANDS)
 def test_an_ordinary_command_leaves_the_framing_alone(session, command):
-    win, do, errors, _qapp = session
+    win, do, errors = session
     do("zoom resi 20-26")
     framed = _distance(win)
     assert framed > 0.0
@@ -103,7 +103,7 @@ def test_h_add_re_derives_without_re_framing(session):
     same entry point a file load uses, so it framed -- and ``h_add`` on a
     residue you had zoomed into jumped back out to the whole molecule.
     """
-    win, do, _errors, _qapp = session
+    win, do, _errors = session
     do("zoom resi 20-26")
     framed = _distance(win)
     do("h_add resi 20")
@@ -128,7 +128,7 @@ def test_a_camera_command_still_moves_the_camera(session, setup, command):
     ``orient resi 20-26`` after ``zoom resi 20-26`` frames the same atoms and
     correctly leaves the distance alone, which reads as a broken command.
     """
-    win, do, errors, _qapp = session
+    win, do, errors = session
     do(setup)
     framed = _distance(win)
     do(command)
@@ -138,7 +138,7 @@ def test_a_camera_command_still_moves_the_camera(session, setup, command):
 
 def test_loading_a_second_structure_frames_it(session):
     """PyMOL's ``auto_zoom``, which is what the load path keeps."""
-    win, do, _errors, qapp = session
+    win, do, _errors = session
     do("zoom resi 20-26")
     framed = _distance(win)
     win.load_structure_from_path(_PDB / "1rtd.pdb")

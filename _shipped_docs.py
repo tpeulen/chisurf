@@ -15,8 +15,8 @@ so ``docs/`` stays the single place an author edits.
 Not all of it ships. ``docs/_build`` is Sphinx output that the browser does not
 read, ``docs/_old_manual`` is the retired Word original, ``docs/_ext`` is
 Sphinx extension code, and the manual's ``.emf`` figures — 103 MB of them, four
-fifths of the whole tree — are a vector format neither a browser nor Qt can
-display, which is why ``docs-manual`` converts them to PNG in the first place.
+fifths of the whole tree — are a vector format neither a browser nor the help
+window can display, which is why ``docs-manual`` converts them to PNG in the first place.
 What is left is about 22 MB and is what the reader actually sees.
 
 This module is imported by ``setup.py`` and by the test that keeps the two in

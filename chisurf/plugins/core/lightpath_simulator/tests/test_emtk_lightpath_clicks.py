@@ -282,7 +282,7 @@ def _centre(rect):
     return rect[0] + rect[2] / 2, rect[1] + rect[3] / 2
 
 
-def test_reset_to_default_restores_the_qt_default_path(drv):
+def test_reset_to_default_restores_the_default_path(drv):
     drv.app.controller.remove_node("sample")
     assert len(drv.app.controller.document.nodes) == 7
     drv.click("reset")

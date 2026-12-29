@@ -1,4 +1,4 @@
-"""Headless emtk renders for the guide figures (no Qt).
+"""Headless emtk renders for the guide figures.
 
 ``render(app, name, size)`` drives the native app through :class:`emtk.testing.Driver`,
 waits for its worker, and writes ``docs/guides/figures/<name>``. Read the PNG afterwards.

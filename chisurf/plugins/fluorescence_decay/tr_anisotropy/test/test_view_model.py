@@ -1,4 +1,4 @@
-"""Headless tests for the anisotropy view-model + view spec (no Qt)."""
+"""Headless tests for the anisotropy view-model + view spec (no window)."""
 
 from __future__ import annotations
 

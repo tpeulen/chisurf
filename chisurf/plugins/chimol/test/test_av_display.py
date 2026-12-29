@@ -51,7 +51,7 @@ def session():
     errors: list[str] = []
     shared.set_error_callback(errors.append)
     shared.do(f"load {PDB}")
-    yield win, shared, errors, None
+    yield win, shared, errors
     shared.do("delete all")
     win.close()
 
@@ -89,7 +89,7 @@ def _fresh_av(session):
     Every test then measures the same object: a Cy5 on 148L's E119 CB, as a
     density object.
     """
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     shared.do("delete all")
     shared.do(f"load {PDB}")
     errors.clear()
@@ -99,7 +99,7 @@ def _fresh_av(session):
 
 def test_the_av_is_a_density_object_with_a_surface_level(session):
     _fresh_av(session)
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     assert errors == [], errors[:2]
     viewer = win.viewer
     oid, entry = _av_entry(viewer)
@@ -114,7 +114,7 @@ def test_the_av_is_a_density_object_with_a_surface_level(session):
 def test_the_density_panel_edits_the_av(session):
     _fresh_av(session)
     """The panel a map gets is the panel a dye gets."""
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     viewer = win.viewer
     from chimol.plugins.density.model import VolumeViewModel
 
@@ -135,7 +135,7 @@ def test_the_contour_is_closed_and_centered_on_the_cloud(session):
 
     if "imp-bff" not in avmod.available_backends():
         pytest.skip("imp-bff not importable here")
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     viewer = win.viewer
     oid, entry = _av_entry(viewer)
     meshes = [
@@ -180,7 +180,7 @@ def test_the_mean_position_is_its_own_sphere_object(session):
     `distance av_X_mp, av_Y_mp` connects two of them.
     """
     _fresh_av(session)
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     viewer = win.viewer
     oid, entry = _av_entry(viewer)
     mp_id = entry.state.av_mean_object_id
@@ -206,7 +206,7 @@ def test_the_mean_position_is_its_own_sphere_object(session):
 def test_the_object_menu_colors_the_av(session):
     _fresh_av(session)
     """`color <name>, <object>` -- the C menu's entry -- recolours the dye."""
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     viewer = win.viewer
     oid, entry = _av_entry(viewer)
     shared.do("color red, E119_CB")
@@ -235,7 +235,7 @@ def test_the_numpy_backend_also_becomes_a_density(session, monkeypatch):
         return real_compute(pdb_path, params, **kwargs)
 
     monkeypatch.setattr(avmod, "compute_av", _numpy_compute)
-    win, shared, errors, qapp = session
+    win, shared, errors = session
     shared.do("add_dye resi 44 and name CB, Cy5")
     assert errors == [], errors[:2]
     viewer = win.viewer

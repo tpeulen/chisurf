@@ -1,4 +1,4 @@
-"""Headless tests for the RPC-method → AutoForm bridge (no Qt required).
+"""Headless tests for the RPC-method → AutoForm bridge.
 
 Plugins declare their RPC interface in ``manifest.json`` (``rpc_methods``);
 :class:`chisurf.core.dataspec.RpcMethodView` turns a method's JSON-Schema

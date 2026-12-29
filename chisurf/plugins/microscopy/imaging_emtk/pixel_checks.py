@@ -644,8 +644,8 @@ def hub_start_runs_the_maps(tool: Tool, path: Any, drv: Driver) -> None:
     assert app.model._columns and not app.job.error
 
 
-def qt_free(plugin_id: str) -> None:
-    from test.gui.emtk_port_parity import qt_free as proof
+def opens_in_fresh_process(plugin_id: str) -> None:
+    from test.gui.emtk_port_parity import opens_in_fresh_process as proof
 
     result = proof(plugin_id)
     assert result["ok"], result

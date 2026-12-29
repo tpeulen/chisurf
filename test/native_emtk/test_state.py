@@ -6,7 +6,7 @@ from emtk.docking import DockManager, Region
 from chisurf.emtk.state import attach_native_state, bind_layout, load_settings, save_settings
 
 
-def test_native_layout_and_window_size_restore_without_qt(tmp_path, monkeypatch):
+def test_native_layout_and_window_size_are_restored(tmp_path, monkeypatch):
     monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path))
     docks = DockManager(Region("main"))
     docks.add_window("controls", "Controls", dock="main")

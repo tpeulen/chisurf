@@ -39,13 +39,10 @@ def view():
 
     v = native_viewer()
     v.resize(800, 600)
-    # The *renderer* is given a real landscape viewport, not left at whatever
-    # size Qt gives an unshown widget. Without this the fixture measures the
-    # backend's default geometry rather than the framing rule: the OpenGL widget
-    # reports 100x30 (a scene column of 1 pixel, which the aspect guard reads as
-    # "no window") while the WebGPU one reports 640x480 (portrait once the panel
-    # takes its column, so PyMOL's portrait correction fires). Same code, two
-    # different answers, neither of them about framing.
+    # The *renderer* is given a real landscape viewport. Without this the fixture
+    # measures the backend's default geometry rather than the framing rule: the
+    # canvas starts at 640x480, portrait once the panel takes its column, so
+    # PyMOL's portrait correction fires.
     v.renderer.resize(1000, 600)
     v.add_structure(
         _read_full_model(cs_struct.Structure, _PDB_148L),

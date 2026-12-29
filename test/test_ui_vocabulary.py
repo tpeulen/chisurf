@@ -23,7 +23,7 @@ So this file fails when
   whose tooltip is the same everywhere — with another ``description``.
 
 Compound captions (``Save JSON``, ``Export CSV``, ``Browse IRF…``) are distinct
-actions and are not matched. The check is static — no Qt, no plugin imports.
+actions and are not matched. The check is static — no plugin imports.
 
 :data:`HELD` names files another work lane owns at the moment, each with the
 reason; it may only shrink, and an entry whose file is already clean fails.
@@ -297,7 +297,7 @@ def test_every_action_is_complete_and_translatable():
 
 
 def test_icons_are_the_canonical_glyphs():
-    """The vocabulary's icons are the registry's glyphs (spelled out only to keep emtk apps Qt-free)."""
+    """The vocabulary's icons are the registry's glyphs."""
     from chisurf.core.glyphs import Glyphs
 
     expected = {
@@ -323,16 +323,6 @@ def test_icons_are_the_canonical_glyphs():
     from chisurf.plugins.emtk_layout import SOUND_OFF_ICON
 
     assert SOUND_OFF_ICON == Glyphs.MUTE
-
-
-def test_vocabulary_module_stays_qt_free():
-    """Drawing the vocabulary in an emtk app must not load Qt."""
-    import subprocess
-    import sys
-
-    code = "import sys, chisurf.plugins.emtk_layout; print('qtpy' in sys.modules)"
-    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=_ROOT)
-    assert out.stdout.strip() == "False", out.stderr
 
 
 # --------------------------------------------------------------------------------------------

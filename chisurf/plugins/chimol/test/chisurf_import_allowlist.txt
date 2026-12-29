@@ -11,10 +11,8 @@
 #
 # Three groups, and they are not equally hard:
 #
-#   * `hosts/qt/*` was the ChiSurf integration layer -- the Qt panels, the
-#     console, the dock. It was deleted (2026-10-13) once the toolkit-free host
-#     reached control parity; anything that has to know about ChiSurf is now
-#     injected by the host (`chisurf/plugins/chimol/`), never imported.
+#   * anything that has to know about ChiSurf is injected by the host
+#     (`chisurf/plugins/chimol/`), never imported.
 #   * `io/*` and `analysis/*` were real data dependencies -- an atom dtype, a
 #     DCD reader, element tables. These need chimol to own them or to take
 #     them through a seam. The atom dtype is done (2026-08-14): chimol owns

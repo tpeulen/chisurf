@@ -209,7 +209,7 @@ def test_cli_contract_and_setups():
     assert "Leica SP5" in result.output
 
 
-# ── view-model (no Qt) ──────────────────────────────────────────────────────
+# ── view-model (clean start) ──────────────────────────────────────────────────────
 
 
 def test_view_model_workflow():

@@ -432,15 +432,11 @@ def test_guide_targets_are_drawn_and_the_awaited_steps_are_released_by_presses(a
     assert not app.tour.awaiting
 
 
-def test_the_app_imports_no_qt():
+def test_the_window_module_loads_in_a_fresh_process():
     import subprocess
     import sys
 
-    code = (
-        "import sys; import chisurf.plugins.burst.burst_mle_analysis.gui.native as n; "
-        "bad=[m for m in sys.modules if m.split('.')[0] in ('PyQt5','PyQt6','PySide2','PySide6','qtpy')]; "
-        "print(bad); raise SystemExit(1 if bad else 0)"
-    )
+    code = "import chisurf.plugins.burst.burst_mle_analysis.gui.native"
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
 

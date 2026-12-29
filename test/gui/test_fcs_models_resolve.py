@@ -7,7 +7,7 @@ combobox shows and ``add_fit`` matches on), so a renamed/deleted model fails
 here instead of silently vanishing from the menu. Covers ``MdfFCSModel`` (Enderlein Gauss--Lorentz MDF), ``GeneralFCSModel``
 (composable diffusion + bunching/anticorrelation model) and
 ``FCSKineticsModel`` (photokinetic saturation + diffusion + relaxation), all
-Qt-free pure models rendered by the emtk shell from their ``view.json``.
+pure models rendered by the emtk shell from their ``view.json``.
 """
 
 from __future__ import annotations

@@ -219,8 +219,8 @@ def test_an_unknown_name_is_ignored_rather_than_invented(settings, shipped):
 # The question is chimol's in-viewport choice window
 # (``chimol.ui.dialogs.display_defaults``), asked by the window the user opens:
 # chimol's own (``run``) and ChiSurf's (``make_app`` -> ``ask_display_defaults``).
-# It used to be a ``QMessageBox`` of the retired Qt window; these tests answer it
-# the way a person does, by pressing its buttons on the rendered viewport.
+# These tests answer it the way a person does, by pressing its buttons on the
+# rendered viewport.
 @pytest.fixture
 def window(settings, shipped):
     """Return a toolkit-free window whose settings differ from the package in one value."""
@@ -331,11 +331,9 @@ def test_chisurfs_window_asks_once_when_the_viewer_starts(settings, shipped):
 # --------------------------------------------------------------------------- #
 # Turning it back on, in the settings panel
 # --------------------------------------------------------------------------- #
-# The preference used to be a tick box in a modal JSON dialog. That dialog is
-# gone -- no Qt chrome outside the embedding window -- so the row lives in the
-# settings editor drawn inside the 3-D view, beside everything else. What has
-# to keep working is only this: the preference can be read, and it can be put
-# back after being turned off.
+# The preference is a row in the settings editor drawn inside the 3-D view,
+# beside everything else. It can be read, and it can be put back after being
+# turned off.
 def test_the_panel_shows_the_current_preference(settings, shipped):
     from chimol.ui.panels import settings as settings_window
 

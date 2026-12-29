@@ -21,7 +21,7 @@ from chisurf.plugins.emtk_layout import action_caption
 REPO = next(p for p in Path(__file__).parents if (p / "pyproject.toml").exists())
 sys.path.insert(0, str(REPO))
 # isort: off
-from test.gui.emtk_port_parity import qt_free  # noqa: E402,F401
+from test.gui.emtk_port_parity import opens_in_fresh_process  # noqa: E402,F401
 from chisurf.plugins.traj.traj_save_topology.test.real_input import Ui as _Ui, hermetic  # noqa: E402,F401
 from emtk import keys  # noqa: E402
 from emtk.app import LEFT_BUTTON  # noqa: E402
@@ -546,8 +546,9 @@ def test_a_full_session_leaves_the_real_chisurf_folder_untouched(loaded, tmp_pat
     assert_untouched(before)
 
 
-def test_qt_free():
-    assert qt_free("microtime_histogram")
+def test_the_window_opens_in_a_fresh_process():
+    result = opens_in_fresh_process("microtime_histogram")
+    assert result["ok"], result["output"]
 
 
 def _fields(sections):

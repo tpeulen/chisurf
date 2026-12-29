@@ -308,19 +308,17 @@ class TestLayering:
             assert "from quest.cli import" not in source, path
             assert "from .cli import" not in source, path
 
-    def test_importing_the_domain_does_not_import_qt(self) -> None:
-        """Structural, not by convention: Qt lives in `quest.gui` and nowhere else.
+    def test_importing_the_domain_does_not_import_emtk(self) -> None:
+        """Structural, not by convention: drawing lives in `quest.gui` and nowhere else.
 
-        Run in a subprocess because this test session may already have imported
-        a Qt binding for the widget tests.
+        Run in a subprocess because this test session may already have drawn a window.
         """
         import subprocess
         import sys
 
         code = (
             "import sys, chisurf.plugins.quenching_estimator.api.local, chisurf.plugins.quenching_estimator.rpc, chisurf.plugins.quenching_estimator.core;"
-            "loaded = [m for m in sys.modules if m.split('.')[0] in "
-            "('qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6')];"
+            "loaded = [m for m in sys.modules if m.split('.')[0] == 'emtk'];"
             "print(','.join(sorted(set(loaded))))"
         )
         result = subprocess.run(
@@ -328,7 +326,7 @@ class TestLayering:
         )
         assert result.returncode == 0, result.stderr[-2000:]
         assert result.stdout.strip() == "", (
-            f"importing the domain pulled in a Qt binding: {result.stdout.strip()}"
+            f"importing the domain pulled emtk in: {result.stdout.strip()}"
         )
 
     def test_importing_the_domain_does_not_import_imp(self) -> None:
@@ -363,7 +361,7 @@ class TestLayering:
         )
 
     def test_the_service_layer_is_gui_free(self) -> None:
-        """The backend must import without any Qt binding present."""
+        """The backend must import without the drawing library."""
         for name in ("dispatcher.py", "services.py", "contract.py", "__init__.py"):
             modules = _imported_modules(REPO_ROOT / "rpc" / name)
-            assert not any(m.startswith(("qtpy", "PyQt5", "PySide")) for m in modules)
+            assert not any(m.split(".")[0] == "emtk" for m in modules)

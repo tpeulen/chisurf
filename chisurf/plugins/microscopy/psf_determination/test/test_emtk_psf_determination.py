@@ -1,6 +1,6 @@
 """The PSF determination tool, every control operated with real input events.
 
-Hermetic through ``conftest.py`` (HOME, chisurf/MMFDB folders, QSettings in a temp folder); the last test proves the
+Hermetic through ``conftest.py`` (HOME, chisurf/MMFDB folders in a temp folder); the last test proves the
 user's real ``~/.chisurf`` is untouched. Reference: the demo stack's five planted Gaussian beads (positions ``BEADS``,
 sigma 1.8 / 1.8 / 3.0 px, amplitude 800 over a flat background of 5): the beads, the fits and the CSV of a run started
 from the window must recover them.
@@ -566,10 +566,10 @@ def test_every_control_has_a_tooltip(detected):
     assert not missing, sorted(missing)
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("psf_determination")
+    result = opens_in_fresh_process("psf_determination")
     assert result["ok"], result["output"]
 
 

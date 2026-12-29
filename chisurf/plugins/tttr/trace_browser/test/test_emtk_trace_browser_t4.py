@@ -1008,31 +1008,24 @@ def test_settings_round_trip_has_no_selection_or_request_state(work):
         other.close()
 
 
-# ---- manifest, Qt-free ----------------------------------------------------------------------------------
-def test_the_manifest_declares_the_emtk_entry_and_no_qt_one():
+# ---- manifest, clean start ----------------------------------------------------------------------------------
+def test_the_manifest_declares_the_emtk_entry_only():
     manifest = json.loads((GUI.parent / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["entrypoints"]["emtk"] == ENTRY
-    assert "gui" not in manifest["entrypoints"], "the trace browser has no Qt entrypoint"
+    assert "gui" not in manifest["entrypoints"], "the trace browser has one window: the emtk one"
     module, attribute = manifest["entrypoints"]["emtk"].split(":")
     import importlib
 
     assert callable(getattr(importlib.import_module(module), attribute))
 
 
-def test_port_is_qt_free_by_the_entry_and_by_the_manifest():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process_by_the_entry_and_by_the_manifest():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    first = qt_free("trace_browser", ENTRY)
+    first = opens_in_fresh_process("trace_browser", ENTRY)
     assert first["ok"], first["output"]
-    second = qt_free("trace_browser")  # the manifest's entrypoints.emtk
+    second = opens_in_fresh_process("trace_browser")  # the manifest's entrypoints.emtk
     assert second["ok"], second["output"]
-
-
-def test_no_qt_is_imported_by_the_app_or_the_model_sources():
-    for name in ("app.py", "model.py"):
-        source = (GUI / name).read_text(encoding="utf-8")
-        for needle in ("qtpy", "PyQt", "PySide", "chisurf.gui"):
-            assert needle not in source, (name, needle)
 
 
 def test_the_model_methods_run_headless_without_a_host(work, tmp_path):

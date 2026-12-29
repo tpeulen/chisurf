@@ -99,7 +99,7 @@ def test_shipped_settings_carry_no_retired_key():
     assert data["tcspc"]["dt"] == 1 and data["fret"]["forster_radius"] == 52
 
 
-def test_shipped_experiment_configs_name_no_qt_controller():
+def test_shipped_experiment_configs_name_no_retired_reader_key():
     from chisurf.core.experiments import packaged_experiment_config
 
     config = packaged_experiment_config()

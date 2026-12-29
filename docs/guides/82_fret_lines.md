@@ -273,7 +273,7 @@ res = compute_fret_line([gauss], {"kind": "param", "component": 0, "name": "dist
 line = res["result"]                      # parameter_values, tau_x, tau_f, e_fret
 np.interp(2.0, line["tau_f"], line["e_fret"])            # 0.5585
 
-closed = static_fret_line(4.0, r0=52.0, sigma=6.0)       # no model, no Qt
+closed = static_fret_line(4.0, r0=52.0, sigma=6.0)       # no model needed
 closed.efficiency_at(2.0)                                # 0.5575
 dyn = dynamic_fret_line(4.0, r0=52.0, sigma=6.0, distance_1=40.0, distance_2=70.0)
 

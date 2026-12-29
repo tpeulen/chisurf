@@ -111,8 +111,7 @@ def test_hiding_survives_a_panel_rebuild(session):
     do("split_chains")
     assert _visibility(win)[source] is False
     win.refresh_objects()
-    # The rebuild that used to re-show it. `refresh_objects` (the host's panel sync) is what rebuilds
-    # the panel now the Qt dock is gone -- same act, one list instead of two.
+    # A rebuild must not re-show it. `refresh_objects` (the host's panel sync) is what rebuilds the panel.
     win.refresh_objects()
     assert _visibility(win)[source] is False, "the rebuild re-showed the source"
 

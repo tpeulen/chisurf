@@ -1,4 +1,4 @@
-"""Native histogram physics, safe burst boundaries, exports and Qt isolation."""
+"""Native histogram physics, safe burst boundaries, exports and a clean start."""
 
 import subprocess
 import sys
@@ -98,13 +98,8 @@ def test_burst_selection_and_detector_excitation_gates(tmp_path):
     assert model.cumulative_parallel.sum() == 1 and model.cumulative_perpendicular.sum() == 1
 
 
-def test_native_factories_draw_without_qt_imports():
+def test_the_factories_draw_in_a_fresh_process():
     script = """
-import sys
-class Block:
- def find_spec(self,fullname,path=None,target=None):
-  if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:raise AssertionError(fullname)
-sys.meta_path.insert(0,Block())
 from emtk.pil_painter import PilPainter
 from chisurf.plugins.tttr.microtime_histogram.gui.app import create_app
 from chisurf.plugins.vv_vh_g_factor.gui.app import create_app as factor

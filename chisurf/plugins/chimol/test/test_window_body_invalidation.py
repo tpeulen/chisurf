@@ -109,7 +109,7 @@ _DRIVE = """
 
 def test_routed_input_invalidates_a_body_that_bumps_nothing():
     """Press, drag, wheel and keys repaint a window the framework owns."""
-    m = probe(_DRIVE, block_qt=True)
+    m = probe(_DRIVE)
     assert m["press_bumps"] == "True", "the framework did not bump on press"
     assert m["press_moves_picture"] == "True", "a press did not repaint the body"
     assert m["drag_check"] == "True", "a drag did not repaint the body"

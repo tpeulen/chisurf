@@ -414,16 +414,11 @@ def test_the_demo_is_deterministic_and_labelled():
     assert set(np.unique(k1)) == set(range(len(demo.SPECIES)))
 
 
-def test_every_step_of_the_hub_opens_without_qt(settings):
-    """Each child app the rail opens is made and drawn in an interpreter that forbids Qt."""
+def test_every_step_of_the_hub_opens_in_a_fresh_process(settings):
+    """Each child app the rail opens is made and drawn, in an interpreter of its own."""
     repo = Path(__file__).resolve().parents[5]
     script = """
-import importlib.abc, sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'}:
-            raise RuntimeError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
+import sys
 from emtk.testing import RecordingPainter
 from chisurf.plugins.burst.alex_suite.gui.native import create_app
 hub = create_app()
@@ -435,13 +430,13 @@ for panel in hub.tools:
 bad = sorted(m for m in sys.modules if m == 'chisurf.gui' or m.startswith('chisurf.gui.'))
 assert not bad, 'chisurf.gui imported: ' + ', '.join(bad[:5])
 hub.close()
-print('QT-FREE OK')
+print('OPENED')
 """
     env = dict(os.environ)
     done = subprocess.run(
         [sys.executable, "-c", script], cwd=repo, env=env, capture_output=True, text=True
     )
-    assert done.returncode == 0 and "QT-FREE OK" in done.stdout, (done.stdout + done.stderr)[-3000:]
+    assert done.returncode == 0 and "OPENED" in done.stdout, (done.stdout + done.stderr)[-3000:]
 
 
 def test_manifest_opens_the_native_hub():

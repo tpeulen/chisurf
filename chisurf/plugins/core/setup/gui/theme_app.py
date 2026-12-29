@@ -1,4 +1,4 @@
-"""Settings ▸ Theme: every theme as a card drawn in it; a click gives it to the whole window (emtk, Qt-free).
+"""Settings ▸ Theme: every theme as a card drawn in it; a click gives it to the whole window.
 
 The form is ``theme.view.json`` drawn by :func:`emtk.view_form.draw_sections` over
 :class:`~.theme_model.ThemeSettingsModel`. Only the cards are drawn here, by

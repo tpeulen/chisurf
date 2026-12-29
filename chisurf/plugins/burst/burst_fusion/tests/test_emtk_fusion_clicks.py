@@ -308,7 +308,7 @@ def test_no_input_file_ui_is_left(app):
         ("max_group", "max_group", "5000", 1000),
     ],
 )
-def test_the_main_fields_take_typed_values_clamped_to_the_qt_ranges(
+def test_the_main_fields_take_typed_values_clamped_to_their_ranges(
     app, field, attr, typed, expected
 ):
     type_into(app, field, typed)

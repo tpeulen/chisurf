@@ -7,7 +7,6 @@ terminal shows it), and leaves a closed ``crash_*.log`` in the settings folder.
 
 from __future__ import annotations
 
-import builtins
 import faulthandler
 import logging
 import os
@@ -114,26 +113,6 @@ def test_success_exits_with_the_window_code_and_releases_crash_file(startup):
     assert startup.opened[0][0].parent == startup.directory
     assert startup.opened[0][1].closed
     startup.enable.assert_called_once_with(file=startup.opened[0][1], all_threads=True)
-
-
-def test_entrypoint_import_has_no_qt_dependency_or_error_dialog(monkeypatch):
-    """Importing the entrypoint itself cannot construct a fallback Qt surface."""
-    original_import = builtins.__import__
-    attempted = []
-
-    def track_import(name, *args, **kwargs):
-        """Reject and record Qt imports made by the entrypoint."""
-        if name.split(".")[0] in {"qtpy", "PyQt5", "PyQt6", "PySide2", "PySide6"}:
-            attempted.append(name)
-            raise ImportError("Qt must remain lazy")
-        return original_import(name, *args, **kwargs)
-
-    monkeypatch.setattr(builtins, "__import__", track_import)
-    namespace = {"__name__": "chisurf_startup_probe", "__file__": chisurf_main.__file__}
-    source = pathlib.Path(chisurf_main.__file__).read_text()
-    exec(compile(source, chisurf_main.__file__, "exec"), namespace)
-    assert attempted == []
-    assert "SimpleErrorDialog" not in namespace
 
 
 def test_startup_failure_does_not_clear_user_settings(startup):

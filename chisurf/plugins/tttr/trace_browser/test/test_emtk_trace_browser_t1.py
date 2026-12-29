@@ -237,11 +237,11 @@ def test_auto_file_type_means_every_supported_extension():
     assert model.setup_filetype == "PTO"
 
 
-# 5. no Qt, no chisurf.gui
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+# 5. clean start, no chisurf.gui
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("trace_browser", ENTRY)
+    result = opens_in_fresh_process("trace_browser", ENTRY)
     assert result["ok"], result["output"]
 
 

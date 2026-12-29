@@ -42,13 +42,9 @@ def test_all_original_destinations_exist():
     }
 
 
-def test_routes_render_without_qt(tmp_path):
+def test_routes_draw_in_a_fresh_process(tmp_path):
     code = r"""
 import sys
-class BlockQt:
-    def find_spec(self,fullname,path=None,target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:raise ImportError('Qt forbidden '+fullname)
-sys.meta_path.insert(0,BlockQt())
 from emtk.testing import RecordingPainter
 from chisurf.plugins.core.setup.gui.app import make_app
 app=make_app(settings_dir=sys.argv[1])
@@ -69,7 +65,6 @@ app.draw(RecordingPainter(),0,0,1100,800)
 state=app.export_settings()
 app.restore_settings(state)
 assert app.selected=='chisurf'
-assert 'qtpy' not in sys.modules
 app.close()
 """
     result = subprocess.run(

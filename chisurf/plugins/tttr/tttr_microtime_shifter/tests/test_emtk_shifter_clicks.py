@@ -21,7 +21,7 @@ from chisurf.plugins.emtk_layout import action_caption
 REPO = next(p for p in Path(__file__).parents if (p / "pyproject.toml").exists())
 sys.path.insert(0, str(REPO))
 # isort: off
-from test.gui.emtk_port_parity import qt_free  # noqa: E402,F401
+from test.gui.emtk_port_parity import opens_in_fresh_process  # noqa: E402,F401
 from chisurf.plugins.traj.traj_save_topology.test.real_input import Ui as _Ui, hermetic  # noqa: E402,F401
 from emtk import keys  # noqa: E402
 from emtk.app import RIGHT_BUTTON  # noqa: E402
@@ -250,7 +250,7 @@ def test_auto_align_click_shifts_each_detector_onto_the_target(loaded):
     assert loaded.shown(str(EXPECTED[0])) and loaded.shown(str(EXPECTED[8]))
 
 
-def test_the_default_trigger_is_what_the_qt_tool_computes(loaded):
+def test_the_default_trigger_is_computed_from_the_file(loaded):
     assert (loaded.app.trigger_level, loaded.app.trigger_position) == (124, 409)
     assert loaded.shown("124") and loaded.shown("409")
 
@@ -461,8 +461,9 @@ def test_help_page_and_guide_do_not_hide_the_tool_after_closing(loaded):
     assert not loaded.app.tour.active and loaded.shown("Trigger level")
 
 
-def test_qt_free():
-    assert qt_free("microtime_shifter")
+def test_the_window_opens_in_a_fresh_process():
+    result = opens_in_fresh_process("microtime_shifter")
+    assert result["ok"], result["output"]
 
 
 def test_no_tour_card_button_is_dead_on_any_step():

@@ -1,10 +1,6 @@
 """The demos are in the menu, and reachable by command.
 
-They were on a Qt-only `&Demo` menu built by hand beside the main bar — which
-on macOS lives in the *system* bar and in a browser does not exist — and there
-was **no command** behind them, so nothing but that menu could start one.
-
-Now `demo <key>` runs one, `demo` lists them, and the menu is *generated* from
+`demo <key>` runs one, `demo` lists them, and the menu is *generated* from
 the same `DEMOS` table: a demo added there and forgotten here would otherwise
 ship and be unreachable.
 """
@@ -47,12 +43,7 @@ def test_the_editor_entries_are_there_and_run_something():
 
 
 def test_the_viewport_bar_lists_demo_exactly_once(window):
-    """It was built twice for a while: once from MENU_BAR, once bolted on.
-
-    Asserted against the **viewport** bar, the only bar a window has: the Qt
-    one drew a second copy of these same menus directly above them, which is
-    exactly the duplication this test exists to catch, one level up.
-    """
+    """One Demo menu, asserted against the **viewport** bar, the only bar a window has."""
     win = window
     gui = win.viewer.gui
     titles = [title for title, _entries in gui.menubar]

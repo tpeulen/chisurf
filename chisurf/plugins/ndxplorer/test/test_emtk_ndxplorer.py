@@ -1,4 +1,4 @@
-"""The native ndX factory: what ChiSurf wires into ndX's ``NdxApp``, closing, drawing, no Qt import."""
+"""The native ndX factory: what ChiSurf wires into ndX's ``NdxApp``, closing, drawing, clean start."""
 
 from __future__ import annotations
 
@@ -13,7 +13,11 @@ HERE = Path(__file__).parent
 REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
 # Before ndX is imported: its module root carries a `test` package of its own.
 sys.path.insert(0, str(REPO))
-from test.gui.emtk_port_parity import build_emtk_app, emtk_inventory, qt_free  # noqa: E402
+from test.gui.emtk_port_parity import (  # noqa: E402
+    build_emtk_app,
+    emtk_inventory,
+    opens_in_fresh_process,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -144,9 +148,9 @@ def test_draws_empty_and_with_data(size):
         app.close()
 
 
-# 6. no Qt
-def test_port_is_qt_free():
-    result = qt_free("ndxplorer")
+# 6. clean start
+def test_the_window_opens_in_a_fresh_process():
+    result = opens_in_fresh_process("ndxplorer")
     assert result["ok"], result["output"]
 
 

@@ -3,8 +3,8 @@
 Three layers had to line up for this to fail silently, which is why it survived:
 
 * the command layer's colour parser returns a **numpy array**;
-* the renderer tested ``isinstance(color, (tuple, list))``, which an ndarray is
-  not, so it fell through to ``QColor(ndarray)`` — and that raises;
+* a renderer that tests ``isinstance(color, (tuple, list))`` does not accept an
+  ndarray, and raises;
 * ``Viewer.set_background_color`` wrapped the call in ``except Exception: pass``.
 
 So the exception was swallowed, no message was emitted, and ``bg_color white``
@@ -66,8 +66,7 @@ def test_another_colour(session):
 def test_a_numpy_array_is_accepted(session):
     """The exact type the command layer hands over.
 
-    A sequence test by `isinstance(tuple, list)` rejects it, which is what sent
-    the value into `QColor(ndarray)` and made the whole thing raise.
+    A sequence test by `isinstance(tuple, list)` rejects it.
     """
     viewer, _do, _messages, _errors = session
     assert viewer.set_background_color(np.array([0.25, 0.5, 0.75, 1.0])) is not False

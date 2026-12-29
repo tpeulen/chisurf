@@ -39,7 +39,7 @@ def test_process_output_pane():
 
 
 def test_the_plugin_opens_the_emtk_window():
-    """The manifest launches the emtk app; no Qt wizard is declared any more."""
+    """The manifest launches the emtk app and names no other window."""
     manifest = json.loads((HERE.parent / "manifest.json").read_text())
     entry = manifest["entrypoints"]
     assert "gui" not in entry

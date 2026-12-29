@@ -6,7 +6,7 @@ generated file is committed so it can be read and diffed — which only helps if
 it actually matches the generator, so this regenerates it in memory and
 compares.
 
-Runs without Qt: a view spec is data.
+Runs without a window: a view spec is data.
 """
 
 from __future__ import annotations

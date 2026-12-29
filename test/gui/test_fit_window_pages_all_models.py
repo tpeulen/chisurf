@@ -2,10 +2,10 @@
 
 A fit window is one emtk surface and its pages are not widgets; the *Plot settings*
 dock shows the current page's settings. This sweep restores the real science of all
-catalogued models, builds each fit's emtk fit window (no Qt), visits every page, and fails
-on a page object that is a Qt widget, a page that declares nothing to draw, a page that
-raises while reading the fit or drawing, settings that raise while drawn, a page whose
-plots never reach the right-click menu, and Qt being imported at all.
+catalogued models, builds each fit's emtk fit window, visits every page, and fails
+on a page that declares nothing to draw, a page that raises while reading the fit or
+drawing, settings that raise while drawn, and a page whose plots never reach the
+right-click menu.
 
 Slow (a producer and a GUI child per model): runs with ``--run-slow``.
 """
@@ -76,11 +76,9 @@ def test_every_page_draws_in_emtk(case, tmp_path):
     report = json.loads(report_path.read_text())
     assert not report["errors"], report["errors"][0] + probed.stderr[-2000:]
     assert report["pages"], "no fit-window pages were opened"
-    assert report.get("qt_loaded") == [], f"Qt was imported: {report.get('qt_loaded')}"
     for page in report["pages"]:
         title = f"{page.get('title')} ({page.get('plot_class')})"
         assert "error" not in page, page["error"]
-        assert not page["is_widget"], f"{title} is a Qt widget"
         assert page["missing"] == [], f"{title}: {page['missing']}"
         assert "update_error" not in page, f"{title}: {page['update_error']}"
         assert "draw_error" not in page, f"{title}: {page['draw_error']}"

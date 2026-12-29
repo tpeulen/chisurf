@@ -220,8 +220,8 @@ def test_finished_translations_keep_whitespace_and_placeholders():
     )
 
 
-def test_the_merge_keeps_adds_obsoletes_and_revives_without_qt_tools(tmp_path):
-    """The Python merge replaces pylupdate5: kept, new unfinished, gone obsolete, back revived."""
+def test_the_merge_keeps_adds_obsoletes_and_revives(tmp_path):
+    """A text that stays is kept, a new one is unfinished, a gone one obsolete, one that is back revived."""
     path = tmp_path / "chisurf_de.ts"
     path.write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n'

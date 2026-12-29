@@ -288,9 +288,7 @@ def test_an_unreadable_file_is_reported_and_nothing_is_fitted(ui, tmp_path):
         ("max_states", "7", "max_states", 7),
     ],
 )
-def test_the_model_fields_take_typed_values_clamped_to_the_qt_range(
-    ui, name, typed, attr, expected
-):
+def test_the_model_fields_take_typed_values_clamped_to_their_range(ui, name, typed, attr, expected):
     m = type_value(ui, name, typed)
     assert getattr(m, attr) == pytest.approx(expected)
 
@@ -605,10 +603,10 @@ def test_every_spec_field_exists_on_the_model_and_is_described():
     assert all(c.get("tooltip") for c in model.state_columns() + model.transition_columns())
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("hmm")
+    result = opens_in_fresh_process("hmm")
     assert result["ok"], result["output"]
 
 

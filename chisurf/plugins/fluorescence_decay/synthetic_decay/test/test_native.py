@@ -75,14 +75,9 @@ def test_native_fit_registration_preserves_science(monkeypatch):
     assert group.flr_metadata["source"] == "synthetic_decay"
 
 
-def test_native_surface_and_actions_do_not_import_qt(tmp_path):
+def test_the_surface_and_actions_run_in_a_fresh_process(tmp_path):
     script = f"""
-import importlib.abc, sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {{'qtpy','PyQt5','PyQt6','PySide2','PySide6'}}:
-            raise RuntimeError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
+import sys
 from emtk.testing import RecordingPainter
 from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.app import make_app
 app=make_app()

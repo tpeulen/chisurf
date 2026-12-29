@@ -446,12 +446,11 @@ def test_a_rows_menu_targets_that_row(window, monkeypatch):
 
 
 def test_unsupported_entries_are_greyed_out_in_the_built_menu(window):
-    """The disabled rows must survive into the real QMenu, with their reason."""
+    """The disabled rows must survive into the drawn menu, with their reason."""
     # "Disabled" is a property of the entry, not of a widget: an entry with no
     # `command` is one chimol has no equivalent for, and `note` says which.
     # Every host draws it greyed from the same two fields, so asserting them
-    # covers the painted panel and the browser alike -- where asking a QMenu
-    # covered only the one host that no longer exists.
+    # covers the painted panel and the browser alike.
     by_label = {e.label: e for e in ACTION_MENU if e.label}
     assert by_label["drag matrix"].command is None
     assert by_label["drag matrix"].note

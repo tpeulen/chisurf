@@ -525,7 +525,7 @@ def test_help_exists_its_links_are_live_and_it_draws(app):
     assert draw(app).strings
 
 
-# ── 5. persistence, no Qt ───────────────────────────────────────────────
+# ── 5. persistence, clean start ───────────────────────────────────────────────
 
 
 def test_settings_round_trip_and_invalid_values_are_ignored(app, tmp_path):
@@ -565,10 +565,10 @@ def test_settings_round_trip_and_invalid_values_are_ignored(app, tmp_path):
     assert draw(other).strings
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("synthetic_decay")
+    result = opens_in_fresh_process("synthetic_decay")
     assert result["ok"], result["output"]
 
 

@@ -1,4 +1,4 @@
-"""Qt-free checks for the EMTK lifetime-FCS surface."""
+"""Headless checks for the emtk lifetime-FCS surface."""
 
 from chisurf.plugins.fcs.fcs_lfcs_sim.app import LifetimeFcsSimApp, LifetimeFcsSimModel, make_app
 

@@ -329,7 +329,7 @@ assert result.exit_code == 0, result.output
 assert len(cli.commands) > 20
 plugins = [name for name in sys.modules if name == "chisurf.plugins" or name.startswith("chisurf.plugins.")]
 assert not plugins, plugins
-heavy = [name for name in sys.modules if name.split(".")[0] in {"jsonschema", "qtpy", "PyQt5", "PyQt6", "PySide6"}]
+heavy = [name for name in sys.modules if name.split(".")[0] in {"jsonschema", "emtk", "wgpu", "rendercanvas"}]
 assert not heavy, heavy
 print("HELP_IMPORT_FREE_OK")
 """
