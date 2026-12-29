@@ -159,7 +159,7 @@ Three things this uncovered:
   physical system measured 600 and 1200 transitions and could therefore take
   different code paths, since `dynamic_max_transitions` decides between sampling
   and the equilibrium short-circuit. Now taken from the generator's diagonal.
-- **A fitted rate is biased fast** by some tens of percent, structurally and not
+- **A fitted rate is biased fast** (repaired 2026-12-29) by some tens of percent, structurally and not
   from sampling. Filed in [known-issues](/references/known-issues.md) with the
   measurement; the docstring, concept page and guide all say to read it as an
   exchange timescale. The bias was unreachable while the matrix was a plain

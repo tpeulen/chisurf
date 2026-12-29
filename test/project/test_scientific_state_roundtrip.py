@@ -286,8 +286,6 @@ def test_pda3c_simulator_table_and_species_controls_survive_file_restore(tmp_pat
     model.brightness_correction = True
     model.dynamic_seed = 47
     model.dynamic_samples = 80
-    model.dynamic_resolution = 12
-    model.dynamic_max_nodes = 60
     model.find_parameters()
     model.update()
     expected = model.y.copy()
@@ -302,8 +300,6 @@ def test_pda3c_simulator_table_and_species_controls_survive_file_restore(tmp_pat
         "brightness_correction",
         "dynamic_seed",
         "dynamic_samples",
-        "dynamic_resolution",
-        "dynamic_max_nodes",
     ):
         assert getattr(actual, field) == getattr(model, field)
     assert restored.datasets[0].pda3c["blue"].dtype == data.pda3c["blue"].dtype

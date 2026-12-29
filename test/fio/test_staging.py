@@ -313,3 +313,18 @@ def test_the_photons_do_not_depend_on_a_wrong_format_of_the_setup(tmp_path):
     wrong = staging.open_tttr(scan, "SPC-130", cache=False)
     assert len(right) == len(wrong) > 0
     assert (right.macro_times == wrong.macro_times).all()
+
+
+def test_the_table_of_another_instrument_is_refused():
+    """A table with more channels than the file, or one that ends below its photons."""
+    data = "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/m000.spc"
+    path = pathlib.Path(__file__).resolve().parents[2] / data
+    raw = np.array(staging.open_tttr(str(path), apply_lut=False).micro_times)
+
+    for size in (5000, 100):  # the file has 4096 channels
+        tttr = staging.open_tttr(str(path), apply_lut=False, cache=False)
+        channel = int(tttr.routing_channels[0])
+        with pytest.raises(ValueError, match="detector setup"):
+            staging.apply_setup_lut(tttr, {channel: np.arange(size, dtype=float)})
+        np.testing.assert_array_equal(tttr.micro_times, raw)
+    assert staging.apply_setup_lut(tttr, {99: np.arange(5000.0)}) is True  # no photons there

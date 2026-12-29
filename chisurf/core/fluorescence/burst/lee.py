@@ -16,7 +16,9 @@ Parameters follow the burstwise analysis of the Paris software (Info file:
 ``Lee Filter m``, ``s0``; ``Threshold``; ``min. #``; ``+/- photons``), with times in
 milliseconds. Checked against Paris burst tables of an 8-channel HT3 MFD measurement
 (m = 30, s0 = 10 ms, threshold 0.07 ms, min. 60, +/- 7): 146 bursts vs 145, 116
-with identical first/last photon, the others within a few photons at one edge.
+with the same first and last photon, the others within a few photons at one edge. Paris marks
+every burst one photon later than the photons between which the short times lie; the
+comparison takes that off.
 """
 
 from __future__ import annotations
@@ -60,8 +62,8 @@ def lee_bursts(
     starts, stops = edges[::2], edges[1::2]  # Δt run a..b-1 -> photons a..b
     core = stops - starts + 1
     keep = core >= min_photons
-    first = np.maximum(starts[keep] - plus_minus + 1, 0)
-    last = np.minimum(stops[keep] + plus_minus + 1, n - 1)
+    first = np.maximum(starts[keep] - plus_minus, 0)
+    last = np.minimum(stops[keep] + plus_minus, n - 1)
     return np.column_stack([first, last]).astype(np.int64)
 
 

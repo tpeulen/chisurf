@@ -73,8 +73,6 @@ first, the single entries follow.
 - **Decay fits without a measured response:** the modelled peak leaves an error in the lifetimes. Simulated
   decays gave 3.95 to 4.02 ns for 4.0 ns, and at worst 0.82 and 4.18 ns for 1.0 and 4.5 ns, with a χ²r up to 4.5.
   A fit with a measured response does not have this error.
-- **Three-colour PDA with three and more exchanging states:** the rates come out too fast by some tens of
-  percent. Two states are right.
 - **G-factor from a reference dye that rotates slowly** stays 2 to 3 % too large. Take a dye that rotates
   fast, or type G into the detector setup.
 - **H2MM** can add a state that lives 1 to 100 clock ticks to bursts of a single species (4 of 8 simulated
@@ -327,9 +325,15 @@ names development versions, no released version had the error.
   in a project stays mirrored.
 - **PDA axes S1/(S0+S1), S0/S1, E and R with time bins** were mirrored since the same day: 0.80
   for 0.20, 41 Å for 65.5 Å. The fitted distances were right.
-- **Three-colour PDA with two exchanging states.** Rates came out as 285 and 380 per second for 200
-  and 300, or the fit stopped early; now 204 ± 11 and 304 ± 17. With three or more states the rates
-  are still too fast by some tens of percent. Fits use 11 instead of 5 integration points per
+- **The linearization of the active detector setup reached files of other instruments.** A table with 3666
+  channels put every photon of a file with 256 channels into channel 0, without a message: lifetimes,
+  phasors and decays were wrong. Such a file is refused now, and the message names both numbers.
+- **Pixel phasor with a frequency in MHz** for a file without a micro-time width gave g = 1 everywhere;
+  now it says that the width is missing.
+- **Three-colour PDA with exchanging states.** Rates of two states came out as 285 and 380 per second
+  for 200 and 300, or the fit stopped early; now 204 ± 11 and 304 ± 17. Rates between three states
+  came out as 466, 667, 560 and 655 for 200, 300, 250 and 400; now they are right within their errors
+  of 5 to 7 %, and an evaluation takes about a second instead of 0.04 s. Fits use 11 instead of 5 integration points per
   distance and take about three times longer; saved projects keep their number.
 - **Burst lifetime fits with a window that starts behind the pulse.** fit23, fit24 and fit25 took the channels
   before the start as channels without light, and the lifetime grew. PhotonMLE was right.

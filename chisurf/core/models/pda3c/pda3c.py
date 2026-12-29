@@ -97,11 +97,8 @@ drawn per burst, occupation times sampled, photons split multinomially.
 occupation time, and the model is the static mixture when nothing switches. 200 and 300 per second
 in a window of 2 ms come out within the error bars.
 
-*Three states and more* are collapsed to their mean probabilities before sampled occupation times
-mix them. The width of the distances is then missing in the bursts, and the rates come out fast by
-some tens of percent, whatever the number of trajectories: **read them as exchange timescales, not
-as rates.** Their order of magnitude and the comparison between conditions are sound. Tracked in
-``okf/references/known-issues.md``.
+*Three states and more* are averaged in the same way. Their occupation times have no closed
+distribution; they are drawn, and each draw has its own distances of every state.
 
 The displayed curve
 -------------------
@@ -138,27 +135,28 @@ from chisurf.core.models.model import ModelCurve
 N_RATIO_BINS = 41
 
 
-#: Points of the average over the occupancy and the distances of two exchanging states.
+#: Points of the average over the occupancy and the distances of exchanging states.
 EXCHANGE_POINTS = 4096
 
 
 @functools.lru_cache(maxsize=4)
-def _exchange_points(n: int) -> tuple[np.ndarray, np.ndarray]:
-    """Quantiles of the occupancy ``(n,)`` and standard normal numbers ``(n, 2 states, 3 distances)``.
+def _exchange_points(n: int, states: int = 2) -> tuple[np.ndarray, np.ndarray]:
+    """Quantiles of the occupancy ``(n,)`` and standard normal numbers ``(n, states, 3 distances)``.
 
     The same at every call: evenly spaced quantiles, each with its own distances from a
     low-discrepancy sequence (the additive recurrence of the generalised golden ratio, Box-Muller
     transformed), brought to mean zero and unit covariance.
     """
+    pairs = (3 * states + 1) // 2  # Box-Muller makes two normal numbers of two uniform ones
     ratio = 2.0
-    for _ in range(60):  # ratio**7 = ratio + 1
-        ratio = (1.0 + ratio) ** (1.0 / 7.0)
-    u = np.mod(0.5 + np.arange(1, n + 1)[:, None] * ratio ** -np.arange(1.0, 7.0), 1.0)
-    radius, angle = np.sqrt(-2.0 * np.log(1.0 - u[:, :3])), 2.0 * np.pi * u[:, 3:]
-    z = np.hstack([radius * np.cos(angle), radius * np.sin(angle)])
+    for _ in range(60):  # ratio**(2 pairs + 1) = ratio + 1
+        ratio = (1.0 + ratio) ** (1.0 / (2 * pairs + 1))
+    u = np.mod(0.5 + np.arange(1, n + 1)[:, None] * ratio ** -np.arange(1.0, 2 * pairs + 1), 1.0)
+    radius, angle = np.sqrt(-2.0 * np.log(1.0 - u[:, :pairs])), 2.0 * np.pi * u[:, pairs:]
+    z = np.hstack([radius * np.cos(angle), radius * np.sin(angle)])[:, : 3 * states]
     z -= z.mean(axis=0)
     z = np.linalg.solve(np.linalg.cholesky(z.T @ z / n), z.T).T
-    return (np.arange(n) + 0.5) / n, z.reshape(n, 2, 3)
+    return (np.arange(n) + 0.5) / n, z.reshape(n, states, 3)
 
 
 def burst_payload(data) -> dict | None:
@@ -469,7 +467,7 @@ class Pda3cSetup(FittingParameterGroup):
 
         # Fraction of molecules carrying the intended dye assignment. Free this
         # when the two labelling sites are chemically equivalent.
-        # Observation window, needed by the multistate (Szabo-Gopich) route
+        # Observation window, needed by the exchange rates
         # because its rates are absolute (Hz) rather than per-window.
         self._window = FittingParameter(
             value=2e-3,
@@ -479,7 +477,7 @@ class Pda3cSetup(FittingParameterGroup):
             ub=1.0,
             bounds_on=True,
             fixed=True,
-            description="Observation window duration (s), used by the multistate Szabo-Gopich route.",
+            description="Observation window duration (s), the length of a burst. The exchange rates refer to it.",
         )
         # Observation window in units of the relaxation time. Zero is
         # the static limit, so the dynamic model nests the static one.
@@ -569,8 +567,6 @@ class Pda3cModel(ModelCurve):
         "dynamic",
         "dynamic_samples",
         "dynamic_max_transitions",
-        "dynamic_resolution",
-        "dynamic_max_nodes",
         "dynamic_seed",
     )
 
@@ -592,7 +588,7 @@ class Pda3cModel(ModelCurve):
         count = state.get("n_species")
         if type(count) is not int or count < 1:
             raise ValueError("invalid PDA3c species count")
-        for name in ("n_nodes", "dynamic_samples", "dynamic_resolution", "dynamic_max_nodes"):
+        for name in ("n_nodes", "dynamic_samples"):
             if type(state.get(name)) is not int or state[name] < 1:
                 raise ValueError(f"invalid PDA3c {name}")
         if type(state.get("dynamic_seed")) is not int or state["dynamic_seed"] < 0:
@@ -674,24 +670,11 @@ class Pda3cModel(ModelCurve):
             default_rate=0.0,
             fit=fit,
         )
-        #: Trajectories drawn per evaluation by the multistate route. The
-        #: sampling cost grows with transitions per window, so fast exchange
-        #: is the expensive case -- but it is also where the time average
-        #: collapses onto its mean, so fewer trajectories suffice there.
-        self.dynamic_samples = 600
+        #: Points of the average over occupation times and distances of three and more states.
+        self.dynamic_samples = EXCHANGE_POINTS
         #: Above this many transitions per window the time average has
         #: collapsed onto equilibrium, so sampling is skipped.
         self.dynamic_max_transitions = 500.0
-        #: Occupancy grid the trajectories are collapsed onto, so the node
-        #: count stays bounded however many trajectories are drawn.
-        self.dynamic_resolution = 24
-        #: Hard ceiling on the number of likelihood nodes. The occupancy grid
-        #: bounds the node count only combinatorially — with many trajectories
-        #: and a fine grid, distinct nodes approach ``dynamic_samples``, and the
-        #: likelihood is evaluated on a (nodes x bursts) grid. 20 000
-        #: trajectories against 8 000 bursts is a multi-gigabyte allocation, so
-        #: this coarsens the grid until the node count fits and says that it did.
-        self.dynamic_max_nodes = 2000
         #: Seed for that sampling, so the objective stays deterministic.
         self.dynamic_seed = 1
         self._counts_cache: BurstCounts | None = None
@@ -729,20 +712,6 @@ class Pda3cModel(ModelCurve):
         """Row/column labels of the rate-matrix grid."""
         self._sync_scheme_size()
         return self.kinetics.state_names
-
-    @property
-    def notes(self) -> list[str]:
-        """That the rates of three and more states are biased; empty for two (see the module)."""
-        from chisurf.core.support.i18n import tr
-
-        if not getattr(self, "dynamic", False) or len(self.species) < 3 or self.rate_matrix is None:
-            return []
-        return [
-            tr(
-                "The rates of three or more exchanging states come out too fast by some tens of "
-                "percent. Read them as the time scale of the exchange."
-            )
-        ]
 
     @property
     def rate_values(self) -> list:
@@ -986,6 +955,39 @@ class Pda3cModel(ModelCurve):
         smooth in them. Without the average over the distances the rates came out 30 to 40 % too
         fast.
         """
+        from chisurf.core.models.pda2c.dynamic import two_state_occupation_quadrature
+
+        if k_ex > self.dynamic_max_transitions:  # the fraction no longer varies
+            f, w, pure = np.array([occupancy]), np.ones(1), (0.0, 0.0)
+        else:
+            f, w = two_state_occupation_quadrature(occupancy, k_ex)
+            f, w, pure = f[1:-1], w[1:-1], (w[-1], w[0])
+
+        switching = float(w.sum())
+        quantiles, _normals = _exchange_points(EXCHANGE_POINTS)
+        if f.size > 1 and switching > 0.0:
+            share = np.interp(quantiles, (np.cumsum(w) - 0.5 * w) / switching, f)
+        else:
+            share = np.full(quantiles.size, f[0] if f.size else occupancy)
+        return self._exchange_log_likelihood(
+            counts, states, setup, pure, switching, np.column_stack([share, 1.0 - share])
+        )
+
+    def _exchange_log_likelihood(
+        self, counts: BurstCounts, states, setup, pure, switching: float, shares: np.ndarray
+    ) -> np.ndarray:
+        """Per-burst log likelihood of exchanging states with given occupation times.
+
+        Parameters
+        ----------
+        pure : sequence of float
+            Probability per state that the molecule stays in it for the whole burst.
+        switching : float
+            Probability that it switches.
+        shares : numpy.ndarray
+            ``(points, states)`` fractions of the burst for the molecules that switch, all points
+            with the same weight. Every point has its own distances (:func:`_exchange_points`).
+        """
         from chisurf.core.fluorescence.pda3c import (
             blue_channel_probabilities,
             burst_log_likelihood,
@@ -994,18 +996,10 @@ class Pda3cModel(ModelCurve):
         from chisurf.core.fluorescence.pda3c.model import _species_log_likelihood
         from chisurf.core.fluorescence.pda3c.species import covariance_to_cholesky
         from chisurf.core.math.special import logsumexp
-        from chisurf.core.models.pda2c.dynamic import two_state_occupation_quadrature
-
-        first, second = states
-        if k_ex > self.dynamic_max_transitions:  # the fraction no longer varies
-            f, w, pure = np.array([occupancy]), np.ones(1), (0.0, 0.0)
-        else:
-            f, w = two_state_occupation_quadrature(occupancy, k_ex)
-            f, w, pure = f[1:-1], w[1:-1], (w[-1], w[0])
 
         pieces: list[np.ndarray] = []
         weights: list[float] = []
-        for component, weight in zip((first, second), pure):
+        for component, weight in zip(states, pure):
             if weight > 1e-12:
                 pieces.append(
                     _species_log_likelihood(
@@ -1019,60 +1013,84 @@ class Pda3cModel(ModelCurve):
                         self.truncate,
                     )
                 )
-                weights.append(weight)
+                weights.append(float(weight))
 
-        switching = float(w.sum())
         if switching > 1e-12:
-            quantiles, normals = _exchange_points(EXCHANGE_POINTS)
-            if f.size > 1:
-                share = np.interp(quantiles, (np.cumsum(w) - 0.5 * w) / switching, f)
-            else:
-                share = np.full(quantiles.size, f[0])
-            p_blue, p_green = np.zeros((quantiles.size, 3)), np.zeros((quantiles.size, 2))
-            for k, (component, part) in enumerate(((first, share), (second, 1.0 - share))):
+            n = len(shares)
+            normals = _exchange_points(n, len(states))[1]
+            p_blue, p_green = np.zeros((n, 3)), np.zeros((n, 2))
+            for k, component in enumerate(states):
                 r = np.asarray(component.means, dtype=float) + normals[:, k] @ np.transpose(
                     covariance_to_cholesky(component.covariance)
                 )
                 r = np.clip(r, 0.0, None)
-                part = part[:, None]
+                part = shares[:, k, None]
                 p_blue = p_blue + part * blue_channel_probabilities(
                     r[:, 1], r[:, 2], r[:, 0], setup
                 )
                 p_green = p_green + part * green_channel_probabilities(r[:, 0], setup)
             sums = []
-            for start in range(0, quantiles.size, 512):  # points x bursts numbers at a time
+            for start in range(0, n, 512):  # points x bursts numbers at a time
                 block = slice(start, start + 512)
                 nodes = burst_log_likelihood(counts.blue, p_blue[block], self.setup.background_blue)
                 nodes = nodes + burst_log_likelihood(
                     counts.green, p_green[block], self.setup.background_green
                 )
                 sums.append(logsumexp(nodes, axis=0))
-            pieces.append(logsumexp(np.stack(sums), axis=0) - np.log(quantiles.size))
+            pieces.append(logsumexp(np.stack(sums), axis=0) - np.log(n))
             weights.append(switching)
         return self._mixture_log_likelihood(pieces, weights)
+
+    def _switching_occupancies(self, leaving: np.ndarray, populations: np.ndarray) -> np.ndarray:
+        """Fractions of the burst in every state, of molecules that switch: ``(points, states)``.
+
+        Histories of the exact process on the condition of one switch at least: the first state has
+        the weight ``pi_i (1 - exp(-k_i T))`` and its dwell ends within the burst. A point keeps its
+        random numbers, so its dwells move smoothly with the rates, together with its distances.
+
+        Parameters
+        ----------
+        leaving : numpy.ndarray
+            Rates ``[target, source]`` with an empty diagonal.
+        populations : numpy.ndarray
+            Equilibrium populations.
+        """
+        window = float(self.setup.window)
+        n, states = max(1, int(self.dynamic_samples)), len(populations)
+        rng = np.random.default_rng(int(self.dynamic_seed))
+        escape = leaving.sum(axis=0)
+        ends = -np.expm1(-escape * window)  # probability that a dwell ends within the burst
+        first = np.cumsum(populations * ends)
+        quantile = rng.permutation((np.arange(n) + 0.5) / n) * first[-1]
+        state = np.minimum(np.searchsorted(first, quantile, side="right"), states - 1)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            targets = np.cumsum(np.where(escape > 0.0, leaving / escape, 0.0), axis=0)
+            lifetime = np.where(escape > 0.0, 1.0 / escape, np.inf)
+        dwell = -np.log1p(-rng.random(n) * ends[state]) * lifetime[state]
+        spent, rest, everyone = np.zeros((n, states)), np.full(n, window), np.arange(n)
+        while True:
+            dwell = np.minimum(dwell, rest)
+            spent[everyone, state] += dwell
+            rest = rest - dwell
+            if not np.any(rest > 0.0):
+                return spent / window
+            jump = (rng.random(n) >= targets[:, state]).sum(axis=0)
+            state = np.where(rest > 0.0, np.minimum(jump, states - 1), state)
+            dwell = rng.standard_exponential(n) * lifetime[state]
 
     def _multistate_log_likelihood(self, counts: BurstCounts, species, setup) -> np.ndarray:
         """Per-burst log likelihood of N exchanging states.
 
-        Two states have an exact occupation-time law and take
-        :meth:`_two_state_log_likelihood`. Beyond them there is none, so the occupation
-        times are **sampled** — exact in distribution for any rate matrix. The
-        moment-matching alternative the two-colour model uses is deliberately not taken
-        here; the reason is in the body, and it is about the joint rather than the marginals.
+        As with two states (:meth:`_two_state_log_likelihood`), a molecule has one set of
+        distances per state for the burst, and its photons follow the time average
+        ``sum_i f_i p(R_i)``. Three and more states have no closed law of the occupation times
+        ``f``; they are drawn (:meth:`_switching_occupancies`).
 
         ``species`` is one labelling configuration's states, in population
         order — not the flat mixture, whose mirrors are the *same* states under
         different labels rather than states of their own.
-
-        Accuracy of a *fitted* rate of three or more states is limited by the approximation
-        this route makes elsewhere, not by the sampling: see the module docstring.
         """
-        from chisurf.core.fluorescence.kinetics import (
-            equilibrium_populations,
-            occupation_time_fractions,
-        )
-        from chisurf.core.fluorescence.pda3c import burst_log_likelihood
-        from chisurf.core.math.special import logsumexp
+        from chisurf.core.fluorescence.kinetics import equilibrium_populations
 
         rates = np.asarray(self.rate_matrix, dtype=float)
         if rates.shape[0] != len(species):
@@ -1082,86 +1100,24 @@ class Pda3cModel(ModelCurve):
                 f"the exchange scheme has {rates.shape[0]} states but there are "
                 f"{len(species)} species to exchange between"
             )
+        populations = np.asarray(equilibrium_populations(rates), dtype=float)
         if len(species) == 2:
-            first = float(equilibrium_populations(rates)[0])
             exchange = float(rates[0, 1] + rates[1, 0]) * self.setup.window
-            return self._two_state_log_likelihood(counts, species, setup, first, exchange)
-
-        blue = np.stack([self._mean_channel_probabilities(s, setup)[0] for s in species])
-        green = np.stack([self._mean_channel_probabilities(s, setup)[1] for s in species])
-
-        window = self.setup.window
-
-        # Sample the occupation times directly. Exact in distribution for any
-        # rate matrix, and reusing the Gillespie the two-colour three-state
-        # model already uses; the seed is fixed so the objective stays
-        # deterministic and an optimiser does not chase sampling scatter.
-        #
-        # The moment-matching route is deliberately NOT used here. It is exact
-        # for a *scalar* observable -- which is what the two-colour model
-        # averages -- but a three-colour burst needs a whole probability
-        # vector, and building that from independently matched per-channel
-        # marginals imposes a dependence the moments say nothing about.
-        # Pairing the channels by quantile makes them perfectly correlated,
-        # whereas they are physically anti-correlated: time spent in a
-        # high-FRET state raises one channel and lowers another. Both routes
-        # then agree on the mean vector to 1e-4 and disagree on the likelihood
-        # by 5%, which is the joint being wrong, not the marginals.
-        # Sampling cost is unbounded in transitions per window, and at very
-        # fast exchange there is nothing left to sample: the time average has
-        # collapsed onto the equilibrium occupancy. Short-circuit there -- it is
-        # the exact answer in that limit, not an optimisation.
-        transitions = transitions_per_window(rates, window)
-        if transitions > self.dynamic_max_transitions:
-            fractions = equilibrium_populations(rates)[None, :]
-            weights = np.array([1.0])
-            p_blue = fractions @ blue
-            p_green = fractions @ green
-            node = burst_log_likelihood(
-                counts.blue, p_blue, self.setup.background_blue
-            ) + burst_log_likelihood(counts.green, p_green, self.setup.background_green)
-            return logsumexp(np.log(weights)[:, None] + node, axis=0)
-
-        fractions = occupation_time_fractions(
-            rates, window, int(self.dynamic_samples), int(self.dynamic_seed)
-        )
-        # Every distinct trajectory would otherwise become a likelihood node,
-        # and the cost is (nodes x bursts). Rounding the occupancy vector onto a
-        # grid collapses the sample to a few hundred weighted nodes with no
-        # meaningful loss: the map from occupancy to channel probability is
-        # smooth, so trajectories that spent almost the same time in each state
-        # are interchangeable.
-        resolution = requested = max(1, int(self.dynamic_resolution))
-        ceiling = max(1, int(getattr(self, "dynamic_max_nodes", 2000)))
-        while True:
-            quantised = np.round(fractions * resolution)
-            _, index, multiplicity = np.unique(
-                quantised, axis=0, return_index=True, return_counts=True
+            return self._two_state_log_likelihood(
+                counts, species, setup, float(populations[0]), exchange
             )
-            if index.size <= ceiling or resolution <= 1:
-                break
-            # Coarsening is the honest lever: it merges trajectories that spent
-            # nearly the same time in each state, which the smooth
-            # occupancy-to-probability map makes interchangeable. Dropping nodes
-            # instead would silently reweight the occupation distribution.
-            resolution = max(1, resolution // 2)
-        if resolution != requested:
-            # Said once, with both numbers: a bound that quietly changed the
-            # quadrature is worse than one that refused.
-            cs.logging.warning(
-                f"PDA3c: occupancy nodes exceeded dynamic_max_nodes={ceiling} at "
-                f"resolution {requested}; coarsened to {resolution} "
-                f"({index.size} nodes)"
-            )
-        fractions = fractions[index]
-        weights = multiplicity / multiplicity.sum()
 
-        p_blue = fractions @ blue
-        p_green = fractions @ green
-        node = burst_log_likelihood(
-            counts.blue, p_blue, self.setup.background_blue
-        ) + burst_log_likelihood(counts.green, p_green, self.setup.background_green)
-        return logsumexp(np.log(weights)[:, None] + node, axis=0)
+        if transitions_per_window(rates, self.setup.window) > self.dynamic_max_transitions:
+            # every molecule spends the equilibrium shares of the burst in the states
+            shares = np.tile(populations, (max(1, int(self.dynamic_samples)), 1))
+            pure, switching = np.zeros(len(species)), 1.0
+        else:
+            leaving = np.clip(rates, 0.0, None)  # rates[target, source]
+            np.fill_diagonal(leaving, 0.0)
+            pure = populations * np.exp(-leaving.sum(axis=0) * self.setup.window)
+            switching = max(0.0, 1.0 - float(pure.sum()))
+            shares = self._switching_occupancies(leaving, populations)
+        return self._exchange_log_likelihood(counts, species, setup, pure, switching, shares)
 
     @staticmethod
     def _mixture_log_likelihood(pieces: list, weights: list) -> np.ndarray:

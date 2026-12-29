@@ -78373,7 +78373,7 @@ Found beside {measurement} by its name and put into this row; move it to another
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Every entry is a fitting parameter: zero the transitions the scheme does not have, free the others, link rates that share a value. Rates are absolute: T_window must match how the data was segmented. Rates of two states are right within their errors.</source>
+            <source>Every entry is a fitting parameter: zero the transitions the scheme does not have, free the others, link rates that share a value. Rates are absolute: T_window must match how the data was segmented.</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -80145,7 +80145,7 @@ Found beside {measurement} by its name and put into this row; move it to another
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population; all zero means no scheme. Fitted rates of three or more states are too fast by some tens of percent.</source>
+            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population; all zero means no scheme.</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -81238,7 +81238,7 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>The rates of three or more exchanging states come out too fast by some tens of percent. Read them as the time scale of the exchange.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The red line is what counting statistics alone give.&lt;br/&gt;• &lt;b&gt;On the line&lt;/b&gt;: static during the burst.&lt;br/&gt;• &lt;b&gt;Above it&lt;/b&gt;: E changed during the burst. An arch between two spots on the line means exchange between two states.&lt;br/&gt;&lt;br/&gt;An acceptor that blinks or bleaches also lies above the line: check it with ALEX-2CDE. Select bursts with enough photons first.</source>
@@ -81517,7 +81517,7 @@ Found beside {measurement} by its name and put into this row; move it to another
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Rates of two states are right within their errors. With three or more states they come out too fast by some tens of percent, whatever the sampling: read those as an exchange timescale.</source>
+            <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Fitted rates are right within their errors.</source>
             <translation type="unfinished" />
         </message>
         <message>

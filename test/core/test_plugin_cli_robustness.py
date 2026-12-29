@@ -330,6 +330,7 @@ assert len(cli.commands) > 20
 plugins = [name for name in sys.modules if name == "chisurf.plugins" or name.startswith("chisurf.plugins.")]
 assert not plugins, plugins
 heavy = [name for name in sys.modules if name.split(".")[0] in {"jsonschema", "emtk", "wgpu", "rendercanvas"}]
+heavy = [name for name in heavy if name != "emtk" and not name.startswith("emtk.i18n")]  # the texts, no window code
 assert not heavy, heavy
 print("HELP_IMPORT_FREE_OK")
 """

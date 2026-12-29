@@ -59,20 +59,20 @@ class PhasorImgViewModel(ImagingMapViewModel):
         """The field is in MHz, ``-1`` meaning "from the header"; tttrlib's ``get_phasor`` takes cycles per micro-time channel.
 
         A frequency passed through as typed (40 for 40 MHz) made every phasor degenerate to (1, 0): the unit was never converted. The
-        conversion needs the micro-time resolution of the file; without a readable header the value is passed on unchanged.
+        conversion needs the micro-time resolution of the file.
         """
         freq = float(self.frequency)
         if freq < 0 or not self.filename:
             return -1.0
-        try:
-            from chisurf.core.fluorescence.imaging import get_tttr
+        from chisurf.core.fluorescence.imaging import get_tttr
 
-            resolution = float(
-                getattr(get_tttr(self.filename).header, "micro_time_resolution", 0.0) or 0.0
+        resolution = float(get_tttr(self.filename).header.micro_time_resolution or 0.0)
+        if resolution <= 0:
+            raise ValueError(
+                "The file does not say how wide a micro-time channel is, so a frequency in MHz "
+                "cannot be used."
             )
-        except Exception:
-            return freq
-        return freq * 1e6 * resolution if resolution > 0 else freq
+        return freq * 1e6 * resolution
 
     # ── image accessors ──
     def g_map(self):

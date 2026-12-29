@@ -190,43 +190,6 @@ def test_transitions_per_window_takes_the_fastest_state():
 # -- bounded cost ------------------------------------------------------------
 
 
-def test_the_node_ceiling_coarsens_and_says_so(caplog):
-    """The likelihood grid is (nodes x bursts); the node count must be bounded.
-
-    The occupancy grid bounds the node count only combinatorially, so with many
-    trajectories and several states the distinct nodes approach
-    ``dynamic_samples``. Coarsening merges trajectories that spent nearly the
-    same time in each state — interchangeable under the smooth
-    occupancy-to-probability map — rather than dropping nodes, which would
-    silently reweight the occupation distribution.
-    """
-    model = _model(n_extra_species=2, n_bursts=150)
-    model.dynamic = True
-    model.rate_matrix = np.array([[0.0, 300.0, 100.0], [200.0, 0.0, 250.0], [150.0, 220.0, 0.0]])
-    model.dynamic_samples, model.dynamic_resolution = 2000, 128
-    model.dynamic_max_nodes = 40
-
-    with caplog.at_level("WARNING"):
-        assert np.isfinite(model.total_log_likelihood())
-
-    messages = [r.getMessage() for r in caplog.records if "dynamic_max_nodes" in r.getMessage()]
-    assert len(messages) == 1, f"expected one summary warning, got {messages}"
-    assert "coarsened to" in messages[0]
-
-
-def test_a_ceiling_that_does_not_bind_changes_nothing():
-    """Under the ceiling the quadrature must be untouched, bit for bit."""
-    model = _model(n_extra_species=1, n_bursts=150)
-    model.dynamic = True
-    model.rate_matrix = np.array([[0.0, 300.0], [200.0, 0.0]])
-    model.dynamic_samples, model.dynamic_resolution = 600, 24
-
-    model.dynamic_max_nodes = 2000
-    bounded = model.total_log_likelihood()
-    model.dynamic_max_nodes = 10**9
-    assert model.total_log_likelihood() == bounded
-
-
 def test_the_burst_likelihood_scales_without_a_points_x_bursts_x_k_block():
     """The peak allocation must stay at the (points x bursts) result.
 
@@ -324,19 +287,18 @@ def test_a_rate_is_recovered_from_a_wrong_start():
 # -- the defect behind the rate bias, as an executable record ----------------
 
 
-def test_two_states_that_do_not_exchange_are_the_static_model():
+@pytest.mark.parametrize("n_species", [2, 3])
+def test_states_that_do_not_exchange_are_the_static_model(n_species):
     """At frozen exchange the dynamic model must *be* the static mixture.
 
     Nothing switches in 2 ms at 1e-3 Hz, so every molecule sits in one state for
     the whole burst and the likelihood is the static mixture's, term for term.
     States collapsed to their mean probabilities missed it by 2357 units.
     """
-    model = _model(n_extra_species=1, n_bursts=400)
-    for parameter, value in zip(model.species._means[:3], (45.0, 42.0, 58.0)):
+    model = _model(n_extra_species=n_species - 1, n_bursts=400)
+    distances = (45.0, 42.0, 58.0, 70.0, 64.0, 82.0, 55.0, 50.0, 66.0)
+    for parameter, value in zip(model.species._means, distances):
         parameter.value = value
-    model.species._means[3].value = 70.0
-    model.species._means[4].value = 64.0
-    model.species._means[5].value = 82.0
     for amplitude in model.species._amplitudes:
         amplitude.value = 1.0
 
@@ -344,5 +306,84 @@ def test_two_states_that_do_not_exchange_are_the_static_model():
 
     model.dynamic = True
     frozen = 1e-3  # one switch per ~17 minutes
-    model.rate_matrix = np.array([[0.0, frozen], [frozen, 0.0]])
+    model.rate_matrix = np.full((n_species, n_species), frozen)
     assert model.total_log_likelihood() == pytest.approx(static, rel=1e-6)
+
+
+def test_the_occupation_times_of_molecules_that_switch_follow_the_exact_process():
+    """Mean and spread of the time in every state, against histories drawn without a condition."""
+    from chisurf.core.fluorescence.kinetics import (
+        equilibrium_populations,
+        occupation_time_fractions,
+    )
+
+    model = _model(n_extra_species=2)
+    model.dynamic_samples = 100_000
+    rates = np.array([[0.0, 300.0, 0.0], [200.0, 0.0, 400.0], [0.0, 250.0, 0.0]])
+    got = model._switching_occupancies(rates, np.asarray(equilibrium_populations(rates)))
+    want = occupation_time_fractions(rates, WINDOW, 200_000, 5)
+    want = want[want.max(axis=1) < 1.0 - 1e-12]
+    np.testing.assert_allclose(got.sum(axis=1), 1.0)
+    np.testing.assert_allclose(got.mean(axis=0), want.mean(axis=0), atol=0.005)
+    np.testing.assert_allclose(got.std(axis=0), want.std(axis=0), atol=0.005)
+
+
+@pytest.mark.slow
+def test_the_likelihood_of_three_states_peaks_at_the_true_rates():
+    """One Newton step from the truth stays within the errors of the rates.
+
+    Bursts from the independent route of the two-state test. With each state reduced to its mean
+    probabilities the peak was at more than twice the true rates.
+    """
+    from chisurf.core.fluorescence.kinetics import occupation_time_fractions
+    from chisurf.core.fluorescence.pda3c import (
+        BurstCounts,
+        blue_channel_probabilities,
+        green_channel_probabilities,
+    )
+
+    names = ("k1_2", "k2_1", "k2_3", "k3_2")
+    truth = np.array([[0.0, 300.0, 0.0], [200.0, 0.0, 400.0], [0.0, 250.0, 0.0]])
+    model = _model(n_extra_species=2)
+    distances = (45.0, 42.0, 58.0, 58.0, 54.0, 70.0, 72.0, 66.0, 84.0)
+    for parameter, value in zip(model.species._means, distances):
+        parameter.value = value
+    model.dynamic = True
+    model.rate_matrix = truth
+
+    rng = np.random.default_rng(2)
+    n = 3000
+    setup = model.setup.as_setup()
+    fractions = occupation_time_fractions(truth, WINDOW, n, 88)
+    p_blue, p_green = np.zeros((n, 3)), np.zeros((n, 2))
+    for index, component in enumerate(model.species.as_species()):
+        d = rng.multivariate_normal(component.means, component.covariance, size=n)
+        d = np.clip(d, 1e-6, None)
+        part = fractions[:, index, None]
+        p_blue += part * blue_channel_probabilities(d[:, 1], d[:, 2], d[:, 0], setup)
+        p_green += part * green_channel_probabilities(d[:, 0], setup)
+    counts = BurstCounts(
+        blue=np.array([rng.multinomial(k, p) for k, p in zip(rng.poisson(60, n), p_blue)], float),
+        green=np.array([rng.multinomial(k, p) for k, p in zip(rng.poisson(50, n), p_green)], float),
+    ).collapsed()
+    model._counts_cache, model._pmf_cache = counts, None
+
+    def per_burst(name, factor):
+        parameter = model.rates_by_name()[name]
+        value = parameter.value
+        parameter.value = value * factor
+        result = np.asarray(model._per_burst_log_likelihood(counts))
+        parameter.value = value
+        return result
+
+    step = 0.05  # in ln(rate); central differences, the rates are strongly correlated
+    slopes = [
+        (per_burst(name, np.exp(step)) - per_burst(name, np.exp(-step))) / (2 * step)
+        for name in names
+    ]
+    slopes = np.stack(slopes, axis=1)
+    information = slopes.T @ slopes
+    shift = np.linalg.solve(information, slopes.sum(axis=0))
+    errors = np.sqrt(np.diag(np.linalg.inv(information)))
+    assert np.all(errors < 0.15)
+    assert np.all(np.abs(shift) < 3.0 * errors + 0.05)

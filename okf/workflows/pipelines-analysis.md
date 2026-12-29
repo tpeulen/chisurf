@@ -203,8 +203,6 @@ two-focus diffusion with triplet, scanning FCS with triplet, two components with
 # Not covered
 
 * Structure-based FRET, TICS and iMSD through the program.
-* Rates of three and more states in three-colour PDA: they come out too fast by some tens of percent,
-  see [Known issues](../references/known-issues.md). The window says so beside the rates.
 * The last point of the data is in no fit: the range ends before `xmax`, and `xmax` ends at the last
   index. See [Known issues](../references/known-issues.md).
 * Tools that read photons do not all apply the lookup table of the active detector setup: the TCSPC

@@ -83217,15 +83217,15 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>The rates of three or more exchanging states come out too fast by some tens of percent. Read them as the time scale of the exchange.</source>
-            <translation>Les taux de trois états ou plus en échange sont trop rapides de quelques dizaines de pour cent. Lisez-les comme l'échelle de temps de l'échange.</translation>
+            <translation type="obsolete">Les taux de trois états ou plus en échange sont trop rapides de quelques dizaines de pour cent. Lisez-les comme l'échelle de temps de l'échange.</translation>
         </message>
         <message>
             <source>The ± of a single peak is up to 2.5 times too large.</source>
             <translation type="obsolete">Le ± d'un pic isolé est jusqu'à 2,5 fois trop grand.</translation>
         </message>
         <message>
-            <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Rates of two states are right within their errors. With three or more states they come out too fast by some tens of percent, whatever the sampling: read those as an exchange timescale.</source>
-            <translation>Traiter les espèces comme des états conformationnels qui s'interconvertissent pendant le burst, plutôt que comme un mélange statique. Sans taux saisis, les deux premières espèces s'échangent à K_ex = (k12 + k21)·T, la fenêtre d'observation en unités du temps de relaxation : zéro est la limite statique, si bien que le modèle dynamique contient le modèle statique, et les espèces trois et suivantes restent statiques. Les états sont les espèces que vous avez saisies, pas les populations miroir qu'ajoute la correction des marquages permutés — une molécule garde ses marquages, les miroirs s'interconvertissent donc entre eux et les deux marquages sont mélangés par F(labeling). Saisir des taux bascule vers le schéma complet ci-dessous, où un nombre quelconque d'états est traité en échantillonnant les temps d'occupation — exact en distribution pour n'importe quelle matrice de taux. Les taux de deux états sont justes dans leurs erreurs. Avec trois états ou plus, ils sont trop rapides de quelques dizaines de pour cent, quel que soit l'échantillonnage : lisez ceux-ci comme une échelle de temps d'échange.</translation>
+            <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Fitted rates are right within their errors.</source>
+            <translation>Traiter les espèces comme des états conformationnels qui s'interconvertissent pendant le burst, plutôt que comme un mélange statique. Sans taux saisis, les deux premières espèces s'échangent à K_ex = (k12 + k21)·T, la fenêtre d'observation en unités du temps de relaxation : zéro est la limite statique, si bien que le modèle dynamique contient le modèle statique, et les espèces trois et suivantes restent statiques. Les états sont les espèces que vous avez saisies, pas les populations miroir qu'ajoute la correction des marquages permutés — une molécule garde ses marquages, les miroirs s'interconvertissent donc entre eux et les deux marquages sont mélangés par F(labeling). Saisir des taux bascule vers le schéma complet ci-dessous, où un nombre quelconque d'états est traité en échantillonnant les temps d'occupation — exact en distribution pour n'importe quelle matrice de taux. Les taux ajustés sont justes dans leurs erreurs.</translation>
         </message>
         <message>
             <source>Value and one standard deviation from the photon noise.</source>
@@ -88609,8 +88609,8 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Retirer de l’ajustement global l’ajustement choisi dans la liste ci-dessous.</translation>
         </message>
         <message>
-            <source>Every entry is a fitting parameter: zero the transitions the scheme does not have, free the others, link rates that share a value. Rates are absolute: T_window must match how the data was segmented. Rates of two states are right within their errors.</source>
-            <translation>Chaque entrée est un paramètre d’ajustement : mettez à zéro les transitions absentes du schéma, libérez les autres, liez les taux de même valeur. Les taux sont absolus : T_window doit correspondre à la segmentation des données. Les taux de deux états sont justes aux erreurs près.</translation>
+            <source>Every entry is a fitting parameter: zero the transitions the scheme does not have, free the others, link rates that share a value. Rates are absolute: T_window must match how the data was segmented.</source>
+            <translation>Chaque entrée est un paramètre d’ajustement : mettez à zéro les transitions absentes du schéma, libérez les autres, liez les taux de même valeur. Les taux sont absolus : T_window doit correspondre à la segmentation des données.</translation>
         </message>
         <message>
             <source>Exclude when number of Outliers exceeds</source>
@@ -88713,8 +88713,8 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Constantes de taux (1/µs) des transitions qui ne dépendent pas de la puissance d’excitation (relaxation, ISC, clignotement).</translation>
         </message>
         <message>
-            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population; all zero means no scheme. Fitted rates of three or more states are too fast by some tens of percent.</source>
-            <translation>Schéma de taux k_ij (de l’état i à j, Hz), un état par population de distances ; tout à zéro signifie aucun schéma. Les taux ajustés de trois états ou plus sont trop rapides de quelques dizaines de pour cent.</translation>
+            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population; all zero means no scheme.</source>
+            <translation>Schéma de taux k_ij (de l’état i à j, Hz), un état par population de distances ; tout à zéro signifie aucun schéma.</translation>
         </message>
         <message>
             <source>Reference dye with known diffusion coefficient, used to calibrate the focal volume (D in µm²/s).</source>
@@ -89064,8 +89064,8 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation type="obsolete">Retirer de l’ajustement global l’ajustement choisi dans la liste ci-dessous.</translation>
         </message>
         <message>
-            <source>Every entry is a fitting parameter: zero the transitions the scheme does not have, free the others, link rates that share a value. Rates are absolute: T_window must match how the data was segmented. Rates of two states are right within their errors.</source>
-            <translation type="obsolete">Chaque entrée est un paramètre d’ajustement : mettez à zéro les transitions absentes du schéma, libérez les autres, liez les taux de même valeur. Les taux sont absolus : T_window doit correspondre à la segmentation des données. Les taux de deux états sont justes aux erreurs près.</translation>
+            <source>Every entry is a fitting parameter: zero the transitions the scheme does not have, free the others, link rates that share a value. Rates are absolute: T_window must match how the data was segmented.</source>
+            <translation type="obsolete">Chaque entrée est un paramètre d’ajustement : mettez à zéro les transitions absentes du schéma, libérez les autres, liez les taux de même valeur. Les taux sont absolus : T_window doit correspondre à la segmentation des données.</translation>
         </message>
         <message>
             <source>FPS JSON (optional)</source>
@@ -89156,8 +89156,8 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation type="obsolete">Constantes de taux (1/µs) des transitions qui ne dépendent pas de la puissance d’excitation (relaxation, ISC, clignotement).</translation>
         </message>
         <message>
-            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population; all zero means no scheme. Fitted rates of three or more states are too fast by some tens of percent.</source>
-            <translation type="obsolete">Schéma de taux k_ij (de l’état i à j, Hz), un état par population de distances ; tout à zéro signifie aucun schéma. Les taux ajustés de trois états ou plus sont trop rapides de quelques dizaines de pour cent.</translation>
+            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population; all zero means no scheme.</source>
+            <translation type="obsolete">Schéma de taux k_ij (de l’état i à j, Hz), un état par population de distances ; tout à zéro signifie aucun schéma.</translation>
         </message>
         <message>
             <source>Reference dye with known diffusion coefficient, used to calibrate the focal volume (D in µm²/s).</source>

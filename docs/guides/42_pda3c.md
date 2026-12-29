@@ -191,15 +191,10 @@ The scheme resizes with the species: adding a population adds a row and a
 column and keeps the rates already entered. Leaving every rate at zero means
 "no scheme", and the model stays on the static mixture or the `K_ex` route.
 
-:::{admonition} Two states give rates, three and more give timescales
-:class: warning
-Two exchanging states are computed with the exact law of the occupation time,
-averaged over the distances of both states: rates of 200 and 300 s⁻¹ in a window
-of 2 ms come back as 204 ± 11 and 304 ± 17 s⁻¹ on simulated bursts. With three or
-more states each state is reduced to its mean probabilities first, and the rates
-come out too fast by some tens of percent. Compare conditions and quote orders of
-magnitude there; do not quote the absolute rate.
-:::
+A molecule keeps its distances while it switches, and the program averages over them. Rates of
+200 and 300 s⁻¹ in a window of 2 ms come back as 204 ± 11 and 304 ± 17 s⁻¹ on simulated bursts.
+Four rates between three states come back within their errors as well (5 to 7 % with 6000 bursts).
+Such a fit takes minutes: start it with all distances fixed.
 
 ## Uncertainties
 
@@ -232,9 +227,8 @@ before calling it do nothing.
 a wrong value. The pathways compete, so a fixed neighbour is not a nuisance
 constant — fit the three means together, or seed them all sensibly.
 
-**Dynamics look wrong at slow exchange with three or more states.** The
-multistate approximation degrades there. Slow exchange means the states are
-resolved, so fit a static multi-species model instead.
+**A rate stays at its start value.** When a state lives much longer than the window, few bursts
+switch and the data do not determine the rate. Fit a static mixture of the species instead.
 
 ## See also
 

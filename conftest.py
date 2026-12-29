@@ -105,6 +105,15 @@ def _hermetic_settings_dir():
 
 
 @pytest.fixture(autouse=True)
+def _no_setup_of_another_test():
+    """Forget the detector setup a test selected: its linearization reaches every opened file."""
+    yield
+    context = sys.modules.get("chisurf.plugins.core.formats.lut_context")
+    if context is not None:
+        context.clear_active_setup_lut()
+
+
+@pytest.fixture(autouse=True)
 def _guard_real_user_db():
     """Fail loudly if a test resolves chisurf state to the real ~/.chisurf."""
     from mmfdb.store.database_resolver import (

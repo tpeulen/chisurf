@@ -22,6 +22,54 @@ project and opens it again: the fit windows open with the default settings.
 the number of the current fit only; it is the place for one record per fit, and `chisurf/emtk/shell_session.py` reads it after
 it has opened the fit windows. Recommendation: do it, one record per page, and leave out what a page does not know.
 
+## Three-colour PDA: rates of three and more states come out too fast (found 2026-07-26)
+
+status: resolved 2026-12-29 — two states since 2026-12-28, three and more since 2026-12-29.
+
+Each state counted with its mean probability per photon, so the width of the distances was missing in the bursts that
+switch and the exchange looked faster: for a chain with 200, 300, 250 and 400 per second the fit gave 466, 667, 560 and
+655. Now every sampled history has its own distances of every state (`Pda3cModel._exchange_log_likelihood`,
+`_switching_occupancies`). Eight simulations of 6000 bursts: 2 to 3 % too high on average, with an error of 2 to 3 %; the
+log likelihood rose by about 13 000. The model becomes the static mixture when nothing exchanges.
+
+What stays: the 4096 points add a scatter of 1 to 10 % between random seeds, and one evaluation takes about a second for
+6000 bursts. `model.dynamic_samples` sets the number of points.
+
+## Circularity of a small region is above 1 (found 2026-12-28)
+
+status: resolved 2026-12-29 — `circularity` takes the Crofton outline and is at most 1; a 3 × 3 square gave 1.77. The values in
+region files written before differ.
+
+---
+
+## The errors of the confocal volume are too small (found 2026-12-28)
+
+status: resolved 2026-12-29 — `confocal_volume` fits ten times more, each time without one of the ten parts of the measurement
+(jackknife), and takes the errors from these fits. The values themselves do not change.
+
+The fit took the points of the correlation curve as independent, but neighbours come from the same photons. 24 simulated
+measurements of the reference dye with other random numbers:
+
+| quantity | mean | scatter | error before | error now |
+| --- | --- | --- | --- | --- |
+| diffusion time (µs) | 146.2 | 4.9 | 3.2 | 5.6 |
+| z0/w0 | 3.23 | 0.73 | 0.26 | 0.60 |
+| w0 (µm) | 0.507 | 0.009 | 0.006 | 0.010 |
+| effective volume (fL) | 2.33 | 0.42 | 0.20 | 0.34 |
+| N | 0.340 | 0.0031 | 0.0013 | 0.0045 |
+
+The mean lies within one error in 54 to 79 % of the runs (before: 17 to 50 %).
+
+w0 is 1 % too large in the mean for another reason: the window calculates it from the diffusion coefficient of Rhodamine
+110 at 22.5 °C (440 µm²/s), the example simulates 430 µm²/s.
+
+---
+
+## PSF calculator: two tttrlib optics errors (found 2026-09-23)
+
+status: resolved 2026-12-29 — tttrlib 0.27.0a1 gives 241 nm for the radial focus (was 181 nm) and 457 nm for the length of the
+Gaussian (was 115 nm); 520 nm, NA 1.4 in oil. The warnings in the tool and the documentation are gone.
+
 ## A modelled response leaves an error in the lifetimes (found 2026-12-28)
 
 status: open — a limit of the approximation, visible as a χ²r above 1; nothing is planned.
@@ -59,20 +107,6 @@ status: open — with the owner: remove them or write them anew. They stop at th
 `test/test_shipped_examples.py` names them in `GONE`. Recommendation: remove the last one and the MEM notebook, write the round
 trip anew.
 
-## Three-colour PDA: rates of three and more states come out too fast (found 2026-07-26)
-
-status: open — by some tens of percent; two states are right since 2026-12-28.
-
-With two states the fit finds 200 and 300 per second within the error bars. With three and more states each state still
-counts with its mean probability per photon, and the times spent in the states are sampled, so the width of the distances
-is missing in the bursts and the exchange looks faster (two states gave 285 and 380 before the repair). The model does not
-become the static one when nothing exchanges.
-
-What to do: compare rates of such fits only with each other, or fit two states.
-
-**Where to pick this up.** `Pda3cModel._two_state_log_likelihood` shows what works: a fixed set of points, each with its own
-distances and its own quantile of the exact law of the occupation times. For three states that law has two dimensions.
-
 ## Records are lost without a message when the disk is full during an acquisition (found 2026-12-28)
 
 status: open — in libphacq (`modules/core/src/spc_writer.cpp`, `ptu_writer.cpp`); the library is not in ChiSurf's installers.
@@ -86,13 +120,6 @@ with 500, 60 000 and 200 000 photons. tttrlib's writers had the same fault; ther
 
 - Open: check every write and `fclose`, raise `PhacqError`, and have the acquisition stop with the message. Test with a
   small full file system (`/dev/full` on Linux).
-
----
-
-## Circularity of a small region is above 1 (found 2026-12-28)
-
-status: resolved 2026-12-29 — `circularity` takes the Crofton outline and is at most 1; a 3 × 3 square gave 1.77. The values in
-region files written before differ.
 
 ---
 
@@ -185,29 +212,6 @@ What to do: take G from a dye that rotates fast, or edit G in the detector setup
 **Where to pick this up.** Open: one function for the G of the setup and for the rotation of the IRF Estimation. The fit
 is better when the lifetime is right and worse when it is not, so first show it with the lifetime taken from the same
 data, with detectors of different response and with l1 and l2.
-
----
-
-## The errors of the confocal volume are too small (found 2026-12-28)
-
-status: resolved 2026-12-29 — `confocal_volume` fits ten times more, each time without one of the ten parts of the measurement
-(jackknife), and takes the errors from these fits. The values themselves do not change.
-
-The fit took the points of the correlation curve as independent, but neighbours come from the same photons. 24 simulated
-measurements of the reference dye with other random numbers:
-
-| quantity | mean | scatter | error before | error now |
-| --- | --- | --- | --- | --- |
-| diffusion time (µs) | 146.2 | 4.9 | 3.2 | 5.6 |
-| z0/w0 | 3.23 | 0.73 | 0.26 | 0.60 |
-| w0 (µm) | 0.507 | 0.009 | 0.006 | 0.010 |
-| effective volume (fL) | 2.33 | 0.42 | 0.20 | 0.34 |
-| N | 0.340 | 0.0031 | 0.0013 | 0.0045 |
-
-The mean lies within one error in 54 to 79 % of the runs (before: 17 to 50 %).
-
-w0 is 1 % too large in the mean for another reason: the window calculates it from the diffusion coefficient of Rhodamine
-110 at 22.5 °C (440 µm²/s), the example simulates 430 µm²/s.
 
 ---
 
@@ -2325,8 +2329,7 @@ not that change's to fix; the assertions encode the reference viewer's
 status: resolved 2026-12-28 — `test/test_shipped_examples.py` imports what every shipped example imports (commit edc1908c9). The rest of the collection is repaired or concerned the Qt windows, which are gone; what is still open has entries of its own.
 
 The entry had grown into a collection of some fifty findings of July 2026. Still open are the
-[rates of three-colour PDA with three and more states](#three-colour-pda-rates-of-three-and-more-states-come-out-too-fast-found-2026-07-26),
-the [examples whose modules are gone](#six-shipped-examples-use-modules-that-are-gone-found-2026-12-28) and the
+[examples whose modules are gone](#six-shipped-examples-use-modules-that-are-gone-found-2026-12-28) and the
 [last point of a dataset](#the-last-point-of-every-dataset-takes-part-in-no-fit-found-2026-12-28).
 
 Two conventions were settled in it and hold since:
@@ -4968,11 +4971,6 @@ tools have no Qt part any more.
 
 The full text is in commit def99bed7 of this file.
 
-## PSF calculator: two tttrlib optics errors (found 2026-09-23)
-
-status: resolved 2026-12-29 — tttrlib 0.27.0a1 gives 241 nm for the radial focus (was 181 nm) and 457 nm for the length of the
-Gaussian (was 115 nm); 520 nm, NA 1.4 in oil. The warnings in the tool and the documentation are gone.
-
 ## FCS toolbox defects (found 2026-09-23)
 
 status: open — two decisions of the owner; the defects are repaired.
@@ -6647,4 +6645,3 @@ not a branch in the shared one. Documented as a limitation in the viewer guide
 in the meantime.
 
 ---
-

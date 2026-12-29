@@ -68,7 +68,7 @@ def test_pile_up_is_applied_for_a_sufficient_measurement_time():
 
     rep_rate = REP_RATE * 1e6
     n_excitation_pulses = (300.0 - data.sum() * DEAD_TIME * 1e-9) * rep_rate
-    p = data / (n_excitation_pulses - np.cumsum(data))
+    p = data / (n_excitation_pulses - np.cumsum(data) + data)  # pulses left before the channel
     rescaled = -np.log(1.0 - p)
     sf = data / rescaled
     sf = sf / sf.sum() * len(data)
@@ -80,7 +80,8 @@ def test_pile_up_is_applied_for_a_sufficient_measurement_time():
 def test_empty_channels_keep_the_analytic_limit_of_the_scale_factor():
     """Zero-count channels must not punch holes into the model (RF-611).
 
-    Coates' factor is ``data / -log(1 - p)`` with ``p = data / (N - cumsum)``.
+    Coates' factor is ``data / -log(1 - p)`` with ``p = data / N_i`` and ``N_i`` the pulses
+    without a photon before channel i.
     Where ``data`` is zero this is ``0/0``; its limit is the number of remaining
     excitation pulses, not zero.
     """
@@ -95,7 +96,7 @@ def test_empty_channels_keep_the_analytic_limit_of_the_scale_factor():
 
     rep_rate = REP_RATE * 1e6
     n_excitation_pulses = (300.0 - data.sum() * DEAD_TIME * 1e-9) * rep_rate
-    remaining = n_excitation_pulses - np.cumsum(data)
+    remaining = n_excitation_pulses - np.cumsum(data) + data  # pulses left before the channel
     p = data / remaining
     with np.errstate(invalid="ignore"):  # the 0/0 branch is discarded below
         sf = np.where(data > 0.0, data / -np.log(1.0 - p), remaining)

@@ -11,6 +11,8 @@ object gets mutated must never be, and the subtle part is which reads those are.
 
 from __future__ import annotations
 
+import types
+
 import numpy as np
 import pytest
 
@@ -30,6 +32,8 @@ def measurement(tmp_path, monkeypatch):
             opens["n"] += 1
             self.macro_times = np.arange(1000, dtype=np.int64)
             self.micro_times = np.zeros(1000, dtype=np.int64)
+            self.routing_channels = np.zeros(1000, dtype=np.int8)
+            self.header = types.SimpleNamespace(number_of_micro_time_channels=4096)
 
         def __len__(self):
             return 1000
@@ -46,7 +50,6 @@ def measurement(tmp_path, monkeypatch):
             pass
 
     import sys
-    import types
 
     fake = types.ModuleType("tttrlib")
     fake.TTTR = _Tttr

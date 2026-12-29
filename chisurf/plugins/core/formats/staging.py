@@ -1105,6 +1105,27 @@ def resolve_container_type(routine=None):
     return None
 
 
+def _check_lut_fits(tttr, luts: dict) -> None:
+    """Raise when a linearization table belongs to another instrument than the file.
+
+    The table of the active detector setup reaches every file that is opened. One with 3666
+    channels put all photons of a file with 256 channels into channel 0, without a message.
+    """
+    import numpy as np
+
+    channels = int(tttr.header.number_of_micro_time_channels or 0)
+    micro_times, routing = np.asarray(tttr.micro_times), np.asarray(tttr.routing_channels)
+    for channel, table in luts.items():
+        photons = micro_times[routing == channel]
+        if photons.size and ((0 < channels < table.size) or np.mean(photons >= table.size) > 0.01):
+            raise ValueError(
+                f"The micro-time linearization of the detector setup has {table.size} channels for "
+                f"routing channel {channel}, but the file has {channels or 'an unknown number of'} "
+                f"channels and photons up to channel {int(photons.max())}. Select the detector "
+                "setup of this file, or switch the linearization off in the setup."
+            )
+
+
 def apply_setup_lut(
     tttr,
     channel_luts: dict | None,
@@ -1149,6 +1170,7 @@ def apply_setup_lut(
 
         luts = {int(k): np.asarray(v, dtype=np.float64) for k, v in channel_luts.items()}
         if luts:
+            _check_lut_fits(tttr, luts)
             tttr.apply_channel_luts(luts, {})
             tttr.apply_luts_and_shifts(int(lut_seed), True)
             applied = True

@@ -239,14 +239,13 @@ and over the distances of both states, with 4096 points that each keep their
 distances and their quantile of $f$, so $\chi^2$ is smooth in the rates. With all
 rates at zero the result is the static mixture.
 
-**Three and more states** have no closed law. Their occupation times are sampled:
-600 windows from a continuous-time Markov chain that starts from the equilibrium
-populations, with a fixed seed so that the objective is deterministic. The time
-spent in each state is accumulated, not sampled at intervals, so a state that is
-entered and left within the window is counted. Before the mixing each state is
-reduced to its mean channel probabilities; the width of its distances is then
-missing in the switching bursts (see below). Above 500 transitions per window the
-equilibrium populations are used.
+**Three and more states** have no closed law. 4096 histories of the exact Markov chain
+are drawn, on the condition that the molecule switches at least once; the molecules that
+stay in state $i$ (weight $\pi_i e^{-k_i T}$) are static as above. Every history has its
+own distances of every state, and it keeps its random numbers when the rates change, so
+$\chi^2$ is smooth in the rates here too. With all rates at zero the result is the static
+mixture. Above 500 transitions per window every molecule spends the equilibrium shares of
+the window in the states.
 
 ## Fitting a scheme, and what a fitted rate is worth
 
@@ -264,13 +263,11 @@ how the data was segmented.
 each burst, occupation times sampled, photons split multinomially), rates of 200
 and 300 s⁻¹ in a window of 2 ms come back as 204 ± 11 and 304 ± 17 s⁻¹.
 
-**With three or more states a fitted rate is an exchange timescale, not a rate
-measurement.** Each state is reduced to its distance-averaged probability vector
-before the occupation times mix them, so the spread of the distances within a
-state adds to the predicted width differently than it does in real bursts. The
-rates come out too fast by some tens of percent, whatever the number of sampled
-windows. Orders of magnitude and comparisons between conditions are sound; the
-absolute value is biased high.
+**So do three.** For a chain with rates of 200, 300, 250 and 400 s⁻¹, eight simulations of
+6000 bursts each gave the rates back 2 to 3 % too high on average, which is the size of the
+statistical error of that average. One simulation has errors of 5 to 7 %. The 4096 points add
+a scatter of 1 to 10 % between random seeds; more points (`model.dynamic_samples`) make it
+smaller and the fit slower.
 
 ## Reading a fit
 
@@ -361,7 +358,6 @@ likelihood-ratio level ($\Delta$ = 6.63 for 99 %) or from sampling; see
   different duration have different background; long bursts are then
   under-corrected.
 - One window `T(window)` stands for all bursts in an exchange fit.
-- Three and more exchanging states: rates too fast by some tens of percent.
 - $R_{BR}$ is the least determined distance, because blue-to-red transfer is the
   weakest pathway and the relay over green also feeds the red channel.
 - $\chi^2_r$ is not near one for a right model (see *Reading a fit*).

@@ -83084,15 +83084,15 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>The rates of three or more exchanging states come out too fast by some tens of percent. Read them as the time scale of the exchange.</source>
-            <translation>Die Raten von drei und mehr austauschenden Zuständen kommen um einige zehn Prozent zu schnell heraus. Lesen Sie sie als Zeitskala des Austauschs.</translation>
+            <translation type="obsolete">Die Raten von drei und mehr austauschenden Zuständen kommen um einige zehn Prozent zu schnell heraus. Lesen Sie sie als Zeitskala des Austauschs.</translation>
         </message>
         <message>
             <source>The ± of a single peak is up to 2.5 times too large.</source>
             <translation type="obsolete">Das ± eines einzelnen Maximums ist bis zu 2,5-mal zu groß.</translation>
         </message>
         <message>
-            <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Rates of two states are right within their errors. With three or more states they come out too fast by some tens of percent, whatever the sampling: read those as an exchange timescale.</source>
-            <translation>Die Spezies als Konformationszustände behandeln, die während des Bursts ineinander übergehen, statt als statische Mischung. Ohne eingetragene Raten tauschen die ersten beiden Spezies mit K_ex = (k12 + k21)·T aus, dem Beobachtungsfenster in Einheiten der Relaxationszeit: null ist der statische Grenzfall, das dynamische Modell enthält das statische also als Sonderfall, und Spezies drei und folgende bleiben statisch. Die Zustände sind die von Ihnen eingetragenen Spezies, nicht die Spiegelpopulationen, die die Korrektur für vertauschte Markierungen hinzufügt — ein Molekül behält seine Markierungen, die Spiegelbilder gehen also untereinander ineinander über und die beiden Markierungen werden über F(labeling) gemischt. Das Eintragen von Raten schaltet auf das vollständige Schema unten um, in dem beliebig viele Zustände durch Abtasten der Besetzungszeiten behandelt werden — in der Verteilung exakt für jede Ratenmatrix. Die Raten von zwei Zuständen stimmen innerhalb ihrer Fehler. Bei drei und mehr Zuständen kommen sie um einige zehn Prozent zu schnell heraus, wie viel auch abgetastet wird: Lesen Sie diese als Zeitskala des Austauschs.</translation>
+            <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Fitted rates are right within their errors.</source>
+            <translation>Die Spezies als Konformationszustände behandeln, die während des Bursts ineinander übergehen, statt als statische Mischung. Ohne eingetragene Raten tauschen die ersten beiden Spezies mit K_ex = (k12 + k21)·T aus, dem Beobachtungsfenster in Einheiten der Relaxationszeit: null ist der statische Grenzfall, das dynamische Modell enthält das statische also als Sonderfall, und Spezies drei und folgende bleiben statisch. Die Zustände sind die von Ihnen eingetragenen Spezies, nicht die Spiegelpopulationen, die die Korrektur für vertauschte Markierungen hinzufügt — ein Molekül behält seine Markierungen, die Spiegelbilder gehen also untereinander ineinander über und die beiden Markierungen werden über F(labeling) gemischt. Das Eintragen von Raten schaltet auf das vollständige Schema unten um, in dem beliebig viele Zustände durch Abtasten der Besetzungszeiten behandelt werden — in der Verteilung exakt für jede Ratenmatrix. Angepasste Raten stimmen innerhalb ihrer Fehler.</translation>
         </message>
         <message>
             <source>Value and one standard deviation from the photon noise.</source>
@@ -88476,8 +88476,8 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Den in der Liste darunter gewählten Fit aus dem globalen Fit entfernen.</translation>
         </message>
         <message>
-            <source>Every entry is a fitting parameter: zero the transitions the scheme does not have, free the others, link rates that share a value. Rates are absolute: T_window must match how the data was segmented. Rates of two states are right within their errors.</source>
-            <translation>Jeder Eintrag ist ein Fitparameter: Übergänge, die das Schema nicht hat, auf null setzen, die anderen freigeben, gleiche Raten verknüpfen. Die Raten sind absolut: T_window muss zur Segmentierung der Daten passen. Die Raten zweier Zustände stimmen innerhalb ihrer Fehler.</translation>
+            <source>Every entry is a fitting parameter: zero the transitions the scheme does not have, free the others, link rates that share a value. Rates are absolute: T_window must match how the data was segmented.</source>
+            <translation>Jeder Eintrag ist ein Fitparameter: Übergänge, die das Schema nicht hat, auf null setzen, die anderen freigeben, gleiche Raten verknüpfen. Die Raten sind absolut: T_window muss zur Segmentierung der Daten passen.</translation>
         </message>
         <message>
             <source>Exclude when number of Outliers exceeds</source>
@@ -88580,8 +88580,8 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Ratenkonstanten (1/µs) der Übergänge, die nicht von der Anregungsleistung abhängen (Relaxation, ISC, Blinken).</translation>
         </message>
         <message>
-            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population; all zero means no scheme. Fitted rates of three or more states are too fast by some tens of percent.</source>
-            <translation>Ratenschema k_ij (Zustand i nach j, Hz), ein Zustand pro Abstandspopulation; alles null heißt kein Schema. Angepasste Raten von drei oder mehr Zuständen sind um einige zehn Prozent zu schnell.</translation>
+            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population; all zero means no scheme.</source>
+            <translation>Ratenschema k_ij (Zustand i nach j, Hz), ein Zustand pro Abstandspopulation; alles null heißt kein Schema.</translation>
         </message>
         <message>
             <source>Reference dye with known diffusion coefficient, used to calibrate the focal volume (D in µm²/s).</source>
@@ -88931,8 +88931,8 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation type="obsolete">Den in der Liste darunter gewählten Fit aus dem globalen Fit entfernen.</translation>
         </message>
         <message>
-            <source>Every entry is a fitting parameter: zero the transitions the scheme does not have, free the others, link rates that share a value. Rates are absolute: T_window must match how the data was segmented. Rates of two states are right within their errors.</source>
-            <translation type="obsolete">Jeder Eintrag ist ein Fitparameter: Übergänge, die das Schema nicht hat, auf null setzen, die anderen freigeben, gleiche Raten verknüpfen. Die Raten sind absolut: T_window muss zur Segmentierung der Daten passen. Die Raten zweier Zustände stimmen innerhalb ihrer Fehler.</translation>
+            <source>Every entry is a fitting parameter: zero the transitions the scheme does not have, free the others, link rates that share a value. Rates are absolute: T_window must match how the data was segmented.</source>
+            <translation type="obsolete">Jeder Eintrag ist ein Fitparameter: Übergänge, die das Schema nicht hat, auf null setzen, die anderen freigeben, gleiche Raten verknüpfen. Die Raten sind absolut: T_window muss zur Segmentierung der Daten passen.</translation>
         </message>
         <message>
             <source>FPS JSON (optional)</source>
@@ -89023,8 +89023,8 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation type="obsolete">Ratenkonstanten (1/µs) der Übergänge, die nicht von der Anregungsleistung abhängen (Relaxation, ISC, Blinken).</translation>
         </message>
         <message>
-            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population; all zero means no scheme. Fitted rates of three or more states are too fast by some tens of percent.</source>
-            <translation type="obsolete">Ratenschema k_ij (Zustand i nach j, Hz), ein Zustand pro Abstandspopulation; alles null heißt kein Schema. Angepasste Raten von drei oder mehr Zuständen sind um einige zehn Prozent zu schnell.</translation>
+            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population; all zero means no scheme.</source>
+            <translation type="obsolete">Ratenschema k_ij (Zustand i nach j, Hz), ein Zustand pro Abstandspopulation; alles null heißt kein Schema.</translation>
         </message>
         <message>
             <source>Reference dye with known diffusion coefficient, used to calibrate the focal volume (D in µm²/s).</source>
