@@ -90347,6 +90347,26 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Use another one</source>
             <translation>Ein anderes verwenden</translation>
         </message>
+        <message>
+            <source>How heavy the interface text is. As the theme: semi-bold with Dark and Light, regular with the classic themes. Only faces with a bold cut change; headings of the documentation have a switch of their own below.</source>
+            <translation>Wie kräftig der Text der Oberfläche ist. Wie das Design: halbfett mit Dunkel und Hell, normal mit den klassischen Designs. Nur Schriften mit fettem Schnitt ändern sich; Überschriften der Dokumentation haben unten einen eigenen Schalter.</translation>
+        </message>
+        <message>
+            <source>Text weight</source>
+            <translation>Schriftstärke</translation>
+        </message>
+        <message>
+            <source>As the theme</source>
+            <translation>Wie das Design</translation>
+        </message>
+        <message>
+            <source>Regular</source>
+            <translation>Normal</translation>
+        </message>
+        <message>
+            <source>Semi-bold</source>
+            <translation>Halbfett</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
