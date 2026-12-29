@@ -20,6 +20,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.plot_ink import rgba
 from chisurf.plugins.calculator.native_form import plain
 from chisurf.plugins.emtk_layout import button_row, tool_header, window_size
 
@@ -441,13 +442,15 @@ class SaturationApp(TourTarget, ImApp):
                 implot.plot_line(f"##head{group}{src}{dst}", head[:, 0], head[:, 1])
                 mid = curve[len(curve) // 2]
                 text = f"{value:g}" if group == "dark" else f"σ {value:g}"
-                implot.plot_text(text, float(mid[0]), float(mid[1]), (0.0, 0.0))
+                implot.plot_text(text, float(mid[0]), float(mid[1]), (0.0, 0.0), backed=True)
             for i, label in enumerate(labels):
-                implot.set_next_marker_style(
-                    implot.MARKER_CIRCLE, 26.0, _colour(STATE_COLOURS[i % len(STATE_COLOURS)])
-                )
+                disc = _colour(STATE_COLOURS[i % len(STATE_COLOURS)])
+                implot.set_next_marker_style(implot.MARKER_CIRCLE, 26.0, disc)
                 implot.plot_scatter(f"##state{i}", [float(pos[i, 0])], [float(pos[i, 1])])
+                ink = _style.most_readable(rgba(disc), (16, 16, 16, 255), (255, 255, 255, 255))
+                implot.push_style_color(implot.COL_INLAY_TEXT, ink)
                 implot.plot_text(str(label), float(pos[i, 0]), float(pos[i, 1]), (0.0, 0.0))
+                implot.pop_style_color()
             implot.end_plot()
             im.set_item_tooltip(
                 tr(
