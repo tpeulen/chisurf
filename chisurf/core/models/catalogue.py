@@ -136,8 +136,7 @@ class EquationCatalogueMixin:
 
         A model with a catalogue and nothing selected has no source at all -- a
         parse model computes a flat zero, a parameter transform has no function --
-        so every editor opened on an empty picker. The hand-written widgets hid this
-        by defaulting their combo box to index 0; hosts call this instead.
+        so an editor calls this before it shows its picker.
         """
         if not self.model_name and self.catalogue_names:
             self.model_name = self.catalogue_names[0]

@@ -699,10 +699,7 @@ class Fit(cs.core.base.Base):
         # A fit is born consistent: attaching a model to data computes the
         # curve once, here, so every consumer -- the first plot draw, a
         # residual read, a chi2 display -- sees a real curve rather than the
-        # zeroed placeholder `ModelCurve.__init__` leaves. Before this, the
-        # first compute was an accident of GUI event plumbing (an auto-range
-        # widget's deferred callback, skipped on some transport paths), and
-        # a freshly created fit displayed no model at all. A model that
+        # zeroed placeholder `ModelCurve.__init__` leaves. A model that
         # cannot compute yet (a payload it does not have -- no burst folder,
         # no carpet) says so on its own terms; construction still succeeds.
         if self._model is not None and self._data is not None:
@@ -1162,14 +1159,12 @@ class Fit(cs.core.base.Base):
             except Exception:
                 return
         # After restoring the internal model/parameter state, trigger a
-        # standard fit update so that derived quantities, plots and any
-        # GUI widgets stay in sync.
+        # standard fit update so that derived quantities follow.
         try:
             self.update()
         except Exception:
             pass
-        # Ask the model to finalize its parameter controllers so that all
-        # FittingParameter widgets refresh from the restored values.
+        # Values derived from the parameters (normalized amplitudes) follow.
         try:
             model = getattr(self, "model", None)
             finalize = getattr(model, "finalize", None)

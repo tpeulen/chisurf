@@ -242,8 +242,8 @@ def remove_component(name: str, fit: cs.core.fitting.fit.FitGroup | None = None)
         pop = getattr(target, "pop", None)
         if not callable(pop):
             continue
-        # Keep at least one component so the model stays valid (mirrors the
-        # old per-widget ``len > 1`` guard); applies to every group member.
+        # Keep at least one component so the model stays valid; applies to
+        # every group member.
         try:
             if len(target) <= 1:
                 continue

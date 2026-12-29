@@ -268,13 +268,9 @@ class FittingParameterGroup(chisurf.core.parameter.ParameterGroup):
         Discovery is lazy. ``_parameters`` is ``None`` until :meth:`find_parameters`
         has walked the group once, and reading this property is what triggers that
         first walk. Discovery cannot run in ``__init__`` — a subclass attaches its
-        parameters *after* ``super().__init__`` — so it used to happen only as a
-        side effect of :meth:`chisurf.core.models.model.Model.update` and of
-        :meth:`chisurf.core.fitting.fit.FitGroup.run`. A model that had not been
-        through either reported **no parameters at all** to everything reading it
-        from the outside (the RPC fit DTOs, and through them the parameter link
-        menu and the Global View) while its own widgets, which hold their
-        parameters directly, showed the full set.
+        parameters *after* ``super().__init__`` — so it happens at the first
+        reading, whoever reads: the fit itself, the RPC fit DTOs, the parameter
+        link menu or the Global View.
 
         An empty *list* is a real answer — a group that owns no parameters — and is
         not re-walked. Only ``None`` means "never looked".

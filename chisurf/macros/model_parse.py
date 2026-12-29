@@ -123,13 +123,7 @@ def change_model(function_str: str, fit_idx: Any = None) -> bool:
         try:
             m.func = f"{function_str}"
             try:
-                # Prefer a full model update (parameters, widgets, plots)
-                # when available. Fall back to a bare update_model() call
-                # for non-widget models.
-                try:
-                    m.update()
-                except Exception:
-                    m.update()
+                m.update()
             except Exception:
                 pass
             updated_any = True

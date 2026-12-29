@@ -293,9 +293,7 @@ class ReactionSystem:
         self.products.append(products)
         self.educts_stoichometry.append(educt_stoichiometry)
         self.products_stoichometry.append(np.array(product_stoichometry, dtype=np.float64))
-        # A ``Parameter`` is not fittable, and the rate constants are the whole
-        # point of the fit; the hand-written editor papered over this by
-        # appending its own widget-backed parameters instead of calling this.
+        # A ``FittingParameter``: the rate constants are what is fitted.
         r = chisurf.core.fitting.parameter.FittingParameter(
             name="k(%i)" % len(self.rates),
             label_text="k<sub>%i</sub>" % (len(self.rates) + 1),
