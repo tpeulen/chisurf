@@ -21,7 +21,6 @@ for _mod in [
     '../modules/chimol',
     '../modules/ndxplorer',
     '../modules/mmfdb/src',
-    '../modules/chinet',
 ]:
     _abs = os.path.abspath(_mod)
     if os.path.exists(_abs) and _abs not in sys.path:
@@ -92,7 +91,7 @@ suppress_warnings = [
 ]
 
 _missing_c_extensions = []
-for _pkg in ['tttrlib', 'chinet', 'chimol']:
+for _pkg in ['tttrlib', 'chimol']:
     try:
         __import__(_pkg)
     except ImportError:
