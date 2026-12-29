@@ -237,44 +237,43 @@ def simulate_decay_channels(
     (numpy.ndarray, numpy.ndarray, numpy.ndarray)
         ``(x, vv, vh)`` — the time axis (ns) and the two channel histograms.
     """
-    from chisurf.core.fluorescence.anisotropy.decay import anisotropy_rt
+    from chisurf.core.fluorescence.anisotropy.decay import calculcate_spectrum
     from chisurf.core.fluorescence.decay import synthetic_decay
-    from chisurf.core.fluorescence.tcspc.convolve import convolve_decay
 
     n = int(max(1, int(n_tac)))
     x = np.arange(n, dtype=np.float64) * float(dt)
     spectrum = np.atleast_1d(np.asarray(lifetime_spectrum, dtype=np.float64)).ravel()
     if spectrum.size < 2:
         return x, np.zeros(n, dtype=np.float64), np.zeros(n, dtype=np.float64)
-    # Ideal magic-angle decay (unscaled; the peak convention of
-    # :func:`simulate_decay` is applied after convolution). The interleaved
-    # spectrum is split exactly like :func:`simulate_decay` splits it.
-    vm = synthetic_decay(
-        n,
-        lifetimes=spectrum[1::2],
-        amplitudes=spectrum[0::2],
-        bin_width=float(dt),
-        normalize=False,
-        allow_rise_terms=True,
-    )
-    vm = np.clip(np.asarray(vm, dtype=np.float64), 0.0, None)
-
+    spectrum = spectrum[np.repeat(spectrum[1::2] != 0.0, 2)]  # a lifetime of 0 gives no light
     rot = np.atleast_1d(
         np.asarray([] if anisotropy_spectrum is None else anisotropy_spectrum, dtype=np.float64)
     ).ravel()
-    rt = anisotropy_rt(x, rot)
-    # The channel model of ``vm_rt_to_vv_vh`` applied to the already-computed
-    # r(t) (identical algebra; the helper would re-derive the same r(t)):
-    #     VV = vm (1 + (2 - 3 l1) r),    VH = vm (1 - (1 - 3 l2) r) / G
-    vv = vm * (1.0 + (2.0 - 3.0 * float(l1)) * rt)
-    vh = vm * (1.0 - (1.0 - 3.0 * float(l2)) * rt) / float(g_factor)
-
     response = resolve_irf(x, irf, mean=irf_mean, sigma=irf_sigma)
-    vm_ref = vm
-    if response.size:
-        vm_ref = np.asarray(convolve_decay(vm, response, 0, n, float(dt)), dtype=float)
-        vv = np.maximum(np.asarray(convolve_decay(vv, response, 0, n, float(dt)), dtype=float), 0.0)
-        vh = np.maximum(np.asarray(convolve_decay(vh, response, 0, n, float(dt)), dtype=float), 0.0)
+
+    def light(channel_spectrum: np.ndarray) -> np.ndarray:
+        if not channel_spectrum.size:
+            return np.zeros(n, dtype=np.float64)
+        decay = synthetic_decay(
+            n,
+            lifetimes=channel_spectrum[1::2],
+            amplitudes=channel_spectrum[0::2],
+            bin_width=float(dt),
+            irf=response if response.size else None,
+            normalize=False,
+            allow_rise_terms=True,
+        )
+        return np.maximum(np.asarray(decay, dtype=np.float64), 0.0)
+
+    vm_ref = light(spectrum)
+    vv, vh = (
+        light(
+            calculcate_spectrum(
+                spectrum, rot, channel, g_factor=float(g_factor), l1=float(l1), l2=float(l2)
+            )
+        )
+        for channel in ("VV", "VH")
+    )
 
     # Scale the magic-angle reference's peak to p0 and apply the same factor
     # to both channels, so their ratio — the anisotropy — survives, and an

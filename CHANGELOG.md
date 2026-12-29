@@ -73,8 +73,6 @@ first, the single entries follow.
 - **Decay fits without a measured response:** the modelled peak leaves an error in the lifetimes. Simulated
   decays gave 3.95 to 4.02 ns for 4.0 ns, and at worst 0.82 and 4.18 ns for 1.0 and 4.5 ns, with a χ²r up to 4.5.
   A fit with a measured response does not have this error.
-- **Lifetimes far below 1 ns with wide channels** come out slightly too long: with 50 ps channels 0.4 % at 0.3 ns
-  and 3 % at 0.1 ns, below 0.05 % from 1 ns on. Use narrow channels and do not bin such decays.
 - **G-factor from a reference dye that rotates slowly** stays 2 to 3 % too large. Take a dye that rotates
   fast, or type G into the detector setup.
 - **H2MM** can add a state that lives 1 to 100 clock ticks to bursts of a single species (4 of 8 simulated
@@ -163,6 +161,10 @@ names development versions, no released version had the error.
   16 ps, and as 0.58 and 1.53 ns with 50 ps. The two equations for transient quenching had no value at time 0; they work
   now. The amplitude of a single exponential changes by half a channel width over the lifetime (1.4 % for 1.5 ns and
   50 ps).
+- **Lifetimes that are short against a channel** came out too long: with channels of 50 ps 0.103 ns for 0.1 ns and
+  0.301 ns for 0.3 ns, with 100 ps 0.110 and 0.305 ns; from 1 ns on below 0.05 % with 50 ps. The convolution with the
+  response is now the exact integral over the channels, in all decay models. Simulated decays had the same error and
+  are repaired, too. Repeat fits with lifetimes below about five channels.
 - **Joint fits of VV and VH decays.** The second decay kept its old curve when a shared parameter
   moved. In the test case r0 = 0.38 came out as 0.26 with a χ²r of 1.70; now 0.372 ± 0.009 and 1.08.
 - **Decay fits with a buffer curve measured for another time than the sample:** 4.38 ns for 4.00 ns

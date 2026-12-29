@@ -253,7 +253,8 @@ def test_a_spike_at_the_shortest_lifetime_does_not_move_the_peaks():
         result = solve_lifetime_mem(
             counts, response, t[1] - t[0], tau=np.linspace(0.01, 6.0, 192), nu=1e-3
         )
-        assert result["p"][0] == result["p"][:10].max() > 0.05 * result["p"].max(), "the spike"
+        spike = result["p"][:2].max()  # at 0.01 or 0.04 ns, the channels are 0.05 ns wide
+        assert spike == result["p"][:10].max() > 0.05 * result["p"].max(), "the spike"
         listed = {(row["key"], row["peak"]): row for row in result["derived"]}
         assert set(row["peak"] for row in result["derived"]) == {None, 1, 2}
         long = listed["peak_mean", 2]

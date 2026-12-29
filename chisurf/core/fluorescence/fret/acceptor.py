@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
-
-import chisurf.core.fluorescence.tcspc.convolve
+import tttrlib
 
 
 def da_a0_to_ad(
@@ -37,16 +36,17 @@ def da_a0_to_ad(
     >>> decay_ad = da_a0_to_ad(times=times, decay_da=decay_da, acceptor_lifetime_spectrum=acceptor_lifetime_spectrum, transfer_efficiency=transfer_efficiency)
 
     """
-    a0 = np.zeros_like(decay_da)
+    a0 = np.zeros(len(decay_da))
     for i in range(len(acceptor_lifetime_spectrum) // 2):
         a = acceptor_lifetime_spectrum[2 * i]
         tau = acceptor_lifetime_spectrum[2 * i + 1]
         a0 += a * np.exp(-times / tau)
 
     dt = times[1] - times[0]
-    decay_ad = chisurf.core.fluorescence.tcspc.convolve.convolve_decay(
-        decay_curve=a0, irf=decay_da, start=0, stop=decay_da.shape[0], dt=dt
-    )
+    # two curves given at points of time, not a histogram: the trapezoid rule
+    decay_ad = np.zeros_like(a0)
+    tttrlib.sconv(decay_ad, np.ascontiguousarray(decay_da, dtype=np.float64), a0, 0, a0.size)
+    decay_ad *= dt
     ad = scale_acceptor(donor=decay_da, acceptor=decay_ad, transfer_efficiency=transfer_efficiency)
     return ad
 

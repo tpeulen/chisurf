@@ -241,8 +241,8 @@ scale-invariant) to keep the Jacobian well-conditioned.
 ## Mapping to chisurf
 
 - **Convolution kernels** — `chisurf/core/fluorescence/tcspc/convolve.py`:
-  `convolve_lifetime_spectrum` / `_periodic` (interleaved-spectrum ⊗ IRF, numba
-  and tttrlib paths), `convolve_decay_nb` (arbitrary-decay ⊗ IRF), and
+  `convolve_lifetime_spectrum` / `_periodic` (interleaved spectrum ⊗ IRF, tttrlib: the exact
+  integral over the channels), `convolve_decay` (any other decay ⊗ IRF, `channel_averages`), and
   `periodic_shift` (sub-channel IRF/colour shift).
 - **Nuisances** — `chisurf/core/fluorescence/tcspc/corrections.py`
   (`add_pile_up_to_model`, Coates 1968; `compute_linearization_table`, DNL) and

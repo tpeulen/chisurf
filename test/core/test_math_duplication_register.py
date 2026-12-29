@@ -1,23 +1,10 @@
-"""PRD-122: two rows of the phase-4 duplication register, closed or not.
+"""PRD-122: a row of the phase-4 duplication register that is closed.
 
 Richardson-Lucy (``core/math/linalg`` + ``core/math/optimization``) had a
 generic matrix-operator implementation with zero callers anywhere in the
 tree and no faithful engine counterpart (``tttrlib.richardson_lucy_2d/3d``
 assume a translation-invariant image/PSF pair, not an arbitrary dense
 operator matrix) -- deleted rather than forwarded. This guards the deletion.
-
-The ``models/tcspc/nusiance.py`` ``"full"``-mode convolution
-(``np.convolve(data, irf_y, mode="full")[:n_points]``) is the opposite
-finding: it is live (``parse`` and ``av_decay``
-models all pass ``mode="full"``), and the only generic two-array
-convolution primitive tttrlib exposes -- ``sconv``, already wrapped as
-:func:`chisurf.core.fluorescence.tcspc.convolve.convolve_decay` -- computes
-a *different* integral (trapezoidal, half-weighting the two ends of each
-partial sum) than the plain discrete convolution ``np.convolve`` performs.
-Forwarding would silently move every fit that uses ``"full"`` mode, so this
-row stays open pending an owner decision (see PRD-105's decisions list) --
-this test pins the current numpy behaviour and records the size of the
-mismatch so nobody has to re-derive it.
 """
 
 from __future__ import annotations
@@ -96,47 +83,3 @@ def test_the_deleted_algorithm_is_reproducible_for_the_record():
 
 
 # --------------------------------------------------------- convolution straggler
-
-
-def test_sconv_is_not_a_drop_in_for_full_mode_np_convolve():
-    """The only generic engine convolution primitive is not a faithful forward.
-
-    ``tttrlib.sconv`` (wrapped as
-    :func:`chisurf.core.fluorescence.tcspc.convolve.convolve_decay`) computes
-    a trapezoidal-rule discrete convolution -- it half-weights the two ends
-    of each partial sum -- while ``nusiance.py``'s ``"full"`` mode computes a
-    plain (rectangular) discrete convolution via ``np.convolve``. They are
-    different integrals of the same physical quantity, not two spellings of
-    one algorithm, so forwarding ``"full"`` mode to ``sconv`` would silently
-    move every fit built on ``parse`` or ``av_decay`` -- this is why that forward was not made in
-    PRD-122; it needs an owner decision, the same way the ``i0`` digit and
-    ``distance_between_gaussian`` rows do.
-
-    This test documents the size of the mismatch (not a tight-tolerance
-    match, deliberately) so nobody re-derives it by hand and so a future
-    attempt to swap ``sconv`` in silently trips this assertion instead of
-    landing quietly.
-    """
-    pytest.importorskip("tttrlib")
-    from chisurf.core.fluorescence.tcspc.convolve import convolve_decay
-
-    rng = np.random.default_rng(1)
-    n = 32
-    decay = np.zeros(n)
-    decay[0] = 1.0
-    for i in range(1, n):
-        decay[i] = decay[i - 1] * np.exp(-0.3)
-    irf = np.zeros(n)
-    irf[2:6] = rng.random(4) + 0.1
-    irf /= irf.sum()
-
-    rectangular = np.convolve(decay, irf, mode="full")[:n]
-    trapezoidal = convolve_decay(decay, irf, start=0, stop=n, dt=1.0)
-
-    # Not close at any reasonable tolerance -- e.g. index 2 differs by 2x
-    # (half-weighted first nonzero term vs. the full term).
-    assert not np.allclose(rectangular, trapezoidal, rtol=1e-3, atol=1e-9)
-    max_rel_diff = np.max(
-        np.abs(rectangular - trapezoidal) / np.maximum(np.abs(rectangular), 1e-12)
-    )
-    assert max_rel_diff > 0.1

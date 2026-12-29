@@ -160,6 +160,25 @@ def sample_decay_shot_noise(
     return generator.poisson(expected).astype(float)
 
 
+def _behind_response(
+    spectrum: np.ndarray, response: np.ndarray, start_bin: int, bin_width: float
+) -> np.ndarray:
+    """A lifetime spectrum behind an instrument response that is ``start_bin`` channels late."""
+    from chisurf.core.fluorescence.tcspc.convolve import convolve_lifetime_spectrum
+
+    n = response.size
+    late = np.zeros(n, dtype=float)
+    late[start_bin:] = response[: n - start_bin]
+    lifetimes = spectrum[1::2] != 0.0  # a lifetime of 0 gives no light
+    decay = np.zeros(n, dtype=float)
+    if lifetimes.any():
+        spectrum = np.ascontiguousarray(spectrum[np.repeat(lifetimes, 2)], dtype=float)
+        convolve_lifetime_spectrum(
+            decay, spectrum, late, n, time_axis=np.arange(max(n, 2)) * bin_width
+        )
+    return decay
+
+
 def synthetic_decay(
     n_bins: int,
     lifetimes: Any,
@@ -179,11 +198,10 @@ def synthetic_decay(
 
     This is the single canonical synthetic-decay generator: the ideal decay is
     built from the interleaved lifetime spectrum with the shared
-    :func:`chisurf.core.fluorescence.general.calculate_fluorescence_decay`, IRF
-    convolution uses the shared TCSPC kernel
-    (:func:`chisurf.core.fluorescence.tcspc.convolve.convolve_decay`, the same
-    trapezoidal ``fconv`` family the fit models use), and finite-count sampling
-    uses :func:`sample_decay_shot_noise` — so no exponential/convolution/noise
+    :func:`chisurf.core.fluorescence.general.calculate_fluorescence_decay`, the
+    convolution with an IRF is that of the fit models
+    (:func:`chisurf.core.fluorescence.tcspc.convolve.convolve_lifetime_spectrum`),
+    and finite-count sampling uses :func:`sample_decay_shot_noise` — so no exponential/convolution/noise
     mathematics is duplicated in callers.
 
     ``lifetimes`` and ``bin_width`` share a unit (normally ns). Multiple
@@ -245,7 +263,6 @@ def synthetic_decay(
 
     if irf is not None:
         from chisurf.core.fluorescence.tcspc.convolve import (
-            convolve_decay,
             convolve_lifetime_spectrum_periodic,
             periodic_shift,
         )
@@ -273,7 +290,7 @@ def synthetic_decay(
             )
             decay = convolved
         else:
-            decay = convolve_decay(decay, response, 0, n, float(bin_width))
+            decay = _behind_response(spectrum, response, int(start_bin), float(bin_width))
         decay = np.maximum(np.asarray(decay, dtype=float), 0.0)
 
     if photon_count is not None:
@@ -421,12 +438,9 @@ def synthetic_aniso_decay(
     >>> float(np.max(np.abs(r_back - r_true))) < 1e-12
     True
     """
-    from chisurf.core.fluorescence.anisotropy.decay import anisotropy_rt
+    from chisurf.core.fluorescence.anisotropy.decay import anisotropy_rt, calculcate_spectrum
     from chisurf.core.fluorescence.general import calculate_fluorescence_decay
-    from chisurf.core.fluorescence.tcspc.convolve import (
-        convolve_decay,
-        periodic_shift,
-    )
+    from chisurf.core.fluorescence.tcspc.convolve import periodic_shift
 
     n = int(n_bins)
     if n <= 0:
@@ -477,13 +491,17 @@ def synthetic_aniso_decay(
         response = scattered_light_decay_pattern(irf, n)  # normalized, length n
         if time_shift:
             response = periodic_shift(response, float(time_shift) / float(bin_width))
-        vv = np.maximum(
-            np.asarray(convolve_decay(vv, response, 0, n, float(bin_width)), dtype=float),
-            0.0,
-        )
-        vh = np.maximum(
-            np.asarray(convolve_decay(vh, response, 0, n, float(bin_width)), dtype=float),
-            0.0,
+        vv, vh = (
+            np.maximum(
+                _behind_response(
+                    calculcate_spectrum(spectrum, rotation, channel, g_factor=g, l1=l1, l2=l2),
+                    response,
+                    int(start_bin),
+                    float(bin_width),
+                ),
+                0.0,
+            )
+            for channel in ("VV", "VH")
         )
 
     total = vv.sum() + vh.sum()

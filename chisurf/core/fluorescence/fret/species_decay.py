@@ -40,7 +40,11 @@ from chisurf.core.fluorescence.general import (
     calculate_fluorescence_decay,
     distance_to_fret_rate_constant,
 )
-from chisurf.core.fluorescence.tcspc.convolve import convolve_decay, periodic_shift
+from chisurf.core.fluorescence.tcspc.convolve import (
+    channel_averages,
+    convolve_decay,
+    periodic_shift,
+)
 
 STATES = ("d_only", "da", "a_only")
 
@@ -322,10 +326,10 @@ def _apply_irf(
     if period is not None and float(period) > 0.0:
         # Periodic (laser-repetition) convolution over the window: circular
         # convolution so the unrelaxed decay of earlier pulses wraps in.
-        conv = np.real(np.fft.ifft(np.fft.fft(decay) * np.fft.fft(response))) * float(dt)
+        shares = np.fft.fft(channel_averages(decay))
+        conv = np.real(np.fft.ifft(shares * np.fft.fft(response))) * float(dt)
         return np.maximum(conv, 0.0)
-    out = convolve_decay(decay, response, 0, decay.size, float(dt))
-    return np.maximum(np.asarray(out, dtype=float), 0.0)
+    return np.maximum(convolve_decay(decay, response, float(dt)), 0.0)
 
 
 def fret_species_patterns(

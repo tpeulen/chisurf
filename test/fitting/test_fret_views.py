@@ -95,17 +95,19 @@ def _response():
 def _law(amplitudes, lifetimes):
     """The light *k* channels after the pulse, with that of all earlier pulses.
 
-    The integral over the time since a channel of the response is the trapezoid
-    rule: the channel of the pulse itself counts half.
+    The light of a channel of the response is spread over that channel, and a channel of
+    the decay collects its integral.
     """
     amplitudes, lifetimes = np.ravel(amplitudes), np.ravel(lifetimes)
     k = np.arange(CHANNELS)
     law = np.zeros(CHANNELS)
     for part in np.array_split(np.arange(lifetimes.size), lifetimes.size // 4096 + 1):
-        q = np.exp(-DT / lifetimes[part])[:, None]
-        law += amplitudes[part] @ (
-            np.where(k == 0, 0.5, 1.0) * q**k + q ** (CHANNELS + k) / (1.0 - q**CHANNELS)
+        v = (DT / lifetimes[part])[:, None]
+        own = np.where(
+            k == 0, v + np.expm1(-v), np.expm1(-v) ** 2 * np.exp(-np.maximum(k - 1, 0) * v)
         )
+        earlier = np.expm1(-v) ** 2 * np.exp(-(CHANNELS + k - 1) * v) / -np.expm1(-CHANNELS * v)
+        law += amplitudes[part] @ ((own + earlier) / v**2)
     return DT * law
 
 
@@ -378,27 +380,23 @@ def _acceptor_density_law(dimension, periodic):
     """The light a channel collects *k* channels after the one that excited it.
 
     Light and pulse are spread evenly over their channels, so that lag k is the integral of
-    the decay times 1 - |t / DT - k|. The donor without acceptors has the trapezoid rule, as
-    every lifetime model; what the acceptors take away has an infinite slope at t = 0 and is
-    integrated over u = t^(1/6), in which it is smooth.
+    the decay times 1 - |t / DT - k|. Its slope at t = 0 is infinite, so it is integrated over
+    u = t^(1/6), in which it is smooth.
     """
     channels = np.arange(CHANNELS if periodic else N)
     node, weight = np.polynomial.legendre.leggauss(24)
     edges = (np.append(channels, channels.size) * DT) ** (1.0 / 6.0)
     half = 0.5 * np.diff(edges)[:, None]
     u = edges[:-1, None] + half * (node + 1.0)
-    taken = np.zeros_like(u)
+    light = np.zeros_like(u)
     for start in np.arange(21 if periodic else 1) * PERIOD:
         since = start + u**6
         factor = -math.gamma(1.0 - dimension / 6.0) * 0.8 * (since / TAU0) ** (dimension / 6.0)
-        taken += np.exp(-since / TAU_D) * np.expm1(factor)
-    taken *= half * weight * 6.0 * u**5
+        light += np.exp(factor - since / TAU_D)
+    light *= half * weight * 6.0 * u**5
     into = u**6 / DT - channels[:, None]
-    lost, late = (taken * (1.0 - into)).sum(axis=1), (taken * into).sum(axis=1)
-    if periodic:
-        return _law(1.0, TAU_D) + lost + np.roll(late, 1)
-    donor = DT * np.where(channels == 0, 0.5, 1.0) * np.exp(-channels * DT / TAU_D)
-    return donor + lost + np.append(0.0, late[:-1])
+    same, late = (light * (1.0 - into)).sum(axis=1), (light * into).sum(axis=1)
+    return same + (np.roll(late, 1) if periodic else np.append(0.0, late[:-1]))
 
 
 @pytest.mark.parametrize("dimension", [1, 2, 3])

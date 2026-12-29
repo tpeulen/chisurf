@@ -19,7 +19,7 @@ so there was nothing to keep in step with -- and what remains is the check that
 should have been here all along: not "the two agree" but **"the surviving one
 is right"**, against a reference that shares no code with it.
 
-The brute-force reference applies the trapezoidal convolution directly and sums
+The brute-force reference applies the integral over the channels directly and sums
 the earlier pulses analytically, so a shared off-by-one cannot hide in both.
 
 The time axis here is longer than the period, as with most TCSPC cards. Up to
@@ -76,8 +76,8 @@ def _brute_force(spectrum, irf, period, dt, n):
 
     Notes
     -----
-    The pulse in the window is the plain trapezoidal sum, half weight on the first
-    and last term. Each earlier pulse adds the light of its *whole* response, also
+    The light of a response channel is spread over the channel, and the decay is
+    collected over a channel. Each earlier pulse adds the light of its *whole* response, also
     of the channels after the one that is computed; the train of them is summed in
     closed form, :math:`\\sum_{m \\ge 1} e^{-(t + mT)/\\tau} =
     e^{-(t + T)/\\tau}/(1 - e^{-T/\\tau})`. Deliberately O(n^2) and readable
@@ -88,13 +88,12 @@ def _brute_force(spectrum, irf, period, dt, n):
 
     out = np.zeros(n)
     for amplitude, lifetime in zip(spectrum[0::2], spectrum[1::2]):
-        kernel = np.exp(-time / lifetime)
+        v = dt / lifetime
+        kernel = np.exp(-time / lifetime) * (2.0 / v * np.sinh(v / 2.0)) ** 2
+        same = (v - 1.0 + np.exp(-v)) / v**2
         for i in range(n):
-            j = np.arange(i + 1)
-            weight = np.ones(i + 1)
-            weight[0] = 0.5
-            weight[-1] = 0.5
-            out[i] += amplitude * np.sum(weight * irf[j] * kernel[i - j]) * dt
+            earlier = np.arange(i)
+            out[i] += amplitude * (np.sum(irf[earlier] * kernel[i - earlier]) + irf[i] * same) * dt
         left = np.sum(irf[in_period] * np.exp(-(period - time[in_period]) / lifetime)) * dt
         out += amplitude * kernel * left / (1.0 - np.exp(-period / lifetime))
     return out
@@ -126,40 +125,16 @@ def test_final_channel_receives_its_tail(n_exp):
     )
 
 
-def test_channel_zero_uses_the_kernels_own_start_convention():
-    """Channel 0 differs from a plain trapezoid, and stays where it is.
-
-    This is a **characterisation** test, not a derivation. Every other channel
-    matches the brute-force trapezoid to 1e-8; channel 0 comes out about 1.94x
-    the trapezoid's half-weighted first term, and that factor is not a clean
-    one-half-versus-one -- the kernel folds its own start-channel handling in
-    there and this test does not claim to know what it is.
-
-    It is worth pinning anyway: without it the first channel could drift by a
-    factor of two and every other assertion here would still pass. If a change
-    moves it, work out *why* before updating the number.
-    """
-    produced = _convolved(2)[0]
-    trapezoidal = _brute_force(_spectrum(2), _irf(), PERIOD, DT, N)[0]
-
-    assert produced > trapezoidal, "channel 0 fell to or below the half-weight term"
-    assert produced / trapezoidal == pytest.approx(1.9407, rel=1e-3)
-
-
 @pytest.mark.parametrize("n_exp", [1, 2, 4, 16])
 def test_matches_first_principles(n_exp):
     """The curve agrees with the brute-force sum where it is resolvable.
 
-    Two exclusions, both principled rather than convenient:
-
-    * **Channel 0** uses the kernel's own start convention (above).
-    * **Below ~1e-6 of the peak** the values are at the limit of double
-      precision and a relative comparison stops meaning anything.
+    Below 1e-6 of the peak the values are at the limit of double precision and a
+    relative comparison stops meaning anything.
     """
     produced = _convolved(n_exp)
     expected = _brute_force(_spectrum(n_exp), _irf(), PERIOD, DT, N)
 
     resolvable = expected > 1e-6 * expected.max()
-    resolvable[0] = False
     relative = np.abs(produced[resolvable] - expected[resolvable]) / expected[resolvable]
     assert relative.max() < 1e-6, f"largest relative deviation {relative.max():.2e}"

@@ -98,12 +98,12 @@ def test_fit23_gives_the_reference_numbers_in_preview_and_exports(physical_model
     session = physical_model.session
     session.set_model("fit23")  # both detectors; PhotonMLE is what they start with
     physical_model.refit()
-    np.testing.assert_allclose(session.outcome.x, [2.38521, 0.1, 0.38, 3.02612], rtol=1e-4)
+    np.testing.assert_allclose(session.outcome.x, [2.38379, 0.1, 0.38, 3.02431], rtol=1e-4)
     data, curve = np.asarray(session.outcome.data), np.asarray(session.outcome.model)
     half = data.size // 2
     assert (data[:half].sum(), data[half:].sum()) == (4943, 2544)
     bins = [20, 25, 40, 64, 100, 150, 155, 170, 200, 230]
-    reference = [19.415, 252.334, 95.523, 28.580, 6.335, 27.884, 66.926, 51.890, 15.853, 4.402]
+    reference = [19.362, 252.093, 95.571, 28.575, 6.329, 27.864, 66.934, 51.914, 15.849, 4.397]
     np.testing.assert_allclose(curve[bins], reference, rtol=1e-3)
     assert not curve[:14].any() and not curve[116:half].any()
     session.df_bursts = take_rows(session.df_bursts, np.arange(3))
@@ -113,14 +113,14 @@ def test_fit23_gives_the_reference_numbers_in_preview_and_exports(physical_model
     # photons in the fit window, 2I*, tau, rho of the three bursts
     expected = {
         "G|G": [
-            (18, 0.426143, 9.595300, 0.0001),
+            (18, 0.426143, 9.543880, 0.0001),
             (5, np.nan, np.nan, np.nan),
-            (65, 0.667268, 2.201553, 0.0001),
+            (65, 0.661488, 2.182655, 0.0001),
         ],
         "R|G": [
-            (12, 0.274726, 4.139077, 0.0001),
-            (11, 0.186238, np.nan, np.nan),
-            (90, 0.512096, 1.681007, 0.127608),
+            (12, 0.274726, 4.119316, 0.0001),
+            (11, 0.186959, np.nan, np.nan),
+            (90, 0.512095, 1.680063, 0.127536),
         ],
     }
     (container,) = session.export_results()

@@ -23,6 +23,7 @@ def irf_lt(time_axis_lt):
 
 
 def test_lifetime_regression(time_axis_lt, irf_lt):
+    """The recorded curve has the trapezoid rule; the convolution is the integral per channel."""
     ref_file = REF_DIR / "lifetime_1exp.npy"
     if not ref_file.exists():
         pytest.skip("Reference data missing")
@@ -40,7 +41,14 @@ def test_lifetime_regression(time_axis_lt, irf_lt):
         time_axis=time_axis_lt,
     )
 
-    assert np.allclose(output_decay, ref_y)
+    dt = time_axis_lt[1]
+    v, k = dt / 10.0, np.arange(time_axis_lt.size)
+    lag = dt * np.where(k == 0, 0.5, np.exp(-k * v))
+    recorded = np.convolve(irf_lt, lag)[: k.size]
+    # the recording counted the light in the first channel of the response twice, 4e-6 of all
+    np.testing.assert_allclose(recorded, ref_y, rtol=0, atol=1e-8)
+    lag = dt * np.where(k == 0, v + np.expm1(-v), np.expm1(-v) ** 2 * np.exp(v - k * v)) / v**2
+    np.testing.assert_allclose(output_decay, np.convolve(irf_lt, lag)[: k.size], rtol=1e-9)
 
 
 def test_fcs_regression():

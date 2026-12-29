@@ -168,6 +168,18 @@ def test_resolve_irf_falls_back_to_a_gaussian():
 ROTATION = [0.3, 2.0]
 
 
+def channel_anisotropy(n, dt):
+    """r(t) of SPECTRUM and ROTATION as channels see it: both parts averaged over them."""
+
+    def light(rate):  # channel i >= 1 of an exponential, up to a common factor
+        return ((1 - np.exp(-rate * dt)) / rate) ** 2 * np.exp(-rate * dt * (np.arange(n) - 1.0))
+
+    r0, rho = ROTATION
+    pairs = list(zip(SPECTRUM[::2], SPECTRUM[1::2], strict=True))
+    turning = sum(a * light(1 / tau + 1 / rho) for a, tau in pairs)
+    return r0 * turning / sum(a * light(1 / tau) for a, tau in pairs)
+
+
 def test_simulate_channels_recovers_r_through_the_schaffer_correction():
     """The generated pair inverts back to r(t) for any g and mixing factors."""
     from chisurf.core.experiments.tcspc.simulator import simulate_decay_channels
@@ -189,10 +201,8 @@ def test_simulate_channels_recovers_r_through_the_schaffer_correction():
         irf=delta_irf,
     )
     r_back = (vv - g * vh) / (vv * (1 - 3 * l2) + (2 - 3 * l1) * g * vh)
-    r_true = 0.3 * np.exp(-x / 2.0)
-    # The delta sits in bin 0, so the kernel shifts the curves by one bin;
-    # from bin 1 on the round trip is exact.
-    assert np.allclose(r_back[1:], r_true[1:], atol=1e-12)
+    # Bin 0 is the channel of the pulse; from bin 1 on the round trip is exact.
+    assert np.allclose(r_back[1:], channel_anisotropy(256, 0.0141)[1:], atol=1e-12)
 
 
 def test_simulate_channels_g_factor_scales_vh():
@@ -258,9 +268,8 @@ def test_read_vvvh_pair_carries_the_anisotropy():
     vh = group[1].y
     g, l1, l2 = setup.g_factor, setup.l1, setup.l2
     r_back = (vv - g * vh) / (vv * (1 - 3 * l2) + (2 - 3 * l1) * g * vh)
-    x = group[0].x
-    # Bin 0 is shifted by the delta IRF kernel (see above), so skip it.
-    assert np.allclose(r_back[1:], 0.3 * np.exp(-x[1:] / 2.0), atol=1e-12)
+    # Bin 0 is the channel of the pulse (see above), so skip it.
+    assert np.allclose(r_back[1:], channel_anisotropy(r_back.size, 0.0141)[1:], atol=1e-12)
 
 
 def test_add_fit_over_vvvh_read_creates_polarized_group():

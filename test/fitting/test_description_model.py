@@ -48,6 +48,48 @@ def _irf():
     return 1000.0 * np.exp(-0.5 * ((_axis() - 1.0) / 0.08) ** 2)
 
 
+def _light(response, amplitudes, lifetimes, periodic=True, trapezoid=False):
+    """The convolution written out: the light of each channel of a response of unit sum.
+
+    The classic model had the trapezoid rule for the integral over a channel. The recorded
+    curves are reproduced with it; what the model has to give is the integral itself.
+    """
+    lag = np.arange(N)[:, None] - np.arange(N)[None, :]
+    out = np.zeros(N)
+    for amplitude, tau in zip(amplitudes, lifetimes, strict=True):
+        v, one = DT / tau, 1.0 / (1.0 - np.exp(-PERIOD / tau))
+        if trapezoid:
+            weight = np.where(lag > 0, 1.0, np.where(lag == 0, 0.5, 0.0))
+            law = weight * np.exp(-np.maximum(lag, 0) * v)
+            earlier = one * np.exp(-(round(PERIOD / DT) + lag) * v)
+        else:
+            law = np.where(
+                lag > 0,
+                np.expm1(-v) ** 2 * np.exp(-(np.maximum(lag, 1) - 1) * v),
+                np.where(lag == 0, v + np.expm1(-v), 0.0),
+            )
+            law, earlier = law / v**2, one * np.exp(-PERIOD / tau - lag * v)
+            earlier = earlier * (2.0 * np.sinh(v / 2.0) / v) ** 2
+        out += amplitude * DT * (law + periodic * earlier) @ response
+    return out
+
+
+def _assert_curve(got, recorded, build):
+    """*build* gives the recorded curve with the trapezoid rule and the model's with the integral."""
+    np.testing.assert_allclose(build(True), recorded, rtol=1e-9, atol=1e-9)
+    np.testing.assert_allclose(got, build(False), rtol=1e-9, atol=1e-9)
+
+
+def _shifted(response, channels):
+    """The response, later by *channels*, with unit sum."""
+    out = np.interp(np.arange(N) - channels, np.arange(N), response, left=0, right=0)
+    return out / out.sum()
+
+
+#: the classic model's amplitudes with the sum 1
+FRACTIONS = np.array(CLASSIC["amplitudes"]) / np.sum(CLASSIC["amplitudes"])
+
+
 def _view(y=None):
     x = _axis()
     y = np.full(N, 10.0) if y is None else y
@@ -296,7 +338,15 @@ def test_the_view_reproduces_the_classic_lifetime_model_with_its_irf_preparation
         port.value = value
         port.fixed = held
     model.update()
-    np.testing.assert_allclose(model.y, reference, rtol=1e-9, atol=1e-9)
+    lamp = np.clip(irf - 6.5, 0.0, None) * ((x >= 0.4) & (x < 3.6))
+    lamp = _shifted(lamp, 0.7)
+    _assert_curve(
+        model.y,
+        reference,
+        lambda rule: (
+            9000.0 * (_light(lamp, FRACTIONS, (3.2, 0.6), trapezoid=rule) + 0.02 * lamp) + 3.0
+        ),
+    )
 
 
 def test_the_view_reproduces_the_classic_background_pattern():
@@ -330,7 +380,17 @@ def test_the_view_reproduces_the_classic_background_pattern():
         port.value = value
         port.fixed = held
     model.update()
-    np.testing.assert_allclose(model.y, reference, rtol=1e-9, atol=1e-9)
+    lamp = _shifted(_irf(), 0.8)
+    # 3 s of the 5 s of the pattern, shifted as the response; the decay has the other photons
+    behind = np.interp(np.arange(N) - 0.8, np.arange(N), pattern)
+    behind[0] = 0.2 * pattern[0]  # there is no light before the first channel
+    behind *= 0.6 * pattern.sum() / behind.sum()
+
+    def build(rule):
+        light = _light(lamp, [1.0], [2.1], trapezoid=rule)
+        return (y.sum() - behind.sum()) * light / light.sum() + behind
+
+    _assert_curve(model.y, reference, build)
 
 
 def _view_at_classic_numbers(configure_view, n_lifetimes=2):
@@ -367,25 +427,31 @@ def _view_at_classic_numbers(configure_view, n_lifetimes=2):
     return model
 
 
+def _classic_curve(periodic, trapezoid):
+    """What ``_view_at_classic_numbers`` shows, written out."""
+    lamp = _irf() / _irf().sum()
+    light = _light(lamp, FRACTIONS, (3.2, 0.6), periodic, trapezoid)
+    return 5000.0 * (light + 0.01 * lamp) + 2.0
+
+
 @pytest.mark.parametrize("mode, convolve", [("exp", True), ("per", False), ("exp", False)])
 def test_the_view_reproduces_the_classic_convolution_modes(mode, convolve):
     def view(model):
         model.set_scalar("periodic_excitation", 1.0 if mode == "per" else 0.0)
         model.set_scalar("convolve", 1.0 if convolve else 0.0)
 
-    got = _view_at_classic_numbers(view).y
-    np.testing.assert_allclose(
-        got, CLASSIC["convolution"][f"{mode}-{convolve}"], rtol=1e-9, atol=1e-9
-    )
+    got, recorded = _view_at_classic_numbers(view).y, CLASSIC["convolution"][f"{mode}-{convolve}"]
+    if convolve:
+        _assert_curve(got, recorded, lambda rule: _classic_curve(mode == "per", rule))
+    else:
+        np.testing.assert_allclose(got, recorded, rtol=1e-9, atol=1e-9)
 
 
 def test_without_an_irf_a_peak_at_the_rise_is_the_response():
     """No IRF loaded: a generalized-normal peak at the decay's rise, here channel 0.
 
-    The light in channel 0 of the response comes at the start of the window, that of the
-    later channels is spread over its channel, so that a decay counts half in the channel it
-    starts in. ChiSurf's classic model, the reference until December 2026, counted the light
-    of channel 0 half in all channels but the first, and its curve fell from there to the next.
+    The light in channel 0 of the response comes at the start of the window, as an impulse
+    does that stands for no response; that of the later channels is spread over its channel.
     """
 
     def view(model):
@@ -405,16 +471,11 @@ def test_without_an_irf_a_peak_at_the_rise_is_the_response():
     peak[peak / peak.sum() * photons < 1.0] = 0.0  # less than a photon is no light
     peak /= peak.sum()
 
-    period = round(PERIOD / DT)
-    lag = np.arange(N)[:, None] - np.arange(N)[None, :]
-    light = np.zeros(N)
-    for amplitude, tau in zip(np.array([1.0, 0.45]) / 1.45, (3.2, 0.6)):
-        q = np.exp(-DT / tau)
-        earlier = 1.0 / (1.0 - np.exp(-PERIOD / tau))
-        weight = np.where(lag > 0, 1.0, np.where(lag == 0, 0.5, 0.0))
-        law = weight * q ** np.maximum(lag, 0) + earlier * q ** (period + lag)
-        law[:, 0] = 0.5 * (1.0 + q) * q ** np.arange(N) * (1.0 + earlier * q**period)
-        light += amplitude * DT * law @ peak
+    lifetimes, later = (3.2, 0.6), np.where(np.arange(N) > 0, peak, 0.0)
+    light = _light(later, FRACTIONS, lifetimes)
+    for amplitude, tau in zip(FRACTIONS, lifetimes, strict=True):
+        first = tau * -np.expm1(-DT / tau) * np.exp(-x / tau) / -np.expm1(-PERIOD / tau)
+        light += amplitude * peak[0] * first
     np.testing.assert_allclose(model.y, 5000.0 * (light + 0.01 * peak) + 2.0, rtol=1e-9)
 
 
@@ -486,7 +547,19 @@ def test_the_polarized_view_reproduces_the_classic_anisotropy(polarization, code
         port.value = value
         port.fixed = held
     model.update()
-    np.testing.assert_allclose(model.y, reference, rtol=1e-9, atol=1e-9)
+
+    def build(rule):
+        lamp, lifetimes, g, l1, l2 = irf / irf.sum(), np.array([3.2, 0.6]), 1.2, 0.03, 0.04
+        total = _light(lamp, FRACTIONS, lifetimes, trapezoid=rule)
+        turning = sum(
+            b * _light(lamp, FRACTIONS, 1 / (1 / lifetimes + 1 / rho), trapezoid=rule)
+            for b, rho in zip(rotations, (0.8, 4.0), strict=True)
+        )
+        vv = total + (2.0 - 3.0 * l1) * turning
+        vh = (total - (1.0 - 3.0 * l2) * turning) / g
+        return 5000.0 * {"vv": vv, "vh": vh, "vv/vh": vv + vh}[polarization]
+
+    _assert_curve(model.y, reference, build)
 
 
 def _component_view(family: str):
@@ -539,7 +612,9 @@ def test_the_view_reproduces_the_classic_dnl_correction(reverse):
         model.set_scalar("reverse_linearization", 1.0 if reverse else 0.0)
 
     got = _view_at_classic_numbers(view).y
-    np.testing.assert_allclose(got, CLASSIC["dnl"][str(reverse)], rtol=1e-9, atol=1e-9)
+    table = np.asarray(CLASSIC["dnl"][str(reverse)]) / _classic_curve(True, trapezoid=True)
+    assert 0.97 < table.min() < 0.99 and 1.01 < table.max() < 1.03
+    np.testing.assert_allclose(got, table * _classic_curve(True, trapezoid=False), rtol=1e-9)
 
 
 def test_the_view_presents_the_classic_outputs():

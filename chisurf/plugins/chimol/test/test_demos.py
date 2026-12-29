@@ -213,7 +213,7 @@ def test_the_demo_menu_comes_from_the_menu_bar_and_appears_once(window):
     builder is gone: an unused builder that silently adds a *second* Demo menu
     is a trap, not a spare.
     """
-    win, _shared, _errors, _ = window
+    win, _shared, _errors = window
     from chimol.plugins.demos import catalog
 
     assert not hasattr(catalog, "build_demo_menu"), "the bolted-on demo menu builder is back"

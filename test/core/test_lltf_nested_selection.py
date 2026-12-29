@@ -13,11 +13,17 @@ from chisurf.plugins.fluorescence_decay.lltf.core import fitter
 
 
 def _decay():
-    """Return a small usable decay with a delta instrument response."""
+    """Return a small usable decay of 2 ns whose response is one channel, without noise.
+
+    Every channel collects the integral of the light of a pulse as wide as a channel.
+    """
     times = np.arange(64, dtype=float) * 0.1
     irf = np.zeros(64)
     irf[0] = 1
-    return fitter.Decay(1000 * np.exp(-times / 2), irf, times)
+    v = 0.1 / 2
+    light = np.expm1(-v) ** 2 * np.exp(v - times / 2)
+    light[0] = v + np.expm1(-v)
+    return fitter.Decay(1000 * light / v**2, irf, times)
 
 
 def _scan_with_records(monkeypatch, records, **kwargs):

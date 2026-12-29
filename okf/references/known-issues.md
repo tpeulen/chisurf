@@ -6,16 +6,9 @@ description: Open, resolved and withdrawn defects with their measurement, owner 
 
 ## Short lifetimes come out a little too long with coarse channels (found 2026-12-29)
 
-status: open — in tttrlib (`fconv` and its variants, `modules/spectroscopy/decay/include/DecayConvolution.h`) and IMP.bff's copy; the owner decides.
-
-The convolution takes the response as points that are joined by straight lines (trapezium rule), while a detector collects
-over a whole channel. With channels of 50 ps a lifetime of 0.3 ns comes out 0.4 % too long and one of 0.1 ns 3 %; from 1 ns
-on the error is below 0.05 %. With 16 ps channels it is about ten times smaller. ChiSurf's lifetime models use it.
-
-What to do: record short lifetimes with narrow channels, and do not bin such decays before the fit.
-
-**Where to pick this up.** The integral over the channel is known in closed form. It changes numbers that old tests of
-tttrlib insist on, so the change waits for the owner's word.
+status: resolved 2026-12-29 — tttrlib and IMP.bff take the integral over the channels in place of the trapezium rule
+(`exponential_channel_shares` in tttrlib's `DecayConvolution.h`). The synthetic decays use the same kernel now; they had
+the trapezium rule, too (`chisurf/core/fluorescence/decay.py`, `chisurf/core/experiments/tcspc/simulator.py`).
 
 ---
 
