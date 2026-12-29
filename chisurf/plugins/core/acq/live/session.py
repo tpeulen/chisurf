@@ -41,6 +41,9 @@ __all__ = ["RecordSession", "RunResult", "RUN_NAME", "quality_record"]
 RUN_NAME = "live_bursts"
 #: How often the quality checker re-evaluates the run while it is measured.
 QC_INTERVAL_S = 2.0
+#: How long the view waits for the accumulators before it shows the last state again. The analysis
+#: takes them back at once after each batch: without a wait a busy run would never show a new state.
+SNAPSHOT_WAIT_S = 0.02
 
 _PQ_PTU = 0  # tttrlib container type of PicoQuant PTU
 _TY_F8 = 0x20000008
@@ -1100,7 +1103,7 @@ class RecordSession:
     # -- the view's side ------------------------------------------------------------------------
     def snapshot(self) -> dict[str, Any]:
         """The accumulators and health, copied under the lock (no photons)."""
-        if self._lock.acquire(blocking=False):
+        if self._lock.acquire(timeout=SNAPSHOT_WAIT_S):
             try:
                 snap = self.analysis_snapshot()
                 if self.trace is not None:
