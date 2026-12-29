@@ -441,7 +441,7 @@ def test_a_setup_calibration_prepopulates_the_instrument():
     model.set_setup(
         {
             "detectors": {"G|G": {}},
-            "calibration": {"alpha": 0.02, "gamma": 0.9, "g_factor": 1.15},
+            "fret_calibration": {"values": {"alpha": 0.02, "gamma": 0.9, "g_factor": 1.15}},
         }
     )
     assert model.instrument_model.alpha == 0.02
