@@ -488,6 +488,14 @@ def test_a_global_fit_is_made_and_run_in_the_emtk_session(shell):
         timeout=600.0,
     )
 
+    # The report states an interval for every free parameter of both curves, under the name the
+    # table above it uses (it said nan, n/a and "no estimate" for each).
+    joint = data.session.presentation_fit(global_uid)
+    intervals = {row["name"]: row for row in joint.posterior_summary()}
+    assert set(intervals) == set(joint.model.parameter_names) and "2:N" in intervals
+    assert intervals["2:N"]["value"] == pytest.approx(DEMO["n"], rel=0.05)
+    assert intervals["2:N"]["low"] < intervals["2:N"]["value"] < intervals["2:N"]["high"]
+
     # A fit over a group of two curves has two members; the Dataset combo picks which one is shown.
     grouped = api.group_datasets([1, 2])
     assert grouped["member_count"] == 2
@@ -551,3 +559,28 @@ def test_a_dataset_dragged_onto_a_fit_window_is_attached_to_that_fit(shell):
         "the dropped dataset attached",
     )
     assert data.current_uid == uid and data.dragged is None
+
+
+def test_local_fits_can_be_added_and_removed_without_scrolling(shell):
+    """In a 1500 x 900 window the buttons lay below the visible part once a fit had been added."""
+    from chisurf.core.experiments.fcs.demo import DEMO, make_demo
+
+    driver = Driver(shell, size=(1500, 900))
+    data = shell.data
+    driver.frame(2)
+    _load(driver, shell, make_demo(), DEMO["experiment"], DEMO["reader"])
+    first = _add_fit(driver, shell)
+    name = next(f["name"] for f in data.session.api.list_fits() if f["uid"] == first)
+    data.datasets.select_dataset(data.datasets.datasets[0])
+    _add_fit(driver, shell, model="Global fit")
+    editor = data.editor
+    _show_analysis(shell, driver)
+    setattr(editor, editor.control_for("selected_candidate_fit"), name)
+    _settle(driver, lambda: _idle(shell), "the candidate")
+    driver.click(f"editor.{editor.action_for('press', 'add_selected_fit')}")
+    _settle(driver, lambda: _idle(shell), "the fit added")
+    _show_analysis(shell, driver)
+    status_bar = 880  # the dock ends where the window's status bar begins
+    for action in ("add_selected_fit", "remove_selected_local_fit", "clear_local_fits"):
+        _bx, y, _bw, h = shell.item_rects[f"editor.{editor.action_for('press', action)}"]
+        assert y + h <= status_bar, (action, y)

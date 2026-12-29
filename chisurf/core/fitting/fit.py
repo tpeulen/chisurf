@@ -1222,6 +1222,8 @@ class Fit(cs.core.base.Base):
         lines.append(f"\n  Parameter {kind} intervals")
         if not post:
             lines.append("    (no free parameters)")
+        elif all(e["method"] == "none" for e in post):
+            lines.append("    (none yet: run the fit, scan a parameter or sample)")
         else:
             lines.append(f"    {'Name':<12s}  {'Value':<11s}  {'Interval':<25s}  Method")
             for e in post:
@@ -1367,15 +1369,11 @@ class Fit(cs.core.base.Base):
         """
         self.check_results()
         engine = cs.core.fitting.engine.StoredEngine(self, model=self.model)
-        names = []
-        for name in sorted(self.model.parameters_all_dict.keys()):
-            p = self.model.parameters_all_dict[name]
-            if not isinstance(p, cs.core.fitting.parameter.FittingParameter):
-                continue
-            if getattr(p, "is_output", False) or p.fixed:
-                continue
-            names.append(str(p.name))
-            engine.add_target(str(p.name))
+        # The free parameters by the names the engine knows: a global model calls those of its first
+        # data set ``1:tau``, and asked for ``tau`` it answers that there is no such parameter.
+        names = sorted(engine.parameter_names)
+        for name in names:
+            engine.add_target(name)
         engine.run(p_value=p_value)
 
         out = []

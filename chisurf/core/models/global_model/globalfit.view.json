@@ -7,20 +7,6 @@
       "description": "The fits whose residuals this global fit minimises together.",
       "sections": [
         {
-          "type": "table",
-          "source": "local_fit_rows",
-          "columns": [
-            {
-              "key": "name",
-              "label": "Fit",
-              "description": "Name of the fit entering the global analysis."
-            }
-          ],
-          "height": 140,
-          "selected_attr": "selected_local_fit",
-          "description": "Fits whose residuals are minimised together. Select a row to remove it."
-        },
-        {
           "type": "choice",
           "attr": "selected_candidate_fit",
           "label": "Add",
@@ -33,13 +19,13 @@
             {
               "label": "➕ Add",
               "action": "add_selected_fit",
-              "description": "Include the fit chosen above."
+              "description": "Include the chosen fit in the global fit."
             },
             {
               "label": "➖ Remove",
               "role": "danger",
               "action": "remove_selected_local_fit",
-              "description": "Drop the selected row from the global fit."
+              "description": "Drop the fit selected in the list below from the global fit."
             },
             {
               "label": "🗑 Clear",
@@ -48,6 +34,20 @@
               "description": "Remove every fit from the global fit."
             }
           ]
+        },
+        {
+          "type": "table",
+          "source": "local_fit_rows",
+          "columns": [
+            {
+              "key": "name",
+              "label": "Fit",
+              "description": "Name of the fit entering the global analysis."
+            }
+          ],
+          "height": 140,
+          "selected_attr": "selected_local_fit",
+          "description": "Fits whose residuals are minimised together. Select a row to remove it."
         }
       ]
     },
