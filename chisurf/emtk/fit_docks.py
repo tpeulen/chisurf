@@ -3280,10 +3280,12 @@ class DataDocks:
         tables = [state.tables[name] for name in names if name in state.tables]
         if len(tables) == 2 and tables[0].fill.tail is not None:
             line = im.get_text_line_height()
-            need = [max(t.control.natural_height(line) + line, t.min_height) for t in tables]
+            above, below = (
+                max(t.control.natural_height(line) + line, t.min_height) for t in tables
+            )
             top = float(state.rects[names[0]][1]) + im.get_scroll_y()
             room = float(box[1]) + float(box[3]) - top - tables[0].fill.tail
-            self.datasets.share_by_rows(*need, room)
+            self.datasets.share_by_rows(above, below, room)
 
     def _draw_analysis(self, box) -> None:
         self._form("analysis", self.analysis, "analysis")
