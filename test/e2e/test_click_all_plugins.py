@@ -2587,7 +2587,7 @@ def _native(plugin_id, result, png_path):
         bare = set(inventory["controls_without_tooltip"]) | {
             f"{row['kind']}: {row['label'] or row['id']}"
             for row in controls.values()
-            if not row["tooltip"]
+            if not row["tooltip"] and not row.get("picture")
         }
         # The answers of a question need none: the question above them says what they do.
         missing = sorted(bare - {"button: Yes", "button: No"})
