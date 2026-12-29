@@ -128,7 +128,8 @@ def test_real_session_roundtrip_when_mmfdb_is_unavailable(tmp_path):
         repo / "modules/chimol",
         repo,
     ]
-    env["PYTHONPATH"] = os.pathsep.join(map(str, paths))
+    # The tree first; the caller's path stays, it names the tttrlib and IMP.bff under test.
+    env["PYTHONPATH"] = os.pathsep.join([*map(str, paths), env.get("PYTHONPATH", "")])
     result = subprocess.run(
         [sys.executable, "-c", script, str(tmp_path)],
         cwd=repo,
