@@ -89,7 +89,11 @@ Theory: {ref}`concept-accessible-volume`, {ref}`concept-fret`,
    distribution of $\kappa^2$ that is compatible with the measured anisotropies
    ({doc}`/guides/61_kappa2_distribution`).
 4. **Many models.** *Structure → FRET → Docking & Screening* ranks models by
-   their agreement with a set of distances ({doc}`/guides/88_fret_docking`);
+   their agreement with a set of distances ({doc}`/guides/88_fret_docking`).
+   Its window needs an IMP.bff that was built with IMP; the installers contain
+   the build without it. There the commands `csc fret evaluate` and
+   `csc fret screen` compute the distances of each model from its accessible
+   volumes and its χ² against the measured ones (same guide).
    *Structure → Trajectory → FRET* computes FRET observables along a
    trajectory ({doc}`/guides/81_trajectory_tools`).
 5. **Fit a structure to decays directly.** The TCSPC model
