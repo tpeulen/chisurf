@@ -83,7 +83,7 @@ def test_a_pixel_with_too_few_photons_has_no_phasor_and_no_lifetime() -> None:
         def get_phasor(self, tttr, irf, frequency, minimum, stack_frames):
             return np.array([[[[-1.0, -1.0], [0.44, 0.495]]]])
 
-        def get_intensity(self):
+        def get_intensity_u32(self):
             return self.intensity
 
     maps = phasor_maps(Image(), None, 80.0, n_ph_min=2)
