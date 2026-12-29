@@ -186,7 +186,6 @@ class Tests(unittest.TestCase):
             parameter.save(filename, file_type="json")
             restored = chisurf.core.parameter.Parameter()
             restored.load(filename=filename, file_type="json")
-            restored.update()
             self.assertEqual(restored.get_state(), parameter.get_state())
             self.assertEqual(restored.value, 2.0)
             self.assertEqual(restored.bounds, (1.0, 2.5))

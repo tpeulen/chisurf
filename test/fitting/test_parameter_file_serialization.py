@@ -40,7 +40,6 @@ def test_actual_save_load_preserves_public_scalar_identity_and_metadata(
     restored = Parameter()
     native_port = restored._port
     restored.load(str(path), file_type=format)
-    restored.update()
     assert restored._port is native_port
     assert (
         restored.name == parameter.name
