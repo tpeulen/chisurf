@@ -3097,8 +3097,12 @@ DOCKS = (
     ("points", "Points", "side"),
     ("calibration", "Maintenance", "main"),
 )
-#: Height of the run bar above the docks.
-RUN_BAR_H = 34.0
+
+
+def _run_bar_height() -> float:
+    """Height of the run bar above the docks: one row of the theme in the window's padding."""
+    return im.get_frame_height() + 2.0 * im.get_style().window_padding[1]
+
 
 _DOCK_ACCENTS = {
     "acquisition": _style.Accent("#235e85"),
@@ -4293,20 +4297,15 @@ class RecordApp(ImApp):
     def _run_bar(self, box) -> None:
         model = self.model
         im.set_next_window_pos((box[0], box[1]), im.Cond.ALWAYS)
-        im.set_next_window_size((box[2], RUN_BAR_H), im.Cond.ALWAYS)
+        bar_height = _run_bar_height()
+        im.set_next_window_size((box[2], bar_height), im.Cond.ALWAYS)
         flags = (
             im.WindowFlags.NO_DECORATION | im.WindowFlags.NO_MOVE
             | im.WindowFlags.NO_SCROLLBAR | im.WindowFlags.NO_SAVED_SETTINGS
             | im.WindowFlags.NO_BACKGROUND
         )  # fmt: skip
-        im.get_current_context().p.fill_rect(box[0], box[1], box[2], RUN_BAR_H, _style.WINDOW_BG)
-        # one height for the whole bar: every button and choice framed alike, the text
-        # centred on them (align_text_to_frame_padding) -- no item sits higher than another
-        im.push_style_var("frame_padding", (8.0, 4.0))
-        room = max(RUN_BAR_H - im.get_frame_height(), 0.0)
-        im.push_style_var("window_padding", (6.0, room / 2.0))
+        im.get_current_context().p.fill_rect(box[0], box[1], box[2], bar_height, _style.WINDOW_BG)
         shown = im.begin("##record_run_bar", None, flags)
-        im.pop_style_var()
         if shown:
             for action, label, role, tip in (
                 # colour by what the button does: Start green, Pause amber, Stop red
@@ -4549,7 +4548,6 @@ class RecordApp(ImApp):
             im.button(f"{badge}##acq_indicator", role=badge_role)
             im.set_item_tooltip(tip)
             self.form.rects["acq_indicator"] = im.get_item_rect()
-            im.pop_style_var()
         im.end()
 
     # -- custom sections ---------------------------------------------------------------------------
@@ -5705,7 +5703,8 @@ class RecordApp(ImApp):
             im.begin_disabled()
             self._sync_docks_to_mode()
             self._run_bar(box)
-            self.docks.draw((box[0], box[1] + RUN_BAR_H, box[2], max(100.0, box[3] - RUN_BAR_H)))
+            top = _run_bar_height()
+            self.docks.draw((box[0], box[1] + top, box[2], max(100.0, box[3] - top)))
             im.end_disabled()
         self._wizard_background_rects = dict(self.form.rects)
         self.form.rects.clear()
@@ -5808,7 +5807,8 @@ class RecordApp(ImApp):
         self._follow_tour()
         self._run_bar(box)
         self._sync_alignment_display(box)
-        self.docks.draw((box[0], box[1] + RUN_BAR_H, box[2], max(100.0, box[3] - RUN_BAR_H)))
+        top = _run_bar_height()
+        self.docks.draw((box[0], box[1] + top, box[2], max(100.0, box[3] - top)))
         self._draw_save_dialog(box)
         self._draw_windows_review(box)
         self.setup_editor.draw(box)

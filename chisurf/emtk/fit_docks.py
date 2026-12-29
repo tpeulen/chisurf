@@ -411,8 +411,9 @@ class DatasetsModel:
 
     @property
     def several_kinds(self) -> bool:
-        """Whether there is a choice of kinds: without one the filter is not shown."""
-        kinds = {r["kind"] for r in self.datasets if r.get("kind") and not r.get("parent")}
+        """Whether there is a choice of kinds, the members of a group included: without one the
+        filter is not shown."""
+        kinds = {r["kind"] for r in self.datasets if r.get("kind")}
         return len(kinds) > 1 or bool(self.kind_filter)
 
     def kind_options(self) -> list:

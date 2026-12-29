@@ -195,10 +195,11 @@ class ResultsApp(ImApp):
         self.help_window.draw(box)
 
     def _draw_report(self, box: Any) -> None:
-        if action_button("help"):
-            self.help_window.show()
-        self._rects["help"] = tuple(im.get_item_rect())
-        im.separator()
+        if not getattr(self, "workflow_step", False):  # the workflow's header has the step's help
+            if action_button("help"):
+                self.help_window.show()
+            self._rects["help"] = tuple(im.get_item_rect())
+            im.separator()
         draw_form(self.spec, self.model, self.form)
 
     def _draw_plots(self, box: Any) -> None:

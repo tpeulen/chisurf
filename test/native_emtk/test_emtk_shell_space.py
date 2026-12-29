@@ -54,6 +54,8 @@ def test_a_field_with_one_choice_is_not_shown():
     for kinds, shown in ((["decay", "decay"], False), (["decay", "correlation"], True)):
         data.datasets = [{"kind": kind} for kind in kinds]
         assert data.several_kinds is shown
+        data.datasets = [{"kind": "", "uid": "g"}, *({"kind": k, "parent": "g"} for k in kinds)]
+        assert data.several_kinds is shown  # files dropped together: one group, its files under it
     analysis = AnalysisModel.__new__(AnalysisModel)
     for results, shown in ((0, False), (1, False), (2, True)):
         analysis.info = {"n_results": results}
