@@ -25,8 +25,8 @@
 ## Quick Start
 
 ```bash
-pixi run build-pkg         # 1. Build the chisurf conda package (rattler-build)
-pixi run build-installer   # 2. Build the native installer for THIS OS
+pixi run -e build build-pkg         # 1. Build the chisurf conda package (rattler-build)
+pixi run -e build build-installer   # 2. Build the native installer for THIS OS
 ```
 
 `build-installer` auto-detects the platform and produces:
