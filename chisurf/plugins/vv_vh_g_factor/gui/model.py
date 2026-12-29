@@ -1425,12 +1425,7 @@ class GFactorModel:
         g = self.g_factor
         if g is None or not np.isfinite(g) or g <= 0:
             raise ValueError("Determine G before applying batch anisotropy analysis.")
-        bp, bs = (0.0, 0.0)
-        par, perp = self.channels()
-        if self.manual_background:
-            bp, bs = float(self.sample_bg_vv), float(self.sample_bg_vh)
-        elif par is not None and perp is not None:
-            bp, bs = self.background_levels(par, perp)
+        typed = (float(self.sample_bg_vv), float(self.sample_bg_vh))
         region = list(self.sample_region if self.sample is not None else self.region)
         return {
             "g_factor": float(g),
@@ -1438,7 +1433,8 @@ class GFactorModel:
             "l2": float(self.l2),
             "shift": self.shift,
             "flip": self.flip,
-            "background_levels": (bp, bs),
+            "typed_background": typed if self.manual_background else None,
+            "background_region": list(self.background_region) if self.background else None,
             "region": region,
         }
 
@@ -1456,7 +1452,12 @@ class GFactorModel:
                     par, perp = perp, par
                 n = min(len(par), len(perp))
                 time = np.arange(n, dtype=float)
-                bp, bs = params["background_levels"]
+                # as in the sample form and in the plots: the background of this sample
+                bp, bs = params["typed_background"] or (0.0, 0.0)
+                if params["typed_background"] is None and params["background_region"]:
+                    bp, bs = compute_background_levels(
+                        par, perp, time, time + params["shift"], params["background_region"]
+                    )
                 p = np.maximum(par[:n] - bp, 0.0)
                 s = np.maximum(perp[:n] - bs, 0.0)
                 shifted_perp = shift_interp_on_axis(time, s, params["shift"])

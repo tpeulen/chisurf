@@ -5,6 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
+from chisurf.core.support.pdb_line import atom_line
+
 #: ``residue_index`` is the residue's **identity**, and `res_id` is not.
 #:
 #: A PDB residue number restarts per chain and may carry an insertion code, so
@@ -79,32 +81,12 @@ def write(filename, atoms=None, append=False):
     if atoms is not None:
         fp = open(filename, mode)
         # http://cupnet.net/pdb_format/
-        al = [
-            "%-6s%5d %4s%1s%3s %1s%4d%1s   %8.3f%8.3f%8.3f%6.2f%6.2f          %2s%2s\n"
-            % (
-                "ATOM ",
-                at["atom_id"],
-                at["atom_name"],
-                " ",
-                at["res_name"],
-                at["chain"],
-                at["res_id"],
-                " ",
-                at["coord"][0],
-                at["coord"][1],
-                at["coord"][2],
-                0.0,
-                at["bfactor"],
-                at["element"],
-                "  ",
-            )
-            for at in atoms
-        ]
+        al = [atom_line(at, at["coord"], at["bfactor"]) for at in atoms]
         if mode == "a+":
-            fp.write("MODEL")
+            fp.write("MODEL        0\n")
         fp.write("".join(al))
         if mode == "a+":
-            fp.write("ENDMDL")
+            fp.write("ENDMDL\n")
         fp.close()
 
 

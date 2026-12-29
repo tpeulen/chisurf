@@ -322,9 +322,9 @@ def test_batch_rows_use_the_calibration_and_rank_the_planted_rotations(files):
         assert row["error"] == ""
         assert [row["region_start"], row["region_stop"]] == native.region
         assert row["g_factor"] == pytest.approx(native.g_factor)
-        assert [row["bg_vv"], row["bg_vh"]] == pytest.approx(
-            [native.result["bg_parallel_avg"], native.result["bg_perpendicular_avg"]]
-        )
+        # each sample has its own background, as in the sample form and in the plots
+        own = native.background_levels(*read_vv_vh_pair(row["file"]), sample=True)
+        assert [row["bg_vv"], row["bg_vh"]] == pytest.approx(own) and min(own) > 0
         assert row["l1"] == row["l2"] == pytest.approx(native.fp_result["l1"])
         assert -0.5 <= row["r_inf"] <= 1.0 and 0 < row["r_ss"] < 0.4
     # batch1 rotates in 8 ns, batch2 in 30 ns: the slower one keeps more anisotropy
@@ -336,9 +336,14 @@ def test_batch_rows_use_the_calibration_and_rank_the_planted_rotations(files):
         assert float(row["r_inf"]) == pytest.approx(result["r_inf"], abs=1e-4)
         assert float(row["g_factor"]) == pytest.approx(result["g_factor"], abs=5e-5)
     snapshot = native.batch_snapshot()
-    assert list(snapshot["background_levels"]) == pytest.approx(
-        [native.result["bg_parallel_avg"], native.result["bg_perpendicular_avg"]]
-    )
+    assert snapshot["typed_background"] is None
+    assert snapshot["background_region"] == native.background_region
+    native.sample_file = files["batch2"]
+    native.sample = tuple(np.asarray(v, float) for v in read_vv_vh_pair(files["batch2"]))
+    native.sample_region = list(native.region)
+    native.compute_sample()
+    assert second["r_ss"] == pytest.approx(native.sample_r_ss)
+    assert second["r_inf"] == pytest.approx(native.sample_r_infty, rel=0.02)
     assert snapshot["l1"] == snapshot["l2"] == pytest.approx(native.fp_result["l1"])
 
 

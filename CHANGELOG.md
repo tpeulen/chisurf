@@ -716,6 +716,12 @@ names development versions, no released version had the error.
 
 ### Fixed
 
+- **PDB files written by ChiSurf have the atom names in the columns of the format.** The name was shifted by one column
+  (`"  CA"` for `" CA "`), so that programs that look for C-alpha atoms, such as the network design of IMP.bff,
+  found none.
+- **G-Factor Calculator: the table of a batch takes off the background of each sample**, as the sample form and the
+  plots do. It took off the background of the reference, so that the same file had another r(inf) in the table. Run
+  a batch again when the samples and the reference have different backgrounds.
 #### The program, its windows and its help
 
 - **Open Project (project database): *Open / Restore* asks about unsaved work first**, and the restored version is then

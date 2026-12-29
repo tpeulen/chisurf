@@ -44,6 +44,7 @@ from chisurf.core.support.insertion_code import (
     residue_mask,
     with_insertion_codes,
 )
+from chisurf.core.support.pdb_line import atom_line
 
 from .elements import masses_for, radii_for
 
@@ -149,32 +150,10 @@ def write_pdb(
 
     with io.zipped.open_maybe_zipped(filename=filename, mode=mode) as fp:
         # http://cupnet.net/pdb_format/
-        # `%1.1s` for the chain, not `%1s`: the precision is what truncates, and
-        # without it a wider chain id silently shifts every following column.
         # Column 27 is the insertion code: blank unless the atoms carry one
         # (52A), so a structure without insertion codes writes as before.
         codes: np.ndarray | list[str] = insertion_codes(atoms) if atoms is not None else []
-        al = [
-            "%-6s%5d %4s%1s%3s %1.1s%4d%1.1s   %8.3f%8.3f%8.3f%6.2f%6.2f          %2s%2s\n"
-            % (
-                "ATOM ",
-                at["atom_id"],
-                at["atom_name"],
-                " ",
-                at["res_name"],
-                at["chain"],
-                at["res_id"],
-                code or " ",
-                at["xyz"][0],
-                at["xyz"][1],
-                at["xyz"][2],
-                0.0,
-                at["bfactor"],
-                at["element"],
-                "  ",
-            )
-            for at, code in zip(atoms, codes)
-        ]
+        al = [atom_line(at, at["xyz"], at["bfactor"], code) for at, code in zip(atoms, codes)]
         # MODEL/ENDMDL are records of their own: without the newlines and the
         # serial they fused with the neighbouring ATOM lines and no reader
         # could split the models again.

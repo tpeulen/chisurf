@@ -6,6 +6,7 @@ from copy import copy, deepcopy
 
 import numpy as np
 
+from chisurf.core.support.pdb_line import atom_line
 from chisurf.plugins.quenching_estimator.core.structure.reader import formats, keys
 
 clusterCriteria = ["maxclust", "inconsistent", "distance"]
@@ -444,23 +445,7 @@ class Structure:
         else:
             s = ""
             for at in self.atoms:
-                s += "%-6s%5d %4s%1s%3s %1s%4d%1s   %8.3f%8.3f%8.3f%6.2f%6.2f          %2s%2s\n" % (
-                    "ATOM ",
-                    at["atom_id"],
-                    at["atom_name"],
-                    " ",
-                    at["res_name"],
-                    at["chain"],
-                    at["res_id"],
-                    " ",
-                    at["coord"][0],
-                    at["coord"][1],
-                    at["coord"][2],
-                    0.0,
-                    0.0,
-                    "  ",
-                    at["element"],
-                )
+                s += atom_line(at, at["coord"])
             return s
 
     def __deepcopy__(self, memo):
