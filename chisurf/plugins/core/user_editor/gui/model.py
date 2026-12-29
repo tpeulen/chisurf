@@ -1,8 +1,8 @@
-"""GUI-free model of the native user editor.
+"""The model of the user editor window.
 
-:class:`UserEditorModel` is the shared :class:`~.view_model.UserEditorViewModel`
+:class:`UserEditorModel` extends :class:`~.view_model.UserEditorViewModel`
 (the accounts, the edited copy, validation, save and delete through the MMFDB
-client) plus what only the painted window needs: a table source that keeps its
+client) by what the window needs: a table source that keeps its
 identity between frames, the in-window confirmations (revert, delete, forced
 delete), the password prompt, refusals and errors on the status line, calls to the server on
 the app's :class:`~chisurf.emtk.jobs.SnapshotJob`, and the table's CSV text.
@@ -150,7 +150,6 @@ class UserEditorModel(UserEditorViewModel):
             self._status = self._summary()
             self._select(key)
             self.notice = ""
-            self.notify("selected")
 
     def select_row(self, record: Any) -> None:
         """The table moved its selection; a busy model keeps the one it has."""
@@ -207,22 +206,27 @@ class UserEditorModel(UserEditorViewModel):
             return f"{self.notice} · {text}" if text else self.notice
         return text
 
-    def details_text(self, callout: bool = True) -> str:
-        """Markdown for the edited account; *callout* draws the quotes as boxes.
-
-        The painted Markdown shows a plain ``>`` quote under an empty title, so
-        the notes use ``> [!NOTE] Title`` blocks there.
-        """
-        if self._creating or self.selected is None:
-            return super().details_text()
+    def details_text(self) -> str:
+        """Markdown for the edited account."""
+        if self._creating:
+            return (
+                "### New account\n\nFill in a username and a display name, then "
+                "press **Save**. The username is what the account is addressed "
+                "by and can be changed later."
+            )
         row = self.selected
+        if row is None:
+            return (
+                "### No user selected\n\nPick a row to edit that account, or "
+                "press **New** to create one."
+            )
         lines = [f"### {row.display_name or row.user_id}", ""]
         if row.is_active:
             text = "This is the account ChiSurf uses for its own database connections."
-            lines += [f"> [!NOTE] Active account\n> {text}" if callout else f"> {text}", ""]
+            lines += [f"> [!NOTE] Active account\n> {text}", ""]
         if row.protected:
             text = "A built-in account: it cannot be renamed or deleted."
-            lines += [f"> [!NOTE] Built-in account\n> {text}" if callout else f"> {text}", ""]
+            lines += [f"> [!NOTE] Built-in account\n> {text}", ""]
         problems = self.problems()
         if problems:
             lines += ["**Cannot save yet**", ""] + [f"- {p}" for p in problems]
@@ -476,7 +480,6 @@ class UserEditorModel(UserEditorViewModel):
             self.stage_password(password)
             self.password_cancel()
             return
-        self.notify("password")
 
     def password_cancel(self) -> None:
         """Close the password prompt and forget what was typed."""

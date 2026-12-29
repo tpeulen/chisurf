@@ -1,11 +1,4 @@
-"""Plugin manager: the logic, and then that the panel actually builds.
-
-The old file asserted three attribute *names* existed on the widget and nothing
-else, so every real defect passed it -- a rename that corrupted source files, a
-"Hide Disabled" that hid nothing, a startup ``KeyError``, an icon import that had
-never resolved. These tests go at the behaviour instead, and almost all of them
-need no display, because the behaviour now lives outside the widget.
-"""
+"""Plugin manager: the rows, the settings and the installer."""
 
 from __future__ import annotations
 
@@ -17,7 +10,6 @@ import pytest
 from chisurf.plugins.core.plugin_manager.api import install as installer
 from chisurf.plugins.core.plugin_manager.api.records import (
     collect_rows,
-    read_module_docstring,
 )
 from chisurf.plugins.core.plugin_manager.api.settings_io import PluginSettings
 
@@ -73,20 +65,6 @@ def test_disabling_reports_exactly_what_breaks():
     assert lib.blocking_dependants(disabled=["a"]) == []
 
 
-def test_a_disabled_plugin_is_matched_by_its_legacy_display_name():
-    """Settings written before ids were used must still be honoured.
-
-    ``disabled_plugins`` has historically held display names, so a plugin that
-    gained a manifest id would otherwise silently come back on.
-    """
-    rows = collect_rows([_record()], disabled=["Tools:Alpha"])
-    assert rows[0].disabled
-    rows = collect_rows([_record()], disabled=["Alpha"])
-    assert rows[0].disabled
-    rows = collect_rows([_record()], disabled=["alpha"])
-    assert rows[0].disabled
-
-
 def test_status_names_what_a_plugin_is():
     rows = collect_rows(
         [
@@ -113,12 +91,6 @@ def test_statefulness_summary_respects_the_global_mode():
     assert rows[0].statefulness == "stateful"
 
 
-def test_read_module_docstring_survives_an_unreadable_package(tmp_path):
-    assert read_module_docstring(tmp_path) == ""
-    (tmp_path / "__init__.py").write_text('"""Hello."""\n')
-    assert read_module_docstring(tmp_path) == "Hello."
-
-
 # ── settings ────────────────────────────────────────────────────────────
 
 
@@ -137,21 +109,13 @@ def test_edits_do_not_touch_the_live_settings_until_applied():
     assert not settings.dirty
 
 
-def test_enabling_clears_every_alias():
-    """A legacy display-name entry must go too, or the plugin re-disables."""
-    settings = PluginSettings({"disabled_plugins": ["Tools:Alpha", "alpha"]})
-    settings.set_disabled("alpha", False, aliases=["Tools:Alpha"])
-    assert settings.disabled == []
-
-
 def test_revert_discards_everything():
     settings = PluginSettings({"disabled_plugins": []})
     settings.set_disabled("alpha", True)
-    settings.set_toolbar("beta", True)
     assert settings.dirty
     settings.revert()
     assert not settings.dirty
-    assert settings.disabled == [] and settings.toolbar == []
+    assert settings.disabled == []
 
 
 def test_move_renumbers_the_whole_sequence():
@@ -201,11 +165,11 @@ def test_an_invalid_manifest_is_refused_before_anything_is_copied(tmp_path):
     assert "manifest.json is invalid" in plan.problems[0]
 
 
-def test_a_plugin_without_a_manifest_installs_with_a_warning(tmp_path):
+def test_a_folder_without_a_manifest_is_refused(tmp_path):
     tree = _plugin_tree(tmp_path, manifest=False)
     plan = installer.inspect_source(tree)
-    assert plan.ok
-    assert any("no manifest.json" in w for w in plan.warnings)
+    assert not plan.ok
+    assert "no manifest.json" in plan.problems[0]
 
 
 def test_an_archive_that_escapes_its_destination_is_refused(tmp_path):
@@ -270,7 +234,7 @@ def test_view_model_hides_disabled_plugins_when_asked():
     assert len(model.visible_rows()) == 2
 
 
-def test_view_model_details_name_the_dependants():
+def test_view_model_names_the_dependants():
     from chisurf.plugins.core.plugin_manager.gui.view_model import PluginManagerViewModel
 
     model = PluginManagerViewModel(settings_block={})
@@ -281,11 +245,7 @@ def test_view_model_details_name_the_dependants():
         ]
     )
     model.select_row({"id": "lib"})
-    text = model.details_text()
-    assert "Required by" in text and "`a`" in text
-
-    relations = {row["relation"] for row in model.dependency_rows()}
-    assert relations == {"required by"}
+    assert [(r["relation"], r["plugin"]) for r in model.dependency_rows()] == [("required by", "a")]
 
 
 def test_view_model_marks_a_missing_dependency():
@@ -359,45 +319,6 @@ def test_rename_without_a_manifest_says_so(tmp_path, monkeypatch):
 
 
 # ── the panel ───────────────────────────────────────────────────────────
-
-
-def test_the_view_spec_matches_the_schema():
-    """A misspelled key in the view spec is a silently dropped control."""
-    from chisurf.core.dataspec.schema import validate_view_spec
-    from chisurf.plugins.core.plugin_manager.gui.view_model import _VIEW_JSON
-
-    assert validate_view_spec(json.loads(_VIEW_JSON.read_text())) == []
-
-
-def test_every_bound_attribute_exists_on_the_model():
-    """A view spec naming an attribute the model lacks renders a dead control."""
-    from chisurf.plugins.core.plugin_manager.gui.view_model import (
-        _VIEW_JSON,
-        PluginManagerViewModel,
-    )
-
-    model = PluginManagerViewModel(settings_block={})
-    spec = json.loads(_VIEW_JSON.read_text())
-
-    missing = []
-
-    def walk(section):
-        for key in ("attr", "source", "options_source", "selected_call"):
-            target = section.get(key)
-            if target and not hasattr(model, target):
-                missing.append(f"{section.get('type')}.{key} -> {target}")
-        for name in ("source", "selected_call"):
-            target = (section.get("options") or {}).get(name)
-            if target and not hasattr(model, target):
-                missing.append(f"custom.{name} -> {target}")
-        for child in section.get("sections", []):
-            walk(child)
-
-    for section in spec["sections"]:
-        walk(section)
-    assert not missing, "view spec binds to attributes the model does not have:\n  " + "\n  ".join(
-        missing
-    )
 
 
 def test_plugin_manager_model_shows_every_plugin_discovery_found():

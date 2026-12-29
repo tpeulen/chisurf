@@ -78,5 +78,3 @@ class TestSettingsPaths:
         result = utils.settings_paths()
         for key, value in result.items():
             assert isinstance(value, pathlib.Path)
-
-

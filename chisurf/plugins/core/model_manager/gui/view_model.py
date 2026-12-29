@@ -1,4 +1,4 @@
-"""GUI-free view model behind the model manager."""
+"""The registry rows, the disabled list and the details text of the model manager."""
 
 from __future__ import annotations
 
@@ -8,8 +8,6 @@ import re
 from typing import Any
 
 from chisurf.plugins.core.model_manager.api.records import ModelRow, collect_model_rows
-
-_VIEW_JSON = pathlib.Path(__file__).parent / "models.view.json"
 
 #: The settings key the model combo filters on (``chisurf/gui/main.py``).
 DISABLED_KEY = "disabled_models"
@@ -46,8 +44,6 @@ class ModelManagerViewModel:
     """State and behaviour of the model manager panel."""
 
     def __init__(self, settings_block: dict[str, Any] | None = None) -> None:
-        self._view_json = _VIEW_JSON
-        self._observers: list[Any] = []
 
         if settings_block is None:
             try:
@@ -58,9 +54,7 @@ class ModelManagerViewModel:
                 settings_block = {}
         self._settings_block = settings_block
 
-        # A private copy. The old manager held the *same list object* as the
-        # live settings and mutated it in place, so ticking a checkbox took
-        # effect immediately and closing without saving did not undo it.
+        # A private copy: a tick changes the live settings only when it is saved.
         self._disabled: list[str] = [str(x) for x in (settings_block.get(DISABLED_KEY) or [])]
         self._saved = list(self._disabled)
 
@@ -70,32 +64,11 @@ class ModelManagerViewModel:
         self.show_disabled = True
         self.reload()
 
-    # -- plumbing --------------------------------------------------------
-
-    def add_observer(self, callback) -> None:
-        """Register a callback invoked after every change."""
-        self._observers.append(callback)
-
-    def notify(self, event: str = "changed") -> None:
-        """Tell observers something changed."""
-        for callback in list(self._observers):
-            try:
-                callback(event)
-            except Exception:  # pragma: no cover
-                pass
-
-    def view_spec(self):
-        """The parsed view specification for this panel."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(self._view_json)
-
     def reload(self) -> None:
         """Re-read the model registry."""
         self._rows = collect_model_rows(disabled=self._disabled)
         if self._selected_key and not any(r.key == self._selected_key for r in self._rows):
             self._selected_key = ""
-        self.notify("reloaded")
 
     # -- table -----------------------------------------------------------
 
@@ -131,7 +104,6 @@ class ModelManagerViewModel:
             self._selected_key = self.visible_rows()[record].key
         else:
             self._selected_key = ""
-        self.notify("selected")
 
     @property
     def selected(self) -> ModelRow | None:
@@ -140,12 +112,8 @@ class ModelManagerViewModel:
 
     # -- details ---------------------------------------------------------
 
-    def details_text(self, callout: bool = False) -> str:
-        """A markdown summary of the selected model.
-
-        With *callout*, the shared-name warning is a ``> [!WARNING]`` block: the
-        painted renderer draws a plain ``>`` quote under an empty ``[]`` title.
-        """
+    def details_text(self) -> str:
+        """A markdown summary of the selected model."""
         row = self.selected
         if row is None:
             return (
@@ -160,7 +128,6 @@ class ModelManagerViewModel:
             f"- **Experiment:** {row.experiment_label} (`{row.experiment}`)",
             f"- **Class:** `{row.module}.{row.qualname}`",
             f"- **Status:** {'disabled' if row.disabled else 'enabled'}",
-            f"- **Parameter UI:** {'a Qt class' if row.qt_bound else 'a view spec'}",
         ]
         if row.view_spec:
             state = "resolves" if row.view_spec_ok else "**declared but not found**"
@@ -176,7 +143,7 @@ class ModelManagerViewModel:
             )
             lines += [
                 "",
-                f"> [!WARNING] Shared name\n> {body}" if callout else f"> **Shared name.** {body}",
+                f"> [!WARNING] Shared name\n> {body}",
             ]
         return "\n".join(lines)
 
@@ -197,14 +164,9 @@ class ModelManagerViewModel:
     def set_status(self, text: str) -> None:
         """Show *text* until the next reload."""
         self._status = text
-        self.notify("status")
 
     def stale_entries(self) -> list[str]:
-        """Disabled names that match no registered model.
-
-        The shipped defaults carry two (``Et-Model free``, ``Dye-diffusion``)
-        that no longer exist, and nothing ever reported them.
-        """
+        """Disabled names that match no registered model."""
         return sorted(n for n in self._disabled if not any(r.name == n for r in self._rows))
 
     # -- edits -----------------------------------------------------------
@@ -247,16 +209,7 @@ class ModelManagerViewModel:
         return self._disabled != self._saved
 
     def save(self) -> bool:
-        """Write ``plugins.disabled_models`` to the user's settings file.
-
-        The old Save resolved its target through ``cs_settings.get(
-        'use_source_folder', True)`` -- which is not a settings key at all, only
-        a parameter name -- so the default always won and it wrote
-        ``settings_chisurf.yaml`` *inside the installed package*. Settings load
-        as packaged-defaults-merged-with-the-user-file, user wins, so the write
-        was discarded on the next start (or raised PermissionError on a
-        read-only install) while the dialog reported success.
-        """
+        """Write ``plugins.disabled_models`` to the user's settings file."""
         from chisurf.core.settings.settings_utils import update_settings_section
 
         self._settings_block[DISABLED_KEY] = list(self._disabled)

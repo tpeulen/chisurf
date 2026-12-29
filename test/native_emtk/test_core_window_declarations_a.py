@@ -20,7 +20,7 @@ CASES = [
     ("hmm", "gui.app", "make_app", "gui/hmm.view.json", (1200, 800)),
     ("lightpath_simulator", "gui.app", "create_app", "gui/lightpath.view.json", (1200, 800)),
     ("mmfdb_admin", "gui.app", "make_app", "gui/admin.view.json", (1200, 800)),
-    ("model_manager", "gui.app", "make_app", "gui/models_emtk.view.json", (1200, 800)),
+    ("model_manager", "gui.app", "make_app", "gui/models.view.json", (1200, 800)),
 ]
 REPO = Path(__file__).resolve().parents[2]
 

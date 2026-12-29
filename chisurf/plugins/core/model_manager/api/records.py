@@ -1,21 +1,13 @@
 """One row per fitting model, read from the experiment registry.
 
-Two things this fixes about how the manager used to read the registry.
+``Experiment.model_classes`` is filled when the experiments are registered, so
+:func:`collect_model_rows` registers them first.
 
-**The list was empty.** ``Experiment.model_classes`` is filled by whoever
-registers the models -- the GUI does it during startup, and
-:func:`~chisurf.core.experiments.bootstrap.ensure_experiments_registered` is the
-headless equivalent. The manager iterated the registry without ensuring either
-had run, so opening it before a fit was set up showed nothing at all, with no
-message saying why.
-
-**Rows were keyed by display name, which is not unique.** ``ParseFCSModel``
-(fcs) and ``ParsePCFModel`` (pcf) are both called ``Parse-Model``, so the second
-overwrote the first: selecting the FCS row showed PCF's module and docstring.
-Rows are keyed by ``module.qualname`` here. The *setting* stays keyed by display
-name, because that is what ``chisurf/gui/main.py`` matches against when it
-filters the model combo -- so a shared name really does disable both models, and
-:attr:`ModelRow.shares_name_with` says so rather than leaving it a surprise.
+Rows are keyed by ``module.qualname``: a display name is not unique
+(``ParseFCSModel`` and ``ParsePCFModel`` are both called ``Parse-Model``). The
+*setting* is keyed by display name, which is what the model list matches, so a
+shared name switches off every model that has it: :attr:`ModelRow.shares_name_with`
+names them.
 """
 
 from __future__ import annotations
@@ -40,8 +32,6 @@ class ModelRow:
     view_spec: str = ""
     #: Whether that declared spec actually resolves on disk.
     view_spec_ok: bool = False
-    #: Whether the class is still a Qt widget subclass.
-    qt_bound: bool = False
     disabled: bool = False
     #: Other models sharing this display name -- disabling hits all of them.
     shares_name_with: list[str] = field(default_factory=list)
@@ -54,7 +44,6 @@ class ModelRow:
             "experiment": self.experiment_label,
             "status": "disabled" if self.disabled else "enabled",
             "spec": self.spec_text(),
-            "ui": "Qt class" if self.qt_bound else "spec-driven",
             "module": self.module,
             "shared": ", ".join(self.shares_name_with),
         }
@@ -64,14 +53,6 @@ class ModelRow:
         if not self.view_spec:
             return "none"
         return "ok" if self.view_spec_ok else "missing file"
-
-
-def _qt_bound(model_class) -> bool:
-    """Whether *model_class* still inherits from a Qt widget."""
-    for base in getattr(model_class, "__mro__", ()):
-        if base.__module__.startswith(("PyQt", "PySide", "qtpy")):
-            return True
-    return False
 
 
 def _view_spec_of(model_class) -> tuple[str, bool]:
@@ -115,7 +96,7 @@ def collect_model_rows(
         Display names from ``plugins.disabled_models``.
     ensure_registered : bool, optional
         Run the headless registration first when the registry looks empty.
-        This is what stops the list being blank outside a GUI session.
+        A session without a window lists its models this way.
 
     """
     if experiments is None:
@@ -153,7 +134,6 @@ def collect_model_rows(
                     doc=(model_class.__doc__ or "").strip(),
                     view_spec=spec,
                     view_spec_ok=spec_ok,
-                    qt_bound=_qt_bound(model_class),
                     disabled=name in off,
                 )
             )

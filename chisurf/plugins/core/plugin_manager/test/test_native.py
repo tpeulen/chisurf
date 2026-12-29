@@ -45,9 +45,7 @@ def test_native_manager_renders_dependencies_and_preference_controls(tmp_path):
     assert "Help" in rendered
     assert "Disabled" in rendered
     assert "Remember window state" in rendered
-    assert "GUI runtime" in rendered
     assert "base" in rendered
-    app.close()
 
 
 def test_native_manager_preferences_and_rename_use_existing_model(tmp_path, monkeypatch):
@@ -72,11 +70,9 @@ def test_native_manager_preferences_and_rename_use_existing_model(tmp_path, monk
         ],
     )
     model.set_disabled(True)
-    model.gui_mode = "emtk"
-    assert model.gui_mode == "emtk"
     assert model.settings.disabled == ["alpha"]
     assert model.selected_disabled
-    model.set_show_disabled(True)
+    model.show_disabled = True
     assert model.visible_rows()[0].disabled
     assert model.settings.hide_disabled is False
     assert model.rename_selected("Renamed") == ""

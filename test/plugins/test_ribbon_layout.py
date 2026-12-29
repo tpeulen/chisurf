@@ -208,16 +208,22 @@ def test_hidden_disabled_and_cli_only_plugins_have_no_button():
     infos = [
         {"plugin_name": "T:Shown"},
         {"plugin_name": "T:Hidden", "menu_hidden": True},
-        {"plugin_name": "T:Broken"},
+        {"plugin_name": "T:Broken", "manifest_id": "broken"},
         {"plugin_name": "T:Cli", "cli_only": True},
     ]
-    settings = {"disabled_plugins": ["T:Broken"], "hide_disabled_plugins": False}
+    settings = {"disabled_plugins": ["broken"], "hide_disabled_plugins": False}
     shown = lambda exp: [  # noqa: E731
         split_address(r["plugin_name"])[2]
         for r in plugin_layout(infos, settings, experimental=exp)["T"]["T"]
     ]
     assert shown(False) == ["Shown"]
     assert shown(True) == ["Broken", "Cli", "Shown"]
+
+
+def test_the_order_of_the_plugin_manager_goes_before_the_name():
+    infos = [{"plugin_name": f"T:{name}", "manifest_id": name.lower()} for name in ("A", "B", "C")]
+    rows = plugin_layout(infos, {"plugin_order": {"b": 0, "c": 1, "a": 2}})["T"]["T"]
+    assert [r["manifest_id"] for r in rows] == ["b", "c", "a"]
 
 
 def test_imaging_subgroups_follow_the_existing_spectroscopy_methods():

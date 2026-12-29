@@ -1,9 +1,4 @@
-"""User editor: validation, the save payload, and the panel.
-
-The plugin had no tests at all, which is how a NameError in the force-delete
-path, a Role box that silently rewrote unknown roles, and a blocking RPC in the
-constructor all survived.
-"""
+"""User editor: validation, the save payload and the view model."""
 
 from __future__ import annotations
 
@@ -225,37 +220,3 @@ def test_builtin_accounts_are_marked_protected():
     for user_id in PROTECTED_USER_IDS:
         assert UserRow(user_id=user_id).protected
     assert not UserRow(user_id="bob").protected
-
-
-# ── the panel ───────────────────────────────────────────────────────────
-
-
-def test_the_view_spec_matches_the_schema():
-    from chisurf.core.dataspec.schema import validate_view_spec
-    from chisurf.plugins.core.user_editor.gui.view_model import _VIEW_JSON
-
-    assert validate_view_spec(json.loads(_VIEW_JSON.read_text())) == []
-
-
-def test_every_bound_attribute_exists_on_the_model():
-    from chisurf.plugins.core.user_editor.gui.view_model import _VIEW_JSON
-
-    model = _model(_FakeClient())
-    spec = json.loads(_VIEW_JSON.read_text())
-    missing = []
-
-    def walk(section):
-        for key in ("attr", "source", "options_source", "selected_call"):
-            target = section.get(key)
-            if target and not hasattr(model, target):
-                missing.append(f"{section.get('type')}.{key} -> {target}")
-        for nested in ("source", "selected_call"):
-            target = (section.get("options") or {}).get(nested)
-            if target and not hasattr(model, target):
-                missing.append(f"custom.{nested} -> {target}")
-        for child in section.get("sections", []):
-            walk(child)
-
-    for section in spec["sections"]:
-        walk(section)
-    assert not missing, "view spec binds to missing attributes:\n  " + "\n  ".join(missing)

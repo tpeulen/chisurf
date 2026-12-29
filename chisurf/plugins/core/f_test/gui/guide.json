@@ -9,7 +9,7 @@
     {
       "title": "Start with an answer you know",
       "text": "<b>Load example</b> simulates a decay that really has <i>two</i> lifetimes (0.8 and 4 ns), fits it with one and with two exponentials, and loads both χ²r and ν. The extra component is real, so the test must say so.",
-      "target": {"name": "load_example", "action": "Load example"},
+      "target": {"name": "load_example"},
       "await": {"hint": "Press <b>Load example</b>."}
     },
     {

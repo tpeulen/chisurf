@@ -10,8 +10,7 @@
       "title": "Start with a stream whose answer you know",
       "text": "<b>Load example</b> adds a simulated photon stream with exactly <b>12 planted bursts</b> of about 200 photons, 60 % of them on R|G, and selects the matching detectors. Your own measurements are dropped on the ChiSurf window and appear in the <b>Input</b> section (pick them and press <b>Use selected</b>, or use <i>Open in…</i> on a Datasets row); the runs a search finds come back as their children in the Datasets view.",
       "target": {
-        "name": "load_example",
-        "tab": "files"
+        "name": "load_example"
       },
       "await": {
         "hint": "Press <b>Load example</b>."
@@ -21,40 +20,35 @@
       "title": "The definition nothing downstream re-checks",
       "text": "The detector setup says which routing channel is donor and which acceptor, and which excitation period each belongs to.<br/><br/>Get it backwards and you still get a complete, plausible analysis, with <i>E</i> reflected about one half, and <b>no fit statistic reports it</b>. Set it against the hardware once and check it on a sample whose answer you know.",
       "target": {
-        "name": "detectors",
-        "tab": "detectors"
+        "name": "detectors"
       }
     },
     {
       "title": "Which search",
       "text": "Every burst search comes from tttrlib's registry; its parameters are generated below the choice. The <b>sliding window</b> opens a burst where <i>m</i> consecutive photons fall inside a time <i>T</i>.",
       "target": {
-        "name": "algorithm_choice",
-        "tab": "settings"
+        "name": "algorithm_choice"
       }
     },
     {
       "title": "Search permissively, cut afterwards",
       "text": "<b>Min photons per burst</b> drops short bursts after the search, whatever the search is. A size cut applied inside the search interacts with the threshold and removes dim molecules preferentially.",
       "target": {
-        "name": "min_photons",
-        "tab": "settings"
+        "name": "min_photons"
       }
     },
     {
       "title": "The inter-photon cut",
       "text": "<b>Max dT</b> keeps photons that follow the previous one within this time: the burst photons. Drag its line in the <b>Inter-photon time</b> plot or type a value.",
       "target": {
-        "name": "dt_max",
-        "tab": "settings"
+        "name": "dt_max"
       }
     },
     {
       "title": "Search every photon",
       "text": "The plots show a preview of the visible window. <b>Run</b> searches every photon of every file and writes the burst tables beside the files (or into a .pto).",
       "target": {
-        "name": "toolAction_run",
-        "tab": "files"
+        "name": "toolAction_run"
       },
       "await": {
         "hint": "Press <b>Run</b>."
@@ -64,24 +58,21 @@
       "title": "Check the selection",
       "text": "The count-rate trace of the visible window: all photons, and the photons the search kept. Move the window with <b>Start</b> and <b>Length</b> above the plot.",
       "target": {
-        "name": "trace",
-        "tab": "trace"
+        "name": "trace"
       }
     },
     {
       "title": "Burst features",
       "text": "Histogram any column of the burst table (the proximity ratio is computed from the green and red photons) and fit it with a Gaussian mixture.",
       "target": {
-        "name": "histogram",
-        "tab": "histogram"
+        "name": "histogram"
       }
     },
     {
       "title": "Hand the bursts on",
       "text": "<b>Export burst CIF</b> writes the displayed table and provenance as MMFDB dictionary-based mmCIF or BinaryCIF. <b>Open in ndX</b> explores the burst run.",
       "target": {
-        "name": "export_cif",
-        "tab": "files"
+        "name": "export_cif"
       }
     }
   ]

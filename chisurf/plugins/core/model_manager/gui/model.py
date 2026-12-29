@@ -1,8 +1,8 @@
-"""GUI-free model of the native model manager.
+"""The model of the model manager window.
 
-:class:`ModelManagerModel` is the shared :class:`~.view_model.ModelManagerViewModel`
-(registry rows, the disabled list, save and revert) plus what only the painted
-window needs: a record list for the table that keeps its identity between
+:class:`ModelManagerModel` extends :class:`~.view_model.ModelManagerViewModel`
+(registry rows, the disabled list, save and revert) by what the window
+needs: a record list for the table that keeps its identity between
 frames, the two in-window confirmations (revert, drop stale entries), a
 background rescan, and the table's CSV text for Copy and Export.
 """
@@ -22,7 +22,6 @@ TABLE_COLUMNS = (
     ("experiment", "Experiment"),
     ("status", "Status"),
     ("spec", "Spec"),
-    ("ui", "Parameter UI"),
     ("shared", "Shared"),
 )
 
@@ -80,7 +79,6 @@ class ModelManagerModel(ModelManagerViewModel):
         """Select the model with *key* (a no-op when there is none)."""
         if any(r.key == key for r in self._rows):
             self._selected_key = key
-            self.notify("selected")
 
     # -- what the controls may do ----------------------------------------
 
