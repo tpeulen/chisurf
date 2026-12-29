@@ -90409,6 +90409,82 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Width of the model curve. The noisy curves (data, IRF, residuals, autocorrelation) are drawn at half of it, so the model stands out.</source>
             <translation>Épaisseur de la courbe du modèle. Les courbes bruitées (données, FRI, résidus, autocorrélation) sont tracées à la moitié, pour que le modèle ressorte.</translation>
         </message>
+        <message>
+            <source>&lt;b&gt;Edit style sheets…&lt;/b&gt; opens the Styles page. A sheet you save there under a new name gets a card here.</source>
+            <translation>&lt;b&gt;Modifier les feuilles de style…&lt;/b&gt; ouvre la page Styles. Une feuille enregistrée là sous un nouveau nom reçoit une carte ici.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Reset to defaults&lt;/b&gt; returns to Dark and saves it. Your own style sheets stay.</source>
+            <translation>&lt;b&gt;Rétablir les valeurs par défaut&lt;/b&gt; revient à Dark et l’enregistre. Vos propres feuilles de style restent.</translation>
+        </message>
+        <message>
+            <source>A theme of your own</source>
+            <translation>Un thème à vous</translation>
+        </message>
+        <message>
+            <source>Atom selection, for example name CA. The listed atoms' pairwise distances are tested; a frame is dropped when any pair is closer than the minimum distance.</source>
+            <translation>Sélection d’atomes, par exemple name CA. Les distances entre toutes les paires de ces atomes sont vérifiées ; une image est supprimée si une paire est plus proche que la distance minimale.</translation>
+        </message>
+        <message>
+            <source>BG VH (counts)</source>
+            <translation>Fond VH (coups)</translation>
+        </message>
+        <message>
+            <source>BG VV (counts)</source>
+            <translation>Fond VV (coups)</translation>
+        </message>
+        <message>
+            <source>Back to the shipped theme</source>
+            <translation>Retour au thème fourni</translation>
+        </message>
+        <message>
+            <source>Click a card, for example &lt;b&gt;Light&lt;/b&gt;. Every window changes at once, and the next start opens in that theme.</source>
+            <translation>Cliquez sur une carte, par exemple &lt;b&gt;Light&lt;/b&gt;. Toutes les fenêtres changent aussitôt, et le prochain démarrage s’ouvre dans ce thème.</translation>
+        </message>
+        <message>
+            <source>Click the Light card.</source>
+            <translation>Cliquez sur la carte Light.</translation>
+        </message>
+        <message>
+            <source>Counts per channel subtracted from the VH decay of the samples.</source>
+            <translation>Coups par canal soustraits du déclin VH des échantillons.</translation>
+        </message>
+        <message>
+            <source>Counts per channel subtracted from the VV decay of the samples.</source>
+            <translation>Coups par canal soustraits du déclin VV des échantillons.</translation>
+        </message>
+        <message>
+            <source>Each card is a small window drawn in its own theme: title bar, buttons, a check box, a field, a chosen row and a curve. The card with the frame is the theme in use.</source>
+            <translation>Chaque carte est une petite fenêtre dessinée dans son propre thème : barre de titre, boutons, case à cocher, champ, ligne choisie et courbe. La carte encadrée est le thème utilisé.</translation>
+        </message>
+        <message>
+            <source>Paint an analysis region on the Channel A map with the brush; releasing the pointer recomputes with that region.</source>
+            <translation>Peindre une région d’analyse sur la carte du canal A avec le pinceau ; au relâchement, le calcul est refait avec cette région.</translation>
+        </message>
+        <message>
+            <source>Run the precompute automatically after every scan of a folder. Switch it off for big folders if you only look at a few files.</source>
+            <translation>Lancer le précalcul automatiquement après chaque lecture d’un dossier. À désactiver pour les grands dossiers si vous ne regardez que quelques fichiers.</translation>
+        </message>
+        <message>
+            <source>See a theme before you use it</source>
+            <translation>Voir un thème avant de l’utiliser</translation>
+        </message>
+        <message>
+            <source>Subtract the two typed backgrounds from every sample instead of the mean of the background region.</source>
+            <translation>Soustraire de chaque échantillon les deux fonds saisis au lieu de la moyenne de la région de fond.</translation>
+        </message>
+        <message>
+            <source>The list holds the potential types. The fields below it are that type's parameters.</source>
+            <translation>La liste contient les types de potentiels. Les champs en dessous sont les paramètres du type choisi.</translation>
+        </message>
+        <message>
+            <source>Typed background</source>
+            <translation>Fond saisi</translation>
+        </message>
+        <message>
+            <source>Use another one</source>
+            <translation>En utiliser un autre</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
