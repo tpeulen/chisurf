@@ -97,8 +97,8 @@ The two FRET states also differ in their donor decay. Filtered FCS {cite}`boehme
 Triplet affects both states alike and no longer masks the exchange. Theory:
 {ref}`concept-filtered-fcs`; the steps in ChiSurf: {doc}`/guides/17_filtered_fcs`.
 
-1. Take the decays of the instrument response, the LF state and the HF state, each parallel (p) and
-   perpendicular (s).
+1. Take the decays of the instrument response, the LF state and the HF state, each for the VV and the VH
+   detector.
 
    ```{figure} _images/image_rId97.png
    :width: 60%
