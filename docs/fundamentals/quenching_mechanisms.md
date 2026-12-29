@@ -151,11 +151,12 @@ nothing. Quenching efficiency then reports on **access**, not on thermodynamics.
 The most important instance of all this for the work in this documentation is
 that **DNA quenches dyes, and does so base-specifically**.
 
-Seidel, Schulz and Sauer measured static and dynamic quenching constants for a
-series of coumarins against the nucleobases and found *one common ordering* that
-holds across dyes {cite}`seidel1996`. It follows the nucleobase one-electron
-oxidation potentials {cite}`steenken1997`: the easier a base is to oxidize, the
-better an electron donor it is, and the more strongly it quenches.
+Seidel, Schulz and Sauer measured static and dynamic quenching constants for
+eight coumarins against the nucleobases and found *one common sequence* of the
+bases {cite}`seidel1996`. For a dye that takes up an electron in the excited
+state, as rhodamine and oxazine dyes do, the quenching follows the nucleobase
+one-electron oxidation potentials {cite}`steenken1997`: the easier a base is to
+oxidize, the better an electron donor it is, and the more strongly it quenches.
 
 $$
 \mathrm{G} \;>\; \mathrm{A} \;>\; \mathrm{C} \approx \mathrm{T}
@@ -164,7 +165,10 @@ $$
 **Guanine is the strong quencher**, by a margin, because it has the lowest
 oxidation potential of the four. Both a dynamic and a static component are
 present — the static one from ground-state stacking of dye on base — so a dye
-adjacent to a G loses quantum yield in two ways at once.
+adjacent to a G loses quantum yield in two ways at once. A dye that gives up an
+electron in the excited state is quenched in the reverse order, most by the
+pyrimidines: the sequence then follows the reduction potentials of the bases
+{cite}`seidel1996`.
 
 ```{figure} /guides/figures/rehm_weller.png
 :alt: quenching rate against driving force, with the four nucleobases marked
