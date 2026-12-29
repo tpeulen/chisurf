@@ -229,9 +229,10 @@ on exactly the concepts on this page:
 
 1. **Which residues quench, and how fast.** The same PET logic as the
    nucleobases, with the protein's own low-oxidation-potential side chains as
-   the donors — **Trp, Tyr, His, Met** (and Pro). Each is assigned a quenching
-   rate and a critical distance, shipped as a table in
-   `chisurf/core/settings/constants/structure.json`.
+   the donors — **Trp, Tyr, Pro, Met, His and Cys**. Each has a quenching
+   rate and a contact distance in the table of IMP.bff
+   (`IMP.bff.pet_quenching_reference()`; the values are in
+   {ref}`concept-dye-quenching`).
 2. **Where the dye can be.** The accessible volume of the linker-tethered dye
    ({ref}`concept-accessible-volume`), which is what makes the answer
    structure-specific.
@@ -290,7 +291,7 @@ demonstration that $Q_D$ is a property of the *conformation* and not of the dye.
   {ref}`concept-fcs-correlation` (where blinking appears) ·
   {ref}`concept-tcspc-lifetime`.
 - Implementation: the quencher table
-  `chisurf/core/settings/constants/structure.json`, the trajectory-based rate
+  `IMP.bff.pet_quenching_reference()`, the trajectory-based rate
   `IMP.bff.quenching_rate_per_frame`, the
   structure-derived donor decay `IMP.bff.QuenchedDonorDecay`, and the
   QuEst simulator in `chisurf/plugins/quenching_estimator/core/`.
