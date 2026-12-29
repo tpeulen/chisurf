@@ -19,9 +19,9 @@ from chisurf.plugins.burst.burst_selection.api.models import (
     DeltaMacroTimeFilterSettings,
     PhotonFilterSettings,
 )
-from chisurf.plugins.burst.burst_selection.api.selection import analyze_file
+from chisurf.plugins.burst.burst_selection.backend.services import register_services
 from chisurf.plugins.burst.burst_selection.server import methods as server_module
-from chisurf.plugins.burst.burst_selection.server.services import register_burst_selection_services
+from chisurf.plugins.burst.burst_selection.tests.bur_file import write_bur_of
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "bh_spc132_sm_dna" / "m000.spc"
 
@@ -29,9 +29,6 @@ DATA_FILE = Path(__file__).resolve().parent / "data" / "bh_spc132_sm_dna" / "m00
 def real_data_settings() -> AnalysisSettings:
     """Return deterministic settings for the bundled BH SPC example."""
     settings = AnalysisSettings()
-    # Asks for "bur" explicitly: the default is ["pto"], the measurement's own
-    # container, and these tests read the *legacy* companion.
-    settings.output_formats = ["pto", "bur"]
     settings.photon_filter = PhotonFilterSettings(
         channels=[0, 1, 8, 9],
         filter_active=False,
@@ -60,7 +57,9 @@ def _free_port() -> int:
 
 def test_analyze_files_server_method_returns_service_shape(tmp_path: Path) -> None:
     """Server analysis method should return the standard service result shape."""
-    response = server_module.analyze_files([str(DATA_FILE)], output_dir=str(tmp_path))
+    response = server_module._dispatch(
+        METHOD_ANALYZE_FILES, {"files": [str(DATA_FILE)], "output_dir": str(tmp_path)}
+    )
     assert response["ok"] is True
     assert response["result"]["files"] == [str(DATA_FILE)]
     assert response["result"]["metadata"]["n_photons"] == 174438
@@ -68,8 +67,8 @@ def test_analyze_files_server_method_returns_service_shape(tmp_path: Path) -> No
 
 def test_inspect_bur_server_method_returns_service_shape(tmp_path: Path) -> None:
     """Server inspect method should summarize a real generated .bur file."""
-    result = analyze_file(DATA_FILE, settings=real_data_settings(), output_dir=tmp_path)
-    response = server_module.inspect_bur(result.output_paths["bur"])
+    bur = write_bur_of(DATA_FILE, real_data_settings(), tmp_path)
+    response = server_module._dispatch(METHOD_INSPECT_BUR, {"path": str(bur)})
     assert response["ok"] is True
     assert response["result"]["n_rows"] == 3857
 
@@ -80,7 +79,7 @@ def test_register_with_service_dispatcher() -> None:
     from chisurf.server.session import SessionState
 
     dispatcher = ServiceDispatcher(SessionState())
-    register_burst_selection_services(dispatcher)
+    register_services(dispatcher)
     assert dispatcher.has_method(METHOD_INSPECT_BUR)
     assert set(dispatcher.list_methods()) >= {
         METHOD_ANALYZE_FILES,
@@ -94,17 +93,9 @@ def test_zmq_client_can_call_analyze_and_fit_gmm(tmp_path: Path) -> None:
     from chisurf.plugins.burst.burst_selection.server.client import BurstSelectionClient
     from chisurf.server.transport.zmq import ZmqServer
 
-    def handler(method: str, params: dict[str, Any]) -> dict[str, Any]:
-        """Dispatch Burst Selection server methods for the ZMQ test."""
-        if method == METHOD_ANALYZE_FILES:
-            return server_module.analyze_files(**params)
-        if method == METHOD_FIT_GMM:
-            return server_module.fit_gmm(**params)
-        raise ValueError(method)
-
     cmd_port = _free_port()
     pub_port = _free_port()
-    server = ZmqServer(handler=handler, cmd_port=cmd_port, pub_port=pub_port)
+    server = ZmqServer(handler=server_module._dispatch, cmd_port=cmd_port, pub_port=pub_port)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -116,9 +107,8 @@ def test_zmq_client_can_call_analyze_and_fit_gmm(tmp_path: Path) -> None:
                 output_dir=str(tmp_path),
                 settings=real_data_settings_json(),
             )
-            bur_path = analysis["output_paths"]["bur"]
             fit = client.fit_gmm(
-                bur_path,
+                str(write_bur_of(DATA_FILE, real_data_settings(), tmp_path)),
                 settings={"covariance_type": "spherical", "n_init": 1},
             )
         finally:
@@ -138,12 +128,11 @@ def test_zmq_client_can_call_inspect_bur(tmp_path: Path) -> None:
     from chisurf.plugins.burst.burst_selection.server.client import BurstSelectionClient
     from chisurf.server.transport.zmq import ZmqServer
 
-    result = analyze_file(DATA_FILE, settings=real_data_settings(), output_dir=tmp_path)
-    bur_path = Path(result.output_paths["bur"])
+    bur_path = write_bur_of(DATA_FILE, real_data_settings(), tmp_path)
     cmd_port = _free_port()
     pub_port = _free_port()
     server = ZmqServer(
-        handler=lambda method, params: server_module.inspect_bur(params["path"]),
+        handler=server_module._dispatch,
         cmd_port=cmd_port,
         pub_port=pub_port,
     )

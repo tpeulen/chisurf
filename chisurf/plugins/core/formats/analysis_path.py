@@ -34,6 +34,7 @@ session working in folders would have had.
 from __future__ import annotations
 
 import pathlib
+from collections.abc import Collection
 from typing import Any
 
 from chisurf.core.support.paths import valid_file_name
@@ -473,20 +474,23 @@ def write_tables(
     return target
 
 
-def export_tree(container, out_dir=None) -> list[pathlib.Path]:
+def export_tree(container, out_dir=None, *, skip: Collection[str] = ()) -> list[pathlib.Path]:
     """Write every analysis in *container* out as a folder of text files.
 
     What unpacking a container means for its *results*, beside what
     :meth:`~chisurf.plugins.core.formats.pto.Measurement.disassemble` does for its
     instrument files. One folder per run, named as the run is named inside —
     which is the name the folder layout would have used, so the two layouts are
-    the same thing seen from either side.
+    the same thing seen from either side. Tables stored outside any run go into a
+    folder named after the container.
 
     Parameters
     ----------
     container : str or pathlib.Path
     out_dir : str or pathlib.Path, optional
         Defaults to beside the container.
+    skip : collection of str, optional
+        Table names (inside their run) to leave out.
 
     Returns
     -------
@@ -496,28 +500,34 @@ def export_tree(container, out_dir=None) -> list[pathlib.Path]:
         problem.
     """
     from chisurf.core.datastore import write_csv_table
+    from chisurf.plugins.core.formats.pto import Measurement
 
     path, _ = split_container_path(container)
-    if path is None:
+    if path is None or not path.exists():
         return []
     target = pathlib.Path(out_dir) if out_dir is not None else path.parent
+    tables: dict[tuple[str, str], Any] = {}
+    with Measurement.open(path, writable=False) as measurement:
+        for obj in measurement.artifacts():
+            run, name = split_artifact_name(obj.name)
+            if name in skip or not measurement.tag(obj.uid, "_mmfdb_operation.operation_type"):
+                continue
+            try:
+                tables[run, name] = measurement.get_store(obj.uid)
+            except Exception:  # noqa: BLE001 - one unreadable table is not all of them
+                continue
     written: list[pathlib.Path] = []
-    for run in list_runs(path):
-        try:
-            tables = read_tables(run_path(path, run))
-        except FileNotFoundError:
-            continue
+    for (run, name), table in tables.items():
+        # The name *is* the relative path -- `bi4_bur/m000.bur` comes back
+        # out as `bi4_bur/m000.bur`, so unpacking reproduces the folder the
+        # container replaced rather than an approximation of it. A table
+        # stored under a bare name gets `.csv`, because it had no file.
+        relative = pathlib.PurePosixPath(name)
         folder = target / (valid_file_name(run) if run else path.stem)
-        for name, table in tables.items():
-            # The name *is* the relative path -- `bi4_bur/m000.bur` comes back
-            # out as `bi4_bur/m000.bur`, so unpacking reproduces the folder the
-            # container replaced rather than an approximation of it. A table
-            # stored under a bare name gets `.csv`, because it had no file.
-            relative = pathlib.PurePosixPath(name)
-            out = folder.joinpath(*map(valid_file_name, relative.parts))
-            if not out.suffix:
-                out = out.with_suffix(".csv")
-            out.parent.mkdir(parents=True, exist_ok=True)
-            write_csv_table(out, table)
-            written.append(out)
+        out = folder.joinpath(*map(valid_file_name, relative.parts))
+        if not out.suffix:
+            out = out.with_suffix(".csv")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        write_csv_table(out, table)
+        written.append(out)
     return written

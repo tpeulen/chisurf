@@ -153,12 +153,12 @@ def test_an_operation_shows_text_bar_and_cancel_and_the_cancel_reaches_the_work(
     driver.frame()
     cancelled: list[bool] = []
     task = shell.begin_task(TASK[0], TASK[1], cancel=lambda: cancelled.append(True))
-    task.setValue(TASK[2])
+    task.set_value(TASK[2])
     driver.frame(2)
     _assert_shows("task", shell.status_strip)
     driver.screenshot(SHOTS / "emtk_status_task.png")
     driver.click("status.cancel")
-    assert cancelled == [True] and task.wasCanceled()
+    assert cancelled == [True] and task.cancelled
     task.close()
     driver.frame()
     assert shell.status_strip.task is None

@@ -23,7 +23,7 @@ and none of them estimates a physical quantity. The File tools are ordinary tool
 | TTTR→Time-Window BIDs | cuts each recording into fixed-duration windows, stored as a burst run in the measurement's `.pto`, with one row per window |
 | BID→Analysis | turns a BID/`.bst` file into a burst table in the measurement's `.pto` |
 | MFD Prepare | resolves the photon sources of a burst folder, checks channel counts and computes mean micro-times before MFD analysis |
-| Formats | says which files of other software ChiSurf reads and writes; its **Burst folder** tab reads a legacy burstwise analysis folder back in — `bi4_bur/`, the `…4` companions, `BIDs/`, `Info/`, `.mti` — and writes one `.pto` container per measurement |
+| Formats | says which files of other software ChiSurf reads and writes; its **Burst folder** tab reads a burst folder — `bi4_bur/`, the `…4` companions, `BIDs/`, `Info/`, `.mti` — and writes one `.pto` container per measurement |
 
 ## What stays the same
 

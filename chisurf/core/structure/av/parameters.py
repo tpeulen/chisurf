@@ -1,15 +1,8 @@
 """Parameter groups for the dye-diffusion model — ChiSurf's editable surface.
 
 `Dye`, `Sticking` and `ProteinQuenching` are ChiSurf ``ParameterGroup``s: the
-*application* layer that a widget binds to, not physics. They stayed here when
-the model itself moved to ``IMP.bff.quenching``, because a parameter
-group that a Qt form edits is exactly what does not belong in a library.
-
-What left this module with that move: ``simulate_trajectory`` (a dead stub that
-raised ``ImportError`` — its ``fps_.pyx`` had not existed for a long time),
-``DiffusionSimulation``/``DiffusionSimulationParameter``, and
-``_quenching_rate_per_frame``, which is now
-:func:`IMP.bff.quenching_rate_per_frame`.
+*application* layer that a form binds to, not physics. The model itself is
+``IMP.bff.quenching``.
 """
 
 from __future__ import annotations

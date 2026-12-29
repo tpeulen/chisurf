@@ -128,7 +128,7 @@ turn files into the data types above:
 
 # Dataset flow
 
-Imported datasets live in the legacy global `chisurf.imported_datasets:
+Imported datasets live in the global `chisurf.imported_datasets:
 List[DataGroup]` (`chisurf/__init__.py`). New code should reach datasets, fits,
 and project state through the [API facade](/architecture/api-facade.md) /
 `PluginContext` rather than these [runtime globals](/architecture/runtime-globals.md).

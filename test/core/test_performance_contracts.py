@@ -11,24 +11,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_add_fit_batches_ui_updates_for_multi_dataset_adds_contract():
-    """Adding many datasets must batch the UI updates instead of one per fit."""
-    src = (ROOT / "chisurf" / "macros" / "core_fit.py").read_text(encoding="utf-8")
-
-    assert "_defer_cs_update" in src
-    assert "_ui_updates_frozen" in src
-    assert "dataset_indices=[idx]" in src
-    assert "_defer_cs_update=True" in src
-    assert "_ui_updates_frozen=True" in src
-
-
 def test_table_plot_refreshes_only_when_visible_and_shares_curves_contract():
     """The data-table plot must not copy the fit's arrays nor refresh unseen.
 
     A plot that is not visible records that it needs a refresh instead of
     performing one, so a hidden tab costs nothing while a fit iterates; and it
-    reads the fit's curves without duplicating them. (The Qt table half of this
-    contract -- no O(rows) ``ResizeToContents`` header -- went with the Qt table.)
+    reads the fit's curves without duplicating them.
     """
     plot = (ROOT / "chisurf" / "emtk" / "fit_pages" / "pages" / "table_plot_emtk.py").read_text(
         encoding="utf-8"

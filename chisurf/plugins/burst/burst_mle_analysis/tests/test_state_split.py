@@ -19,7 +19,8 @@ pytest.importorskip("tttrlib")
 from chisurf.plugins.burst.burst_mle_analysis import state_split  # noqa: E402
 from chisurf.plugins.burst.burst_mle_analysis._mp_worker import (  # noqa: E402
     BurstJob,
-    process_one_file_worker,
+    fit_jobs,
+    pool_state_counts,
 )
 
 N_BINS, BINNING, PERIOD = 128, 32, 13.5
@@ -82,44 +83,14 @@ def _synth(taus=(3.6, 1.0), n_bursts=40, per_state=300, seed=0):
     )
 
 
-def _in_shared_memory(arrays):
-    """Yield shared-memory blocks for ``arrays``, unlinked afterwards."""
-    blocks = []
-    for a in arrays:
-        sh = shared_memory.SharedMemory(create=True, size=a.nbytes)
-        np.ndarray(a.shape, dtype=a.dtype, buffer=sh.buf)[:] = a
-        blocks.append(sh)
-    return blocks
-
-
 def _run(taus=(3.6, 1.0), n_bursts=40, per_state=300, seed=0, cfg=None, **cfg_kw):
     """Two states per burst with known lifetimes, through the real worker."""
     mt, rc, st, bursts = _synth(taus, n_bursts, per_state, seed)
-    blocks = _in_shared_memory([rc, mt, st])
-    try:
-        rc_sh, mt_sh, st_sh = blocks
-        args = (
-            "m000.spc",
-            bursts,
-            rc_sh.name,
-            rc.shape,
-            str(rc.dtype),
-            mt_sh.name,
-            mt.shape,
-            str(mt.dtype),
-            ["G|G"],
-            {"G|G": cfg if cfg is not None else _cfg(**cfg_kw)},
-            0,
-            (st_sh.name, st.shape, str(st.dtype), len(taus)),
-        )
-        out, n = process_one_file_worker(args)
-    finally:
-        for sh in blocks:
-            sh.close()
-            sh.unlink()
+    perdet = {"G|G": cfg if cfg is not None else _cfg(**cfg_kw)}
+    out = fit_jobs([BurstJob("m000.spc", bursts, rc, mt, ["G|G"], perdet, 0, st, len(taus))])
     import pandas as pd
 
-    return pd.DataFrame(out), n
+    return pd.DataFrame(out), len(bursts)
 
 
 def test_each_state_gets_its_own_lifetime_column():
@@ -162,35 +133,7 @@ def test_without_state_info_the_worker_behaves_exactly_as_before():
     n = 600
     mt = np.clip(rng.exponential(3.0 / DT, n) + 8, 0, N_BINS - 1).astype(np.uint16)
     rc = rng.integers(0, 2, n).astype(np.uint16)
-    blocks = []
-
-    def put(a):
-        sh = shared_memory.SharedMemory(create=True, size=a.nbytes)
-        np.ndarray(a.shape, dtype=a.dtype, buffer=sh.buf)[:] = a
-        blocks.append(sh)
-        return sh
-
-    try:
-        rc_sh, mt_sh = put(rc), put(mt)
-        args = (
-            "m000.spc",
-            [(0, n - 1)],
-            rc_sh.name,
-            rc.shape,
-            str(rc.dtype),
-            mt_sh.name,
-            mt.shape,
-            str(mt.dtype),
-            ["G|G"],
-            {"G|G": _cfg()},
-            0,
-            None,
-        )
-        out, _ = process_one_file_worker(args)
-    finally:
-        for sh in blocks:
-            sh.close()
-            sh.unlink()
+    out = fit_jobs([BurstJob("m000.spc", [(0, n - 1)], rc, mt, ["G|G"], {"G|G": _cfg()}, 0)])
 
     assert len(out) == 1
     assert not [c for c in out[0] if " S0" in c or " S1" in c]
@@ -198,30 +141,12 @@ def test_without_state_info_the_worker_behaves_exactly_as_before():
 
 
 def _pool(taus=(3.6, 1.0), n_bursts=40, per_state=300, seed=0, **cfg_kw):
-    """Pool the same synthetic bursts through the real pooling worker."""
-    from chisurf.plugins.burst.burst_mle_analysis._mp_worker import pool_states_worker
-
+    """Pool the same synthetic bursts."""
     mt, rc, st, bursts = _synth(taus, n_bursts, per_state, seed)
-    blocks = _in_shared_memory([rc, mt, st])
-    try:
-        rc_sh, mt_sh, st_sh = blocks
-        args = (
-            bursts,
-            rc_sh.name,
-            rc.shape,
-            str(rc.dtype),
-            mt_sh.name,
-            mt.shape,
-            str(mt.dtype),
-            ["G|G"],
-            {"G|G": _cfg(**cfg_kw)},
-            (st_sh.name, st.shape, str(st.dtype), len(taus)),
-        )
-        return pool_states_worker(args)
-    finally:
-        for sh in blocks:
-            sh.close()
-            sh.unlink()
+    perdet = {"G|G": _cfg(**cfg_kw)}
+    return pool_state_counts(
+        BurstJob("m000.spc", bursts, rc, mt, ["G|G"], perdet, 0, st, len(taus))
+    )
 
 
 def test_the_pooled_decay_holds_every_burst_photon_of_its_state():
@@ -275,15 +200,12 @@ def test_a_states_burst_fits_start_from_that_states_pooled_lifetime():
     assert (df["Tau (G|G)"] == 2.0).all(), df["Tau (G|G)"].tolist()
 
 
-def test_the_pooled_step_fits_writes_and_seeds_in_one_go(tmp_path):
+def test_the_pooled_step_fits_and_seeds_in_one_go():
     """The whole global-lifetime step, in this process.
 
     Pools across files, fits each state, and puts each fitted lifetime into the job payloads as that state's start
-    value -- the piece the per-burst pass then reads. The table is written beside the analysis.
+    value -- the piece the per-burst pass then reads.
     """
-    analysis = tmp_path / "burstwise_All 0.1000#15"
-    (analysis / "bi4_bur").mkdir(parents=True)
-
     mt, rc, st, bursts = _synth()
     cfg = _cfg()
     jobs = [BurstJob("m000.spc", bursts, rc, mt, ["G|G"], {"G|G": cfg}, 0, st, 2)]
@@ -294,11 +216,6 @@ def test_the_pooled_step_fits_writes_and_seeds_in_one_go(tmp_path):
     assert [r["State"] for r in rows] == [0, 1]
     assert abs(rows[0]["Tau"] - 3.6) < 0.25, rows[0]["Tau"]
     assert seeded == 2 and message.startswith("Pooled state lifetimes (2 seeded)")
-    written = state_split.write_state_lifetimes(rows, {analysis})
-    table = analysis / "Info" / "state_lifetimes.csv"
-    assert table.exists()
-    # The files it wrote come back, so a reuse gate can cover them.
-    assert written == [table]
 
     seeds = jobs[0].perdet["G|G"]["state_x0"]
     assert set(seeds) == {0, 1}
@@ -328,45 +245,6 @@ def test_a_file_without_raw_data_does_not_cost_the_pooled_fit():
     assert [r["State"] for r in rows] == [0, 1], "the good file still describes the states"
     assert seeded == 2
     assert set(real.perdet["G|G"]["state_x0"]) == {0, 1}, "and the real job is seeded"
-
-
-def test_state_lifetimes_are_written_beside_the_analysis_not_as_a_companion(tmp_path):
-    """One row per *state* -- a companion is one row per burst, merged by position.
-
-    Written into a ``b?4`` folder this table would shift every burst after the first, which is exactly what the
-    companion contract exists to prevent.
-    """
-    analysis = tmp_path / "burstwise_All 0.1000#15"
-    (analysis / "bi4_bur").mkdir(parents=True)
-    rows = [
-        {
-            "Detector": "G|G",
-            "Colour": "G|G",
-            "State": 0,
-            "Photons (parallel)": 10,
-            "Photons (perpendicular)": 8,
-            "Photons": 18,
-            "Tau": 3.6,
-            "2I*": 1.0,
-        },
-        {
-            "Detector": "G|G",
-            "Colour": "G|G",
-            "State": 1,
-            "Photons (parallel)": 5,
-            "Photons (perpendicular)": 4,
-            "Photons": 9,
-            "Tau": 1.0,
-            "2I*": 1.1,
-        },
-    ]
-    written = state_split.write_state_lifetimes(rows, {analysis})
-
-    assert written == [analysis / "Info" / "state_lifetimes.csv"]
-    text = written[0].read_text()
-    assert text.splitlines()[0].startswith("Detector,Colour,State")
-    assert len(text.strip().splitlines()) == 3  # header + one row per state
-    assert not list(analysis.glob("b?4")), "not a companion folder"
 
 
 def test_the_state_columns_of_two_detectors_have_different_names():

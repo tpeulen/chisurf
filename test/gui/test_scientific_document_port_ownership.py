@@ -1,8 +1,7 @@
 """Display-only table scalars lead to portable model state.
 
-The AutoForm table inventory (owner path, kind, editable) these tests used to read from the Qt
-editor went with the Qt shell. What stays is the model side: a declared display scalar edits the
-model state the project persists, and a read-only output never dereferences an absent slot.
+A declared display scalar edits the model state the project persists, and a read-only output never
+dereferences an absent slot.
 """
 
 from __future__ import annotations

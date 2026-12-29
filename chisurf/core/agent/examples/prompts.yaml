@@ -225,7 +225,7 @@ examples:
     needs: fitted-session
     must_call: [save_project]
     expect_skills: [report-results]
-    writes: ["*.csp"]
+    writes: ["*.cs.pto"]
     safety: write
 
   - id: burst-fret-distance

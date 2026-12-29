@@ -1,20 +1,18 @@
 {
-  "_comment": "Guided tour of the model manager. Steps point at real controls. 'name' is the emtk control (table, action or attr); 'key' / 'action' with the toolbar glyph label keep the legacy Qt tool's spotlight working.",
+  "_comment": "Guided tour of the model manager. Each step names the control it points at.",
   "steps": [
     {
       "title": "Every model, and who offers it",
       "text": "One row per registered fitting model. Click a header to sort, type in the <b>filter</b> box above the rows to keep rows containing the text, and read the <b>Experiment</b> column: the same model name can appear under more than one experiment.",
       "target": {
-        "name": "model_rows",
-        "key": "data_table"
+        "name": "model_rows"
       }
     },
     {
       "title": "Pick one",
       "text": "Click a row in the table. The pane on the right shows what the model computes, the class that implements it, and how its parameter panel is described.",
       "target": {
-        "name": "row_selected",
-        "key": "data_table"
+        "name": "row_selected"
       },
       "await": {
         "hint": "Click any row in the table."
@@ -22,10 +20,9 @@
     },
     {
       "title": "How the parameter panel is built",
-      "text": "<b>Spec</b> and <b>Parameter UI</b> together say whether a model's parameter panel comes from a declarative view spec — the direction the codebase is moving — or from Qt code the model still carries. A row reading <code>missing file</code> declares a spec that is not on disk, which is a real defect worth reporting.",
+      "text": "<b>Spec</b> says where the parameter panel of a model comes from: <code>ok</code> is a view spec of its own, <code>none</code> the general panel. A row reading <code>missing file</code> names a spec that is not on disk: please report it.",
       "target": {
-        "name": "model_rows",
-        "key": "data_table"
+        "name": "model_rows"
       }
     },
     {
@@ -39,16 +36,14 @@
       "title": "Entries that do nothing",
       "text": "A disabled entry naming a model that no longer exists just sits there. The status line under the table counts them, and <b>Drop stale</b> clears them out after asking.",
       "target": {
-        "name": "ask_drop_stale",
-        "action": "🧹 Drop stale"
+        "name": "ask_drop_stale"
       }
     },
     {
       "title": "Nothing is saved until you say so",
       "text": "<b>Save</b> writes to your settings file; <b>Revert</b> throws the changes away after asking. The status line says <i>unsaved changes</i> until you save. The drop-down picks up a save the next time you select a dataset.",
       "target": {
-        "name": "save",
-        "action": "💾 Save"
+        "name": "save"
       },
       "await": {
         "hint": "Press <b>Save</b>."

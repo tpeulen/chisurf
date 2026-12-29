@@ -299,11 +299,6 @@ class TestDataGroup:
         yaml_str = sample_data_group.to_yaml()
         assert isinstance(yaml_str, str)
 
-    def test_to_yaml_accepts_skip_qt_widgets(self, sample_data_group):
-        """``Base.save`` forwards ``skip_qt_widgets``, so the override must take it."""
-        yaml_str = sample_data_group.to_yaml(skip_qt_widgets=True)
-        assert isinstance(yaml_str, str)
-
     @pytest.mark.parametrize(
         "group_type",
         [

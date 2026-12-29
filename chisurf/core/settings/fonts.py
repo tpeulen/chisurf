@@ -8,7 +8,7 @@ and ``fallbacks``. The packaged defaults are today's look.
 
 :func:`apply_stored` hands the stored block to emtk at startup; :func:`save` writes
 a changed block to the user's settings file and the live settings, so the next
-start applies it too. Qt-free: the Settings ▸ Fonts panel binds to these.
+start applies it too. The Settings ▸ Fonts panel binds to these.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ def apply_stored() -> Any:
     """Apply the stored font settings to emtk; returns the configuration in force (or ``None``)."""
     try:
         from emtk import fonts
-    except ImportError:  # an emtk without font settings: nothing to apply
+    except ImportError:  # no emtk in this environment (a server): nothing to apply
         return None
     try:
         return fonts.apply(stored())

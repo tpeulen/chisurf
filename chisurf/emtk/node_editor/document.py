@@ -1,15 +1,9 @@
 """The graph a node editor edits, with no toolkit anywhere in it.
 
-The editor used to keep its graph *in* its ``QGraphicsScene``: a node was a
-``QGraphicsItem``, an edge was another, and "what is the graph" was answered by
-walking the scene. That works until you want the same graph without a scene --
-headless, in a test, in a browser, or drawn by :mod:`emtk.nodes`, which owns no
-items at all.
-
-So the graph is a plain object here, and drawing it is somebody else's job. The
-serialised form is unchanged: it is still schema v1 from ``json_schema.md``, the
-same file every consumer already reads and writes, so a project saved by the Qt
-editor loads into this one.
+The graph is a plain object, so that it can be used without a window -- headless,
+in a test, in a browser -- and drawn by :mod:`emtk.nodes`, which owns no items. The
+serialised form is schema v1 from ``json_schema.md``, the
+file every consumer reads and writes.
 
 Ids, and why there are two kinds
 --------------------------------
@@ -31,7 +25,7 @@ import copy
 import json
 import logging
 
-from .model import NodeModel, PortSpec
+from .model import PortSpec
 
 __all__ = ["GraphDocument", "GraphEdge", "GraphNode"]
 
@@ -101,24 +95,6 @@ class GraphNode:
         """
         ports = self.outputs if is_output else self.inputs
         return ports[index] if 0 <= index < len(ports) else None
-
-    def to_model(self) -> NodeModel:
-        """Express this node as the :class:`~.model.NodeModel` consumers expect.
-
-        Returns
-        -------
-        NodeModel
-            A model carrying the same title, ports, type and config.
-        """
-        model = NodeModel(
-            title=self.title,
-            inputs=list(self.inputs),
-            outputs=list(self.outputs),
-            node_type=self.type,
-            config=dict(self.config),
-        )
-        model.id = self.id
-        return model
 
 
 class GraphEdge:

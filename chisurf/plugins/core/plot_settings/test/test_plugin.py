@@ -39,7 +39,7 @@ def make_model(**kw):
 def test_manifest_loads_with_only_the_native_entrypoint():
     m = load_manifest(MANIFEST)
     assert m is not None and m.id == "plot_settings"
-    assert m.entrypoints.emtk and not m.entrypoints.gui
+    assert m.entrypoints.emtk
 
 
 def test_manifest_menu_hidden():

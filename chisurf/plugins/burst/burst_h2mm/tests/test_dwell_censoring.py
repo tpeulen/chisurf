@@ -68,7 +68,7 @@ def test_the_dwell_time_distribution_drops_the_censored_ones(analysis):
     assert n_all == len(analysis.dwells)
     assert n_all - n_complete == sum(d.is_edge for d in analysis.dwells)
 
-    # The legacy mapping is still every dwell, so a reader of it is unchanged.
+    # The mapping holds every dwell.
     assert sum(a.size for a in analysis.dwell_times.values()) == n_all
 
 

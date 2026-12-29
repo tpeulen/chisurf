@@ -3,7 +3,7 @@
 # (accepts[].from_workspace + the generated Input section; okf/specs/data-workspace.md).
 # A new line fails the guard; a line whose code is gone fails too -- strike it.
 # Format: <file>: dialog | drop | mmfdb
-chisurf/plugins/core/legacy_export/gui/app.py: dialog
-chisurf/plugins/core/legacy_export/gui/app.py: drop
+chisurf/plugins/core/burst_folder_export/gui/app.py: dialog
+chisurf/plugins/core/burst_folder_export/gui/app.py: drop
 chisurf/plugins/core/metadata_editor/gui/app.py: dialog
 chisurf/plugins/ndxplorer/gui/app.py: mmfdb

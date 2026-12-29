@@ -372,26 +372,6 @@ def decode_cpu(raw: bytes) -> tuple[np.ndarray, int]:
 _SHARED_DEVICE = None
 
 
-def use_device(dev) -> None:
-    """Give the decoder a device to use instead of making its own.
-
-    A game already holds a device for drawing, and asking the driver for a
-    second one to decode audio is pure waste. The host installs its own here.
-
-    Parameters
-    ----------
-    dev : object or None
-        A ``wgpu`` device, or ``None`` to go back to making one on demand.
-    """
-    global _SHARED_DEVICE
-    _SHARED_DEVICE = dev
-    # Both caches, or a device installed after something already asked for one
-    # is quietly ignored and the second device stays in use -- exactly the
-    # waste this exists to avoid.
-    device.cache_clear()
-    _pipeline.cache_clear()
-
-
 #: One thread at a time talks to the GPU: a game renders its music on a thread while the frame
 #: decodes an effect, and wgpu's OpenGL backend aborts the process when one thread asks for an
 #: adapter while another submits.

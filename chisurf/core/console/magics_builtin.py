@@ -647,9 +647,8 @@ def _config(shell, args: str):
     node[parts[-1]] = value
 
     if parts[0] not in ("InlineBackend",):
-        # Accepting an unknown trait rather than failing is deliberate: the
-        # shipped console_init sets Completer.use_jedi, chinsole has no jedi,
-        # and erroring would print a warning on every start for every user.
+        # An unknown trait (``Completer.use_jedi`` of an IPython start-up snippet)
+        # is recorded, not refused.
         import chisurf
 
         chisurf.logging.debug(
@@ -955,9 +954,7 @@ def _latex(shell, args: str, body: str):
 @cell("javascript")
 def _javascript(shell, args: str, body: str):
     """Not supported: ChiSurf's console has no JavaScript engine."""
-    raise MagicError(
-        "%%javascript needs a browser; ChiSurf's console renders Qt rich text, not a web page"
-    )
+    raise MagicError("%%javascript needs a browser; ChiSurf's console is not a web page")
 
 
 @cell("python")
@@ -979,7 +976,7 @@ chinsole quick reference
   %time / %timeit time a statement             %prun      profile it
   %who / %whos    what is defined              %reset     clear it
   %history        what you have typed          Ctrl-R     search it
-  %matplotlib inline | qt                      %config    set an option
+  %matplotlib inline | agg                     %config    set an option
   %xmode          traceback detail             %debug     debug the last error
   %cd %pwd %ls    move around                  %edit      open in the editor
 

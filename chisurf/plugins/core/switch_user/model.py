@@ -1,4 +1,4 @@
-"""Qt-free model of the switch-user (MMFDB login) window.
+"""GUI-free model of the switch-user (MMFDB login) window.
 
 It carries the server (or MMFDB URL) and port, the account, the password, the two
 remember-options, the server history and the offered accounts, and the login itself --
@@ -50,7 +50,6 @@ class SwitchUserModel:
     """State and actions behind the emtk switch-user window."""
 
     def __init__(self, client_factory: Callable[[str, str, int], Any] | None = None) -> None:
-        self._observers: list[Callable[[str], None]] = []
         self.client_factory = client_factory or default_client_factory
         #: ``runner(method_name)`` runs a model method off the draw loop; ``None`` runs it here.
         self.runner: Callable[..., bool] | None = None
@@ -78,17 +77,6 @@ class SwitchUserModel:
         #: Pending message boxes: ``(kind, title, text)``.
         self.notices: list[tuple[str, str, str]] = []
         self.load_settings()
-
-    # -- observers (SnapshotJob contract) -------------------------------
-
-    def add_observer(self, callback: Callable[[str], None]) -> None:
-        """Register *callback(event)*."""
-        self._observers.append(callback)
-
-    def notify(self, event: str = "updated") -> None:
-        """Tell every observer that *event* happened."""
-        for callback in list(self._observers):
-            callback(event)
 
     # -- reading the configuration ---------------------------------------
 
@@ -260,7 +248,6 @@ class SwitchUserModel:
         finally:
             self.password = "" if self.accepted else self.password
         self.busy = False
-        self.notify("login")
 
     def _apply(self, result: dict, user_id: str) -> None:
         """Remember the account and the server and keep the session token."""

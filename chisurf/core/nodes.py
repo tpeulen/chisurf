@@ -1,18 +1,12 @@
-"""Python-callback nodes on IMP.bff, chinet's ``Node`` ergonomics.
+"""Nodes of IMP.bff's graph whose evaluation is a Python function.
 
-chinet's :class:`chinet.Node` accepted a plain Python callable through
-``set_python_callback_function``: it inspected the function's signature,
-made an input port per parameter (defaulting to the parameter's default),
-probed the function with those defaults to learn its output ports (a dict
-return names them; anything else gets a single ``out_00``), and
-``evaluate()`` called the function with the input-port values.
+The function's signature gives the input ports, one per parameter with the
+parameter's default. A call with those defaults gives the output ports: a dict
+return names them, anything else gets a single ``out_00``.
 
-bff's :class:`IMP.bff.GraphNode` is a SWIG director, so a Python subclass
-overrides ``evaluate()`` and every C++ path into it -- a reactive port
-write, a linked follower's ``update()``, a session-registered node --
-crosses into Python. This module is that subclass plus the
-signature-inspection factory, the chisurf-side half of chinet parity
-(stage B of removing chinet from chisurf); bff itself stays C++-minimal.
+:class:`IMP.bff.GraphNode` is a SWIG director: a Python subclass overrides
+``evaluate()``, and every C++ path into it -- a reactive port write, a linked
+follower's ``update()``, a session-registered node -- crosses into Python.
 
 The import of IMP.bff is guarded the way :mod:`chisurf.core.parameter`
 guards it: this module imports cleanly in an environment without IMP and
@@ -42,9 +36,7 @@ class _PythonNodeUnavailable:
 
     def __init__(self, *args, **kwargs):
         raise ImportError(
-            "chisurf.core.nodes requires IMP.bff, the node runtime "
-            "that replaced chinet (stage B of removing chinet), but "
-            f"importing it failed: {_bff_import_error}"
+            f"chisurf.core.nodes requires IMP.bff, but importing it failed: {_bff_import_error}"
         )
 
 
@@ -64,8 +56,8 @@ class PythonNode(_GraphNodeBase):
 
     Use :meth:`set_python_callback_function` (or
     :func:`function_to_node`) to adopt a callable; ``evaluate()`` then
-    runs it with the input-port values and writes the outputs, exactly
-    as chinet's Node did: a dict return is written port by port, a
+    runs it with the input-port values and writes the outputs: a dict
+    return is written port by port, a
     tuple/list return goes to ``out_00``, ``out_01``, ..., anything
     else to ``out_00``, and a ``TypeError`` falls back to the
     ports-maps convention ``func(inputs, outputs)``.
@@ -85,12 +77,11 @@ class PythonNode(_GraphNodeBase):
         called with those defaults: a dict return names the output
         ports, anything else gets a single ``out_00`` output port. A
         function that raises on its defaults still gets its output
-        port -- ``out_00`` -- as chinet's did, so a model can be built
+        port, ``out_00``, so a model can be built
         even when its function needs live inputs to run.
         """
         self._callback = func
-        # Auto-infer ports from the signature, chinet's defaults
-        # (0.0 for a parameter without one).
+        # Ports from the signature; 0.0 for a parameter without a default.
         sig = inspect.signature(func)
         for pname, param in sig.parameters.items():
             default = 0.0
@@ -121,17 +112,16 @@ class PythonNode(_GraphNodeBase):
             )
 
     def evaluate(self):
-        """Run the callback over the input ports, chinet's evaluate."""
+        """Run the callback over the input ports."""
         if self._callback is None:
-            # chinet: a node with neither a callback object nor an
-            # operator does nothing and stays invalid.
+            # A node without a callback does nothing and stays invalid.
             return
         args = {k: p.value for k, p in self.inputs.items()}
         outs = self.outputs
         try:
             res = self._callback(**args)
         except TypeError:
-            # chinet's second calling convention: the port maps.
+            # A function that takes the port maps.
             self._callback(self.inputs, self.outputs)
         else:
             if isinstance(res, dict):
@@ -148,9 +138,8 @@ class PythonNode(_GraphNodeBase):
                     outs["out_00"].value = res
         # Every other node sharing one of our output ports now reads
         # a stale result (Node::evaluate's tail, done here because a
-        # director subclass replaces the C++ body outright). The uid
-        # comparison stands in for the identity check chinet could do
-        # with ``is``: the proxy SWIG hands back for the same C++
+        # director subclass replaces the C++ body outright). Compared by
+        # uid: the proxy SWIG hands back for the same C++
         # node is not guaranteed to be the same Python object.
         for p in outs.values():
             n = p.get_node()
@@ -160,7 +149,7 @@ class PythonNode(_GraphNodeBase):
 
 
 def function_to_node(func, name=""):
-    """Return a :class:`PythonNode` running ``func``, chinet parity.
+    """Return a :class:`PythonNode` running ``func``.
 
     Parameters
     ----------

@@ -1,8 +1,4 @@
-"""Keep this directory runnable on its own (offscreen Qt for the few tests that build the Qt reference)."""
-
-import os
-
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+"""The settings of the user stay as they are after every test of this directory."""
 
 import pytest
 

@@ -1,12 +1,7 @@
 """The one rule for deciding whether a typed line is a command or Python.
 
 A console that accepts both a command language and Python has to decide, per
-line, which one it is looking at. The rule is short but every clause of it was
-paid for by a bug report, which is why it lives here rather than being written
-out again at each prompt: it was written out three times -- the Qt console, the
-standalone REPL's ptpython binding, and that REPL's ``input()`` fallback -- and
-the three had drifted into three different rules, two of them carrying defects
-the third had already fixed.
+line, which one it is looking at. The rule lives here, for every prompt.
 
 The rule, in order:
 
@@ -24,15 +19,13 @@ unreachable; preferring the command whenever the dispatcher claims the name
 shadows real Python.
 
 Note what is *not* in the rule: whether the dispatcher recognises the first
-word. It reads like it must be the first question to ask, and both of the
-divergent copies asked it, but it does not change a single answer -- an
+word. It reads like it must be the first question to ask, but it does not change a single answer -- an
 unrecognised word that is not Python still belongs to the command layer, which
 is the only one that can say "no such command", and a recognised word that is
 bound in Python is still Python. Asking it only splits the rule into two
 branches that then have to be kept identical by hand.
 
-This module imports no Qt and no GUI, so a headless REPL can use the same rule
-the widget does.
+This module imports no GUI, so a headless REPL uses the same rule.
 """
 
 from __future__ import annotations
@@ -70,7 +63,7 @@ def is_incomplete_python(line: str) -> bool:
     the command-or-Python question, because an unfinished block does not
     compile and would otherwise be mistaken for a command -- and once it is
     swallowed there is no way to type the body. A prompt that submits whole
-    cells (the Qt console) never sees a partial block and does not need it.
+    cells (the console dock) never sees a partial block and does not need it.
     """
     import codeop
 

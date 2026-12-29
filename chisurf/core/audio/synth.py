@@ -1,9 +1,6 @@
-"""Synthesised music and sound effects (Qt-free: samples only, no output).
+"""Synthesised music and sound effects (samples only, no output).
 
-No audio files ship. The pattern already existed in the tree — the arcade games
-each generated their WAV data programmatically and played it through Qt — and
-this module is that idea consolidated and extended into a small sequencer, so
-five near-identical copies become one.
+No audio files ship: a small sequencer for the arcade games.
 
 Music is **context-driven**: a game says where it is (``"overworld"``,
 ``"battle"``, …) and the mixer crossfades. It never manages playback. The track
@@ -13,23 +10,16 @@ data itself comes from the active asset pack (:mod:`chisurf.core.audio.tracks`).
 from __future__ import annotations
 
 import functools
-import hashlib
-import json
 import math
 import pathlib
-import tempfile
 import wave
 import zipfile
 
 import numpy as np
 
-#: Sample rate. 44.1 kHz because the old 22.05 kHz put the third harmonic of a
-#: lead note within reach of Nyquist, and a square wave folded back over itself
-#: is most of why the music sounded like a modem.
+#: Sample rate. At 22.05 kHz the third harmonic of a lead note is within reach of
+#: Nyquist, and a square wave folds back over itself.
 SAMPLE_RATE = 44100
-
-#: Musical contexts a game may be in.
-CONTEXTS = ("overworld", "town", "battle", "underworld", "victory")
 
 #: Where the shipped recorded audio lives: two zips of IMA ADPCM clips, one of
 #: music and one of sound effects. Archives rather than 517 loose files, which

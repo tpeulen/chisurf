@@ -21,7 +21,6 @@ columns are shown.
 | **Experiment** | Which experiment offers it — TCSPC, FCS, PDA and so on. |
 | **Status** | `enabled` or `disabled`. |
 | **Spec** | `ok` when the model declares a view spec that resolves, `missing file` when it declares one that is not there, `none` when it declares none. |
-| **Parameter UI** | `spec-driven`: the parameter panel is built from that spec. |
 | **Shared** | Other experiments offering a model of the same name. |
 
 Under the table, **Show disabled models** hides or shows the switched-off rows,

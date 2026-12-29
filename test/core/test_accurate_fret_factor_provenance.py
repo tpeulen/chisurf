@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -168,11 +169,12 @@ def test_missing_sdk_flags_stay_unknown_even_with_finite_gamma_estimates(monkeyp
     assert result.factor_rows()[2]["origin"] == "source not reported"
 
 
-def test_factor_source_labels_use_the_core_translation_backend(monkeypatch):
-    """New visible origin text participates in the Qt-free translation seam."""
+def test_factor_source_labels_are_translated(monkeypatch):
+    """The visible origin of a factor goes through the translation seam."""
     from chisurf.core.support import i18n
 
-    monkeypatch.setattr(i18n, "_backend", lambda context, text: "translated:" + text)
+    toolkit = SimpleNamespace(tr=lambda text, context, domain: "translated:" + text)
+    monkeypatch.setattr(i18n, "_registered_toolkit", toolkit)
     calibration = AutoCalibration(CalibrationParameters(), {"r0": 52.0})
     result = core.CalibrationResult(calibration, np.array([0.5]), None, None, np.array([-3]))
     assert result.factor_rows()[2]["origin"] == "translated:source not reported"

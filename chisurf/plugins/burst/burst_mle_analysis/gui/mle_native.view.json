@@ -29,7 +29,7 @@
           "type": "custom",
           "key": "data_table",
           "title": "",
-          "description": "The burst (.bur) tables of the analysis, in the order they are fitted. Click a row to select it, Delete removes it. Dropping .bur files, a folder or a .pto container adds them.",
+          "description": "The burst runs of the analysis, in the order they are fitted. Click a row to select it, Delete removes it. Dropping a folder or a .pto container adds them.",
           "options": {
             "source": "file_rows",
             "row_key": "path",
@@ -310,13 +310,13 @@
         "attr": "advanced",
         "equals": false
       },
-      "description": "Split the fit by the per-photon states of an H2MM run of the same burst folder.",
+      "description": "Split the fit by the per-photon states of an H2MM run of the same bursts.",
       "sections": [
         {
           "type": "toggle",
           "attr": "split_by_state",
           "label": "Split by H2MM state",
-          "description": "Fit each burst once more per H2MM state (Tau S0 (G|G) ... beside Tau (G|G)), after a fit of each state's decay pooled over the measurement, whose lifetime also starts the per-burst fits. Needs an H2MM run of this burst folder."
+          "description": "Fit each burst once more per H2MM state (Tau S0 (G|G) ... beside Tau (G|G)), after a fit of each state's decay pooled over the measurement, whose lifetime also starts the per-burst fits. Needs an H2MM run in the measurement's container."
         },
         {
           "type": "value",

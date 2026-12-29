@@ -6,7 +6,7 @@ also show document configuration (a described-model scalar) or a value computed
 from the model.  Those rows must not masquerade as ports: their binding is plain
 JSON-compatible data naming the real owner, kind and path.
 
-The contract deliberately carries no Qt object, callback, model instance or
+The contract deliberately carries no widget, callback, model instance or
 serialized widget state.  Renderers resolve ``owner`` against their live model;
 the canonical session codec continues to persist the named scientific state.
 """

@@ -14,8 +14,6 @@ from chisurf.core.fluorescence.burst.background import (
 
 # BOCPD module — thin wrapper around tttrlib C++ engine
 from chisurf.core.fluorescence.burst.bocpd import (
-    bocpd_burst_detection,
-    bocpd_burst_detection_multi,
     bocpd_filter,
 )
 from chisurf.core.fluorescence.burst.bocpd import (
@@ -42,8 +40,7 @@ from chisurf.core.fluorescence.burst.irf_bg import (
     strict_background_mask,
 )
 
-# Kalman module — forwards to the tttrlib C++ engine; the Python fallback
-# was dead code and has been deleted.
+# Kalman module — forwards to the tttrlib C++ engine
 from chisurf.core.fluorescence.burst.kalman import (
     kalman_burst_search,
     kalman_filter,

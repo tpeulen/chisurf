@@ -75,7 +75,7 @@ def _create_tcspc_fit(client, dataset_index):
 
 def test_full_round_trip_list_methods(server_client):
     client, server = server_client
-    methods = client.list_methods()
+    methods = client.meta__methods()
     expected = {
         "dataset.list",
         "dataset.get",
@@ -103,7 +103,7 @@ def test_full_round_trip_list_methods(server_client):
 
 def test_full_round_trip_list_datasets(server_client):
     client, server = server_client
-    datasets = client.list_datasets()
+    datasets = client.dataset__list()
     assert datasets == []
 
 
@@ -119,7 +119,7 @@ def test_full_round_trip_unknown_method(server_client):
 
 def test_full_round_trip_list_fits(server_client):
     client, server = server_client
-    fits = client.list_fits()
+    fits = client.fit__list()
     assert fits == []
 
 
@@ -201,19 +201,10 @@ def test_namespaced_fit_clear(server_client):
     assert result.get("ok") is True
 
 
-def test_short_client_alias_and_namespaced_ping_equivalent(server_client):
-    """``ChisurfClient.ping()`` is a Python-side shorthand for ``meta.ping``."""
-    client, server = server_client
-    shorthand = client.ping()
-    namespaced = client.meta__ping()
-    assert shorthand.get("ok") == namespaced.get("ok")
-    assert shorthand.get("status") == namespaced.get("status")
-
-
 def test_advertised_methods_are_namespaced(server_client):
     """The wire surface is namespaced; the flat snake_case aliases are gone."""
     client, server = server_client
-    methods = set(client.list_methods())
+    methods = set(client.meta__methods())
     assert {"meta.ping", "fit.list", "dataset.list"} <= methods
     assert not {"ping", "list_fits", "list_datasets"} & methods
 

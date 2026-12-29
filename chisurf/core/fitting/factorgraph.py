@@ -555,8 +555,8 @@ class FactorGraph:
         **Every structural query below is answered here rather than in
         Python.** Moralisation, greedy elimination, the cliques, the junction
         tree, the separators, the sampling blocks and the relevance queries
-        are one implementation, in C++, ported from the Python this module
-        used to carry (`IMP/bff/fit/InferenceFactorGraph.h`). What stays on this side is
+        are one implementation, in C++
+        (`IMP/bff/fit/InferenceFactorGraph.h`). What stays on this side is
         what is genuinely ChiSurf's: *what a variable is* -- which parameter,
         at which position of which model's vector -- and *what a factor is*.
         Discovery is the application's knowledge; triangulating a graph is
@@ -731,8 +731,7 @@ class FactorGraph:
     def blocks(self) -> typing.List[typing.Tuple[str, ...]]:
         """Return clique-derived blocks for joint sampling or scanning.
 
-        Alias of :meth:`cliques` kept as the name a sampler should reach for:
-        moving a whole clique at once is what turns a badly-mixing
+        The :meth:`cliques`, under the name for this use: moving a whole clique at once is what turns a badly-mixing
         high-dimensional random walk into a set of low-dimensional ones.
         """
         return self.cliques()

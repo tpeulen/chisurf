@@ -1,9 +1,9 @@
 """The current fit's model editor in the emtk shell's Analysis dock.
 
-The Qt Analysis dock shows each model's own ``view.json`` editor: structure
+A model's own ``view.json`` declares its editor: structure
 choices (the FCS *Diffusion* type), the equation, parameter tables labelled with
 units (``D [µm²/s]``), component lists with *add* / *del*, read-only outputs.
-Here the same editor is drawn natively from what the server resolves of that
+Here it is drawn from what the server resolves of that
 spec (``model.editor``, :func:`chisurf.server.services.model_svc.model_editor`):
 plain data, never the live model. Every change goes back through the API on the
 docks' worker -- a choice through ``model.state.set``, a cell through the
@@ -12,7 +12,7 @@ docks' worker -- a choice through ``model.state.set``, a cell through the
 server's events say the fit changed.
 
 The resolved sections are turned into an emtk view spec (:func:`native_spec`)
-drawn by :func:`emtk.view_form.draw_form`: panels fold as in Qt, a parameter
+drawn by :func:`emtk.view_form.draw_form`: panels fold, a parameter
 table is a ``table`` section whose name column draws sub- and superscripts, and
 the equation is typeset with :func:`emtk.im.math`.
 """
@@ -30,8 +30,7 @@ from emtk.view_form import FormState, draw_form
 from chisurf.core.fitting import prior_families
 from chisurf.emtk.model_sections import _Rows
 
-#: Columns of a parameter table, as the Qt editor's ``ParameterGroupTableWidget`` shows them.
-#: ``collapse_order`` is the Qt table's width priority: short of room the bounds
+#: Columns of a parameter table. ``collapse_order`` is the width priority: short of room the bounds
 #: (and the prior, their smooth form) go first, then the error, then Fixed; the
 #: name and the value are never dropped, and a dropped cell is in the row tooltip.
 PARAMETER_COLUMNS: list[dict[str, Any]] = [
@@ -94,7 +93,7 @@ PARAMETER_COLUMNS: list[dict[str, Any]] = [
             "attaches a smooth prior pulling the fit toward a value. Type a family and its "
             "shape parameters, e.g. Gaussian(4, 0.4); right-click the row for the list."
         ),
-        # Dropped first: the Qt table has no prior column, so its bounds must not go for it.
+        # Dropped first: the bounds must not go for the prior.
         "collapse_order": 1,
     },
 ]
@@ -264,8 +263,7 @@ def _row(entry: dict) -> dict:
     """One table row from a resolved parameter entry.
 
     An output (a derived quantity such as ``s`` or ``ε``) is computed, never fitted: it has no
-    *Fixed* or *Bounds* to set, so those cells are empty (``None``) rather than a check box —
-    the Qt editor shows none either. The entry still says ``fixed`` (nothing may move it).
+    *Fixed* or *Bounds* to set, so those cells are empty (``None``) rather than a check box. The entry still says ``fixed`` (nothing may move it).
     """
     output = bool(entry.get("is_output"))
     linked = bool(entry.get("is_linked") or entry.get("linked_to"))
@@ -459,7 +457,7 @@ class ModelEditor:
                 }
                 width = max(1, int(section.get("row_width") or 1))
                 if width > 1 and (kind == "parameters" or section.get("style") == "table"):
-                    # Paired, as the Qt editor's tables: one component (row_width parameters)
+                    # Paired: one component (row_width parameters)
                     # a row, each slot's columns side by side under the slot's name.
                     rows, columns = _paired(entries, width, section)
                     paired_rows = _Rows(rows)
@@ -469,7 +467,7 @@ class ModelEditor:
                         columns=columns, edited_call="edit_paired", editable_call="paired_editable"
                     )
                 if kind == "parameters":
-                    # A group with no parameters draws nothing, as in the Qt editor.
+                    # A group with no parameters draws nothing.
                     return {**table, **common} if entries else None
                 target = str(section.get("key", ""))
                 for position, entry in enumerate(entries):

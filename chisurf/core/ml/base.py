@@ -91,29 +91,5 @@ class BaseEstimator(ABC):
         body = ", ".join(f"{name}={_safe_repr(value)}" for name, value in sorted(params.items()))
         return f"{type(self).__name__}({body})"
 
-    def _validate_params(
-        self, *, n_features: int, n_components: int, **bounds: dict[str, Any]
-    ) -> None:
-        """Validate a component-style estimator against its bounds.
-
-        Parameters
-        ----------
-        n_features : int
-            Observed feature count, from the fit input.
-        n_components : int
-            Requested component count, already clamped to the data.
-        **bounds : dict
-            ``name -> {"min": int, "max": int}``. Misses: scikit-learn raises
-            ``ValueError`` for out-of-range values; the wrapped names are the
-            historical ones (``n_features_in_``).
-        """
-        if n_components < 1:
-            raise ValueError(f"n_components should be >= 1, got {n_components}")
-        if n_components > n_features:
-            raise ValueError(
-                f"n_components={n_components} must be <= n_features={n_features} "
-                f"for covariance_type='full'"
-            )
-
 
 __all__ = ["BaseEstimator", "_safe_repr"]

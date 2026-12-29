@@ -1,4 +1,4 @@
-"""The trajectory FRET tool keeps its standalone launcher (the Qt hub that hosted it is retired)."""
+"""The trajectory FRET tool has a launcher of its own."""
 
 
 def test_standalone_fret_launcher_uses_the_shared_native_entrypoint(monkeypatch):

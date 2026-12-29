@@ -86,18 +86,16 @@ def test_save_setup_creates_structured_child_tables(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Test 2: Legacy JSON import backfills into structured form
+# Test 2: A setup fills the structured tables
 # ---------------------------------------------------------------------------
 
 
-def test_legacy_json_import_backfills_structured_tables(tmp_path: Path) -> None:
-    """Importing legacy detector_setups.json data via _save_setup_row creates
-    structured child rows matching the original JSON payload.
-    """
+def test_a_saved_setup_fills_the_structured_tables(tmp_path: Path) -> None:
+    """``_save_setup_row`` creates structured child rows matching the setup."""
     db = _db(tmp_path)
     try:
-        setup_name = "Legacy MFD Setup"
-        legacy_data = {
+        setup_name = "MFD Setup"
+        setup_data = {
             "detectors": {
                 "green": {"chs": [0, 8], "micro_time_ranges": [(0, 4096)]},
                 "red": {"chs": [1, 9], "micro_time_ranges": [(0, 4096)]},
@@ -111,7 +109,7 @@ def test_legacy_json_import_backfills_structured_tables(tmp_path: Path) -> None:
                 "macro_time_calibration": 1.0e-9,
             },
         }
-        _save_setup_row(db, setup_name, legacy_data, user_id="")
+        _save_setup_row(db, setup_name, setup_data, user_id="")
         setup_id = setup_id_for_name(setup_name)
 
         # Parent row exists
@@ -119,8 +117,8 @@ def test_legacy_json_import_backfills_structured_tables(tmp_path: Path) -> None:
         assert setup is not None
         assert setup["name"] == setup_name
 
-        # Structured detector channels (JSON columns stored as text; legacy
-        # import uses ``chs`` key → ``channels`` column is None)
+        # Structured detector channels (JSON columns stored as text; the
+        # ``chs`` key leaves the ``channels`` column None)
         channels = db.list_detector_channels(setup_id)
         assert len(channels) == 2
         for ch in channels:

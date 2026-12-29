@@ -33,7 +33,6 @@ def app():
 
     application = UpdaterApp(UpdaterModel(), auto_check=False)
     yield application
-    application.close()
 
 
 def settle(drv):

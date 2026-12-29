@@ -1,4 +1,4 @@
-"""Read a ``.pto`` and say what is in it — Qt-free, so the CLI and the GUI share it.
+"""Read a ``.pto`` and say what is in it — GUI-free, so the CLI and the GUI share it.
 
 A photon container answers three different questions, and they are usually asked
 in this order: *what is in this file*, *how did that come to be*, and *what are

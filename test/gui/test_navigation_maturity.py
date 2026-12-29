@@ -1,8 +1,7 @@
 """The maturity flags (``experimental`` / ``deprecated``) of a tool, as every host renders them.
 
 A tool declares its maturity once, in its ``manifest.json``; the markers and wording any shell
-shows come from one table in ``chisurf.core.plugin.maturity``. The Qt navigation panel and ribbon
-that rendered them are gone; the emtk shell reads the same table.
+shows come from one table in ``chisurf.core.plugin.maturity``.
 """
 
 from __future__ import annotations

@@ -78,6 +78,7 @@ class BurstIdsModel(TableModel):
         return f"{self.files[int(self.file[j])]}: photons {first} .. {last} ({last - first + 1})"
 
     def column_text(self, key):
+        """The whole column as text: the table's search and sort read it at once."""
         head = [row[0 if key == "Field" else 1] for row in self.summary]
         if key == "Field":
             return head + [f"Burst {j}" for j in range(1, len(self.first) + 1)]

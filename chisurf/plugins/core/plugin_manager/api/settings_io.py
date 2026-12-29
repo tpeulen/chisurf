@@ -1,19 +1,8 @@
 """Read and write the ``plugins:`` settings block.
 
-Two things the old manager got wrong and this fixes.
-
-**Edits used to apply themselves.** ``self.disabled_plugins`` was the *same list
-object* as ``cs_settings['plugins']['disabled_plugins']``, so ticking a checkbox
-mutated live application state immediately, before Save was ever pressed --
-while the menus that read those lists had been built at startup. The in-memory
-state and the visible menus diverged with nothing to indicate it, and closing
-the window without saving did not undo anything. Here the edits live in a
-private copy and only :meth:`PluginSettings.apply` writes them back.
-
-**Settings were keyed by display name.** Rename a plugin and its
-``disabled_plugins`` / ``plugin_order`` / ``toolbar_plugins`` entries silently
-stopped matching. New entries are written under the manifest id; existing
-display-name entries are still honoured on read, so nothing breaks on upgrade.
+The edits live in a private copy; :meth:`PluginSettings.apply` writes them back.
+``disabled_plugins``, ``plugin_order`` and ``statefulness.per_plugin`` are keyed by
+the manifest id.
 """
 
 from __future__ import annotations
@@ -22,17 +11,14 @@ import copy
 from collections.abc import Iterable
 from typing import Any
 
-#: The sub-keys this manager owns. Everything else under ``plugins:`` is left
-#: exactly as found -- the old Save rewrote the whole settings tree.
+#: The sub-keys this manager owns. Everything else under ``plugins:`` stays as found.
 OWNED_KEYS = (
     "disabled_plugins",
     "hide_disabled_plugins",
     "plugin_order",
-    "toolbar_plugins",
     "icon_generation",
     "statefulness",
     "show_demo_plugins",
-    "gui_mode",
 )
 
 
@@ -53,24 +39,17 @@ class PluginSettings:
             key: copy.deepcopy(source.get(key)) for key in OWNED_KEYS if key in source
         }
         self._data.setdefault("disabled_plugins", [])
-        self._data.setdefault("toolbar_plugins", [])
         self._data.setdefault("plugin_order", {})
         self._data.setdefault("statefulness", {})
         self._data.setdefault("hide_disabled_plugins", True)
-        self._data.setdefault("gui_mode", "auto")
         self._original = copy.deepcopy(self._data)
 
     # -- reads ----------------------------------------------------------
 
     @property
     def disabled(self) -> list[str]:
-        """Ids (or legacy display names) of switched-off plugins."""
+        """Ids of the switched-off plugins."""
         return list(self._data.get("disabled_plugins") or [])
-
-    @property
-    def toolbar(self) -> list[str]:
-        """Ids (or legacy display names) pinned to the toolbar."""
-        return list(self._data.get("toolbar_plugins") or [])
 
     @property
     def order(self) -> dict[str, int]:
@@ -88,17 +67,6 @@ class PluginSettings:
         return bool(self._data.get("hide_disabled_plugins", True))
 
     @property
-    def gui_mode(self) -> str:
-        value = str(self._data.get("gui_mode", "auto")).lower()
-        return value if value in {"auto", "emtk", "qt"} else "auto"
-
-    def set_gui_mode(self, value: str) -> None:
-        value = str(value).lower()
-        if value not in {"auto", "emtk", "qt"}:
-            raise ValueError("gui_mode must be auto, emtk or qt")
-        self._data["gui_mode"] = value
-
-    @property
     def dirty(self) -> bool:
         """Whether anything has changed since load or the last :meth:`apply`."""
         return self._data != self._original
@@ -109,29 +77,12 @@ class PluginSettings:
 
     # -- writes ---------------------------------------------------------
 
-    def set_disabled(self, key: str, disabled: bool, *, aliases: Iterable[str] = ()) -> None:
-        """Switch a plugin off or on.
-
-        *aliases* are the plugin's other names (display name, leaf name). On
-        enable, every alias is removed, so an entry written by an older version
-        under the display name is cleared too rather than lingering and
-        re-disabling the plugin on the next start.
-        """
-        entries = [str(x) for x in (self._data.get("disabled_plugins") or [])]
-        names = {str(key), *(str(a) for a in aliases if a)}
-        entries = [e for e in entries if e not in names]
+    def set_disabled(self, key: str, disabled: bool) -> None:
+        """Switch the plugin with the id *key* off or on."""
+        entries = [e for e in self.disabled if e != str(key)]
         if disabled:
             entries.append(str(key))
         self._data["disabled_plugins"] = entries
-
-    def set_toolbar(self, key: str, pinned: bool, *, aliases: Iterable[str] = ()) -> None:
-        """Pin or unpin a plugin from the main toolbar."""
-        entries = [str(x) for x in (self._data.get("toolbar_plugins") or [])]
-        names = {str(key), *(str(a) for a in aliases if a)}
-        entries = [e for e in entries if e not in names]
-        if pinned:
-            entries.append(str(key))
-        self._data["toolbar_plugins"] = entries
 
     def set_statefulness_override(self, key: str, value: bool | None) -> None:
         """Force window-state persistence on, off, or back to the plugin default."""
@@ -154,20 +105,8 @@ class PluginSettings:
         """Whether the table hides switched-off plugins."""
         self._data["hide_disabled_plugins"] = bool(hide)
 
-    def set_icon_generation(self, **values: Any) -> None:
-        """Update the AI icon-generation settings."""
-        block = dict(self._data.get("icon_generation") or {})
-        block.update({k: v for k, v in values.items() if v is not None})
-        self._data["icon_generation"] = block
-
     def move(self, key: str, keys_in_order: list[str], delta: int) -> None:
-        """Move *key* one position up or down and renumber every neighbour.
-
-        The old implementation set ``order[key] = neighbour ± 1`` and left it,
-        so the integers drifted apart without bound and two plugins could end up
-        sharing a weight. Renumbering the whole visible sequence 0..n-1 keeps the
-        values meaningful and the operation idempotent.
-        """
+        """Move *key* one position up or down and renumber the whole sequence 0..n-1."""
         sequence = [k for k in keys_in_order if k]
         if key not in sequence:
             return

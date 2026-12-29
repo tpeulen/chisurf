@@ -8,8 +8,7 @@ correlation, count rate, bursts, E-S histogram). The window is the native Record
 
 - **TCSPC hardware through phacq.** Devices are driven by the phacq library: native drivers
   for PicoQuant MultiHarp / PicoHarp 330 / HydraHarp 500, Becker & Hickl SPC cards and the
-  PicoQuant Sepia II laser, with no vendor libraries. The vendor-library device session of
-  earlier versions (BH SPCM-DLL, PicoQuant, BrickMic wrappers) has been removed.
+  PicoQuant Sepia II laser, without vendor libraries.
 - **The tttrlib photon simulator** (`tcspc_devices/simulation/`): diffusion through a confocal
   focus with N-state photophysics/FRET, anisotropy and pulsed excitation; also exposed as the
   `acq.simulation.run` RPC method and the headless CLI below.

@@ -62,7 +62,7 @@ def register_sampler(
     kernel=None,
     label=None,
     description=None,
-    legacy=False,
+    listed_last=False,
     samples_global_posterior=False,
     aliases=(),
 ):
@@ -84,8 +84,8 @@ def register_sampler(
     label, description : str, optional
         Override the kernel's, where this function does more than the kernel
         (independent sub-problems, a collapsed posterior) or has no kernel.
-    legacy : bool
-        Kept for compatibility; listed after the others.
+    listed_last : bool
+        Offered after the others: the choice a selector should not open with.
     samples_global_posterior : bool
         Can sample a group's joint posterior (``global_posterior=True``).
     aliases : sequence of str
@@ -95,7 +95,7 @@ def register_sampler(
     def decorate(function):
         entry = {
             "function": function.__name__,
-            "legacy": bool(legacy),
+            "listed_last": bool(listed_last),
             "samples_global_posterior": bool(samples_global_posterior),
             "aliases": list(aliases),
         }
@@ -118,10 +118,10 @@ def register_sampler(
     "mcmc",
     label="Metropolis (diagonal)",
     description=(
-        "The historical diagonal random walk. Kept for compatibility; on a "
+        "A random walk with one step width per parameter. Simple; on a "
         "correlated posterior it crawls."
     ),
-    legacy=True,
+    listed_last=True,
 )
 def walk_mcmc(
     fit: cs.core.fitting.fit.Fit,
@@ -2153,7 +2153,6 @@ def _sample_ensemble(
     steps: int,
     thin: int,
     substeps: int | None = None,
-    progress_bar=None,
     callback: typing.Callable | None = None,
     check_cancel: typing.Callable | None = None,
 ) -> dict:
@@ -2180,8 +2179,6 @@ def _sample_ensemble(
     substeps : int, optional
         Steps per chunk. Defaults to the ``optimization.sampling.substeps``
         setting.
-    progress_bar : object, optional
-        Anything with ``setMaximum``/``setValue``.
     callback : callable, optional
         Called as ``callback(done, total, sampler=...)`` after every chunk.
     check_cancel : callable, optional
@@ -2199,9 +2196,6 @@ def _sample_ensemble(
             )
         except (KeyError, TypeError):
             substeps = 100
-
-    if progress_bar is not None and hasattr(progress_bar, "setMaximum"):
-        progress_bar.setMaximum(steps)
 
     # ``run_mcmc`` counts its ``nsteps`` in *stored* states when thinning, so
     # the loop below is driven in stored states and only the progress reporting
@@ -2228,12 +2222,6 @@ def _sample_ensemble(
         current_stored += n_to_run
         current_step = current_stored * thin
 
-        if progress_bar is not None:
-            try:
-                progress_bar.setValue(current_step)
-            except Exception:
-                pass
-
         if callback:
             try:
                 callback(current_step, steps, sampler=sampler)
@@ -2255,7 +2243,6 @@ def sample_ensemble(
     thin: int = 10,
     std: float = 1e-3,
     chi2max: float = np.inf,
-    progress_bar=None,
     substeps: int | None = None,
     callback: typing.Callable | None = None,
     check_cancel: typing.Callable | None = None,
@@ -2288,8 +2275,6 @@ def sample_ensemble(
         finite bounds.
     chi2max : float, optional
         Hard cutoff on chi²; above it a state is rejected outright.
-    progress_bar : object, optional
-        Anything with ``setMaximum``/``setValue``.
     substeps : int, optional
         Steps per chunk between progress reports and cancellation checks.
     callback : callable, optional
@@ -2316,26 +2301,10 @@ def sample_ensemble(
     """
     model = fit.model if model is None else model
 
-    # A graph-eligible fit samples entirely in C++ (see sampler_bff). The
-    # progress bar is driven from the per-segment callback, in recorded
-    # states, which is the same fraction `_sample_ensemble` reports.
+    # A graph-eligible fit samples entirely in C++ (see sampler_bff); the
+    # callback is called per segment, in recorded states.
     from chisurf.core.fitting import sampler_bff
 
-    _route_callback: typing.Callable[..., typing.Any] | None
-    if progress_bar is not None and hasattr(progress_bar, "setMaximum"):
-        progress_bar.setMaximum(max(1, int(steps) // max(1, int(thin))))
-
-        def _bar_callback(done, total, result=None, _cb=callback):
-            progress_bar.setValue(done)
-            if _cb is not None:
-                try:
-                    _cb(done, total, result=result)
-                except TypeError:
-                    _cb(done, total)
-
-        _route_callback = _bar_callback
-    else:
-        _route_callback = callback
     graph_result = sampler_bff.sample_via_graph(
         fit,
         model,
@@ -2344,7 +2313,7 @@ def sample_ensemble(
         thin=thin,
         chi2max=chi2max,
         seed=seed,
-        callback=_route_callback,
+        callback=callback,
         check_cancel=check_cancel,
         substeps=substeps,
         nwalkers=nwalkers,
@@ -2377,7 +2346,6 @@ def sample_ensemble(
         steps,
         thin,
         substeps=substeps,
-        progress_bar=progress_bar,
         callback=callback,
         check_cancel=check_cancel,
     )
@@ -2392,7 +2360,6 @@ def sample_ensemble_slice(
     thin: int = 1,
     std: float = 1e-3,
     chi2max: float = np.inf,
-    progress_bar=None,
     substeps: int | None = None,
     callback: typing.Callable | None = None,
     check_cancel: typing.Callable | None = None,
@@ -2428,8 +2395,6 @@ def sample_ensemble_slice(
         finite bounds.
     chi2max : float, optional
         Hard cutoff on chi²; above it a state is outside every slice.
-    progress_bar : object, optional
-        Anything with ``setMaximum``/``setValue``.
     substeps : int, optional
         Steps per chunk between progress reports and cancellation checks.
     callback : callable, optional
@@ -2477,7 +2442,6 @@ def sample_ensemble_slice(
         steps,
         thin,
         substeps=substeps,
-        progress_bar=progress_bar,
         callback=callback,
         check_cancel=check_cancel,
     )
@@ -2564,7 +2528,7 @@ class _SamplerTable(collections.abc.Mapping):
     registered in either appears in the dispatcher, the engine and every selector
     without anyone editing a list. A compiled sampler without a chisurf function
     is offered when chisurf can drive it (no gradient required): it runs through
-    :func:`sample_registered_kernel`. Legacy samplers are listed last.
+    :func:`sample_registered_kernel`. Entries with ``listed_last`` come last.
     """
 
     def _entries(self):
@@ -2575,7 +2539,7 @@ class _SamplerTable(collections.abc.Mapping):
                 out[key] = entry
             elif not entry.get("requires_gradient") and entry.get("kind"):
                 out[key] = dict(entry, function="sample_registered_kernel")
-        ordered = sorted(out, key=lambda k: bool(out[k].get("legacy")))
+        ordered = sorted(out, key=lambda k: bool(out[k].get("listed_last")))
         return {k: out[k] for k in ordered}
 
     def __getitem__(self, key):
@@ -2696,7 +2660,6 @@ _SAMPLER_PLUMBING = frozenset(
     {
         "fit",
         "model",
-        "progress_bar",
         "callback",
         "check_cancel",
         "seed",

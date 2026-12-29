@@ -88,4 +88,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/core/project_browser/`
 - Manifest: {src}`chisurf/plugins/core/project_browser/manifest.json`
-- UI spec: {src}`chisurf/plugins/core/project_browser/gui/project_browser_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/core/project_browser/gui/project_browser.view.json`

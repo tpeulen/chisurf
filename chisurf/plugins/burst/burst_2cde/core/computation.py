@@ -207,14 +207,6 @@ def compute_2cde(
         else acceptor_excitation_micro_time_ranges
     )
 
-    if not hasattr(tttrlib, "TwoCDE"):
-        raise RuntimeError(
-            "2CDE needs tttrlib's TwoCDE engine, which this build does not "
-            "have. The in-tree NumPy path that used to stand in for it was "
-            "removed: it silently ignored the kernel argument for ALEX-2CDE "
-            "(always Laplace), so it answered a different question than the "
-            "one asked. Rebuild tttrlib."
-        )
     done = 0
     for ff, (rows_idx, bursts) in per_file.items():
         tttr = tttrs[ff]
@@ -325,10 +317,7 @@ def write_2cde_container(
 ) -> list[str]:
     """Write the 2CDE result into each measurement's own container.
 
-    One row per burst, joined to the burst table by declared key. The `2n+1`
-    grid and the nameless trailing column the `.2c4` needed are not reproduced:
-    they exist so a positional merge has something to count against, and nothing
-    here counts.
+    One row per burst, joined to the burst table by declared key.
 
     Parameters
     ----------
@@ -339,9 +328,7 @@ def write_2cde_container(
         settings, so recomputing the other variant adds an artifact rather than
         overwriting this one.
     parameters : dict, optional
-        The analysis settings, which used to be dropped into the companion
-        directory as ``2cde_settings.json`` and then skipped on purpose by every
-        reader of that directory.
+        The analysis settings, recorded with the table.
     progress_window : optional
         Anything with ``set_value``.
     analysis_folder : str or Path, optional
@@ -349,7 +336,7 @@ def write_2cde_container(
         it) receives every row; a burst folder is where relative ``First File``
         names are resolved from, so the container lands beside the instrument
         file rather than in the working directory. A ``…4`` companion is no
-        longer written -- :func:`~chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy`
+        longer written -- :func:`~chisurf.plugins.core.formats.fluorescence.burst_folder_export.export_burst_folder`
         produces it on request.
 
     Returns

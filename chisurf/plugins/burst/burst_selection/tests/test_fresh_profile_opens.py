@@ -1,8 +1,7 @@
-"""Burst Selection opens on a fresh profile that still carries a legacy ``detector_setups.json``.
+"""Burst Selection opens on a fresh profile with one saved detector setup.
 
-A new installation has an empty MMFDB with no row for the active user. Opening the tool imports the legacy JSON
-setups into MMFDB, and that first write used to fail with ``FOREIGN KEY constraint failed`` (the setup row
-references a user that did not exist), so the tool did not open. The store now creates the user row first
+A new installation has an empty MMFDB with no row for the active user, and a setup row refers to its user: the
+store creates the user row first
 (``chisurf.plugins.core.formats.setup_store.save_setup_row``); this test drives the whole tool in a clean process, because
 ``DETECTOR_SETUPS_FILE`` and the database path are resolved from the settings directory at import time.
 """
@@ -25,18 +24,17 @@ class Grab(logging.Handler):
         records.append(record.getMessage())
 logging.getLogger().addHandler(Grab(level=logging.WARNING))
 from chisurf.core.data_io import detector_setups as ds
-ds.DETECTOR_SETUPS_FILE.parent.mkdir(parents=True, exist_ok=True)
-ds.DETECTOR_SETUPS_FILE.write_text(json.dumps(
-    {"setups": {"legacy setup": {"tttr_reading": {"file_type": "SPC-130"}}}, "last_used": "legacy setup"}))
+ds.save_detector_setups(
+    {"setups": {"first setup": {"tttr_reading": {"file_type": "SPC-130"}}}, "last_used": "first setup"})
 from chisurf.emtk.plugins import load_plugin
 app = load_plugin("burst_selection", persist=False)
 names = list(ds.load_detector_setups()["setups"])
-print(json.dumps({"setups": names, "json_left": ds.DETECTOR_SETUPS_FILE.exists(),
+print(json.dumps({"setups": names,
                   "foreign_key": [r for r in records if "FOREIGN KEY" in r]}))
 """
 
 
-def test_burst_selection_opens_on_a_fresh_profile_with_legacy_setups(tmp_path):
+def test_burst_selection_opens_on_a_fresh_profile(tmp_path):
     settings = tmp_path / "settings"
     settings.mkdir()
     env = dict(
@@ -59,6 +57,4 @@ def test_burst_selection_opens_on_a_fresh_profile_with_legacy_setups(tmp_path):
     assert done.returncode == 0, done.stderr[-3000:]
     result = json.loads(done.stdout.strip().splitlines()[-1])
     assert result["foreign_key"] == []
-    assert "legacy setup" in result["setups"]
-    # Imported into MMFDB, so the legacy file is gone.
-    assert result["json_left"] is False
+    assert "first setup" in result["setups"]

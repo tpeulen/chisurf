@@ -1,17 +1,17 @@
 """Native reader settings sections for photon-stream readers: the detector cascade and the ICS ROI.
 
 The TCSPC-TTTR, PCH and image-correlation readers declare a ``custom`` section
-(``tcspc_tttr_detector``, ``pch_detector``, ``ics_detector``) that the Qt
-editor fills with a hand-built widget: *Setup* → *Detector* picks a named
+(``tcspc_tttr_detector``, ``pch_detector``, ``ics_detector``): *Setup* → *Detector* picks a named
 detector of a saved setup, which writes the routing channels, the micro-time
 window and the setup's LUTs onto the reader; *Routine* is the TTTR container
 type and *Routing chs* the channels typed by hand. The image-correlation reader
 adds ``ics_roi``, the pixel rectangle of each frame.
 
-Here the same sections are emtk view specs (choices and value fields) drawn by
+The sections are emtk view specs (choices and value fields) drawn by
 :func:`emtk.view_form.draw_sections` over a small model, registered on the
-reader settings form by :func:`register`. The writes are the Qt widgets' own:
-the reader object is the client-side configuration a later ``dataset.load``
+reader settings form by :func:`register`. The writes go
+to the reader object:
+it is the client-side configuration a later ``dataset.load``
 reads with, so nothing here touches the session.
 """
 
@@ -247,7 +247,7 @@ class DetectorCascade:
         reader.channel_dnl = {int(k): v for k, v in (setup.get("channel_dnl") or {}).items()}
 
     def draw(self, section: dict, model: Any, state: FormState, width: float) -> None:
-        """The cascade as two lines of fields, as the Qt widget's 2 × 2 grid."""
+        """The cascade as two lines of fields."""
         if not self.setups:
             from emtk import im
 

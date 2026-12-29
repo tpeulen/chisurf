@@ -1,4 +1,4 @@
-"""PTO workflows on real instrument data without a Qt host."""
+"""PTO workflows on real instrument data."""
 
 import numpy as np
 import pytest
@@ -75,7 +75,7 @@ def test_state_reload_and_invalid_file(container, tmp_path):
     app.close()
 
 
-def test_native_tool_launch_handoff_and_unported_notice(container):
+def test_native_tool_launch_handoff_and_no_window_notice(container):
     from types import SimpleNamespace
 
     from chisurf.plugins.core.pto_inspector.gui.view_model import PtoInspectorViewModel
@@ -91,9 +91,9 @@ def test_native_tool_launch_handoff_and_unported_notice(container):
     app.tools = [SimpleNamespace(id="test", entrypoints=SimpleNamespace(emtk="test:make_app"))]
     assert app.open_tool() is child
     assert calls == [str(container)]
-    app.tools = [SimpleNamespace(id="legacy", entrypoints=SimpleNamespace(emtk=None))]
+    app.tools = [SimpleNamespace(id="library", entrypoints=SimpleNamespace(emtk=None))]
     assert app.open_tool() is None
-    assert "not been ported" in app.notice
+    assert "has no window" in app.notice
     app.close()
     assert calls[-1] == "closed"
 

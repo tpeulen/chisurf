@@ -3,10 +3,10 @@
 The old ALEX-Suite kept the E histogram, the S histogram and the 2-D E–S map on
 its ``EvsS`` data container, recomputing all three whenever a threshold or a
 correction factor changed. Here they are one pure function over a burst table, so
-the titration analysis, the legacy CSV export and any headless script get the
+the titration analysis, the CSV export and any headless script get the
 same numbers as the interactive ndX view.
 
-Qt-free; the channel columns are recognised with the shared conventions in
+GUI-free; the channel columns are recognised with the shared conventions in
 :mod:`chisurf.core.fluorescence.burst.table` and the corrections applied with
 ``tttrlib.corrected_es``, so nothing about the
 correction algebra is re-implemented here.
@@ -182,7 +182,7 @@ def _sentinel_rows(channels: dict[str, np.ndarray]) -> np.ndarray:
     """Mask of the all-zero placeholder rows of an interleaved ``.bur`` table.
 
     A burst with no photons in any channel and no duration is not a short burst,
-    it is the zero row the legacy layout writes between real ones.
+    it is the zero row a ``.bur`` file writes between real ones.
     """
     zero = np.ones_like(channels["i_dd"], dtype=bool)
     for key in ("i_dd", "i_da", "i_aa", "duration"):

@@ -239,7 +239,7 @@ def test_clearing_same_uid_transform_owner_cannot_retire_committed_peer_node():
     _assert_node(bff.get_session(), committed.get_uid(), committed)
 
 
-def test_general_fcs_declared_inactive_parameters_have_concrete_owner_and_registry():
+def test_general_fcs_declared_inactive_parameters_have_a_concrete_owner():
     """Catalogue restore and publication preserve every inactive preset parameter."""
     from chisurf.core.fitting.fit import Fit
     from chisurf.server.services.parameters import set_parameter_value
@@ -265,8 +265,9 @@ def test_general_fcs_declared_inactive_parameters_have_concrete_owner_and_regist
     assert all(objects[p.unique_identifier] is p for p in declared)
     state = SessionState()
     replace_project(project, owner=state)
+    owned = owned_scientific_objects(state)
     for parameter in state.fits[0].model.get_session_parameters():
-        assert state.registry.get_parameter(parameter.unique_identifier) is parameter
+        assert owned[parameter.unique_identifier] is parameter
     inactive = state.fits[0].model.mdf_physical._D
     peer_owner = SessionState()
     replace_project(project, owner=peer_owner)
@@ -285,17 +286,17 @@ def test_general_fcs_declared_inactive_parameters_have_concrete_owner_and_regist
         if record["uid"] == inactive.unique_identifier
     )["value"] = 124.0
     assert capture_session(state.datasets, state.fits).fits == expected
-    container = state.registry._parameters
-    original_index = dict(container)
+    original_index = owned_scientific_objects(state)
 
     def reject(*args):
+        replaced = owned_scientific_objects(state)
         for parameter in state.fits[0].model.get_session_parameters():
-            assert state.registry.get_parameter(parameter.unique_identifier) is parameter
-        raise RuntimeError("restore inactive preset registry")
+            assert replaced[parameter.unique_identifier] is parameter
+        raise RuntimeError("restore the inactive presets")
 
-    with pytest.raises(RuntimeError, match="restore inactive preset registry"):
+    with pytest.raises(RuntimeError, match="restore the inactive presets"):
         replace_project(project, owner=state, present=reject)
-    assert state.registry._parameters is container
-    assert set(container) == set(original_index)
-    assert all(container[uid] is obj for uid, obj in original_index.items())
+    index = owned_scientific_objects(state)
+    assert set(index) == set(original_index)
+    assert all(index[uid] is obj for uid, obj in original_index.items())
     assert capture_session(state.datasets, state.fits).fits == expected

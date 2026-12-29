@@ -74,7 +74,7 @@ class DeltaMacroTimeFilterSettings:
 
 @dataclass
 class LeeFilterSettings:
-    """Lee-filtered inter-photon-time burst search (the legacy Paris burstwise search).
+    """Lee-filtered inter-photon-time burst search (the burst search of the Paris program).
 
     ``m`` photons on each side of the filter window, ``s0`` and ``threshold`` in ms,
     ``plus_minus`` photons added on each side of a burst. The minimum number of
@@ -172,29 +172,12 @@ class AnalysisSettings:
         Burst search parameters.
     gmm : GMMSettings
         Optional Gaussian mixture model settings.
-    output_formats : list of str
-        Where the bursts go. There are two destinations and they are not a
-        preference: ``"pto"`` puts them into the measurement's own container
-        beside the instrument file, which is ChiSurf's format for photon data,
-        and ``"bur"`` writes the tab-separated legacy companion folder for the
-        external tools that read one. A `.pto` source takes the first; anything
-        else has nowhere to put them and takes the second. An MFD-HDF5 output
-        also existed and is gone — it had one writer, no reader, and a
-        timestamped name that left a new file nobody opened on every re-run.
-    zip_output : bool
-        Whether legacy output folders should be zipped after processing.
-    remove_folder : bool
-        Whether the unzipped legacy output folder should be removed after
-        zipping.
 
     """
 
     photon_filter: PhotonFilterSettings = field(default_factory=PhotonFilterSettings)
     burst_detection: BurstDetectionSettings = field(default_factory=BurstDetectionSettings)
     gmm: GMMSettings = field(default_factory=GMMSettings)
-    output_formats: list[str] = field(default_factory=lambda: ["pto"])
-    zip_output: bool = False
-    remove_folder: bool = False
 
 
 @dataclass
@@ -249,21 +232,18 @@ class AnalysisRequest:
         Detector setup definitions used for burst summary columns (their routing channels; the
         gates are the record's).
     settings : AnalysisSettings
-        Analysis and output settings.
+        Analysis settings.
     output_dir : str, optional
-        Directory for direct output files.
+        Folder the measurement containers are written into; default beside the files.
     container_dirs : dict
         Per input file, the folder its measurement container is written into (the photon
         dataset's analysis container of the project, ``chisurf.core.project.analysis``);
         files not named here get theirs in ``output_dir``, else beside the file.
-    legacy_output : bool
-        If ``True``, write the legacy ``burstwise...`` output folder layout.
-    legacy_output_folder_name : str, optional
-        Override for the legacy output folder name.
+    store : bool
+        Whether the bursts are written into the measurements' containers. ``False`` searches
+        only (:func:`.selection.store_results` can write them afterwards).
     selected_setup : str, optional
         Detector setup label stored in output metadata.
-    legacy_parameters : dict
-        Additional metadata written to legacy ``Info`` files.
     mmfdb : MMFDBContext
         Optional MMFDB archival context.
 
@@ -279,10 +259,8 @@ class AnalysisRequest:
     settings: AnalysisSettings = field(default_factory=AnalysisSettings)
     output_dir: str | None = None
     container_dirs: dict[str, str] = field(default_factory=dict)
-    legacy_output: bool = False
-    legacy_output_folder_name: str | None = None
+    store: bool = True
     selected_setup: str | None = None
-    legacy_parameters: dict[str, Any] = field(default_factory=dict)
     mmfdb: MMFDBContext = field(default_factory=MMFDBContext)
 
 

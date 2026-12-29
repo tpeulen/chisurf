@@ -2,10 +2,8 @@
 
 The maturity flags (`experimental` / `deprecated`) are **manifest-only**:
 `navigation.apply_manifest_flags()` reads
-them from `manifest.json`, and the legacy AST scan in `chisurf.plugins`
-(`_read_plugin_metadata`) reads only `name`, `cli_entrypoint`, `cli_only` and
-`menu_hidden`. A module-level ``deprecated = True`` in a manifest-less plugin is
-therefore dead text that nothing can show.
+them from `manifest.json`. A module-level ``deprecated = True`` is dead text that
+nothing can show.
 
 These tests pin the rule: a flag declared in ``__init__.py`` must be mirrored in
 the plugin's manifest.
@@ -22,7 +20,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 PLUGIN_ROOT = REPO_ROOT / "chisurf" / "plugins"
 
 #: Manifest keys carrying a maturity flag, and the module-level variable holding
-#: its message in the legacy (pre-manifest) form.
+#: its message.
 MATURITY_KEYS = ("deprecated", "experimental")
 
 

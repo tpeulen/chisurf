@@ -1,8 +1,6 @@
 """MMFDB Admin's demo-data action describes and shows its real synthetic table seed.
 
-The retired Qt window populated the packaged synthetic smFRET burst tables after ten
-clicks on its header label; the native app has an explicit *Demo data...* button on the
-Import / Export panel. The confirmation names the packaged tables, declining starts
+The Import / Export panel has a *Demo data...* button. The confirmation names the packaged tables, declining starts
 nothing, the running caption is shown while the call is out, and the result is the
 real 120-row / 63-row seed (replayed: it is computed once against scratch services).
 """

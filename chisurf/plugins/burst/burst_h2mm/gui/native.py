@@ -217,7 +217,6 @@ class H2mmNativeApp(TourTarget, ImApp):
         try:
             from chisurf.plugins.ndxplorer.gui.app import show_table_in_ndx
 
-            # The ndX dock of the emtk shell, else the ndX window of the --qt shell.
             self._ndx_window = show_table_in_ndx(table)
         except Exception as exc:
             self.model.status_text = f"ndX could not be opened: {exc}"
@@ -587,8 +586,8 @@ def receive_settings(app: H2mmNativeApp, payload: dict) -> None:
 def receive_bursts(app: H2mmNativeApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``bursts``): fit the burst run ``payload["folder"]``.
 
-    ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a legacy
-    burst folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it. The
+    ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a burst
+    folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it. The
     detectors become the ones the run was searched with, where it records them.
     """
     from chisurf.plugins.burst.workspace_io import is_burst_source, run_setup

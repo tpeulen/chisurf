@@ -1,6 +1,6 @@
-"""A legacy burstwise folder handed over by the drop is imported into the project: its runs
+"""A burst folder handed over by the drop is imported into the project: its runs
 become children of their photon streams in the Datasets workspace, the containers live in those
-streams' analysis containers, and nothing is written beside the legacy folder."""
+streams' analysis containers, and nothing is written beside the burst folder."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def _converted(app, timeout=60.0):
         app.poll()
 
 
-def test_a_dropped_legacy_folder_is_scanned_and_converted_without_writing_beside_it():
+def test_a_dropped_burst_folder_is_scanned_and_converted_without_writing_beside_it():
     from chisurf.core.api import dataset_objects
     from chisurf.plugins.core.formats.burst_folders.demo import make_demo
 

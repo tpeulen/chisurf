@@ -22,8 +22,8 @@ The convention is the one already used in the sources: ``_`` opens a subscript,
 ``^`` a superscript, each running to the next delimiter, or braces for an
 explicit group (``tau_{D,app}``). A spelled-out Greek letter becomes the letter.
 
-Nothing here imports Qt: the same conversion is needed by the headless
-documentation generator and by the RPC layer, not only by widgets.
+Nothing here imports a GUI: the headless documentation generator and the RPC
+layer need the same conversion.
 """
 
 from __future__ import annotations
@@ -133,7 +133,7 @@ def to_rich(text: str) -> str:
     Returns
     -------
     str
-        An HTML fragment suitable for a rich-text ``QLabel``.
+        An HTML fragment.
 
     Examples
     --------
@@ -153,7 +153,7 @@ def to_rich(text: str) -> str:
         return source
 
     escaped = html.escape(source, quote=False)
-    # Named entities rather than the literal letters: a QLabel renders both, but
+    # Named entities rather than the literal letters:
     # entities survive a trip through a non-UTF-8 aware layer intact.
     lettered = _WORD_RE.sub(
         lambda m: f"&{m.group(0)};" if m.group(0) in GREEK else m.group(0), escaped

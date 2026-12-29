@@ -35,10 +35,7 @@
               "target": "files",
               "options": {
                 "title": "TTTR files (drop files or folders)",
-                "add_folders": true,
-                "guards": [
-                  "tttr_to_pto"
-                ]
+                "add_folders": true
               }
             },
             {

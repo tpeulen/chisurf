@@ -104,43 +104,30 @@ def mean_micro_time_ns(micro_times, indices, ns_per_channel: float) -> float:
 
 
 def write_mti_summary(
-    filename: pathlib.Path, analysis_dir: pathlib.Path, max_macro_time, append: bool = True
-):
+    filename: pathlib.Path, analysis_dir: pathlib.Path, length_s: float, append: bool = True
+) -> None:
+    """Record a photon file and its length in ``Info/<stem>.mti`` of a burst folder.
+
+    One line per file, ``<path><tab><length in milliseconds>``, as the Seidel-lab programs
+    write it: ``c:/data/Split_60_132_tween0p00001-0000.ht3   74860.905977``.
+
+    Parameters
+    ----------
+    filename : pathlib.Path
+        The photon file.
+    analysis_dir : pathlib.Path
+        The burst folder; its ``Info`` folder is created if missing.
+    length_s : float
+        Time of the last photon (s).
+    append : bool
+        Append to the folder's ``.mti`` file if it has one, otherwise write a new one.
     """
-    Creates or appends to an MTI file in the 'Info' folder. If any MTI file exists, appends to it;
-    otherwise, creates a new one based on the given filename.
-
-    Args:
-        filename (pathlib.Path): Path to the original file (e.g., '.ht3').
-        analysis_dir (pathlib.Path): Directory where the 'Info' folder will be created if missing.
-        max_macro_time: The maximum macro time (last photon time) to log.
-        append (bool): If True, appends to the first existing MTI file found, otherwise creates a new file.
-
-    Example:
-        Creates or appends to an MTI file in:
-        c:/analysis_directory/Info/Split_60_132_tween0p00001-0000.mti
-        With entry:
-        c:/data/Split_60_132_tween0p00001-0000.ht3   74860.905977
-    """
-    # Create the 'Info' directory if it doesn't exist
-    parent_directory = analysis_dir / "Info"
-    parent_directory.mkdir(exist_ok=True, parents=True)
-
-    # Search for any existing .mti files in the 'Info' folder
-    existing_mti_files = list(parent_directory.glob("*.mti"))
-
-    # If there are any existing .mti files, append to the first one found
-    if existing_mti_files and append:
-        mti_filename = existing_mti_files[0]
-        mode = "a"
-    else:
-        # If no .mti files are found or append is False, create a new file based on the filename
-        mti_filename = parent_directory / f"{filename.stem}.mti"
-        mode = "w"
-
-    # Write the filename and max_macro_time to the .mti file
-    with open(mti_filename, mode) as mti_file:
-        mti_file.write(f"{filename}\t{max_macro_time:.6f}\n")
+    info = analysis_dir / "Info"
+    info.mkdir(exist_ok=True, parents=True)
+    existing = sorted(info.glob("*.mti")) if append else []
+    target = existing[0] if existing else info / f"{filename.stem}.mti"
+    with open(target, "a" if existing else "w", encoding="utf-8") as mti_file:
+        mti_file.write(f"{filename}\t{length_s * 1e3:.6f}\n")
 
 
 #: Loaded once; the file is the schema authority (see its own header).
@@ -423,8 +410,7 @@ def generate_burst_dataframe(
         Dictionary {det_name: {"chs": [...], "micro_time_ranges": [(mt_start, mt_stop), ...]}}.
     include_interleaved_zeros : bool, optional
         Whether to include interleaved zero rows in the output DataFrame.
-        Default is True for backward compatibility with BUR format.
-        Set to False when saving to HDF5 format where interleaved zeros are not necessary.
+        The ``.bur`` table of a burst folder has them (default); a container has none.
     macro_time_resolution : float, optional
         Macro-time resolution override. If omitted, uses
         ``tttr.header.macro_time_resolution``.
@@ -683,6 +669,7 @@ def _read_burst_analysis_from_container(path: pathlib.Path) -> tuple:
         split_container_path,
     )
     from chisurf.plugins.core.formats.fluorescence.burst_tree import OPERATION, RUN_COLUMN
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.core.formats.staging import open_tttr
 
     container, _run = split_container_path(path)
@@ -711,18 +698,21 @@ def _read_burst_analysis_from_container(path: pathlib.Path) -> tuple:
         )
     df, _provenance = read_run(container, table=names[-1])
 
-    # One container is one measurement, however many vendor files were packed
-    # into it, so every burst points at the same photon stream. Keyed by each
-    # distinct `First File` value so a caller's lookup resolves whichever name
-    # the search recorded.
     set_constant(df, RUN_COLUMN, run_path(container, run))
 
+    # A search of the container numbers the photons of all its files as one stream and names one
+    # file. An imported burst folder names several, and its photon numbers count within each.
     tttr = open_tttr(str(container))
     recorded: set[str] = set()
     if "First File" in column_names(df):
         recorded = {str(v) for v in np.asarray(df["First File"]).tolist()}
-    recorded.add(container.name)
-    return df, {name: tttr for name in recorded}
+    tttrs = {name: tttr for name in recorded | {container.name}}
+    if len(recorded) > 1:
+        with Measurement.open(container, writable=False) as measurement:
+            members = recorded & set(measurement.photon_member_names())
+            sources = {name: measurement.source(name) for name in members}
+        tttrs.update({name: open_tttr(source) for name, source in sources.items()})
+    return df, tttrs
 
 
 def read_burst_analysis(
@@ -999,51 +989,3 @@ def read_bur_with_companions(bur_path, endings=None):
         if fresh:
             df.append_columns(take_columns(extra, fresh))
     return df
-
-
-def write_burst_hdf5(dataframes, path) -> None:
-    """Write one or more burst tables to a single columnar HDF5 file.
-
-    One writer for what used to be three near-identical copies (the burst
-    selection API, the BID-to-analysis converter and the photon-filter wizard),
-    each of which built the same thing by hand: all-empty columns dropped,
-    integers downcast, floats narrowed to ``float32``, and every text column
-    replaced by ``int32`` category codes with the labels kept off to one side in
-    a JSON attribute.
-
-    That last step is what a store does natively — a text column *is* a
-    dictionary and a code array — so the encoding is not built here at all, and
-    the labels stay attached to the column instead of living in an attribute
-    nothing in this tree ever read back. A reader therefore now sees
-    ``First File`` as the file names rather than as integers it has no key for.
-
-    Parameters
-    ----------
-    dataframes : sequence of tttrlib.DataStore
-        Burst summary tables. They are concatenated; an empty sequence writes an
-        empty table rather than failing, which is what a run that selected
-        nothing produces.
-    path : str or pathlib.Path
-        Target ``.h5`` file.
-    """
-    from chisurf.core.datastore import write_table
-
-    combined = concat_stores(list(dataframes))
-    out = new_store()
-    for name in column_names(combined):
-        # A burst table ends in an UNNAMED column -- the trailing separator of
-        # the `.bur` format read as a field. HDF5 cannot name a dataset that,
-        # and nothing can ask for the column anyway.
-        if not name.strip():
-            continue
-        values = np.asarray(combined[name])
-        if values.dtype.kind == "f":
-            # An all-empty column carries nothing and costs a dataset.
-            if not np.isfinite(values).any():
-                continue
-            values = values.astype(np.float32)
-        elif values.dtype.kind in "iu":
-            values = values.astype(np.uint32 if (values >= 0).all() else np.int32)
-        out.add(name, values)
-    out.set_n_rows(row_count(combined))
-    write_table(path, out)

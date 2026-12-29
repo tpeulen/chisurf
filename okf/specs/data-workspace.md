@@ -17,7 +17,7 @@ scripts and the agent need them); in the UI they degrade the UX and go.
 
 1. Measure: **The last allowlist lines.** `python -c "import sys; sys.path.insert(0,'.');
    from test.test_no_input_file_dialogs import allowed_entries; print(len(allowed_entries()))"` — **4**
-   (2026-10-27, from 193): `core/legacy_export/gui/app.py` (dialog, drop) and
+   (2026-10-27, from 193): `core/burst_folder_export/gui/app.py` (dialog, drop) and
    `core/metadata_editor/gui/app.py` (dialog) hold another session's uncommitted edits and wait for it;
    `ndxplorer/gui/app.py` (mmfdb) opens an MMFDB burst selection with its provenance — it goes when the shell's
    *Add from MMFDB…* links burst selections (today photons/images only). The guard also counts `card_shell.open_file`/`open_database` (by call
@@ -28,7 +28,7 @@ scripts and the agent need them); in the UI they degrade the UX and go.
    (`chisurf.tool/<plugin>/1`) come back as setup rows for burst_selection, fusion, H2MM, MLE and the burst FCS
    correlator.
 2. Open: **Hubs.** alex_suite / burst_analysis take their photons and setup from the workspace and hand the
-   later steps a container run (no legacy folder); the hubs still call their own `_to_<role>` adapters
+   later steps a container run (no folder); the hubs still call their own `_to_<role>` adapters
    rather than each step's declared input.
 3. Open: **Setups as input.** `with_setup` is implemented (a `setup` row's address travels as `setup`);
    tttr_audifier, microtime_histogram and tttr_count_rate_analysis declare it. A measurement and a setup
@@ -44,8 +44,8 @@ scripts and the agent need them); in the UI they degrade the UX and go.
 6. Open: **Burst family, on the project model** (§ Burst results live in the project). Migrated (2026-10-26):
    BVA, 2CDE, GS, H2MM (per-photon tables into the run's container), MLE, burst browser, burst FCS
    correlator, burst_selection, burst_background, burst_irf_bg, fret_check, bid_to_analysis,
-   burstwise_import (a dropped legacy burstwise folder is classified `burst_folder` and handed to its
-   `legacy_folder` hand-off), the burst_analysis hub, **burst_fusion** (a run is fused into a new run
+   formats (a dropped burst folder is classified `burst_folder` and handed to its
+   `burst_folder` hand-off), the burst_analysis hub, **burst_fusion** (a run is fused into a new run
    `<run> fused p<thr>` of the same container -- stored as a burst selection, algorithm
    `recurrence_probability`, with `assembly`/`membership` tables and a `fusion groups` companion on
    the source run; legacy folders still fuse to a folder headless), **mfd_prepare**
@@ -216,7 +216,7 @@ tttrlib's `add_sidecar_file` / chisurf's `_mmfdb_sidecar.*` tags map onto it (on
   in `Project.extra["analysis_containers"]`) and writes it back on open (`restore`). It links the
   photons (`raw_data="sidecar"`): the photon dataset itself is linked or embedded by the project's
   own choice. Nothing is written beside the vendor file, and the legacy `bi4_bur/` folder is an
-  explicit export (Legacy Export), never a by-product of a search.
+  explicit export (Burst folder export), never a by-product of a search.
 * **One format, one reader.** The container is written by the existing burst writer
   (`burst_selection.api.io.write_container`, `burst_container.write_per_source`) in exactly the
   format ndX reads; every ChiSurf burst tool reads a run *through* ndX's reader

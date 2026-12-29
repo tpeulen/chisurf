@@ -435,12 +435,12 @@ def test_the_runner_without_an_output_file_writes_nothing(tmp_path, monkeypatch)
     def no_writer(*_args, **_kwargs):
         raise AssertionError("an in-memory run built an RMF writer")
 
-    monkeypatch.setattr(proteinmc, "ProteinMCRmfWriter", no_writer)
+    monkeypatch.setattr(proteinmc, "StructureRmfWriter", no_writer)
     pdb = Path(__file__).resolve().parents[1] / "data/atomic_coordinates/pdb_files/148l.pdb"
     frames = []
     runner = proteinmc.ProteinMCRunner(
         str(pdb),
-        settings={"n_iter": 50, "n_out": 1, "pdbOut": 2},
+        settings={"n_iter": 50, "n_out": 1, "n_written": 2},
         progress_callback=lambda p: frames.append(p.xyz),
     )
     result = runner.run()

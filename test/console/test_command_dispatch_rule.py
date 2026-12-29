@@ -7,11 +7,9 @@ console answered ``NameError: name 'ray' is not defined``. A command *with*
 arguments worked, because `fetch 1f5n` is a syntax error and fell through to the
 command layer -- which is why the failure looked arbitrary rather than total.
 
-These cases were first pinned against the Qt chimol window's console. That
-window was retired (chimol's ``hosts/qt/``, 2026-10-13); the rule lives in
-:mod:`chimol.repl` (the router every toolkit-free host and the terminal REPL
-ask) and the command vocabulary in :class:`chimol.commands.dispatch.ChimolDispatcher`,
-so that is what is driven here -- with no toolkit at all.
+The rule lives in :mod:`chimol.repl` (the router every host and the terminal REPL
+ask) and the command vocabulary in :class:`chimol.commands.dispatch.ChimolDispatcher`;
+that is what is driven here, without a window.
 """
 
 from __future__ import annotations

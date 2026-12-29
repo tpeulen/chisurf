@@ -5,7 +5,7 @@ Every function takes the :class:`~chisurf.plugins.burst.burst_h2mm.core.analysis
 arrays the plots and tables show. With no analysis they return ``None`` (or an empty list): the windows then draw
 an empty-state message, never a placeholder curve (no invented data).
 
-The module is Qt-free and emtk-free so tests can compare its output with the backend directly.
+The module is GUI-free so tests can compare its output with the backend directly.
 """
 
 from __future__ import annotations

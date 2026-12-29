@@ -21,7 +21,7 @@ NUM_W, DUR_W, LASER_W, START_W = 36.0, 110.0, 56.0, 86.0
 MAX_DURATION = 60_000_000
 
 
-# Qt key codes as delivered by the host (emtk.keys uses the same numbers)
+# Key codes as delivered by the host (the numbers of emtk.keys)
 K_LEFT, K_UP, K_RIGHT, K_DOWN = 0x01000012, 0x01000013, 0x01000014, 0x01000015
 K_TAB, K_BACKTAB, K_BACKSPACE, K_RETURN, K_ENTER = (
     0x01000001,

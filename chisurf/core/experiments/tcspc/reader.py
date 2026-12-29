@@ -150,12 +150,10 @@ class TCSPCReader(ExperimentReader):
         dt: typing.Optional[float] = None,
         rep_rate: typing.Optional[float] = None,
         is_vv_vh: bool = False,
-        mode: str = "vm",
         g_factor: typing.Optional[float] = None,
         l1: typing.Optional[float] = None,
         l2: typing.Optional[float] = None,
         rebin: typing.Tuple[int, int] = (1, 1),
-        matrix_columns: typing.Tuple[int, ...] = (0, 1),
         skiprows: int = 8,
         polarization: str = "vm",
         use_header: bool = True,
@@ -186,8 +184,6 @@ class TCSPCReader(ExperimentReader):
             Repetition rate in MHz
         is_vv_vh : bool, optional
             Whether the file is in VV/VH format
-        mode : str, optional
-            Polarization mode. Use 'vv/vh' for stacked VV,VH decay files
         g_factor : float, optional
             G-factor for anisotropy calculations
         l1 : float, optional
@@ -196,12 +192,10 @@ class TCSPCReader(ExperimentReader):
             Polarization correction factor l2
         rebin : tuple of int, optional
             Rebinning factors for x and y axes
-        matrix_columns : tuple of int, optional
-            Columns to use from the data matrix
         skiprows : int, optional
             Number of rows to skip at the beginning of the file
         polarization : str, optional
-            Polarization mode (alias for mode parameter)
+            Polarization mode. Use 'vv/vh' for stacked VV,VH decay files
         use_header : bool, optional
             Whether to use the header in the file
         fit_area : float, optional
@@ -254,23 +248,20 @@ class TCSPCReader(ExperimentReader):
             fit_start_fraction = chisurf.core.settings.tcspc["fit_start_fraction"]
         self.dt = dt
         self.excitation_repetition_rate = rep_rate
-        # ``dt_scaled`` mirrors the legacy "dt[ns]" checkbox: when True the
+        # ``dt_scaled`` mirrors the "dt[ns]" checkbox: when True the
         # per-channel ``dt`` is multiplied by the y-rebin factor at read time.
         # Setting ``is_vv_vh`` updates ``use_header``/``dt_scaled`` (see setter),
         # so initialise the backing field before the explicit ``use_header``.
         self.dt_scaled = bool(is_vv_vh)
         self._is_vv_vh = bool(is_vv_vh)
-        # Use mode parameter, but allow polarization as alias for backward compatibility
-        self.polarization = mode if mode != "vm" else polarization
+        self.polarization = polarization
         self.g_factor = self._safe_float(g_factor, calibration_defaults["g_factor"])
         self.l1 = self._safe_float(l1, calibration_defaults["l1"])
         self.l2 = self._safe_float(l2, calibration_defaults["l2"])
         self.rep_rate = rep_rate
         self.rebin = rebin
-        self.matrix_columns = matrix_columns
         self.skiprows = skiprows
         self.use_header = use_header
-        self.matrix_columns = matrix_columns
         # The declaration edits these reader-owned column selections directly.
         self.col_x = 0
         self.col_y = 1
@@ -318,7 +309,7 @@ class TCSPCReader(ExperimentReader):
     def is_vv_vh(self) -> bool:
         """Whether the file is a stacked VV/VH decay file.
 
-        Toggling this mirrors the legacy UI coupling: a VV/VH file has no header
+        Toggling this couples the settings: a VV/VH file has no header
         row (``use_header = False``) and uses the rebin-scaled ``dt``.
         """
         return self._is_vv_vh
@@ -328,22 +319,6 @@ class TCSPCReader(ExperimentReader):
         self._is_vv_vh = bool(value)
         self.use_header = not bool(value)
         self.dt_scaled = bool(value)
-
-    @property
-    def matrix_columns_str(self) -> str:
-        """Space-separated column indices; mirrors ``matrix_columns``."""
-        cols = getattr(self, "matrix_columns", ()) or ()
-        try:
-            return " ".join(str(int(c)) for c in cols)
-        except Exception:
-            return ""
-
-    @matrix_columns_str.setter
-    def matrix_columns_str(self, value: str) -> None:
-        try:
-            self.matrix_columns = tuple(int(p) for p in str(value).split() if p.strip())
-        except Exception:
-            self.matrix_columns = ()
 
     @property
     def rebin_x_key(self) -> str:
@@ -379,7 +354,7 @@ class TCSPCReader(ExperimentReader):
     def autofitrange(self, data, **kwargs) -> typing.Tuple[int, int]:
         """Determine the default fit range for TCSPC data.
 
-        Delegates to :func:`chisurf.core.fluorescence.tcspc.initial_fit_range`.
+        Delegates to :func:`chisurf.core.fluorescence.tcspc.get_analysis_range`.
 
         Parameters
         ----------
@@ -391,7 +366,7 @@ class TCSPCReader(ExperimentReader):
         tuple of int
             ``(start, stop)`` indices for the fit region.
         """
-        return chisurf.core.fluorescence.tcspc.initial_fit_range(
+        return chisurf.core.fluorescence.tcspc.get_analysis_range(
             data.y,
             self.fit_count_threshold,
             self.fit_area,
@@ -490,19 +465,12 @@ class TCSPCReader(ExperimentReader):
 
         data_group: chisurf.core.data.DataGroup
         if reading_routine in {"csv", "fwf"}:
-            # Columns come from the generic CSV parameters (col_x/col_y) when
-            # available, falling back to the historical ``matrix_columns``.
-            mc = self.matrix_columns
-            col_x = getattr(self, "col_x", None)
-            col_y = getattr(self, "col_y", None)
-            if col_x is not None and col_y is not None:
-                mc = (int(col_x), int(col_y))
             data_group = tcspc_io.read_tcspc_csv(
                 filename=filename,
                 skiprows=self.skiprows,
                 rebin=self.rebin,
                 dt=self.effective_dt,
-                matrix_columns=mc,
+                matrix_columns=(int(self.col_x), int(self.col_y)),
                 use_header=self.use_header,
                 is_vv_vh=self.is_vv_vh,
                 polarization=self.polarization,

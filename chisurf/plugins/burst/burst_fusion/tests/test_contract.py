@@ -120,17 +120,16 @@ def test_analyze_over_rpc_returns_the_curve_json_shape(tmp_path):
     assert json.loads(json.dumps(response))["statistics"]["n_bursts_after"] > 0
 
 
-def test_fuse_over_rpc_writes_a_folder(tmp_path):
+def test_fuse_over_rpc_writes_a_run(tmp_path):
     from chisurf.plugins.burst.burst_fusion.demo import make_demo, read_demo
 
     demo = read_demo(make_demo(tmp_path / "demo"))
     response = services.fuse_handler(
         analysis_folder=demo["folder"],
         settings={"threshold": 0.7},
-        output_folder=str(tmp_path / "fused"),
     )
     assert response["status"] == "ok", response.get("error")
-    assert (pathlib.Path(response["output_folder"]) / "bi4_bur").is_dir()
+    assert response["runs"] == [demo["folder"] + " fused p0.70"] == [response["output_folder"]]
     assert response["tau_used_s"] > 0
     assert json.loads(json.dumps(response))["per_measurement"]
 

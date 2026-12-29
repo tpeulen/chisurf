@@ -23,7 +23,7 @@ the junction tree       :func:`junction_tree_view` — cliques and the
 ======================  ==============================================
 
 Everything here returns plain dataclasses carrying coordinates, weights and
-labels. Nothing imports Qt or a plotting library, so the layout is testable
+labels. Nothing imports a plotting library, so the layout is testable
 headlessly and the same description can be drawn by any front end.
 
 Notes

@@ -1,9 +1,7 @@
 """Notes under a plot, drawn in emtk: a legend, findings, a small table.
 
-The posterior pages wrote these as Qt rich text (``<span style='color:#888'>``,
-``<b>``, ``<table>``) in a ``QLabel``. Here a note is data -- a list of
-:class:`Line` and :class:`Table` -- so a test reads what the page says without
-parsing HTML, and the surface draws it without a Qt widget.
+A note is data -- a list of :class:`Line` and :class:`Table` -- so a test reads
+what the page says, and the surface draws it.
 """
 
 from __future__ import annotations

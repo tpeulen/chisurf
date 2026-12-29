@@ -1,9 +1,8 @@
 """A fit window's right-click *Export image…* / *Export data as CSV…* write the panel, without Qt.
 
-The menu once called a Qt wrapper's file dialog, which a toolkit-free plot does not have, and
-the two entries raised ``AttributeError``. They ask with emtk's save dialog and write through
-the plot's own exporters (:class:`chisurf.emtk.fit_pages.pages.native.Panel`; the image on
-emtk's CPU rasteriser). Run in a fresh interpreter, so Qt staying unloaded is measured.
+The two entries ask with emtk's save dialog and write through the plot's own exporters
+(:class:`chisurf.emtk.fit_pages.pages.native.Panel`; the image on emtk's CPU rasteriser). Run in
+a fresh interpreter, so Qt staying unloaded is measured.
 """
 
 from __future__ import annotations

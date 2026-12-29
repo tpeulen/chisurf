@@ -4,7 +4,6 @@ import importlib
 import logging
 import os
 import pathlib
-import re
 from contextlib import nullcontext
 from typing import Any, Protocol
 
@@ -17,7 +16,6 @@ from chisurf.core.plugin.discovery import PackageResolver
 from chisurf.core.plugin.manifest import (
     PluginManifest,
     load_manifest,
-    validate_manifest,
 )
 
 _log = logging.getLogger(__name__)
@@ -41,17 +39,11 @@ class _DefaultLoader:
 
 
 class PluginRegistry:
-    """Discovers and manages plugins from ``manifest.json`` files.
-
-    Supports both the new ``manifest.json`` format and the legacy AST-based
-    metadata parsing from ``__init__.py`` as fallback.
-
-    """
+    """Discovers and manages plugins from their ``manifest.json`` files."""
 
     def __init__(self, loader: _EntrypointLoader | None = None):
         self._loader = loader or _DefaultLoader()
         self._manifests: dict[str, PluginManifest] = {}
-        self._legacy_plugins: list[dict[str, Any]] = []
         self._dependency_report: DependencyReport | None = None
 
     # ── discovery ──────────────────────────────────────────────────
@@ -80,7 +72,6 @@ class PluginRegistry:
         importlib.invalidate_caches()
         packages = PackageResolver(search_paths)
         manifests: list[PluginManifest] = []
-        legacy_plugins: list[dict[str, Any]] = []
         seen_dirs: set[pathlib.Path] = set()
         seen_ids: dict[str, pathlib.Path] = {}
         seen_modules: dict[tuple[str, ...], pathlib.Path] = {}
@@ -88,13 +79,20 @@ class PluginRegistry:
         for base_path in search_paths:
             if not base_path.exists():
                 continue
-            for plugin_dir, module_parts in _package_dirs(base_path):
+            found = _package_dirs(base_path)
+            for plugin_dir in _packages_without_manifest(found):
+                _log.warning(
+                    "Plugin folder %s has no manifest.json and is not loaded. The file names "
+                    "the plugin's id, version and entry points.",
+                    plugin_dir,
+                )
+            for plugin_dir, module_parts in found:
                 resolved = plugin_dir.resolve()
                 if resolved in seen_dirs:
                     continue
                 seen_dirs.add(resolved)
 
-                # Import identity exists even when metadata is absent or legacy.
+                # Import identity exists even when the manifest is absent or invalid.
                 if module_parts:
                     preferred = packages.preferred_directory(module_parts)
                     if preferred != resolved:
@@ -115,43 +113,19 @@ class PluginRegistry:
                     continue
                 seen_modules[module_parts] = plugin_dir
 
-                # Prefer manifest.json over legacy metadata
-                manifest_path = plugin_dir / "manifest.json"
-                manifest = load_manifest(manifest_path)
-
-                if manifest is not None:
-                    if manifest.id in seen_ids:
-                        _log.warning(
-                            "Duplicate plugin id %r at %s ignored; using %s",
-                            manifest.id,
-                            plugin_dir,
-                            seen_ids[manifest.id],
-                        )
-                        continue
-                    seen_ids[manifest.id] = plugin_dir
-                    manifests.append(manifest)
-                else:
-                    if manifest_path.exists():
-                        try:
-                            import json
-
-                            data = json.loads(manifest_path.read_text(encoding="utf-8"))
-                            errors = validate_manifest(data)
-                            if errors:
-                                _log.warning(
-                                    "Manifest %s has validation errors: %s",
-                                    manifest_path,
-                                    errors,
-                                )
-                        except Exception:
-                            _log.warning(
-                                "Manifest %s is unparseable; falling back to legacy",
-                                manifest_path,
-                            )
-                    # Legacy fallback: parse __init__.py AST
-                    legacy = _read_legacy_metadata(plugin_dir)
-                    if legacy is not None:
-                        legacy_plugins.append(legacy)
+                manifest = load_manifest(plugin_dir / "manifest.json")
+                if manifest is None:  # no plugin, or one load_manifest has warned about
+                    continue
+                if manifest.id in seen_ids:
+                    _log.warning(
+                        "Duplicate plugin id %r at %s ignored; using %s",
+                        manifest.id,
+                        plugin_dir,
+                        seen_ids[manifest.id],
+                    )
+                    continue
+                seen_ids[manifest.id] = plugin_dir
+                manifests.append(manifest)
 
         # Ordering happens once, here: ``_manifests`` is what register_services,
         # register_cli and the operation index all iterate, so
@@ -161,13 +135,7 @@ class PluginRegistry:
         log_problems(report)
         self._dependency_report = report
         self._manifests = {m.id: m for m in manifests}
-        self._legacy_plugins = legacy_plugins
         return manifests
-
-    @property
-    def dependency_report(self) -> DependencyReport | None:
-        """The resolution produced by the last :meth:`discover` call."""
-        return self._dependency_report
 
     def get_manifest(self, plugin_id: str) -> PluginManifest | None:
         """Return the manifest for a given plugin ID."""
@@ -319,32 +287,18 @@ def _package_dirs(base_path: pathlib.Path) -> list[tuple[pathlib.Path, tuple[str
     return [(base_path.joinpath(*parts), parts) for parts in found]
 
 
-#: A legacy plugin assigns ``name``; a file without the word cannot be one.
-_NAMES_ITSELF = re.compile(rb"\bname\b")
+def _packages_without_manifest(
+    found: list[tuple[pathlib.Path, tuple[str, ...]]],
+) -> list[pathlib.Path]:
+    """The top-level packages of :func:`_package_dirs`' *found* that hold no manifest at any depth.
 
-
-def _read_legacy_metadata(plugin_dir: pathlib.Path) -> dict[str, Any] | None:
-    """Read legacy plugin metadata from ``__init__.py`` AST."""
-    try:
-        from chisurf.plugins import _read_plugin_metadata
-
-        init_py = plugin_dir / "__init__.py"
-        if not _NAMES_ITSELF.search(init_py.read_bytes()):
-            return None
-        name, description, cli_entrypoint, cli_only, menu_hidden = _read_plugin_metadata(init_py)
-        if not name:
-            return None
-        return {
-            "id": plugin_dir.name,
-            "display_name": name,
-            "description": description,
-            "cli_entrypoint": cli_entrypoint,
-            "cli_only": cli_only,
-            "menu_hidden": menu_hidden,
-            "package_dir": plugin_dir,
-        }
-    except Exception:
-        return None
+    A package folder in a plugin directory is a plugin or a group of plugins; one without a
+    single manifest is a plugin that cannot be offered.
+    """
+    with_manifest = {
+        parts[0] for path, parts in found if parts and (path / "manifest.json").exists()
+    }
+    return [path for path, parts in found if len(parts) == 1 and parts[0] not in with_manifest]
 
 
 def _action_unavailable() -> str:

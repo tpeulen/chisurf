@@ -367,7 +367,7 @@ def test_a_shutter_checkbox_opens_and_closes_it(tmp_path):
     try:
         assert model.connect_shutters(SIM_SHUTTERS)
         ui = Driver(app, (1500, 1100))
-        app.focus_dock("shutters")
+        app.focus_dock("laser")
         ui.draw(4)
         # the form is generated from the box's schema: a checkbox per shutter, read-only state
         assert "Excitation" in ui.strings() and "Detector 1" in ui.strings()

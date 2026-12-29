@@ -26,8 +26,6 @@ worse than the start.
 parameters with chi2 as the cost; :mod:`chisurf.core.fitting.support_plane` is
 the other, different thing — a *one*-parameter profile scan for confidence
 intervals, not a search for a starting point.
-
-Qt-free and headless.
 """
 
 from __future__ import annotations

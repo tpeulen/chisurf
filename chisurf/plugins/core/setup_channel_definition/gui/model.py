@@ -1,4 +1,4 @@
-"""Qt-free settings of the Setup: Channel Definition tool.
+"""GUI-free settings of the Setup: Channel Definition tool.
 
 The page is the shared :class:`chisurf.emtk.channel_definition.ChannelDefinitionWidget`; the state of its Setup
 row (Save, Rename, Delete, Public, Calibration and their prompts) is :class:`~chisurf.emtk.channel_setup_bar.SetupToolbar`,

@@ -34,7 +34,6 @@ columns are shown.
 | **Experiment** | Which experiment offers it — TCSPC, FCS, PDA and so on. |
 | **Status** | `enabled` or `disabled`. |
 | **Spec** | `ok` when the model declares a view spec that resolves, `missing file` when it declares one that is not there, `none` when it declares none. |
-| **Parameter UI** | `spec-driven`: the parameter panel is built from that spec. |
 | **Shared** | Other experiments offering a model of the same name. |
 
 Under the table, **Show disabled models** hides or shows the switched-off rows,
@@ -90,11 +89,10 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Disabled | `selected_disabled` | bool |  | Keep this model out of the model drop-down. It is not removed; nothing else changes. |
+| Disabled | `selected_disabled` | bool |  | Keep this model out of the model drop-down. It is not removed; nothing else changes. Matches on the display name, so a shared name switches off every experiment offering it. |
 
 ## Source
 
 - Plugin package: `chisurf/plugins/core/model_manager/`
 - Manifest: {src}`chisurf/plugins/core/model_manager/manifest.json`
 - UI spec: {src}`chisurf/plugins/core/model_manager/gui/models.view.json`
-- UI spec: {src}`chisurf/plugins/core/model_manager/gui/models_emtk.view.json`

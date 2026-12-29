@@ -63,15 +63,7 @@ def write_ptu(path: Path, micro: np.ndarray, seed_ticks: int = 100) -> Path:
 def inputs(tmp_path_factory, hermetic_env):
     """The demo burst table plus a measured IRF file and a measured background file beside its raw data."""
     folder = tmp_path_factory.mktemp("mle_inputs")
-    bur = Path(demo.make_demo(folder / "demo"))
-    # pto-first: pack the demo's photons and its burst table as one container --
-    # the .bur stays on disk for parity checks, the app gets the container.
-    from chisurf.plugins.burst.burst_selection.api.io import write_container
-    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
-
-    bur = Path(
-        write_container(bur.parents[2] / "synthetic_mle.ptu", read_bur_file(bur), run="demo")
-    )
+    bur = Path(demo.make_demo(folder / "demo")).parent
     rng = np.random.default_rng(7)
     irf = np.clip(np.rint(rng.normal(20.0, 2.0, 40000)), 0, demo.CHANNELS - 1)
     bg = rng.integers(0, demo.CHANNELS, 20000)

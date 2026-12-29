@@ -188,7 +188,7 @@ class ResidualNode(_ObjectiveBase):
     The optimiser writes the trial vector into this node's input ports,
     calls ``update()``, and reads the objective's residuals. Everything in between -- setting the
     model's parameters, evaluating it, forming the weighted residual --
-    happens in one Python call instead of the several the old loop made.
+    happens in one Python call.
 
     The residual length must not depend on the parameters; the C++ side
     refuses a vector that changes size, because Levenberg-Marquardt has
@@ -732,8 +732,6 @@ def _fcs_mdf_producer(fit, model):
 
     Returns ``(node, output_port, carried)`` or ``None``.
     """
-    if not hasattr(_bff, "FCSMdfCurve"):
-        return None  # an older build; the director path still fits
     try:
         from chisurf.core.models.fcs.mdf import MdfFCSModel
     except Exception:  # pragma: no cover
@@ -848,8 +846,6 @@ def _fcs_kinetics_full_producer(fit, model):
 
     Returns ``(node, output_port, carried)`` or ``None``.
     """
-    if not hasattr(_bff, "FCSSaturationCurve"):
-        return None  # an older build; the director path still fits
     sat = model.saturation
     tau_ms = np.ascontiguousarray(np.asarray(fit.data.x, dtype=np.float64).ravel())
     if tau_ms.size == 0:
@@ -915,9 +911,7 @@ def _publish_curve(m, model, x) -> bool:
     because MINPACK's last evaluation is not guaranteed at the solution and
     the covariance step perturbed the ports -- so the ports are set to the
     solution once, the node re-evaluated **in C++**, and the curve and the
-    autoscaled amplitude read off. That replaces the one remaining Python
-    ``update_model()`` of a decay fit (233 us of 2.26 ms TCSPC, 554 us of
-    6.21 ms FRET).
+    autoscaled amplitude read off, without a Python ``update_model()``.
 
     ``n0`` is the trap this function must not fall into: the autoscaled
     amplitude is *computed by the evaluation*, so publishing the curve
@@ -1099,33 +1093,6 @@ def _normalize_noise(name: str) -> str:
 
     return normalize_noise_model(name)
 
-
-#: Amplitude below which a decay species is not worth reconvolving, relative
-#: to the largest amplitude in the spectrum.
-#:
-#: Measured on a FRET decay over the 96-point distance axis (a Gaussian at
-#: 45 A with sigma 6, one donor lifetime, 20% donor-only), against the
-#: unpruned curve:
-#:
-#: ==========  =======  ==============================  ==============
-#: threshold   species  max abs. curve change / peak    decay node
-#: ==========  =======  ==============================  ==============
-#: 0 (exact)   97       0                               194 us
-#: ``1e-14``   53       1.0e-15                         108 us
-#: ``1e-12``   44       5.2e-14                         90 us
-#: ``1e-10``   37       2.0e-11                         --
-#: ``1e-6``    26       2.1e-7                          --
-#: ==========  =======  ==============================  ==============
-#:
-#: ``1e-14`` is chosen because the change it makes to the curve is **smaller
-#: than the change from summing the same species in a different order** --
-#: it is not a trade of accuracy for speed, it is declining to compute terms
-#: that double precision cannot represent the contribution of. The looser
-#: values are real trades and are deliberately not taken.
-#:
-#: A plain multi-exponential is unaffected: it has one species per fitted
-#: lifetime and they all carry weight.
-AMPLITUDE_THRESHOLD = 1e-14
 
 #: MINPACK's `info` values that mean the fit converged.
 _SUCCESS = (1, 2, 3, 4)

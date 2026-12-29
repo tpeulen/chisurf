@@ -8,15 +8,12 @@ sensitized-emission FRET needs to *invert* it to recover true fluorophore
 signals, and phasor-FLIM spectral unmixing solves the same constrained inverse.
 
 **The definition and the algebra live in bff** (``IMP.bff.PhotophysicsCrosstalkMatrix`` and
-the ``crosstalk_*`` kernels, from ``IMP/bff/spectroscopy/PhotophysicsCrosstalkMatrix.h``) — owner,
-2026-09-04: the excitation and emission crosstalk matrix definition must be in
-bff, not in chisurf, per the compute/display line. This module is the Qt-free
+the ``crosstalk_*`` kernels, from ``IMP/bff/spectroscopy/PhotophysicsCrosstalkMatrix.h``). This module is the
 numpy *adapter* those consumers share: it converts payloads and ``(n, ...)``
 arrays across the boundary and reshapes the results; it owns no arithmetic.
 The scalar three-cube correction (:func:`correct_three_cube`) is tttrlib's
 (``SpectralCrosstalk``, A/B-validated there against the Hellenkamp 2018
-formulas and FRETBursts); this module forwards to it — the duplication
-register's "one implementation per algorithm".
+formulas and FRETBursts); this module forwards to it.
 
 Conventions
 -----------

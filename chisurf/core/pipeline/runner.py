@@ -54,11 +54,6 @@ class PipelineRun:
     def outputs(self, node_name: str) -> list[str]:
         return self.node_outputs.get(node_name, [])
 
-    @property
-    def final_artifacts(self) -> list[str]:
-        """Artifacts produced by sink nodes (those flattened across all outputs)."""
-        return [aid for ids in self.node_outputs.values() for aid in ids]
-
 
 def _sources(pipeline: Pipeline, node: PipelineNode, external: list, made: Mapping) -> list[Any]:
     """The artifacts of *node* in the order of its input ports.

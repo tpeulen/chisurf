@@ -1,4 +1,4 @@
-"""Qt-free orchestration behind the Gopich-Szabo plugin.
+"""GUI-free orchestration behind the Gopich-Szabo plugin.
 
 Turns burst tables and TTTR files into :class:`PhotonBursts`, runs the fit, the
 transition-time scan and the H2MM cross-check, and packages the result for the
@@ -100,7 +100,7 @@ def load_photons(
     ----------
     bur_paths : sequence of path-like
         One burst run of a measurement container (``m000.pto/<run>``, as the Datasets workspace
-        hands it over), or legacy ``.bur`` burst tables.
+        hands it over), or the ``.bur`` tables of a burst folder.
     data_dir : path-like
         Directory the ``First File`` entries resolve against.
     streams : sequence, optional

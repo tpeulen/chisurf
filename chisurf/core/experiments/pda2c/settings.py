@@ -5,8 +5,7 @@ owns no state of its own that matters: every write lands on the reader at once
 (``channels``, ``micro_time_ranges``, ``reading_routine``, ``tw_configs``,
 ``minimum_time_window_length``, ``files``, ...), so a form rebuilt after a
 colour-count change, or a second form over the same reader, shows what the
-reader will read with. The Qt panel and the emtk form both bind it; neither
-holds the logic.
+reader will read with. The form binds it and holds no logic.
 
 Row fields are named by position -- ``detector_0``, ``channels_0``,
 ``window_0``, ... -- because how many rows exist is the colour-count setting:

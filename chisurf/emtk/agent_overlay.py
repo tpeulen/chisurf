@@ -14,10 +14,8 @@ from typing import Any
 # Agent cursor color: recognizable blue outline
 AGENT_CURSOR_COLOR = (0.28, 0.52, 0.95, 0.85)
 
-# Highlight colors by action category
+# Highlight color of what the agent points at
 HIGHLIGHT_READ = (0.25, 0.55, 0.95, 0.45)
-HIGHLIGHT_WRITE = (0.22, 0.75, 0.38, 0.45)
-HIGHLIGHT_FIT = (0.95, 0.58, 0.18, 0.45)
 
 
 def lerp(a: float, b: float, t: float) -> float:
@@ -58,10 +56,6 @@ class AgentOverlay:
         if callable(wake):
             wake()
 
-    def hide_cursor(self) -> None:
-        """Hide the agent cursor."""
-        self._cursor_visible = False
-
     def highlight(
         self,
         widget_id: str,
@@ -81,11 +75,6 @@ class AgentOverlay:
         wake = getattr(self.shell, "request_frame", None)
         if callable(wake):
             wake()
-
-    def clear_progress(self) -> None:
-        """Clear and hide the progress panel."""
-        self._progress_steps = []
-        self._progress_visible = False
 
     def draw(self, painter: Any, dt: float = 0.016) -> None:
         """Render active overlays. Called from the shell draw loop."""

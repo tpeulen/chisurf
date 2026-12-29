@@ -103,7 +103,7 @@ class BurstIrfBackgroundGui:
         self.form_state = FormState()
         spec = load_view_spec(str(Path(__file__).parent / "irf_bg.view.json"))
         self._fields = self._leaf_sections(spec["sections"][0])
-        table = load_view_spec(str(Path(__file__).parent / "irf_bg_results_emtk.view.json"))
+        table = load_view_spec(str(Path(__file__).parent / "irf_bg_results.view.json"))
         self.results_section = table["sections"][0]
         self.tour = EmTkGuidedTour(
             steps=guide_resource,

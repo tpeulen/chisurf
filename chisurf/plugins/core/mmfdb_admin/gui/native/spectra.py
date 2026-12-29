@@ -1,6 +1,6 @@
-"""The Spectra panel (optical-component curation) and its Find Duplicates dialog (Qt-free).
+"""The Spectra panel (optical-component curation) and its Find Duplicates dialog (GUI-free).
 
-The model behind the Qt ``OpticalComponentDock``: the component types of
+The component types of
 ``optical_components/components.json`` (fluorophores, filters, dichroics,
 detectors, light sources), a filterable table with a status column coloured by
 value, the selected component's read-only detail form (the type's own
@@ -22,7 +22,7 @@ from .dialogs import ConfirmDialog, Dialog, MessageDialog, ProgressDialog
 
 HERE = Path(__file__).resolve().parents[1] / "optical_components"
 
-#: Seconds after the last key before a search-as-you-type runs (the Qt dock's timer).
+#: Seconds after the last key before a search-as-you-type runs.
 SEARCH_DELAY = 0.3
 
 #: What a cancelled duplicate search returns (``None`` means "no probes").
@@ -40,7 +40,7 @@ PROPERTY_MAP = {
     "diffusion_coefficient": "d25",
 }
 
-#: Background of a status cell, by value (the Qt colours).
+#: Background of a status cell, by value.
 STATUS_COLOURS = {
     "approved": "#d6f5dc",
     "rejected": "#ffdcdc",
@@ -96,7 +96,7 @@ class SpectraPanel(Panel):
         self.components = load_components()
         self.component = self.components[0]["key"]
         self.search = ""
-        #: Search while typing (the Qt dock's "Auto"); off: Enter searches.
+        #: Search while typing ("Auto"); off: Enter searches.
         self.auto_search = True
         self._search_due: float | None = None
         #: The rows selected in the table (``selection_attr``), for the row menu.

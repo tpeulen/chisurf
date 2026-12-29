@@ -107,8 +107,9 @@ their algorithm (`recurrence_probability`), their settings and their parent edge
 the source search record — so every reader takes them as a run. The **source** run
 gains an optional `fusion groups` table giving each original burst its fused-burst
 number, so the grouping can be inspected or gated on where the original bursts
-live. (A burst folder of an older program given to the command `csc burst-fusion fuse`
-is still fused into a new folder beside it.)
+live. The command `csc burst-fusion fuse` also takes a burst folder: it stores the
+bursts of the folder as a run in the container beside each photon file, and the
+fused bursts as a second run.
 
 ## Where it sits
 
@@ -189,16 +190,16 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Lag to | `tau_max_ms` | float | 1.0 … 100000.0 (step 100.0) | Longest lag evaluated. A threshold the curve never falls below inside this range leaves the window unresolved. |
 | Lag bins | `n_bins` | int | 5 … 500 (step 5) | Logarithmic lag bins between the shortest and longest lag. |
 | Min pairs/bin | `min_pairs` | int | 0 … 1000 (step 1) | Burst pairs a lag bin needs before it may end the fusion window. Stops a hole in sparse statistics reading as a confident 'different molecule'. |
-| Pool files | `pool_measurements` | bool |  | Estimate one curve from every measurement of the folder (lags always stay inside a measurement). A single short file rarely has enough burst pairs on its own. |
-| Record grouping | `write_source_companion` | bool |  | Write an fg4 companion beside the original bursts giving each one its fused-burst number, so the grouping can be inspected or gated on there. |
+| Pool files | `pool_measurements` | bool |  | Estimate one curve from all measurements (lags always stay inside a measurement). A single short file rarely has enough burst pairs on its own. |
+| Record grouping | `write_source_companion` | bool |  | Store the number of its fused burst for each original burst, as a table of the original run, to color or select the original bursts by it. |
 
 ## JSON-RPC methods
 
 | Method | Long-running | Summary |
 | --- | --- | --- |
-| `burst_fusion.jobs.analyze` | yes | Estimate the same-molecule probability of a burst run (or legacy folder) and report what a threshold would fuse. |
-| `burst_fusion.jobs.fuse` | yes | Write the fused bursts as a new run of the same container (a legacy folder: a new folder). |
-| `burst_fusion.workflow.prepare` | no | Resolve the burst folder and detector definition from a burst workflow context. |
+| `burst_fusion.jobs.analyze` | yes | Estimate the same-molecule probability of a burst run (or burst folder) and report what a threshold would fuse. |
+| `burst_fusion.jobs.fuse` | yes | Write the fused bursts as a new run of the same container (of a burst folder: the container beside each photon file). |
+| `burst_fusion.workflow.prepare` | no | Resolve the burst run and detector definition from a burst workflow context. |
 | `burst_fusion.contract.describe` | no | Return the burst-fusion workflow contract (methods, payloads, side effects). |
 
 ## Source

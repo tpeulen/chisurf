@@ -60,4 +60,4 @@ This plugin's window is an EMTK app without declarative parameter sections: its 
 
 - Plugin package: `chisurf/plugins/core/tttr_to_pto/`
 - Manifest: {src}`chisurf/plugins/core/tttr_to_pto/manifest.json`
-- UI spec: {src}`chisurf/plugins/core/tttr_to_pto/gui/tttr_to_pto_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/core/tttr_to_pto/gui/tttr_to_pto.view.json`

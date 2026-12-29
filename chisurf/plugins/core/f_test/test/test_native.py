@@ -1,4 +1,4 @@
-"""Native calculator preserves statistics, fit loading and Qt-free launch."""
+"""Native calculator preserves statistics, fit loading and GUI-free launch."""
 
 import subprocess
 import sys

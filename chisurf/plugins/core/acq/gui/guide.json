@@ -8,8 +8,7 @@
       "title": "Load the example",
       "text": "Point mode (the default) measures single molecules at one spot. The example: two populations with FRET efficiencies of 0.25 and 0.75 at a stoichiometry of 0.5, and some molecules with only one dye, measured with PIE.",
       "target": {
-        "name": "load_example",
-        "action": "Load example"
+        "name": "load_example"
       },
       "await": {
         "hint": "Press <b>Load example</b>."
@@ -19,16 +18,14 @@
       "title": "Point or Image",
       "text": "The list in the bar on top chooses a single-molecule measurement at one spot (Point: bursts, E–S, the running trace) or a scan (Image: the image builds up line by line, molecules are picked on it and measured one by one). Keep <b>smFRET (point)</b> for now; the tour comes back to Image at the end.",
       "target": {
-        "name": "mode",
-        "attr": "mode"
+        "name": "mode"
       }
     },
     {
       "title": "Pick the measurement type",
       "text": "The <b>Measurement type</b> decides what is computed and shown: PIE and ALEX give proximity ratio and stoichiometry (the E–S histogram), two colour the proximity ratio, MFD anisotropy, single colour burst size and duration. 'From the setup' takes the type the Instrument setup describes.",
       "target": {
-        "name": "preset",
-        "attr": "preset"
+        "name": "preset"
       },
       "await": {
         "hint": "Choose <b>PIE (pulsed interleaved excitation)</b> as the <b>Measurement type</b>.",
@@ -39,8 +36,7 @@
       "title": "Start",
       "text": "Photons are analysed as they arrive and written to the recording at the same time.",
       "target": {
-        "name": "start",
-        "action": "Start"
+        "name": "start"
       },
       "await": {
         "hint": "Press <b>Start</b>."
@@ -78,8 +74,7 @@
       "title": "Stop",
       "text": "Stopping closes the open burst and the recording. The recording enters the Datasets workspace as a photons dataset, its bursts as a run below it — ready for Burst Selection, ndXplorer and the other burst tools, with exactly the bursts you saw.",
       "target": {
-        "name": "stop",
-        "action": "Stop"
+        "name": "stop"
       },
       "await": {
         "hint": "Press <b>Stop</b> (or wait for the duration to pass)."
@@ -89,8 +84,7 @@
       "title": "The laser button",
       "text": "One button for the laser: red <b>Laser off</b> while it emits blocks all emission at once (always there, never fails); grey <b>Laser on</b> switches emission on once a program is applied. The end of a run closes the excitation shutter; the laser itself is not touched.",
       "target": {
-        "name": "laser_off",
-        "action": "Laser off"
+        "name": "laser_off"
       }
     },
     {
@@ -104,8 +98,7 @@
       "title": "Image: scan a sample",
       "text": "Switch the list in the bar on top to <b>Image (scan)</b>. With a TCSPC device and the scanner of the settings file (the MT200's PI E-725) the device records the scanner's line markers while it rasters; without hardware the simulator scans a sample.",
       "target": {
-        "name": "mode",
-        "attr": "mode"
+        "name": "mode"
       },
       "await": {
         "hint": "Change <b>smFRET (point)</b> to <b>Image (scan)</b>.",
@@ -116,8 +109,7 @@
       "title": "Load the image example",
       "text": "Single molecules on a coverslip (a few spots hold two), 64 × 64 pixels of 100 nm, four frames.",
       "target": {
-        "name": "load_example",
-        "action": "Load example"
+        "name": "load_example"
       },
       "await": {
         "hint": "Press <b>Load example</b>."
@@ -127,8 +119,7 @@
       "title": "Scan",
       "text": "The image builds up line by line in the <b>Image</b> window, from the line markers in the photon stream.",
       "target": {
-        "name": "start",
-        "action": "Start"
+        "name": "start"
       },
       "await": {
         "hint": "Press <b>Start</b> and wait for the four frames."
@@ -138,8 +129,7 @@
       "title": "Auto-pick the molecules",
       "text": "<b>Auto-pick</b> runs the spot finder's single-molecule workflow on the intensity image and adds the molecules it finds as points, brightest first (<b>Max molecules</b>, <b>Min</b>/<b>Max photons</b> limit it). Each point gets a numbered ring on the image and a row in the table.",
       "target": {
-        "name": "autopick",
-        "action": "Auto-pick"
+        "name": "autopick"
       },
       "await": {
         "hint": "Press <b>Auto-pick</b>."
@@ -156,8 +146,7 @@
       "title": "Measure the points",
       "text": "The focus parks on each point in turn and the device records it -- for <b>Time per point</b>, or less with <b>Until bleached</b>: a point ends once its count rate has stepped down to the background. Each point is a recording of its own in Datasets.",
       "target": {
-        "name": "measure_points",
-        "action": "Measure points"
+        "name": "measure_points"
       },
       "await": {
         "hint": "Press <b>Measure points</b>."
@@ -191,8 +180,7 @@
       "title": "Start the survey",
       "text": "The tiles spiral outward from where you focused (a coverslip is rarely flat: the nearest tiles are the best focused). The shutters open once and close when the survey ends; Stop keeps everything measured so far.",
       "target": {
-        "name": "survey_start",
-        "action": "Start survey"
+        "name": "survey_start"
       },
       "await": {
         "hint": "Press <b>Start survey</b>."
@@ -209,8 +197,7 @@
       "title": "Stop the survey",
       "text": "The survey goes on until the whole area is done. <b>Stop</b> ends it at any time and keeps everything measured so far.",
       "target": {
-        "name": "stop",
-        "action": "Stop"
+        "name": "stop"
       },
       "await": {
         "hint": "Press <b>Stop</b>."

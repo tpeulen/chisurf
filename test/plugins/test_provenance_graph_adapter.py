@@ -141,7 +141,7 @@ def test_converted_graph_validates_with_node_editor_schema():
     out = mmfdb_graph_to_node_editor_graph(graph)
 
     validate_graph_dict(out)
-    graph_def = GraphDef.from_scene_dict(out)
+    graph_def = GraphDef.from_dict(out)
     assert graph_def.topological_node_ids() == [
         node_key("raw_data", "raw_1"),
         node_key("processing_run", "proc_1"),

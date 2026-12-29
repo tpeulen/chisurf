@@ -1,4 +1,4 @@
-"""Native notebook cells and persistent ChiSurf shell, without Qt or Jupyter."""
+"""Native notebook cells and persistent ChiSurf shell."""
 
 from __future__ import annotations
 
@@ -470,7 +470,7 @@ class NativeNotebook:
                     "__name__": "__main__",
                     "__file__": self.path or "",
                     "chisurf": chisurf,
-                    "cs": chisurf.cs,
+                    "cs": chisurf,
                     "np": __import__("numpy"),
                     "os": os,
                     "sys": sys,
@@ -677,7 +677,7 @@ class NativeNotebook:
                             converter = shutil.which("rsvg-convert")
                             if not converter:
                                 raise RuntimeError(
-                                    "SVG preview requires an available Qt-free rsvg-convert executable; the original output remains saved"
+                                    "SVG preview requires an available GUI-free rsvg-convert executable; the original output remains saved"
                                 )
                             result = subprocess.run(
                                 [converter],

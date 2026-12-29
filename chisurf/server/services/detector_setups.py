@@ -1,21 +1,20 @@
 """Central RPC service for detector / channel setup definitions.
 
-This is the transport-agnostic, Qt-free access layer over the canonical
+This is the transport-agnostic access layer over the canonical
 detector-setup store (``detector_setups.json`` / MMFDB).
 
 It serves two purposes:
 
 * **Persistent named setups** — ``list_setups`` / ``get_setup`` / ``save_setup``
-  expose the on-disk store so any plugin (or the planned
-  ``SetupSelectorWidget``) can read and write named detector setups over RPC
-  instead of embedding the full :class:`DetectorWizardPage`.
+  expose the on-disk store so any plugin can read and write named detector setups over RPC
+  instead of embedding the whole channel-definition editor.
 * **Session-active definition** — ``get_current`` / ``set_current`` hold the
   *live* (possibly unsaved) detector definition in
   ``state.plugins["detector_setups"]["active"]`` so coordinating tools (e.g. the
   Imaging Tools window) can broadcast the current setup to their sub-tools
   without forcing the user to save a named setup first.
 
-Load/save delegates to ``chisurf.core.data_io.detector_setups`` (Qt-free).
+Load/save delegates to ``chisurf.core.data_io.detector_setups``.
 """
 
 from __future__ import annotations

@@ -17,7 +17,7 @@ from chisurf.core.math.rand import mc, weighted_choice
 from chisurf.core.structure import ProteinCentroid, Structure, Universe
 from chisurf.core.support.insertion_code import residue_mask, site_residue
 
-from .rmf import ProteinMCRmfWriter
+from .rmf import StructureRmfWriter
 
 ProgressCallback = Callable[["ProteinMCProgress"], None]
 
@@ -63,34 +63,19 @@ def load_json(filename: str | Path) -> dict[str, Any]:
 
 
 def normalize_settings(settings: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Return ProteinMC settings with legacy and current key aliases populated."""
+    """The settings of a run: ``mc_settings`` with *settings* over it."""
     base = dict(chisurf.core.settings.cs_settings.get("mc_settings", {}))
     if settings is None or "potentials" not in settings:
-        # Legacy ProteinMC only added potentials after an explicit config load.
-        # Keep default CLI/GUI runs focused on the labeling potential.
+        # A run without potentials of its own uses the labeling potential only.
         base["potentials"] = []
     if settings:
         base.update(settings)
-    if "n_out" in base and "pdb_nOut" not in base:
-        base["pdb_nOut"] = base["n_out"]
-    if "pdb_nOut" in base and "n_out" not in base:
-        base["n_out"] = base["pdb_nOut"]
-    if "pdbOut" in base and "n_written" not in base:
-        base["n_written"] = base["pdbOut"]
-    if "n_written" in base and "pdbOut" not in base:
-        base["pdbOut"] = base["n_written"]
-    if "movemap" in base and "move_map" not in base:
-        base["move_map"] = base["movemap"]
-    if settings and "movemap" in settings:
-        base["move_map"] = settings["movemap"]
-    if "move_map" in base and "movemap" not in base:
-        base["movemap"] = base["move_map"]
     base.setdefault("mc_mode", "simple")
     base.setdefault("scale", 0.0025)
     base.setdefault("kt", 1.5)
     base.setdefault("n_iter", 10000)
-    base.setdefault("pdb_nOut", base.get("n_out", 500))
-    base.setdefault("n_written", base.get("pdbOut", 500))
+    base.setdefault("n_out", 500)
+    base.setdefault("n_written", 500)
     base.setdefault("pPhi", 0.7)
     base.setdefault("pPsi", 0.3)
     base.setdefault("pOmega", 0.0)
@@ -104,23 +89,7 @@ def load_structure(source: str | Path | Structure) -> ProteinCentroid:
         return source
     if isinstance(source, Structure):
         return ProteinCentroid(_standard_residue_pdb(source))
-    source_text = str(source)
-    if len(source_text) == 4 and not Path(source_text).exists():
-        _patch_rcsb_fetch_url()
-    return ProteinCentroid(_protonated_structure_file(source_text))
-
-
-def _patch_rcsb_fetch_url() -> None:
-    """Patch the legacy RCSB URL to the current HTTPS endpoint."""
-    import chisurf.plugins.core.formats.structure.coordinates as coordinates
-
-    def fetch_pdb_string(pdb_id: str) -> str:
-        import urllib.request
-
-        url = f"https://files.rcsb.org/download/{pdb_id[:4].lower()}.pdb"
-        return urllib.request.urlopen(url).read().decode("utf-8")
-
-    coordinates.fetch_pdb_string = fetch_pdb_string
+    return ProteinCentroid(_protonated_structure_file(str(source)))
 
 
 def _protonated_structure_file(source: str) -> str:
@@ -502,7 +471,7 @@ class ProteinMCRunner:
         if self.settings.get("mc_mode", "simple") != "simple":
             raise ValueError("Only ProteinMC mc_mode='simple' is currently supported.")
         writer = (
-            ProteinMCRmfWriter(self.output_file, self.structure)
+            StructureRmfWriter(self.output_file, self.structure)
             if self.output_file
             else _NoTrajectoryFile()
         )
@@ -520,7 +489,7 @@ class ProteinMCRunner:
 
         move_map = np.asarray(self.move_map, dtype=np.float64)
         n_iter = int(self.settings["n_iter"])
-        n_out = max(int(self.settings["pdb_nOut"]), 1)
+        n_out = max(int(self.settings["n_out"]), 1)
         n_write = max(int(self.settings["n_written"]), 0)
         kt = float(self.settings["kt"])
         scale = float(self.settings["scale"])
@@ -604,7 +573,7 @@ class ProteinMCRunner:
 
     def _append_frame(
         self,
-        writer: ProteinMCRmfWriter | _NoTrajectoryFile,
+        writer: StructureRmfWriter | _NoTrajectoryFile,
         energy: float,
         labeling_energy: float,
         *,
@@ -704,7 +673,7 @@ def run_protein_mc(
     if n_out is not None:
         overrides["n_out"] = int(n_out)
     if n_written is not None:
-        overrides["pdbOut"] = int(n_written)
+        overrides["n_written"] = int(n_written)
     if labeling_file:
         fps = {
             "name": "dye",

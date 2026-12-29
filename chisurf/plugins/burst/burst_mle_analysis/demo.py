@@ -11,6 +11,8 @@ from typing import Any, TypedDict
 import numpy as np
 
 SEED = 20261008
+#: The burst run of the example in its container.
+RUN = "demo"
 BURST_COUNT = 16
 BURST_PHOTONS = 1000
 SIGNAL_LIFETIME_NS = 2.0
@@ -86,7 +88,7 @@ def demo_folder() -> Path:
 def make_demo(
     folder: str | Path | None = None, *, overwrite: bool = False, seed: int = SEED
 ) -> Path:
-    """Write real synthetic PTU photons and declared burst summaries without overwriting inputs.
+    """Write real synthetic PTU photons and their burst run in a container, without overwriting inputs.
 
     Parameters
     ----------
@@ -96,33 +98,26 @@ def make_demo(
     Returns
     -------
     pathlib.Path
-        The generated BUR table, read by the normal analysis-folder loader.
+        The burst run in the container (``synthetic_mle.pto/demo``).
     """
     import tttrlib
 
-    from chisurf.plugins.burst.burst_selection.api.io import write_bur
+    from chisurf.plugins.burst.burst_selection.api.io import write_container
     from chisurf.plugins.burst.burst_selection.api.selection import summarize_bursts
 
     folder = Path(folder) if folder is not None else demo_folder()
     raw = folder / "synthetic_mle.ptu"
-    bur = folder / "analysis" / "bur4" / "synthetic_mle.bur"
+    container = folder / "synthetic_mle.pto"
     manifest = folder / "demo.json"
     settings = DEMO.copy()
     settings["seed"] = seed
-    artifacts = (
-        Path("synthetic_mle.ptu"),
-        Path("analysis/bur4/synthetic_mle.bur"),
-        Path("analysis/Info/photon_selection_parameters.json"),
-    )
-    if not overwrite and manifest.is_file():
+    # the hash of the photons alone: a fit of the example writes its results into the container
+    if not overwrite and manifest.is_file() and container.is_file():
         try:
             metadata = json.loads(manifest.read_text(encoding="utf-8"))
-            hashes = {
-                str(name): hashlib.sha256((folder / name).read_bytes()).hexdigest()
-                for name in artifacts
-            }
+            hashes = {raw.name: hashlib.sha256(raw.read_bytes()).hexdigest()}
             if metadata.get("settings") == settings and metadata.get("files") == hashes:
-                return bur
+                return container / RUN
         except (OSError, ValueError):
             pass
     folder.mkdir(parents=True, exist_ok=True)
@@ -130,7 +125,6 @@ def make_demo(
     try:
         generated_folder = Path(temporary.name)
         generated_raw = generated_folder / raw.name
-        generated_bur = generated_folder / "analysis" / "bur4" / bur.name
         rng = np.random.default_rng(seed)
         reference = np.clip(
             np.rint(
@@ -171,18 +165,10 @@ def make_demo(
         table = summarize_bursts(
             intervals, raw.name, stream, detectors=settings["setup"]["detectors"]
         )
-        write_bur(table, generated_bur)
-        info = generated_bur.parent.parent / "Info" / "photon_selection_parameters.json"
-        info.parent.mkdir(exist_ok=True)
-        info.write_text(
-            json.dumps({"setup_info": settings["setup"]}, indent=2) + "\n", encoding="utf-8"
-        )
+        write_container(generated_raw, table, parameters=dict(settings), run=RUN)
         metadata = {
             "settings": settings,
-            "files": {
-                str(name): hashlib.sha256((generated_folder / name).read_bytes()).hexdigest()
-                for name in artifacts
-            },
+            "files": {raw.name: hashlib.sha256(generated_raw.read_bytes()).hexdigest()},
             "truth": {
                 "signal_lifetime_ns": settings["signal_lifetime_ns"],
                 "burst_count": settings["burst_count"],
@@ -192,11 +178,8 @@ def make_demo(
         }
         generated_manifest = generated_folder / manifest.name
         generated_manifest.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-        for name in artifacts:
-            destination = folder / name
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            (generated_folder / name).replace(destination)
-        generated_manifest.replace(manifest)
+        for name in (raw.name, container.name, manifest.name):
+            (generated_folder / name).replace(folder / name)
     finally:
         temporary.cleanup()
-    return bur
+    return container / RUN

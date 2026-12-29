@@ -1,10 +1,7 @@
-"""The node editor, drawn by emtk instead of by a ``QGraphicsScene``.
+"""The node editor, drawn by emtk.
 
-This is the replacement for ``scene.py`` + ``view.py`` + ``node_item.py`` +
-``edge_item.py`` + ``port_item.py``: one control that draws a
-:class:`~.document.GraphDocument` through :mod:`emtk.nodes` and edits it in
-place. It owns no ``QGraphicsItem``, imports no Qt, and runs in a test with no
-display -- which is the point of the move, since the Qt version could not.
+One control that draws a :class:`~.document.GraphDocument` through
+:mod:`emtk.nodes` and edits it in place. It runs in a test with no display.
 
 Two objects
 -----------
@@ -15,10 +12,8 @@ Two objects
     browser host and a headless test satisfy, so there is one implementation
     rather than one per surface.
 :class:`NodeContentRenderer`
-    What goes *inside* a node body. The Qt editor put a real ``QWidget`` in
-    each node -- a slider, a combo, a code editor -- through a proxy item. emtk
-    has the same controls as immediate-mode calls, so a node's body is a
-    function of its config rather than a widget to keep in sync with it.
+    What goes *inside* a node body: a slider, a combo, a code editor, drawn as
+    immediate-mode calls. A node's body is a function of its config.
 
 Reading the pointer
 -------------------
@@ -35,7 +30,9 @@ import logging
 import typing
 
 from emtk import im, nodes
+from emtk.events import ALT_MODIFIER, CONTROL_MODIFIER, SHIFT_MODIFIER
 from emtk.i18n import tr
+from emtk.keys import KEY_BACKSPACE, KEY_DELETE
 
 from .document import GraphDocument, GraphEdge, GraphNode
 
@@ -43,12 +40,10 @@ __all__ = ["GraphControl", "NodeContentRenderer"]
 
 logger = logging.getLogger(__name__)
 
-#: Qt's modifier mask bits, as integers, so this module needs no Qt import to
-#: read the mask the host hands it. ``Qt.ShiftModifier`` is 0x02000000 and
-#: ``Qt.ControlModifier`` 0x04000000 on every binding.
-_SHIFT: int = 0x02000000
-_CONTROL: int = 0x04000000
-_ALT: int = 0x08000000
+#: The modifier mask bits the host hands over.
+_SHIFT = SHIFT_MODIFIER
+_CONTROL = CONTROL_MODIFIER
+_ALT = ALT_MODIFIER
 
 #: Width pushed for the controls inside a node body. Without it a slider claims
 #: the whole editor's width -- an item's default width comes from its container,
@@ -59,12 +54,7 @@ NODE_ITEM_WIDTH: float = 130.0
 class NodeContentRenderer:
     """Draws the body of a node: whatever its type says belongs there.
 
-    The Qt editor built a ``QWidget`` per node and parked it in the scene with
-    a proxy item. That is why the old node code is 700 lines: a proxy has to be
-    positioned, scaled with the view, shown and hidden with the node, and told
-    when the model changed. Immediate mode has none of that -- a body is a
-    function called while the node is open, and deleting the call deletes the
-    control.
+    A body is a function called while the node is open.
 
     Subclass and override :meth:`draw_body` to add a node type. The default
     renders the config keys it recognises and, for anything else, the value as
@@ -643,10 +633,9 @@ class GraphControl:
 
         Notes
         -----
-        An **untyped** port matches only another untyped one, which is what
-        the two "spectral" defaults used to mean before the default was
-        removed. Matching untyped against everything would let a spectrum be
-        wired into a scalar and only fail at evaluation.
+        An **untyped** port matches only another untyped one. Matching untyped
+        against everything would let a spectrum be wired into a scalar and only
+        fail at evaluation.
         """
         if edge.source == edge.target:
             return False
@@ -764,7 +753,7 @@ class GraphControl:
             The control's box, as the host passes it; and, positionally, the
             modifier mask and click count the host appends.
         modifiers : int
-            Qt's modifier mask, when passed by keyword.
+            The modifier mask, when passed by keyword.
         clicks : int
             1 for a click, 2 for a double click.
         """
@@ -897,20 +886,18 @@ class GraphControl:
         Parameters
         ----------
         key : int
-            Qt's key code.
+            The key code (:mod:`emtk.keys`).
         text : str
             The character it produced, if any.
         modifiers : int
-            Qt's modifier mask.
+            The modifier mask.
 
         Returns
         -------
         bool
             ``True`` when the editor consumed it, so the host stops there.
         """
-        # Qt.Key_Delete is 0x01000007 and Qt.Key_Backspace 0x01000003 on every
-        # binding; naming them here keeps this module Qt-free.
-        if key in (0x01000007, 0x01000003) and not self.read_only:
+        if key in (KEY_DELETE, KEY_BACKSPACE) and not self.read_only:
             return self.delete_selection()
         if text in ("f", "F"):
             self.fit()

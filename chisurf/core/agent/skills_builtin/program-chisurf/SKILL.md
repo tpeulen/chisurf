@@ -54,17 +54,18 @@ mistake.
 
 ## The shape of the codebase
 
-* `chisurf/core/` is the Qt-free domain layer: data, fitting, models,
+* `chisurf/core/` is the domain layer, without a GUI: data, fitting, models,
   parameters, settings, actions. Anything that must work head-lessly lives
   here.
-* `chisurf/gui/` is the Qt layer. **Core must never import from it.**
+* `chisurf/emtk/` is the window, drawn with emtk. **Core must never import from
+  it.**
 * `chisurf/plugins/<group>/<name>/` is a plugin: a `manifest.json` declaring
   its id, display name, entry points and any RPC methods, plus a `gui/`
   entry-point class. Forms are described by a `*.view.json` and rendered by
   AutoForm rather than hand-built where possible.
 * State changes go through the **action layer** (`chisurf.core.actions`), and
   data and fits through the **API facade** (`ChiSurfAPI`), not through the
-  process globals. The globals are legacy compatibility surface.
+  process globals.
 
 ## Conventions that are enforced
 
@@ -87,7 +88,7 @@ change existing behaviour, read the code you are changing first —
 `read_api_source` — rather than pattern-matching from the name.
 
 If the user asks for something the architecture forbids (a core module
-importing Qt, a plugin reaching into another plugin's internals), say so and
+importing the GUI, a plugin reaching into another plugin's internals), say so and
 propose the shape that fits. That is more useful than code that works once
 and cannot be maintained.
 

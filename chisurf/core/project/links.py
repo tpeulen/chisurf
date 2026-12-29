@@ -10,16 +10,13 @@ A link resolves, in order, to the recorded path relative to the project's folder
 absolute path, then a file of the same name beside the project. A file that is missing or no longer
 matches is reported (:class:`Resolution`), never silently replaced by a different one.
 
-**Two backends, one record.** The link record lives in the project JSON (the session state);
+**One record, two places.** The link record lives in the project JSON (the session state);
 the project container also carries it as a ptolib link object (``pto.link.*`` tags) — or, once
 embedded, the target's bytes with a ``pto.packed.*`` record — so ptolib's tools and readers see the
-same thing (``pto verify``, ``pto locate``, a ``project.cs.pto/<object>`` address). Where the
-installed tttrlib exposes ptolib's links (:func:`ptolib_links`) and the candidate search
-(``PtoFile.find_link_candidates``) use them (the sha256 is the standard library's: the same digest
-as ptolib's ``sha256_file``, six times faster); an older tttrlib falls back to the
-Python implementations here. The semantics are ptolib's either way: the recorded path (relative to
-the project's folder), then the same name beside the project; size on every open, sha256 on
-demand; a mismatch is reported, never silently replaced.
+same thing (``pto verify``, ``pto locate``, a ``project.cs.pto/<object>`` address). The semantics
+are ptolib's: the recorded path (relative to the project's folder), then the same name beside the
+project; size on every open, sha256 on demand; a mismatch is reported, never silently replaced.
+The sha256 is the standard library's: the same digest as ptolib's ``sha256_file``, six times faster.
 """
 
 from __future__ import annotations
@@ -48,7 +45,6 @@ __all__ = [
     "find_candidates",
     "is_embedded",
     "object_tags",
-    "ptolib_links",
     "relativize",
     "relink",
     "report",
@@ -72,28 +68,6 @@ _HASH_CHUNK = 1 << 22
 
 class LinkError(ValueError):
     """A link operation refused: the file is missing, or not the file that was linked."""
-
-
-def _tttrlib():
-    try:
-        import tttrlib
-    except ImportError:  # pragma: no cover - tttrlib is a hard dependency of the app
-        return None
-    return tttrlib
-
-
-def ptolib_links() -> bool:
-    """Whether the installed tttrlib exposes ptolib's first-class file links.
-
-    tttrlib >= the one carrying ptolib 67451c3 (``PtoFile.add_link`` … ``find_link_candidates``,
-    ``sha256_file``). Older builds use this module's Python fallbacks; the records are the same.
-    """
-    tttrlib = _tttrlib()
-    return bool(
-        tttrlib is not None
-        and hasattr(getattr(tttrlib, "PtoFile", None), "add_link")
-        and hasattr(tttrlib, "sha256_file")
-    )
 
 
 #: Digests already computed, by ``(resolved path, size, mtime_ns)``: a file that has not changed
@@ -435,7 +409,8 @@ def unembed(
 
 def _extract_object(container: Path, name: str, target: Path) -> None:
     """Stream the object *name* of the PTO *container* to *target*."""
-    tttrlib = _tttrlib()
+    import tttrlib
+
     handle = tttrlib.PtoFile()
     if not handle.open(str(container)):
         raise LinkError(f"Could not open {container}: {handle.error()}")
@@ -484,27 +459,14 @@ class Candidate:
     size_matches: bool
 
 
-def find_candidates(
-    link: dict[str, Any],
-    root: str | os.PathLike,
-    *,
-    project_path: str | os.PathLike | None = None,
-) -> list[Candidate]:
+def find_candidates(link: dict[str, Any], root: str | os.PathLike) -> list[Candidate]:
     """Files under *root* named like *link*'s target, those with the recorded size first.
 
-    Nothing is hashed (a candidate is confirmed by :func:`relink`). With ptolib links and a saved
-    *project_path* holding the link object, ptolib's ``find_link_candidates`` walks; otherwise the
-    Python walk here does the same.
+    Nothing is hashed (a candidate is confirmed by :func:`relink`).
     """
     name = Path(str(link.get("container", ""))).name
     if not name:
         return []
-    obj = str(link.get("object") or "")
-    if ptolib_links() and project_path is not None and obj and Path(project_path).is_file():
-        found = _ptolib_candidates(Path(project_path), obj, Path(root))
-        if found is not None:
-            return found
-    # FALLBACK (2026-10-26): the Python walk for a tttrlib without ptolib links; delete at the relock.
     recorded = int(link.get("size", -1))
     out: list[Candidate] = []
     for directory, _dirs, files in os.walk(os.fspath(root), onerror=lambda _e: None):
@@ -517,23 +479,6 @@ def find_candidates(
             out.append(Candidate(candidate, size, size == recorded))
     out.sort(key=lambda c: (not c.size_matches, str(c.path)))
     return out
-
-
-def _ptolib_candidates(project_path: Path, obj: str, root: Path) -> list[Candidate] | None:
-    tttrlib = _tttrlib()
-    handle = tttrlib.PtoFile()
-    if not handle.open(str(project_path)):
-        return None
-    try:
-        uid = next((o.uid for o in handle.objects() if o.name == obj), None)
-        if uid is None or not handle.is_link(uid):
-            return None
-        return [
-            Candidate(Path(c.path), int(c.size), bool(c.size_matches))
-            for c in handle.find_link_candidates(uid, str(root))
-        ]
-    finally:
-        handle.close()
 
 
 def object_tags(link: dict[str, Any], project_dir: str | os.PathLike) -> list[tuple[str, str, Any]]:

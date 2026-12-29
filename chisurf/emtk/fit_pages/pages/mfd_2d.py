@@ -123,7 +123,7 @@ class MfdMarginalPlot(plotbase.Plot):
 
     def emtk_draw(self, box) -> None:
         """The proximity-ratio marginal above the mean-micro-time marginal."""
-        from emtk import im, implot
+        from emtk import im
 
         width, height = im.get_content_region_avail()
         half = max((height - 8.0) / 2.0, 60.0)
@@ -166,7 +166,3 @@ class MfdMarginalPlot(plotbase.Plot):
         """Redraw, then run the base-class update."""
         self.update_all()
         super().update(*args, **kwargs)
-
-
-#: Kept so a view spec naming the old key still resolves to something drawable.
-Mfd2DPlot = MfdMarginalPlot

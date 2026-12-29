@@ -11,8 +11,7 @@ each event, and calls ``wake()`` -- an immediate-mode app's thread-safe
 ``request_frame`` -- so the owner draws a frame; the owner then calls
 :meth:`~ServerEventSubscriber.drain` from its own thread, which runs the
 callbacks registered with :meth:`~ServerEventSubscriber.subscribe` there.
-Nothing here imports a GUI toolkit; the Qt shell's ``ZmqSubscriberPoller`` (a
-timer that drains the client's own socket) is the Qt-hosted equivalent.
+Nothing here imports a GUI toolkit.
 
 Topic matching is ZMQ's: a callback registered for ``"fit."`` receives
 ``fit.created`` and ``fit.updated``; ``""`` receives everything.

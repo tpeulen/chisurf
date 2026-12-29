@@ -4,7 +4,7 @@ The panel is the shared :class:`chisurf.emtk.excitation_windows.WindowsReview` (
 ``chisurf/emtk/excitation_windows.view.json``); this app adds the setup to check, the Guide and
 Help buttons, and what *Use detected windows* does here: the setup with the detected windows is
 written to the settings folder and added to the Datasets workspace as a ``setup`` row, where the
-setup editor, Record and the burst analyses pick it up. Nothing imports Qt.
+setup editor, Record and the burst analyses pick it up.
 """
 
 from __future__ import annotations

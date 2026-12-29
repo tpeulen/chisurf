@@ -1,4 +1,4 @@
-"""Qt-free conversion between a vendor photon file and its `.pto` container.
+"""GUI-free conversion between a vendor photon file and its `.pto` container.
 
 Two directions, both already implemented by
 :class:`chisurf.plugins.core.formats.pto.Measurement` and both verified by checksum before

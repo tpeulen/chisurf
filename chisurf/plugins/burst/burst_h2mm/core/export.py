@@ -303,7 +303,7 @@ def write_csv(df, path: str | pathlib.Path) -> str:
     return str(path)
 
 
-#: The columns the per-burst H2MM table carries (and a legacy ``bh4`` exports). ``H2MM Fitted`` is 0 for a burst H2MM skipped
+#: The columns the per-burst H2MM table carries (and the ``bh4`` table of a burst folder). ``H2MM Fitted`` is 0 for a burst H2MM skipped
 #: (too few photons), so "not fitted" is a value rather than an absence.
 H2MM_COMPANION_COLUMNS = [
     "H2MM State",
@@ -329,17 +329,9 @@ def write_h2mm_container(
 ) -> str:
     """Write the H2MM result into the measurement's container, at both grains.
 
-    H2MM is the analysis the burst-companion format could not hold, and its own
-    docstring says why: ``h2mm_bursts.csv`` is indexed by a *compacted* burst
-    number — the bursts H2MM kept — and "one dropped burst shifts every later
-    row", so it cannot be joined back to the burst table at all. The `bh4`
-    companion exists to work around that, and the dwells, the state decays and
-    the state-annotated photons live in four more files outside the format
-    because a dwell is not a burst.
-
-    Here a dwell table is simply *finer*: it declares `dwell` grain and carries
-    the burst key it already has, so the join is stated rather than counted and
-    a compacted index is no longer a problem to be avoided.
+    The burst table has one row per burst; a dwell table is *finer*: it declares
+    `dwell` grain and carries the key of its burst, so the join is stated and
+    does not depend on the order or the number of the rows.
 
     Parameters
     ----------
@@ -451,7 +443,7 @@ def write_burst_states(
     burst table itself has: one per measurement, one row per burst **of that
     measurement**, with zeros and ``H2MM Fitted = 0`` for a burst that was not
     analysed. A skipped burst is a row with a sentinel, never an absent row, so
-    :func:`~chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy` can turn
+    :func:`~chisurf.plugins.core.formats.fluorescence.burst_folder_export.export_burst_folder` can turn
     the run into a ``bh4`` companion that cannot misalign.
 
     Parameters

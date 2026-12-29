@@ -7,15 +7,3 @@ stoichiometry, the light path supplies the priors, and the static FRET line adds
 the lifetime route that identifies gamma even for a single-population sample.
 The window is the native emtk app in :mod:`.gui.app`, declared by ``accurate_fret.view.json``.
 """
-
-from __future__ import annotations
-
-# Plugin brand icon (unified emoji set)
-icon = "🎯"
-
-from pathlib import Path  # noqa: E402
-
-from chisurf.core.plugin import load_manifest  # noqa: E402
-
-_manifest = load_manifest(Path(__file__).with_name("manifest.json"))
-name = _manifest.display_name if _manifest is not None else "FRET:Accurate FRET"

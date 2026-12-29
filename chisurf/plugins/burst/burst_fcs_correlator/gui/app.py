@@ -26,7 +26,7 @@ from .controller import BurstFcsController
 from .panel import BurstFcsPanel
 
 HERE = Path(__file__).parent
-SPEC = json.loads((HERE / "burst_fcs_emtk.view.json").read_text(encoding="utf-8"))
+SPEC = json.loads((HERE / "burst_fcs.view.json").read_text(encoding="utf-8"))
 #: The guide's and the tests' names for the tables (a form records a table under its source).
 ALIASES = {"file_rows": "files", "pair_rows": "pairs", "curve_rows": "curves"}
 RED, YELLOW = (230, 40, 40, 255), (250, 204, 21, 255)

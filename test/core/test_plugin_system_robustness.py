@@ -68,22 +68,19 @@ def test_registry_duplicate_modules_do_not_advertise_shadowed_manifest(tmp_path,
 
 
 def _mixed_identity_pair(tmp_path, first_kind):
-    """An earlier package shadows a later one, even without valid metadata."""
+    """An earlier package shadows a later one, even without a manifest."""
     first = _plugin(tmp_path / "first", "original", "first")
     second = _plugin(tmp_path / "second", "original", "second")
     if first_kind == "manifest":
         (second / "manifest.json").unlink()
-        (second / "__init__.py").write_text(
-            'name = "Second legacy"\nraise RuntimeError("imported")\n'
-        )
+        (second / "__init__.py").write_text('name = "Second"\nraise RuntimeError("imported")\n')
     else:
         (first / "manifest.json").unlink()
-        prefix = 'name = "First legacy"\n' if first_kind == "legacy" else ""
-        (first / "__init__.py").write_text(prefix + 'raise RuntimeError("imported")\n')
+        (first / "__init__.py").write_text('name = "First"\nraise RuntimeError("imported")\n')
     return first, second
 
 
-@pytest.mark.parametrize("first_kind", ["legacy", "manifest", "unnamed"])
+@pytest.mark.parametrize("first_kind", ["manifest", "no-manifest"])
 def test_registry_collisions_cover_all_package_kinds(tmp_path, caplog, first_kind):
     first, second = _mixed_identity_pair(tmp_path, first_kind)
     registry = PluginRegistry()
@@ -91,12 +88,11 @@ def test_registry_collisions_cover_all_package_kinds(tmp_path, caplog, first_kin
     assert [manifest.id for manifest in manifests] == (
         ["first"] if first_kind == "manifest" else []
     )
-    assert len(registry._legacy_plugins) == (1 if first_kind == "legacy" else 0)
     assert str(first) in caplog.text
     assert str(second) in caplog.text
 
 
-@pytest.mark.parametrize("first_kind", ["legacy", "manifest", "unnamed"])
+@pytest.mark.parametrize("first_kind", ["manifest", "no-manifest"])
 def test_menu_collisions_cover_all_package_kinds(tmp_path, monkeypatch, caplog, first_kind):
     from chisurf import plugins
 
@@ -104,10 +100,9 @@ def test_menu_collisions_cover_all_package_kinds(tmp_path, monkeypatch, caplog, 
     monkeypatch.setattr(plugins, "__path__", [str(first.parent), str(second.parent)])
     monkeypatch.setattr(plugins, "user_plugins_dir", second.parent)
     records = list(plugins._iter_plugins_uncached())
-    assert len(records) == (0 if first_kind == "unnamed" else 1)
-    if records:
-        assert records[0]["package_dir"] == first.resolve()
-        assert records[0]["manifest_id"] == ("first" if first_kind == "manifest" else None)
+    assert [(r["package_dir"], r["manifest_id"]) for r in records] == (
+        [(first.resolve(), "first")] if first_kind == "manifest" else []
+    )
     assert str(first) in caplog.text
     assert str(second) in caplog.text
 
@@ -184,25 +179,8 @@ def test_menu_discovery_ignores_invalid_root_entries(tmp_path, monkeypatch):
     assert [record["manifest_id"] for record in plugins._iter_plugins_uncached()] == ["healthy"]
 
 
-def test_registry_rescan_replaces_legacy_snapshot(tmp_path):
-    """Repeated discovery must not retain deleted legacy plugin records."""
-    directory = tmp_path / "legacy"
-    directory.mkdir()
-    init_py = directory / "__init__.py"
-    init_py.write_text('name = "Legacy Tool"\n')
-    registry = PluginRegistry()
-    registry.discover([tmp_path])
-    registry.discover([tmp_path])
-
-    assert len(registry._legacy_plugins) == 1
-
-    init_py.unlink()
-    registry.discover([tmp_path])
-    assert registry._legacy_plugins == []
-
-
-def test_emtk_only_plugin_is_not_cli_only(tmp_path):
-    """Native-only factories must be offered by GUI discovery."""
+def test_a_plugin_with_a_window_is_not_cli_only(tmp_path):
+    """A plugin with an ``emtk`` entry is offered in the menus."""
     from chisurf.plugins import _read_manifest_metadata
 
     directory = _plugin(tmp_path, "native", "native", entrypoints={"emtk": "example:make_app"})

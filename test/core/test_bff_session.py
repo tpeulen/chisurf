@@ -10,7 +10,6 @@ it. These tests pin that contract and the session's ``clear``.
 
 from __future__ import annotations
 
-import json
 import os
 import shutil
 import tempfile
@@ -18,9 +17,9 @@ import unittest
 
 import IMP.bff as bff
 
-from chisurf.core.project.archive import SESSION_FILENAME, ProjectArchive
+from chisurf.core.project.archive import ProjectArchive
 from chisurf.core.project.project import Project
-from chisurf.core.project.pto import write_project
+from chisurf.core.project.pto import SESSION_FILENAME, write_project
 
 
 class TestBffSession(unittest.TestCase):

@@ -93,8 +93,7 @@ def test_the_rail_is_the_pipeline_then_the_side_tools():
 
     Seven numbered steps (Setup first, then Files); BVA, 2CDE and SVA are background sub-steps of
     the search and Fusion an optional one, as in Burst Analysis. No Burst MLE / H2MM / IRF step
-    (the µs-ALEX micro time is a phase, not a lifetime), and no ALEX-Suite CSV export step (the
-    pipeline stores the analysis in the ``.pto`` container; ``csc alex-suite export-legacy``).
+    (the µs-ALEX micro time is a phase, not a lifetime).
     """
     from chisurf.emtk.tool_hub import number_steps
     from chisurf.plugins.burst.alex_suite.gui.native import STEPS
@@ -117,7 +116,7 @@ def test_the_rail_is_the_pipeline_then_the_side_tools():
         "background",
         "titration",
     ]
-    assert not {"mle", "h2mm", "irf_bg", "more", "legacy_export"} & set(native)
+    assert not {"mle", "h2mm", "irf_bg", "more"} & set(native)
     numbered = [
         p["name"]
         for p in number_steps([dict(p) for p in STEPS])
@@ -238,14 +237,11 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     )
     assert hub.finish_ready()
 
-    # the side tools read the same bursts; the old CSV export step is gone (pto e2e — the
-    # converter command `csc alex-suite export-legacy` writes those files instead)
+    # the side tools read the same bursts
     hub.select("titration")
     drv.draw(2)
     assert len(hub.children["titration"].model.rows) == 1
     assert hub.children["titration"].model.gamma == pytest.approx(hub._calibration()["gamma"])
-    assert "legacy_export" not in hub.children
-    assert all(panel.get("role") != "legacy_export" for panel in hub.tools)
     hub.select("browser")
     settle(drv)
     assert hub.children["browser"].model.table is not None

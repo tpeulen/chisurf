@@ -21,7 +21,7 @@ and much better conditioned than searching all ``K + 2*K*n_conditions``
 parameters at once, and it is what keeps a two-component fit of six conditions
 from wandering into a local minimum where one component has collapsed.
 
-Qt-free.
+GUI-free.
 """
 
 from __future__ import annotations

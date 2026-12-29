@@ -11,7 +11,7 @@ with κ² = 2/3 (orientation is the FRET model's κ² controls' business).
 :class:`ForsterCalculatorModel` is the form: its attributes are the fields
 (``donor``, ``acceptor``, ``donor_qy``, ``acceptor_emax``,
 ``refractive_index``) and the outputs (``r0``, ``overlap``, ``cached``,
-``status``). The Qt widget and the emtk dialog both draw it. The database is
+``status``). The dialog draws it. The database is
 injectable: ``open_database`` is a callable that returns an opened
 ``MFDatabase``-like object (``conn`` with ``sqlite3.Row`` rows,
 ``get_optical_properties``, ``close``); by default MMFDB is opened read-only.

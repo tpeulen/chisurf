@@ -30,7 +30,7 @@ def test_detector_calibration_uses_dictionary_names_and_validates():
     assert set(categories) == {"mmfdb_setup", "mmfdb_setup_calibration"}
 
 
-def test_legacy_timestamp_and_setup_identity_are_not_invented():
+def test_a_missing_date_or_setup_name_is_not_invented():
     assert detector_calibration_categories({"colours": {}}, {"setup_name": "Setup"}) == {}
     assert detector_calibration_categories({"calibrated_at": "2026-11-16T12:00:00Z"}, {}) == {}
 

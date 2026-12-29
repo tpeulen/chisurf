@@ -177,7 +177,7 @@ detector_setup
 measurement_database
 data_deposition
 metadata_editor
-legacy_export
+burst_folder_export
 microtime_shift
 live_streaming_analysis
 ```

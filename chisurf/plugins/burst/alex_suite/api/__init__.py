@@ -1,9 +1,14 @@
-"""Qt-free ALEX Suite API: histograms, titration and the legacy CSV export.
+"""ALEX Suite API: histograms, titration and the CSV files of ALEX-Suite.
 
 Everything the ALEX Suite computes that is not already a ChiSurf analysis lives
 here, so the GUI panels, the CLI and a plain script all call the same functions.
 """
 
+from chisurf.plugins.burst.alex_suite.api.csv_export import (
+    CsvParts,
+    Metadata,
+    write_alex_csvs,
+)
 from chisurf.plugins.burst.alex_suite.api.histograms import (
     Corrections,
     EsHistograms,
@@ -11,11 +16,6 @@ from chisurf.plugins.burst.alex_suite.api.histograms import (
     burst_efficiency_stoichiometry,
     es_histograms,
     load_channels,
-)
-from chisurf.plugins.burst.alex_suite.api.legacy_export import (
-    LegacyExport,
-    Metadata,
-    write_legacy_export,
 )
 from chisurf.plugins.burst.alex_suite.api.titration import (
     BindingFit,
@@ -34,7 +34,7 @@ __all__ = [
     "Condition",
     "Corrections",
     "EsHistograms",
-    "LegacyExport",
+    "CsvParts",
     "Metadata",
     "SharedGaussianFit",
     "Stack",
@@ -47,5 +47,5 @@ __all__ = [
     "fit_shared_gaussians",
     "load_channels",
     "run_titration",
-    "write_legacy_export",
+    "write_alex_csvs",
 ]

@@ -9,11 +9,8 @@ This is distinct from the *histogram-level* shift applied by the TCSPC readers
 (``micro_time_shift`` / ``vh_shift``), which pads the already-binned decay and
 is deliberately kept separate.
 
-The canonical implementation used to live in the ``microtime_shifter`` plugin
-(``chisurf.plugins.tttr.tttr_microtime_shifter.api.shift``); it now lives here
-so that both the plugin and the core reading seam
-(:func:`chisurf.plugins.core.formats.staging.open_tttr`) share one code path. The plugin
-re-exports these helpers for backward compatibility.
+The micro-time shifter (``chisurf.plugins.tttr.tttr_microtime_shifter``) and the reading of a
+photon file (:func:`chisurf.plugins.core.formats.staging.open_tttr`) both use it.
 """
 
 from __future__ import annotations

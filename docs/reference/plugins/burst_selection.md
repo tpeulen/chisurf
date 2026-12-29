@@ -138,8 +138,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Zip output | `zip_output` | bool |  | Zip the companion folder after the run (vendor files only; a .pto has no folder). |
-| Remove folder | `remove_folder` | bool |  | Delete the unzipped companion folder once it is zipped. |
 | MMFDB | `mmfdb_output` | bool |  | Also register the raw files and the burst selection in the MMFDB, linked to a sample. |
 | Sample | `sample_id` | choice | choices: `sample_options` | The MMFDB sample the raw files belong to. From the raw files: use the sample they are already registered with. |
 

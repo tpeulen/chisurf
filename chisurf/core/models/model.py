@@ -104,7 +104,7 @@ class Model(FittingParameterGroup, metaclass=abc.ABCMeta):
         """
         return self.get_wres(self.fit, xmin=self.fit.xmin, xmax=self.fit.xmax)
 
-    def view_spec(self) -> chisurf.core.models.view_spec.ModelView:
+    def view_spec(self) -> chisurf.core.dataspec.ModelView:
         """Return a UI-agnostic description of this model's editor.
 
         Resolution order:
@@ -112,7 +112,7 @@ class Model(FittingParameterGroup, metaclass=abc.ABCMeta):
         1. If :attr:`view_spec_file` is set, load that user-editable
            ``.view.json`` (resolved next to the module defining the class).
         2. Otherwise auto-derive one
-           :class:`~chisurf.core.models.view_spec.ParameterGroupTableSection` per
+           :class:`~chisurf.core.dataspec.ParameterGroupTableSection` per
            nested :class:`~chisurf.core.fitting.parameter.FittingParameterGroup`
            attribute plus a standard plot set. The *table* rendering is the
            derived default because it is what every authored spec in the tree
@@ -124,20 +124,18 @@ class Model(FittingParameterGroup, metaclass=abc.ABCMeta):
 
         Returns
         -------
-        chisurf.core.models.view_spec.ModelView
-            Ordered sections and plot specifications. Pure data; no Qt.
+        chisurf.core.dataspec.ModelView
+            Ordered sections and plot specifications. Pure data.
         """
         import inspect
         import pathlib
 
-        from chisurf.core.fitting.parameter import FittingParameterGroup, parameter_table
-        from chisurf.core.models import view_spec as _vs
+        from chisurf.core import dataspec as _vs
+        from chisurf.core.fitting.parameter import FittingParameterGroup
 
         # Resolve ``view_spec_file`` relative to the module of the class that
-        # *declares* it, not ``type(self)``. Legacy model-widgets (e.g. the
-        # FRET widgets) multiply-inherit a pure model that carries
-        # ``view_spec_file``; resolving against the widget's own module would
-        # look for the JSON in the wrong directory.
+        # *declares* it, not ``type(self)``: a subclass in another folder
+        # inherits the name, and the JSON lies beside the declaring class.
         decl_cls = next(
             (
                 c
@@ -221,11 +219,7 @@ class Model(FittingParameterGroup, metaclass=abc.ABCMeta):
                 searched_object_type=chisurf.core.fitting.parameter.FittingParameterGroup,
             )
             for pg in pgs:
-                # ``update`` historically existed only on the GUI widget
-                # groups (it refreshed displayed values). Pure parameter
-                # groups don't have it — their controllers refresh via
-                # ``finalize()`` — so skip them quietly instead of logging a
-                # warning on every fit iteration.
+                # Only some groups have an ``update``.
                 pg_update = getattr(pg, "update", None)
                 if not callable(pg_update):
                     continue
@@ -240,11 +234,7 @@ class Model(FittingParameterGroup, metaclass=abc.ABCMeta):
         self._update_model(**kwargs)
 
     def finalize(self) -> None:
-        """Propagate finalization to all parameter groups.
-
-        This ensures that UI controllers and other secondary outputs
-        linked to model components are refreshed after updates.
-        """
+        """Call :meth:`finalize` of every parameter group, so that values derived from the parameters follow."""
         import chisurf.core.base
         import chisurf.core.fitting.parameter
 
@@ -340,38 +330,20 @@ class Model(FittingParameterGroup, metaclass=abc.ABCMeta):
 
         This is the default mechanism used by project save/load for all
         models (TCSPC, FCS, PDA, etc.). The heavy lifting is implemented in
-        :mod:`chisurf.core.project.fit_state` so that the same logic can be used
-        both from :class:`Fit` and directly from models. Subclasses may
+        :func:`chisurf.core.project.fit_state.model_to_state`. Subclasses may
         override this for custom behaviour but should generally extend it.
         """
         try:
-            from chisurf.core.project import fit_state as _fit_state
-        except Exception:
-            return {}
+            from chisurf.core.project.fit_state import model_to_state
 
-        # Prefer a model-centric helper if available to avoid depending on
-        # a fully constructed Fit instance.
-        try:
-            model_to_state = getattr(_fit_state, "_model_to_state", None)
-            if callable(model_to_state):
-                return model_to_state(self)
-        except Exception:
-            pass
-
-        # Fallback: use the public fit-based API if we have a Fit attached.
-        fit = getattr(self, "fit", None)
-        if fit is None:
-            return {}
-        try:
-            return _fit_state.fit_to_state(fit)
+            return model_to_state(self)
         except Exception:
             return {}
 
     def set_state(self, state: dict) -> None:
         """Restore model state from :meth:`get_state` output.
 
-        The input must be a dictionary produced by :meth:`get_state` (or
-        the corresponding :func:`chisurf.core.project.fit_state.fit_to_state`).
+        The input must be a dictionary produced by :meth:`get_state`.
         Structural elements such as the number of lifetime or Gaussian
         components are applied before scalar parameters and links.
         """
@@ -379,25 +351,9 @@ class Model(FittingParameterGroup, metaclass=abc.ABCMeta):
             return
 
         try:
-            from chisurf.core.project import fit_state as _fit_state
-        except Exception:
-            return
+            from chisurf.core.project.fit_state import apply_state_to_model
 
-        # Prefer a model-centric helper if available.
-        try:
-            apply_model = getattr(_fit_state, "_apply_state_to_model", None)
-            if callable(apply_model):
-                apply_model(self, state)
-                return
-        except Exception:
-            pass
-
-        # Fallback: use the public fit-based API if we have a Fit.
-        fit = getattr(self, "fit", None)
-        if fit is None:
-            return
-        try:
-            _fit_state.apply_state_to_fit(fit, state)
+            apply_state_to_model(self, state)
         except Exception:
             return
 

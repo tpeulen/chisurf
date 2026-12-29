@@ -9,7 +9,6 @@ from click.testing import CliRunner
 
 from chisurf.core import cli as core_cli
 from chisurf.core.cli import _discover_plugin_metadata, _parse_cli_entrypoint
-from chisurf.plugins.burst.burst_selection import cli_entrypoint
 from chisurf.plugins.burst.burst_selection.api.models import (
     AnalysisSettings,
     BurstDetectionSettings,
@@ -18,20 +17,15 @@ from chisurf.plugins.burst.burst_selection.api.models import (
 )
 from chisurf.plugins.burst.burst_selection.api.selection import analyze_file
 from chisurf.plugins.burst.burst_selection.cli.main import cli as cli_module
+from chisurf.plugins.burst.burst_selection.tests.bur_file import write_bur_of
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "bh_spc132_sm_dna" / "m000.spc"
 STREAM_CHANNELS = [0, 1, 8, 9]
 
 
 def real_data_settings() -> AnalysisSettings:
-    """Return deterministic settings for the bundled BH SPC example.
-
-    Asks for ``"bur"`` explicitly. The default is ``["pto"]`` — the
-    measurement's own container — and these tests read the *legacy* companion,
-    so they have to say they need one written.
-    """
+    """Return deterministic settings for the bundled BH SPC example."""
     settings = AnalysisSettings()
-    settings.output_formats = ["pto", "bur"]
     settings.photon_filter = PhotonFilterSettings(
         channels=STREAM_CHANNELS,
         filter_active=False,
@@ -48,8 +42,7 @@ def real_data_settings() -> AnalysisSettings:
 
 def test_inspect_command(tmp_path: Path) -> None:
     """The inspect command should summarize a real generated .bur file."""
-    analysis = analyze_file(DATA_FILE, settings=real_data_settings(), output_dir=tmp_path)
-    bur_path = Path(analysis.output_paths["bur"])
+    bur_path = write_bur_of(DATA_FILE, real_data_settings(), tmp_path)
     result = CliRunner().invoke(cli_module, ["inspect", str(bur_path)])
     payload = json.loads(result.output)
     assert result.exit_code == 0
@@ -58,8 +51,7 @@ def test_inspect_command(tmp_path: Path) -> None:
 
 def test_fit_gmm_command(tmp_path: Path) -> None:
     """The fit-gmm command should fit features from a real generated .bur file."""
-    analysis = analyze_file(DATA_FILE, settings=real_data_settings(), output_dir=tmp_path)
-    bur_path = Path(analysis.output_paths["bur"])
+    bur_path = write_bur_of(DATA_FILE, real_data_settings(), tmp_path)
     result = CliRunner().invoke(
         cli_module,
         ["fit-gmm", str(bur_path), "--settings", '{"covariance_type":"spherical","n_init":1}'],
@@ -77,12 +69,7 @@ def test_entrypoint_is_discoverable() -> None:
     burst_selection = [
         item for item in metadata if str(item["module_path"]).endswith("burst_selection")
     ][0]
-    assert burst_selection["cli_entrypoint"] == cli_entrypoint
-
-
-def test_entrypoint_has_cli_alias() -> None:
-    """The plugin metadata should register the CLI with a stable alias."""
-    alias, module_path, attr = _parse_cli_entrypoint(cli_entrypoint)
+    alias, module_path, attr = _parse_cli_entrypoint(str(burst_selection["cli_entrypoint"]))
     assert (alias, module_path, attr) == (
         "burst-selection",
         "chisurf.plugins.burst.burst_selection.cli",
@@ -187,13 +174,6 @@ def test_analyze_mmfdb_registers_raw_sample_and_group(tmp_path: Path) -> None:
                 str(det_json),
                 "--min-photons",
                 "20",
-                # The default is the container alone; this test is about the
-                # MMFDB registration of the *legacy folder group*, so it has to
-                # ask for the folder.
-                "--format",
-                "pto",
-                "--format",
-                "bur",
                 "--mmfdb",
                 "--db",
                 str(db_path),
@@ -211,19 +191,18 @@ def test_analyze_mmfdb_registers_raw_sample_and_group(tmp_path: Path) -> None:
         artifacts = payload["result"]["mmfdb_artifacts"]
         assert artifacts["input_artifacts"], "raw input not registered"
         assert artifacts["burst_table_artifacts"], "burst table not registered"
-        group_id = artifacts["sidecar_artifacts"]["output_folder"]
+        (stored,) = artifacts["container_artifacts"].values()
 
-        # The group artifact resolves (as mmfdb.datasets.open does) to the on-disk
-        # burst folder co-located with the TTTR — what ndX opens.
+        # The database hands out the container (mmfdb.datasets.open): what ndX opens.
+        from chisurf.plugins.core.formats.analysis_path import list_runs
+
         db = MFDatabase(db_path)
         try:
-            folder = db.open_dataset(group_id)
+            opened = Path(db.open_dataset(stored))
         finally:
             db.close()
-        assert Path(folder).is_dir()
-        bur_files = list((Path(folder) / "bi4_bur").glob("*.bur"))
-        assert bur_files, f"no .bur files under {folder}"
-        assert str(tmp_path) in folder, "burst folder not co-located with the TTTR copy"
+        assert len(list_runs(opened)) == 1
+        opened.unlink()
     finally:
         set_global_db(None)
 
@@ -253,7 +232,6 @@ def test_the_command_line_searches_as_the_window_does(tmp_path: Path) -> None:
     from chisurf.plugins.burst.burst_selection.gui.model import BurstSelectionModel
 
     window = BurstSelectionModel().analysis_settings()
-    window.output_formats = []
     rows = analyze_file(DATA_FILE, settings=window).dataframes
     wanted = sum(1 for t in rows.values() for r in t if (r.get("Number of Photons") or 0) > 0)
     assert wanted == 71
@@ -278,13 +256,12 @@ def test_options_not_given_leave_the_settings_file_alone(tmp_path: Path) -> None
                     "used_filter": "count_rate",
                     "count_rate_filter": {"n_ph_max": 25, "time_window": 0.003},
                 },
-                "output_formats": ["bur"],
             }
         )
     )
     s = create_settings(str(path))
     assert (s.burst_detection.min_photons, s.burst_detection.photon_window) == (35, 7)
-    assert s.burst_detection.time_window == 0.002 and s.output_formats == ["bur"]
+    assert s.burst_detection.time_window == 0.002
     assert s.photon_filter.count_rate_filter.n_ph_max == 25
     assert s.photon_filter.used_filter == BurstFilterMode.COUNT_RATE
     # An option given wins.

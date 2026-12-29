@@ -1,21 +1,7 @@
 """User-supplied model code: the ``__override__`` injection mechanism.
 
-This file used to test a registry — ``register_user_model``,
-``load_user_models``, ``iter_user_models_for_experiment`` and a
-``_user_model_registry`` dict. None of those has ever existed: ``git log -S``
-over the whole history finds no commit that added or removed them, and the
-documentation page describing the same registry was rewritten against the real
-mechanism in ``43e60f7f3``. The tests were asserting an API that was only ever
-imagined, so they failed on an ``AttributeError`` before reaching an assertion.
-
-What the code actually offers is two things:
-
-* :func:`chisurf.core.models.inject_user_models`, run once at import, which
-  execs user files named ``<dotted.module>__override__<timestamp>.py`` into the
-  namespace of the module they name. That is what these tests cover.
-* Adding a whole model class by naming its dotted path under ``models:`` in
-  ``~/.chisurf/experiment_configs.yaml``, resolved by ``Main._resolve_class``.
-  That path lives on the GUI class and is out of scope for this non-GUI suite.
+:func:`chisurf.core.models.inject_user_models` runs once at import and executes user files
+named ``<dotted.module>__override__<timestamp>.py`` in the namespace of the module they name.
 """
 
 import importlib

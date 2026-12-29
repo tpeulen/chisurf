@@ -1,14 +1,12 @@
 """One fit's window in the emtk shell: the fit window's emtk surface, its pages built on demand.
 
-The Qt shell puts a fit in a ``FitSubWindow`` whose content is already one emtk
-surface (:func:`chisurf.emtk.fit_pages.surface.make_surface`); this
-is the same surface without the Qt sub-window around it, hosted as a dock window
-of the shell. The pages are the model's declared plots
+The content is one emtk surface (:func:`chisurf.emtk.fit_pages.surface.make_surface`),
+hosted as a dock window of the shell. The pages are the model's declared plots
 (:func:`chisurf.emtk.fit_pages.plots.model_plot_specs`), each built
 the first time its tab is drawn and re-read from the fit when the server says
 the fit changed (:meth:`FitWindow.refresh`).
 
-Qt-free throughout: the surface, the page registry, the Code face and the page classes
+The surface, the page registry, the Code face and the page classes
 (:mod:`chisurf.emtk.fit_pages`, pages in :mod:`chisurf.emtk.fit_pages.pages`) draw with
 ``emtk.implot`` (:mod:`chisurf.emtk.fit_pages.pages.native`). The guard is
 ``test/native_emtk/test_fit_window_is_qt_free.py``.
@@ -148,8 +146,7 @@ class FitWindow:
     ) -> None:
         """Turn the window over: the model's code (*files* from ``model.code.files``) or the plots.
 
-        *on_apply(path, text)* saves and applies an edit; the Qt fit window's
-        ``FitCodeFace`` is drawn on the same surface.
+        *on_apply(path, text)* saves and applies an edit.
         """
         if shown and self.code_face is None:
             from chisurf.emtk.fit_pages.code_face import FitCodeFace

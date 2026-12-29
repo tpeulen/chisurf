@@ -19,7 +19,7 @@ status: active
    provenance-linked PTO burst run. The other converter outputs are separately
    available features; neither the normal search nor the current ndX gate is
    equivalent to this import operation.
-3. Open: Legacy Export remains the explicit source of ALEX-Suite CSV and historic
+3. Open: Burst folder export remains the explicit source of ALEX-Suite CSV and historic
    burst-folder outputs. If those formats are eventually retired, deprecate the
    relevant output commands individually; do not remove modern PTO operations.
 
@@ -44,12 +44,12 @@ documented replacement, the VV/VH G-Factor and reader workflow.
 | `alex_suite` | Supplies µs-ALEX-specific workflow and titration/stack analysis; legacy CSV export has a converter. PIE and µs-ALEX have different timing semantics, so retain it. |
 | `burst_ebfret` | Empirical-Bayes analysis of binned trajectories is distinct from burst search and photon-by-photon H2MM; retain GUI, CLI and services. |
 | `fret_check` | The one-action measurement quality check has its own service and decision output. Retain. |
-| `legacy_export` and `formats` | Explicit converters and format APIs serve import/export and agent/CLI callers; retain. Burstwise import is now provided within Formats, including its GUI, CLI and service rather than as a separate plugin. |
+| `burst_folder_export` and `formats` | Explicit converters and format APIs serve import/export and agent/CLI callers; retain. Burstwise import is now provided within Formats, including its GUI, CLI and service rather than as a separate plugin. |
 
 ## Evidence and limits
 
 The manifest inventory covers all 20 plugins under `chisurf/plugins/burst`,
-plus Formats, Legacy Export and the existing deprecated VV/VH plugin. A
+plus Formats, Burst folder export and the existing deprecated VV/VH plugin. A
 focused 52-test run passed for BID import and PTO lineage, MFD preparation and
 CLI, ALEX titration and CSV export, burst-fusion RPC contract, browser container
 opening, and burst-selection services. Sixteen additional Formats tests passed

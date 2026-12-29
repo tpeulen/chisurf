@@ -108,7 +108,6 @@ def run(x):
     )
 
 
-cs = None  # The current instance of ChiSurf
 console: typing.Any = None
 experiment: dict[str, chisurf.core.experiments.core.experiment.Experiment] = dict()
 working_path = pathlib.Path().home()
@@ -241,10 +240,6 @@ _initialize_logging()
 
 def __getattr__(name: str):
     """Lazily resolve selected subpackages or settings on first access."""
-    if name == "plots":
-        mod = importlib.import_module("chisurf.emtk.fit_pages.pages")
-        globals()["plots"] = mod
-        return mod
     if name == "settings":
         settings_module = _load_settings_module()
         _apply_logging_settings(settings_module)
@@ -292,32 +287,13 @@ def __getattr__(name: str):
             value = getattr(dispatcher, "registry", None)
             globals()["action_registry"] = value
         return value
-    if name == "action_catalog":
-        mod = importlib.import_module("chisurf.core.actions._infra")
-        value = mod.get_action_catalog
-        globals()["action_catalog"] = value
-        return value
-    if name == "action_execute":
-        mod = importlib.import_module("chisurf.core.actions._infra")
-        value = mod.invoke_action
-        globals()["action_execute"] = value
-        return value
     if name == "macros":
-        # Scripts and consoles reach ``cs.macros.core_fit`` straight after ``import chisurf``;
-        # the package used to be bound only as a side effect of the GUI imports it.
+        # Scripts and consoles reach ``cs.macros.core_fit`` straight after ``import chisurf``.
         mod = importlib.import_module("chisurf.macros")
         globals()["macros"] = mod
         return mod
     if name == "plugins":
-        # Historically bound as a package attribute only by the eager GUI
-        # experiments imports; ``load_toolbar_plugins`` reads
-        # ``cs.plugins.__file__`` and must work without them.
         mod = importlib.import_module("chisurf.plugins")
         globals()["plugins"] = mod
         return mod
-    if name == "current_setup":
-        _cs_instance = globals().get("cs")
-        if _cs_instance is None:
-            raise AttributeError(f"ChiSurf is not initialized — {name!r} is unavailable")
-        return _cs_instance.current_setup
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

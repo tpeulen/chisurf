@@ -256,22 +256,6 @@ def _binomial_pmf_grid(n: int, p) -> np.ndarray:
     return out
 
 
-def _binomial_pmf(n: int, p: float) -> np.ndarray:
-    """Return the binomial pmf over ``k = 0 … n``, in a way that survives p = 0 or 1."""
-    if n < 0:
-        return np.zeros(0)
-    out = np.zeros(n + 1)
-    if p <= 0.0:
-        out[0] = 1.0
-        return out
-    if p >= 1.0:
-        out[-1] = 1.0
-        return out
-    k = np.arange(n + 1, dtype=float)
-    log_pmf = _log_binomial_coefficients(n) + k * np.log(p) + (n - k) * np.log1p(-p)
-    return np.exp(log_pmf)
-
-
 def _poisson_pmf(mean: float, k_max: int) -> np.ndarray:
     """Return the Poisson pmf over ``k = 0 … k_max``."""
     if mean <= 0.0:

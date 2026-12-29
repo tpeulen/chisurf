@@ -1,4 +1,4 @@
-"""The excitation windows of a live run, held against what the decays show (Qt-free).
+"""The excitation windows of a live run, held against what the decays show (GUI-free).
 
 During a run the analyzer histograms the micro times per detector (``snapshot()["decays"]``:
 ``n_bins`` bins over the device's ``n_micro`` channels). :class:`LiveWindowCheck` looks at them

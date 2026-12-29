@@ -1,4 +1,4 @@
-"""Qt-free view model behind the user editor."""
+"""The accounts, the edited copy, validation, save and delete of the user editor."""
 
 from __future__ import annotations
 
@@ -7,13 +7,10 @@ from typing import Any
 
 from chisurf.plugins.core.user_editor.api.client import active_user_id, make_mmfdb_client
 from chisurf.plugins.core.user_editor.api.records import (
-    ROLE_OPTIONS,
     UserRow,
     to_payload,
     validate_user,
 )
-
-_VIEW_JSON = pathlib.Path(__file__).parent / "users.view.json"
 
 
 def _field(name: str) -> property:
@@ -24,7 +21,6 @@ def _field(name: str) -> property:
 
     def setter(self: UserEditorViewModel, value: Any) -> None:
         setattr(self.edited, name, value)
-        self.notify("edited")
 
     return property(getter, setter)
 
@@ -32,15 +28,11 @@ def _field(name: str) -> property:
 class UserEditorViewModel:
     """State and behaviour of the user editor panel.
 
-    Nothing here talks to Qt, and nothing here is fetched in ``__init__`` -- the
-    panel is built when its row in the Settings dialog is clicked, and a blocking
-    RPC in a constructor froze that whole dialog for the client timeout whenever
-    no server was reachable.
+    Nothing is fetched in ``__init__``: a server that does not answer must not hold
+    the Settings window for the time limit of the client.
     """
 
     def __init__(self, client_factory=None) -> None:
-        self._view_json = _VIEW_JSON
-        self._observers: list[Any] = []
         self._client_factory = client_factory or make_mmfdb_client
 
         self.users: list[UserRow] = []
@@ -51,26 +43,6 @@ class UserEditorViewModel:
         self._status = "Press Reload to fetch the user list."
         self._error = ""
         self._loaded = False
-
-    # -- plumbing --------------------------------------------------------
-
-    def add_observer(self, callback) -> None:
-        """Register a callback invoked after every change."""
-        self._observers.append(callback)
-
-    def notify(self, event: str = "changed") -> None:
-        """Tell observers something changed."""
-        for callback in list(self._observers):
-            try:
-                callback(event)
-            except Exception:  # pragma: no cover
-                pass
-
-    def view_spec(self):
-        """The parsed view specification for this panel."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(self._view_json)
 
     # -- loading ---------------------------------------------------------
 
@@ -85,8 +57,7 @@ class UserEditorViewModel:
 
         A failure is recorded as state, not raised and not shown as a modal:
         listing users requires an administrator and every user can open this
-        panel, so the common case was a dialog interrupting someone who had done
-        nothing wrong.
+        panel.
         """
         self._error = ""
         active = active_user_id()
@@ -104,7 +75,6 @@ class UserEditorViewModel:
             else:
                 self._error = f"Could not reach the MMFDB server: {message}"
             self.users = []
-            self.notify("reloaded")
             return
 
         self.users = [UserRow.from_record(r, active_id=active) for r in records or []]
@@ -114,7 +84,6 @@ class UserEditorViewModel:
         elif self._selected_id:
             self._select(self._selected_id)
         self._status = self._summary(active)
-        self.notify("reloaded")
 
     def _summary(self, active: str | None = None) -> str:
         """The status line when nothing else needs saying."""
@@ -122,10 +91,6 @@ class UserEditorViewModel:
         return f"{len(self.users)} user(s). Signed in as {who!r}."
 
     # -- table -----------------------------------------------------------
-
-    def user_rows(self) -> list[dict[str, Any]]:
-        """The table source."""
-        return [u.as_record() for u in self.users]
 
     def select_row(self, record: Any) -> None:
         """Called by the table when the selection moves."""
@@ -140,7 +105,6 @@ class UserEditorViewModel:
         else:
             self._selected_id = ""
             self.edited = UserRow()
-        self.notify("selected")
 
     def _select(self, user_id: str) -> None:
         row = next((u for u in self.users if u.user_id == user_id), None)
@@ -168,34 +132,6 @@ class UserEditorViewModel:
         if self.dirty:
             parts.append("unsaved changes")
         return " · ".join(p for p in parts if p)
-
-    def details_text(self) -> str:
-        """Markdown context for the edited account."""
-        if self._creating:
-            return (
-                "### New account\n\nFill in a username and a display name, then "
-                "press **Save**. The username is what the account is addressed "
-                "by and can be changed later."
-            )
-        row = self.selected
-        if row is None:
-            return (
-                "### No user selected\n\nPick a row to edit that account, or "
-                "press **New** to create one."
-            )
-        lines = [f"### {row.display_name or row.user_id}", ""]
-        if row.is_active:
-            lines += ["> This is the account ChiSurf uses for its own database connections.", ""]
-        if row.protected:
-            lines += ["> A built-in account: it cannot be renamed or deleted.", ""]
-        problems = self.problems()
-        if problems:
-            lines += ["**Cannot save yet**", ""] + [f"- {p}" for p in problems]
-        return "\n".join(lines)
-
-    def role_options(self) -> list[str]:
-        """Options for the role combo."""
-        return list(ROLE_OPTIONS)
 
     def problems(self) -> list[str]:
         """Validation problems with the edited account."""
@@ -237,12 +173,10 @@ class UserEditorViewModel:
         self._password = None
         self.edited = UserRow(user_uuid=str(uuid.uuid4()))
         self._status = "New account. Fill in the fields and press Save."
-        self.notify("selected")
 
     def stage_password(self, password: str) -> None:
         """Hold a new password until the account is saved."""
         self._password = password
-        self.notify("edited")
 
     @property
     def password_staged(self) -> bool:
@@ -302,4 +236,3 @@ class UserEditorViewModel:
         self._password = None
         self._select(self._selected_id)
         self._status = "Changes discarded."
-        self.notify("selected")

@@ -314,15 +314,18 @@ def test_the_batch_rows_equal_the_engines_batch(batch):
 
 def test_save_results_click_writes_the_fits_into_the_containers(batch, burst_table):
     """Save results writes each fit as a run of its measurement's container; the b4
-    companions are the Legacy Export plugin's business (it maps burst_lifetime_fitting)."""
-    from chisurf.plugins.core.formats.fluorescence.legacy_export import COMPANIONS, plan_legacy
+    companions are the Burst folder export plugin's business (it maps burst_lifetime_fitting)."""
+    from chisurf.plugins.core.formats.fluorescence.burst_folder_export import (
+        COMPANIONS,
+        plan_burst_folder,
+    )
 
     window, drv = batch
     drv.click_name("save_results")
     drv.draw(2)
     assert "file(s) written" in window.model.status_text, window.model.status_text
     run_name = window.model.session.bur_files[0].name  # e.g. m000.pto
-    plan = {row["run"]: row for row in plan_legacy(burst_table / run_name)}
+    plan = {row["run"]: row for row in plan_burst_folder(burst_table / run_name)}
     fits = [r for r in plan.values() if r["operation"] == "burst_lifetime_fitting"]
     assert fits and {r["run"] for r in fits} == {"mle G|G", "mle R|G"}
     ending = "/".join(sorted(COMPANIONS["burst_lifetime_fitting"].values()))

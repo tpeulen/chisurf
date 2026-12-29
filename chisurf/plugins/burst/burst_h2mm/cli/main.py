@@ -124,7 +124,7 @@ def compute(
 ):
     """Fit H2MM models to burst data in ANALYSIS_FOLDER.
 
-    ANALYSIS_FOLDER is a run of a measurement container (``m.pto/<run>``) or a legacy burst folder.
+    ANALYSIS_FOLDER is a run of a measurement container (``m.pto/<run>``) or a burst folder.
     Channels and micro-time gates are the ones the run was searched with; a channel option given
     here wins.
     """

@@ -122,7 +122,7 @@ def test_a_valid_manifest_is_accepted():
                 "description": "A test plugin",
                 "categories": ["Tools"],
                 "experimental": False,
-                "entrypoints": {"gui": "test.gui:Tool"},
+                "entrypoints": {"emtk": "test.gui:make_app"},
                 "rpc_methods": [{"name": "test.ping", "summary": "Ping"}],
                 "statefulness": {"enabled": True, "window": {"enabled": False}},
                 "dependencies": {"chisurf": ">=3.0"},

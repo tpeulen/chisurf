@@ -4,8 +4,7 @@ The emtk shell reads a file in its own process and sends the decoded curve to
 the session server (``dataset.load`` with ``curve_data``). A PDA curve is a
 flattened S1S2 histogram whose models need the matrix and the photon-count
 indices of ``curve.pda``; the server refused any such payload, so no PDA file
-could be read into the shell, and the Qt shell in server mode fell back to a
-dataset the server never saw.
+could be read into the shell.
 """
 
 from __future__ import annotations

@@ -50,7 +50,6 @@ class BurstGsController:
         self.model._bursts = self.model._analysis = None
         self.model._info = {}
         self.model.results_text = "Press Fit: this burst run has not been fitted yet."
-        self.model.notify("files")
         return True
 
     def progress(self, fraction, message):
@@ -81,7 +80,6 @@ class BurstGsController:
         self._cancel.clear()
         snapshot = copy.copy(self.model)
         snapshot.bur_files = list(self.model.bur_files)
-        snapshot._observers = []
         snapshot._write_container = lambda: None
         self.running = True
         self.status = ""
@@ -102,12 +100,10 @@ class BurstGsController:
                 self.model._bursts, self.model._analysis = snapshot._bursts, snapshot._analysis
                 self.model._info = snapshot._info
                 self.model.results_text = snapshot.results_text
-                self.model.notify("computed")
                 self.status = self._fit_line()
             else:
                 self.status = "The fit did not produce a result — see the report."
                 self.model.results_text = snapshot.results_text
-                self.model.notify("computed")
         except CancelledError:
             self.status = "Kinetics fit cancelled."
         except Exception as exc:

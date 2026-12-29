@@ -130,7 +130,7 @@ def _resolve_parameter(
        The containing owned model/group is inferred for prediction updates.
     2. ``owner_uid`` without ``parameter_uid`` — resolve the owned group by UUID, then
        look ``parameter_name`` up in its ``parameters_all_dict``.
-    3. Otherwise — the legacy fit-addressed path.
+    3. Otherwise — the parameter *parameter_name* of the fit.
 
     Parameters
     ----------
@@ -191,7 +191,7 @@ def _resolve_parameter(
             return owner, None, service_error(message, error_code=NOT_FOUND)
         return owner, parameter, None
 
-    # 3. Legacy fit-addressed path.
+    # 3. The parameter of a fit, by name.
     fit, _ = _resolve_fit(state, fit_index, fit_uid)
     if fit is None:
         return None, None, service_error(fit_error, error_code=NOT_FOUND)
@@ -572,7 +572,7 @@ def parameter_link(
 
     Parameters may be addressed by UUID (``parameter_uid`` / ``target_parameter_uid``)
     so an out-of-fit (plugin) parameter joins the same link graph as fit
-    parameters, or by fit + name for the legacy path.
+    parameters, or by fit and name.
 
     Parameters
     ----------

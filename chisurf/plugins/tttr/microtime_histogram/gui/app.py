@@ -506,7 +506,6 @@ class HistogramApp(TourTarget, ImApp):
         params = {
             "is_vv_vh": self.model.polarized,
             "use_header": False,
-            "matrix_columns": [],
             "g_factor": self.model.g_factor,
             "polarization": self.model.polarization,
             "rep_rate": 10.0,
@@ -519,8 +518,6 @@ class HistogramApp(TourTarget, ImApp):
             else:
                 from chisurf.core.actions import dispatch
 
-                dispatch(name="experiment.set", payload={"name": "TCSPC"})
-                dispatch(name="setup.params.set", payload={"params": params})
                 dispatch(
                     name="dataset.add",
                     payload={"filename": self.model.output, "experiment_reader": None},

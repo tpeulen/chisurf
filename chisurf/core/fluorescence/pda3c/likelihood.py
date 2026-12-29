@@ -49,16 +49,11 @@ Where the evaluation lives
 --------------------------
 :func:`burst_log_likelihood` is a thin adapter over
 ``tttrlib.PdaBurstLikelihood``, which carries the factorisation above in C++.
-The NumPy implementation that used to live here — the background box, its GEMM
-and its chunking — was removed once tttrlib matched it: it was 14-920x slower,
-and it returned ``-inf`` where a channel has $p_c = 0$ but collected photons,
-because the leading $\mathrm{Multinom}(F;p)$ is then zero and no finite
-correction recovers the (perfectly possible) all-background answer. tttrlib
-evaluates such bursts without factoring that term out, and agrees with
-``_burst_log_likelihood_reference`` — the nested sum written out, frozen in
-``test/models/test_pda3c_likelihood.py``. It has no production caller and is
-only ever a test's oracle, so it lives beside the tests it checks rather than
-beside the forwarder.
+Where a channel has $p_c = 0$ but collected photons, the leading
+$\mathrm{Multinom}(F;p)$ is zero although an all-background burst is possible;
+tttrlib evaluates such bursts without factoring that term out.
+``test/models/test_pda3c_likelihood.py`` compares it with the nested sum
+written out.
 
 tttrlib also does not form the box at all: grouping by $m$ makes the
 coefficients the convolution above, which is $O(K b m_{max})$ rather than

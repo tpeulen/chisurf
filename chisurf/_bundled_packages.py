@@ -19,7 +19,6 @@ log = logging.getLogger(__name__)
 _BUNDLED_PACKAGE_PATHS = (
     ("mmfdb", "src"),
     ("ndxplorer", None),
-    ("SARibbon-pyqt5", "src"),
 )
 
 #: Opt out of :func:`drop_foreign_environment_paths` (for the rare case where
@@ -33,7 +32,7 @@ def bootstrap_bundled_packages() -> tuple[Path, ...]:
     """Insert available companion roots after the launcher and return those added.
 
     Installed ChiSurf distributions contain ``mmfdb`` as a normal
-    packages, so their installation needs no path adjustment. A source checkout
+    package, so their installation needs no path adjustment. A source checkout
     keeps those packages below ``modules/``; adding their roots ensures the
     checkout consistently uses the matching bundled versions instead of a stale
     environment installation.

@@ -38,7 +38,6 @@ import tttrlib as _ttl
 def dvdx_gaussian(
     n_bins: int = 256,
     x_min: float = 1e-4,
-    structure: float = 1.0,
 ) -> tuple[np.ndarray, np.ndarray]:
     r"""Spatial brightness profile ``w(x)`` for a 3-D Gaussian detection volume.
 
@@ -52,10 +51,6 @@ def dvdx_gaussian(
         Number of brightness bins on ``(x_min, 1]``.
     x_min : float
         Lower brightness cutoff (the profile diverges mildly as ``x -> 0``).
-    structure : float
-        Axial/lateral structure parameter (kept for API parity; the shape of
-        ``w(x)`` for an anisotropic 3-D Gaussian is unchanged up to the overall
-        normalisation absorbed here).
 
     Returns
     -------

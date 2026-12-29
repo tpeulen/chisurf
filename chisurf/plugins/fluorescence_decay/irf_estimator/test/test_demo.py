@@ -22,8 +22,7 @@ def test_make_demo_writes_a_vvvh_decay():
     from chisurf.plugins.core.formats.vv_vh import read_vv_vh
 
     path = make_demo()
-    data = read_vv_vh(str(path), split=True)
-    vv = data["VV"] if isinstance(data, dict) else data[0]
+    vv = read_vv_vh(str(path), split=True)["VV"]
     assert np.asarray(vv, dtype=float).max() > 100
     assert demo_folder() / "irf_demo_vvvh.dat" == path
 

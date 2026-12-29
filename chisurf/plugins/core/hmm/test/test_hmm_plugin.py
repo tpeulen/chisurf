@@ -193,13 +193,13 @@ def test_the_reason_a_file_was_not_read_stays_on_screen(tmp_path):
     model = HmmViewModel()
     model.files = [str(tmp_path / "bad.csv")]
     model.run()
-    assert "Cannot read bad.csv" in model.info_html()
+    assert "Cannot read bad.csv" in model.status
     model.run_scan()
-    assert "Cannot read bad.csv" in model.info_html()
+    assert "Cannot read bad.csv" in model.status
     model.files = [str(tmp_path / "bad.csv"), str(tmp_path / "good.csv")]
     model.load()
     model.run()
-    assert "log L" in model.info_html() and "Cannot read bad.csv" in model.info_html()
+    assert "log L" in model.status and "Cannot read bad.csv" in model.status
 
 
 def test_a_bin_width_of_zero_is_refused():

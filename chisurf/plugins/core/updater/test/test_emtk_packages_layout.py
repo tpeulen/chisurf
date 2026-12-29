@@ -35,7 +35,6 @@ def app(fakes):
 
     application = PackageApp()
     yield application
-    application.close()
 
 
 def opened(app, size, page):

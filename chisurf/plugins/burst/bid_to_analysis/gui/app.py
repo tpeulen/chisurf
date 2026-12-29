@@ -1,4 +1,4 @@
-"""Native BID conversion queue using the original scientific/provenance routines."""
+"""The BID → Analysis window: a queue of burst lists, imported into containers."""
 
 import copy
 from concurrent.futures import ThreadPoolExecutor
@@ -96,12 +96,6 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
             "Pick photon streams in the Input section (their burst-ID selections are found "
             "beside them), or press Load example."
         )
-        #: The one output: the measurement container (kept as state for settings parity).
-        self.output_types = {"pto"}
-        self.unique_folder = False
-        self.zip_output = False
-        self.target_path = "analysis"
-        self.analysis_folder = ""
         self.setup = ChannelDefinitionWidget(model=setup_model, host_app=self)
         #: The excitation-window check of the working setup against the first queued measurement.
         self.windows_check = WindowsCheck(self.setup.model)
@@ -249,16 +243,11 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
             or None,
             windows=settings.get("windows") or None,
             detectors=settings.get("detectors") or None,
-            selected_setup=self.setup.model.current_name or None,
-            unique_folder=self.unique_folder,
-            zip_output=self.zip_output,
-            target_path=self.target_path,
         )
-        folder = self.analysis_folder or None
-        self.future = self.executor.submit(self._convert, copy.deepcopy(self.rows), options, folder)
+        self.future = self.executor.submit(self._convert, copy.deepcopy(self.rows), options)
         self.status = tr("Converting; current file finishes before cancellation.")
 
-    def _convert(self, rows, options, folder):
+    def _convert(self, rows, options):
         messages = []
         for index, row in enumerate(rows, 1):
             if self.cancel.is_set():
@@ -271,34 +260,31 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
                 if not row["bid"]:
                     raise FileNotFoundError("No burst-ID selection beside the measurement")
                 from chisurf.core.project.analysis import container_dir
-                from chisurf.plugins.core.formats.fluorescence.burst_container import container_for
 
                 # A workspace stream's import goes into its analysis container in the project.
                 into = container_dir(row["uid"]) if row.get("uid") else None
                 warnings = []
-                output = convert_bid_file(
+                container = convert_bid_file(
                     row["bid"],
-                    analysis_folder=folder if into is None else into / "analysis",
+                    tttr_path=row["tttr"],
                     bid_index=index,
                     container_dir=into,
                     warnings=warnings,
                     **options,
                 )
                 messages.extend(f"Warning: {warning}" for warning in warnings)
-                # The container is the one output: prove it holds what the
-                # import promised before the row is called Done.
+                # Prove the container holds what the import promised before the row is Done.
                 from chisurf.core.datastore import row_count
                 from chisurf.plugins.core.formats.pto import Measurement
 
-                row["container"] = str(container_for(row["tttr"], into))
-                with Measurement.open(row["container"]) as measurement:
+                with Measurement.open(container) as measurement:
                     if not row_count(measurement.get_store("bursts")):
                         raise RuntimeError("PTO output contains no burst table")
                     if measurement.get_blob(Path(row["bid"]).name) != Path(row["bid"]).read_bytes():
                         raise RuntimeError("PTO output does not contain the original BID selection")
-                row["output"] = str(output)
+                row["output"] = str(container)
                 row["status"] = "Done"
-                messages.append(f"Processed {row['bid']} → {output}")
+                messages.append(f"Processed {row['bid']} → {container}")
             except Exception as error:
                 row["status"] = error_line(error)
                 messages.append(f"{row['bid']}: {error}")
@@ -334,16 +320,16 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
         from chisurf.plugins.core.formats.classify import container_entries
 
         for row in self.rows:
-            if row["status"] != "Done" or not row.get("uid") or not row.get("container"):
+            if row["status"] != "Done" or not row.get("uid") or not row["output"]:
                 continue
             try:
-                runs = [a for kind, a in container_entries(row["container"]) if kind == "bursts"]
+                runs = [a for kind, a in container_entries(row["output"]) if kind == "bursts"]
                 if not runs:
                     # The import's table is not a burst-search run, which is all the container
                     # listing knows (chisurf.plugins.core.formats.classify.container_entries): name it.
                     from chisurf.plugins.core.formats.address import join_address
 
-                    runs = [join_address(row["container"], "bursts")]
+                    runs = [join_address(row["output"], "bursts")]
                 for address in runs:
                     register_result(address, kind="bursts", result_of=row["uid"])
             except Exception as error:  # noqa: BLE001 - the import itself succeeded
@@ -399,19 +385,12 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
             tr(
                 "Output: the measurement's container in the project: the original BID "
                 "and its burst table, with provenance; it appears under its photon stream "
-                "in the Datasets workspace. Legacy formats are exported from it by the "
-                "legacy export plugin."
+                "in the Datasets workspace."
             )
         )
         self.remember("formats")
         self.draw_windows_check()
         im.separator()
-        changed, self.unique_folder = im.checkbox(tr("Unique output folder"), self.unique_folder)
-        im.set_item_tooltip(
-            tr("Add a numeric suffix instead of reusing an existing output folder.")
-        )
-        changed, self.zip_output = im.checkbox(tr("ZIP output"), self.zip_output)
-        im.set_item_tooltip(tr("Archive generated analysis files while keeping the output folder."))
         if im.begin_table(
             "bid_queue", 4, im.TableFlags.BORDERS | im.TableFlags.ROW_BG | im.TableFlags.SCROLL_X
         ):
@@ -487,20 +466,9 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
             self.tour.draw(float(width), float(height))
 
     def export_settings(self):
-        return dict(
-            output_types=sorted(self.output_types),
-            unique_folder=self.unique_folder,
-            zip_output=self.zip_output,
-            analysis_folder=self.analysis_folder,
-            channel_definition=self.setup.model.get_settings(),
-        )
+        return dict(channel_definition=self.setup.model.get_settings())
 
     def restore_settings(self, settings):
-        # The container is the only output; older saved legacy formats are dropped.
-        self.output_types = {"pto"}
-        for key in ("unique_folder", "zip_output", "analysis_folder"):
-            if key in settings:
-                setattr(self, key, settings[key])
         if isinstance(settings.get("channel_definition"), dict):
             self.setup.model.data = copy.deepcopy(settings["channel_definition"])
 

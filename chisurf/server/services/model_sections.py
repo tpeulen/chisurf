@@ -336,7 +336,7 @@ def _rate_matrix(model, section, fit, state) -> dict:
     n = binding.size()
     values = binding.values()
     labels = _read(model, str(options.get("labels_attr", "")))
-    # A state's short name, as the Qt grid shows it ("S1 (excited)" -> "S1"); S0, S1, ... without one.
+    # A state's short name ("S1 (excited)" -> "S1"); S0, S1, ... without one.
     labels = (
         [str(labels[i]).split(" ")[0].split("(")[0].strip() for i in range(n)]
         if isinstance(labels, (list, tuple)) and len(labels) >= n
@@ -443,7 +443,7 @@ def _fit_mixer(model, section, fit, state) -> dict:
     uid = str(getattr(fit, "unique_identifier", "") or "")
     candidates = [
         {"uid": _session_uid(state, f), "name": str(getattr(f, "name", ""))}
-        for f in (_read(model, "lifetime_fits", []) or [])
+        for f in (_read(model, "source_fits", []) or [])
     ]
     try:
         fractions = list(getattr(model, "_fractions", []) or [])
@@ -747,7 +747,7 @@ def _run(model, section, fit, state, which: str) -> dict:
 
 def _mixer_add(model, section, fit, state, fit_uids: list, name: str = "") -> dict:
     by_uid = {}
-    for f in _read(model, "lifetime_fits", []) or []:
+    for f in _read(model, "source_fits", []) or []:
         by_uid[str(getattr(f, "unique_identifier", "") or "")] = f
         by_uid[_session_uid(state, f)] = f
     wanted = [str(u) for u in (fit_uids or [])]

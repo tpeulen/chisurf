@@ -159,15 +159,7 @@ def kappasq_all_delta(
     -----
     The beta1 angle is sampled in the range (0, π/2) and phi in the range (0, 2π).
 
-    Before this moved to ``IMP.bff``, ``k2`` was a 2D ``(n_beta1, n_phi)``
-    array. It is flat now, matching the engine's own output: reshape it with
-    ``k2.reshape(n_beta1, -1)`` if the grid shape is wanted, as the parity
-    test in ``test/fitting/test_kappa2_distribution.py`` does. The 2D shape
-    was silently unusable by ``compute_kappa2_dist``'s weighted-mean
-    (``np.dot(weights, k2v)`` on two same-shaped 2D arrays is a matrix
-    product, not a weighted sum, and raised on non-square grids) -- the
-    "cone" model with ``rAD_known=True`` in the kappa2_dist plugin has been
-    broken since that path was added; this incidentally fixes it.
+    ``k2`` is flat; ``k2.reshape(n_beta1, -1)`` gives the grid.
 
     References
     ----------

@@ -16,16 +16,20 @@ from chisurf.plugins.emtk_test_input import Driver
 
 SIZES = [(1200, 800), (800, 600)]
 LABELS = [p.label for p in PANELS]
-#: The destinations of the retired Qt Settings hub (``SETTINGS_PANELS``), in its order.
-QT_PANEL_NAMES = [
+#: The destinations of the hub, in their order.
+DESTINATIONS = [
     "Getting Started",
     "ChiSurf Settings",
+    "Theme",
+    "Fonts",
+    "FRET distance axis",
     "Acquisition",
     "Styles",
     "Plots",
     "Models",
     "User Editor",
     "AI Settings",
+    "Zenodo",
     "Plugins",
     "Updates",
     "Packages",
@@ -34,8 +38,6 @@ QT_PANEL_NAMES = [
     "TTTR LUT Tools",
     "Plugin Check",
 ]
-#: Destinations the emtk hub has and the retired Qt hub had not (the Qt shell has no font settings).
-EMTK_ONLY = ["Theme", "Fonts", "Zenodo", "FRET distance axis"]
 #: The dedicated panel (class name) each destination must host: never the generic file editor.
 EXPECTED = {
     "boarding": "BoardingApp",
@@ -105,17 +107,15 @@ def in_sidebar(drv, painter=None):
 
 
 # ----------------------------------------------------------------------------------------------- structure
-def test_the_hub_opens_on_getting_started_and_lists_the_fifteen_qt_destinations(hub):
+def test_the_hub_opens_on_getting_started_and_lists_every_destination(hub):
     assert hub.app.selected == "boarding"
     assert type(hub.app.child).__name__ == "BoardingApp"
     assert in_sidebar(hub) == LABELS
     assert len(LABELS) == len(PANELS)
 
 
-def test_the_destinations_equal_the_qt_hub_in_name_and_order():
-    assert [label for label in LABELS if label not in EMTK_ONLY] == QT_PANEL_NAMES
-    first = LABELS.index("ChiSurf Settings") + 1
-    assert LABELS[first : first + 2] == ["Theme", "Fonts"]
+def test_the_destinations_have_their_names_and_order():
+    assert LABELS == DESTINATIONS
 
 
 @pytest.mark.parametrize("size", SIZES, ids=lambda s: f"{s[0]}x{s[1]}")
@@ -182,8 +182,8 @@ def test_typing_in_the_search_box_filters_by_name_like_qt(hub):
     assert in_sidebar(hub) == LABELS
 
 
-def test_the_search_filter_equals_the_qt_navigation_filter():
-    """Qt: a case-insensitive substring of the panel name (descriptions do not match)."""
+def test_the_search_filter_matches_the_names():
+    """A case-insensitive substring of the panel name (descriptions do not match)."""
     from chisurf.plugins.core.setup.gui.model import visible_panels
 
     for query in ("", "plug", "PLUG", "s", "fcs", "definition", "check", "x"):
@@ -244,16 +244,14 @@ def test_next_and_back_walk_the_list_in_order_by_clicks(hub):
         assert hub.app.selected == key
 
 
-def test_next_and_back_equal_the_qt_stepper(world):
-    """The Qt stepper walks every non-separator row of the list in order."""
+def test_next_and_back_walk_every_destination(world):
+    """Next walks every row of the list in order."""
     from chisurf.plugins.core.setup.gui.model import step_target
 
-    qt_names = QT_PANEL_NAMES
     walked = [PANELS[0].key]
     while (nxt := step_target(PANELS, walked[-1], 1)) is not None:
         walked.append(nxt)
     labels = [next(p.label for p in PANELS if p.key == k) for k in walked]
-    assert [label for label in labels if label not in EMTK_ONLY] == qt_names
     assert labels == LABELS
     assert step_target(PANELS, PANELS[0].key, -1) is None
 
@@ -673,7 +671,7 @@ def test_no_provider_key_of_the_developers_shell_reaches_the_ai_settings_panel(w
     app.close()
 
 
-def test_the_hosted_updater_checks_quietly_like_the_qt_hub(world):
+def test_the_hosted_updater_checks_quietly(world):
     import time
 
     from chisurf.plugins.core.setup.gui.app import make_app

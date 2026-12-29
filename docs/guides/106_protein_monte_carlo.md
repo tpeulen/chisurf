@@ -44,7 +44,7 @@ csc proteinmc 148l.pdb -l restraint.fps.json -o run.rmf3 --n-iter 4000 --n-out 5
 | `-v` | detailed progress |
 
 The run ends at `--n-iter` trials or `--n-written` frames, whichever is first. The settings file takes the keys of
-`mc_settings` in the ChiSurf settings: `kt`, `scale`, `n_iter`, `n_out`, `pdbOut`, `pPhi`, `pPsi`, `pOmega`,
+`mc_settings` in the ChiSurf settings: `kt`, `scale`, `n_iter`, `n_out`, `n_written`, `pPhi`, `pPsi`, `pOmega`,
 `pChi`, `move_map` and `potentials`, a list of `{"name", "weight", "eval_interval", "settings"}` entries with the
 names listed in the [theory page](../concepts/protein_monte_carlo.md#energy). A settings file without
 `potentials` runs the restraint potential only; add the entries to use the structural potentials.

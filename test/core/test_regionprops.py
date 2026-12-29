@@ -674,55 +674,6 @@ def test_an_offset_moves_the_coordinates_and_nothing_else():
     assert shifted.area == plain.area
 
 
-@pytest.mark.parametrize(
-    "old, modern",
-    [
-        ("Area", "area"),
-        ("BoundingBox", "bbox"),
-        ("max_intensity", "intensity_max"),
-        ("weighted_centroid", "centroid_weighted"),
-        ("equivalent_diameter", "equivalent_diameter_area"),
-        ("major_axis_length", "axis_major_length"),
-    ],
-)
-def test_a_historical_scikit_image_name_still_answers(blobs, old, modern):
-    """There is a lot of code written against older releases; refusing its
-    property names only makes it fail for no reason.
-    """
-    labels, intensity = blobs
-    props = regionprops(labels, intensity_image=intensity)[0]
-    assert props[old] is not None
-    np.testing.assert_allclose(
-        np.asarray(props[old], dtype=float),
-        np.asarray(getattr(props, modern), dtype=float),
-    )
-    assert np.allclose(
-        np.asarray(getattr(props, old), dtype=float),
-        np.asarray(getattr(props, modern), dtype=float),
-    )
-
-
-def test_every_historical_name_resolves(blobs):
-    from chisurf.core.roi.props import LEGACY_PROPERTY_NAMES
-
-    labels, intensity = blobs
-    props = regionprops(labels, intensity_image=intensity)[0]
-    unresolved = sorted(n for n in LEGACY_PROPERTY_NAMES if not hasattr(props, n))
-    assert not unresolved, unresolved
-
-
-def test_a_historical_name_works_in_the_table(blobs):
-    labels, intensity = blobs
-    table = regionprops_table(
-        labels, intensity_image=intensity, properties=("label", "Area", "max_intensity")
-    )
-    modern = regionprops_table(
-        labels, intensity_image=intensity, properties=("label", "area", "intensity_max")
-    )
-    np.testing.assert_allclose(table["Area"], modern["area"])
-    np.testing.assert_allclose(table["max_intensity"], modern["intensity_max"])
-
-
 def test_a_negative_label_is_refused_where_skimage_loses_it():
     """The one deliberate divergence, and the reason for it.
 

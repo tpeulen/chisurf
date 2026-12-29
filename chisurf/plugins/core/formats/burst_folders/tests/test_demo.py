@@ -1,4 +1,4 @@
-"""The Burstwise importer's example: a legacy folder written on demand, scanned and converted."""
+"""The importer's example: a burst folder written on demand, scanned and converted."""
 
 from pathlib import Path
 
@@ -15,7 +15,7 @@ def _files(folder: Path) -> dict[str, bytes]:
     }
 
 
-def test_make_demo_writes_the_legacy_folder_with_its_sidecar(tmp_path):
+def test_make_demo_writes_the_burst_folder_with_its_sidecar(tmp_path):
     """The example is generated into the given folder, beside a sidecar; a second call reuses it."""
     folder = make_demo(tmp_path)
     assert folder == tmp_path / FOLDER
@@ -37,7 +37,7 @@ def test_load_example_scans_the_folder_and_says_its_photons_are_missing():
     conversion is refused rather than importing bursts without their photons."""
     import pytest
 
-    from chisurf.plugins.core.formats.fluorescence.burstwise_import import BurstwiseImportError
+    from chisurf.plugins.core.formats.fluorescence.burst_folder_import import BurstFolderImportError
 
     app = create_app()
     model = app.model
@@ -45,6 +45,6 @@ def test_load_example_scans_the_folder_and_says_its_photons_are_missing():
     assert model.inventory
     missing = model.missing_sources()
     assert missing and set(missing) == set(model.sources())
-    with pytest.raises(BurstwiseImportError, match="No measurement file for"):
+    with pytest.raises(BurstFolderImportError, match="No measurement file for"):
         model.convert()
     assert model.report is None

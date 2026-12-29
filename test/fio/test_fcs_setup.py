@@ -307,47 +307,6 @@ def test_fcs_load_includes_shared_and_public_setups(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# S-B4: JSON migration
-# ---------------------------------------------------------------------------
-
-
-def test_fcs_migration_idempotent(tmp_path: Path) -> None:
-    """Migrating twice adds no extra rows."""
-    db = _fresh_db(tmp_path)
-    try:
-        user_id = "user_default"
-        db.conn.execute(
-            "INSERT OR IGNORE INTO flr_sample_users (user_id, user_uuid, display_name) "
-            "VALUES (?, ?, ?)",
-            (user_id, "00000000-0000-0000-0000-000000000000", user_id),
-        )
-
-        legacy = tmp_path / "fcs_channel_setups.json"
-        _write_legacy_json(
-            legacy,
-            {
-                "FCS1": {
-                    "correlator": {"n_bins": 2, "n_casc": 25, "make_fine": False},
-                    "pairs": [{"name": "GG", "channel_a": "GG", "channel_b": "GG"}],
-                }
-            },
-        )
-
-        from chisurf.core.fluorescence.fcs.channel_setups import _migrate_json_to_mmfdb
-
-        _migrate_json_to_mmfdb(db, legacy, user_id=user_id)
-        count_after_first = len(db.list_setups())
-
-        _migrate_json_to_mmfdb(db, legacy, user_id=user_id)
-        count_after_second = len(db.list_setups())
-
-        assert count_after_second == count_after_first
-        assert count_after_first >= 1
-    finally:
-        db.close()
-
-
-# ---------------------------------------------------------------------------
 # S-B5: JSON export preserved (custom file path → JSON)
 # ---------------------------------------------------------------------------
 
@@ -625,7 +584,6 @@ def test_default_fcs_save_uses_mmfdb_no_json(tmp_path: Path) -> None:
         loaded = load_fcs_channel_setups(
             db_path=db.db_path,
             user_id=user_id,
-            skip_migration=True,
         )
         assert "MmfdbOnlySetup" in loaded["setups"]
         assert loaded["last_used_setup"] == "MmfdbOnlySetup"
@@ -639,54 +597,19 @@ def test_default_fcs_save_uses_mmfdb_no_json(tmp_path: Path) -> None:
         db.close()
 
 
-def test_fcs_migration_removes_legacy_file(tmp_path: Path) -> None:
-    """After a verified migration, the legacy JSON file is deleted."""
+def test_a_setups_file_beside_the_database_is_neither_read_nor_removed(tmp_path, monkeypatch):
+    """The store is the database: a ``fcs_channel_setups.json`` of the user stays as it is."""
     import chisurf.core.fluorescence.fcs.channel_setups as fcs_mod
 
-    # Point the canonical file to our temp directory
-    orig_file = fcs_mod.FCS_CHANNEL_SETUPS_FILE
-    fcs_mod.FCS_CHANNEL_SETUPS_FILE = tmp_path / "fcs_channel_setups.json"
-    fcs_mod._FCS_CONFIG_CACHE = None
-
+    path = tmp_path / "fcs_channel_setups.json"
+    path.write_text(json.dumps({"setups": {"FCS1": {"pairs": []}}}))
+    monkeypatch.setattr(fcs_mod, "FCS_CHANNEL_SETUPS_FILE", path)
+    monkeypatch.setattr(fcs_mod, "_FCS_CONFIG_CACHE", None)
     db_path = str(tmp_path / "mmfdb.sqlite")
-    with MFDatabase(db_path):
-        pass
-    db = MFDatabase(db_path)
-    user_id = "user_alice"
-    db.conn.execute(
-        "INSERT OR IGNORE INTO flr_sample_users (user_id, user_uuid, display_name) "
-        "VALUES (?, ?, ?)",
-        (user_id, "00000000-0000-0000-0000-000000000001", user_id),
-    )
-    db.conn.commit()
-    db.close()
+    MFDatabase(db_path).close()
 
-    legacy_path = fcs_mod.FCS_CHANNEL_SETUPS_FILE
-    _write_legacy_json(
-        legacy_path,
-        {
-            "FCS1": {
-                "correlator": {"n_bins": 5, "n_casc": 40, "make_fine": False},
-                "pairs": [{"name": "GG", "channel_a": "GG", "channel_b": "GG", "kind": "ACF"}],
-            }
-        },
-    )
-    assert legacy_path.exists()
-
-    try:
-        # Run load with migration — this triggers migration + file deletion
-        loaded = load_fcs_channel_setups(
-            db_path=db_path,
-            user_id=user_id,
-            skip_migration=False,
-        )
-        # After successful migration, the legacy file should be gone
-        assert not legacy_path.exists(), "Legacy JSON file must be deleted after verified migration"
-        # Data from the legacy file must be present in the result
-        assert "FCS1" in loaded["setups"]
-    finally:
-        fcs_mod.FCS_CHANNEL_SETUPS_FILE = orig_file
-        fcs_mod._FCS_CONFIG_CACHE = None
+    assert load_fcs_channel_setups(db_path=db_path, user_id="user_alice")["setups"] == {}
+    assert "FCS1" in json.loads(path.read_text())["setups"]
 
 
 def test_fcs_explicit_export_still_roundtrips(tmp_path: Path) -> None:

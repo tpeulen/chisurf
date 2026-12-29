@@ -61,7 +61,7 @@ def test_read_bur_with_companions_merges_bv4_and_2c4(tmp_path):
     from chisurf.plugins.burst.burst_2cde.core.computation import COLUMN_FRET_2CDE
     from chisurf.plugins.core.formats.fluorescence import burst as burstio
     from chisurf.plugins.core.formats.fluorescence.burst_companion import (
-        write_companion as legacy_writer,
+        write_companion,
     )
 
     n = 5
@@ -80,16 +80,15 @@ def test_read_bur_with_companions_merges_bv4_and_2c4(tmp_path):
     _interleave(src, ["First Photon", "Last Photon"]).to_csv(
         burd / "m000.bur", sep="\t", index=False
     )
-    # The browser still reads legacy folders; the companions it reads are what
-    # `export_legacy` produces, so write them the way that does.
-    legacy_writer(
+    # The tables beside the ``.bur`` as `export_burst_folder` writes them.
+    write_companion(
         tmp_path,
         "bv4",
         "m000",
         ["Proximity Ratio Mean", "SD(Proximity Ratio)"],
         src[["Proximity Ratio Mean", "SD(Proximity Ratio)"]].to_numpy(),
     )
-    legacy_writer(tmp_path, "2c4", "m000", [COLUMN_FRET_2CDE], src[[COLUMN_FRET_2CDE]].to_numpy())
+    write_companion(tmp_path, "2c4", "m000", [COLUMN_FRET_2CDE], src[[COLUMN_FRET_2CDE]].to_numpy())
 
     merged = burstio.read_bur_with_companions(burd / "m000.bur")
     assert "SD(Proximity Ratio)" in column_names(merged)  # from BVA

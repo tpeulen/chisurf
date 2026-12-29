@@ -26,11 +26,6 @@ _IMPORT_RE = re.compile(r"^\s*(?:import\s+pyqtgraph|from\s+pyqtgraph)", re.MULTI
 _CHIPLOT_RE = re.compile(
     r"^\s*(?:from\s+chisurf\s+import\s+chiplot|(?:import|from)\s+chisurf\.chiplot)", re.MULTILINE
 )
-_DOCKAREA_RE = re.compile(
-    r"^\s*(?:import\s+pyqtgraph\.dockarea|from\s+pyqtgraph\.dockarea\s+import|"
-    r"from\s+pyqtgraph\s+import\s+dockarea)",
-    re.MULTILINE,
-)
 
 
 def _current_importers() -> set[str]:
@@ -83,31 +78,13 @@ def test_the_dependency_is_not_declared(manifest):
     assert not declared, f"{manifest} still declares pyqtgraph: {declared}"
 
 
-def test_no_pyqtgraph_dockarea():
-    """``pyqtgraph.dockarea`` is deprecated repo-wide — use the chisurf DockArea.
-
-    Replaced by ``chisurf.gui.widgets.dock_area.dock_area`` (DockArea /
-    DockSplitter). This guard forbids reintroducing the pyqtgraph dock system.
-    """
-    offenders = sorted(
-        path.relative_to(_ROOT).as_posix()
-        for path in _PKG.rglob("*.py")
-        if _DOCKAREA_RE.search(path.read_text(encoding="utf-8", errors="ignore"))
-    )
-    assert not offenders, (
-        "pyqtgraph.dockarea is deprecated — use chisurf.gui.widgets.dock_area "
-        "(DockArea / DockSplitter) instead:\n  " + "\n  ".join(offenders)
-    )
-
-
 def test_no_setting_or_ui_string_names_pyqtgraph():
     """No settings key and no user-facing string names the removed renderer.
 
     A setting that names pyqtgraph is a control that changes nothing -- Settings ▸ Plots
     showed a "pyqtgraph Configuration" section and a renderer choice with one option for
     as long as the keys were in ``settings_chisurf.yaml``. Shipped settings, view specs,
-    guided tours and help pages are checked; the retired keys live on only in the
-    migration that removes them from old settings files (``settings_utils.RETIRED_KEYS``).
+    guided tours and help pages are checked.
     """
     import yaml
 

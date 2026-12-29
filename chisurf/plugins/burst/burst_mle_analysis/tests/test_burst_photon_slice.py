@@ -21,9 +21,10 @@ import pytest
 pytest.importorskip("tttrlib")
 
 from chisurf.plugins.burst.burst_mle_analysis._mp_worker import (  # noqa: E402
+    BurstJob,
     _burst_slice,
-    pool_states_worker,
-    process_one_file_worker,
+    fit_jobs,
+    pool_state_counts,
 )
 
 N_BINS, PERIOD = 128, 13.5
@@ -114,65 +115,15 @@ def _photons(n=64, marker_at=None):
     return mt, rc, st
 
 
-def _in_shared_memory(arrays):
-    """Yield shared-memory blocks holding ``arrays``."""
-    blocks = []
-    for a in arrays:
-        sh = shared_memory.SharedMemory(create=True, size=a.nbytes)
-        np.ndarray(a.shape, dtype=a.dtype, buffer=sh.buf)[:] = a
-        blocks.append(sh)
-    return blocks
-
-
 def _pool(bursts, mt, rc, st, **cfg_kw):
-    """Run the pooling worker over ``bursts`` of a synthetic file."""
-    blocks = _in_shared_memory([rc, mt, st])
-    try:
-        rc_sh, mt_sh, st_sh = blocks
-        args = (
-            bursts,
-            rc_sh.name,
-            rc.shape,
-            str(rc.dtype),
-            mt_sh.name,
-            mt.shape,
-            str(mt.dtype),
-            ["G|G"],
-            {"G|G": _cfg(**cfg_kw)},
-            (st_sh.name, st.shape, str(st.dtype), 1),
-        )
-        return pool_states_worker(args)
-    finally:
-        for sh in blocks:
-            sh.close()
-            sh.unlink()
+    """Pool ``bursts`` of a synthetic file."""
+    perdet = {"G|G": _cfg(**cfg_kw)}
+    return pool_state_counts(BurstJob("m000.spc", bursts, rc, mt, ["G|G"], perdet, 0, st, 1))
 
 
 def _fit(bursts, mt, rc, **cfg_kw):
-    """Run the per-burst fit worker over ``bursts`` of a synthetic file."""
-    blocks = _in_shared_memory([rc, mt])
-    try:
-        rc_sh, mt_sh = blocks
-        args = (
-            "m000.spc",
-            bursts,
-            rc_sh.name,
-            rc.shape,
-            str(rc.dtype),
-            mt_sh.name,
-            mt.shape,
-            str(mt.dtype),
-            ["G|G"],
-            {"G|G": _cfg(**cfg_kw)},
-            0,
-            None,
-        )
-        out, _ = process_one_file_worker(args)
-        return out
-    finally:
-        for sh in blocks:
-            sh.close()
-            sh.unlink()
+    """Fit ``bursts`` of a synthetic file."""
+    return fit_jobs([BurstJob("m000.spc", bursts, rc, mt, ["G|G"], {"G|G": _cfg(**cfg_kw)}, 0)])
 
 
 def test_the_slice_helper_counts_the_last_photon():

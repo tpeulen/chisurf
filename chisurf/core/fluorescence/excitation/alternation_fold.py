@@ -218,7 +218,7 @@ class AlternationFold:
 
     # -- folding ------------------------------------------------------------------------------
     def native_fold(self):
-        """The ``tttrlib.AlternationFold`` of this layout, or ``None`` on an older tttrlib."""
+        """The ``tttrlib.AlternationFold`` of this layout, or ``None`` where it cannot hold it."""
         try:
             import tttrlib  # noqa: PLC0415
 
@@ -231,7 +231,7 @@ class AlternationFold:
                 and int(native.get_common_window_length()) == self._common
             )
             return native if same else None
-        except (ImportError, AttributeError, TypeError, RuntimeError, ValueError):
+        except (ImportError, TypeError, RuntimeError, ValueError):
             return None
 
     def fold(self, macro_times, phases) -> np.ndarray:
@@ -305,7 +305,7 @@ class AlternationFold:
     def fold_tttr(self, tttr) -> np.ndarray:
         """Folded macro times of an ALEX-converted ``tttrlib.TTTR`` (its micro time is the phase)."""
         native = self.native_fold()
-        if native is not None and hasattr(tttr, "get_folded_macro_times"):
+        if native is not None:
             return np.asarray(tttr.get_folded_macro_times(native), np.int64)
         return self.fold(np.asarray(tttr.macro_times), np.asarray(tttr.micro_times))
 
@@ -343,25 +343,15 @@ def alternation_period_of(tttr) -> int:
     The ALEX-conversion contract: micro-time resolution equals macro-time resolution and the
     number of micro-time channels is the period. TCSPC/PIE data return 0.
     """
-    if hasattr(tttr, "get_alternation_period"):
-        try:
-            return int(tttr.get_alternation_period())
-        except Exception:  # noqa: BLE001 - fall through to the header
-            pass
     try:
-        h = tttr.header
-        macro, micro = float(h.macro_time_resolution), float(h.micro_time_resolution)
-        channels = int(h.number_of_micro_time_channels)
+        return int(tttr.get_alternation_period())
     except Exception:  # noqa: BLE001 - no header: not ALEX-converted
         return 0
-    if macro > 0 and micro > 0 and channels >= 2 and abs(micro - macro) <= 1e-9 * macro:
-        return channels
-    return 0
 
 
-def _legacy_alex_header(tttr) -> bool:
-    """An ALEX conversion before 2026-11-16 left the source header: a micro channel at least as wide
-    as the macro tick (``.sm``: 1 s, one channel), which no TCSPC header has."""
+def _alex_without_period(tttr) -> bool:
+    """An ALEX container whose header does not carry the period: a micro channel wider than the
+    macro tick (``.sm``: 1 s, one channel), which no TCSPC header has."""
     try:
         h = tttr.header
         macro, micro = float(h.macro_time_resolution), float(h.micro_time_resolution)
@@ -419,11 +409,11 @@ def alternation_fold_for(
     p = int(period or 0)
     if tttr is not None:
         p = alternation_period_of(tttr)
-        if p < 2 and _legacy_alex_header(tttr):
+        if p < 2 and _alex_without_period(tttr):
             import logging  # noqa: PLC0415
 
             logging.getLogger(__name__).warning(
-                "this µs-ALEX container was converted before the header carried the alternation "
+                "the header of this µs-ALEX container does not carry the alternation "
                 "period (micro-time resolution >= macro-time resolution); the alternation is NOT "
                 "folded out -- re-convert it with the ALEX Creator / ALEX Suite"
             )

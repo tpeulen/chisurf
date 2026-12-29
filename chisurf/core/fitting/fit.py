@@ -291,12 +291,12 @@ class Fit(cs.core.base.Base):
     #: Python callable does not cross that boundary -- the service calls
     #: ``fit.run()`` with no arguments. So the callback is attached to the *fit*
     #: rather than threaded through the call, which works whenever the caller
-    #: and the fit are the same object (local and hybrid modes, i.e. the GUI)
+    #: and the fit are the same object (local mode)
     #: and is simply absent when they are not (a genuinely remote fit reports no
     #: progress rather than failing).
     #:
     #: It is a class attribute, so it never enters ``__dict__`` and never
-    #: reaches :meth:`__getstate__` -- a live Qt closure must not be pickled
+    #: reaches :meth:`__getstate__` -- a live closure must not be pickled
     #: into a saved fit.
     _progress_callback = None
     _stop_asked = False
@@ -699,10 +699,7 @@ class Fit(cs.core.base.Base):
         # A fit is born consistent: attaching a model to data computes the
         # curve once, here, so every consumer -- the first plot draw, a
         # residual read, a chi2 display -- sees a real curve rather than the
-        # zeroed placeholder `ModelCurve.__init__` leaves. Before this, the
-        # first compute was an accident of GUI event plumbing (an auto-range
-        # widget's deferred callback, skipped on some transport paths), and
-        # a freshly created fit displayed no model at all. A model that
+        # zeroed placeholder `ModelCurve.__init__` leaves. A model that
         # cannot compute yet (a payload it does not have -- no burst folder,
         # no carpet) says so on its own terms; construction still succeeds.
         if self._model is not None and self._data is not None:
@@ -897,7 +894,7 @@ class Fit(cs.core.base.Base):
         """
         vals = tuple(int(x) for x in v)
         if len(vals) == 2:
-            # Backwards-compatible 1D range: do not touch any existing mask.
+            # One range.
             xmin1, xmax1 = vals
             self.xmin, self.xmax = xmin1, xmax1
 
@@ -1162,14 +1159,12 @@ class Fit(cs.core.base.Base):
             except Exception:
                 return
         # After restoring the internal model/parameter state, trigger a
-        # standard fit update so that derived quantities, plots and any
-        # GUI widgets stay in sync.
+        # standard fit update so that derived quantities follow.
         try:
             self.update()
         except Exception:
             pass
-        # Ask the model to finalize its parameter controllers so that all
-        # FittingParameter widgets refresh from the restored values.
+        # Values derived from the parameters (normalized amplitudes) follow.
         try:
             model = getattr(self, "model", None)
             finalize = getattr(model, "finalize", None)
@@ -1531,7 +1526,6 @@ class Fit(cs.core.base.Base):
         filename: str,
         file_type: str = "csv",
         verbose: bool = False,
-        skip_qt_widgets: bool = False,
         save_curves: bool = False,
         **kwargs,
     ) -> None:
@@ -1540,7 +1534,6 @@ class Fit(cs.core.base.Base):
             filename=filename,
             file_type=file_type,
             verbose=verbose,
-            skip_qt_widgets=skip_qt_widgets,
         )
         if save_curves:
             curve_dict = self.get_curves(full_length=True)
@@ -1895,14 +1888,6 @@ class Fit(cs.core.base.Base):
         self.model.__setstate__(self.results[idx])
         self.update()
         self.model.finalize()
-
-    def next_result(self):
-        """Advance to the next stored result."""
-        self.set_result_idx(self._result_current + 1)
-
-    def previous_result(self):
-        """Go back to the previous stored result."""
-        self.set_result_idx(self._result_current - 1)
 
     def update_error_estimates(self):
         """Update parameter error estimates from the covariance matrix."""
@@ -2406,7 +2391,7 @@ class FitGroup(Fit):
         """
         vals = tuple(int(x) for x in v)
         if len(vals) == 2:
-            # Backwards-compatible 1D range: propagate to all member fits.
+            # One range, for all member fits.
             xmin, xmax = vals
             for f in self:
                 f.xmin, f.xmax = xmin, xmax
@@ -2551,7 +2536,6 @@ class FitGroup(Fit):
         filename: str,
         file_type: str = "txt",
         verbose: bool = False,
-        skip_qt_widgets: bool = False,
         save_curves: bool = False,
         **kwargs,
     ) -> None:
@@ -2643,7 +2627,6 @@ class FitGroup(Fit):
                 filename=fit_filename,
                 file_type=file_type,
                 verbose=verbose,
-                skip_qt_widgets=skip_qt_widgets,
                 save_curves=save_curves,
                 **kwargs,
             )
@@ -2822,7 +2805,6 @@ class FitGroup(Fit):
         remove_protected: bool = False,
         copy_values: bool = True,
         convert_values_to_elementary: bool = False,
-        skip_qt_widgets: bool = False,
     ) -> typing.Dict:
         """Serialize the FitGroup and its grouped fits to a dictionary.
 
@@ -2844,7 +2826,6 @@ class FitGroup(Fit):
             remove_protected=remove_protected,
             copy_values=copy_values,
             convert_values_to_elementary=convert_values_to_elementary,
-            skip_qt_widgets=skip_qt_widgets,
         )
         d["grouped_fits"] = [
             f.to_dict(
@@ -2968,8 +2949,7 @@ def sample_fit(
         subdirectory will be created within this directory.
     method : {"ensemble", "slice", "blocked", "de", "collapsed", "mcmc"}, optional
         Sampling backend. Defaults to the ``optimization.sampling.method`` setting
-        (shipped ``blocked``), as in the window and over RPC; ``emcee`` is accepted as the
-        historical name of ``ensemble``. ``de``
+        (shipped ``blocked``), as in the window and over RPC; ``emcee`` names ``ensemble`` too. ``de``
         (:func:`chisurf.core.fitting.sample.sample_differential_evolution`)
         proposes from the differences between a population of chains, so it
         needs neither a gradient nor a covariance and cannot be misled by one
@@ -2996,7 +2976,7 @@ def sample_fit(
         ``slice`` (:func:`chisurf.core.fitting.sample.sample_ensemble_slice`) is
         the same ensemble idea without an accept/reject step: every walker moves
         every step, at the price of several model evaluations per step.
-        ``mcmc`` is the historical diagonal random walk.
+        ``mcmc`` is a random walk with one step width per parameter.
     global_posterior : bool, optional
         Sample the *joint* posterior of a :class:`FitGroup` rather than the
         selected member's. ``fit.model`` is that member's model, so the default
@@ -3047,7 +3027,7 @@ def sample_fit(
 
     # ``fit.model`` is the *selected member's* model for a group, so sampling a
     # FitGroup samples that one dataset unless the joint posterior is asked for
-    # explicitly. The default keeps the historical behaviour.
+    # explicitly.
     sample_model = fit.model
     if global_posterior:
         sample_model = cs.core.fitting.factorgraph.posterior_model(fit)
@@ -3098,7 +3078,6 @@ def sample_fit(
         "temp",
         "callback",
         "check_cancel",
-        "progress_bar",
     }
     requested_walkers = kwargs.pop("nwalkers", None)
     dropped = sorted(set(kwargs) - accepted)
@@ -3773,41 +3752,6 @@ def _apply_fit_mask(model: cs.core.models.Model, wres: np.ndarray) -> np.ndarray
     w_slice = m[xmin:xmax]
     wres *= w_slice
     return wres
-
-
-def _closest_quantile(
-    quantiles: typing.Dict[str, float], target: float, tolerance: float = 0.02
-) -> typing.Optional[float]:
-    """Return the stored quantile nearest ``target``, or ``None`` if none is close.
-
-    A summary carries a fixed ladder of quantiles (2.5/16/50/84/97.5 %), so a
-    request for a 68 % interval matches the 16/84 pair exactly while an unusual
-    coverage has no honest answer and returns ``None`` rather than an
-    interpolation the sample may not support.
-
-    Parameters
-    ----------
-    quantiles : dict
-        Mapping of probability (as a string) to value.
-    target : float
-        Requested probability.
-    tolerance : float, optional
-        Largest acceptable difference in probability.
-
-    Returns
-    -------
-    float or None
-        The value at the closest stored probability.
-    """
-    best, best_gap = None, tolerance
-    for key, value in quantiles.items():
-        try:
-            gap = abs(float(key) - target)
-        except (TypeError, ValueError):
-            continue
-        if gap <= best_gap:
-            best, best_gap = value, gap
-    return None if best is None else float(best)
 
 
 def _smooth_prior(parameter) -> typing.Optional[cs.core.fitting.priors.Prior]:

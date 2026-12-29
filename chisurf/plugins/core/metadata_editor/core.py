@@ -6,7 +6,7 @@ This module is the single editor behind all of them: a *schema* of typed fields
 plus free-form extras, validated, rendered by one EMTK widget and applied back
 through the host's own setters.
 
-Qt-free: plugins, the CLI and tests use :class:`EditorModel` directly; the
+GUI-free: plugins, the CLI and tests use :class:`EditorModel` directly; the
 drawing lives in ``gui/widget.py``.
 """
 

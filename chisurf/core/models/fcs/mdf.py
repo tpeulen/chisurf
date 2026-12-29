@@ -1,4 +1,4 @@
-"""Enderlein Gauss--Lorentz MDF FCS model (Qt-free, view-spec split).
+"""Enderlein Gauss--Lorentz MDF FCS model.
 
 Unlike the formula-string ``ParseFCSModel`` catalogue, this is a Python-computed
 :class:`~chisurf.core.models.model.ModelCurve` that evaluates the diffusion

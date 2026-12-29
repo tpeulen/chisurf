@@ -1,7 +1,6 @@
 """Rank the documentation against what the reader typed into the browser's search box.
 
-The ranking of the retired Qt help browser, toolkit-free. A multi-word query is split into
-words and every page of the table of contents is scored: a title match beats a heading match
+A multi-word query is split into words and every page of the table of contents is scored: a title match beats a heading match
 beats a file-name match beats a body match, because a page *about* the thing asked for is
 almost always the one wanted, and the whole phrase in the title wins outright. The whole query
 is never matched as one string -- "anisotropy g-factor" appears verbatim in no title, and

@@ -1,4 +1,4 @@
-"""The Qt-free view model behind the burst-FCS window: what ``burst_fcs_emtk.view.json`` reads and calls.
+"""The GUI-free view model behind the burst-FCS window: what ``burst_fcs.view.json`` reads and calls.
 
 The controller owns the files, the pairs and the computation; this panel gives the spec forms the settings of the model, the
 tables (inputs, channel pairs, curves) as records, and the actions the app answers (file dialogs, Run, Stop).
@@ -13,7 +13,7 @@ from chisurf.emtk.channel_definition import format_ranges, parse_ranges
 
 FIT_MODES = ("none", "simple", "maxent")
 FIT_LABELS = ("None", "Simple", "MaxEnt")
-#: The settings the model holds (the ``value`` fields of ``burst_fcs.view.json``) and the limits the spec declares for them.
+#: The settings the model holds that only the MaxEnt fit reads.
 MAXENT_ONLY = ("maxent_log10_reg", "maxent_td_min", "maxent_td_max")
 
 

@@ -3,7 +3,7 @@
 Everything here is plain data in, plain data out -- no widget, no window. The
 reader (:class:`~chisurf.core.experiments.pda2c.Pda2cReader`) resolves its
 inputs with it, :class:`~chisurf.core.experiments.pda2c.settings.PdaReaderSettings`
-binds a settings form to it, and both the Qt panel and the emtk form draw that.
+binds a settings form to it.
 
 Three things decide which photons become a PDA histogram:
 
@@ -251,11 +251,10 @@ def tttr_extensions() -> frozenset[str]:
     try:
         import tttrlib
 
-        if hasattr(tttrlib, "get_supported_filetypes"):
-            for ext in tttrlib.get_supported_filetypes():
-                text = str(ext).strip().lower()
-                if text:
-                    exts.add(text if text.startswith(".") else "." + text)
+        for ext in tttrlib.get_supported_filetypes():
+            text = str(ext).strip().lower()
+            if text:
+                exts.add(text if text.startswith(".") else "." + text)
     except Exception:  # noqa: BLE001 - no tttrlib: the fallback list
         exts = set()
     return frozenset(exts or FALLBACK_TTTR_EXTENSIONS)

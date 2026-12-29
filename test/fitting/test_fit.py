@@ -57,7 +57,7 @@ class FitTests(unittest.TestCase):
             self.assertEqual(np.allclose(model.y, np.zeros_like(model.y)), True)
         fit_range = 0, len(model.y) - 1
         fit.fit_range = fit_range
-        y_model = model.parameter_dict["c"].value + model.parameter_dict["a"].value * x_data**2.0
+        y_model = model.parameters_dict["c"].value + model.parameters_dict["a"].value * x_data**2.0
         fit.model.update()
         if test:
             self.assertEqual(np.allclose(y_model, model.y), True)
@@ -117,8 +117,8 @@ class FitTests(unittest.TestCase):
         fit.run()
         if test:
             self.assertAlmostEqual(fit.chi2r, 0.0)
-            self.assertAlmostEqual(model.parameter_dict["a"].value, a_value)
-            self.assertAlmostEqual(model.parameter_dict["c"].value, c_value)
+            self.assertAlmostEqual(model.parameters_dict["a"].value, a_value)
+            self.assertAlmostEqual(model.parameters_dict["c"].value, c_value)
             # The number of "free" parameters corresponds to the number
             # of fitting parameters
             self.assertEqual(fit.n_free, len(fit.model.parameters))

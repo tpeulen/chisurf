@@ -1,6 +1,6 @@
 """Three-colour photon distribution analysis (PDA3c) — compute core.
 
-Qt-free forward model: the burst-wise photon-partition likelihood that
+Forward model: the burst-wise photon-partition likelihood that
 three-colour PDA fits, kept separate from the two-colour family in
 :mod:`chisurf.core.models.pda2c` because it shares neither the engine nor the
 data object with it.

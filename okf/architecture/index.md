@@ -4,9 +4,9 @@
 * [Fused burst pipeline](fused-burst-pipeline.md) - One tttrlib call per measurement from photons to burst table, CSR decays, strict background and fits; results stay in C++ buffers read as zero-copy views. The burst instance of the compute/display line.
 * [Declarative analysis definitions](declarative-analysis-definitions.md) - **General rule: what an analysis computes — inputs, outputs, feature sets — is declared in a settings file beside the code, never hardcoded**, so schemas drift without code changes; one flat declaration per analysis, no framework layers.
 
-* [API Facade](api-facade.md) - `ChiSurfAPI`, the stable local/hybrid/server facade for GUI, macros, plugins, and the console.
+* [API Facade](api-facade.md) - `ChiSurfAPI`, the one facade (local or server) for GUI, macros, plugins, and the console.
 * [Action Layer](action-layer.md) - `ActionRegistry`/`ActionDispatcher` mediating all state changes.
-* [Runtime Globals](runtime-globals.md) - Legacy process-local globals in `chisurf/__init__.py` and the migration away from them.
+* [Runtime Globals](runtime-globals.md) - Process-local globals in `chisurf/__init__.py` and what to use instead.
 * [Server](server.md) - The headless, Qt-free ZMQ/JSON-RPC server under `chisurf/server/`.
 * [Plugin System](plugin-system.md) - Manifest-discovered plugins and the plugin infrastructure.
 * [GUI Startup](gui-startup.md) - The staged, JSON-declared startup path and the laziness invariants that keep it fast.

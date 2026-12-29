@@ -50,9 +50,9 @@ source/user database resolution.
 ## UI Surface
 
 The window is the native emtk app `chisurf.plugins.core.mmfdb_admin.gui.app:make_app`
-(`entrypoints.emtk`) over the Qt-free view models in `gui/native/` and the view
+(`entrypoints.emtk`) over the GUI-free view models in `gui/native/` and the view
 specs `gui/admin.view.json`, `gui/admin_panels.view.json` and
-`gui/entity_extras.view.json`; the Qt `MMFDBWidget` is retired. The app uses
+`gui/entity_extras.view.json`. The app uses
 `MMFDBClient`, which can talk to a ZMQ JSON-RPC endpoint or an in-process
 dispatcher for local desktop use. Its panels cover:
 
@@ -76,7 +76,7 @@ missing, add it to emtk (with tests) first, then consume it here.
 | GUI | `chisurf.plugins.core.mmfdb_admin.gui.app:make_app` | Desktop administration tool (emtk). |
 | Service registration | `mmfdb.admin.backend.services:register_services` | Registers MMFDB admin JSON-RPC handlers. |
 | Python client | `mmfdb.admin.gui.client:MMFDBClient` | GUI-facing wrapper around JSON-RPC calls. |
-| CLI | None declared in `manifest.json` | `cli/` exists as a package placeholder. |
+| CLI | `csc fluorophore` (`mmfdb.admin.cli:cli`) | Fluorophore curation. |
 | RPC | `mmfdb.*`, `mmfdb.v1.*`, `raw_data.*`, `processed_data.*`, `processing.*`, `provenance.*`, `archive.*` | Main service contract; see `docs/CONTRACT.md`. |
 
 ## Architecture
@@ -91,7 +91,7 @@ missing, add it to emtk (with tests) first, then consume it here.
 - `backend/ndxplorer_services.py`: ndX handoff/query handlers.
 - `backend/fluorophore_services.py`: fluorophore curation handlers.
 - `gui/app.py`: the emtk window (menu bar, rail, status bar, spectra plot, provenance graph).
-- `gui/native/`: the Qt-free view models (`model.py` AdminModel, `entity.py`, `panels.py`,
+- `gui/native/`: the GUI-free view models (`model.py` AdminModel, `entity.py`, `panels.py`,
   `spectra.py`, `provenance.py`, `dialogs.py`).
 - `gui/*.view.json` and `gui/optical_components/*.view.json`: the declarative view specs.
 - `test/`: focused handler, view, auth/session, navigation, and optical-component

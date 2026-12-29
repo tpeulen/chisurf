@@ -1,6 +1,6 @@
 """A native tool hub: a searchable rail of tools on the left, the selected tool's own emtk app on the right.
 
-The emtk counterpart of the Qt ``NavigationPanelTool`` shell (FCS, Image Tools, ...). Each panel names a child app by
+The shell of FCS, Image Tools and other tools of several panels. Each panel names a child app by
 a factory: ``"factory"`` (a callable) or ``"plugin"`` (a plugin folder under ``chisurf/plugins``, whose manifest's
 ``entrypoints.emtk`` is the factory). Children are made on first selection and kept, so a tool keeps its state while
 the user looks at another one. ``{"separator": true, "name": "Tools"}`` groups the rail under a caption.
@@ -16,7 +16,6 @@ to the step being opened).
 
 from __future__ import annotations
 
-import copy
 import functools
 import importlib
 import json
@@ -64,7 +63,7 @@ def plugin_factory(panel: dict) -> tuple[Callable[[], Any] | None, str]:
     return getattr(importlib.import_module(module), attribute), spec
 
 
-#: The maturity flags a plugin manifest may set, with the default banner of each (the Qt rail's markers).
+#: The maturity flags a plugin manifest may set, with the default banner of each.
 MATURITY = {
     "experimental": ("⚠", "This tool is experimental: validate its results on known controls."),
     "deprecated": ("⛔", "This tool is deprecated and will be removed."),
@@ -81,8 +80,8 @@ def _with_icon(panel: dict) -> dict:
 
 
 def _with_maturity(panel: dict) -> dict:
-    """Copy the ``experimental`` / ``deprecated`` flags (and messages) of a panel's plugin manifest onto it, as the Qt
-    ``apply_manifest_flags`` does: the flag lives in the manifest, not in every host that embeds the tool."""
+    """Copy the ``experimental`` / ``deprecated`` flags (and messages) of a panel's plugin manifest onto it:
+    the flag lives in the manifest, not in every host that embeds the tool."""
     if panel.get("separator") or not panel.get("plugin"):
         return panel
     try:
@@ -484,9 +483,8 @@ class ToolHubApp(ImApp):
         from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 
         editors = []
-        # A step may keep its editor one nesting level deep (BVA's native app inside
-        # its compatibility wrapper), so search the child, its tool/controller and
-        # every object it directly holds.
+        # A step may keep its editor one nesting level deep, so search the child, its
+        # tool/controller and every object it directly holds.
         owners = [child, getattr(child, "tool", None), getattr(child, "controller", None)]
         if hasattr(child, "__dict__"):
             owners += [v for v in vars(child).values() if hasattr(v, "__dict__")]
@@ -572,7 +570,7 @@ class ToolHubApp(ImApp):
         if 0 <= index < len(roles):
             self.select(roles[index])
 
-    # ── Next runs the step, >> walks the rest (the Qt rail's Next and fast-forward) ─────────────────────────────────
+    # ── Next runs the step, >> walks the rest ────────────────────────────────────
 
     def _busy(self) -> bool:
         return bool(self.child and getattr(self.child, "running", False))

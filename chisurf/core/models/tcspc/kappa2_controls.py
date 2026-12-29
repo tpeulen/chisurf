@@ -8,9 +8,8 @@ amplitude/κ² pairs, held on the native model's ``kappa2_distribution`` port; n
 is the isotropic distribution) together with the scalar ``fret_parameters.kappa2``
 the dynamic average uses, the dyes' motion the time-resolved regime uses
 (``orientation_parameter.motion``: the fit parameters D and S of each dye), and the
-Förster radius. Both editors -- the legacy Qt one and the emtk shell's, which
-reaches the model through the server -- call these functions, so the two cannot
-disagree on what a button does.
+Förster radius. The editor reaches the model through the server, which calls these
+functions.
 """
 
 from __future__ import annotations

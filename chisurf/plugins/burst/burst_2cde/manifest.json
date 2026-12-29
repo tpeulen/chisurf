@@ -23,7 +23,7 @@
   "accepts": [
     {
       "name": "bursts",
-      "summary": "Compute 2CDE for a burst run: a run of a measurement container, or a legacy burst folder.",
+      "summary": "Compute 2CDE for a burst run: a run of a measurement container, or a burst folder.",
       "receive": "chisurf.plugins.burst.burst_2cde.gui.app:receive_bursts",
       "required": [
         "folder"

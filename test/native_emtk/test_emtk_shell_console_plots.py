@@ -1,4 +1,4 @@
-"""Plots and images in the emtk shell's Console dock, as in the Qt console and a notebook.
+"""Plots and images in the emtk shell's Console dock, as in a notebook.
 
 The owner's report: ``import pylab as plt; x = np.linspace(0, 10); y = np.sin(x);
 plt.plot(x, y)`` printed ``Out[4]: [<matplotlib.lines.Line2D ...>]`` and no plot. In the

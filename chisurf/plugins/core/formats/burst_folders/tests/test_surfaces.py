@@ -3,7 +3,7 @@
 The API is the single implementation; the CLI and the RPC services are thin
 layers over it and the GUI wraps the same core module. What these tests pin
 is the wiring — that each entrypoint loads, dispatches, and returns — plus
-one end-to-end CLI conversion against a committed synthetic legacy sample.
+one end-to-end CLI conversion against a committed synthetic burst folder.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from chisurf.core.plugin import load_manifest
 
 PLUGIN_DIR = pathlib.Path(__file__).resolve().parents[1]
 MANIFEST = PLUGIN_DIR.parent / "manifest.json"
-#: Synthetic stand-in for a legacy burstwise analysis tree (3 stems, the real
+#: Synthetic stand-in for a real burst folder (3 stems, the real
 #: layout and file contract); regenerate with ``data/make_burstwise_sample.py``.
 SAMPLE = pathlib.Path(__file__).resolve().parent / "data" / "burstwise" / "burstwise_All 0.1066#60"
 N_STEMS = 3
@@ -144,15 +144,15 @@ def test_cli_convert_end_to_end(tmp_path: pathlib.Path):
     assert container.is_file(), res.output
 
     # the burst table and both MLE companions landed, de-interleaved: the stem
-    # holds 6 bursts, each preceded by a zero filler row in the legacy files
+    # holds 6 bursts, each preceded by a zero filler row in the files
     from chisurf.plugins.core.formats.pto import Measurement
 
     with Measurement.open(container) as m:
         tables = {
             o.name.rsplit("/", 1)[-1]: o.uid for o in m.artifacts(artifact_kind="burst_table")
         }
-        assert {"bursts", "mle_green", "mle_red"} <= set(tables), tables
-        for name in ("bursts", "mle_green", "mle_red"):
+        assert {"bursts", "mle G|G", "mle R|G"} <= set(tables), tables
+        for name in ("bursts", "mle G|G", "mle R|G"):
             assert m.get_store(tables[name]).n_rows() == 6, name
 
 

@@ -167,21 +167,6 @@ def test_the_flat_seed_drops_what_it_cannot_use(setups_file):
     assert setup_calibration_values(None) == {}
 
 
-def test_a_legacy_field_still_seeds_but_the_calibration_wins(setups_file):
-    """Setups predating the calibration field carry loose ``calibration`` dicts.
-
-    They may hold values the calibration proper has no notion of (the G-factor,
-    the laser period), so they are still read — but where both speak, the
-    measured calibration is the answer.
-    """
-    setups = load_detector_setups(setups_file)["setups"]
-    setups["BS"]["calibration"] = {"gamma": 0.5, "g_factor": 1.15}
-    setups["BS"]["fret_calibration"] = {"values": {"gamma": 0.65}}
-    seed = setup_calibration_values(setups["BS"])
-    assert seed["gamma"] == pytest.approx(0.65)
-    assert seed["g_factor"] == pytest.approx(1.15)
-
-
 def test_the_factors_carry_a_typeset_label_and_keep_their_plain_name():
     """Crosslinking keys on the name; the reader sees the symbol.
 

@@ -38,9 +38,7 @@ Button roles (2026-10-14, emtk 0.1.16). Closed 2026-10-14: LLTF has `▶  Fit` `
    raises `AttributeError: toggle_button` in all five games.
 6. Open: ndxplorer (`modules/ndxplorer`, its own repo) draws its own chrome and is not scanned; port its
    Help/Guide/Export to the same table there.
-7. Open: The Qt legacy toolbar ([Toolbar action vocabulary](gui-action-vocabulary.md)) uses `ℹ️` for Help
-   where emtk uses `❓`; align it when that toolbar is next touched. Compound captions (`Save JSON`,
-   `Export CSV`, `Process`, `Start`) are distinct actions and stay free.
+7. Open: Compound captions (`Save JSON`, `Export CSV`, `Process`, `Start`) are distinct actions and stay free.
 8. Measure: The literal and tooltip allow-lists key findings by line; ported files shifted lines, so
    `test/test_i18n_literals.py` and `test/test_tooltips.py` report relocated/stale keys until the root
    regenerates them (they only shrink: ported controls left the measurement).
@@ -233,6 +231,12 @@ Guide header (`chisurf/plugins/misc/games/game_header.view.json`) carries the
 canonical icons; Restart keeps its game-specific tooltip; the header fit
 measures captions with their icons.
 
+# Colours of buttons without a declared role
+
+`chisurf/emtk/action_colours.py` reads the first word of a label: green starts something that runs (Start, Run,
+Fit, Compute), amber holds it (Pause), red ends or destroys (Stop, Delete, Clear). A role the caller declares
+wins. `restart` is not `refresh`: refresh draws a result again that exists, restart computes it again.
+
 # The guard
 
 `test/test_ui_vocabulary.py` scans `chisurf/**/*.py` (outside tests and the
@@ -245,6 +249,5 @@ that the helper module stays Qt-free. Held files are named with a reason and
 the list can only shrink.
 
 See also: [Tool windows, layout and first steps](tool-window-layout.md) (where the buttons stand),
-[Toolbar action vocabulary](gui-action-vocabulary.md) (the Qt
-counterpart), [Help buttons and guided tours](gui-help-and-guides.md),
-[Games](chigame.md), [i18n](i18n.md).
+[Help buttons and guided tours](gui-help-and-guides.md),
+[Games](games.md), [i18n](i18n.md).

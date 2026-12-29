@@ -31,12 +31,11 @@ def group(monkeypatch):
     return parent, curves
 
 
-def test_explicit_member_identity_precedes_legacy_selector_and_duplicate_names(group):
-    """An explicit member never resolves through a filtered selector or a name suffix."""
+def test_explicit_member_identity_precedes_index_and_duplicate_names(group):
+    """An explicit member never resolves through an index or a name suffix."""
     parent, members = group
-    selector = SimpleNamespace(datasets=[members[0]])
     selected = macros._resolve_selected_curve(
-        0, "same.dat", selector=selector, dataset_uid="irf-parent", member_uid="irf-member-1"
+        0, "same.dat", dataset_uid="irf-parent", member_uid="irf-member-1"
     )
     assert selected is members[1]
     assert parent._current_dataset == 0
@@ -49,14 +48,11 @@ def test_explicit_member_identity_precedes_legacy_selector_and_duplicate_names(g
         ("irf-parent", "gone-member"),
     ],
 )
-def test_bad_identity_never_falls_back_to_valid_legacy_selection(group, parent_uid, member_uid):
+def test_bad_identity_never_falls_back_to_index_or_name(group, parent_uid, member_uid):
     """A valid index or matching filename cannot rescue an invalid explicit UID."""
     _, members = group
-    selector = SimpleNamespace(datasets=[members[0]])
     assert (
-        macros._resolve_selected_curve(
-            0, "same.dat", selector=selector, dataset_uid=parent_uid, member_uid=member_uid
-        )
+        macros._resolve_selected_curve(0, "same.dat", dataset_uid=parent_uid, member_uid=member_uid)
         is None
     )
 

@@ -10,9 +10,7 @@ from chisurf.core.api import ChiSurfAPI
 from chisurf.core.api._proxies import install_proxies
 from chisurf.core.plugin.client import InProcessClient
 from chisurf.core.project import capture_session
-from chisurf.core.project.lifecycle import ProjectDocument
 from chisurf.core.project.storage import save_file
-from chisurf.macros import core_fit
 from chisurf.server.dispatcher import ServiceDispatcher
 from chisurf.server.services.projects import register_project_snapshot_services
 from test.project.test_server_project_snapshot import _state_with_real_fit
@@ -42,18 +40,8 @@ class PublicClient(InProcessClient):
 def public_owner(monkeypatch, tmp_path):
     """Create real fitted science and an independent unrelated global dataset list."""
     state = _state_with_real_fit()
-    document = ProjectDocument(name="original", path=tmp_path / "original.cs.pto")
-    document._saved_fingerprint = "original baseline"
     calls = []
-    gui = SimpleNamespace(
-        _guard_project_transition=lambda: calls.append("guard") or False,
-        _get_project_document=lambda: document,
-        current_fit=state.fits[0],
-        _fit_idx=0,
-        _current_project_path=document.path,
-        _current_project_name=document.name,
-    )
-    monkeypatch.setattr(cs, "cs", gui)
+    state._project_transition_policy = lambda *_: calls.append("guard") or False
     monkeypatch.setattr(cs, "imported_datasets", [])
     monkeypatch.setattr(cs, "fits", [])
     monkeypatch.setattr(cs, "__client__", None, raising=False)
@@ -66,8 +54,6 @@ def public_owner(monkeypatch, tmp_path):
     save_file(incoming, path)
     return SimpleNamespace(
         state=state,
-        gui=gui,
-        document=document,
         calls=calls,
         client=client,
         dispatcher=dispatcher,
@@ -91,7 +77,7 @@ def invoke(s, route, operation):
     api = ChiSurfAPI(
         state=s.state,
         mode="server" if route == "proxy" else route,
-        client=s.client if route in ("server", "hybrid", "proxy") else None,
+        client=s.client if route in ("server", "proxy") else None,
     )
     if operation == "payload":
         return api.restore_project_payload(s.incoming)
@@ -100,13 +86,12 @@ def invoke(s, route, operation):
     return api.session_restore()
 
 
-@pytest.mark.parametrize("route", ["local", "hybrid", "server", "proxy", "rpc"])
+@pytest.mark.parametrize("route", ["local", "server", "proxy", "rpc"])
 @pytest.mark.parametrize("operation", ["payload", "load", "reset"])
 def test_public_cancellation_precedes_science_mutation(public_owner, route, operation):
-    """A false GUI decision preserves exact scientific objects and identity."""
+    """A declining owner keeps its exact scientific objects."""
     s = public_owner
     curve, fit = s.state.datasets[0], s.state.fits[0]
-    before = dict(s.document.__dict__)
     values = fit.grouped_fits[0].model.y.copy()
     result = invoke(s, route, operation)
     assert result == {"ok": False, "cancelled": True}
@@ -114,39 +99,10 @@ def test_public_cancellation_precedes_science_mutation(public_owner, route, oper
     assert s.state.datasets == [curve]
     assert s.state.fits == [fit]
     np.testing.assert_array_equal(fit.grouped_fits[0].model.y, values)
-    assert s.document.__dict__ == before
-    assert s.gui.current_fit is fit
     assert getattr(s.state, "_project_transition", None) is None
 
 
-@pytest.mark.parametrize("route", ["local", "hybrid", "server", "proxy", "rpc"])
-@pytest.mark.parametrize("operation", ["payload", "load", "reset"])
-def test_public_presentation_failure_rolls_back_owner(public_owner, monkeypatch, route, operation):
-    """Synchronous GUI failure cannot commit science or document identity."""
-    s = public_owner
-    curve, fit = s.state.datasets[0], s.state.fits[0]
-    before = dict(s.document.__dict__)
-    s.gui._guard_project_transition = lambda: s.calls.append("guard") or True
-
-    def fail(*args, **kwargs):
-        """Fail only presentation after actual owner staging."""
-        assert s.state.datasets == []
-        assert s.state.fits == []
-        raise RuntimeError("injected presentation failure")
-
-    monkeypatch.setattr(core_fit, "restore_gui_from_fits", fail)
-    result = invoke(s, route, operation)
-    assert result["ok"] is False
-    assert "presentation failure" in result["error"]
-    assert s.calls == ["guard"]
-    assert s.state.datasets == [curve]
-    assert s.state.fits == [fit]
-    assert s.document.__dict__ == before
-    assert s.gui.current_fit is fit
-    assert getattr(s.state, "_project_transition", None) is None
-
-
-def test_rpc_clear_cannot_bypass_gui_decision(public_owner):
+def test_rpc_clear_cannot_bypass_the_owner_policy(public_owner):
     """The sibling public reset alias must preserve cancellation unchanged."""
     s = public_owner
     curve = s.state.datasets[0]
@@ -165,13 +121,11 @@ def test_a_declined_reset_keeps_the_analysis_containers(
 
     monkeypatch.setattr(analysis, "_SESSION", None)  # a session folder of this test
     s = public_owner
-    s.gui._guard_project_transition = lambda: accepted
+    s.state._project_transition_policy = lambda *_: accepted
     s.state.experiments["TCSPC"] = object()
     container = analysis.session_dir() / "dataset" / "bursts.pto"
     container.parent.mkdir(parents=True)
     container.write_bytes(b"results")
-    if accepted:
-        monkeypatch.setattr(cs, "cs", None)  # a headless owner: no windows to present
     result = invoke(s, route, operation)
     assert result["ok"] is accepted
     assert container.exists() is not accepted
@@ -200,7 +154,7 @@ def test_public_save_decision_requires_explicit_success(public_owner, save_resul
     from chisurf.core.project.lifecycle import SaveDecision, confirm_transition
 
     s = public_owner
-    s.gui._guard_project_transition = lambda: confirm_transition(
+    s.state._project_transition_policy = lambda *_: confirm_transition(
         has_content=True,
         prompt=lambda: SaveDecision.SAVE,
         save=lambda: save_result,
@@ -209,36 +163,13 @@ def test_public_save_decision_requires_explicit_success(public_owner, save_resul
     assert len(s.state.fits) == len(s.state.datasets) == 1
 
 
-def test_macro_public_payload_must_synchronously_present(public_owner, monkeypatch):
-    """A public macro payload restore also retains the owner through presentation."""
-    s = public_owner
-    # Exercise the actual member fit independently of the concurrently owned
-    # FitGroup ownership traversal, which has its own unchanged probes above.
-    s.state.fits[:] = [s.state.fits[0].grouped_fits[0]]
-    monkeypatch.setattr(cs, "fits", s.state.fits)
-    monkeypatch.setattr(cs, "imported_datasets", s.state.datasets)
-    s.gui._guard_project_transition = lambda: s.calls.append("guard") or True
-
-    def fail(*args, **kwargs):
-        """Inject failure at the GUI boundary after real scientific staging."""
-        assert cs.fits == []
-        raise RuntimeError("macro presentation failure")
-
-    monkeypatch.setattr(core_fit, "restore_gui_from_fits", fail)
-    fit = s.state.fits[0]
-    with pytest.raises(RuntimeError, match="macro presentation failure"):
-        core_fit.load_project_payload(s.incoming, _skip_gui_creation=True)
-    assert s.state.fits == [fit]
-    assert s.calls == ["guard"]
-
-
-@pytest.mark.parametrize("route", ["local", "hybrid", "server", "proxy", "rpc"])
+@pytest.mark.parametrize("route", ["local", "server", "proxy", "rpc"])
 def test_headless_public_roundtrip_preserves_actual_scientific_owner(
     public_owner, monkeypatch, route
 ):
     """Actual headless owners round-trip models, parameters, ranges and curve arrays."""
     s = public_owner
-    monkeypatch.setattr(cs, "cs", None)
+    s.state._project_transition_policy = None
     original = s.state.fits[0]
     member = original.grouped_fits[0]
     member.fit_range = (1, 3)
@@ -275,162 +206,16 @@ def test_headless_public_roundtrip_preserves_actual_scientific_owner(
         assert cs.imported_datasets == []
 
 
-def test_bound_gui_cannot_become_implicit_headless_consent(public_owner, monkeypatch):
-    """Losing a process-global pointer must not silently authorize a bound owner."""
+def test_remote_directory_load_names_the_resolved_file(public_owner):
+    """A folder is resolved to its project file, and that file is the session's path."""
     s = public_owner
-    api = ChiSurfAPI(mode="local", state=s.state)
-    assert api.session_restore() == {"ok": False, "cancelled": True}
-    monkeypatch.setattr(cs, "cs", None)
-    result = api.session_restore()
-    assert s.calls == ["guard", "guard"]
-    assert result == {"ok": False, "cancelled": True}
-    assert len(s.state.fits) == len(s.state.datasets) == 1
-
-
-def test_remote_gui_ownership_blocks_direct_headless_public_rpc(public_owner, monkeypatch):
-    """A GUI facade's remote owner cannot infer GUI consent from public RPC."""
-    s = public_owner
-    api = ChiSurfAPI(mode="server", client=s.client, state=s.state)
-    assert api.session_restore() == {"ok": False, "cancelled": True}
-    monkeypatch.setattr(cs, "cs", None)
-    # A separate process would have no Main pointer, while the actual SessionState
-    # and real dispatcher remain the owner. Remove only its local presentation
-    # callback when present, to model that process boundary explicitly.
-    monkeypatch.delattr(s.state, "_project_gui", raising=False)
-    for method, params in (
-        ("project.restore_payload", {"project": s.incoming.to_dict()}),
-        ("project.load", {"project_path": str(s.path)}),
-        ("session.restore", {}),
-        ("session.clear", {}),
-    ):
-        result = s.dispatcher.dispatch(method, params)
-        assert result["ok"] is False
-        assert "GUI" in result["error"]
-        assert len(s.state.datasets) == len(s.state.fits) == 1
-
-
-@pytest.mark.parametrize("resource_only", [False, True], ids=["fitted-science", "attachment-only"])
-def test_actual_remote_owner_requires_gui_for_all_public_replacement(
-    public_owner,
-    tmp_path,
-    measured_resource,
-    resource_only,
-):
-    """Exercise separate-process ChiSurfServer over its real ZMQ transport."""
-    import os
-    import subprocess
-    import sys
-    import time
-    from pathlib import Path
-
-    from chisurf.core.api._client import ChisurfClient, RemoteError
-    from test.server.helpers import find_free_port
-
-    s = public_owner
-    command_port, publication_port = find_free_port(), find_free_port()
-    ready = tmp_path / "server.ready"
-    script = """
-import sys
-from pathlib import Path
-sys.path.insert(0, sys.argv[4])
-from test.project.test_server_project_snapshot import _state_with_real_fit
-from chisurf.server.app import ChiSurfServer
-server = ChiSurfServer(cmd_port=int(sys.argv[1]), pub_port=int(sys.argv[2]),
-                      state=_state_with_real_fit())
-Path(sys.argv[3]).write_text('ready')
-server.serve_forever()
-"""
-    env = os.environ.copy()
-    env["CHISURF_SETTINGS_DIR"] = str(tmp_path / "remote-settings")
-    env["MMFDB_SETTINGS_DIR"] = str(tmp_path / "remote-mmfdb")
-    client = None
-    with (tmp_path / "remote.log").open("w") as output:
-        process = subprocess.Popen(
-            [
-                sys.executable,
-                "-c",
-                script,
-                str(command_port),
-                str(publication_port),
-                str(ready),
-                str(Path(__file__).resolve().parents[2]),
-            ],
-            cwd=Path(__file__).resolve().parents[2],
-            env=env,
-            stdout=output,
-            stderr=subprocess.STDOUT,
-        )
-        try:
-            deadline = time.monotonic() + 100  # a loaded machine imports ChiSurf slowly
-            while not ready.exists() and process.poll() is None and time.monotonic() < deadline:
-                time.sleep(0.05)
-            assert ready.exists(), (tmp_path / "remote.log").read_text()
-            client = ChisurfClient(
-                cmd_port=command_port, pub_port=publication_port, timeout_ms=60_000
-            )
-            client.connect()
-            if resource_only:
-                s.incoming.resources = measured_resource
-                assert (
-                    client.call(
-                        "project.restore_payload",
-                        {
-                            "project": s.incoming.to_dict(),
-                            "resources": measured_resource.to_transport_dict(),
-                        },
-                    )["ok"]
-                    is True
-                )
-                captured = ChiSurfAPI(mode="server", client=client).capture_project()
-                assert captured.resources.entries == measured_resource.entries
-                assert captured.resources.sources == measured_resource.sources
-            envelope = client.call("project.capture")
-            before = envelope["project"]
-            api = ChiSurfAPI(mode="server", client=client)
-            assert api.session_restore() == {"ok": False, "cancelled": True}
-            for method, params in (
-                ("project.restore_payload", {"project": s.incoming.to_dict()}),
-                ("project.load", {"project_path": str(s.path)}),
-                ("session.restore", {}),
-                ("session.clear", {}),
-            ):
-                with pytest.raises(RemoteError, match="owning GUI"):
-                    client.call(method, params)
-                after_envelope = client.call("project.capture")
-                after = after_envelope["project"]
-                # Capture timestamps are bookkeeping, while all science and
-                # presentation identifiers must remain exactly the same.
-                assert after["datasets"] == before["datasets"]
-                assert after["fits"] == before["fits"]
-                assert after["ui"] == before["ui"]
-                assert after_envelope["resources"] == envelope["resources"]
-        finally:
-            try:
-                if client is not None:
-                    client.close()
-            finally:
-                process.terminate()
-                process.wait(timeout=10)
-
-
-def test_remote_directory_load_stages_resolved_archive_identity(public_owner, monkeypatch):
-    """The server resolves directory aliases before GUI document staging."""
-    s = public_owner
+    s.state._project_transition_policy = None
     expected = s.path.parent / "project.cs.pto"
     save_file(s.incoming, expected)
-    s.gui._guard_project_transition = lambda: True
-    staged_paths = []
-    original_stage = s.document.stage_file_save
-
-    def stage(project, path):
-        """Observe actual document validation rather than replace its result."""
-        staged_paths.append(path)
-        return original_stage(project, path)
-
-    monkeypatch.setattr(s.document, "stage_file_save", stage)
     api = ChiSurfAPI(mode="server", client=s.client, state=s.state)
-    api.load_project(str(s.path.parent))
-    assert staged_paths == [str(expected)]
+    result = api.load_project(str(s.path.parent))
+    assert result["ok"] is True, result
+    assert s.state.project_path == str(expected)
 
 
 def test_api_capture_retains_empty_owner_resource_context(monkeypatch):
@@ -438,7 +223,6 @@ def test_api_capture_retains_empty_owner_resource_context(monkeypatch):
     from chisurf.core.project.project import ResourceContext
     from chisurf.server.session import SessionState
 
-    monkeypatch.setattr(cs, "cs", None)
     state = SessionState()
     state.project_resources = ResourceContext(
         {"attachments/label.pdb": b"owned original resource"},
@@ -454,7 +238,6 @@ def test_local_payload_keeps_canonical_project_owned_resources(monkeypatch):
     from chisurf.core.project.project import ResourceContext
     from chisurf.server.session import SessionState
 
-    monkeypatch.setattr(cs, "cs", None)
     project = capture_session([], [], name="resource-only")
     project.resources = ResourceContext({"attachments/model.pdb": b"exact attachment"})
     state = SessionState()
@@ -481,7 +264,7 @@ def measured_resource(tmp_path):
     return context
 
 
-@pytest.mark.parametrize("route", ["local", "hybrid", "server", "proxy", "rpc"])
+@pytest.mark.parametrize("route", ["local", "server", "proxy", "rpc"])
 def test_public_payload_and_capture_retain_attachment_only_resources(
     public_owner,
     monkeypatch,
@@ -490,7 +273,7 @@ def test_public_payload_and_capture_retain_attachment_only_resources(
 ):
     """The explicit RPC resource context survives without curves to infer it from."""
     s = public_owner
-    monkeypatch.setattr(cs, "cs", None)
+    s.state._project_transition_policy = None
     s.incoming.resources = measured_resource
     if route == "rpc":
         result = s.dispatcher.dispatch(
@@ -519,6 +302,7 @@ def test_private_remote_owner_staging_retains_resource_identity_on_rollback(publ
     from chisurf.core.project.project import ResourceContext
 
     s = public_owner
+    s.state._project_transition_policy = None
     original = ResourceContext({"attachments/original.pdb": b"original owner attachment"})
     incoming = ResourceContext({"attachments/incoming.pdb": b"incoming owner attachment"})
     s.state.project_resources = original
@@ -541,29 +325,6 @@ def test_private_remote_owner_staging_retains_resource_identity_on_rollback(publ
     assert s.state.project_resources is original
 
 
-def test_remote_gui_private_transaction_transports_canonical_resources(public_owner, monkeypatch):
-    """The GUI facade carries resources through the same staged owner protocol."""
-    from chisurf.core.project.project import ResourceContext
-
-    s = public_owner
-    s.incoming.resources = ResourceContext({"attachments/incoming.pdb": b"incoming resource"})
-    s.gui._guard_project_transition = lambda: True
-
-    # Fault injection observes the actual owner before rejecting presentation.
-    def inspect_owner(*args, **kwargs):
-        """Reject after requiring complete staged science and resource bytes."""
-        assert s.state.project_resources.entries == s.incoming.resources.entries
-        raise RuntimeError("resource presentation rejected")
-
-    monkeypatch.setattr(core_fit, "restore_gui_from_fits", inspect_owner)
-    original = ResourceContext({"attachments/original.pdb": b"original resource"})
-    s.state.project_resources = original
-    result = invoke(s, "server", "payload")
-    assert result["ok"] is False
-    assert "resource presentation rejected" in result["error"]
-    assert s.state.project_resources is original
-
-
 @pytest.mark.parametrize("method", ["project.restore_payload", "project.transition.begin"])
 @pytest.mark.parametrize(
     "invalid",
@@ -582,7 +343,7 @@ def test_rpc_invalid_resource_context_preserves_exact_owner(
 ):
     """Malformed or unsafe byte contexts fail before the actual owner is changed."""
     s = public_owner
-    monkeypatch.setattr(cs, "cs", None)
+    s.state._project_transition_policy = None
     s.state.project_resources = measured_resource
     curve, fit = s.state.datasets[0], s.state.fits[0]
     result = s.dispatcher.dispatch(
@@ -610,8 +371,7 @@ def test_failed_public_session_restore_publishes_no_success_event(public_owner, 
     bus.subscribe("session.restored", events.append)
     assert session_restore(s.state, event_bus=bus) == {"ok": False, "cancelled": True}
     assert events == []
-    monkeypatch.setattr(cs, "cs", None)
-    monkeypatch.delattr(s.state, "_project_gui")
+    s.state._project_transition_policy = None
     result = session_restore(
         s.state, project_path=str(s.path.parent / "missing.cs.pto"), event_bus=bus
     )
@@ -619,29 +379,17 @@ def test_failed_public_session_restore_publishes_no_success_event(public_owner, 
     assert events == []
 
 
-def test_api_proxy_install_retains_actual_gui_owner(public_owner, monkeypatch):
-    """Installing proxies cannot discard the API's live presentation context."""
+def test_a_local_reset_leaves_a_connected_server_alone(public_owner, monkeypatch):
+    """In local mode a client does not redirect the reset to the session of its server."""
     s = public_owner
-    api = ChiSurfAPI(mode="server", client=s.client, state=s.state)
-    api.install_proxies()
-    monkeypatch.setattr(cs, "cs", None)
-    result = api.session_restore()
-    assert result == {"ok": False, "cancelled": True}
-    assert s.calls == ["guard"]
-    assert len(s.state.fits) == len(s.state.datasets) == 1
-
-
-def test_hybrid_reset_targets_local_api_owner_not_connected_server(public_owner, monkeypatch):
-    """A hybrid client connection cannot redirect reset to an unrelated live session."""
-    s = public_owner
-    monkeypatch.setattr(cs, "cs", None)
+    s.state._project_transition_policy = None
     remote = _state_with_real_fit()
     curve, fit = remote.datasets[0], remote.fits[0]
     remote_dispatcher = ServiceDispatcher(remote)
     remote_dispatcher._build_default_registry()
     register_project_snapshot_services(remote_dispatcher, remote)
     remote_client = PublicClient(remote_dispatcher)
-    api = ChiSurfAPI(mode="hybrid", client=remote_client, state=s.state)
+    api = ChiSurfAPI(mode="local", client=remote_client, state=s.state)
     result = api.session_restore()
     assert result["ok"] is True, result
     assert s.state.datasets == s.state.fits == []

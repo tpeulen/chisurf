@@ -12,10 +12,8 @@ from chisurf.emtk import job_gate
 
 def _listen(listener, active: bool) -> None:
     """Tell *listener* of every form edit from now on, or no longer."""
-    try:
-        from emtk.view_form import listen_to_edits
-    except ImportError:  # an emtk without the hook: nothing to replay
-        return
+    from emtk.view_form import listen_to_edits
+
     listen_to_edits(listener, active)
 
 
@@ -224,9 +222,10 @@ class SnapshotJob:
                         if key != "_observers":
                             setattr(self.model, key, value)
                     self._replay_edits()
-                    for event in dict.fromkeys(events):
-                        self.model.notify(event)
-                    self.model.notify("updated")
+                    notify = getattr(self.model, "notify", None)
+                    if notify is not None:  # a model with observers
+                        for event in dict.fromkeys([*events, "updated"]):
+                            notify(event)
                     changed = True
                 else:
                     self.edits = []

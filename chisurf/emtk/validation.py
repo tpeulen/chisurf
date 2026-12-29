@@ -1,4 +1,4 @@
-"""Subprocess-native startup validation, independent of the Qt application."""
+"""Check in a process of its own that a plugin's window can be built and drawn."""
 
 from __future__ import annotations
 
@@ -64,8 +64,6 @@ def check_factory(spec: str, screenshot: str | None = None) -> dict:
             "seconds": round(time.monotonic() - started, 3),
             "qt_modules": qt_modules,
             "sizes": [[1200, 800], [800, 600]],
-            "parity_verified": False,
-            "tooltips_verified": False,
         }
     finally:
         try:

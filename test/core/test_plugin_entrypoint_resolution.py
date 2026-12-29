@@ -7,7 +7,7 @@ lists it. The classic way to break this is a sibling ``cli.py`` next to a ``cli/
 package: the package always wins, the module file becomes unreachable, and the
 attribute the manifest names is nowhere to be found (RF-138).
 
-These tests resolve every ``entrypoints.gui`` / ``.cli`` / ``.services`` target
+These tests resolve every ``entrypoints.emtk`` / ``.cli`` / ``.services`` target
 statically — module path to file, honouring the package-shadows-module rule, then
 AST-scan that file for the named attribute — so the whole class of defect is
 caught without importing Qt or any plugin.
@@ -24,7 +24,7 @@ import pytest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 PLUGIN_ROOT = REPO_ROOT / "chisurf" / "plugins"
-ENTRYPOINT_KINDS = ("gui", "cli", "services", "emtk")
+ENTRYPOINT_KINDS = ("cli", "services", "emtk")
 
 
 @pytest.mark.parametrize(
@@ -80,7 +80,7 @@ def test_export_scan_resolves_lazy_forwarding(tmp_path):
 
 
 def test_scan_includes_native_entrypoints():
-    """Native factories need the same source-contract coverage as legacy Qt."""
+    """The window factories of the manifests are among the scanned entry points."""
     assert any(kind == "emtk" for _, kind, _ in _manifest_entrypoints())
 
 

@@ -27,7 +27,6 @@ _RED = "\x1b[31m"
 _BRIGHT_RED = "\x1b[91m"
 _GREEN = "\x1b[32m"
 _CYAN = "\x1b[36m"
-_BOLD = "\x1b[1m"
 _FAINT = "\x1b[2m"
 
 

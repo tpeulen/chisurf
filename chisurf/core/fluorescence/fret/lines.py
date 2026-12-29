@@ -27,7 +27,7 @@ an amplitude-weighted quantity, while the measured x-axis is the
 **fluorescence-averaged** lifetime — the difference between the two is exactly
 what bends the static line away from the ``E = 1 − tau/tau_D0`` diagonal.
 
-This module is deliberately model-free, Qt-free and dependency-light: it needs
+This module is deliberately model-free and dependency-light: it needs
 only the donor lifetimes, the Förster radius and the linker width, so it can be
 used inside the accurate-FRET calibration
 (:mod:`chisurf.core.fluorescence.fret.accurate`), in headless scripts and for

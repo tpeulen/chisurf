@@ -81,7 +81,7 @@ table (grey).
 
 Drop the burst table on ChiSurf and pick it in the **Input** section (a *table* row of
 the workspace, beside the burst runs of measurement containers): a generic delimited
-`.csv`, `.tsv` or `.txt`, a legacy `.bur`, or an `.npz` archive of columns. The loaded
+`.csv`, `.tsv` or `.txt`, a `.bur`, or an `.npz` archive of columns. The loaded
 table has one logical row per burst.
 Alternatively press **From ndX** (under *Data, session and catalogue actions*)
 to take the columns of an open ndX window, so the calibration runs on exactly the bursts currently
@@ -94,7 +94,7 @@ found *and* the detector setup that step used, so neither has to be picked again
 Anything you change afterwards stays — the workflow only re-applies a setup when the
 upstream one actually changes.
 
-A legacy `.bur` file is read as logical bursts, using the same reader as Burst
+A `.bur` file is read as logical bursts, using the same reader as Burst
 Browser. Its companion columns join by physical position before the format’s
 padding rows are removed. Genuine zero-valued or nonfinite burst records remain
 in their original order; they are not discarded to make calibration look

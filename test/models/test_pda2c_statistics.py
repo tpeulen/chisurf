@@ -203,7 +203,6 @@ def test_corrected_axis_rebins_when_gamma_changes():
     # gamma is a read-only *output* of the detection description, so move one of
     # its inputs (the acceptor quantum yield) the way a user would.
     m.nuisance.QYA = float(m.nuisance.QYA) * 3.0
-    m.nuisance.update_correction_factors()
     w_b = np.asarray(m.get_wres(fit), dtype=float)
     assert not np.allclose(w_a, w_b), "gamma change did not re-bin the E axis"
 

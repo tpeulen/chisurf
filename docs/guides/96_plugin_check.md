@@ -56,7 +56,7 @@ every sweep; they show as *skipped*. **Clear blacklist** takes them off the list
 | Column | Means |
 | --- | --- |
 | Plugin | The plugin's menu path. |
-| Status | *pass*, *fail*, *skipped* (blacklisted), *Qt only* (no native window yet), *no GUI*, or *pending*. |
+| Status | *pass*, *fail*, *skipped* (blacklisted), *no GUI* (the plugin has no window), or *pending*. |
 | Source | *built-in*, or *user* for a plugin in your own plugin directory. |
 | Depends on | Plugins that must load first; optional dependencies are counted, `(+3 optional)`. |
 | Error | The first line of the startup error. |

@@ -1,0 +1,5 @@
+# What is left of legacy components: path count. This list may only shrink:
+# test/test_no_legacy_components.py says what counts; run that file to lower the counts.
+chisurf/plugins/burst/burst_selection/api/record.py 4
+chisurf/plugins/core/formats/setup_store.py 6
+chisurf/plugins/core/zenodo_deposit/gui/model.py 4

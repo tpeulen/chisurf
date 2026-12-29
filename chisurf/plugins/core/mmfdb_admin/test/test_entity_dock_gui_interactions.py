@@ -1,4 +1,4 @@
-"""MMFDB Admin entity panels driven with real sample data (ported from the Qt ``EntityDock`` tests).
+"""MMFDB Admin entity panels driven with real sample data.
 
 Each test opens a panel from the rail, picks a seeded row, edits a field (typed and
 committed through the emtk Driver: the auto-save), creates, ticks and deletes records,

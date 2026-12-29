@@ -1,17 +1,12 @@
 """Tests for Mistral-backed plugin icon generation.
 
 Icon generation talks to a provider through :mod:`chisurf.core.support.http`, the
-in-tree HTTP client that replaced the ``requests`` dependency. These tests used
-to stub ``sys.modules["requests"]`` instead, which the production code no longer
-imports -- so they passed a ``requests_module`` argument the helpers had
-dropped, and the ones that got past that reached the *real* api.mistral.ai.
-Everything here therefore patches :func:`chisurf.core.support.http.post` and
-:func:`chisurf.core.support.http.get`, the seam actually used.
+in-tree HTTP client. Everything here patches :func:`chisurf.core.support.http.post` and
+:func:`chisurf.core.support.http.get`, the seam actually used; a test that stubs anything
+else reaches the *real* api.mistral.ai.
 
-The helpers now live in :mod:`chisurf.plugins.core.plugin_manager.api.icons` as
-ordinary functions over an :class:`~...api.icons.IconConfig`. They used to be
-methods on the manager widget, which is why these tests bound unbound methods to
-a ``SimpleNamespace`` carrying fake Qt line edits -- that scaffolding is gone.
+The helpers are ordinary functions over an :class:`~...api.icons.IconConfig` in
+:mod:`chisurf.plugins.core.plugin_manager.api.icons`.
 """
 
 import pytest

@@ -252,7 +252,6 @@ class BurstGsGui:
             import copy
 
             target = copy.copy(self.model)
-            target._observers = []
         im.begin_disabled(running)
 
         # Simulation Mode Toggle
@@ -527,4 +526,3 @@ def receive_bursts(app: BurstGsApp, payload: dict) -> None:
     if setup.get("detectors"):
         app.model.apply_channel_settings(setup)
     app.model.use_simulation = False
-    app.model.notify("use_simulation")

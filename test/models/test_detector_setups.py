@@ -66,7 +66,7 @@ def test_save_detector_setups():
 def test_default_detector_setups_store_in_mmfdb(tmp_path):
     """Default detector setup storage should persist in MMFDB, not JSON.
 
-    Uses dependency injection (``db_path`` / ``user_id`` / ``skip_migration``)
+    Uses dependency injection (``db_path`` / ``user_id``)
     so the test never touches the real database — no monkeypatching.
     """
     db_path = str(tmp_path / "mmfdb.sqlite")
@@ -83,14 +83,14 @@ def test_default_detector_setups_store_in_mmfdb(tmp_path):
     }
 
     assert save_detector_setups(setup_data, db_path=db_path, user_id="")
-    loaded = load_detector_setups(db_path=db_path, user_id="", skip_migration=True)
+    loaded = load_detector_setups(db_path=db_path, user_id="")
     setup_id = detector_setups_module.setup_id_for_name("BH SPC-130")
     db = MFDatabase(db_path)
     row = db.get_setup(setup_id)
 
     assert row is not None
     assert loaded["last_used"] == "BH SPC-130"
-    # the historic names are read as emission|excitation: green is G|G, red R|G
+    # colour words are read as emission|excitation: green is G|G, red R|G
     detectors = loaded["setups"]["BH SPC-130"]["detectors"]
     assert detectors["G|G"]["chs"] == [0, 8] and detectors["R|G"]["chs"] == [1, 9]
     assert not (tmp_path / "detector_setups.json").exists()
@@ -114,7 +114,7 @@ def test_channel_luts_round_trip_mmfdb(tmp_path):
         }
     }
     assert save_detector_setups(setup_data, db_path=db_path, user_id="")
-    loaded = load_detector_setups(db_path=db_path, user_id="", skip_migration=True)
+    loaded = load_detector_setups(db_path=db_path, user_id="")
     s = loaded["setups"]["SPC-130 linearized"]
     assert s["apply_lut"] is True
     # keys may come back as str or int depending on serializer; normalize.
@@ -155,9 +155,7 @@ def test_a_missing_setups_file_never_blocks_a_headless_run(tmp_path, monkeypatch
     monkeypatch.setattr(detector_setups_module, "DETECTOR_SETUPS_FILE", missing)
     monkeypatch.setattr(detector_setups_module, "_use_mmfdb", lambda *a, **k: False)
 
-    result = detector_setups_module.load_detector_setups(
-        file_path=str(missing), skip_migration=True
-    )
+    result = detector_setups_module.load_detector_setups(file_path=str(missing))
 
     assert result == {"setups": {}, "last_used": ""}
 

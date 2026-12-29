@@ -25,14 +25,14 @@ def _live_science():
 class _MutatingBrokenHistory:
     def __init__(self) -> None:
         self._events = [{"action_type": "old"}]
-        self._checkpoints = {0: "old-checkpoint"}
+        self._baseline = "old-baseline"
 
     def list_events(self):
         return list(self._events)
 
     def load_events(self, events, replace=True):
         self._events = list(events)
-        self._checkpoints.clear()
+        self._baseline = None
         raise RuntimeError("history listener rejected restore")
 
 

@@ -2,7 +2,7 @@
 
 Left window: the step list (a check mark for a completed step) with
 Back / Next / Finish below it and the Help / Guide buttons. Right window: the header of the
-current step and its page. Every page is a panel of the view spec ``boarding_emtk.view.json``
+current step and its page. Every page is a panel of the view spec ``boarding.view.json``
 drawn by :func:`emtk.view_form.draw_sections`; the two tables are ``data_table`` sections. Only
 what a spec cannot express is drawn here: the Markdown texts, the coloured outcome line and the
 two shared editors the wizard embeds, the detector setup editor of the Setup: Channel
@@ -10,7 +10,6 @@ Definition tool (:class:`~chisurf.plugins.core.setup_channel_definition.gui.app.
 and the FCS channel-pair editor of the Setup: FCS Definitions tool
 (:class:`~chisurf.plugins.fcs.fcs_channel_preset.gui.app.PresetApp`). Both are hosted, not
 copied: the same models, stores and dialogs. All state is in :class:`~.model.BoardingModel`.
-Nothing here imports Qt.
 """
 
 from __future__ import annotations
@@ -83,7 +82,7 @@ class BoardingApp(ImApp):
         self._fcs_factory = fcs_editor or _default_fcs_editor
         self.detector: Any = None
         self.fcs: Any = None
-        spec = json.loads((HERE / "boarding_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "boarding.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1200, 800))
         self.panels = {p["name"]: p for p in spec["sections"]}
         self.form = FormState()
@@ -155,7 +154,7 @@ class BoardingApp(ImApp):
         self.docks.draw(box)
         if self.detector is not None:
             self.detector.page.draw_dialogs(box)
-            self.detector._draw_prompt(box)
+            self.detector.page.draw_prompt(box)
             self.detector.help_window.draw(box)
             self.detector.tour.draw(*vp.size)
         if self.fcs is not None:

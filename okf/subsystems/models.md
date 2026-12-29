@@ -41,9 +41,9 @@ free symbol, and evals it — presets live in `tcspc/tcspc.models.json` and
 # Registration / discovery
 
 Models are not auto-scanned: each experiment lists its model classes by dotted
-path in `chisurf/core/settings/experiment_configs.yaml` (per `tcspc`, `fcs`,
+path in `chisurf/core/registry/data_types.json` (per `tcspc`, `fcs`,
 `rics`, `pch`, `pda`, `deer`, `structure`, `global`). At startup
-`chisurf/gui/main_helper.py` imports each path and calls
+`chisurf/core/experiments/bootstrap.py` imports each path and calls
 `Experiment.add_model_class` (`chisurf/core/experiments/core/experiment.py`);
 `Experiment.get_model_names(data)` then feeds the add-fit UI. One experiment may
 hold data of more than one shape — PDA reads two-colour histograms and

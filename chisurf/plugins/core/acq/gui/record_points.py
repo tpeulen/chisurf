@@ -252,14 +252,6 @@ class ScanPointsMixin(RecordHost):
         self._next_point = 0
         self._points_summary()
 
-    def point_edited(self, record: dict, key: str, value: Any) -> None:
-        for p in self.points:
-            if p["index"] == record.get("index") and key in ("x_um", "y_um"):
-                p[key] = float(value)
-
-    def point_selected(self, record: dict | None) -> None:
-        self.selected_point = None if record is None else int(record.get("index", -1))
-
     def _points_summary(self) -> None:
         if self.running:
             return

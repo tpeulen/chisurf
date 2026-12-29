@@ -40,18 +40,10 @@ def calculate(
     flip: bool,
 ) -> None:
     """Calculate G-factor for VV_VH_FILE using tail matching."""
-    try:
-        from chisurf.plugins.core.formats import read_vv_vh as _read_vv_vh
-    except Exception:
-        _read_vv_vh = None
+    from chisurf.plugins.core.formats import read_vv_vh_pair
 
     try:
-        if _read_vv_vh is not None:
-            vv, vh = _read_vv_vh(vv_vh_file, split=True)
-        else:
-            vec = np.loadtxt(vv_vh_file)
-            half = len(vec) // 2
-            vv, vh = vec[:half], vec[half:]
+        vv, vh = read_vv_vh_pair(vv_vh_file)
     except Exception as e:
         click.echo(f"Error loading VV/VH file: {e}", err=True)
         sys.exit(1)

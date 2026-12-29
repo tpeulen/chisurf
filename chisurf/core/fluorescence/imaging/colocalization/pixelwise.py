@@ -1,6 +1,6 @@
 """Pixel-wise colocalization coefficients for microscopy images.
 
-Qt-free NumPy implementations of the standard pixel-intensity colocalization
+NumPy implementations of the standard pixel-intensity colocalization
 coefficients used to judge whether two fluorescence channels report on the same
 structures. The reference set follows Dunn, Kamocka & McDonald (2011), *A
 practical guide to evaluating colocalization in biological microscopy*, Am. J.

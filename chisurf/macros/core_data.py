@@ -92,8 +92,6 @@ def restore_global_fit_dataset(
         dataset = setup.read(name=name)
         try:
             exp = getattr(setup, "experiment", None)
-            if exp is None:
-                exp = getattr(getattr(cs, "cs", None), "current_experiment", None)
             if exp is not None:
                 dataset.experiment = exp
         except Exception:
@@ -341,25 +339,13 @@ def remove_datasets(
         idx for idx, fit in enumerate(list(cs.fits)) if _fit_uses_dataset(fit, datasets_to_remove)
     ]
 
-    message = (
-        f"Remove {len(actual_indices)} dataset(s)?"
-        f"\nDependent fits to close: {len(dependent_fit_indices)}."
-        f"\nPlease confirm to proceed."
+    logging.info(
+        "Removing %d dataset(s) and the %d fit(s) that use them",
+        len(actual_indices),
+        len(dependent_fit_indices),
     )
-    # The front end asks before it dispatches; the macro only logs what it removes.
-    logging.info("""Removing datasets: %s""", message)
-
-    if dependent_fit_indices:
-        old_confirm = cs.core.settings.gui.get("confirm_close_fit", True)
-        cs.core.settings.gui["confirm_close_fit"] = False
-        try:
-            for idx in sorted(dependent_fit_indices, reverse=True):
-                cs.core.actions.dispatch(
-                    name="fit.close",
-                    payload={"idx": int(idx)},
-                )
-        finally:
-            cs.core.settings.gui["confirm_close_fit"] = old_confirm
+    for idx in sorted(dependent_fit_indices, reverse=True):
+        cs.core.actions.dispatch(name="fit.close", payload={"idx": int(idx)})
 
     actual_idx_set = set(actual_indices)
     new_imported = []
@@ -387,9 +373,8 @@ def add_dataset(
     _from_controller: bool = False,
     **kwargs,
 ) -> None:
-    # Phase 8: in server mode, route through the API so the server
-    # owns the dataset. Falls back to local creation + append when
-    # the reader cannot be serialised to the server.
+    # In server mode the server owns the dataset; a reader that cannot be sent to it
+    # reads the file here instead.
     import chisurf as _cs
 
     _api = getattr(_cs, "api", None)
@@ -406,7 +391,7 @@ def add_dataset(
             pass
         # Local fallback: create dataset locally and append to proxy.
         # The proxy's append is a no-op (cache invalidate) – the
-        # dataset will only exist in the GUI process.
+        # dataset will only exist in this process.
         _cs.logging.warning(
             "add_dataset in server mode: falling back to local creation. "
             "The dataset will NOT appear on the server."
@@ -422,20 +407,6 @@ def add_dataset(
         return
 
     try:
-        gui = getattr(cs, "cs", None)
-
-        # High-level entry trace for PDA crash localization
-        try:
-            logging.info(
-                "PDA TRACE: core_data.add_dataset called (experiment_reader=%s, has_dataset=%s)",
-                getattr(experiment_reader, "name", type(experiment_reader).__name__)
-                if experiment_reader is not None
-                else None,
-                dataset is not None,
-            )
-        except Exception:
-            pass
-
         filename = kwargs.get("filename", None)
         primary_filename = None
         if isinstance(filename, (list, tuple)):
@@ -453,43 +424,12 @@ def add_dataset(
             primary_filename = str(filename)
         kwargs["filename"] = filename
 
-        try:
-            logging.info(
-                "PDA TRACE: core_data.add_dataset normalized filename=%r (primary=%r)",
-                filename,
-                primary_filename,
-            )
-        except Exception:
-            pass
-
         if experiment_reader is None:
             if primary_filename:
                 experiment_reader = _auto_reader_from_filename(primary_filename)
-            if experiment_reader is None:
-                try:
-                    experiment_reader = getattr(gui, "current_experiment_reader")
-                except Exception:
-                    experiment_reader = None
-
-        try:
-            logging.info(
-                "PDA TRACE: core_data.add_dataset using experiment_reader=%s",
-                getattr(experiment_reader, "name", type(experiment_reader).__name__)
-                if experiment_reader is not None
-                else None,
-            )
-        except Exception:
-            pass
 
         # Obtain dataset if not provided
         if dataset is None and experiment_reader is not None:
-            try:
-                logging.info(
-                    "PDA TRACE: core_data.add_dataset calling experiment_reader.get_data(...)",
-                )
-            except Exception:
-                pass
-
             try:
                 dataset = experiment_reader.get_data(**kwargs)
             except StagingCancelled:
@@ -501,22 +441,8 @@ def add_dataset(
                         experiment_reader.set_stage_callbacks(None, None)
                     except Exception:
                         pass
-            try:
-                logging.info(
-                    "PDA TRACE: core_data.add_dataset get_data returned object of type %s",
-                    type(dataset).__name__,
-                )
-            except Exception:
-                pass
-
         # If nothing was read, inform the user and exit safely
         if dataset is None:
-            try:
-                logging.info(
-                    "PDA TRACE: core_data.add_dataset received no dataset (dataset is None); showing error message box.",
-                )
-            except Exception:
-                pass
             details = (
                 "Reader returned no dataset."
                 if experiment_reader is not None
@@ -528,9 +454,8 @@ def add_dataset(
         # Normalize to a group without modifying global state yet.
         #
         # Goal: imported_datasets should contain either plain
-        # ExperimentalData instances or ExperimentDataGroup instances, so
-        # that cs.core.data.get_data(curve_type='experiment', ...) and the
-        # ExperimentalDataSelector behave correctly. Some readers (e.g.
+        # ExperimentalData instances or ExperimentDataGroup instances, as
+        # cs.core.data.get_data(curve_type='experiment', ...) expects. Some readers (e.g.
         # TCSPCReader) return DataCurveGroup/DataGroup objects; those need
         # to be converted so that the *elements* become group members,
         # instead of wrapping the group itself as a single element.
@@ -547,42 +472,14 @@ def add_dataset(
             # Single ExperimentalData object
             dataset_group = cs.core.data.ExperimentDataCurveGroup([dataset])
 
-        try:
-            logging.info(
-                "PDA TRACE: core_data.add_dataset normalized to dataset_group (is_experiment_group=%s, len=%d)",
-                is_experiment_group,
-                len(dataset_group),
-            )
-        except Exception:
-            pass
-
-        # Guard against empty groups which would break the UI (d[0])
+        # An empty group has no first dataset to show.
         if len(dataset_group) == 0:
-            try:
-                logging.info(
-                    "PDA TRACE: core_data.add_dataset found empty dataset_group; showing error message box.",
-                )
-            except Exception:
-                pass
             details = (
                 f"Reader: {getattr(experiment_reader, 'name', type(experiment_reader).__name__)}"
                 f"\nFilename: {filename}"
             )
             cs.logging.error("add_dataset: the reader returned an empty group. %s", details)
             return
-
-        # Append valid data. Preserve ExperimentDataGroup objects even when
-        # they currently hold a single entry so the GUI can still treat them
-        # as experiment datasets (e.g. structure modelling results).
-        try:
-            logging.info(
-                "PDA TRACE: core_data.add_dataset appending dataset_group (is_experiment_group=%s, len=%d, imported_before=%d)",
-                is_experiment_group,
-                len(dataset_group),
-                len(getattr(cs, "imported_datasets", [])),
-            )
-        except Exception:
-            pass
 
         from chisurf.core.data import ensure_unique_dataset_uids
 
@@ -594,7 +491,7 @@ def add_dataset(
         else:
             cs.imported_datasets.append(dataset_group)
 
-        # Publish event so the GUI can update the dataset selector reactively
+        # Front ends show the new dataset on this event.
         try:
             from chisurf.server.startup import get_shared_event_bus
 
@@ -609,20 +506,6 @@ def add_dataset(
                 )
         except Exception:
             cs.logging.exception("add_dataset: failed to publish dataset.added event")
-
-        # Update UI only after successful append
-        try:
-            logging.info(
-                "PDA TRACE: core_data.add_dataset calling run_on_gui_thread(gui.update); imported_after=%d",
-                len(getattr(cs, "imported_datasets", [])),
-            )
-        except Exception:
-            pass
-
-        try:
-            logging.info("PDA TRACE: core_data.add_dataset finished successfully")
-        except Exception:
-            pass
 
         loaded_names: typing.List[str] = []
         loaded_uids: typing.List[str] = []
@@ -662,207 +545,6 @@ def add_dataset(
         # let a failed read look like a successful one to a script, the CLI, the
         # server or the assistant.
         raise
-
-
-def reinitialize_application(main_window=None, progress_callback=None) -> None:
-    """
-    Reinitialize ChiSurf application by clearing all data and resetting state.
-    Performs safe cleanup without affecting Python built-ins.
-
-    Parameters
-    ----------
-    main_window : object, optional
-        A front end window whose fit windows are closed first
-    progress_callback : callable, optional
-        Callback function for progress updates with signature (step_name, progress_value)
-    """
-    import gc
-
-    _record_history(
-        action_type="app.reinitialize.start",
-        summary="start application reinitialize",
-        payload={
-            "has_main_window": bool(main_window is not None),
-        },
-    )
-
-    log = getattr(cs, "logging", None)
-
-    def _log_exception(step: str) -> None:
-        try:
-            exc_fn = getattr(log, "exception", None)
-            if callable(exc_fn):
-                exc_fn(f"reinitialize: {step} failed")
-        except Exception:
-            pass
-
-    def _run(step: str, fn, progress_value: int) -> None:
-        try:
-            if progress_callback:
-                progress_callback(step, progress_value)
-            fn()
-        except Exception as e:
-            _log_exception(f"{step}: {str(e)}")
-
-    def _close_subwindows() -> None:
-        if main_window and hasattr(main_window, "mdiarea"):
-            close_all = getattr(main_window, "_close_all_fit_subwindows", None)
-            if callable(close_all):
-                close_all()
-                return
-            for sw in list(main_window.mdiarea.subWindowList()):
-                try:
-                    main_window.mdiarea.removeSubWindow(sw)
-                    sw.close()
-                except Exception:
-                    pass
-
-    def _clear_imported_datasets_keep_global():
-        try:
-            global_datasets = [d for d in cs.imported_datasets if _is_global_fit_dataset(d)]
-
-        except Exception:
-            global_datasets = []
-        try:
-            cs.imported_datasets.clear()
-            if global_datasets:
-                cs.imported_datasets.extend(global_datasets)
-            else:
-                restore_global_fit_dataset(_from_controller=True, update_ui=False)
-        except Exception:
-            _log_exception("clear imported_datasets")
-
-    def _clear_global_caches():
-        """Clear specific cs caches safely"""
-        try:
-            # Only clear specific known caches, don't iterate over all attributes
-            cache_modules = [
-                ("cs.core.experiments", "types"),
-                ("cs.core.fitting", None),  # None means clear all callable clear methods
-            ]
-
-            for module_path, attr_name in cache_modules:
-                try:
-                    module_parts = module_path.split(".")
-                    module = cs
-                    for part in module_parts[:-1]:
-                        if hasattr(module, part):
-                            module = getattr(module, part)
-                        else:
-                            break
-                    else:
-                        if hasattr(module, module_parts[-1]):
-                            target = getattr(module, module_parts[-1])
-                            if attr_name and hasattr(target, attr_name):
-                                attr = getattr(target, attr_name)
-                                if hasattr(attr, "clear_cache") and callable(attr.clear_cache):
-                                    attr.clear_cache()
-                            elif hasattr(target, "clear") and callable(target.clear):
-                                target.clear()
-                except Exception:
-                    pass
-
-        except Exception:
-            _log_exception("clear global caches")
-
-    def _force_garbage_collection():
-        """Perform safe garbage collection"""
-        try:
-            collected = gc.collect()
-            if progress_callback:
-                progress_callback(f"Garbage collection (collected {collected} objects)", 10)
-        except Exception:
-            _log_exception("garbage collection")
-
-    def _cleanup_specific_references():
-        """Clean only specific cs references safely"""
-        try:
-            # Only clean specific, known cs attributes
-            # Keep `gui` alive: it is the main-window anchor used by project
-            # save/load and many macros. Removing it breaks close->open cycles.
-            refs_to_clean = ["current_dataset", "current_fit"]
-            for ref_name in refs_to_clean:
-                if hasattr(cs, ref_name):
-                    try:
-                        attr = getattr(cs, ref_name)
-                        # Only delete if it's a data object, not a function or type
-                        if (
-                            not callable(attr)
-                            and not isinstance(attr, type)
-                            and not isinstance(attr, (int, float, str, bool, list, dict))
-                        ):
-                            delattr(cs, ref_name)
-                    except Exception:
-                        pass
-        except Exception:
-            _log_exception("cleanup specific references")
-
-    def _reset_gui_components():
-        """Reset GUI components to clean state"""
-        if main_window is None:
-            return
-
-        try:
-            # Clear model selector
-            if hasattr(main_window, "comboBox_Model"):
-                main_window.comboBox_Model.clear()
-
-            # Reset data selectors
-            if hasattr(main_window, "dataset_selector"):
-                if hasattr(main_window.dataset_selector, "clear"):
-                    main_window.dataset_selector.clear()
-                if hasattr(main_window.dataset_selector, "update"):
-                    main_window.dataset_selector.update()
-
-            # Reset fit selectors
-            if hasattr(main_window, "fit_selector"):
-                if hasattr(main_window.fit_selector, "clear"):
-                    main_window.fit_selector.clear()
-                if hasattr(main_window.fit_selector, "update"):
-                    main_window.fit_selector.update()
-
-        except Exception:
-            _log_exception("reset GUI components")
-
-    # Execute reinitialization steps
-    _run("Closing all fits", lambda: main_window.onCloseAllFits() if main_window else None, 1)
-    _run("Closing subwindows", _close_subwindows, 2)
-    _run("Clearing datasets", _clear_imported_datasets_keep_global, 4)
-    _run("Clearing global caches", _clear_global_caches, 5)
-    _run(
-        "Updating dataset selector",
-        lambda: main_window.dataset_selector.update() if main_window else None,
-        6,
-    )
-    _run(
-        "Updating fit selector",
-        lambda: main_window.fit_selector.update() if main_window else None,
-        7,
-    )
-
-    def _reset_state():
-        if main_window:
-            main_window._current_dataset = None
-            main_window._current_fit = None
-            main_window._fit_idx = 0
-
-    _run("Resetting application state", _reset_state, 8)
-    _run("Cleaning up references", _cleanup_specific_references, 9)
-    _run(
-        "Restoring main window reference",
-        lambda: setattr(cs, "cs", main_window) if main_window is not None else None,
-        9,
-    )
-    _run("Force garbage collection", _force_garbage_collection, 10)
-    _run("Resetting GUI components", _reset_gui_components, 10)
-
-    _record_history(
-        action_type="app.reinitialize.finish",
-        summary="finish application reinitialize",
-        payload={
-            "has_main_window": bool(main_window is not None),
-        },
-    )
 
 
 def _auto_reader_from_filename(filename: str):

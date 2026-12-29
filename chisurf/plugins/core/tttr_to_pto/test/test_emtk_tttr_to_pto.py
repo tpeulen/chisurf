@@ -26,7 +26,7 @@ from chisurf.plugins.emtk_layout import action_caption
 
 HERE = Path(__file__).parent
 GUI = HERE.parent / "gui"
-SPEC_FILE = GUI / "tttr_to_pto_emtk.view.json"
+SPEC_FILE = GUI / "tttr_to_pto.view.json"
 DATA = HERE.parents[2] / "burst" / "burst_selection" / "tests" / "data" / "bh_spc132_sm_dna"
 SIDECAR = b"BH settings kept byte for byte\r\n"
 

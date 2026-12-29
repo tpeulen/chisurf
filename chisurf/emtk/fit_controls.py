@@ -4,8 +4,7 @@ The controller itself is the Analysis dock's *Fit* panel
 (``views/analysis.view.json`` over :class:`chisurf.emtk.fit_docks.AnalysisModel`).
 What opens from it over the shell lives here:
 
-* :class:`SettingsDialog` -- the sampling and fitting settings, the same form
-  the Qt controller's ⚙ shows
+* :class:`SettingsDialog` -- the sampling and fitting settings
   (:class:`chisurf.core.fitting.optimization_settings.OptimizationSettingsModel`),
   drawn natively and written to the user settings on *OK*. These are
   preferences shared by every fit, not session state, so no RPC is involved.

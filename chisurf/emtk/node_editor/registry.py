@@ -3,12 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    pass
-
+from dataclasses import dataclass
 
 from .model import PortSpec
 
@@ -25,14 +20,6 @@ class NodeType:
     factory: Callable | None = None
     default_config: dict | None = None
     width: float = 190.0
-
-    # Workflow metadata extensions (optional)
-    description: str = ""
-    tags: list[str] = field(default_factory=list)
-    config_schema: dict | None = None
-    runtime: str | None = None
-    operation: str | None = None
-    executor: Callable | None = None
 
     def __post_init__(self):
         if self.default_config is None:
@@ -66,12 +53,6 @@ class NodeRegistry:
         for nt in self._types.values():
             grouped.setdefault(nt.category, []).append(nt)
         return grouped
-
-    def workflow_types(self) -> list[NodeType]:
-        """Return nodes that define a runtime or executor."""
-        return [
-            nt for nt in self._types.values() if nt.runtime is not None or nt.executor is not None
-        ]
 
     def get(self, type_id: str) -> NodeType | None:
         """Get a node type by ID."""

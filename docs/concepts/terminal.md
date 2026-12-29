@@ -62,7 +62,7 @@ Panes are not saved with the project: closing the tool or the window ends every 
 | `In`, `Out` | every input and every result |
 
 Fits and datasets of the main window are reached through `api` (`api.list_fits()`), which goes through the
-session server like every dock. `cs.fits` is the process-local legacy list and is empty in the main window.
+session server like every dock. `cs.fits` is the list of a script's own process and is empty in the main window.
 `gui.console_init` (see [Settings](../reference/settings.md)) runs once when a console starts.
 
 Every command is appended to the session log (`settings.session_file`); while **Macro → Record** is on, the

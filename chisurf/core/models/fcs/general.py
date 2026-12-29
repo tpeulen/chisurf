@@ -6,8 +6,7 @@ the default), ``"mdf"`` (the Enderlein Gauss-Lorentz MDF, :mod:`.mdf`), or
 directly selectable preset rather than a parameter buried in a table) — and
 add an arbitrary number of bunching and anticorrelation (photon-antibunching)
 relaxation terms (:mod:`.relaxation`). Only the panel for the active diffusion
-mode stays expanded — the ``diffusion_mode`` choice section re-folds its
-siblings live via ``rebuild_on_change``/``collapsed_when``'s ``not_equals``.
+mode is shown — each panel's ``hidden_when`` compares ``diffusion_mode``.
 Two-focus cross-correlation (a known inter-focus separation ``diam`` > 0, the
 Dertinger convention already used by the "Two-focus 3D diffusion" entry in the
 FCS parse-model catalogue, ``chisurf/core/models/fcs/models.yaml``) is
@@ -73,7 +72,7 @@ class GaussDiffusion(FittingParameterGroup):
     brightness are derived, read-only outputs (see :meth:`GeneralFCSModel.
     _gauss_shape`) rather than independent fit parameters — this group still
     parametrises absolute ``w_r``/``w_z`` (see the module docstring), ``s``
-    is reported for comparison with the legacy dimensionless parametrization.
+    is reported for comparison with the dimensionless parametrization.
     ``w_r`` starts fixed: in a single focus only ``D/w_r**2`` and ``D/w_z**2``
     are measured, so ``D``, ``w_r`` and ``w_z`` cannot all be free.
     ``bg`` is a background count rate (kHz) subtracted before computing

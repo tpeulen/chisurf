@@ -1,4 +1,4 @@
-"""The aggregate and workflow panels of the native MMFDB Admin (Qt-free).
+"""The aggregate and workflow panels of the native MMFDB Admin (GUI-free).
 
 Each class is the model one ``view.json`` panel of ``admin_panels.view.json`` is
 drawn over: Overview, All items, Measurements, Sample Metadata, Import / Export,
@@ -46,7 +46,7 @@ def database_type_label(status: dict) -> str:
 
 
 def overview_text(client: Any, status: dict, samples: list[dict]) -> str:
-    """The Overview report: connection, counts and quality warnings (the Qt text, verbatim)."""
+    """The Overview report: connection, counts and quality warnings."""
     parts = [
         "=== MMFDB Connection ===",
         "",
@@ -1166,11 +1166,6 @@ class LifecyclePanel(Panel):
 
     def type_options(self) -> list[str]:
         return sorted(self.definitions)
-
-    def set_entity(self, entity_type: str, entity_id: str) -> None:
-        """Pre-select an entity (opening the panel from a record)."""
-        self.entity_type = entity_type
-        self.entity_id = entity_id
 
     def state_text(self) -> str:
         return f"Current state: {self.current or '—'}"

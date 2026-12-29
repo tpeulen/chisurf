@@ -10,7 +10,6 @@ import numpy as np
 
 import chisurf.core.models
 import chisurf.core.parameter
-import chisurf.core.support.decorators
 from chisurf import typing
 from chisurf.core.fitting.parameter import FittingParameter
 from chisurf.core.models import model
@@ -39,11 +38,8 @@ class ParameterTransformModel(EquationCatalogueMixin, model.Model):
     view_spec_file = "parameter_transform.view.json"
 
     def finalize(self):
-        """Evaluate the model and finalize all parameter controllers."""
+        """Evaluate the model."""
         self._update_model()
-        for i, p in enumerate(self.parameters_all):
-            if hasattr(p, "controller") and p.controller is not None:
-                p.controller.finalize()
 
     def _update_model(self, **kwargs):
         """Evaluate the parameter transform node and lock output parameters.

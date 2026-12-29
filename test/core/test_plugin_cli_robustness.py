@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import importlib
 import json
-import pathlib
 import sys
 import types
 
@@ -102,14 +101,14 @@ def test_invalid_manifest_cli_does_not_bypass_shared_validation(roots, invalid, 
 
 
 @pytest.mark.parametrize("entrypoints", [{}, {"cli": None}])
-def test_valid_manifest_without_cli_suppresses_stale_legacy_command(roots, entrypoints):
+def test_a_manifest_without_cli_gives_no_command(roots, entrypoints):
     first, _ = roots
     _package(
         first,
         "one",
         plugin_id="same",
         manifest={"entrypoints": entrypoints},
-        source='name = "Tools:Legacy"\ncli_entrypoint = "stale=fixture:cli"\n',
+        source='cli_entrypoint = "stale=fixture:cli"\n',
     )
     _package(first, "two", plugin_id="same", entrypoint="other=fixture:cli")
     records = list(cli_module._discover_plugin_metadata())
@@ -274,16 +273,12 @@ def test_non_callable_target_has_actionable_failure(invoke_plugin):
 
 
 @pytest.mark.parametrize("contents", [b"{", b"[]", b"\xff"])
-def test_invalid_manifest_keeps_explicit_legacy_fallback(roots, contents):
+def test_an_unreadable_manifest_gives_no_command_and_is_named(roots, contents, caplog):
     first, _ = roots
-    directory = _package(
-        first, "legacy", source='name = "Tools:Legacy"\ncli_entrypoint = "legacy=fixture:cli"\n'
-    )
+    directory = _package(first, "tool", source='cli_entrypoint = "tool=fixture:cli"\n')
     (directory / "manifest.json").write_bytes(contents)
-    records = list(cli_module._discover_plugin_metadata())
-    assert len(records) == 1
-    assert records[0]["plugin_id"] is None
-    assert records[0]["cli_entrypoint"] == "legacy=fixture:cli"
+    assert list(cli_module._discover_plugin_metadata()) == []
+    assert str(directory) in caplog.text
 
 
 def test_hidden_descendants_are_excluded_not_the_user_root(roots):

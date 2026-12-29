@@ -23,7 +23,6 @@ import typing
 
 import numpy as np
 
-from chisurf import types
 from chisurf.core.fitting import factorgraph
 from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
 from chisurf.core.models.model import ModelCurve
@@ -1173,7 +1172,7 @@ class DescriptionModel(ModelCurve):
         """
         import pathlib
 
-        from chisurf.core.models import view_spec as vs
+        from chisurf.core import dataspec as vs
 
         authored = pathlib.Path(__file__).parent / "views" / f"{self.family}.view.json"
         if type(self).view_file:
@@ -1262,7 +1261,7 @@ class DescriptionModel(ModelCurve):
 
     def _regularization_and_source_sections(self) -> list:
         """The L-curve panel of a regularised family and the models a mixture reads."""
-        from chisurf.core.models import view_spec as vs
+        from chisurf.core import dataspec as vs
 
         sections = []
         if self.presentation.get("regularization"):
@@ -1303,7 +1302,7 @@ class DescriptionModel(ModelCurve):
 
     def _generic_sections(self) -> list:
         """The editor for a family with no ChiSurf layout: slots, settings, one table per group."""
-        from chisurf.core.models import view_spec as vs
+        from chisurf.core import dataspec as vs
 
         presentation = self.presentation
         slot_info = presentation.get("datasets", {})
@@ -1313,7 +1312,6 @@ class DescriptionModel(ModelCurve):
                 label="Equation" if self._catalogue else "Model",
                 attr="structure",
                 options_source="structure_options",
-                rebuild_on_change=True,
             ),
             *(
                 (vs.ValueSection(label="Equation", kind="expression", attr="func"),)
@@ -1327,8 +1325,6 @@ class DescriptionModel(ModelCurve):
                         label=slot_info.get(slot, {}).get("label", slot),
                         select_action="model.set_dataset",
                         unload_action="model.unset_dataset",
-                        index_key="idx",
-                        name_key="name",
                         action_fixed={"slot": slot},
                         target="datasets",
                         name_attr=slot,
@@ -1380,7 +1376,7 @@ class DescriptionModel(ModelCurve):
         group no other panel claims, and ``"values": "*"`` every scalar left.
         A group of components becomes an add/del table, one row per component.
         """
-        from chisurf.core.models import view_spec as vs
+        from chisurf.core import dataspec as vs
 
         presentation = self.presentation
         slot_info = presentation.get("datasets", {})
@@ -1414,8 +1410,6 @@ class DescriptionModel(ModelCurve):
                 label=slot_info.get(slot, {}).get("label", slot),
                 select_action="model.set_dataset",
                 unload_action="model.unset_dataset",
-                index_key="idx",
-                name_key="name",
                 action_fixed={"slot": slot},
                 target="datasets",
                 name_attr=slot,
@@ -1488,7 +1482,6 @@ class DescriptionModel(ModelCurve):
                             attr=f"scalars.{name}",
                             options=tuple(choice.get("options", ())),
                             labels=tuple(choice.get("labels", ())),
-                            rebuild_on_change=True,
                         )
                     )
             ids = [i for i in panel.get("parameters", ()) if i in visible]
@@ -1623,9 +1616,6 @@ class DescriptionModel(ModelCurve):
                 if self._publishes(getattr(fit, "model", None)):
                     found.append(fit)
         return found
-
-    #: The name the mixture editor section reads.
-    lifetime_fits = source_fits
 
     def append_model(self, model, name: typing.Optional[str] = None) -> None:
         """Read ``model``'s published output as one more source."""

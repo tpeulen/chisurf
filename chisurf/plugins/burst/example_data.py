@@ -127,7 +127,6 @@ def alex_measurement(folder: pathlib.Path) -> tuple[str, dict]:
             "detectors": setup["detectors"],
             "settings": settings_from_dict({}),
             "output_dir": None,
-            "legacy_output": False,
         }
     )
     analyze_request(request)

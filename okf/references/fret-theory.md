@@ -85,14 +85,11 @@ distance uncertainty. Couples FRET to
 
 # Measuring $E$
 
-- **Intensity/ratiometric** (`fret/__init__.py`, `@nusiance` functions on green
-  `Sg` / red `Sr`): `proximity_ratio` $= S_r/(S_g+S_r)$;
-  `apparent_fret_efficiency` $= F_r/(F_g+F_r)$ after background+crosstalk;
-  `fret_efficiency` adds detection $\gamma$ (`Gfactor`) and quantum yields
-  `phiD`/`phiA`: $E = F_a/(F_g/(\gamma\phi_D)+F_a)$;
-  `fluorescence_weighted_distance` → $R_{DA,E} = R_0(F_g/(\gamma\phi_D F_a))^{1/6}$;
-  `fret_efficency_to_fdfa`/`fdfa2transfer_efficency` for $E \leftrightarrow
-  F_D/F_A = (\phi_A/\phi_D)(1/E - 1)$. Apparent → accurate $E$ (leakage $\alpha$,
+- **Intensity/ratiometric**, from the green signal $S_g$ and the red signal $S_r$:
+  proximity ratio $S_r/(S_g+S_r)$; apparent efficiency $F_r/(F_g+F_r)$ after
+  background and crosstalk; with detection $\gamma$ and the quantum yields
+  $E = F_a/(F_g/(\gamma\phi_D)+F_a)$ and $R_{DA,E} = R_0(F_g/(\gamma\phi_D F_a))^{1/6}$;
+  $F_D/F_A = (\phi_D/\phi_A)(1/E - 1)$. Apparent → accurate $E$ (leakage $\alpha$,
   direct excitation $\delta$, $\gamma$, $\beta$) is the burst correction algebra;
   calibration factors + light-path priors in `calibration.py` — see
   [fret calibration](/references/fret-calibration.md) and

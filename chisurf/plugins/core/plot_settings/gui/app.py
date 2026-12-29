@@ -1,6 +1,6 @@
-"""Settings ▸ Plots: how every fit plot looks, with a live preview (emtk, Qt-free).
+"""Settings ▸ Plots: how every fit plot looks, with a live preview (emtk, GUI-free).
 
-The controls are ``plot_settings_emtk.view.json`` drawn by
+The controls are ``plot_settings.view.json`` drawn by
 :func:`emtk.view_form.draw_sections` over :class:`~.model.PlotSettingsModel`;
 every change applies at once and is saved once the mouse is released, as in
 Settings ▸ Fonts. Only the **preview** is drawn here -- a plot is not something
@@ -34,7 +34,7 @@ from chisurf.plugins.emtk_layout import (
 from .model import PlotSettingsModel
 
 HERE = Path(__file__).parent
-VIEW_JSON = HERE / "plot_settings_emtk.view.json"
+VIEW_JSON = HERE / "plot_settings.view.json"
 
 #: Below this width the preview goes above the controls instead of beside them.
 _SIDE_BY_SIDE_MIN_WIDTH = 620.0

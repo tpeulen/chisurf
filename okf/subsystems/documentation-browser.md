@@ -44,16 +44,9 @@ help window, then …") — their catalogue rows are unfinished in every locale.
 
 **The measurement.** Render the window headlessly and *look at it* — this is a
 component whose defects are invisible to assertions and obvious in an image
-(`QT_QPA_PLATFORM=offscreen`, the `arm64` env, `widget.grab().save(...)`; drive
+(`emtk.testing.Driver`, `emtk.testing.save_png`; drive
 it through a concept page, a manual page, a guide, a plugin README, the start
 page and a search). Three automated numbers back that up:
-
-The layout has its own measurement, and it is not a screenshot of a *freshly
-opened* window: open the browser **wide, then narrow it** and read
-`viewer.document().idealWidth()` against `viewer.viewport().width()` and
-`horizontalScrollBar().maximum()`. A page that fits when it is opened is not
-the same claim as a page that still fits after a resize, and it was the second
-one that was broken for every window size but the one the page loaded at.
 
 * Measure: `pytest chisurf/plugins/core/help/test` — 793 tests. Five are the real
   guardrails, all in `test_render.py`: **every formula in `docs/` typesets**;
@@ -465,13 +458,8 @@ article. 23 further works were harvested from the code and plugin help that
 already cited them — Rabiner's HMM tutorial, SQUAREM, DE-MC, the phasor paper,
 2D-FLCS, the IRF-from-decay method — bringing the bibliography to **92 works**.
 
-**The `?` modal renders like the browser.** It used Qt's own
-`setMarkdown`, which knows no MyST, so a plugin's help page showed
-`:::{note}`, `` {cite}`key` `` and raw LaTeX as literal text — the same defects
-that had been fixed in the browser, in the window most readers actually open.
-`chisurf/gui/widgets/tools/help_render.py` is the one entry point every widget
-that displays a help page now goes through, and it degrades to Qt's Markdown
-only if rendering genuinely fails.
+**The help window behind `?` renders like the browser.** `chisurf/emtk/help_guide.py` reads the same
+MyST: notes, `` {cite}`key` ``, formulas and tables look the same in both.
 
 **A link to code is addressed by symbol and opens the editor.**
 `` {src}`chisurf/core/fitting/fit.py#sample_fit` `` opens the **code editor** at

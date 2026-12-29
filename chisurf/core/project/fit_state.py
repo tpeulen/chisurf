@@ -45,13 +45,12 @@ def _local_fits() -> list:
     return fits
 
 
-def _model_to_state(model: Any) -> dict[str, Any]:
+def model_to_state(model: Any) -> dict[str, Any]:
     """Extract a JSON‑serializable snapshot of a model's state.
 
     Version 4: parameters are keyed by UID, and links are resolved by UID.
-    This is the core implementation used by :func:`fit_to_state` as well as
-    :meth:`cs.core.models.model.Model.get_state`. It operates directly on a
-    model instance without requiring a full :class:`Fit` wrapper.
+    :meth:`chisurf.core.models.model.Model.get_state` and the archive of fits in
+    MMFDB use it.
     """
     try:
         find_params = getattr(model, "find_parameters", None)
@@ -209,26 +208,15 @@ def _model_to_state(model: Any) -> dict[str, Any]:
     return state
 
 
-def fit_to_state(fit: Fit) -> dict[str, Any]:
-    """Extract a JSON‑serializable snapshot of a single fit's model state.
-
-    This thin wrapper forwards to :func:`_model_to_state` using
-    ``fit.model``. It is kept for backwards-compatibility with existing
-    callers that work at the :class:`Fit` level.
-    """
-    return _model_to_state(fit.model)
-
-
-def _apply_state_to_model(model: Any, state: dict[str, Any]) -> None:
+def apply_state_to_model(model: Any, state: dict[str, Any]) -> None:
     """Apply a previously captured state dictionary to a model instance.
 
     Version 4: parameters are restored by UID. The stored ``parameters``
     dict is keyed by UID, and ``link_target`` values are UIDs (not names).
 
-    This is the core implementation used by :func:`apply_state_to_fit` as
-    well as :meth:`cs.core.models.model.Model.set_state`. It assumes that
-    ``model`` is already an instance of the desired class and only updates
-    parameters, links and small structural extras (e.g. component counts).
+    :meth:`chisurf.core.models.model.Model.set_state` uses it. ``model`` is
+    already an instance of the desired class; only parameters, links and small
+    structural extras (e.g. component counts) are set.
     """
     stored_params: dict[str, dict[str, Any]] = state.get("parameters", {}) or {}
 
@@ -405,59 +393,6 @@ def _apply_state_to_model(model: Any, state: dict[str, Any]) -> None:
                         convolve._irf = target_irf
                     except Exception:
                         pass
-
-
-def apply_state_to_fit(
-    fit: Fit,
-    state: dict[str, Any],
-) -> None:
-    """Apply a previously captured state dictionary to a :class:`Fit`.
-
-    This wrapper simply forwards to :func:`_apply_state_to_model` using
-    ``fit.model`` and is kept for backwards-compatibility with existing
-    callers that work at the :class:`Fit` level.
-
-    Parameters
-    ----------
-    fit : Fit
-        The fit to apply the state to.
-    state : Dict[str, Any]
-        The state dictionary from :func:`fit_to_state` or similar.
-    """
-    _apply_state_to_model(fit.model, state)
-
-
-def make_fit_record(
-    fit_id: str,
-    fit: Fit,
-    dataset_id: str | None = None,
-    experiment_id: str | None = None,
-) -> dict[str, Any]:
-    """Create a serializable record for a single fit.
-
-    The resulting dictionary is suitable for storage in ``Project.fits``
-    under the given ``fit_id``. It contains lightweight references to the
-    dataset / experiment and the full parameter snapshot from
-    :func:`fit_to_state`.
-    """
-    return {
-        "fit_id": str(fit_id),
-        "dataset_id": dataset_id,
-        "experiment_id": experiment_id,
-        "fit_state": fit_to_state(fit),
-    }
-
-
-def apply_fit_record(fit: Fit, record: dict[str, Any]) -> None:
-    """Apply a previously stored fit record to a :class:`Fit` instance.
-
-    This is a thin wrapper around :func:`apply_state_to_fit` that expects
-    the structure produced by :func:`make_fit_record`.
-    """
-    state = record.get("fit_state") or {}
-    if not isinstance(state, dict):
-        return
-    apply_state_to_fit(fit, state)
 
 
 # -- sampling chains ------------------------------------------------------------

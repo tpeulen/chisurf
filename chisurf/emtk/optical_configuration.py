@@ -75,7 +75,7 @@ class OpticalConfigurationWidget:
         )
         self.template_index = 0
         #: What the template list shows: a packaged template's ``name`` ("Template: 2-color (2 detector)"),
-        #: a saved preset's file name ("Preset: …"), as the Qt Easy Mode's preset list did.
+        #: a saved preset's file name ("Preset: …").
         self.template_labels = [self._template_label(p) for p in self.templates]
 
     def _template_label(self, path):
@@ -121,8 +121,7 @@ class OpticalConfigurationWidget:
             self.changed()
         finally:
             self._quiet = False
-        # The PDA models read the last simulated configuration as their default light path; the retired Qt
-        # Easy Mode (and its dialog in the Detector Wizard) wrote it after every simulation.
+        # The PDA models read the last simulated configuration as their default light path.
         from chisurf.plugins.core.lightpath_simulator.core.easy_config import save_last_config
 
         save_last_config(self.config)
@@ -235,7 +234,7 @@ class OpticalConfigurationWidget:
 
     @staticmethod
     def _section(title):
-        """A collapsible group of the form, open at first (the Qt Easy Mode's four sections)."""
+        """A collapsible group of the form, open at first."""
         from emtk import im
 
         is_open = im.collapsing_header(tr(title) + "##optical_section_" + title, 32)

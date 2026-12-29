@@ -348,8 +348,6 @@ class ReaderSettingsApp(ImApp):
                     raise ValueError(f"unsupported reader custom section {key!r}")
                 if key == "data_source":
                     options = section.get("options") or {}
-                    if options.get("guards"):
-                        raise ValueError("unsupported reader drop guards require a native handler")
                     source = _DataSource(self, section)
                     if not source.attr or not hasattr(source.target, source.attr):
                         raise ValueError("data_source requires a declared reader attribute")

@@ -192,8 +192,7 @@ written for one transfers to the other.
 
 The compatible surface is the whole of it: every property scikit-image defines,
 `regionprops_table` with the same `centroid-0`/`centroid-1` splitting,
-`extra_properties`, item access, `spacing=`, `offset=`, and the 61 historical property
-names (`Area`, `max_intensity`, `major_axis_length`, …) that older code still asks for.
+`extra_properties`, item access, `spacing=` and `offset=`, under scikit-image's present names.
 Two behaviours differ on purpose. Negative intensities are clipped to zero before the
 intensity-weighted properties, where scikit-image uses them as they are. And a
 **negative label** is refused here, where scikit-image accepts it and then silently

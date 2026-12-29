@@ -1,7 +1,6 @@
 """Scientific history navigation: a rejected publication keeps the cursor.
 
-The Qt history browser (rows, undo/redo buttons, thread-bound rendering) went with the Qt shell.
-Undo/redo with science acknowledgement and compaction are covered Qt-free by
+Undo and redo with science acknowledgement and compaction are covered by
 ``test/history/test_history_scientific_owner.py``; this keeps the failed-navigation contract.
 """
 

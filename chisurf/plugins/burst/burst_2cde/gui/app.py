@@ -238,8 +238,7 @@ class BurstTwoCdeGui:
 
         self._same_line_if_fits(action_caption("restart"))
         attention = bool(getattr(self.model, "restart_attention", False))
-        # The Qt tool's flag_attention: a skipped run points at Restart, which is then the
-        # action to take (primary).
+        # A skipped run points at Restart, which is then the action to take (primary).
         if action_button(
             "restart",
             tooltip=tr(
@@ -574,7 +573,7 @@ class BurstTwoCdeApp(ImApp):
 
     def _render(self) -> None:
         if self.controller is not None:
-            if not self._shown:  # the Qt tool runs when shown
+            if not self._shown:  # the tool runs when it is first shown
                 self._shown = True
                 self.controller.auto_run()
             self.controller.poll()
@@ -594,8 +593,8 @@ def create_app(**kwargs):
 def receive_bursts(app: BurstTwoCdeApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``bursts``): compute 2CDE for ``payload["folder"]``.
 
-    ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a legacy
-    burst folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it
+    ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a burst
+    folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it
     (``datasets``: its uid).
     """
     if app.controller is None:

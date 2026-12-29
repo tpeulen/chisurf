@@ -11,16 +11,16 @@ import pytest
 from chisurf.emtk.state import attach_native_state
 
 CASES = [
-    ("batch_analysis", "gui.app", "make_app", "gui/batch_emtk.view.json", (1200, 800)),
-    ("boarding", "app", "make_app", "boarding_emtk.view.json", (1200, 800)),
+    ("batch_analysis", "gui.app", "make_app", "gui/batch.view.json", (1200, 800)),
+    ("boarding", "app", "make_app", "boarding.view.json", (1200, 800)),
     ("code_editor", "gui.editor_app", "make_editor_app", "gui/editor_app.view.json", (1200, 800)),
     ("f_test", "gui.app", "make_app", "gui/ftest.view.json", (1200, 800)),
     ("globalview", "gui.app", "make_app", "gui/globalview.view.json", (1200, 800)),
     ("help", "gui.help_app", "make_help_app", "gui/help_app.view.json", (800, 600)),
-    ("hmm", "gui.app", "make_app", "gui/hmm_emtk.view.json", (1200, 800)),
+    ("hmm", "gui.app", "make_app", "gui/hmm.view.json", (1200, 800)),
     ("lightpath_simulator", "gui.app", "create_app", "gui/lightpath.view.json", (1200, 800)),
     ("mmfdb_admin", "gui.app", "make_app", "gui/admin.view.json", (1200, 800)),
-    ("model_manager", "gui.app", "make_app", "gui/models_emtk.view.json", (1200, 800)),
+    ("model_manager", "gui.app", "make_app", "gui/models.view.json", (1200, 800)),
 ]
 REPO = Path(__file__).resolve().parents[2]
 

@@ -1,7 +1,7 @@
 """The ProteinMC pages of a fit window: trajectory curves, structure, distance network.
 
-Pages are Qt-free (:class:`~chisurf.emtk.fit_pages.pages.plotbase.Plot`): the fit window's
-emtk surface draws them, and their settings are AutoForm specs beside this
+The fit window's emtk surface draws the pages
+(:class:`~chisurf.emtk.fit_pages.pages.plotbase.Plot`), and their settings are AutoForm specs beside this
 module (``proteinmc_*_settings.view.json``) drawn in the *Plot settings* dock.
 Playback is driven by the frames that draw the page or its settings
 (:meth:`_FramePlayback.tick`), not by a timer. The trajectory and network plots are drawn in
@@ -120,7 +120,7 @@ class ProteinMCPlot(Plot):
         self.request_redraw()
 
     def get_settings_state(self) -> dict:
-        """The shown curves, for the project file (the old controller's keys)."""
+        """The shown curves, for the project file."""
         return {
             "show_rmsd": self.show_rmsd,
             "show_drmsd": self.show_drmsd,
@@ -432,7 +432,7 @@ class ProteinMCStructurePlot(_FramePlayback, Plot):
                 pass
 
     def get_settings_state(self) -> dict:
-        """Frame, step, representation and playback (the old controller's keys)."""
+        """Frame, step, representation and playback, for the project file."""
         return dict(self._playback_state(), representation=self.representation)
 
     def set_settings_state(self, state: dict) -> None:
@@ -543,7 +543,7 @@ class ProteinMCDistanceNetworkPlot(_FramePlayback, Plot):
         self.update_all()
 
     def get_settings_state(self) -> dict:
-        """Frame, step and playback (the old controller's keys)."""
+        """Frame, step and playback, for the project file."""
         return self._playback_state()
 
     def set_settings_state(self, state: dict) -> None:
@@ -602,8 +602,6 @@ class ProteinMCDistanceNetworkPlot(_FramePlayback, Plot):
             xyz = getattr(structure, "xyz", None)
             if xyz is not None:
                 frames = [xyz]
-        # A model attribute, not a line edit: the ProteinMC editor is generated
-        # from a view spec now, so the widget this used to reach into is gone.
         labeling_file = str(getattr(self.model, "labeling_file", "") or "").strip()
         if not labeling_file:
             try:

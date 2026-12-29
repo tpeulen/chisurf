@@ -45,7 +45,6 @@ pytestmark = pytest.mark.skipif(not SPC.exists(), reason="no BH SPC test data")
 
 def _settings() -> AnalysisSettings:
     s = AnalysisSettings()
-    s.output_formats = ["pto"]
     s.photon_filter = PhotonFilterSettings(
         channels=[],
         filter_active=True,
@@ -64,9 +63,7 @@ def analysed(tmp_path: Path) -> tuple[Path, int]:
     source = tmp_path / SPC.name
     source.write_bytes(SPC.read_bytes())
     container = pto_api.convert(source)
-    result = analyze_request(
-        AnalysisRequest(files=[str(container)], settings=_settings(), legacy_output=True)
-    )
+    result = analyze_request(AnalysisRequest(files=[str(container)], settings=_settings()))
     return container, int(result.metadata["n_bursts"])
 
 

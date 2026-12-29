@@ -26,7 +26,7 @@
   "accepts": [
     {
       "name": "bursts",
-      "summary": "Run BVA on a burst run: a run of a measurement container, or a legacy burst folder.",
+      "summary": "Run BVA on a burst run: a run of a measurement container, or a burst folder.",
       "receive": "chisurf.plugins.burst.burst_bva.gui.app:receive_bursts",
       "required": [
         "folder"

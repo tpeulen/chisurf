@@ -40,7 +40,7 @@ class TestGlobalSerialization(unittest.TestCase):
         self.assertIs(all_params["shared_tau"], p_global)
 
         # Check serialization (state is keyed by UID since version 4)
-        state = fit_state._model_to_state(model)
+        state = fit_state.model_to_state(model)
         serialized = {p["name"]: p for p in state["parameters"].values()}
         self.assertIn("shared_tau", serialized, "Global parameter should be serialized")
         self.assertEqual(serialized["shared_tau"]["value"], 5.0)

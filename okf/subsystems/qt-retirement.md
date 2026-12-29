@@ -249,11 +249,9 @@ Item 6 is done (2026-10-13): opening a fit window imports no Qt
    (a) `pixi.lock` names no qtpy / pyqt / pytest-qt (`grep -c 'pyqt\|qtpy\|pytest-qt' pixi.lock` is 0, 2026-10-20);
    (b) the arm64 env still has PyQt5 and pytest-qt installed, and pytest-qt's plugin then imports Qt at startup
    (`qt_api` is no longer configured) -- run pytest with `-p no:pytest-qt` or uninstall it there; (c) run the
-   W7 click-all on the native host (Part D gate 2 of PRD-154 names it), not re-run since the merge. Follow-ups recorded in known issues ("Qt-shell leftovers after S6"): the duck-typed main-window
-   paths that read `chisurf.cs` (never assigned now) in `macros/core_fit.py`, `macros/core_data.py`,
-   `core/actions/project_actions.py`, `core/project/{transition,ui_state}.py`, `server/services/projects.py`;
-   `skip_qt_widgets` in the serialisation API; the manifest `gui` entrypoint field; the dead
-   `controller_class` key in `experiment_configs.yaml`.
+   W7 click-all on the native host (Part D gate 2 of PRD-154 names it), not re-run since the merge. Follow-ups recorded in known issues ("Qt-shell leftovers after S6"): all done on 2026-12-29
+   (`chisurf.cs`, the stored window layout, `skip_qt_widgets`, the manifest `gui` field and `controller_class` are gone;
+   guard: `test/test_no_legacy_components.py`).
 10. Measure: the **Workspace is where the fits live; every tool is a dock** (owner, 2026-10-14: "i want that tools
     land in docks, workspace is also in dock, fitwindows land in workspace. in the end workspace is a dock, but a
     special dock that cannot be closed"). The shell's outer dock manager (`ShellDockManager`) docks `"workspace"` in
@@ -810,14 +808,13 @@ which both draw through `CanvasRenderer.frame_arguments` (label quads in `chrome
 
 S6 landed: `s6-retire-qt-shell` merged as 855e54604 (43 conflicts resolved: S6's
 deletions stand; the branch's own leftovers fixed in 4715fdfd4 — the four tests whose
-probes drove the Qt Main now carry strict xfail naming the remaining port: an emtk-shell
-session/history probe that saves and reopens `.cs.pto` widget facts. The acquisition
+probes drove the Qt Main are gone with it. The acquisition
 screenshot test followed its probe out; its five-live-pages contract is covered by the
 acq plugin's native tests).
 
 Open ports from the merge, in priority order:
-1. emtk-shell session restore + history (undo/redo across reopen) probes — the two
-   strict-xfail pairs in test_project_window_restore / test_project_history_restore.
+1. Plot settings, panel split and zoom of a fit window in a project: open in
+   [known issues](../references/known-issues.md).
 2. Licence axis: chisurf is planned to go MIT. Qt is out of the code (zero imports;
    the three remaining grep hits are guards that assert Qt stays out). The GPL
    LICENSE file and the `GPL-3.0-or-later AND CC-BY-SA-4.0` pyproject field remain

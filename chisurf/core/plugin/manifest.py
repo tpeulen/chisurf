@@ -72,21 +72,14 @@ class HandoffSpec:
 class PluginEntrypoints:
     """Plugin entrypoint strings.
 
-    ``gui``, ``cli`` and ``services`` are ``module:attr`` (or ``cmd=module:attr``)
-    strings resolved by :mod:`importlib`. ``script`` is different in kind: it
-    names a file inside the plugin directory that the menu *executes* rather
-    than imports, which is how the older tools are entered. Declaring it is what
-    distinguishes "has no GUI" from "has a GUI the manifest cannot name" -- the
-    two used to be indistinguishable, so a script-launched tool that gained a
-    manifest silently became ``cli_only`` and vanished from every menu.
+    ``emtk``, ``cli`` and ``services`` are ``module:attr`` (or ``cmd=module:attr``)
+    strings resolved by :mod:`importlib`.
     """
 
-    gui: str | None = None
+    #: Factory returning the tool's emtk control or surface, for the window and the web page.
+    emtk: str | None = None
     cli: str | None = None
     services: str | None = None
-    script: str | None = None
-    #: Qt-free factory returning an EMTK control or surface for native/web hosts.
-    emtk: str | None = None
     #: ``module:function`` sorting files dropped on the main window before anything reads them
     #: (the formats plugin's): called with the paths, returns one item per path.
     drop: str | None = None
@@ -262,10 +255,8 @@ class PluginManifest:
         entrypoints_data = data.get("entrypoints") or {}
         action_data = entrypoints_data.get("action")
         entrypoints = PluginEntrypoints(
-            gui=entrypoints_data.get("gui"),
             cli=entrypoints_data.get("cli"),
             services=entrypoints_data.get("services"),
-            script=entrypoints_data.get("script"),
             emtk=entrypoints_data.get("emtk"),
             drop=entrypoints_data.get("drop"),
             action=PluginActionEntrypoint(
@@ -368,10 +359,8 @@ class PluginManifest:
                 },
             },
             "entrypoints": {
-                "gui": self.entrypoints.gui,
                 "cli": self.entrypoints.cli,
                 "services": self.entrypoints.services,
-                "script": self.entrypoints.script,
                 "emtk": self.entrypoints.emtk,
                 "drop": self.entrypoints.drop,
                 "action": dataclasses.asdict(self.entrypoints.action)
@@ -531,9 +520,7 @@ def build_manifest_schema() -> dict:
     entrypoints_def["allOf"] = [
         {
             "if": {"required": ["action"], "properties": {"action": {"type": "object"}}},
-            "then": {
-                "properties": {kind: {"enum": [None, ""]} for kind in ("gui", "emtk", "script")}
-            },
+            "then": {"properties": {"emtk": {"enum": [None, ""]}}},
         }
     ]
     window_state_def = {
@@ -971,7 +958,11 @@ def _validate_entrypoints(data: dict[str, Any]) -> list[str]:
         return ["field 'entrypoints' must be an object"]
 
     allowed = {field.name for field in dataclasses.fields(PluginEntrypoints)}
-    errors = [f"unknown entrypoints field: {key!r}" for key in entrypoints if key not in allowed]
+    errors = [
+        f"unknown entrypoints field: {key!r} (known: {', '.join(sorted(allowed))})"
+        for key in entrypoints
+        if key not in allowed
+    ]
     errors.extend(
         f"entrypoints field {key!r} must be a string or null"
         for key, value in entrypoints.items()
@@ -999,8 +990,8 @@ def _validate_entrypoints(data: dict[str, Any]) -> list[str]:
                 errors.append("entrypoints.action.description must explain the operation")
             if type(action.get("requires_main_window")) is not bool:
                 errors.append("entrypoints.action.requires_main_window must be an explicit boolean")
-        if any(entrypoints.get(kind) for kind in ("gui", "emtk", "script")):
-            errors.append("entrypoints.action cannot also declare a GUI factory or legacy script")
+        if entrypoints.get("emtk"):
+            errors.append("entrypoints.action cannot also declare a GUI factory")
     return errors
 
 

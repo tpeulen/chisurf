@@ -102,7 +102,7 @@ class ConfigurationApp(ImApp):
         self.status = "Language set to " + dict(LANGUAGES)[code] + "; Save keeps it."
 
     def draw_language(self):
-        """The Qt editor's language selector: display name shown, locale code stored."""
+        """The language selector: display name shown, locale code stored."""
         codes = [c for c, _ in LANGUAGES]
         im.align_text_to_frame_padding()
         im.text_unformatted("Language:")

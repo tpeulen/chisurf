@@ -1,8 +1,5 @@
 # MMFDB Admin GUI Test Coverage
 
-Last reviewed: 2026-10-13 (the Qt window retired; every Qt widget test ported to the
-native emtk app).
-
 All GUI tests drive the native app (`gui/app.py` over `gui/native/*`) against a seeded
 temporary MMFDB (`test/native_support.py`, `test/seeded_admin.py`) with the real
 in-process services. Click tests go through `chisurf.plugins.emtk_test_input.Driver`

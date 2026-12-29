@@ -139,8 +139,7 @@ class ActionRegistry:
 
         Matches on the collision-free normal form (see :func:`canonical`) so that
         dotted and underscored spellings — including names with underscores inside
-        a verb (``dataset.restore_global_fit``) — resolve correctly, which the old
-        two-shot ``replace`` could not.
+        a verb (``dataset.restore_global_fit``) — resolve correctly.
         """
         key = str(name)
         with self._lock:
@@ -177,19 +176,14 @@ class ActionDispatcher:
         self,
         registry: ActionRegistry,
         history_provider: typing.Callable[[], typing.Any],
-        scheduler: typing.Optional[typing.Callable[..., typing.Any]] = None,
     ):
         self.registry = registry
         self._history_provider = history_provider
-        self._scheduler = scheduler
         self._lock = threading.RLock()
         self._recent_fingerprints: typing.Dict[str, float] = {}
         self._pending_timers: typing.Dict[str, threading.Timer] = {}
         #: The deferred call behind each timer: the keywords of :meth:`execute`.
         self._pending_calls: typing.Dict[str, typing.Dict[str, typing.Any]] = {}
-
-    def set_scheduler(self, scheduler: typing.Optional[typing.Callable[..., typing.Any]]) -> None:
-        self._scheduler = scheduler
 
     @staticmethod
     def _safe_json(value: typing.Any) -> str:
@@ -249,12 +243,6 @@ class ActionDispatcher:
         target_uid: typing.Optional[str],
         fingerprint: str,
     ) -> None:
-        def run() -> None:
-            if self._scheduler is not None:
-                self._scheduler(self._run_pending, fingerprint=fingerprint)
-            else:
-                self._run_pending(fingerprint)
-
         with self._lock:
             self._cancel_pending(fingerprint)
             self._pending_calls[fingerprint] = {
@@ -264,7 +252,7 @@ class ActionDispatcher:
                 "source_uid": source_uid,
                 "target_uid": target_uid,
             }
-            timer = threading.Timer(spec.debounce_ms / 1000.0, run)
+            timer = threading.Timer(spec.debounce_ms / 1000.0, self._run_pending, (fingerprint,))
             self._pending_timers[fingerprint] = timer
             timer.start()
 
@@ -276,7 +264,6 @@ class ActionDispatcher:
         source_uid: typing.Optional[str] = None,
         target_uid: typing.Optional[str] = None,
         _is_trailing_edge: bool = False,
-        **_kw,
     ) -> typing.Optional[typing.Dict[str, typing.Any]]:
         canonical_name = self.registry.resolve_name(name)
         spec = self.registry.get(canonical_name)
@@ -368,14 +355,3 @@ def record_action(
         )
 
     return None
-
-
-def invoke_action(
-    name: str,
-    payload: typing.Optional[typing.Dict[str, typing.Any]] = None,
-    summary: typing.Optional[str] = None,
-    source_uid: typing.Optional[str] = None,
-    target_uid: typing.Optional[str] = None,
-) -> typing.Optional[typing.Dict[str, typing.Any]]:
-    """Alias for cs.core.actions.dispatch. Prefer using that directly."""
-    return cs.core.actions.dispatch(name=str(name), payload=payload)

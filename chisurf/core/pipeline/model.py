@@ -5,7 +5,7 @@ level (the chinet node/port model applied to data operations). A node binds a
 transformer's ``operation_type`` to parameters; an edge wires a
 producer's output port to a consumer's input port.
 
-This module is pure: it knows nothing about MMFDB, files, or Qt. It resolves a
+This module is pure: it knows nothing about MMFDB, files, or the GUI. It resolves a
 node's ``operation_type`` to its registered transformer purely to read the
 declared port kinds, and validates every edge against them — so an invalid
 composition fails *at definition time*, before anything runs. Execution lives in
@@ -62,11 +62,6 @@ class Pipeline:
     def incoming(self, node_name: str) -> list[PipelineEdge]:
         """Edges feeding ``node_name`` (its upstream wires)."""
         return [e for e in self.edges if e.target == node_name]
-
-    def source_nodes(self) -> list[PipelineNode]:
-        """Nodes with no incoming edge — they take external inputs at run time."""
-        fed = {e.target for e in self.edges}
-        return [n for n in self.nodes if n.name not in fed]
 
 
 class PipelineValidationError(ValueError):

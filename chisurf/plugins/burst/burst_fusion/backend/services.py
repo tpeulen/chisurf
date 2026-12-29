@@ -1,7 +1,7 @@
 """ServiceDispatcher-compatible RPC handlers for burst fusion.
 
-Database-free and Qt-free: the handlers take paths and a settings payload, run
-the Qt-free core, and return plain JSON. The GUI client holds no analysis logic
+Database-free and GUI-free: the handlers take paths and a settings payload, run
+the GUI-free core, and return plain JSON. The GUI client holds no analysis logic
 of its own beyond plotting what comes back.
 """
 
@@ -36,7 +36,7 @@ def list_methods() -> dict[str, str]:
     """Return the burst-fusion RPC method descriptions."""
     return {
         METHOD_ANALYZE: "Estimate P_same and report what a threshold would fuse.",
-        METHOD_FUSE: "Write the fused bursts as a new burst-analysis folder.",
+        METHOD_FUSE: "Write the fused bursts as a new run of the same container.",
         METHOD_PREPARE: "Resolve folder and detectors from a burst workflow context.",
         METHOD_DESCRIBE_CONTRACT: "Return the burst-fusion workflow contract.",
     }
@@ -64,7 +64,7 @@ def analyze_handler(
     analysis_folder: str | None = None,
     settings: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Estimate ``P_same`` for a burst folder and report the fusion it implies."""
+    """Estimate ``P_same`` for a burst run and report the fusion it implies."""
     try:
         from ..core.fusion import analyze
 
@@ -86,12 +86,11 @@ def analyze_handler(
 def fuse_handler(
     analysis_folder: str | None = None,
     settings: dict[str, Any] | None = None,
-    output_folder: str | None = None,
     detectors: dict[str, Any] | None = None,
     windows: dict[str, Any] | None = None,
     data_folder: str | None = None,
 ) -> dict[str, Any]:
-    """Fuse a burst folder and write the result as a new burst folder."""
+    """Fuse a burst run and write the result as a new run of the same container."""
     try:
         from ..core.fusion import fuse_folder
 
@@ -100,7 +99,6 @@ def fuse_handler(
         result = fuse_folder(
             pathlib.Path(analysis_folder),
             settings_from_payload(settings),
-            output_folder=output_folder,
             detectors=detectors,
             windows=windows,
             data_folder=data_folder,

@@ -2,11 +2,6 @@ from __future__ import annotations
 
 import numpy as np
 
-#: Largest per-pulse detection probability Coates' eq. 4 is evaluated at. A
-#: probability of exactly one corresponds to a detection in every excitation
-#: pulse and makes ``-log(1 - p)`` diverge.
-MAX_DETECTION_PROBABILITY = 1.0 - 1e-12
-
 
 def compute_linearization_table(
     data: np.ndarray,
@@ -91,9 +86,7 @@ def compute_linearization_table(
            1.        , 1.        , 1.        ])
 
     """
-    # Moved to IMP.bff (`linearization_table`), where the TCSPC decay node
-    # derives the same table from a measured curve; this is a forwarder, so
-    # the two cannot drift apart.
+    # The TCSPC decay node of IMP.bff derives the table with the same function.
     import IMP.bff
 
     return np.asarray(

@@ -100,7 +100,7 @@ def test_lifetime_pure_model_spec_is_complete_and_computes():
     the spec an editor is generated from is usable: the IRF input and the switches are declared,
     the plots resolve, and the model computes.
     """
-    from chisurf.core.models import view_spec as vs
+    from chisurf.core import dataspec as vs
     from chisurf.emtk.fit_pages.plots import model_plot_specs
 
     model_class = _resolve("chisurf.core.models.description.tcspc_lifetime")
@@ -138,7 +138,7 @@ def test_lifetime_mixture_spec_declares_the_fit_mixer():
     """The Lifetime mixer declares its fit_mixer section and IRF input, its plots resolve, and
     the model computes a finite fallback decay (no components).
     """
-    from chisurf.core.models import view_spec as vs
+    from chisurf.core import dataspec as vs
     from chisurf.emtk.fit_pages.plots import model_plot_specs
 
     model_class = _resolve("chisurf.core.models.description.tcspc_mixture")
@@ -218,7 +218,7 @@ def test_json_described_model_editor_builds_every_section(path):
     all three were invisible to construction tests. This asserts the log is clean
     and that every declared component group actually has a component.
     """
-    from chisurf.core.models import view_spec as vs
+    from chisurf.core import dataspec as vs
     from chisurf.core.models.description import DescriptionModel
     from chisurf.emtk.fit_pages.plots import model_plot_specs
 

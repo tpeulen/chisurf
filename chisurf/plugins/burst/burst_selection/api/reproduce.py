@@ -117,8 +117,6 @@ def reproduce_burst_search(container: str | pathlib.Path, run: str = "") -> Repr
         stored_first, stored_last = _intervals(measurement.get_store(table))
 
     analysis = settings_from_record(settings, f"{path.name}/{table}")
-    # Read, never write: the container is the evidence being checked.
-    analysis.output_formats = []
     result = analyze_file(path, settings=analysis)
     rows = next(iter(result.dataframes.values()), [])
     first, last = _intervals(rows)

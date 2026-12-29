@@ -59,7 +59,6 @@ __all__ = [
     "pinvh",
     "poisson",
     "polygamma",
-    "psi",
     "rankdata",
     "stdtr",
     "t",
@@ -91,7 +90,6 @@ ELEMENTWISE = (
     "j1",
     "ndtr",
     "polygamma",
-    "psi",
     "stdtr",
     "xlogy",
     "zeta",
@@ -144,11 +142,8 @@ def erfc(x):
 
 
 def digamma(x):
-    """``scipy.special.digamma`` (alias ``psi``)."""
+    """``scipy.special.digamma``."""
     return _elementwise("digamma", x)
-
-
-psi = digamma
 
 
 def i0e(x):

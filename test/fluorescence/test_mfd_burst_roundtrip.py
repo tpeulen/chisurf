@@ -19,6 +19,7 @@ hand-written tables, and nothing shared between the two sides but the files.
 from __future__ import annotations
 
 import pathlib
+import shutil
 
 import numpy as np
 import pytest
@@ -45,10 +46,11 @@ WINDOWS = {"prompt": (0, 2048), "delayed": (2048, 4096)}
 
 @pytest.fixture(scope="module")
 def produced(tmp_path_factory):
-    """Run the real burst pipeline and return the folder it wrote."""
+    """Run the real burst pipeline and return its burst folder."""
     from chisurf.core.fluorescence.burst.streams import gates_record
-    from chisurf.plugins.burst.burst_selection.api.models import AnalysisSettings
-    from chisurf.plugins.burst.burst_selection.api.selection import analyze_file
+    from chisurf.plugins.burst.burst_selection.api.models import AnalysisRequest, AnalysisSettings
+    from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
+    from chisurf.plugins.core.formats.fluorescence.burst_folder_export import export_burst_folder
 
     out = tmp_path_factory.mktemp("burst-pipeline")
     settings = AnalysisSettings()
@@ -56,17 +58,19 @@ def produced(tmp_path_factory):
     settings.burst_detection.photon_window = 10
     settings.burst_detection.time_window = 0.001
 
-    result = analyze_file(
-        MEASUREMENT,
-        settings=settings,
-        # the windows record: windows and gates in raw channels of the data (width unknown)
-        windows=gates_record(DETECTORS, None, WINDOWS),
-        detectors=DETECTORS,
-        output_dir=out / "bi4_bur",
-        mti_output_dir=out,
+    raw = out / MEASUREMENT.name
+    shutil.copy(MEASUREMENT, raw)
+    result = analyze_request(
+        AnalysisRequest(
+            files=[str(raw)],
+            settings=settings,
+            # the windows record: windows and gates in raw channels of the data (width unknown)
+            windows=gates_record(DETECTORS, None, WINDOWS),
+            detectors=DETECTORS,
+        )
     )
-    assert result is not None
-    return out
+    export_burst_folder(result.output_paths["pto"], out)
+    return out / pathlib.Path(result.output_paths["output_folder"]).name
 
 
 def test_the_pipeline_writes_a_folder_the_mfd_reader_accepts(produced):

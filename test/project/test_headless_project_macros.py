@@ -10,8 +10,6 @@ from chisurf.core.fitting.fit import Fit, FitGroup
 from chisurf.core.fitting.parameter import FittingParameter
 from chisurf.core.models.model import ModelCurve
 from chisurf.macros.core_fit import (
-    _decode_curve_payload,
-    _encode_curve_array,
     load_project,
     save_project,
 )
@@ -34,44 +32,10 @@ class DummyLinearModel(ModelCurve):
         self.y = float(self.p0.value) + float(self.p1.value) * x
 
 
-def test_project_curve_payload_uses_base64_arrays():
-    x = np.array([0.0, 1.0, 2.0], dtype=float)
-    payload = {
-        "x": _encode_curve_array(x),
-        "y": _encode_curve_array(np.array([0.0, 1.0, 4.0], dtype=float)),
-        "ex": _encode_curve_array(np.zeros_like(x)),
-        "ey": _encode_curve_array(np.ones_like(x)),
-    }
-    assert isinstance(payload["x"], dict)
-    assert payload["x"]["encoding"] == "base64"
-
-    dx, dy, dex, dey = _decode_curve_payload(payload)
-    np.testing.assert_allclose(dx, x)
-    np.testing.assert_allclose(dy, [0.0, 1.0, 4.0])
-    np.testing.assert_allclose(dex, np.zeros_like(x))
-    np.testing.assert_allclose(dey, np.ones_like(x))
-
-    legacy_payload = {
-        "x": x.tolist(),
-        "y": [0.0, 1.0, 4.0],
-        "ex": np.zeros_like(x).tolist(),
-        "ey": np.ones_like(x).tolist(),
-    }
-    lx, ly, lex, ley = _decode_curve_payload(legacy_payload)
-    np.testing.assert_allclose(lx, x)
-    np.testing.assert_allclose(ly, [0.0, 1.0, 4.0])
-    np.testing.assert_allclose(lex, np.zeros_like(x))
-    np.testing.assert_allclose(ley, np.ones_like(x))
-
-
 def test_headless_project_save_load(tmp_path):
     """
-    Test that save_project and load_project can be called headlessly
-    (without ever initializing a GUI or setting `cs.cs` to a window).
+    Test that save_project and load_project can be called without a window.
     """
-    # 1. Ensure headless state
-    assert getattr(cs, "cs", None) is None, "Test must run without a GUI instance"
-
     # 2. Setup some dummy data and a fit group
     cs.fits.clear()
     cs.imported_datasets.clear()

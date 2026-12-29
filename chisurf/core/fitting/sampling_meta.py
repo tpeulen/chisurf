@@ -7,7 +7,7 @@ if TYPE_CHECKING:
 
 
 def _as_float(value: Any) -> float:
-    """Convert scalar-like values to float without relying on deprecated ndarray coercion."""
+    """A float of a scalar or of an array with one element."""
     array = np.asarray(value)
     if array.ndim == 0:
         return float(array.item())

@@ -1,12 +1,9 @@
 """The Data-table plot page drawn by emtk.
 
-The fit window's "Data table" page was the last plot page whose whole content
-was a classic Qt widget stack (``ChiTableWidget`` plus Qt tool buttons). The
-emtk port renders the table, the toolbar and the status line through emtk's
-``DataTable``/``Button`` widgets and keeps every routing behaviour (x/data and
-mask edits reach the fit and the fitting client). The page is no widget at all:
-the fit window's emtk surface draws it, and the parameter editor and the CSV
-chooser that were Qt dialogs are drawn in its place.
+The fit window's "Data table" page draws the table, the toolbar and the status line with
+emtk's ``DataTable``/``Button`` widgets; x, data and mask edits reach the fit and the
+fitting client. The fit window's surface draws the page, and the parameter editor and the
+CSV chooser are drawn in its place.
 """
 
 from __future__ import annotations
@@ -230,8 +227,8 @@ def _press_button(plot, button):
     _draw_once(plot)
 
 
-def test_the_qt_pages_table_tools_are_all_here(emtk_plot):
-    """Columns, Hide empty, Shade, its scope and Export: the Qt page had all five."""
+def test_the_five_table_tools_are_drawn(emtk_plot):
+    """Columns, Hide empty, Shade, its scope and Export."""
     plot, _ = emtk_plot
     _draw_once(plot)
     for button in (
@@ -293,7 +290,7 @@ def test_export_writes_the_visible_table(emtk_plot, tmp_path):
 
 
 def test_the_model_editor_drops_bounds_then_links_then_fixed_when_narrow(emtk_plot):
-    """Short of width the parameter editor collapses like the Qt parameter tables.
+    """Short of width the parameter editor collapses column by column.
 
     The bounds go first, then the link columns, then Fixed; the name and the
     value stay at any width, and widening brings them back in reverse.

@@ -22,7 +22,7 @@ from chisurf.plugins.burst.burst_h2mm.core.photons import StreamDef, bursts_from
 from chisurf.plugins.burst.burst_h2mm.core.state_tttr import UNASSIGNED, write_state_tttr
 
 pytestmark = pytest.mark.skipif(
-    not engines._use_tttrlib(),
+    not engines._tttrlib_engine.HAVE_TTTRLIB,
     reason="the faithful decoders live only in the tttrlib C++ engine",
 )
 

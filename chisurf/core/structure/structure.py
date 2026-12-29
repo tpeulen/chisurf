@@ -544,36 +544,6 @@ class Structure(chisurf.core.base.Base):
         return new
 
 
-def onRMSF(structures, selectedNbrs: typing.List[int], atomName: str | None = None, **kwargs):
-    """Calculates the root mean square deviation with respect to the average structure
-    for a given set of structures. The structures do not have to be aligned.
-
-    :param structures:
-    :param selectedNbrs:
-    :param atomName:
-    :param weights:
-    :return:
-    """
-    weights = kwargs.get("weights", np.ones(len(selectedNbrs), dtype=np.float32))
-    weights /= sum(weights)
-
-    candidateStructures = [copy.deepcopy(structures[i]) for i in selectedNbrs]
-    print("calculating average structure as a reference")
-    reference = average(candidateStructures, weights=weights)
-    print("aligning selected structures with respect to reference")
-    for s in candidateStructures:
-        super_impose(reference, s)
-    print(f"Getting {atomName}-atoms of reference")
-    ar = reference.getAtoms(atomName=atomName)
-    cr = ar["xyz"]
-    msf = np.zeros(len(ar), dtype=np.float32)
-    for i, s in enumerate(candidateStructures):
-        a = s.getAtoms(atomName=atomName)
-        ca = a["xyz"]
-        msf += weights[i] * np.sum((cr - ca) ** 2, axis=1)
-    return np.sqrt(msf)
-
-
 def rmsd(
     structure_a: chisurf.core.structure.Structure,
     structure_b: chisurf.core.structure.Structure,
@@ -612,45 +582,6 @@ def rmsd(
     return float(np.sqrt(1.0 / a.shape[0] * ((a - b) ** 2).sum()))
 
 
-def super_impose(
-    structure_ref: chisurf.core.structure.Structure,
-    structure_align: chisurf.core.structure.Structure,
-    atom_indices=None,
-):
-    """Superimpose two structures
-
-    :param structure_ref:
-    :param structure_align:
-    :param atom_indices:
-    :return:
-    """
-    if atom_indices is not None:
-        a_atoms = structure_align.xyz[atom_indices]
-        r_atoms = structure_ref.xyz[atom_indices]
-    else:
-        a_atoms = structure_align.xyz
-        r_atoms = structure_ref.xyz
-
-    # Center coordinates
-    n = r_atoms.shape[0]
-    av1 = a_atoms.sum(axis=0) / n
-    av2 = r_atoms.sum(axis=0) / n
-    re = structure_ref.xyz - av2
-    al = structure_align.xyz - av1
-
-    # Calculate rotation matrix
-    a = np.dot(np.transpose(al), re)
-    u, d, vt = np.linalg.svd(a)
-
-    rot = np.transpose(np.dot(np.transpose(vt), np.transpose(u)))
-    if np.linalg.det(rot) < 0:
-        vt[2] = -vt[2]
-        rot = np.transpose(np.dot(np.transpose(vt), np.transpose(u)))
-
-    # Rotate structure
-    structure_align.xyz = np.dot(al, rot)
-
-
 def find_best(target, reference, atom_indices=None):
     """
     Target and reference are both trajectories
@@ -687,93 +618,6 @@ def make_dictionary_of_atoms(atoms):
         for atom in atoms[at_nbr]:
             residue_dict[res][atom["atom_name"]] = atom
     return residue_dict
-
-
-def get_coordinates_of_residues(atoms, quencher, verbose=False):
-    """
-    Returns coordinates and indices of all atoms of certain residue type.
-
-    :param pdb: numpy-array
-        numpy-array as returned by PDB.read
-    :param quencher: dict
-    :param verbose: bool
-    :return:
-
-    Examples
-    --------
-
-    >>> import chisurf.core.settings as mfm
-    >>> pdb_file = models
-    >>> pdb = chisurf.plugins.core.formats.pdb_file.read(pdb_file, verbose=True)
-    Opening PDB-file: ./test/data/model/hgbp1/hGBP1_closed.pdb
-    ======================================
-    Filename: ./test/data/model/hgbp1/hGBP1_closed.pdb
-    Path: ./test/data/model/hgbp1
-    Number of atoms: 9316
-    --------------------------------------
-    >>> chisurf.tools.dye_diffusion.dye_diffusion.get_quencher_coordinates(pdb, {'TRP': ['CA']})
-    dict([('TRP', array([[ 74.783,  -7.884,  18.04 ],
-        [ 71.558, -13.346,  15.126],
-       [ 70.873,   4.983,  23.373],
-       [ 61.507,  -8.977,  33.237]]))])
-    """
-    if verbose:
-        print("Finding quenchers")
-        print(quencher)
-    atom_idx = get_atom_index_of_residue_types(atoms, quencher)
-    coordinates = dict()
-    for res_key in quencher:
-        coordinates[res_key] = atoms["xyz"][atom_idx[res_key]]
-    if verbose:
-        print(f"Quencher atom-indeces: \n {atom_idx}")
-        print(f"Quencher coordinates: \n {coordinates}")
-    return coordinates
-
-
-def get_atom_index_of_residue_types(pdb, res_types, verbose: bool = False):
-    """
-    Returns atom-indices given a selection of residue types and atom names as dict.
-    The selection is based on dictionaries. For each residue-type only the atoms within a
-    list are selected (see example)
-
-    :param pdb:
-    :param res_types: dict
-    :param verbose: bool
-    :return: dict
-
-    Examples
-    --------
-
-    >>> import chisurf.plugins.core.formats
-    >>> pdb_file = models
-    >>> pdb = chisurf.plugins.core.formats.PDB.read(pdb_file, verbose=True)
-    Opening PDB-file: ./test/data/model/hgbp1/hGBP1_closed.pdb
-    ======================================
-    Filename: ./test/data/model/hgbp1/hGBP1_closed.pdb
-    Path: ./test/data/model/hgbp1
-    Number of atoms: 9316
-    --------------------------
-
-    Get all atom-indices of all C-alphas in the TRY
-
-    >>> chisurf.tools.dye_diffusion.dye_diffusion.selection2atom_idx(pdb, {'TRP': ['CA']})
-    dict([('TRP', array([1114, 1155, 1651, 2690], dtype=uint32))])
-    >>> chisurf.tools.dye_diffusion.dye_diffusion.selection2atom_idx(pdb, {'TRP': ['CA'], 'TYR': ['CA']})
-    dict([('TRP', array([1114, 1155, 1651, 2690], dtype=uint32)), ('TYR', array([ 608,  707, 1879,
-    2107, 2128, 3013, 3067, 4231, 4667, 5169, 6651, 6733, 7005, 7026, 7289, 8272], dtype=uint32))])
-    """
-    atom_idx = dict()
-    for residue_key in res_types:
-        atoms = []
-        for atom_name in res_types[residue_key]:
-            atoms.append(
-                np.where((pdb["res_name"] == residue_key) & (pdb["atom_name"] == atom_name))[0]
-            )
-        if len(atoms) > 0:
-            atom_idx[residue_key] = np.array(np.hstack(atoms), dtype=np.uint32)
-        else:
-            atom_idx[residue_key] = np.array([], dtype=np.uint32)
-    return atom_idx
 
 
 def get_atom_index_by_name(pdb, atom_names, verbose: bool = False):

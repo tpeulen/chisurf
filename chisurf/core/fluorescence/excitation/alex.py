@@ -755,8 +755,7 @@ def detect_alex_channels(
 ) -> dict:
     """Work out which detector is the donor and which the acceptor.
 
-    This is the old "channel flip" checkbox, decided from the data. One physical
-    fact settles it: **under acceptor excitation the donor detector sees
+    One physical fact settles it: **under acceptor excitation the donor detector sees
     essentially nothing**, because the donor is not excited and does not accept
     energy. Nothing else about the sample matters — not the FRET efficiency, not
     the labelling fractions, not the laser powers.

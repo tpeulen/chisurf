@@ -1,7 +1,7 @@
 ---
 type: Plugin Reference
 title: Plugins
-description: 'List the installed plugins: switch them off, pin them to the toolbar, rename their menu entry, set their icon and whether their window remembers its state.'
+description: 'List the installed plugins: switch them off, rename their menu entry, set their icon and whether their window remembers its state.'
 resource: chisurf/plugins/core/plugin_manager/
 tags: [reference, plugins, plugin-manager, setup]
 anchor: plugin-plugin_manager
@@ -18,7 +18,7 @@ See which tools are installed, switch off those you do not need, and install new
 ## Steps
 
 1. Find the tool in the [table](chisurf:tool/plugin_manager#plugin_rows) and select it.
-2. Tick or untick [Disabled](chisurf:tool/plugin_manager#selected_disabled), or [Show in main toolbar](chisurf:tool/plugin_manager#selected_in_toolbar).
+2. Tick or untick [Disabled](chisurf:tool/plugin_manager#selected_disabled).
 3. Press [Save](chisurf:tool/plugin_manager#save). Menus change at the next start of ChiSurf.
 
 [Install…](chisurf:tool/plugin_manager#ask_install) adds a tool from a `.zip` file or a folder.
@@ -28,7 +28,7 @@ See which tools are installed, switch off those you do not need, and install new
 One row per plugin ChiSurf discovered, from the shipped tree and from your own
 plugin directory. It sorts on any column, searches from the box above it, and
 starts with six columns visible; the header's right-click menu adds the rest —
-**Id**, **Source**, **Optional**, **Toolbar** and **Window state**. **Copy** puts the shown rows
+**Id**, **Source**, **Optional** and **Window state**. **Copy** puts the shown rows
 on the clipboard and **Export CSV** writes them to a file.
 
 | Column | Meaning |
@@ -94,8 +94,7 @@ plugin's directory in your file browser.
 Whether a plugin's window reopens at the size and position you left it.
 **Remember window state** overrides it for the selected plugin and
 **Window state (all plugins)** sets the policy for everything; a manifest can
-declare its own default, which `Plugin default` respects. **GUI runtime** chooses
-whether plugins open in their emtk or their Qt interface, or whichever they prefer.
+declare its own default, which `Plugin default` respects.
 
 ## Problems
 
@@ -105,7 +104,7 @@ whether plugins open in their emtk or their Qt interface, or whichever they pref
 ## Saving
 
 Edits live in a working copy until **Save**. **Revert** discards them, and
-the status line says *unsaved changes* until you save. Menu and toolbar changes
+the status line says *unsaved changes* until you save. Menu changes
 appear the next time ChiSurf starts.
 
 ## Learn more
@@ -140,10 +139,8 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | Disabled | `selected_disabled` | bool |  | Switch this plugin off. If other plugins require it, you are told which before the change sticks. |
-| Show in main toolbar | `selected_in_toolbar` | bool |  | Pin this plugin to the main window toolbar. |
 | Remember window state | `selected_statefulness` | choice | choices: `selected_statefulness_labels` | Whether this one plugin's window reopens where you left it. 'Plugin default' defers to its manifest and the global setting below. |
 | Window state (all plugins) | `statefulness_mode` | choice | choices: `statefulness_mode_labels` | Whether plugin windows remember their size and position. 'Plugin default' lets each manifest decide. |
-| GUI runtime | `gui_runtime` | choice | choices: `gui_mode_labels` | Which interface plugins open in: the emtk version, the Qt version, or whichever the plugin prefers (Automatic). |
 
 ### Plugin Manager
 
@@ -165,4 +162,3 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/core/plugin_manager/`
 - Manifest: {src}`chisurf/plugins/core/plugin_manager/manifest.json`
 - UI spec: {src}`chisurf/plugins/core/plugin_manager/gui/plugins.view.json`
-- UI spec: {src}`chisurf/plugins/core/plugin_manager/gui/plugins_emtk.view.json`

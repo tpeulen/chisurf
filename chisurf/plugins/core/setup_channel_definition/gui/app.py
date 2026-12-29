@@ -5,7 +5,7 @@ One window holding the shared editor
 Detectors, LUT handling, Optical Setup) under a thin strip with the host's Guide and Help buttons. The editor,
 its Setup row (:class:`~chisurf.emtk.channel_setup_bar.SetupToolbar`), its tables and its floating windows are the
 shared widget's; this app hosts it, opens the last used setup when it starts, remembers which sections are open and
-adds the plugin's Help window and guided tour. Nothing here imports Qt.
+adds the plugin's Help window and guided tour.
 """
 
 from __future__ import annotations
@@ -123,11 +123,6 @@ class SetupChannelDefinitionApp(RestsWhenIdle, ImApp):
         if self.page.is_visible("help"):
             tool_header(self)
 
-    def _draw_prompt(self, box: tuple) -> None:
-        """The name prompt and confirmations of the Setup row (drawn by the page; kept for hosts that call it)."""
-        self.page.draw_prompt(box)
-
-    # ------------------------------------------------------------ the old API
     def get_settings(self) -> dict:
         """The complete working definition (windows, detectors, reading, LUTs, optical setup)."""
         return self.model.get_settings()
@@ -190,7 +185,4 @@ def make_app(**kwargs: Any) -> SetupChannelDefinitionApp:
     return SetupChannelDefinitionApp(**kwargs)
 
 
-#: The factory's earlier name, kept for callers that still use it.
-create_app = make_app
-
-__all__ = ["SetupChannelDefinitionApp", "LATEST", "make_app", "create_app"]
+__all__ = ["SetupChannelDefinitionApp", "LATEST", "make_app"]

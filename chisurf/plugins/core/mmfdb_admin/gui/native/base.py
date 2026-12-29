@@ -1,4 +1,4 @@
-"""What every panel of the native MMFDB Admin shares (Qt-free)."""
+"""What every panel of the native MMFDB Admin shares (GUI-free)."""
 
 from __future__ import annotations
 

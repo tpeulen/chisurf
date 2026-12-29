@@ -126,27 +126,7 @@
           "type": "info",
           "source": "output_text",
           "wrap": true,
-          "description": "Where the results go is decided by the input: a .pto keeps its bursts inside itself; a vendor file gets the bi4_bur/ companion folder beside it."
-        },
-        {
-          "type": "toggle",
-          "attr": "zip_output",
-          "hidden_when": {
-            "attr": "files_from_pipeline",
-            "equals": true
-          },
-          "label": "Zip output",
-          "description": "Zip the companion folder after the run (vendor files only; a .pto has no folder)."
-        },
-        {
-          "type": "toggle",
-          "attr": "remove_folder",
-          "hidden_when": {
-            "attr": "files_from_pipeline",
-            "equals": true
-          },
-          "label": "Remove folder",
-          "description": "Delete the unzipped companion folder once it is zipped."
+          "description": "Where the results go: into the project, each measurement's runs beside its photons."
         },
         {
           "type": "toggle",

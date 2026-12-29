@@ -772,7 +772,7 @@ class ThresholdROI(ROI):
         shape : sequence of int
             Expected mask shape ``(ny, nx)``.
         extent : tuple of float, optional
-            Unused; accepted for interface compatibility.
+            Not used: the image gives the shape. Every ROI takes it.
         image : numpy.ndarray
             The image to threshold. A stack ``(n_frames, ny, nx)`` is averaged
             over frames first.

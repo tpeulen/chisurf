@@ -28,7 +28,7 @@ def write_plugin(root, name, entries):
 
 
 def test_native_only_plugin_is_discovered_without_importing(tmp_path, monkeypatch):
-    """Removing a Qt entry cannot remove the plugin from release checks."""
+    """A plugin with a window is in the release checks."""
     guard = seam()
     write_plugin(tmp_path, "native", {"emtk": "chisurf.plugins.native.app:make_app"})
     monkeypatch.setattr(guard, "_ROOT", tmp_path)
@@ -36,19 +36,6 @@ def test_native_only_plugin_is_discovered_without_importing(tmp_path, monkeypatc
     plugins = guard.gui_plugins(revision=None)
     assert [p.id for p in plugins] == ["native"]
     assert plugins[0].directory == tmp_path / "chisurf/plugins/native"
-
-
-def test_dual_surface_keeps_existing_resource_directory(tmp_path, monkeypatch):
-    """A native factory does not move existing Qt help resources."""
-    guard = seam()
-    manifest = write_plugin(
-        tmp_path,
-        "dual",
-        {"gui": "chisurf.plugins.dual.app:Tool", "emtk": "chisurf.plugins.dual.native:make_app"},
-    )
-    monkeypatch.setattr(guard, "_ROOT", tmp_path)
-    plugin = guard.GuiPlugin(manifest, json.loads(manifest.read_text()))
-    assert plugin.directory == manifest.parent
 
 
 def test_native_parent_resources_are_kept_when_declared_at_plugin_root(tmp_path, monkeypatch):
@@ -72,7 +59,9 @@ def test_committed_enrollment_ignores_foreign_live_native_manifest(tmp_path, mon
 
     guard = seam()
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    manifest = write_plugin(tmp_path, "prototype", {"script": "__init__.py"})
+    manifest = write_plugin(
+        tmp_path, "prototype", {"cli": "prototype=chisurf.plugins.prototype.cli:cli"}
+    )
     subprocess.run(["git", "-C", str(tmp_path), "add", "chisurf/plugins/prototype"], check=True)
     subprocess.run(
         [

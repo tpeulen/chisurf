@@ -55,7 +55,6 @@ def test_the_manifest_names_only_the_emtk_factory():
     from chisurf.core.plugin.manifest import load_manifest
 
     manifest = load_manifest(PLUGIN_DIR / "manifest.json")
-    assert manifest.entrypoints.gui is None
     emtk = "chisurf.plugins.ndxplorer.gui.app:make_app"
     assert manifest.entrypoints.emtk == emtk
     # The hosted window remembers its geometry.

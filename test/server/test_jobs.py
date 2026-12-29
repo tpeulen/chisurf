@@ -169,28 +169,7 @@ class TestJobManager:
         assert mgr.cleanup() == 0
         assert mgr.get_job(job.job_id) is not None
 
-    def test_run_fn_queues_and_completes(self):
-        """run_fn should create a job, execute fn, and mark completed."""
-        mgr = JobManager()
-
-        def my_task():
-            return 42
-
-        job = mgr.run_fn("calculate", {}, my_task)
-        assert job.status == JobStatus.COMPLETED
-        assert job.result == 42
-
-    def test_run_fn_propagates_exception(self):
-        mgr = JobManager()
-
-        def broken():
-            raise ValueError("oops")
-
-        job = mgr.run_fn("calculate", {}, broken)
-        assert job.status == JobStatus.FAILED
-        assert "oops" in (job.error or "")
-
-    def test_run_fn_cancellation(self):
+    def test_a_job_cancelled_before_it_starts_does_not_run(self):
         """If cancelled before execution, the fn should not run."""
         mgr = JobManager()
         ran = threading.Event()

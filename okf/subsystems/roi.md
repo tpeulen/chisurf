@@ -347,23 +347,14 @@ the MLE tools' implicit union of everything in a file. `combined()` returns
 conveniences answer all-true, and `excluded()` names ndX's inverted
 convention rather than leaving it to be remembered.
 
-The GUI is `chisurf/gui/widgets/roi/`, in two separable halves:
+The list in a window is `chisurf/emtk/regions.py` (`RegionControls`): name, shape, measurement, on/off,
+invert, the combining rule, save and load, and *add* for a rectangle, an ellipse or a polygon. A form gets it
+from the section `region_list` of its `.view.json`; the imaging tools bind it through
+`chisurf/plugins/microscopy/imaging_emtk`. The shapes on the picture can be dragged, and the drag is written
+back into the collection. A mask or a threshold has no handle, on purpose: a bounding box that replaced the
+mask on the first drag would destroy what the user painted.
 
-* `RegionEditor` — the list: name, shape, measurement, on/off, invert, the
-  combining rule, save/load, and an optional `+` that keeps whatever the host is
-  currently painting. Registered as the AutoForm section `region_list`, so a
-  plugin gets it from its `.view.json`.
-* `RegionOverlay` — the shapes on a chiplot canvas, dragged and written back
-  into the collection. Rectangle, ellipse and polygon; a mask or a threshold has
-  no handle, on purpose (a bounding box that replaced the mask on first drag
-  would destroy what the user painted).
-
-Drawing an ellipse or a polygon needed chiplot to grow those ROI kinds, plus
-`Roi.points` and `Roi.set_pen`. Until then `PolygonROI` and `EllipseROI` had
-**no producer anywhere in the GUI** — loadable from a file, not drawable.
-
-An overlay may also be *read-only* (`movable=False`), which is how a measured
-object is drawn: `RegionProperties.as_ellipse()` returns the ellipse with the
+A measured object is drawn without handles: `RegionProperties.as_ellipse()` returns the ellipse with the
 same second moments — centroid, axis lengths, orientation — so a segmentation
 can be checked against the image rather than trusted, and a measured object
 becomes a region that can be gated with, combined and stored like a drawn one.

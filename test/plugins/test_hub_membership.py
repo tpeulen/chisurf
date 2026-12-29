@@ -193,7 +193,7 @@ def test_every_hidden_tool_is_reachable_from_a_hub():
     lost = []
     for pid, (_d, manifest) in manifests().items():
         entry = manifest.get("entrypoints", {})
-        has_gui = bool(entry.get("gui") or entry.get("emtk"))
+        has_gui = bool(entry.get("emtk"))
         if manifest.get("menu_hidden") and has_gui and pid not in hosted:
             if pid not in UNHOSTED:
                 lost.append(f"{pid} ({manifest.get('display_name')})")

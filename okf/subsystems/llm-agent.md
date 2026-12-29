@@ -692,14 +692,9 @@ deliberately **not** in the catalogue.
 
 # Head-less operation
 
-Readers and model classes are registered by the GUI main window, so anything
-without it used to see an empty registry.
-[`chisurf/core/experiments/bootstrap.py`](/subsystems/data-io.md) performs the
-same registration from `experiment_configs.yaml` without building controller
-widgets, skipping `QWidget` classes when no `QApplication` exists. The CLI
-creates an off-screen `QApplication` by default (`--no-qt` opts out), because
-some readers build widgets deep inside `get_data` and Qt aborts the process
-rather than raising when none exists.
+Readers and model classes are registered by
+[`chisurf/core/experiments/bootstrap.py`](/subsystems/data-io.md) from
+`experiment_configs.yaml`, in the window as in the CLI.
 
 # Where the sharp edges are
 

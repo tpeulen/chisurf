@@ -41,7 +41,6 @@ def drv(folder):
     d = Driver(app, BIG, idle=lambda: not app.model.running)
     d.draw(3)
     yield d
-    app.close()
 
 
 def to_step(drv, step_id):

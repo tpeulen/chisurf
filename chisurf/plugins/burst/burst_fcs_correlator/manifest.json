@@ -93,22 +93,6 @@
   ],
   "rpc_methods": [
     {
-      "name": "burst_fcs.parse_bst",
-      "summary": "Parse a Burst-ID .bst file into TTTR path + burst ranges.",
-      "params_schema": {},
-      "result_schema": {},
-      "long_running": false,
-      "cancelable": false
-    },
-    {
-      "name": "burst_fcs.parse_bur",
-      "summary": "Parse a BUR file into TTTR path + burst ranges.",
-      "params_schema": {},
-      "result_schema": {},
-      "long_running": false,
-      "cancelable": false
-    },
-    {
       "name": "burst_fcs.fit_curve",
       "summary": "Fit a correlation curve (simple/MaxEnt) per settings.",
       "params_schema": {},

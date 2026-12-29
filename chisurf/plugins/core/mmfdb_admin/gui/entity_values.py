@@ -1,4 +1,4 @@
-"""How an MMFDB record's values are shown in an entity form and written back (Qt-free).
+"""How an MMFDB record's values are shown in an entity form and written back (GUI-free).
 
 The native admin's dictionary-driven entity form (:mod:`.native.entity`) reads and
 writes records through these. A field's

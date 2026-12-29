@@ -26,8 +26,7 @@
               "key": "path_list",
               "target": "files",
               "description": "TTTR files queued for the analysis.",
-              "options": {"title": "TTTR files (drop files or folders)", "add_folders": true,
-                          "guards": ["tttr_to_pto"]}
+              "options": {"title": "TTTR files (drop files or folders)", "add_folders": true}
             },
             {"type": "custom", "key": "count_rate_run", "description": "Calculate the count rates and save the results."}
           ]

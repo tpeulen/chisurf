@@ -162,15 +162,10 @@ search that ran. A record written before the search was recorded is read as the
 count-rate search with the settings of that time, unless its metadata name the search;
 the log says when that happens.
 
-## Export legacy
+## Its bursts for other programs
 
-**Export legacy…** is the one way to get the old folder layout out of a container:
-choose a folder and it receives `bi4_bur/<stem>.bur` for every burst run, beside one
-`<ending>4/<stem>.<ending>` companion per analysis (`bv4`, `2c4`, `bg4`/`br4`/`by4`,
-`bh4`, `td4`, `bf4`). Every companion has one row per burst of the measurement; a
-burst the analysis skipped is a row of zeros, never a missing row, and a result that
-cannot be placed on the burst grid is refused. See [exporting burst
-data](34_exporting_burst_data.md).
+**File → Data → Burst folder export** writes the burst runs of a container as burst
+folders. See [exporting burst data](34_exporting_burst_data.md).
 
 ## From a script and the command line
 
@@ -183,7 +178,7 @@ csc csg_pto_inspect lineage  measurement.pto burst_lifetimes
 csc csg_pto_inspect graph    measurement.pto --out provenance.json
 csc csg_pto_inspect verify   measurement.pto
 csc csg_pto_inspect export   measurement.pto bursts bursts.csv
-csc csg_pto_inspect export-legacy measurement.pto legacy_folder   # bi4_bur + the ...4 companions
+csc export-burst-folder      measurement.pto out      # its bursts for other programs
 ```
 
 and from Python:

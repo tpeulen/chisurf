@@ -28,7 +28,7 @@ integral calculations.
 | API | `api/client.py`, `api/contract.py`. |
 | Core | `core/session.py`, `core/workflow.py`. |
 | Backend | `backend/crosstalk.py`, `backend/simulator.py`, `backend/mmcif_export.py`. |
-| RPC | `rpc/services.py`, `rpc/methods.py`, `rpc/client.py`. |
+| RPC | `rpc/services.py`, `rpc/methods.py`. |
 | CLI | `cli/main.py`, plus manifest command `lightpath-simulator=...`. |
 | GUI | emtk only: `gui/app.py` (window), `gui/controller.py`, `gui/panel.py`, `gui/node_types.py`; Easy Mode is `chisurf/emtk/optical_configuration.py` with its files in `core/easy_config.py`. The Qt tool and Qt Easy Mode are retired (2026-10-13). |
 | Templates | Several JSON optical-path templates. |

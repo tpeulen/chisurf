@@ -1,10 +1,7 @@
 """A named catalogue of model sources, shared by every model that offers one.
 
 A model that lets the user pick from a list of equations (or of code blocks) is a
-*catalogue* plus whichever entry is selected. That was implemented inside the Qt
-widget for every such model, which is why the compute side could not select an
-entry and a view spec could not offer the picker: the catalogue is **data**, so it
-belongs here.
+*catalogue* plus whichever entry is selected. The catalogue is **data**, so it belongs here.
 
 With this mixin the picker needs no bespoke widget -- a ``choice`` over
 :attr:`~EquationCatalogueMixin.catalogue_names` writing
@@ -39,10 +36,7 @@ class EquationCatalogueMixin:
     #: Default equation catalogue, resolved next to the module declaring it.
     #:
     #: Every parse model is a *catalogue* of equations plus whichever one is
-    #: selected, and the catalogue was read, held and applied entirely by the Qt
-    #: widget -- so the compute model had `_models = dict()` that nothing ever
-    #: filled, and picking a model was not something a script or a view spec could
-    #: do. It is data (a YAML file), so it belongs here.
+    #: selected: data (a YAML file).
     catalogue_file: typing.Optional[str] | None = None
 
     #: Catalogue entry key holding the source, and the model property it is assigned
@@ -142,8 +136,7 @@ class EquationCatalogueMixin:
 
         A model with a catalogue and nothing selected has no source at all -- a
         parse model computes a flat zero, a parameter transform has no function --
-        so every editor opened on an empty picker. The hand-written widgets hid this
-        by defaulting their combo box to index 0; hosts call this instead.
+        so an editor calls this before it shows its picker.
         """
         if not self.model_name and self.catalogue_names:
             self.model_name = self.catalogue_names[0]
@@ -161,10 +154,10 @@ class EquationCatalogueMixin:
             Catalogue entry; the selected one when omitted.
         """
         entry = self.catalogue.get(name or self._catalogue_state()["name"]) or {}
-        # ``parameter_dict`` is the usual index, but a model may hold its parameters
+        # ``parameters_dict`` is the usual index, but a model may hold its parameters
         # elsewhere (a parameter transform keeps them on its node), so fall back to
         # naming them from whatever list it does expose.
-        params = dict(getattr(self, "parameter_dict", {}) or {})
+        params = dict(getattr(self, "parameters_dict", {}) or {})
         if not params:
             for p in getattr(self, "_parameters", None) or []:
                 name_ = str(getattr(p, "name", "") or "")

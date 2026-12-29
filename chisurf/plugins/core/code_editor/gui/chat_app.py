@@ -453,7 +453,7 @@ class ChatModel:
     def apply_file_writes(self, response: str) -> list[tuple[str, str]]:
         """Write the files *response* asks for into the editor, then check them off the UI thread.
 
-        As the Qt agent panel did: each ``WRITE_FILE`` block goes into its document (see
+        Each ``WRITE_FILE`` block goes into its document (see
         ``EditorModel.apply_file_writes``) and is checked with ``py_compile`` and Ruff; an answer
         without one runs no check.
 
@@ -581,8 +581,7 @@ class ChatModel:
     def _handle_write_file(self, path: str, content: str) -> None:
         """ACP ``fs/write_text_file``: an open tab of the file takes the text, left modified.
 
-        The file on disk changes only when the user saves the agent's edit (the Qt editor also
-        wrote the disk at once; the emtk editor keeps the agent's change reviewable). A file that
+        The file on disk changes only when the user saves the agent's edit , so it can be reviewed. A file that
         is not open is written directly.
         """
         if self.editor_ref and hasattr(self.editor_ref, "set_file_content"):
@@ -858,7 +857,7 @@ class ChatModel:
                 self.event_queue.put(lambda: self.history.add_message("system", "\n".join(lines)))
 
     def _run_in_process_prompt(self, prompt: str) -> None:
-        """Use the same persistent, Qt-free agent contract as the CLI (:meth:`agent_session_for`)."""
+        """Use the same persistent, GUI-free agent contract as the CLI (:meth:`agent_session_for`)."""
         try:
             session = self.agent_session_for(AgentMode(self.mode))
             if session is None:
@@ -1259,7 +1258,7 @@ def make_chat_app() -> ChatApp:
 
 
 def main() -> None:
-    """Run AI Assistant directly via pure EMTK without Qt."""
+    """Open the assistant on its own."""
     from emtk.native import main as emtk_main
 
     emtk_main(

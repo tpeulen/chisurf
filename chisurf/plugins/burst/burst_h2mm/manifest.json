@@ -23,7 +23,7 @@
   "accepts": [
     {
       "name": "bursts",
-      "summary": "Fit H2MM to a burst run: a run of a measurement container, or a legacy burst folder.",
+      "summary": "Fit H2MM to a burst run: a run of a measurement container, or a burst folder.",
       "receive": "chisurf.plugins.burst.burst_h2mm.gui.native:receive_bursts",
       "required": [
         "folder"

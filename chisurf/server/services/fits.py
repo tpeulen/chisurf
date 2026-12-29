@@ -674,8 +674,8 @@ def fit_create(
         )
 
         data = data_groups[0] if isinstance(data_groups[0], DataGroup) else DataGroup(data_groups)
-        # What the Qt window's add-fit macro (``core_fit.add_fit``) does around the
-        # construction, so a fit made here is the same fit: the dataset's anisotropy
+        # As the add-fit macro (``core_fit.add_fit``) does it, so a fit made here is
+        # the same fit: the dataset's anisotropy
         # calibration (g, l1, l2), the reader's metadata on the fit (the Info page, the
         # photon streams) and a group's non-nuisance parameters linked to its first member.
         calibration = _resolve_dataset_anisotropy_calibration(data)
@@ -1157,7 +1157,7 @@ def fit_curve_data(
         return service_error(str(e), error_code=OPERATION_FAILED, exception=e)
 
 
-# ── New RPC methods for the ZMQ migration ────────────────────────────
+# ── Order, ranges, jobs and export ───────────────────────────────────
 
 
 def fit_reorder(
@@ -1449,7 +1449,7 @@ def fit_set_grid_range(
     The data of such a fit is a flattened grid described by
     ``data.meta_data['grid']`` (``shape`` ``(ny, nx)``, optionally explicit
     ``row_indices`` / ``col_indices`` of a sparse view). The rectangle becomes
-    the fit's mask, as the Qt controller's four range fields did on the client. Of a
+    the fit's mask. Of a
     stack of planes (an image correlation) it is taken from every plane.
 
     Parameters
@@ -1632,10 +1632,8 @@ PARAMETER_SCAN_ACTION = "fit.parameter_scan"
 _JOBS = JobManager()
 """The one registry for the server's long-running fit work.
 
-Sampling and parameter scans each used to keep their own bare ``dict`` of job
-state, mutated from worker threads without a lock and never pruned. Both now go
-through :class:`~chisurf.server.jobs.JobManager`, so status transitions,
-cooperative cancellation and history trimming are implemented once (INC-08).
+Sampling and parameter scans go through :class:`~chisurf.server.jobs.JobManager`:
+status transitions, cooperative cancellation and history trimming.
 """
 
 

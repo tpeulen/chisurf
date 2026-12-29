@@ -80,7 +80,7 @@ def test_host_event_overrides_accept_host_arity():
                     f"def {node.name}(...) must accept {bound} positional args"
                 )
     assert checked, "no app module overrides a host event handler; the sweep is blind"
-    assert not bad, "event handlers that reject the Qt host's call shape:\n" + "\n".join(bad)
+    assert not bad, "event handlers that reject the host's call shape:\n" + "\n".join(bad)
 
 
 @pytest.mark.parametrize("name", sorted(HOST_PROTOCOL))

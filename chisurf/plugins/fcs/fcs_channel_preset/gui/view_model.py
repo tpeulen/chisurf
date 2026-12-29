@@ -66,9 +66,7 @@ class FCSChannelViewModel:
         from chisurf.core.fluorescence.fcs.channel_setups import load_fcs_channel_setups
 
         self._reload_detector_setups_data()
-        self._fcs_cfg = load_fcs_channel_setups(
-            file_path=self._preset_file, db_path=self._db_path, skip_migration=True
-        )
+        self._fcs_cfg = load_fcs_channel_setups(file_path=self._preset_file, db_path=self._db_path)
         names = self.setup_names()
         last = self._fcs_cfg.get("last_used_setup") if isinstance(self._fcs_cfg, dict) else None
         if isinstance(last, str) and last in names:
@@ -231,9 +229,7 @@ class FCSChannelViewModel:
         self._reload_detector_setups_data()
         from chisurf.core.fluorescence.fcs.channel_setups import load_fcs_channel_setups
 
-        self._fcs_cfg = load_fcs_channel_setups(
-            file_path=self._preset_file, db_path=self._db_path, skip_migration=True
-        )
+        self._fcs_cfg = load_fcs_channel_setups(file_path=self._preset_file, db_path=self._db_path)
         names = self.setup_names()
         if self._current_setup not in names:
             self.current_setup = names[0] if names else ""
@@ -251,9 +247,7 @@ class FCSChannelViewModel:
         )
 
         self.validate()
-        cfg_all = load_fcs_channel_setups(
-            file_path=self._preset_file, db_path=self._db_path, skip_migration=True
-        )
+        cfg_all = load_fcs_channel_setups(file_path=self._preset_file, db_path=self._db_path)
         setups = cfg_all.get("setups")
         if not isinstance(setups, dict):
             setups = {}

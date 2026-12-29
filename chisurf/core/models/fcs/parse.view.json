@@ -1,5 +1,5 @@
 {
-  "_comment": "Editor layout for the Parse model over an FCS correlation-curve equation. The equation catalogue lives in core (ParseModel.catalogue), so the picker is a plain `choice` over `catalogue_names` writing `model_name` -- no bespoke section. `rebuild_on_change` matters: a different equation has different parameters, so the table below must be rebuilt, not refreshed. ",
+  "_comment": "Editor layout for the Parse model over an FCS correlation-curve equation. The equation catalogue lives in core (ParseModel.catalogue), so the picker is a plain `choice` over `catalogue_names` writing `model_name` -- no bespoke section. ",
   "sections": [
     {
       "type": "panel",
@@ -10,7 +10,6 @@
           "attr": "model_name",
           "label": "Model",
           "options_source": "catalogue_names",
-          "rebuild_on_change": true,
           "description": "Pick an equation from the catalogue; its initial parameter values are applied with it."
         },
         {

@@ -1,32 +1,17 @@
 ---
 type: Subsystem
-title: Game engine (chigame)
+title: Game engine of Lumis Quest (chigame)
 description: The shared 2-D game engine on WebGPU — scene, orthographic camera, instanced sprite/SDF batcher, a nine-action abstract controller, synthesised audio, and the AssetPack seam that makes the whole look and soundtrack swappable.
-resource: chisurf/gui/chigame/
+resource: okf/prds/prd-91.md
 tags: [gui, game, chigame, wgpu, wgsl, seam, audio, input]
 timestamp: '2026-08-10T00:00:00Z'
 ---
 
-# Where to pick this up
+# What this page is for
 
-1. Open: shared lifecycle, canonical Number Quest, bindings/state and declared
-   Help/Restart/Guide are implemented and verified as finite units. Remaining
-   W6f audio, core/acquisition/setup/wizard and exact family metadata work stays
-   open. All 116 window-reader records are closed; do not repeat that inventory.
-2. Measure: real driver
-   tests cover modal input, three awaited steps, six locales, embedded hub and
-   all minefield difficulties. Ten before/after round states and complete old
-   canvas command prefixes match; default/narrow contact sheets were inspected.
-3. Open: the next prerequisite repairs new UI guard failures introduced by
-   concurrent committed ports. Re-derive from accepted `e65f163fd` and the
-   captured current revision using the exact source/AST worklist retained in
-   the game chrome archive; do not grow allowances. Typed-field help, acquisition
-   metadata, new burst/About literals and mechanically relocated keys are scoped.
-4. Blocked: aggregate W6f/W6 and programme gates are not closed. Three newly
-   declared GUI entries needed a real surface/action contract: About is closed
-   (declared help/actions), menu_switch is now a typed host `action` with no
-   window (2026-10-10); bid_to_analysis has help, an awaited tour and a known-answer demo (2026-10-10). Default sound and remaining family semantics still
-   require their owning batches.
+The engine `chigame` belongs to Lumis Quest ([PRD-91](../prds/prd-91.md)), a game in a repository of its own.
+Its paths (`chisurf/gui/chigame/`, `chisurf.gui.chigame`) are those of the time when it was a part of ChiSurf.
+The small games of ChiSurf are drawn with emtk and use none of it: [Games](games.md).
 
 # Historical engine work
 
@@ -266,7 +251,7 @@ Next, in order:
 
 `chisurf.gui.chigame` is *the* 2-D game engine of the application, in the same
 sense that [chiplot](chiplot.md) is the plotting API and
-[chitable](gui-tables.md) is the table family. Games use it; they never touch
+the [table](gui-tables.md) is the one for rows. Games use it; they never touch
 the graphics API directly.
 
 It renders through **WebGPU** (`wgpu` + `rendercanvas`), embedded in an ordinary
@@ -605,93 +590,3 @@ proves the *scene*, not the swapchain or presentation.
   ([chimol in the browser](../plugins/chimol-web.md)) shares this stack, and the
   reason to put chigame in `chisurf/gui/` rather than inside a plugin is so the
   tree does not grow two independent WebGPU layers.
-
-
-# Declarative game host sizes — 2026-10-09
-
-Six app-adjacent host-only specs now supply dimensions through the shared native
-window reader. Breakout820×690, Pong820×640, Tetris520×620, Minesweeper560×620,
-Number Quest560×420 and launcher1200×800 preserve actual earlier defaults; the
-launcher size is the real persisted/native fallback, not the inventory's generic
-1100×720 hint. Rendering, controls and game algorithms are unchanged. A0 metadata
-checks prove size consumption and real input/state/paint parity without recapture.
-
-Fresh persisted launch previously passed an absent-settings empty object into
-strict round restorers, raising KeyError for all five games. The shared native
-persistence boundary now restores only nonempty preferences. Complete saved rounds
-and dimensions still return, and invalid nonempty payloads still fail. The resume
-section separates actionable work from preserved historical notes; its obsolete
-PICKUP allowances are removed, without broad bundle cleanup.
-
-
-# Shared native game lifecycle — 2026-10-09
-
-The required GameApp base owns frame demand, focus/shutdown and optional object-
-audio cleanup for all five native apps. Running/input-clear hooks preserve each
-actual representation; bindings, numerical stepping, renderers and atomic state
-validators remain local and unchanged. Modifier policy still permits Shift/keypad
-while reserving Ctrl/Alt/Meta; do not revive the old blanket modifier recipe.
-
-The committed before baseline locks20preservation cases. Eight initial boundary
-failures plus six closed-audio cases now pass: pending redraw demand, Minesweeper
-shutdown/key rejection, idempotent audio release, Pong second-player pending-edge
-cleanup, closed pointer immutability and no post-close effect/toggle. All five full
-numeric state/paint/window snapshots are exactly equal. No audio backend or
-playback activation, new chrome or shared blind field restoration was introduced.
-
-
-# Number Quest canonical GUI consolidation — 2026-10-09
-
-The richer committed native app/drawing now live under number_quest/gui/. Core,
-translation and root resource paths retain the same actual implementation, locale
-context,560×420default, control inventory, round/state and optional audio lifecycle.
-Exact full default commands/state and six-locale/input/saved-size checks match;
-root inspected before/default/narrow PNGs and numeric-caption instrumentation.
-The obsolete alternate target=constructor/A-D-repeat test now tests the retained
-richer contract; no compatibility alias or new gameplay was added.
-
-Foreign ownership handoff: dirty root app.py/drawing.py remain byte-identical on
-disk after index-only retirement; they become untracked local owner files, not
-shipped aliases. Root key enhancements are transferred into working gui/app.py
-as unstaged differences. Registry descriptions remain unstaged. Exact original
-GUI formatting bytes/patches and migrated working-only deltas are preserved at
-`/private/tmp/prd154-number-move/owner/{before,foreign,worktree-only.patch}`.
-Do not clean/remove those originals or stage their semantic changes without the
-foreign owner's instruction.
-
-Queued existing nonblocking help mismatch: the retained canonical tooltip still
-mentionsA/D although actual direction bindings are Left/Right only; README now
-states the real binding. OwnerW6fsemantic-help sweep must correct/localize that
-help without importing foreign Up/Down/Escape/M changes. Canonical migration
-keeps existing text/paint parity; this does not waive aggregate help correctness.
-
-
-# Shared binding and atomic state contracts — 2026-10-09
-
-Ordered plain BINDINGS and one GameApp resolver preserve physical/text precedence,
-return shape, unknown keys and the separate application-shortcut policy. Scalar
-FIELDS export is shared by the three existing scalar models. All five leaf
-validators prepare complete candidates then explicitly commit with their original
-focus/frame/audio policy; no blind field copy or forwarding framework was added.
-
-12880binding results,300actualMines input transitions andallfivefullnumeric/state/
-control/render traces are exactly equal. The fixture now seeds actualRNG percase
-without omitting board/adjacency fields. Independent29tests and111existing exact
-cases pass. Two custombool exceptions now occur before model replacement in Pong/
-Mines, a separately tested atomicity repair; ordinaryJSON coercions remain unchanged.
-
-## Shared native game chrome — 2026-10-09
-
-The five native games share a declared AutoForm Help/Restart/Guide row in their
-existing free top strips. Sound and specialized canvases/status/pause stay in
-place. Tours await Restart, Help and another Restart to check the generated
-fresh round; no automatic play/reset or external demo serialization is added.
-Restart uses existing adapters and releases held input. The shared toolkit now
-retains parent disablement across nested controls, preventing clicks outside a
-Help dialog from reaching Sound or Restart. Shared tour text/navigation translate
-before layout measurement; fixed IDs and English paint remain unchanged.
-
-Root inspected all before/default/narrow contact sheets. Original state and paint
-commands are preserved, with the intentional row appended.
-The finite UI unit does not claim aggregate guard closure: concurrent commits
-introduced separately measured new findings, retained for the next prerequisite.

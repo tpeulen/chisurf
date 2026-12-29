@@ -1,11 +1,11 @@
-"""Native Batch Analysis wizard: five steps in one window, without Qt.
+"""Native Batch Analysis wizard: five steps in one window.
 
 Left window: the step list (a check mark for a completed step) with Back / Next / Finish and Help / Guide. Right window:
-the header of the current step and its page. Every page is a panel of the view spec ``batch_emtk.view.json`` drawn by
+the header of the current step and its page. Every page is a panel of the view spec ``batch.view.json`` drawn by
 :func:`emtk.view_form.draw_sections`; the three tables (loaded datasets, files, results) are ``data_table`` sections. Only
 what a spec cannot draw is drawn here: the Markdown texts, the coloured outcome line, the workspace Input section (the
 files to process) and the results CSV's save dialog. All state is in :class:`~.model.BatchModel`; the numbers come
-from :mod:`..core.runner`. Nothing here imports Qt.
+from :mod:`..core.runner`.
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ class BatchAnalysisApp(ImApp):
 
     def __init__(self, model: BatchModel | None = None) -> None:
         self.model = model or BatchModel()
-        spec = json.loads((HERE / "batch_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "batch.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1200, 800))
         self.panels = {p["name"]: p for p in spec["sections"]}
         self.form = FormState()
@@ -255,9 +255,6 @@ class BatchAnalysisApp(ImApp):
         """Restore :meth:`export_settings`."""
         self.model.restore_settings(settings)
         self.docks.restore(settings.get("docks"))
-
-    def close(self) -> None:
-        self.model.close()
 
 
 def make_app() -> BatchAnalysisApp:

@@ -1,7 +1,6 @@
 """What is written down about a burst search, and the settings read back from it.
 
-A run is recorded in the measurement's container, in the ``Info`` file of a legacy folder and in
-the MMFDB database. Each record holds *every* setting of the search that ran, with the defaults
+A run is recorded in the measurement's container and in the MMFDB database. Each record holds *every* setting of the search that ran, with the defaults
 written out: a default is a property of the program, not of the run, and a later version may have
 another one (the search itself changed from the count-rate filter to the sliding window).
 
@@ -39,21 +38,9 @@ LEGACY_PHOTON_FILTER: dict[str, Any] = {
 }
 
 
-def search_that_runs(photon_filter: PhotonFilterSettings) -> BurstFilterMode:
-    """The search *photon_filter* leads to with the installed tttrlib.
-
-    A tttrlib without a burst-search registry cannot run a registered search; the built-in one
-    (:attr:`BurstFilterMode.BURST`) takes its place.
-    """
-    used = BurstFilterMode(photon_filter.used_filter)
-    if used == BurstFilterMode.TTTRLIB and not tttrlib_search.is_available():
-        return BurstFilterMode.BURST
-    return used
-
-
 def search_name(photon_filter: PhotonFilterSettings) -> str:
     """The search as ``--search`` names it: a tttrlib algorithm, or ChiSurf's own mode."""
-    used = search_that_runs(photon_filter)
+    used = BurstFilterMode(photon_filter.used_filter)
     if used == BurstFilterMode.TTTRLIB:
         return photon_filter.tttrlib_search.algorithm
     return used.value
@@ -88,7 +75,7 @@ def recorded_settings(settings: AnalysisSettings) -> dict[str, Any]:
     """*settings* as a JSON-safe record of the run: complete, the search's defaults written out."""
     record = to_jsonable(settings)
     photon = record["photon_filter"]
-    photon["used_filter"] = search_that_runs(settings.photon_filter).value
+    photon["used_filter"] = BurstFilterMode(settings.photon_filter.used_filter).value
     if photon["used_filter"] == BurstFilterMode.TTTRLIB.value:
         search = photon["tttrlib_search"]
         try:

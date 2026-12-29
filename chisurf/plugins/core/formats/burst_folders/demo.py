@@ -1,6 +1,6 @@
-"""Example data for the Burstwise importer: a legacy burstwise folder, written on demand.
+"""Example data for the burst-folder import, written on demand.
 
-``make_demo`` writes the deterministic legacy sample
+``make_demo`` writes the deterministic sample
 (:mod:`chisurf.plugins.core.formats.burst_folders.sample`: ``.bur`` splits, a ``.mti``
 metadata file, ``bg4``/``br4`` companions, burst IDs) into the settings tree, beside
 a JSON sidecar holding :data:`DEMO` and a digest of the folder, and reuses it while
@@ -55,7 +55,7 @@ def _current(folder: Path) -> bool:
 
 
 def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
-    """Write (or reuse) the example legacy folder; return the analysis folder."""
+    """Write (or reuse) the example folder; return it."""
     folder = demo_folder() if folder is None else Path(folder)
     sample = folder / FOLDER
     if overwrite or not _current(folder):

@@ -2,16 +2,15 @@
 
 Plugins declare their RPC interface in ``manifest.json`` (``rpc_methods``, see
 :class:`chisurf.core.plugin.manifest.RPCMethodSpec`). Each method carries a
-JSON-Schema ``params_schema``; :class:`RpcMethodView` is the Qt-free adapter
+JSON-Schema ``params_schema``; :class:`RpcMethodView` is the adapter
 that turns that schema into a :class:`~chisurf.core.dataspec.ModelView` so
 ``AutoForm(RpcMethodView(method))`` renders a parameter form for the call.
 
-Help text flows into Qt tooltips through the existing ``Section.description``
+Help text flows into tooltips through the ``Section.description``
 channel: the method's ``description`` (falling back to ``summary``) becomes the
 panel tooltip, and each property's standard JSON-Schema ``description`` becomes
 the tooltip of its field. Like :class:`~chisurf.core.dataspec.SettingsView`,
-this module is pure data — headless tests can assert the whole editor without
-Qt installed.
+this module is pure data — headless tests can assert the whole editor.
 """
 
 from __future__ import annotations

@@ -1,5 +1,7 @@
 """Execute history using real models and the canonical scientific owner."""
 
+import json
+
 import numpy as np
 import pytest
 
@@ -102,10 +104,10 @@ def test_scientific_history_envelope_roundtrip_at_undone_cursor(tmp_path):
         fit.model.update()
     history.record("parameter.value", "set a", persist=False)
     history.navigate(-1)
-    path = tmp_path / "scientific.jsonl"
-    history.save_jsonl(path)
+    path = tmp_path / "scientific.json"
+    path.write_text(json.dumps(history.export_state()), encoding="utf-8")
     fresh = OperationHistory()
-    assert fresh.load_jsonl(path)["success"] is True
+    fresh.import_state(json.loads(path.read_text(encoding="utf-8")))
     assert fresh.cursor_index() == -1
     assert fresh.can_navigate(0)
     fresh.configure_science(capture, publish)
@@ -146,17 +148,14 @@ def test_compaction_keeps_exact_scientific_baseline_and_rebases_cursor(tmp_path)
     """Removed event indices become an explicit restorable baseline."""
     owner, history, raw, capture, publish = scientific_owner(tmp_path)
     history.configure_science(capture, publish)
-    history.set_checkpoint_capture(lambda: {"count": len(history.list_events())})
     for value in [5, 6, 7, 8, 9]:
         owner.fits[0].model.parameters_all_dict["a"].value = value
         for fit in owner.fits:
             fit.model.update()
         history.record("parameter.value", str(value), persist=False)
-        history.create_checkpoint(history.cursor_index())
     assert history.compact_history(keep_recent=2)["compaction_successful"] is True
     assert history.cursor_index() == 1
     assert len(history.list_events()) == 2
-    assert history.get_checkpoint_before(0)["event_index"] == 0
     history.navigate(-1)
     np.testing.assert_array_equal(owner.fits[1].model.y, 7 * np.arange(8.0) + 2)
     history.navigate(1)
@@ -169,28 +168,16 @@ def test_compaction_keeps_exact_scientific_baseline_and_rebases_cursor(tmp_path)
 
 def test_staged_edit_branches_only_after_science_and_presentation_ack(tmp_path):
     """A failed staged edit preserves redo, science identities and the cursor."""
-    from chisurf.core.project.transition import PreparedPresentation
-
     owner, history, raw, capture, publish = scientific_owner(tmp_path)
     reject = [False]
-    views = ["original"]
 
     def publication(project):
-        """Exercise the actual owner transaction with a failing reversible view."""
-        original = list(views)
+        """Exercise the actual owner transaction with a failing view."""
 
         def present(uids, ui):
-            """Retain old view state until synchronous publication is accepted."""
-
-            def commit():
-                """Inject rendering failure at the real acknowledgement boundary."""
-                views[:] = uids
-                if reject[0]:
-                    raise RuntimeError("render failed")
-
-            return PreparedPresentation(
-                commit=commit, rollback=lambda: views.__setitem__(slice(None), original)
-            )
+            """Fail before the owner accepts."""
+            if reject[0]:
+                raise RuntimeError("render failed")
 
         return replace_project(project, owner=owner, present=present)
 
@@ -211,13 +198,11 @@ def test_staged_edit_branches_only_after_science_and_presentation_ack(tmp_path):
     history.navigate(-1)
     before = history.export_state()
     old_fits, old_data = owner.fits, owner.datasets
-    old_views = list(views)
     reject[0] = True
     with pytest.raises(RuntimeError, match="render failed"):
         history.apply_edit(change_to(8), "parameter.value", "rejected edit", persist=False)
     assert history.export_state() == before
     assert owner.fits is old_fits and owner.datasets is old_data
-    assert views == old_views
     np.testing.assert_array_equal(owner.fits[1].model.y, 4 * np.arange(8.0) + 2)
     reject[0] = False
     history.apply_edit(change_to(9), "parameter.value", "new branch", persist=False)

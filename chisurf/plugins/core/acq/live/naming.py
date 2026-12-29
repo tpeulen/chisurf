@@ -279,10 +279,6 @@ class MeasurementSlot:
         """True while the sidecar still is the untouched reservation placeholder."""
         return self._placeholder
 
-    def family_paths(self) -> dict[str, Path]:
-        """The files one measurement may consist of, whether or not they exist yet."""
-        return {"ptu": self.ptu_path, "meta": self.meta_path}
-
     def write_meta(self, meta: dict[str, Any]) -> None:
         """Replace the placeholder sidecar with the real metadata document."""
         tmp = self.meta_path.with_suffix(MEASUREMENT_META_SUFFIX + ".tmp")

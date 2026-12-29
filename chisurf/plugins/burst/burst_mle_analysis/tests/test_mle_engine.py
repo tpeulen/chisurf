@@ -10,15 +10,15 @@ import pytest
 
 from chisurf.plugins.burst.burst_mle_analysis import engine
 
-from .conftest import BURST_TABLE, CHANNEL_SETTINGS
+from .conftest import CHANNEL_SETTINGS, PTO_RUN, pack_bursts
 
 
 @pytest.fixture(scope="module")
-def session(sample_copy):
+def session(pto_bursts):
     """A session loaded with the sample's burst file and detectors (nothing fitted yet)."""
     s = engine.MleSession()
     s.set_detectors(CHANNEL_SETTINGS["detectors"], CHANNEL_SETTINGS["file_type"])
-    s.add_burst_files([sample_copy / BURST_TABLE])
+    s.add_burst_files(sorted(pto_bursts.glob("*.pto")))
     s.current_detector = "G|G"
     return s
 
@@ -159,11 +159,14 @@ def test_the_batch_fits_every_burst_and_exports_one_row_per_burst(sample_copy, t
     summed decay; one export per detector with the rows of the burst file."""
     import shutil
 
+    from chisurf.plugins.core.formats.pto import Measurement
+
     session = engine.MleSession()
     session.set_detectors(CHANNEL_SETTINGS["detectors"], CHANNEL_SETTINGS["file_type"])
     own = tmp_path / "own"
     shutil.copytree(sample_copy, own)  # the session exports into its own copy
-    session.add_burst_files([own / BURST_TABLE])
+    runs = pack_bursts(own)
+    session.add_burst_files(runs)
     pooled = {}
     for det in ("G|G", "R|G"):
         session.current_detector = det
@@ -184,14 +187,15 @@ def test_the_batch_fits_every_burst_and_exports_one_row_per_burst(sample_copy, t
         fitted = np.isfinite(taus)
         assert np.all(photons[fitted] >= session.settings_of(det).min_photons), det
     written = session.export_results()
-    tables = {p.suffix: p for p in written if p.suffix in (".bg4", ".br4")}
-    assert sorted(tables) == [".bg4", ".br4"]
-    lengths = set()
-    for suffix, det in ((".bg4", "G|G"), (".br4", "R|G")):
-        lines = tables[suffix].read_text().splitlines()
-        assert f"Tau ({det})" in lines[0].split("\t")
-        lengths.add(len(lines))
-    assert len(lengths) == 1, "both tables have the rows of the same burst file"
+    assert sorted(p.name for p in written) == [p.name for p in runs]
+    rows = {"G|G": 0, "R|G": 0}
+    for container in written:
+        with Measurement.open(container, writable=False) as m:
+            for det in rows:
+                table = m.get_store(f"{PTO_RUN}/mle {det}")
+                assert f"Tau ({det})" in engine.column_names(table)
+                rows[det] += engine.row_count(table)
+    assert rows == {"G|G": n, "R|G": n}, "every table has one row per burst"
 
 
 def test_session_settings_round_trip():

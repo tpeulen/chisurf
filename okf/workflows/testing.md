@@ -147,9 +147,8 @@ Run one test directly with pytest, e.g.
 pytest test/test_basic.py::test_name -q
 ```
 
-The `slow` marker is excluded from default runs. Tests live in `test/`, in
-per-plugin `**/test/` directories, and in
-`chisurf/gui/widgets/node_editor/tests`.
+The `slow` marker is excluded from default runs. Tests live in `test/` and in
+per-plugin `**/test/` directories.
 
 # Feature testing
 
@@ -180,8 +179,7 @@ a crash because a hung run looks like a slow one. The emtk dialogs
 (`emtk.message_dialog.MessageDialogs`) take an `auto_answer` for tests and
 headless runs, and the shell logs before it asks. If a suite stops producing dots
 and no test has failed, suspect a modal question before suspecting the machine
-(`faulthandler.dump_traceback_later` names it). The Qt-era guard on raw
-`QMessageBox` calls went with the Qt shell (W9 slice S6).
+(`faulthandler.dump_traceback_later` names it).
 
 # A test that opens the shell must not write the developer's own settings
 
@@ -220,9 +218,6 @@ The loop, for every GUI change:
 `chisurf/plugins/chimol/test/screenshot.py` (`grab_window` / `grab_view` /
 `save_png`) saves it and refuses a uniform image rather than passing a blank one.
 
-The Qt-era recipe (`QT_QPA_PLATFORM=offscreen`, `widget.grab()`,
-`WA_DontShowOnScreen` for GL children) went with the Qt shell (W9 slice S6).
-
 Until this existed, the appearance of the one part of ChiMOL where appearance
 matters most was judged either through the ray tracer — a different renderer,
 with no materials and no transparency — or by asking a human to look. Both were
@@ -255,8 +250,7 @@ The loop:
 
 `test/gui/emtk_port_parity.py` provides the pieces for an emtk window:
 `emtk_inventory(app, size)` extracts the comparable controls and `emtk_screenshot`
-writes the PNG; diff the two inventories of the before and after window. (The Qt
-capture helpers, `test/gui/migration_parity.py`, went with the Qt tools on 2026-11-03.)
+writes the PNG; diff the two inventories of the before and after window.
 
 **Parity is control inventory, not pixels.** An AutoForm port *deliberately*
 changes layout — a `parameter_group_table` replaces stacked labelled rows,
@@ -390,20 +384,7 @@ extracted source whose translation is unfinished, which is recorded but does not
 unchanged. Run one case with
 `python -m pytest test/e2e/test_click_all_plugins.py -k "real_use and lang_de-synthetic_decay"`.
 
-**3. Whole-app parity (`test/native_emtk/test_emtk_shell_whole_parity.py`).**
-`capture_shell_whole_qt_before.py` records everything the Qt main window offers in
-`shell_whole_qt_inventory.json`. That covers the ribbon (tabs, panels, buttons, corner controls),
-every menu action, every toolbar action, each dock's title, labels and buttons, and one behaviour:
-the console draws a figure. Trap: the ribbon builds after the window shows, so the script waits
-for it. A capture without it would pass every comparison, which is why
-`test_the_inventory_covers_the_whole_window` exists. The test draws the emtk shell at 1440×900,
-opens each menu and shows each dock, then matches by caption, so a ribbon button that became a
-menu item still counts. A **ribbon tab** must be a tab or button: a menu header of the same name
-does not count, because that is how the missing ribbon hid. Gaps go in `KNOWN_GAPS`, each with a
-reason, and the list only shrinks: `test_known_gaps_only_shrink` fails on an entry the shell now
-has.
-
-**4. Settle after every input (one-shot input is spent by the frame loop).** A wheel notch, a click, a key,
+**3. Settle after every input (one-shot input is spent by the frame loop).** A wheel notch, a click, a key,
 typed text and a drop are *one* event. The owner found a plot that zoomed on every frame after a single notch,
 until the pointer left it (2026-10-12). Every test passed it: each looked only at the frame *after* the notch, and
 the hand-rolled test drivers zeroed `io.mouse_wheel` themselves after each frame, doing the frame loop's job. Five

@@ -1,4 +1,4 @@
-"""Optical graph conversions extracted unchanged from the Qt easy-mode form."""
+"""Conversions between the optical graph and the settings of its form."""
 
 import copy
 import uuid
@@ -19,7 +19,7 @@ def _node_display_name(node: dict, config_key: str, default: str) -> str:
 
     A title equal to *default* is the node type's own title ("Detector"), not a name: the default
     path titles both detectors that way and names them in ``detector_name`` ("Green Channel",
-    "Red Channel"), which is what the simulator's results and the retired Qt Easy Mode called them.
+    "Red Channel"), as the simulator's results do.
     """
     title = str(node.get("title") or "").strip()
     configured = str(node.get("config", {}).get(config_key) or "").strip()
@@ -296,9 +296,7 @@ def build_easy_graph(config: dict) -> dict:
       Sample → Excitation Dichroic → cascaded Emission Splitters → N Detectors
       Sample → Förster Radius
 
-    Supports two config formats:
-    - New: ``emission_splitters`` (list of ``{type, probe_id}``)
-    - Legacy: ``emission_splitter_probe_id`` + ``emission_splitter_type`` (single splitter)
+    ``config["emission_splitters"]`` is a list of ``{type, probe_id}``.
     """
     nodes = []
     edges = []
@@ -367,13 +365,6 @@ def build_easy_graph(config: dict) -> dict:
 
     # 4. Emission splitters (cascaded) → Detector channels
     splitters = config.get("emission_splitters", [])
-    if not splitters:
-        # Legacy: single splitter from emission_splitter_probe_id + emission_splitter_type
-        legacy_pid = _normalize_pid(config.get("emission_splitter_probe_id"))
-        legacy_type = config.get("emission_splitter_type", "Dichroic")
-        if legacy_pid is not None:
-            splitters = [{"type": legacy_type, "probe_id": legacy_pid}]
-
     detectors = config.get("detectors", [])
     splitters = _clean_splitters_for_detector_count(splitters, len(detectors))
     n_detectors = len(splitters) + 1  # N splitters → N+1 detectors

@@ -56,29 +56,21 @@ timestamp: '2026-10-05T00:00:00Z'
 
 Moved here unchanged: notes that are history, done work or standing rules rather than the next step.
 
-4. **Post-show services only see declared dependencies.** The `post_gui_show`
-   runner builds `context.dependencies` from `depends_on`; the window comes via
-   `context.main_window` (`_get_window`). Model classes are resolved post-show,
-   so anything that lists models must resolve its own experiment first
-   (`_ensure_experiment_models`) -- the start-up sample is selected before the
-   service runs. Check with a TCSPC dataset selected, not the Global one, which
-   has its models eagerly.
+4. **A service sees only the dependencies it declares**: `context.dependencies` is built from `depends_on`.
 
 # Staged startup
 
 GUI startup is declarative. `AppStartupServiceManager`
 (`chisurf/startup/services.py`) loads service specs from JSON files in
 `chisurf/startup/services.d/` and runs them in dependency order, grouped by
-`surface` (`gui`) and `phase`. The entrypoints live in
-`chisurf/startup/gui_services.py`.
+`surface` (`emtk` for the window, `server`) and `phase`. The entrypoints of the window live in
+`chisurf/emtk/session.py` and `chisurf/emtk/post_show.py`.
 
 Two phases matter:
 
-* **`splash`** — the critical path behind the splash screen, ending with a
-  usable main window (`20_gui_splash.json`).
-* **`post_show`** — work deferred until after the window is up
-  (`30_gui_post_show.json`), including `deferred_gui_imports` and plugin
-  population.
+* **`splash`**: what the window needs before it can be used, behind the splash screen
+  (`25_emtk_splash.json`: experiments, server, connection, session).
+* **`post_show`**: work that waits until the window stands (`35_emtk_post_show.json`: the check for updates).
 
 `_start_service` times every stage. Stages slower than `_SLOW_STAGE_SECONDS`
 log at INFO; the full map is available as `AppStartupServiceManager.timings`.
@@ -91,11 +83,9 @@ Startup cost is dominated by work that is *discarded*, not by work that is
 inherently needed. Four invariants keep it that way; breaking any of them
 silently costs seconds.
 
-**Aggregator packages do not import their sub-packages eagerly.**
-`chisurf/core/fio/__init__.py` and `chisurf/core/fluorescence/__init__.py`
-expose sub-modules through a PEP 562 module `__getattr__`. Importing a small
-reader (e.g. `chisurf.core.fio.ascii`) must not drag in the whole
-fluorescence/pandas/scipy stack behind the package `__init__`.
+**Collecting packages do not import their parts.** `chisurf/plugins/core/formats/__init__.py` and
+`chisurf/core/fluorescence/__init__.py` serve their submodules through a module `__getattr__` (PEP 562). A
+small reader must not bring the whole fluorescence, pandas and scipy stack with it.
 
 **Plugin discovery is cached.** `chisurf.plugins.iter_plugins()` memoizes a
 full-tree walk that reads and parses every plugin `__init__.py` and
@@ -103,38 +93,8 @@ full-tree walk that reads and parses every plugin `__init__.py` and
 categories). Anything that installs, renames or removes a plugin must call
 `invalidate_plugin_cache()`.
 
-**Menu construction does not import plugin code.** Names, descriptions and
-icons all come from `manifest.json` and on-disk icon files. `chisurf.gui.plugin_icons.
-create_plugin_icon_with_fallback` accepts a *callable* module provider so the
-import happens only for the few plugins whose icon comes from a module
-attribute. Importing plugins to build a menu is what made the ribbon slow, and
-plugin modules have import-time GUI side effects that make it fragile besides.
-
-**Reader controllers are built on demand.** `ExperimentReader.controller`
-(`chisurf/core/experiments/core/reader.py`) is a property backed by a factory
-registered via `set_controller_factory`. The GUI configures many experiments
-with several readers each but shows only the selected one, so eager
-construction built roughly eighteen widgets to display one.
-
-**The plugin toolbar is keyed by display name, so a rename empties it quietly.**
-The `plugins.toolbar_plugins` setting lists plugins by the name shown in the
-menus. Rename a plugin and its entry stops resolving: the button is not added,
-one `Could not find module for plugin` line goes to the log, and startup carries
-on. Three of the seven shipped entries had been dead that way — `Burst
-Selection` had gained a space, `Burst MLE` and `ndX` had been shortened — so the
-toolbar had been shipping four buttons where it promised seven.
-
-Correcting the shipped list is not enough, and this is the general trap with
-anything in `settings_chisurf.yaml`: user settings are copied to `~/.chisurf`
-**once** and never refreshed, so an edit to the shipped defaults reaches new
-installs only. `find_toolbar_plugin` (`chisurf/gui/main.py`) therefore resolves
-leniently — exact name, then last-`:`-segment and module name compared without
-case or punctuation, then a *unique* prefix relationship. Ambiguity is never
-resolved: two candidates mean no match and the warning stands, because a toolbar
-button that silently opens the wrong tool is worse than a missing one. Pinned by
-`test/gui/test_toolbar_plugin_names.py`, which asserts every shipped entry
-resolves *and* that the legacy names still sitting in existing `~/.chisurf`
-files reach the right module.
+**Building a menu imports no plugin.** Names, descriptions and icons come from `manifest.json` and the icon
+files (`chisurf/emtk/plugin_icons.py`).
 
 **Service registration imports every plugin backend, so backends import lazily.**
 `ChiSurfServer.__init__` calls each manifest's `services` entrypoint, which
@@ -145,10 +105,3 @@ ever opened or not. scipy.signal (via the IRF estimator), scipy.optimize (burst
 background, `core.fluorescence.general`), pyplot (FCS MaxEnt) and fastapi (the
 FRET API's optional HTTP surface) were each costing 0.3-0.8 s this way; they are
 imported inside the function that uses them now.
-
-# Stylesheet
-
-The application stylesheet is applied once. `_apply_stylesheet`
-(`chisurf/gui/__init__.py`) early-returns when the sheet is unchanged, because
-re-applying an identical sheet makes Qt rebuild `QStyleSheetStyle` and
-re-polish the entire widget tree for no visual change.

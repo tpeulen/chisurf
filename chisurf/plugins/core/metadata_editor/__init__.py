@@ -1,6 +1,6 @@
 """The shared metadata editor: one core plugin, embedded by every host.
 
-- ``core``: the Qt-free state (schema of typed fields + free-form extras).
+- ``core``: the GUI-free state (schema of typed fields + free-form extras).
 - ``gui.widget.MetadataEditorWidget``: the EMTK body hosts embed.
 - ``gui.app.MetadataEditorApp``: the standalone window (``?app=metadata-editor``).
 """

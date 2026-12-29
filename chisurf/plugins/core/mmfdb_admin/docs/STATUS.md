@@ -40,14 +40,13 @@ Last reviewed: 2026-07-06.
 | Main `mmfdb.*` handlers | Implemented across `modules/mmfdb/src/mmfdb/admin/backend/services.py` and helper modules. |
 | Versioned `mmfdb.v1.*` core API adapter | Implemented and auth-gated before delegation. |
 | Vendored MMFDB package import boundary | Implemented for `modules/mmfdb/src/mmfdb`, with `test/core/test_mmfdb_vendor_package.py` covering canonical `mmfdb` imports and the transitional `mmfdb` facade. |
-| Legacy `sample_database.*` aliases | Removed from the supported MMFDB Admin contract. |
 | Database connector services | Implemented and covered by temporary-MMFDB direct/in-process tests. |
-| Project browser services and GUI smoke | Implemented and covered by sample-data-backed service tests plus headless Qt tree construction. |
+| Project browser services and GUI smoke | Implemented and covered by sample-data-backed service tests plus window tests. |
 | MMFDB Admin core EntityDock GUI smoke | Implemented for Samples, Sample Conditions, Entities, Probes, Label Positions, FRET Pairs, Experiments, Experiment Types, Setups, Detector Channels, PIE Windows, FCS Pairs, Devices, Users, Raw Data, Processing Runs, Processed Products, Analyses, Objects, Projects, and Branches with sample-data-backed headless GUI interaction tests. Sample Conditions, Experiment Types, Devices, Branches, and Users additionally cover New-button creation, auto-save update, checked-row delete, and delete confirmation where applicable. Users also cover rename and built-in-user delete protection. Raw Data and Processed Products additionally cover Copy ID, Reveal/Open, provenance-seed, validation-status update, and confirmed soft-delete actions through the visible EntityDock. Analyses additionally cover Copy ID, Details drilldown with parameter/output-product tables, and provenance-seed actions. Objects additionally cover Copy UUID, Reveal, and confirmed delete through the visible Objects EntityDock. |
 | Object-store handlers | Implemented through `mmfdb.objects.*`. |
 | Dataset browse/open handlers | Implemented, with default-user local GUI fallback. |
 | Fluorophore curation handlers | Registered from `backend/fluorophore_services.py`. |
-| CLI | Implemented under `mmfdb.admin.cli`; ChiSurf keeps a compatibility wrapper. |
+| CLI | Implemented under `mmfdb.admin.cli`. |
 
 ## Manifest Coverage
 
@@ -61,14 +60,7 @@ Last reviewed: 2026-07-06.
   import/export writes, object deletion, and branch/operation status mutation.
 - Error shapes are not uniform across all handlers.
 - Auth/ACL behavior differs by method family and by local GUI fallback path.
-- The retired `sample_database` plugin directory has been deleted. Active callers
-  should use the ChiSurf `mmfdb_admin` shim and canonical `mmfdb.admin` /
-  `mmfdb.*` / `mmfdb.v1.*` services.
-- The old MMFDB Admin `backend/setup_services.py` compatibility module was removed;
-  canonical setup handlers are registered as `mmfdb.setups.*` from
-  `modules/mmfdb/src/mmfdb/admin/backend/services.py`.
-- The GUI is the native emtk app (2026-10-13: the Qt window is retired); what its
-  tests cover is in `docs/GUI_TEST_COVERAGE.md`.
+- What the tests of the window cover is in `docs/GUI_TEST_COVERAGE.md`.
 - The vendored `mmfdb` package still contains ChiSurf-specific integration imports
   in `mmfdb.chinet_adapter` for fit-state serialization and ChiNet parameter
   metadata. It is source-separated, but not yet independently clean or
@@ -78,15 +70,10 @@ Last reviewed: 2026-07-06.
 
 1. Add request/response schemas for the highest-risk mutating methods in
    `docs/CONTRACT.md`.
-2. Keep the deleted `sample_database` plugin out of active manifests, tests, and
-   plugin-loader paths; do not reintroduce compatibility wrappers.
-3. Review auth/ACL behavior method family by method family.
-4. Migrate manual MMFDB Admin UI panels to AutoForm. Use the shared
-   `TableSection` primitive for read-only browse tables and add any missing
-   primitives to `chisurf/gui/autoform` instead of local MMFDB-only widgets.
-5. Keep the `core/database_connector` and `core/project_browser` plugin-local
-   tests in the MMFDB smoke set; they now prove the non-legacy database path.
-6. Continue converting the GUI coverage ledger into tests, next targeting
+2. Review auth/ACL behavior method family by method family.
+3. Keep the `core/database_connector` and `core/project_browser` plugin-local
+   tests in the MMFDB smoke set; they prove the database path.
+4. Continue converting the GUI coverage ledger into tests, next targeting
    analysis non-empty input-product/grouped-fit drilldowns, raw/processed
    file-content preview paths, user password/force-delete flows, non-branch
    entity mutation paths, and the remaining aggregate panels.
@@ -98,8 +85,6 @@ Full plugin-local suite:
 ```bash
 PYTHONPATH="modules/mmfdb/src:modules/imp-tricks/src:." python3 -m pytest chisurf/plugins/core/mmfdb_admin/test
 ```
-
-Last run on 2026-07-06 with the arm64 Qt environment: 111 passed, 2 warnings.
 
 AutoForm-focused checks:
 
@@ -122,8 +107,6 @@ PYTHONPATH="modules/mmfdb/src:modules/imp-tricks/src:." python3 -m pytest \
   chisurf/plugins/core/project_browser/test
 ```
 
-Last run on 2026-07-06 with the arm64 Qt environment: 58 passed, 2 warnings.
-
 MMFDB Admin plus adjacent database surfaces:
 
 ```bash
@@ -134,8 +117,6 @@ PYTHONPATH="modules/mmfdb/src:modules/imp-tricks/src:." python3 -m pytest \
   chisurf/plugins/core/project_browser/test
 ```
 
-Last run on 2026-07-06 with the arm64 Qt environment: 133 passed, 2 warnings.
-
 GUI-oriented plugin-local subset excluding `test_admin_handlers.py`:
 
 ```bash
@@ -143,9 +124,6 @@ PYTHONPATH="modules/mmfdb/src:modules/imp-tricks/src:." python3 -m pytest \
   chisurf/plugins/core/mmfdb_admin/test \
   --ignore=chisurf/plugins/core/mmfdb_admin/test/test_admin_handlers.py
 ```
-
-Last run on 2026-07-06 before restoring SQLite-backed structured sample creation:
-88 passed, 2 warnings. Prefer the full plugin-local suite now that it is green.
 
 Documentation drift check to run manually when changing services:
 

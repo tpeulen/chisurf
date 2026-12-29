@@ -1,6 +1,6 @@
 """A survey: a large area imaged tile by tile, its molecules picked and measured on each tile.
 
-The geometry and the bookkeeping, Qt- and GUI-free; the Record tool's ``record_survey`` runs it
+The geometry and the bookkeeping, GUI-free; the Record tool's ``record_survey`` runs it
 (image a tile, auto-pick, measure the points, on to the next tile).
 
 * :func:`piezo_range` -- the stage range a scanner reports (its ``x_um`` / ``y_um`` limits;

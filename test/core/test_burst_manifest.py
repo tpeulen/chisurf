@@ -196,22 +196,23 @@ def test_the_folder_carries_the_settings_it_ran_with(tmp_path, spc_tttr):
 
 
 def test_a_real_analysis_records_settings_that_can_be_read_back(tmp_path):
-    """End to end: run an analysis, then restore what it ran with."""
-    from chisurf.plugins.burst.burst_selection.api import selection as sel
+    """End to end: run an analysis, export its folder, then restore what it ran with."""
+    from chisurf.plugins.burst.burst_selection.api.models import AnalysisRequest
+    from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
+    from chisurf.plugins.core.formats.fluorescence.burst_folder_export import export_burst_folder
     from chisurf.plugins.core.formats.fluorescence.burst_manifest import restore_settings
 
     staged = tmp_path / "m000.spc"
     staged.write_bytes(SPC.read_bytes())
-    analysis = tmp_path / "analysis"
-    analysis.mkdir()
+    result = analyze_request(AnalysisRequest(files=[str(staged)]))
+    export_burst_folder(result.output_paths["pto"], tmp_path / "folder")
 
-    sel.analyze_file(str(staged), output_dir=str(analysis), mti_output_dir=str(analysis))
-
-    restored = restore_settings(analysis)
-    assert restored, "the analysis recorded no settings"
+    restored = restore_settings(
+        tmp_path / "folder" / pathlib.Path(result.output_paths["output_folder"]).name
+    )
     # The burst-search parameters someone would need to repeat the run.
-    assert "output_formats" in restored
-    assert any(k in restored for k in ("photon_filter", "burst_filter", "gmm"))
+    assert restored["photon_filter"] == result.metadata["settings"]["photon_filter"]
+    assert restored["burst_detection"] == result.metadata["settings"]["burst_detection"]
 
 
 def test_a_form_is_repopulated_from_the_folder(tmp_path, spc_tttr):

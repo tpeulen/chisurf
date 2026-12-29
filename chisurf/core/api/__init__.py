@@ -13,7 +13,6 @@ from chisurf.core.api.live_edit import (  # noqa: F401 -- the live-object write 
     move_dataset,
     restore_parameter_value,
     run_fit,
-    set_current_fit,
     set_fit_data,
     set_fit_range,
     set_parameter_array,
@@ -29,8 +28,8 @@ _UNSET: Any = object()
 def _extract_curve_data(dataset: Any) -> dict[str, Any] | None:
     """Snapshot a cached curve/group without reading or changing its active child.
 
-    Domain curves use the trusted scientific record/reader codec. Legacy
-    curve-like objects keep the bare x/y/ex/ey contract.
+    Domain curves use the trusted scientific record/reader codec. Other
+    curve-like objects give their bare x/y/ex/ey vectors.
     """
     from chisurf.core.data import DataCurve, DataGroup
     from chisurf.core.project.session import _curve_record, _scientific_value
@@ -184,10 +183,6 @@ def fit_objects() -> list[Any]:
     return list(_global_fits())
 
 
-def _local_datasets() -> list[Any]:
-    return list(_global_datasets())
-
-
 def _local_fits() -> list[Any]:
     return list(_global_fits())
 
@@ -202,7 +197,7 @@ def _resolve_indexed(
     silently retargeting the operation at another one would apply it to the
     wrong fit or dataset.  An empty or absent uid means "unspecified" and uses
     the index.  This mirrors the server-side
-    :func:`~chisurf.server.services._resolve_fit`, so local, hybrid, and server
+    :func:`~chisurf.server.services._resolve_fit`, so local and server
     modes address the same object.
 
     Parameters
@@ -229,12 +224,6 @@ def _resolve_indexed(
     return None, -1
 
 
-def _local_dataset(
-    dataset_index: int | None = None, dataset_uid: str | None = None
-) -> tuple[Any, int]:
-    return _resolve_indexed(_local_datasets(), dataset_index, dataset_uid)
-
-
 def _local_parameter(
     parameter_name: str,
     fit_index: int = 0,
@@ -258,22 +247,22 @@ def _local_parameter(
 
 
 class ChiSurfAPI:
-    """Single stable API facade for GUI, macros, plugins, and QtConsole.
+    """Single stable API facade for the windows, macros, plugins and the console.
 
-    Routes to local in-process objects in ``local`` mode, server RPC in
-    ``server`` mode, and a mix in ``hybrid`` mode.
+    Works on the objects of this process in ``local`` mode and through server
+    RPC in ``server`` mode.
 
     The API owns a :class:`SessionState <chisurf.server.session.SessionState>`
     that aliases the ``cs.fits`` / ``cs.imported_datasets`` globals (same
-    list objects).  All mutations go through the state; the globals are a
-    backward-compatible read-shim.
+    list objects).  All mutations go through the state; the globals show it to
+    macros and the console.
 
     Parameters
     ----------
     client : object, optional
         A ``ChisurfClient`` instance for server-mode routing.
     mode : str
-        ``"local"``, ``"hybrid"``, or ``"server"``.
+        ``"local"`` or ``"server"``.
     state : SessionState, optional
         Pre-existing state to adopt.  When *None* (default) a new state is
         built that aliases the current ``cs.fits`` / ``cs.imported_datasets``
@@ -283,9 +272,11 @@ class ChiSurfAPI:
     def __init__(
         self,
         client: Any = None,
-        mode: str = "hybrid",
+        mode: str = "local",
         state: SessionState | None = None,
     ):
+        if mode not in ("local", "server"):
+            raise ValueError(f"mode is 'local' or 'server', not {mode!r}")
         self.client = client
         self.mode = mode
         #: Whether the caller gave the session. Then the in-process calls answer from it;
@@ -1466,8 +1457,6 @@ class ChiSurfAPI:
     def load_project(self, project_path: str) -> dict[str, Any]:
         """Stage and restore a portable project into this API's explicit session."""
         if self.mode == "server" and self.client is not None:
-            if self._project_gui() is not None:
-                return self._replace_remote_project(project_path=project_path)
             return self.client.project__load(project_path=project_path)
         from chisurf.server.services.projects import load_project
 
@@ -1476,21 +1465,16 @@ class ChiSurfAPI:
     def capture_project(self, project_name: str = "chisurf_project"):
         """Capture this API's authoritative session as a detached Project."""
         from chisurf.core.project.capture import project_from_capture_reply
-        from chisurf.core.project.transition import _bound_project_gui
-        from chisurf.core.project.ui_state import get_ui_state
         from chisurf.server.services.projects import _capture_project
 
-        ui_state = get_ui_state(_bound_project_gui(self._state))
         if self.mode == "server" and self.client is not None:
-            result = self.client.call("project.capture", {"ui_state": ui_state})
+            result = self.client.call("project.capture", {})
             return project_from_capture_reply(result, name=project_name)
-        return _capture_project(self._state, name=project_name, ui_state=ui_state)
+        return _capture_project(self._state, name=project_name)
 
     def restore_project_payload(self, project: Any) -> dict[str, Any]:
         """Restore a detached Project through the owning session boundary."""
         if self.mode == "server" and self.client is not None:
-            if self._project_gui() is not None:
-                return self._replace_remote_project(project=project)
             return self.client.call(
                 "project.restore_payload",
                 {
@@ -1501,49 +1485,6 @@ class ChiSurfAPI:
         from chisurf.server.services.projects import restore_project_payload
 
         return restore_project_payload(self._state, project)
-
-    def _replace_remote_project(
-        self,
-        *,
-        project: Any = None,
-        project_path: str | None = None,
-        reset: bool = False,
-    ) -> dict[str, Any]:
-        """Authorize on the GUI before using the remote owner's staged transaction."""
-        from chisurf.core.project import Project, capture_session
-        from chisurf.core.project.project import ResourceContext
-        from chisurf.server.services import OPERATION_FAILED, service_error
-        from chisurf.server.services.projects import _public_transition
-
-        def load():
-            """Decode detached science without invoking a public replacement RPC."""
-            if reset:
-                return capture_session([], [], name="untitled"), None
-            if project_path is None:
-                return project, None
-            result = self.client.call("project.read", {"project_path": project_path})
-            if not isinstance(result, dict) or result.get("ok") is not True:
-                raise RuntimeError(result.get("error", "Project read failed"))
-            decoded = Project.from_dict(result["project"])
-            decoded.resources = ResourceContext.from_transport_dict(result["resources"])
-            return decoded, result["path"]
-
-        try:
-            attached = self.client.call("project.presentation.attach")
-            if not isinstance(attached, dict) or attached.get("ok") is not True:
-                raise RuntimeError("Remote owner did not accept GUI presentation ownership")
-            return _public_transition(
-                self._state,
-                load,
-                reset=reset,
-                client=self.client,
-            )
-        except Exception as exc:
-            return service_error(str(exc), error_code=OPERATION_FAILED, exception=exc)
-
-    def _project_gui(self) -> Any:
-        """Retain an attached GUI rather than treating a missing global as consent."""
-        return getattr(self._state, "_project_gui", None) or getattr(cs, "cs", None)
 
     # ── convenience ───────────────────────────────────────────────
 
@@ -1579,8 +1520,6 @@ class ChiSurfAPI:
         if project_path:
             return self.load_project(project_path)
         if self.mode == "server" and self.client is not None:
-            if self._project_gui() is not None:
-                return self._replace_remote_project(reset=True)
             return self.client.session__restore(project_path=project_path)
         from chisurf.server.services.projects import reset_project
 
@@ -1623,19 +1562,12 @@ class ChiSurfAPI:
             return
         from chisurf.core.api._proxies import install_proxies
 
-        gui = self._project_gui()
-        if gui is not None:
-            attached = self.client.call("project.presentation.attach")
-            if not isinstance(attached, dict) or attached.get("ok") is not True:
-                raise RuntimeError("Remote owner did not accept GUI presentation ownership")
         install_proxies(self.client)
         self._own_session = False
         self._state = SessionState(
             datasets=getattr(cs, "imported_datasets", []),
             fits=getattr(cs, "fits", []),
         )
-        if gui is not None:
-            self._state._project_gui = gui
 
     # ---- graph ----
     def build_fit_graph(
@@ -1647,7 +1579,7 @@ class ChiSurfAPI:
     ) -> dict[str, Any]:
         """Build the fit/parameter graph for the selected fits.
 
-        Local and hybrid modes answer from the process-local session state
+        Local mode answers from the process-local session state
         through the very same service the server exposes, so a graph does not
         depend on which mode asked for it.
 

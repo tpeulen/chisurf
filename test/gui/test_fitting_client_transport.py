@@ -71,7 +71,6 @@ def test_a_remote_server_still_goes_over_the_wire(client, monkeypatch):
     import chisurf
 
     monkeypatch.setattr(chisurf, "__chisurf_rpc_server__", None, raising=False)
-    monkeypatch.setattr(chisurf, "__mmfdb_rpc_server__", None, raising=False)
     sent = []
 
     def _rpc(method, params):

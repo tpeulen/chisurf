@@ -43,7 +43,6 @@ def test_actual_macro_resave_retains_owned_bytes_without_original_path(
     monkeypatch.setattr(cs, "fits", [])
     monkeypatch.setattr(cs, "imported_datasets", [])
     monkeypatch.setattr(cs, "__client__", None, raising=False)
-    monkeypatch.setattr(cs, "cs", SimpleNamespace(fit_idx=4))
     monkeypatch.setattr(cs, "history", history, raising=False)
     monkeypatch.setattr(cs, "project_resources", resources, raising=False)
     if remote:
@@ -88,7 +87,6 @@ def test_default_api_replacement_and_main_macro_share_resources(monkeypatch):
     from chisurf.core.api import ChiSurfAPI
     from chisurf.core.project import capture_session
 
-    monkeypatch.setattr(cs, "cs", None)
     monkeypatch.setattr(cs, "fits", [])
     monkeypatch.setattr(cs, "imported_datasets", [])
     monkeypatch.setattr(cs, "__client__", None, raising=False)
@@ -125,7 +123,6 @@ def test_macro_attachment_only_authenticated_database_and_proxy_resave(
     source.unlink()
     for alias in resources.sources:
         assert not Path(alias).exists()
-    monkeypatch.setattr(cs, "cs", None)
     monkeypatch.setattr(cs, "fits", [])
     monkeypatch.setattr(cs, "imported_datasets", [])
     monkeypatch.setattr(cs, "__client__", None, raising=False)

@@ -20,7 +20,7 @@ from chisurf.plugins.emtk_layout import action_caption
 
 HERE = Path(__file__).parent
 GUI = HERE.parent / "gui"
-SPEC_FILE = GUI / "models_emtk.view.json"
+SPEC_FILE = GUI / "models.view.json"
 TABLE = "model_rows"
 
 
@@ -168,7 +168,6 @@ def test_rows_and_status_are_the_registry_and_the_disabled_list(fake_registry):
             exp.name,
             "disabled" if cls.name in disabled else "enabled",
             "none",
-            "spec-driven",
             ", ".join(e for e in experiments_of[cls.name] if e != exp.name),
         ]
         for exp in registry.values()
@@ -185,7 +184,7 @@ def test_rows_status_and_counts_for_a_known_registry(fake_registry):
     assert [r.experiment_label for r in model.rows if r.disabled] == ["TCSPC", "FCS"]
     assert model.status_text() == "6 models · 2 disabled · 1 disabled name(s) match no model"
     first = model.model_rows()[0]
-    assert set(first) >= {"key", "name", "experiment", "status", "spec", "ui", "shared"}
+    assert set(first) >= {"key", "name", "experiment", "status", "spec", "shared"}
     shared = [r["shared"] for r in model.model_rows() if r["name"] == "Parse-Model"]
     assert sorted(shared) == ["FCS", "TCSPC"]
 
@@ -410,12 +409,12 @@ def test_detail_pane_reports_a_missing_view_spec(fake_registry):
     model = make_model()
     model._rows = [
         ModelRow("a", "Spec model", "e", "E", "m", "A", "", view_spec="x.json", view_spec_ok=False),
-        ModelRow("b", "Qt model", "e", "E", "m", "B", "", qt_bound=True),
+        ModelRow("b", "Plain model", "e", "E", "m", "B", ""),
     ]
     model.select_row({"key": "a"})
     assert "declared but not found" in model.details_text()
     model.select_row({"key": "b"})
-    assert "a Qt class" in model.details_text() and "none declared" in model.details_text()
+    assert "none declared" in model.details_text()
 
 
 def test_disabled_switch_follows_the_selection(fake_registry):
@@ -502,7 +501,7 @@ def test_export_csv_follows_the_filter_and_the_columns(fake_registry, tmp_path):
     app = make_app()
     draw(app)
     table(app).filter.set_text("FCS")
-    table(app).set_column_hidden("ui", True)
+    table(app).set_column_hidden("spec", True)
     draw(app)
     model = app.model
     model.request_export()
@@ -511,7 +510,7 @@ def test_export_csv_follows_the_filter_and_the_columns(fake_registry, tmp_path):
     target = tmp_path / "out.csv"
     assert model.export_csv(str(target))
     rows = list(csv.reader(target.open(encoding="utf-8")))
-    assert rows[0] == ["Model", "Experiment", "Status", "Spec", "Shared"]
+    assert rows[0] == ["Model", "Experiment", "Status", "Shared"]
     assert [r[0] for r in rows[1:]] == ["Parse-Model", "Parse-Model", "FCS kinetics"]
     assert "Exported 3 rows" in model.status_text()
     bad = model.export_csv(str(tmp_path / "missing" / "x.csv"))
@@ -536,7 +535,6 @@ def test_copy_puts_the_shown_rows_with_headers_on_the_clipboard(fake_registry, m
         "Experiment",
         "Status",
         "Spec",
-        "Parameter UI",
         "Shared",
     ]
     assert len(lines) == 2 and lines[1].startswith("PDA2c\tPDA\tenabled")

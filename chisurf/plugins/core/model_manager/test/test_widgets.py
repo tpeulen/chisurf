@@ -1,9 +1,4 @@
-"""Model manager: the registry reading, the settings edits, and the panel.
-
-The plugin had no tests at all, which is how an empty model list, a Save that
-wrote into the installed package, and two dead entries in the shipped defaults
-all survived.
-"""
+"""Model manager: the registry reading and the settings edits."""
 
 from __future__ import annotations
 
@@ -94,7 +89,6 @@ def test_the_real_registry_is_not_empty():
 def test_every_model_reports_its_parameter_ui():
     for row in collect_model_rows():
         assert row.spec_text() in ("ok", "missing file", "none")
-        assert isinstance(row.qt_bound, bool)
 
 
 # ── the view model ──────────────────────────────────────────────────────
@@ -167,43 +161,6 @@ def test_save_writes_the_user_settings_file(tmp_path, monkeypatch):
 
 
 # ── the panel ───────────────────────────────────────────────────────────
-
-
-def test_the_view_spec_matches_the_schema():
-    from chisurf.core.dataspec.schema import validate_view_spec
-    from chisurf.plugins.core.model_manager.gui.view_model import _VIEW_JSON
-
-    assert validate_view_spec(json.loads(_VIEW_JSON.read_text())) == []
-
-
-def test_every_bound_attribute_exists_on_the_model():
-    """A view spec naming a missing attribute renders a dead control."""
-    from chisurf.plugins.core.model_manager.gui.view_model import (
-        _VIEW_JSON,
-    )
-    from chisurf.plugins.core.model_manager.gui.view_model import (
-        ModelManagerViewModel as VM,
-    )
-
-    model = VM(settings_block={})
-    spec = json.loads(_VIEW_JSON.read_text())
-    missing = []
-
-    def walk(section):
-        for key in ("attr", "source", "options_source", "selected_call"):
-            target = section.get(key)
-            if target and not hasattr(model, target):
-                missing.append(f"{section.get('type')}.{key} -> {target}")
-        for nested_key in ("source", "selected_call"):
-            target = (section.get("options") or {}).get(nested_key)
-            if target and not hasattr(model, target):
-                missing.append(f"custom.{nested_key} -> {target}")
-        for child in section.get("sections", []):
-            walk(child)
-
-    for section in spec["sections"]:
-        walk(section)
-    assert not missing, "view spec binds to missing attributes:\n  " + "\n  ".join(missing)
 
 
 def test_model_manager_model_shows_the_registry():

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from chisurf.core.models import view_spec as vs
+from chisurf.core import dataspec as vs
 
 
 def test_view_spec_vocabulary_is_pure_data():
@@ -62,7 +62,7 @@ def test_lifetime_model_view_spec_structure():
 
 def test_curve_input_section_loads_from_json():
     """The curve_input section type round-trips through the JSON loader as pure
-    data (no Qt), carrying the action names and payload keys (PRD-38).
+    data (no Qt), carrying the action names (PRD-38).
     """
     spec = vs.load_view_spec(
         {
@@ -73,8 +73,6 @@ def test_curve_input_section_loads_from_json():
                     "label": "IRF",
                     "select_action": "model.change_irf",
                     "unload_action": "model.unload_irf",
-                    "index_key": "irf_idx",
-                    "name_key": "irf_name",
                     "name_attr": "irf",
                 },
             ],
@@ -86,7 +84,6 @@ def test_curve_input_section_loads_from_json():
     assert sec.target == "convolve" and sec.label == "IRF"
     assert sec.select_action == "model.change_irf"
     assert sec.unload_action == "model.unload_irf"
-    assert sec.index_key == "irf_idx" and sec.name_key == "irf_name"
     assert sec.name_attr == "irf"
 
 

@@ -1,4 +1,4 @@
-"""Help plugin API layer — pure Python, no Qt dependencies."""
+"""Help plugin API layer — pure Python."""
 
 from chisurf.plugins.core.help.api.contract import contract_descriptor
 from chisurf.plugins.core.help.api.io import (

@@ -139,7 +139,7 @@ def test_export_refuses_partial_file_or_detector_results_before_writing(monkeypa
         session.export_results()
 
 
-def test_replacing_ahead_raw_photons_with_stored_run_does_not_read_a_legacy_folder(inputs):  # noqa: F811 - the fixture
+def test_replacing_ahead_raw_photons_with_stored_run_does_not_read_a_burst_folder(inputs):  # noqa: F811 - the fixture
     """A changed handoff must replace the speculative PTU, not reload it as a .bur."""
     from chisurf.plugins.burst.burst_mle_analysis import demo
     from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel

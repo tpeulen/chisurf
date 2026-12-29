@@ -1,4 +1,4 @@
-"""Launch a ChiSurf native EMTK plugin without starting the Qt application."""
+"""Launch one ChiSurf plugin in a window of its own."""
 
 from __future__ import annotations
 

@@ -8,22 +8,6 @@ import numpy as np
 import chisurf.plugins.core.formats as io
 
 
-def save_bvox(data: np.ndarray, filename: str) -> None:
-    """Saves as 3D voxel array containing for instance densities as a
-    bvox (binary voxel) file that can be opened in Blender.
-
-    :param data: A 3D density map
-    :param filename: The output filename
-    :return:
-    """
-    nx, ny, nz = data.shape
-    header = np.array([nx, ny, nz, 1])
-    filename = "".join(os.path.abspath(filename).split(".")[:-1]) + ".bvox"
-    with io.zipped.open_maybe_zipped(filename, "wb") as binfile:
-        header.astype("<i4").tofile(binfile)
-        data.astype("<f4").tofile(binfile)
-
-
 def write_open_dx(
     filename: str,
     density: np.ndarray,

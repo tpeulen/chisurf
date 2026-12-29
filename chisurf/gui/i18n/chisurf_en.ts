@@ -2,569 +2,6 @@
 <!DOCTYPE TS>
 <TS version="2.1">
     <context>
-        <name>MainWindow</name>
-        <message>
-            <location filename="../gui.ui" line="17" />
-            <source>ChiSurf</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="458" />
-            <source>Analysis</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="204" />
-            <source>Plot settings</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="269" />
-            <source>File</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="273" />
-            <source>Project</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="279" />
-            <source>Fits</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="299" />
-            <source>View</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="303" />
-            <source>Docks</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="311" />
-            <source>Type Here</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="324" />
-            <source>Macro</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="330" />
-            <source>Settings</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="371" />
-            <source>Console</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="433" />
-            <source>Datasets</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="489" />
-            <source>Model:</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="502" />
-            <source>This selection box is updated according to the selected dataset.</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="536" />
-            <source>Logging</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="555" />
-            <source>Filter</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="565" />
-            <source>hide</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="574" />
-            <source>History</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="589" />
-            <source>Read data</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="620" />
-            <source>Here all necessary parameters to open experimental data files are displayed.</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="623" />
-            <source>File parameters</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="692" />
-            <source>Drop files here.</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="711" />
-            <source>Select a type of experiment. After selecting the experiment type you can select a setup-type</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="724" />
-            <source>Experiment</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="731" />
-            <source>File type</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="744" />
-            <source>After selecting a setup-type adjust the parameters of the setup used to open the experimental data.</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="757" />
-            <source>Data</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="777" />
-            <source>Help for current experiment / reader</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="796" />
-            <source>Toolbar</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="828" />
-            <source>Exit</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="837" />
-            <source>Save</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="840" />
-            <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Save all open-fits&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="849" />
-            <source>Load</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="854" />
-            <source>Info</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="917" />
-            <source>Help</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="872" />
-            <source>Quit</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="875" />
-            <source>Ctrl+Q</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="884" />
-            <source>Close Fit</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="896" />
-            <source>Fitting-parameters</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="905" />
-            <source>About ChiSurf</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="926" />
-            <source>Save All Fit-results</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="941" />
-            <source>Dataset</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="952" />
-            <source>Plot-options</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="963" />
-            <source>Fit</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="972" />
-            <source>Current Fit</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="975" />
-            <source>Ctrl+S</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="984" />
-            <source>All Fits</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="987" />
-            <source>Save fits</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="990" />
-            <source>Save all fits</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1005" />
-            <source>Fortune-Cookies</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1017" />
-            <source>Make Lifetime Filter</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1026" />
-            <source>E-Calculator</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1035" />
-            <source>Kappa2-Distribution</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1044" />
-            <source>Simple-Decay</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1049" />
-            <source>AV-Diffusion</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1061" />
-            <source>Anisotropy-Lines</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1070" />
-            <source>Diffusion-Calculator</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1079" />
-            <source>Add dataset</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1082" />
-            <source>Add dataset. </source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1085" />
-            <source>Ctrl+N</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1094" />
-            <source>Donor diffusion</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1103" />
-            <source>FRET Peptide-Plane</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1112" />
-            <source>FRET from trajectory</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1121" />
-            <source>Trajectory converter</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1130" />
-            <source>fps.json editor</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1139" />
-            <source>Calculate Potential</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1148" />
-            <source>Tile Windows</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1157" />
-            <source>Tab Windows</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1160" />
-            <source>Tab windows</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1169" />
-            <source>Add fit</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1174" />
-            <source>Rotate/Translate</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1183" />
-            <source>Close all</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1192" />
-            <source>Delete dataset</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1197" />
-            <source>Change current dataset</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1202" />
-            <source>Join trajectories</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1207" />
-            <source>Remove clashes</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1212" />
-            <source>Align trajectory</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1217" />
-            <source>Save topology</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1222" />
-            <source>FRET-Diffusion</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1231" />
-            <source>Close all fits</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1236" />
-            <source>New Project</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1241" />
-            <source>Save Project</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1246" />
-            <source>Load in current fit</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1255" />
-            <source>Load Fit</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1267" />
-            <source>Convert</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1279" />
-            <source>Decay histogram</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1288" />
-            <source>Correlate</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1293" />
-            <source>VM=VV+2GVH</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1302" />
-            <source>Simulate decay</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1307" />
-            <source>ExperimentChanged</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1312" />
-            <source>Setup Changed</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1321" />
-            <source>Update</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1326" />
-            <source>Edit</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1335" />
-            <source>Record</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1344" />
-            <source>Cascade Fit Windows</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1365" />
-            <source>CLSM</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1370" />
-            <source>Reset local settings</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1375" />
-            <source>Clear logging files</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1410" />
-            <source>Anisotropy</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1405" />
-            <source>FRET-Analysis</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1415" />
-            <source>Single Molecule</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1427" />
-            <source>ucFRET</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1430" />
-            <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;A Bayesian FRET TCSPC analysis that converts &lt;/p&gt;&lt;p&gt;fluorescence decays into posterior model &lt;/p&gt;&lt;p&gt;densities of distance distributions.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1439" />
-            <source>Quenching Estimator</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1444" />
-            <source>Close Project</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1453" />
-            <source>Reinitialize</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1456" />
-            <source>Reinitialize ChiSurf - clear all data and reset to initial state</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1459" />
-            <source>Ctrl+R</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1384" />
-            <source>NDXplorer</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1353" />
-            <source>Reset Layout</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1356" />
-            <source>Put the docks back into the default arrangement and forget the saved one</source>
-            <translation type="obsolete" />
-        </message>
-    </context>
-    <context>
         <name>chisurf</name>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11" />
@@ -15420,11 +14857,6 @@ Saving a LUT file or a settings.tttr.json (tab ②) is optional — only for sha
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="543" />
-            <source>Acceptor routing channels</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="544" />
             <source>Acceptor signal under acceptor excitation (ALEX/PIE) — the 'yellow' channel. Optional, but without it there is no stoichiometry: donor-only and acceptor-only bursts can then not be found automatically and every burst is assumed to be doubly labelled. Type to filter the list.</source>
             <translation type="obsolete" />
@@ -17578,11 +17010,6 @@ It can also be called programmatically via convert_bid_file(pathlike).</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1161" />
-            <source>Bin width (ms)</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1162" />
             <source>Bin width (ns)</source>
             <translation type="unfinished" />
@@ -17636,16 +17063,6 @@ It can also be called programmatically via convert_bid_file(pathlike).</source>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1179" />
             <source>Binning of the two-dimensional proximity-ratio versus mean-micro-time histogram.</source>
             <translation type="unfinished" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1181" />
-            <source>Bins X</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1182" />
-            <source>Bins Y</source>
-            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1184" />
@@ -17970,11 +17387,6 @@ It can also be called programmatically via convert_bid_file(pathlike).</source>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1290" />
             <source>Build the tool again.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1291" />
-            <source>Built-in template</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -19828,16 +19240,6 @@ Features:
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1779" />
             <source>Click to preview this file's intensity trace with the window boundaries.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1780" />
-            <source>Clip at Maximum</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1781" />
-            <source>Clip at Minimum</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -22581,11 +21983,6 @@ Features:
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2574" />
-            <source>Detector</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2576" />
             <source>Detectors and PIE-window definition</source>
             <translation type="obsolete" />
@@ -23188,11 +22585,6 @@ Features:
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2764" />
             <source>Donor reference, Foerster radius and the distance grid of the FRET inversion.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2766" />
-            <source>Donor routing channels</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -24212,12 +23604,12 @@ Features:
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3054" />
-            <source>Entropy prior: what the recovered distribution is pulled toward where the data say nothing. 'uniform' is flat ignorance (the historical behaviour); 'lognormal' centres the prior on the diffusion-time grid at prior_c with a width of prior_w decades -- the inversion then reports the data's deviations from that expectation rather than from flatness.</source>
+            <source>Entropy prior: what the recovered distribution is pulled toward where the data say nothing. 'uniform' is flat ignorance; 'lognormal' centres the prior on the diffusion-time grid at prior_c with a width of prior_w decades -- the inversion then reports the data's deviations from that expectation rather than from flatness.</source>
             <translation type="unfinished" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3055" />
-            <source>Entropy prior: what the recovered distribution is pulled toward where the data say nothing. 'uniform' is flat ignorance (the historical behaviour); 'lognormal' centres the prior on the radius grid at prior_c with a width of prior_w decades -- the inversion then reports the data's deviations from that expectation rather than from flatness.</source>
+            <source>Entropy prior: what the recovered distribution is pulled toward where the data say nothing. 'uniform' is flat ignorance; 'lognormal' centres the prior on the radius grid at prior_c with a width of prior_w decades -- the inversion then reports the data's deviations from that expectation rather than from flatness.</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -24893,11 +24285,6 @@ Features:
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3223" />
             <source>Exclude</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3224" />
-            <source>Exclude when number of Outliers exceeds</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -25732,11 +25119,6 @@ formats directly from the ChiSurf CLI.</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3471" />
-            <source>File type</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3472" />
             <source>File, detector channels and bin time (us) from which the photon counting histogram is built.</source>
             <translation type="unfinished" />
@@ -26097,11 +25479,6 @@ formats directly from the ChiSurf CLI.</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3597" />
-            <source>Fit from (ms)</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3599" />
             <source>Fit it</source>
             <translation type="unfinished" />
@@ -26260,11 +25637,6 @@ formats directly from the ChiSurf CLI.</source>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3639" />
             <source>Fit to (ms)</source>
             <translation type="unfinished" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3640" />
-            <source>Fit to (ms)</source>
-            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3641" />
@@ -27771,11 +27143,6 @@ Please download the official ZIP archive and select the executable
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4103" />
             <source>Histogram binning of the burst data: number of bins, range of the axis and minimum photons per burst.</source>
             <translation type="obsolete" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4105" />
-            <source>Histogram column</source>
-            <translation type="unfinished" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4107" />
@@ -29772,11 +29139,6 @@ for detecting states in noisy data with overlapping distributions.</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4651" />
-            <source>Kernel</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4652" />
             <source>Key</source>
             <translation type="unfinished" />
@@ -30004,11 +29366,6 @@ for detecting states in noisy data with overlapping distributions.</source>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4722" />
             <source>Laser Source</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4723" />
-            <source>Laser lines (nm:power)</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -32444,11 +31801,6 @@ Switches the open ChiSurf main window between the traditional menu bar and the r
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5470" />
-            <source>Min counts / bin</source>
-            <translation type="obsolete" />
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5471" />
             <source>Min dT</source>
             <translation type="unfinished" />
@@ -33156,11 +32508,6 @@ Switches the open ChiSurf main window between the traditional menu bar and the r
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5677" />
             <source>New notebook — create an empty notebook with editable cells and a persistent ChiSurf shell</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5678" />
-            <source>New optical detector name</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -36523,11 +35870,6 @@ with g / l1 / l2 / backgrounds / VH-VV shift as live controls</source>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6612" />
             <source>Photons per file, micro-time binning and what to keep.</source>
             <translation type="unfinished" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6615" />
-            <source>Photons per slice</source>
-            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6616" />
@@ -44993,11 +44335,6 @@ Detector: {name}. Use the stored tail headlessly, or inspect the full calculator
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8880" />
-            <source>Spectra database path</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8881" />
             <source>Spectral Tetris with line clearing, score tracking, pause and restart; contained in the Games hub.</source>
             <translation type="obsolete" />
@@ -46425,12 +45762,12 @@ single-molecule or imaging experiments, making them more manageable for subseque
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9291" />
-            <source>The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it. Dropping a vendor photon file offers to pack it into a container first.</source>
+            <source>The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it.</source>
             <translation type="unfinished" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9292" />
-            <source>The .pto to inspect: one measurement in one file. Dropping a vendor photon file offers to pack it into a container first.</source>
+            <source>The .pto to inspect: one measurement in one file.</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -52354,11 +51691,6 @@ Disable for exact outer product.</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10693" />
-            <source>Variant</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10694" />
             <source>Variational HMM settings: state range, random restarts and convergence precision.</source>
             <translation type="unfinished" />
@@ -56422,11 +55754,6 @@ Disable for exact outer product.</source>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11837" />
             <source>τ (ms)</source>
             <translation type="unfinished" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11839" />
-            <source>τ (window)</source>
-            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11841" />
@@ -70547,10 +69874,6 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Local root prefix</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <source>Locate</source>
             <translation type="unfinished" />
         </message>
@@ -71077,10 +70400,6 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Off: G, l1 and l2 come from the data (a vv_vh footer, the TTTR reader's anisotropy panel), else from the configuration's polarization_parameter; after a fit the greyed fields show the values used. On: the three values below are used.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Old root prefix in .mti</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -75130,10 +74449,6 @@ Lifetime τ: Poisson log-linear tail fit ({detail})</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <source>This tool shows sessions as &lt;b&gt;panes&lt;/b&gt;: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The buttons beside the tabs control them.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <source>Three colours: B|B, G|G and R|G (by default). Their micro-time windows are the excitation periods of the PIE cycle, below.</source>
             <translation type="unfinished" />
         </message>
@@ -77430,30 +76745,127 @@ Found beside {measurement} by its name and put into this row; move it to another
 - **G, l₁, l₂** — polarization calibration (G-factor detection ratio and the two mixing factors) used when *Pol* is on so anisotropy and lifetimes are fit together.
 - **R₀** — Förster radius (Å).
 - **Laser period** — enables periodic (wrap-around) convolution.</source>
-            <translation type="unfinished"/>
+            <translation type="unfinished" />
         </message>
         <message>
             <source>Gaussian components of the distance distribution P(r): mean distance (Å), width sigma (Å) and amplitude.</source>
-            <translation type="unfinished"/>
+            <translation type="unfinished" />
         </message>
         <message>
             <source>Three-dimensional Rice distribution P(r): distance nu between the mean positions of the two spins (Å) and spread sigma of their difference vector along each axis (Å).</source>
-            <translation type="unfinished"/>
+            <translation type="unfinished" />
         </message>
         <message>
             <source>Distance axis r (Å) on which P(r) is evaluated: range and number of points.</source>
-            <translation type="unfinished"/>
+            <translation type="unfinished" />
         </message>
         <message>
             <source>Overall scaling, an additive background and the time of mixing on the time axis of the data. The reaction starts there; a negative value means that mixing came before zero (dead time).</source>
-            <translation type="unfinished"/>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="543" />
+            <source>Acceptor routing channels</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1181" />
+            <source>Bins X</source>
+            <translation type="obsolete" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1182" />
+            <source>Bins Y</source>
+            <translation type="obsolete" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1291" />
+            <source>Built-in template</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1780" />
+            <source>Clip at Maximum</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1781" />
+            <source>Clip at Minimum</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2766" />
+            <source>Donor routing channels</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3224" />
+            <source>Exclude when number of Outliers exceeds</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4105" />
+            <source>Histogram column</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4651" />
+            <source>Kernel</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4723" />
+            <source>Laser lines (nm:power)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5470" />
+            <source>Min counts / bin</source>
+            <translation type="obsolete" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5678" />
+            <source>New optical detector name</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6615" />
+            <source>Photons per slice</source>
+            <translation type="obsolete" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8880" />
+            <source>Spectra database path</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10693" />
+            <source>Variant</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11839" />
+            <source>τ (window)</source>
+            <translation type="obsolete" />
+        </message>
+        <message>
+            <source>Local root prefix</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Old root prefix in .mti</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>This tool shows sessions as &lt;b&gt;panes&lt;/b&gt;: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The buttons beside the tabs control them.</source>
+            <translation type="unfinished" />
         </message>
     </context>
     <context>
         <name>chisurf.emtk.file_places</name>
         <message>
             <source>Working folder</source>
-            <translation type="unfinished"/>
+            <translation type="unfinished" />
         </message>
     </context>
 </TS>

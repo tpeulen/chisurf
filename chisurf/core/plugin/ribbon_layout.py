@@ -1,4 +1,4 @@
-"""Where a plugin's button lands in the ribbon: tab, group, label. Qt-free.
+"""Where a plugin's button lands in the ribbon: tab, group, label.
 
 A plugin's manifest ``display_name`` is its address, ``"Tab:Group:Name"``. The
 first segment is the ribbon tab, the last is the button, and everything between
@@ -79,10 +79,7 @@ def is_listed(info: Mapping, settings: Mapping, experimental: bool = False) -> b
     """
     if info.get("menu_hidden"):
         return False
-    name = info.get("plugin_name") or info.get("module_name") or ""
-    label = split_address(name)[2]
-    disabled = set(settings.get("disabled_plugins", []) or [])
-    broken = bool({name, info.get("module_name") or "", label} & disabled)
+    broken = info.get("manifest_id") in (settings.get("disabled_plugins") or [])
     if (broken or info.get("cli_only")) and not experimental:
         return False
     if broken and experimental and settings.get("hide_disabled_plugins", True):
@@ -132,12 +129,10 @@ def plugin_layout(
 ) -> dict[str, dict[str, list[Mapping]]]:
     """``{tab: {group: [record, ...]}}`` for every listed plugin record, in ribbon order.
 
-    Records are ordered by ``(plugin_order, display_name)`` as the ribbon sorts
-    them, then grouped by :func:`group_records`.
+    Records are ordered by their ``plugin_order`` (by plugin id), then by display name, and
+    grouped by :func:`group_records`.
     """
     order = settings.get("plugin_order", {}) or {}
     listed = [i for i in infos if is_listed(i, settings, experimental)]
-    listed.sort(
-        key=lambda i: (order.get(i.get("plugin_name") or "", 0), i.get("plugin_name") or "")
-    )
+    listed.sort(key=lambda i: (order.get(i.get("manifest_id"), 0), i.get("plugin_name") or ""))
     return group_records(listed)

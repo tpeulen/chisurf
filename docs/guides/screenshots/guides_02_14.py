@@ -18,7 +18,6 @@ Two things these grabs must not do to a real installation:
 
 from __future__ import annotations
 
-import json
 import os
 import pathlib
 import shutil
@@ -57,7 +56,7 @@ def _bh_setup() -> None:
     """
     if not os.environ.get("CHISURF_SETTINGS_DIR"):
         raise RuntimeError("set CHISURF_SETTINGS_DIR to a scratch dir: this writes a setup")
-    from chisurf.core.data_io.detector_setups import DETECTOR_SETUPS_FILE
+    from chisurf.core.data_io.detector_setups import save_detector_setups
 
     def det(chs):
         return {"chs": chs, "micro_time_ranges": [[0, 4096]], "g_factor": 1.0, "l1": 0.0, "l2": 0.0}
@@ -68,8 +67,7 @@ def _bh_setup() -> None:
         "detectors": {"G|G": det([0, 8]), "R|G": det([1, 9])},
         "tttr_reading": {"file_type": "SPC-130", "micro_time_binning": 1},
     }
-    DETECTOR_SETUPS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    DETECTOR_SETUPS_FILE.write_text(json.dumps({"setups": {_BH_SETUP: setup}, "last_used": _BH_SETUP}))
+    save_detector_setups({"setups": {_BH_SETUP: setup}, "last_used": _BH_SETUP})
 
 
 # ── guide 13: burst identification ──────────────────────────────────────

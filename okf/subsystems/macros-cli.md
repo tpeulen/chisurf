@@ -43,7 +43,7 @@ Three overlapping ways to drive ChiSurf without clicking the GUI:
 | Surface | Entry | Code |
 | --- | --- | --- |
 | Macros | `import chisurf.macros` | `chisurf/macros/` |
-| CLI | `csc <sub> …` | `chisurf/core/cli.py` |
+| CLI | `csc <sub> …` | `chisurf/core/cli/` |
 | Console | Console dock = Terminal app (`chisurf/plugins/core/terminal/`) | `chisurf/emtk/console.py` + `chisurf/core/console/` |
 
 All three ultimately go through the [API facade](/architecture/api-facade.md)
@@ -67,7 +67,7 @@ Macros call `record_action(...)` (`chisurf/macros/*._record_history`) so
 scripted state changes land in the [action layer](/architecture/action-layer.md)
 and history exactly like GUI clicks.
 
-# CLI — `csc` (`chisurf/core/cli.py`)
+# CLI — `csc` (`chisurf/core/cli/`)
 
 A Click `Group` (`PluginCLI`) that lazily discovers and registers
 plugin-provided subcommands on first invocation (no plugin import at load
@@ -83,32 +83,21 @@ script `chimol-cli` targets the chimol app. Examples from the group docstring:
 `csg_batch_analysis`) and `chisurf_update`. Each maps to a plugin `__main__:main`.
 The headless [server](/architecture/server.md) runs via `python -m chisurf.server`.
 
-# Console — chinsole (`chisurf/gui/chinsole/`, `chisurf/core/console/`)
+# Console (`chisurf/emtk/console.py`, `chisurf/core/console/`)
 
-The in-GUI console is ChiSurf's own, written to replace the `qtconsole`
-dependency (retired 2026-08-06). It is split in two, and the split is the point:
+The console of the window is ChiSurf's own, in two parts:
 
-| Package | Holds | Imports Qt |
-| --- | --- | --- |
-| `chisurf/core/console/` | the interpreter — input transformation, completeness detection, compilation, execution, output capture, tracebacks, magics, completion, introspection, history | **no** |
-| `chisurf/gui/chinsole/` | the widget — view, prompts, themes, completion popup, calltips, inline images, output pump | yes |
+| Part | Holds |
+| --- | --- |
+| `chisurf/core/console/` | the interpreter: input transformation, completeness detection, compilation, execution, output capture, tracebacks, magics, completion, introspection, history |
+| `chisurf/emtk/console.py` | the control: transcript, prompt, completion list, inline images (`ConsoleControl`), and the console of the main window (`ShellConsole`) |
 
-An AST test enforces the Qt-free half, so the whole interpreter is testable
-without a `QApplication` — which the qtconsole-based console never was, because
-execution lived inside an in-process Jupyter kernel.
-
-**One widget, three roles.** `ConsoleRole.INTERACTIVE` (main-window dock),
-`COMMAND` (a one-line input under the output, for chimol) and `OUTPUT`
-(read-only, for the code editor's panel). Where input lives was the only
-structural difference between ChiSurf's three hand-rolled consoles.
+The interpreter imports no window code, so all of it is tested without a window.
 
 **Command or Python is one rule, in `chisurf/core/console/dispatch.py`.** A
 console that accepts both has to decide per line, and the rule is short but
-every clause of it was paid for by a bug report — so it lives in the Qt-free
-half and every prompt calls it. It was written out once per prompt until
-2026-08-06 (the widget, chimol's ptpython binding, that REPL's `input()`
-fallback) and the three had drifted into three different rules, two carrying
-defects the third had already fixed.
+every clause of it was paid for by a bug report — so it lives in the
+core half and every prompt calls it.
 
 The rule: a line that does not compile is a command; a line that compiles is
 Python only when the name it would evaluate is actually bound. So `fetch 1f5n`
@@ -126,65 +115,10 @@ The widget submits whole cells and never sees a partial block. Guarded by
 `test/console/test_dispatch_rule.py`, which fails on any prompt that compiles
 the line itself.
 
-**The legacy spellings still work.** `QIPythonWidget` is a shim over `Chinsole`;
-`pushVariables`, `set_default_style`, `execute_on_gui_thread` and
-`log_on_gui_thread` are aliases. `chisurf.run(...)` still marshals to the GUI
-thread through a queued signal.
-
-**Macro recording**: `start_recording` / `stop_recording` accumulate executed
-code, which `save_macro` / `run_file` write and replay — the manual counterpart
-to history-based replay. *Macro ▸ Record* is a **toggle**: untoggling stops the
-recording and offers to save it. It was a one-shot wired only to
-`start_recording` until 2026-08-06, with nothing in the tree calling
-`stop_recording` or `save_macro`, so the recording could never be written out.
-
-**What existing installations keep.** ChiSurf merges packaged defaults
-*underneath* a user's settings file and never overwrites it, so
-`console_style: linux` and a `console_init` full of IPython spellings are
-permanent on every install. `console_style` is no longer read (the emtk console reads
-`gui.console` in `chisurf/emtk/console.py`; the key was struck from the shipped YAML
-2026-10-19), and `console_init` keeps working rather than being migrated: `%matplotlib inline`,
-`%config Completer.use_jedi = False` and `get_ipython().cache_size = 0` are each
-implemented — the last as a real property, because accepting the assignment and
-ignoring it would reinstate the memory growth that line exists to prevent.
-
-**Inline plots and images (2026-10-11).** Both consoles show figures in the
-transcript like a notebook, with no `%matplotlib` line: the engine selects its
-own matplotlib backend at start-up (`chisurf/core/console/mpl_inline.py`,
-`mpl_backend.py`; see [matplotlib retirement](/subsystems/matplotlib-retirement.md)),
-`plt.show()` publishes at once, `_repr_png_`/`_repr_svg_` objects (emtk and
-chiplot figures, PIL images) render, and `display(arr)` draws a numpy image
-(`formatters.image_array_png`). The Qt view fits each image to the viewport
-width (and height, never below 240 px) on every resize; the emtk console
-(`chisurf/emtk/console.py`) lays an `InlineImage` out as blank transcript rows
-and paints it over them, SVG rasterised by `emtk.svg`, with a right-click
-*Copy image* (`emtk.clipboard.copy_image`) / *Save image as…*. Tests:
-`test/console/test_inline_figures.py`,
-`test/native_emtk/test_emtk_shell_console_plots.py`; screenshots under
-`/private/tmp/chisurf-console-plots` and `/private/tmp/chisurf-native-gpu`.
-
-**Console help lives with the Terminal app (2026-10-19).** The Console dock hosts the Terminal
-app; its `?` / *Guide* are `chisurf/plugins/core/terminal/help.md` / `guide.json`, which carry the
-console reference (scope, keys, magics, plots, macros). Docs: `docs/concepts/terminal.md`,
-`docs/guides/110_terminal.md`, `docs/guides/59_console.md`; figures from
-`docs/guides/screenshots/terminal_shot.py`.
-
-**Cells run off the frame (2026-10-19).** The emtk console runs a cell on its worker thread, so the
-window keeps drawing; a *Running…* strip (elapsed time, queued count, *Interrupt*) sits over the
-input; Ctrl+C raises `KeyboardInterrupt` in the cell; a second cell queues. Window calls from a
-cell go through `gui`'s `FrameProxy` to the frame thread; `api` is used directly (its ZMQ client
-serialises calls with its own lock). How: one daemon worker per console; output, displays, `%clear` and the echo
-reach the transcript through an outbox the frame drains in `poll()` (consecutive writes coalesce);
-Ctrl+C uses `PyThreadState_SetAsyncExc`, armed only inside user code by the interpreter's
-`run_guard` context manager (`chisurf/core/console/interpreter.py`; a context manager adds no frame
-to user tracebacks, a wrapper did); interrupt drops the queued cells; window objects (types from
-`emtk`, `chisurf.emtk`, `chisurf.gui`) are wrapped in `FrameProxy`; the submitting frame waits
-`frame_budget` (50 ms) so a quick cell shows in the same frame. Open items: "Where to pick this up".
-
 # Scriptability & tests
 
-Because the [core](/subsystems/core.md) is Qt-free, macros and `csc` run
-headless against `ChiSurfAPI` in `local`, `hybrid`, or `server` mode.
+Because the [core](/subsystems/core.md) imports no window code, macros and `csc` run
+headless against `ChiSurfAPI` in `local` or `server` mode.
 [PRD-46](/prds/prd-46.md) promotes such scripts to first-class citizens of the
 test pipeline.
 

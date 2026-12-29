@@ -1,19 +1,4 @@
-from __future__ import annotations
+"""Light path simulator: excitation, dichroics, filters and detectors of a microscope."""
 
-from pathlib import Path
-
-from chisurf.core.plugin import load_manifest
-
-# Load manifest as source of truth
-_manifest = load_manifest(Path(__file__).with_name("manifest.json"))
-if _manifest is not None:
-    name = _manifest.display_name
-    icon = _manifest.icon
-    cli_entrypoint = _manifest.entrypoints.cli or ""
-else:
-    name = "Tools:Calculators:Light Path Simulator"
-    icon = "🔦"
-    cli_entrypoint = "lightpath-simulator=chisurf.plugins.core.lightpath_simulator.cli:cli"
-
-
-__all__ = ["name", "icon", "cli_entrypoint"]
+# The command that the conda package installs (rattler-recipe/collect_entry_points.py reads this line).
+cli_entrypoint = "lightpath-simulator=chisurf.plugins.core.lightpath_simulator.cli:cli"

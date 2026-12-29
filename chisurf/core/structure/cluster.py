@@ -4,7 +4,7 @@ import numpy as np
 from tttrlib import fcluster, linkage
 
 from chisurf import typing
-from chisurf.core.structure import Structure, average, find_best, rmsd
+from chisurf.core.structure import Structure, rmsd
 
 
 def findSmallestCluster(clusters):
@@ -65,18 +65,3 @@ def cluster(
         # print "Needed time: %.3f seconds" % (time.time() - start_time)
     print("Number of clusters found", len(np.unique(assignments)))
     return Z, cl, assignments, distances
-
-
-def find_representative(trajectory, cl):
-    """
-    :param trajectory: a list of structures
-    :param c: a list of numbers (positions in structures) belonging to one cluster
-    :return: index of representative structure of cluster
-    """
-    structuresInCluster = [trajectory[i] for i in cl]
-    averageStructureInCluster = average(structuresInCluster)
-    idx, representativeStructureInCluster = find_best(
-        averageStructureInCluster, structuresInCluster
-    )
-    idxOfRepresentativeStructure = cl[idx]
-    return idxOfRepresentativeStructure

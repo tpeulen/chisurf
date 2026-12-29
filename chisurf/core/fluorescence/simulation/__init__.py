@@ -6,11 +6,9 @@ scanning all live in the TTTR library's ``SimEngine`` — C++ written for that
 purpose, with its own tests and its own documentation
 (``doc/simulator-guide.rst`` there is the reference for what a config means).
 
-What lives here is the *shim*: the small amount of glue that every ChiSurf caller
-needs and that was, until this module existed, written out again at each of them —
-four copies of the engine's configuration dictionary, four ways of asking whether
-the simulator is available at all, three spellings of a seed, and two
-implementations of "write this simulation as a burst-analysis folder".
+What lives here is the glue every ChiSurf caller needs: the engine's configuration
+dictionary, whether the simulator is available, the seed, and writing a simulation as
+a burst-analysis folder.
 
 The rule that keeps it small: **anything that is physics goes to the simulator,
 anything that is a ChiSurf file format stays here.** So the burst-folder writer is

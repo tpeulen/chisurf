@@ -38,7 +38,7 @@ import ast
 import re
 import threading
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -170,10 +170,6 @@ class ExpressionPolicy:
     split_on_pipe: bool = False
     allow_comparisons: bool = True
     allow_bitops: bool = True
-
-    def with_functions(self, functions: Mapping[str, Callable[..., Any]]) -> ExpressionPolicy:
-        """Return a copy of this policy with a different function table."""
-        return replace(self, functions=dict(functions))
 
 
 #: Rich, Python-like default: bare identifiers, the full maths library, and

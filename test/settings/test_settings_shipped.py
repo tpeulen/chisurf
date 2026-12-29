@@ -13,8 +13,7 @@ import re
 
 import yaml
 
-#: Top-level keys of ``settings_chisurf.yaml`` nothing reads (the retired Qt
-#: shell's exception hook, detector-wizard warning, fit dialogs, macro echo).
+#: Top-level keys nothing reads: they must not come back into ``settings_chisurf.yaml``.
 RETIRED_TOP_LEVEL_KEYS = (
     "exceptions_on_gui",
     "warn_missing_detector_setups",
@@ -62,7 +61,7 @@ RETIRED_KEYS = {
     ),
 }
 
-#: Reader-entry keys of the register's experiments that named Qt widgets.
+#: Reader-entry keys of the register's experiments nothing reads.
 RETIRED_READER_KEYS = ("controller_class", "controller_params", "settings_key")
 
 _SETTINGS = pathlib.Path(__file__).resolve().parents[2] / "chisurf" / "core" / "settings"

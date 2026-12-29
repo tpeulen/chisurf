@@ -137,7 +137,7 @@ __all__ = [
 
 
 def offline_app():
-    """The app without a connection attempt (Qt-free / draw checks that must not touch a server)."""
+    """The app without a connection attempt (GUI-free / draw checks that must not touch a server)."""
     from chisurf.plugins.core.mmfdb_admin.gui.app import MMFDBAdminApp
     from chisurf.plugins.core.mmfdb_admin.gui.native.runner import InlineRunner
 

@@ -59,7 +59,7 @@ def test_copy_equals_deepcopy_and_shares_only_the_previews():
 
 def test_get_settings_and_detector_names_are_private_copies():
     data = _setup()
-    renamed, _changed = with_detector_names(data)
+    renamed = with_detector_names(data)
     assert renamed == copy.deepcopy(data)
     model = ChannelDefinition(data)
     settings = model.get_settings()

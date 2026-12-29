@@ -371,7 +371,7 @@ def test_save_irf_writes_a_vv_vh_file_and_every_way_out_works(estimated, tmp_pat
     from chisurf.plugins.core.formats import read_vv_vh
 
     channels = read_vv_vh(str(target), split=True)
-    vv = channels["VV"] if isinstance(channels, dict) else channels[0]
+    vv = channels["VV"]
     np.testing.assert_allclose(vv, estimated.app.model.irf_data, rtol=1e-5, atol=1e-6)
 
 
@@ -684,7 +684,7 @@ def test_save_writes_the_irf_an_unwritable_path_is_reported_and_transfer_registe
         from chisurf.plugins.core.formats import read_vv_vh
 
         channels = read_vv_vh(str(tmp_path / "irf.dat"), split=True)
-        vv = channels["VV"] if isinstance(channels, dict) else channels[0]
+        vv = channels["VV"]
         np.testing.assert_allclose(vv, app.model.irf_data, rtol=1e-5, atol=1e-6)  # 6 decimals
         app.file_chosen(str(tmp_path / "irf.dat" / "inside_a_file.dat"))
         assert app.error  # an unwritable path is reported

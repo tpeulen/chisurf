@@ -37,7 +37,6 @@ pytestmark = pytest.mark.skipif(not SPC.exists(), reason="no BH SPC test data")
 
 def _settings() -> AnalysisSettings:
     s = AnalysisSettings()
-    s.output_formats = ["pto"]
     s.photon_filter = PhotonFilterSettings(
         channels=[],
         filter_active=False,
@@ -48,7 +47,7 @@ def _settings() -> AnalysisSettings:
 
 
 def _analyze(path: Path) -> None:
-    analyze_request(AnalysisRequest(files=[str(path)], settings=_settings(), legacy_output=False))
+    analyze_request(AnalysisRequest(files=[str(path)], settings=_settings()))
 
 
 def test_a_merged_measurement_records_every_stream_it_came_from(tmp_path: Path):

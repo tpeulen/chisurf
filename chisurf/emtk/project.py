@@ -1,9 +1,4 @@
-"""Qt-free adapters for ChiSurf's portable project payload operations.
-
-The project browser runs as a native EMTK app.  Keep access to the established
-project serializer while importing its legacy macro module lazily; that module
-must remain safe to import in a process where Qt is unavailable.
-"""
+"""The project browser's way to the session: capture it as a project, replace it by one."""
 
 from __future__ import annotations
 
@@ -20,8 +15,8 @@ def get_project_payload(project_name: str = "chisurf_project") -> Project:
 
 
 def load_project_payload(payload: Project | dict[str, Any], project_path: str | None = None) -> Any:
-    """Restore a canonical project payload without requiring the Qt GUI."""
+    """Replace the session by a project (or its ``to_dict`` form)."""
     from chisurf.macros.core_fit import load_project_payload as restore
 
     project = payload if isinstance(payload, Project) else Project.from_dict(payload)
-    return restore(project, project_path=project_path, _skip_gui_creation=True)
+    return restore(project, project_path=project_path)

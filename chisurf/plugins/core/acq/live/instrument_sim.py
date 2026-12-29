@@ -207,38 +207,6 @@ class SimulationRig:
                 book.add(name, 20.0 + max_span, 1000.0)
         book.save()
 
-    def apply_default_powers(self, max_uw: float = 1000.0) -> None:
-        """Set every head's drive so it delivers its default power (488 nm: 60 µW, 640 nm: 25 µW).
-
-        Emission is left as it is (blocked until the run needs light); this only sets the
-        drive the user sees on the cards.
-        """
-        for head in self.laser.state().heads:
-            target = (
-                DEFAULT_LASER_TARGETS_UW.get(int(head.wavelength_nm))
-                if head.wavelength_nm
-                else None
-            )
-            if target is None:
-                continue
-            drive = laser_diode_drive_for_power(target, max_uw, laser_diode_threshold(head))
-            self.laser.set_head(head.slot, enabled=True, intensity_pct=drive)
-
-    def default_protocol(self):
-        return {
-            "name": "SIMULATION ONLY — PIE practice",
-            "simulation": True,
-            "kind": "fret",
-            "filters": "SIMULATION: confirm green and red detection filters.",
-            "splitter": "SIMULATION: confirm green/red beam splitter.",
-            "dyes": "SIMULATED Rh110 / Alexa647 / FRET DNA; no real calibration.",
-            "laser_targets_uw": {"Green 488 nm": 60.0, "Red 640 nm": 25.0},
-            "seconds": 0.3,
-            "min_photons": 3,
-            "irf_fwhm_max_ns": 0.5,
-            "background_max_khz": 5.0,
-        }
-
     def source(
         self,
         populations=None,

@@ -9,8 +9,6 @@ This module fits the *same* problem on the models BFF owns instead -- the
 ``tcspc_lifetime`` and ``tcspc_fret_gaussian`` descriptions -- so the result is a
 live :class:`~chisurf.core.fitting.fit.Fit` whose parameters support the ordinary
 linking, bounds and error-estimate surface.
-
-The module is Qt-free and importable headlessly.
 """
 
 from __future__ import annotations

@@ -23,7 +23,7 @@ from chisurf.plugins.emtk_layout import action_caption
 
 HERE = Path(__file__).parent
 GUI = HERE.parent / "gui"
-SPEC_FILE = GUI / "users_emtk.view.json"
+SPEC_FILE = GUI / "users.view.json"
 TABLE = "user_records"
 
 FIELDS = (

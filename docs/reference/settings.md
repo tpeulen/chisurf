@@ -202,9 +202,8 @@ plot defaults. Many of these are read via `chisurf.settings.gui`.
 The console is ChiSurf's own ({src}`chisurf/core/console/settings.py`).
 
 - **`console_init`**  
-  Multiline string executed in the console on startup. The shipped value uses
-  IPython spellings (`%config Completer.use_jedi = False`,
-  `get_ipython().cache_size = 0`); both are implemented.
+  Multiline string executed in the console on startup. The shipped value is
+  `get_ipython().cache_size = 0`: the console keeps no list of past results.
 
 #### 1.5.2.1 `gui.console`
 
@@ -269,12 +268,6 @@ distribution plots, protein MC plots, the photon-filter wizard).
   Grid (`show_grid`, `grid_spacing`, `grid_line_width`, `grid_opacity`) and `node_size` of the node graphs
   (Global View, the light path, the provenance inspector, the node editor).
 
-Keys that no part of the program reads are taken out of a user's settings file when it is loaded:
-`backend`, `pyqtgraph_config` and `hideTitle` of `gui.plot`, and of `gui` the keys
-`application_font_size` (use `fonts`), `table`, `fit_models`, `dock_tab_colors`,
-`fit_progress_close_delay_ms`, `memory_widget_update_interval_ms`, `collapsible_box`, `ribbon`,
-`dev_mode` and the fonts and colours of `editor`.
-
 ---
 
 (settings-threads)=
@@ -331,8 +324,8 @@ over; a run without its own `potentials` uses only the labelling potential.
 - **`n_out`**  
   A frame is written every `n_out` accepted moves.
 
-- **`pdbOut`**  
-  Number of frames after which the run stops.
+- **`n_written`**  
+  Number of frames after which the run stops; 500 when the file does not name it.
 
 - **`pChi`, `pOmega`, `pPhi`, `pPsi`**  
   Probabilities for proposing moves in different torsion angles (χ, Ω, φ, ψ).
@@ -454,10 +447,10 @@ without the value) and `chisurf.core.fitting.default_noise_model`.
 
 - **`fit_area`**  
   Fraction of the decay used for automatic fit‑range selection
-  (`initial_fit_range`).
+  (`get_analysis_range`).
 
 - **`fit_count_threshold`**  
-  Minimum count threshold used by `initial_fit_range` when locating the
+  Minimum count threshold used by `get_analysis_range` when locating the
   significant part of the decay.
 
 - **`fit_start_fraction`**  
@@ -566,9 +559,6 @@ Read by `chisurf.plugins.core.formats.staging`; edited in **Settings → Data lo
   Opening a vendor photon file creates the measurement's `.pto` container;
   off reads the vendor file where it lies.
 
-- **`drop_guards`**  
-  The "stop asking" choices of the drop prompts, keyed by prompt name.
-
 - **`project_photons`**  
   How a photon file dropped into the workspace enters the project: `link` (shipped) records path, size and checksum,
   `embed` copies the file into the project. The *Add as* choice of the Datasets panel sets it.
@@ -591,8 +581,7 @@ Read by `chisurf.plugins.core.formats.staging`; edited in **Settings → Data lo
 
 Which file types and which models an experiment offers is not a setting: the list is part of the
 program ({src}`chisurf/core/registry/data_types.json`). To add a model of your own see
-{doc}`user_models`. A file `experiment_configs.yaml` left in the settings folder by an older version
-is ignored; the log says so when the program starts.
+{doc}`user_models`.
 
 One experiment may cover data of more than one shape — `pda` reads two-colour
 S1S2 histograms and three-colour burst tables with the same reader — so a model

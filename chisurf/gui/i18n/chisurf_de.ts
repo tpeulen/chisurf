@@ -2,1985 +2,6 @@
 <!DOCTYPE TS>
 <TS version="2.1">
     <context>
-        <name>DetectorWizardPage</name>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="20" />
-            <source>Detectors and PIE-window definition</source>
-            <translation type="obsolete">Detektoren- und PIE-Fenster-Definition</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="34" />
-            <source>Setup:</source>
-            <translation type="obsolete">Aufbau:</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="39" />
-            <source>Select a predefined detector setup or configuration.</source>
-            <translation type="obsolete">Einen vordefinierten Detektoraufbau oder eine Konfiguration auswählen.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="327" />
-            <source>💾 Save</source>
-            <translation type="obsolete">💾 Speichern</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="46" />
-            <source>Save the current setup parameters.</source>
-            <translation type="obsolete">Die aktuellen Aufbauparameter speichern.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="51" />
-            <source>✏️ Rename</source>
-            <translation type="obsolete">✏️ Umbenennen</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="53" />
-            <source>Rename the selected setup.</source>
-            <translation type="obsolete">Den ausgewählten Aufbau umbenennen.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="58" />
-            <source>🗑️ Delete</source>
-            <translation type="obsolete">🗑️ Löschen</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="60" />
-            <source>Delete the selected setup.</source>
-            <translation type="obsolete">Den ausgewählten Aufbau löschen.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="67" />
-            <source>Show detailed help on detector setups.</source>
-            <translation type="obsolete">Ausführliche Hilfe zu Detektoraufbauten anzeigen.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="76" />
-            <source>TTTR Reading Routine:</source>
-            <translation type="obsolete">TTTR-Leseroutine:</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="83" />
-            <source>File Type:</source>
-            <translation type="obsolete">Dateityp:</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="90" />
-            <source>Macrotime res. (ns):</source>
-            <translation type="obsolete">Makrozeit-Aufl. (ns):</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="95" />
-            <source>Macrotime resolution in nanoseconds.</source>
-            <translation type="obsolete">Makrozeit-Auflösung in Nanosekunden.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="100" />
-            <source>Microtime res. (ps):</source>
-            <translation type="obsolete">Mikrozeit-Aufl. (ps):</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="105" />
-            <source>Microtime resolution in picoseconds.</source>
-            <translation type="obsolete">Mikrozeit-Auflösung in Pikosekunden.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="110" />
-            <source>Microtime binning:</source>
-            <translation type="obsolete">Mikrozeit-Binning:</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="115" />
-            <source>Select microtime binning factor.</source>
-            <translation type="obsolete">Mikrozeit-Binning-Faktor auswählen.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="120" />
-            <source>Eff. microtime (ps):</source>
-            <translation type="obsolete">Eff. Mikrozeit (ps):</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="129" />
-            <source>Effective microtime resolution in picoseconds.</source>
-            <translation type="obsolete">Effektive Mikrozeit-Auflösung in Pikosekunden.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="140" />
-            <source>📂 Read</source>
-            <translation type="obsolete">📂 Lesen</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="142" />
-            <source>Read TTTR parameters from a TTTR data file.</source>
-            <translation type="obsolete">TTTR-Parameter aus einer TTTR-Datendatei einlesen.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="145" />
-            <source>Specify the TTTR file type/container format.</source>
-            <translation type="obsolete">Den TTTR-Dateityp bzw. das Containerformat angeben.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="176" />
-            <source>PIE-Windows</source>
-            <translation type="obsolete">PIE-Fenster</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="309" />
-            <source>➕ Add</source>
-            <translation type="obsolete">➕ Hinzufügen</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="185" />
-            <source>Add the new PIE window to the list.</source>
-            <translation type="obsolete">Das neue PIE-Fenster zur Liste hinzufügen.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="215" />
-            <source>Window Name</source>
-            <translation type="obsolete">Fenstername</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="220" />
-            <source>Start</source>
-            <translation type="obsolete">Start</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="225" />
-            <source>End</source>
-            <translation type="obsolete">Ende</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="237" />
-            <source>Detectors</source>
-            <translation type="obsolete">Detektoren</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="250" />
-            <source>Routing Chs: comma-separated integers (e.g. "0, 1"). Microtimes: microtime ranges per detector in start:end or start-end form; separate multiple ranges with ';' or ','; negative values allowed.</source>
-            <translation type="obsolete">Routing-Kanäle: kommagetrennte Ganzzahlen (z. B. "0, 1"). Mikrozeiten: Mikrozeit-Bereiche pro Detektor in der Form start:end oder start-end; mehrere Bereiche mit ';' oder ',' trennen; negative Werte erlaubt.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="269" />
-            <source>Name</source>
-            <translation type="obsolete">Name</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="274" />
-            <source>Routing Chs</source>
-            <translation type="obsolete">Routing-Kanäle</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="279" />
-            <source>Microtimes</source>
-            <translation type="obsolete">Mikrozeiten</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="284" />
-            <source>G-Factor</source>
-            <translation type="obsolete">G-Faktor</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="302" />
-            <source>🧮 G-factor</source>
-            <translation type="obsolete">🧮 G-Faktor</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="304" />
-            <source>Calculate the G-factor using reference parameters or calibration data.</source>
-            <translation type="obsolete">Den G-Faktor anhand von Referenzparametern oder Kalibrierdaten berechnen.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="311" />
-            <source>Add the new detector to the list.</source>
-            <translation type="obsolete">Den neuen Detektor zur Liste hinzufügen.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_channeldefinition/detector_wizard_page.ui" line="320" />
-            <source>📝 Edit JSON</source>
-            <translation type="obsolete">📝 JSON bearbeiten</translation>
-        </message>
-    </context>
-    <context>
-        <name>Form</name>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="14" />
-            <source>Form</source>
-            <translation type="obsolete">Formular</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="449" />
-            <source>clear</source>
-            <translation type="obsolete">leeren</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_fileformat/tttr_file_format.ui" line="209" />
-            <source>help</source>
-            <translation type="obsolete">Hilfe</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tttr_histogram.ui" line="106" />
-            <source>File</source>
-            <translation type="obsolete">Datei</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/fcs_merger/fcs_merger.ui" line="169" />
-            <source>save</source>
-            <translation type="obsolete">speichern</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="456" />
-            <source>load</source>
-            <translation type="obsolete">laden</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_correlate/correlatorWidget.ui" line="26" />
-            <source>Parameters</source>
-            <translation type="obsolete">Parameter</translation>
-        </message>
-        <message>
-            <location filename="../plots/lineplot/linePlotWidget.ui" line="64" />
-            <source>logY(fit)</source>
-            <translation type="obsolete">logY(Fit)</translation>
-        </message>
-        <message>
-            <location filename="../plots/lineplot/linePlotWidget.ui" line="84" />
-            <source>Density</source>
-            <translation type="obsolete">Dichte</translation>
-        </message>
-        <message>
-            <location filename="../plots/lineplot/linePlotWidget.ui" line="94" />
-            <source>display group</source>
-            <translation type="obsolete">Gruppe anzeigen</translation>
-        </message>
-        <message>
-            <location filename="../plots/lineplot/linePlotWidget.ui" line="97" />
-            <source>Display all fits in the group. Current fit is highlighted, others are transparent.</source>
-            <translation type="obsolete">Alle Fits der Gruppe anzeigen. Der aktuelle Fit wird hervorgehoben, die anderen transparent dargestellt.</translation>
-        </message>
-        <message>
-            <location filename="../plots/lineplot/linePlotWidget.ui" line="153" />
-            <source>x-shift</source>
-            <translation type="obsolete">x-Verschiebung</translation>
-        </message>
-        <message>
-            <location filename="../plots/lineplot/linePlotWidget.ui" line="195" />
-            <source>y-shift</source>
-            <translation type="obsolete">y-Verschiebung</translation>
-        </message>
-        <message>
-            <location filename="../widgets/experiments/tcspc/tcspc_simulator.ui" line="114" />
-            <source>Name</source>
-            <translation type="obsolete">Name</translation>
-        </message>
-        <message>
-            <location filename="../plots/lineplot/linePlotWidget.ui" line="295" />
-            <source>Update Plot</source>
-            <translation type="obsolete">Diagramm aktualisieren</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="47" />
-            <source>first frame</source>
-            <translation type="obsolete">erstes Bild</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="341" />
-            <source>Previous frame</source>
-            <translation type="obsolete">Vorheriges Bild</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="331" />
-            <source>Pause</source>
-            <translation type="obsolete">Pause</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="326" />
-            <source>Play</source>
-            <translation type="obsolete">Abspielen</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="336" />
-            <source>Next frame</source>
-            <translation type="obsolete">Nächstes Bild</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="97" />
-            <source>Last frame</source>
-            <translation type="obsolete">Letztes Bild</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="119" />
-            <source>Clear MolWidget (delete all frames)</source>
-            <translation type="obsolete">MolWidget leeren (alle Bilder löschen)</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="131" />
-            <source>Spectrum</source>
-            <translation type="obsolete">Spektrum</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="159" />
-            <source>Execute a command</source>
-            <translation type="obsolete">Einen Befehl ausführen</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="192" />
-            <source>Current frame</source>
-            <translation type="obsolete">Aktuelles Bild</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="217" />
-            <source>Number of frames</source>
-            <translation type="obsolete">Anzahl der Frames</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="230" />
-            <source>quencher</source>
-            <translation type="obsolete">Quencher</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="241" />
-            <source>Color the residues according to their probability to be altered during the MC.</source>
-            <translation type="obsolete">Die Reste entsprechend ihrer Wahrscheinlichkeit einfärben, während der MC verändert zu werden.</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="254" />
-            <source>Color the residues by residue number</source>
-            <translation type="obsolete">Die Reste nach Restnummer einfärben</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="257" />
-            <source>index</source>
-            <translation type="obsolete">Index</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="298" />
-            <source>Align all frames</source>
-            <translation type="obsolete">Alle Bilder ausrichten</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="301" />
-            <source>align</source>
-            <translation type="obsolete">ausrichten</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="316" />
-            <source>To first frame</source>
-            <translation type="obsolete">Zum ersten Bild</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="321" />
-            <source>To last frame</source>
-            <translation type="obsolete">Zum letzten Bild</translation>
-        </message>
-        <message>
-            <location filename="../plots/molview/molViewControlWidget.ui" line="346" />
-            <source>show quencher</source>
-            <translation type="obsolete">Quencher anzeigen</translation>
-        </message>
-        <message>
-            <location filename="../plots/parameter_scan/parameter_scan.ui" line="33" />
-            <source>Scan range</source>
-            <translation type="obsolete">Scanbereich</translation>
-        </message>
-        <message>
-            <location filename="../plots/parameter_scan/parameter_scan.ui" line="40" />
-            <source>Relative difference of lower bound compared to fitted value</source>
-            <translation type="obsolete">Relative Differenz der unteren Grenze zum gefitteten Wert</translation>
-        </message>
-        <message>
-            <location filename="../plots/parameter_scan/parameter_scan.ui" line="56" />
-            <source>Relative difference of upper bound compared to fitted value</source>
-            <translation type="obsolete">Relative Differenz der oberen Grenze zum gefitteten Wert</translation>
-        </message>
-        <message>
-            <location filename="../plots/parameter_scan/parameter_scan.ui" line="72" />
-            <source>Number of steps between lower and upper bound</source>
-            <translation type="obsolete">Anzahl der Schritte zwischen unterer und oberer Grenze</translation>
-        </message>
-        <message>
-            <location filename="../plots/parameter_scan/parameter_scan.ui" line="108" />
-            <source>scan</source>
-            <translation type="obsolete">scannen</translation>
-        </message>
-        <message>
-            <location filename="../plots/parameter_scan/parameter_scan.ui" line="115" />
-            <source>p value</source>
-            <translation type="obsolete">p-Wert</translation>
-        </message>
-        <message>
-            <location filename="../plots/parameter_scan/parameter_scan.ui" line="122" />
-            <source>Comma-separated F-test p-value thresholds</source>
-            <translation type="obsolete">Kommagetrennte p-Wert-Schwellen des F-Tests</translation>
-        </message>
-        <message>
-            <location filename="../plots/parameter_scan/parameter_scan.ui" line="132" />
-            <source>Smart scan</source>
-            <translation type="obsolete">Intelligenter Scan</translation>
-        </message>
-        <message>
-            <location filename="../plots/parameter_scan/parameter_scan.ui" line="139" />
-            <source>Bound range</source>
-            <translation type="obsolete">Grenzbereich</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="82" />
-            <source>Selection</source>
-            <translation type="obsolete">Auswahl</translation>
-        </message>
-        <message>
-            <location filename="../widgets/experiments/modelling/proteinMCLoad.ui" line="35" />
-            <source>Structure</source>
-            <translation type="obsolete">Struktur</translation>
-        </message>
-        <message>
-            <location filename="../widgets/experiments/modelling/proteinMCLoad.ui" line="100" />
-            <source>internal coordinates</source>
-            <translation type="obsolete">interne Koordinaten</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_correlate/correlatorWidget.ui" line="43" />
-            <source>Ch1</source>
-            <translation type="obsolete">Kanal1</translation>
-        </message>
-        <message>
-            <location filename="../widgets/experiments/tcspc/tcspc_sdt.ui" line="106" />
-            <source>Curve</source>
-            <translation type="obsolete">Kurve</translation>
-        </message>
-        <message>
-            <location filename="../widgets/experiments/tcspc/tcspc_sdt.ui" line="113" />
-            <source>r.rate</source>
-            <translation type="obsolete">Wdh.-Rate</translation>
-        </message>
-        <message>
-            <location filename="../widgets/experiments/tcspc/tcspc_sdt.ui" line="126" />
-            <source>Open SDT-file</source>
-            <translation type="obsolete">SDT-Datei öffnen</translation>
-        </message>
-        <message>
-            <location filename="../widgets/experiments/tcspc/tcspc_sdt.ui" line="131" />
-            <source>Add curve</source>
-            <translation type="obsolete">Kurve hinzufügen</translation>
-        </message>
-        <message>
-            <location filename="../widgets/experiments/tcspc/tcspc_simulator.ui" line="35" />
-            <source>Decay-Parameter</source>
-            <translation type="obsolete">Zerfallsparameter</translation>
-        </message>
-        <message>
-            <location filename="../widgets/experiments/tcspc/tcspc_simulator.ui" line="66" />
-            <source>Peak count</source>
-            <translation type="obsolete">Maximalzählrate</translation>
-        </message>
-        <message>
-            <location filename="../widgets/experiments/tcspc/tcspc_simulator.ui" line="73" />
-            <source>n TAC</source>
-            <translation type="obsolete">n TAC</translation>
-        </message>
-        <message>
-            <location filename="../widgets/experiments/tcspc/tcspc_simulator.ui" line="80" />
-            <source>lifetime spectrum</source>
-            <translation type="obsolete">Lebensdauerspektrum</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="342" />
-            <source>dt [ns]</source>
-            <translation type="obsolete">dt [ns]</translation>
-        </message>
-        <message>
-            <location filename="../widgets/experiments/tcspc/tcspc_simulator.ui" line="121" />
-            <source>Dummy-sample</source>
-            <translation type="obsolete">Dummy-Probe</translation>
-        </message>
-        <message>
-            <location filename="../widgets/experiments/tcspc/tcspc_simulator.ui" line="128" />
-            <source>Instrument response function</source>
-            <translation type="obsolete">Instrumentenantwortfunktion</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="35" />
-            <source>Format</source>
-            <translation type="obsolete">Format</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="61" />
-            <source>Filename</source>
-            <translation type="obsolete">Dateiname</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="71" />
-            <source>The filename of the currently opened file</source>
-            <translation type="obsolete">Der Dateiname der aktuell geöffneten Datei</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="94" />
-            <source>Automatically detect the file type based on the file extension.</source>
-            <translation type="obsolete">Den Dateityp automatisch anhand der Dateiendung erkennen.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="97" />
-            <source>Auto</source>
-            <translation type="obsolete">Auto</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="107" />
-            <source>Select this if the file that is being opened is a comma separated value file.</source>
-            <translation type="obsolete">Dies auswählen, wenn die zu öffnende Datei eine CSV-Datei ist.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="120" />
-            <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Use this option to open a YAML file exported by ChiSurf or associated tools.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation type="obsolete">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Diese Option verwenden, um eine von ChiSurf oder zugehörigen Werkzeugen exportierte YAML-Datei zu öffnen.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="137" />
-            <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Use this option of open fixed column width files.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation type="obsolete">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Diese Option verwenden, um Dateien mit fester Spaltenbreite zu öffnen.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="140" />
-            <source>Fixed width</source>
-            <translation type="obsolete">Feste Breite</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="167" />
-            <source>If this checkbox is checked, the column header of the file is processed</source>
-            <translation type="obsolete">Wenn dieses Kontrollkästchen aktiviert ist, wird die Spaltenüberschrift der Datei verarbeitet</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="170" />
-            <source>Header</source>
-            <translation type="obsolete">Kopfzeile</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="358" />
-            <source>Skiprows</source>
-            <translation type="obsolete">Zeilen überspringen</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="193" />
-            <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;This corresponds to the number of lines that are being skipped before the header of the columns. THis option is only used when reading CSV files or fixed width column width files.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation type="obsolete">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Entspricht der Anzahl der Zeilen, die vor der Spaltenüberschrift übersprungen werden. Diese Option wird nur beim Lesen von CSV-Dateien oder Dateien mit fester Spaltenbreite verwendet.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="264" />
-            <source>x-error</source>
-            <translation type="obsolete">x-Fehler</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="280" />
-            <source>y-error</source>
-            <translation type="obsolete">y-Fehler</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="303" />
-            <source>x-values</source>
-            <translation type="obsolete">x-Werte</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/csvInput.ui" line="326" />
-            <source>y-values</source>
-            <translation type="obsolete">y-Werte</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="35" />
-            <source>File select</source>
-            <translation type="obsolete">Dateiauswahl</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="56" />
-            <source>time [s]/kHz</source>
-            <translation type="obsolete">Zeit [s]/kHz</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="77" />
-            <source>Total measurement time in seconds</source>
-            <translation type="obsolete">Gesamte Messzeit in Sekunden</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="99" />
-            <source>Average count-rate of all detected photons in kHz</source>
-            <translation type="obsolete">Mittlere Zählrate aller detektierten Photonen in kHz</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="111" />
-            <source>Time-resoltion of micro time</source>
-            <translation type="obsolete">Zeitauflösung der Mikrozeit</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="136" />
-            <source>Number of TAC channels</source>
-            <translation type="obsolete">Anzahl der TAC-Kanäle</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="171" />
-            <source>Load files</source>
-            <translation type="obsolete">Dateien laden</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="189" />
-            <source>rep.[MHz]</source>
-            <translation type="obsolete">Wdh.[MHz]</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="199" />
-            <source>Number of routing channels</source>
-            <translation type="obsolete">Anzahl der Routing-Kanäle</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="218" />
-            <source>Number of photons in loaded file</source>
-            <translation type="obsolete">Anzahl der Photonen in der geladenen Datei</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="249" />
-            <source>Repetition rate. Time-resoltion of macro-time.</source>
-            <translation type="obsolete">Wiederholrate. Zeitauflösung der Makrozeit.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="265" />
-            <source>Sample changed</source>
-            <translation type="obsolete">Probe geändert</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="270" />
-            <source>Load sample</source>
-            <translation type="obsolete">Probe laden</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fio/spcSampleSelectWidget.ui" line="275" />
-            <source>Dt changed</source>
-            <translation type="obsolete">Dt geändert</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fluorescence/av/av_property.ui" line="26" />
-            <source>Linker-length</source>
-            <translation type="obsolete">Linkerlänge</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fluorescence/av/av_property.ui" line="65" />
-            <source>Linker-width</source>
-            <translation type="obsolete">Linkerbreite</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fluorescence/av/av_property.ui" line="98" />
-            <source>Resolution</source>
-            <translation type="obsolete">Auflösung</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fluorescence/av/av_property.ui" line="163" />
-            <source>Initial Sphere</source>
-            <translation type="obsolete">Anfangskugel</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fluorescence/av/av_property.ui" line="122" />
-            <source>Radius 1</source>
-            <translation type="obsolete">Radius 1</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fluorescence/av/av_property.ui" line="129" />
-            <source>Radius 2</source>
-            <translation type="obsolete">Radius 2</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fluorescence/av/av_property.ui" line="156" />
-            <source>Radius 3</source>
-            <translation type="obsolete">Radius 3</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fluorescence/av/av_property.ui" line="187" />
-            <source>min</source>
-            <translation type="obsolete">min</translation>
-        </message>
-        <message>
-            <location filename="../widgets/fluorescence/av/av_property.ui" line="207" />
-            <source>max</source>
-            <translation type="obsolete">max</translation>
-        </message>
-        <message>
-            <location filename="../widgets/pdb/pdb_widget.ui" line="44" />
-            <source>Chain</source>
-            <translation type="obsolete">Kette</translation>
-        </message>
-        <message>
-            <location filename="../widgets/pdb/pdb_widget.ui" line="61" />
-            <source>Atom</source>
-            <translation type="obsolete">Atom</translation>
-        </message>
-        <message>
-            <location filename="../widgets/pdb/pdb_widget.ui" line="68" />
-            <source>Residue</source>
-            <translation type="obsolete">Rest</translation>
-        </message>
-        <message>
-            <location filename="../widgets/pdb/proteinFolderLoad.ui" line="26" />
-            <source>PDBs in Folder</source>
-            <translation type="obsolete">PDBs im Ordner</translation>
-        </message>
-        <message>
-            <location filename="../widgets/pdb/proteinFolderLoad.ui" line="48" />
-            <source>files</source>
-            <translation type="obsolete">Dateien</translation>
-        </message>
-        <message>
-            <location filename="../widgets/pdb/proteinFolderLoad.ui" line="125" />
-            <source>internal coord.</source>
-            <translation type="obsolete">interne Koord.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/pdb/proteinFolderLoad.ui" line="135" />
-            <source>use objects</source>
-            <translation type="obsolete">Objekte verwenden</translation>
-        </message>
-        <message>
-            <location filename="../widgets/pdb/proteinFolderLoad.ui" line="161" />
-            <source>verbose</source>
-            <translation type="obsolete">ausführlich</translation>
-        </message>
-        <message>
-            <location filename="../widgets/pdb/proteinFolderLoad.ui" line="168" />
-            <source>calc rmsd</source>
-            <translation type="obsolete">RMSD berechnen</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/fcs_merger/fcs_merger.ui" line="117" />
-            <source>Ch(A) [kHz]</source>
-            <translation type="obsolete">Kanal(A) [kHz]</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/fcs_merger/fcs_merger.ui" line="122" />
-            <source>Ch(B) [kHz]</source>
-            <translation type="obsolete">Kanal(B) [kHz]</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/fcs_merger/fcs_merger.ui" line="127" />
-            <source>Duration [sec]</source>
-            <translation type="obsolete">Dauer [s]</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="409" />
-            <source>Target</source>
-            <translation type="obsolete">Ziel</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="45" />
-            <source>&lt;!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" "http://www.w3.org/TR/REC-html40/strict.dtd"&gt;
-&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;style type="text/css"&gt;
-p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=" font-family:'MS Shell Dlg 2'; font-size:8.25pt; font-weight:400; font-style:normal;"&gt;
-&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-family:'.AppleSystemUIFont'; font-size:13pt;"&gt;The correlator computes the cross-correlation G&lt;/span&gt;&lt;span style=" font-family:'.AppleSystemUIFont'; font-size:13pt; vertical-align:sub;"&gt;AB&lt;/span&gt;&lt;span style=" font-family:'.AppleSystemUIFont'; font-size:13pt;"&gt; between the photons in the correlation channel A and B. The correlation channels are defined in 'A' and 'B' (number of detector / routing channel).&lt;/span&gt;&lt;/p&gt;
-&lt;p style="-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-family:'.AppleSystemUIFont'; font-size:13pt;"&gt;&lt;br /&gt;&lt;/p&gt;
-&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-family:'.AppleSystemUIFont'; font-size:13pt;"&gt;The correlation settings define the used correlation algorithm, the number of correlation bins (# bin), and the number of correlation cascades (# casc). If the option 'fine' is checked the micro time is used to compute a full correlation.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation type="obsolete">&lt;!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" "http://www.w3.org/TR/REC-html40/strict.dtd"&gt;
-&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;style type="text/css"&gt;
-p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=" font-family:'MS Shell Dlg 2'; font-size:8.25pt; font-weight:400; font-style:normal;"&gt;
-&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-family:'.AppleSystemUIFont'; font-size:13pt;"&gt;Der Korrelator berechnet die Kreuzkorrelation G&lt;/span&gt;&lt;span style=" font-family:'.AppleSystemUIFont'; font-size:13pt; vertical-align:sub;"&gt;AB&lt;/span&gt;&lt;span style=" font-family:'.AppleSystemUIFont'; font-size:13pt;"&gt; zwischen den Photonen in den Korrelationskanälen A und B. Die Korrelationskanäle werden in 'A' und 'B' festgelegt (Nummer des Detektors / Routing-Kanals).&lt;/span&gt;&lt;/p&gt;
-&lt;p style="-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-family:'.AppleSystemUIFont'; font-size:13pt;"&gt;&lt;br /&gt;&lt;/p&gt;
-&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-family:'.AppleSystemUIFont'; font-size:13pt;"&gt;Die Korrelationseinstellungen legen den verwendeten Korrelationsalgorithmus, die Anzahl der Korrelations-Bins (# bin) und die Anzahl der Korrelationskaskaden (# casc) fest. Ist die Option 'fine' aktiviert, wird die Mikrozeit für eine vollständige Korrelation verwendet.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="76" />
-            <source>Preset</source>
-            <translation type="obsolete">Voreinstellung</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="88" />
-            <source>Correlation channels</source>
-            <translation type="obsolete">Korrelationskanäle</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="190" />
-            <source>Channel numbers</source>
-            <translation type="obsolete">Kanalnummern</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="164" />
-            <source>Microtime ranges for channel B: use start:end or start-end; separate multiple ranges with ';' or ','; negative values allowed.</source>
-            <translation type="obsolete">Mikrozeit-Bereiche für Kanal B: start:end oder start-end verwenden; mehrere Bereiche mit ';' oder ',' trennen; negative Werte erlaubt.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="200" />
-            <source>Micro time ranges</source>
-            <translation type="obsolete">Mikrozeit-Bereiche</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="180" />
-            <source>Correlate</source>
-            <translation type="obsolete">Korrelieren</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="197" />
-            <source>Microtime ranges for channel A: use start:end or start-end; separate multiple ranges with ';' or ','; negative values allowed.</source>
-            <translation type="obsolete">Mikrozeit-Bereiche für Kanal A: start:end oder start-end verwenden; mehrere Bereiche mit ';' oder ',' trennen; negative Werte erlaubt.</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_correlate/tttr_correlate.ui" line="118" />
-            <source>Filter</source>
-            <translation type="obsolete">Filter</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="229" />
-            <source>Drop filter file here.</source>
-            <translation type="obsolete">Filterdatei hier ablegen.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="276" />
-            <source>Correlation settings</source>
-            <translation type="obsolete">Korrelationseinstellungen</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="297" />
-            <source>Bins</source>
-            <translation type="obsolete">Bins</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="304" />
-            <source>Splitting</source>
-            <translation type="obsolete">Aufteilung</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="311" />
-            <source> bins</source>
-            <translation type="obsolete"> Bins</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="333" />
-            <source> casc</source>
-            <translation type="obsolete"> Kaskaden</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="346" />
-            <source> chunks</source>
-            <translation type="obsolete"> Blöcke</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_correlate/correlatorWidget.ui" line="82" />
-            <source>Fine</source>
-            <translation type="obsolete">Fein</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_correlate/correlatorWidget.ui" line="92" />
-            <source>bin.</source>
-            <translation type="obsolete">bin.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="416" />
-            <source>Target path</source>
-            <translation type="obsolete">Zielpfad</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="461" />
-            <source>Drop analysis folder here.</source>
-            <translation type="obsolete">Analyseordner hier ablegen.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_correlator/tttr_correlator.ui" line="494" />
-            <source>Update ouput path</source>
-            <translation type="obsolete">Ausgabepfad aktualisieren</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_fileformat/tttr_file_format.ui" line="44" />
-            <source>&lt;!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" "http://www.w3.org/TR/REC-html40/strict.dtd"&gt;
-&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;style type="text/css"&gt;
-p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=" font-family:'.AppleSystemUIFont'; font-size:13pt; font-weight:400; font-style:normal;"&gt;
-&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;Open a data file and check the header information. At this stage, you can adjust the macro time resolution (dT) and the micro time resolution (dt). &lt;/p&gt;
-&lt;p style="-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;br /&gt;&lt;/p&gt;
-&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;The binning factor scales the micro time. Note: micro times and macro times are counted in units of dT and dt, respecivelty. Binning can improve the single-to-noise ratio, SNR, but affects the resolution.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation type="obsolete">&lt;!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" "http://www.w3.org/TR/REC-html40/strict.dtd"&gt;
-&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;style type="text/css"&gt;
-p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=" font-family:'.AppleSystemUIFont'; font-size:13pt; font-weight:400; font-style:normal;"&gt;
-&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;Öffnen Sie eine Datendatei und prüfen Sie die Header-Informationen. In diesem Schritt können Sie die Makrozeit-Auflösung (dT) und die Mikrozeit-Auflösung (dt) anpassen. &lt;/p&gt;
-&lt;p style="-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;br /&gt;&lt;/p&gt;
-&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;Der Binning-Faktor skaliert die Mikrozeit. Hinweis: Mikrozeiten und Makrozeiten werden in Einheiten von dt bzw. dT gezählt. Binning kann das Signal-Rausch-Verhältnis (SNR) verbessern, beeinflusst aber die Auflösung.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_fileformat/tttr_file_format.ui" line="75" />
-            <source>dt [ps]</source>
-            <translation type="obsolete">dt [ps]</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_fileformat/tttr_file_format.ui" line="117" />
-            <source>File format</source>
-            <translation type="obsolete">Dateiformat</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_fileformat/tttr_file_format.ui" line="124" />
-            <source>dT [ns]</source>
-            <translation type="obsolete">dT [ns]</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_fileformat/tttr_file_format.ui" line="185" />
-            <source>TTTR Header:</source>
-            <translation type="obsolete">TTTR-Kopf:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="491" />
-            <source>Binning</source>
-            <translation type="obsolete">Binning</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_fileformat/tttr_file_format.ui" line="225" />
-            <source>Drop file here</source>
-            <translation type="obsolete">Datei hier ablegen</translation>
-        </message>
-        <message>
-            <location filename="../widgets/wizard/tttr_fileformat/tttr_file_format.ui" line="235" />
-            <source>Update Values</source>
-            <translation type="obsolete">Werte aktualisieren</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="14" />
-            <source>Compute microtime histogram</source>
-            <translation type="obsolete">Mikrozeit-Histogramm berechnen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="39" />
-            <source>Histogram</source>
-            <translation type="obsolete">Histogramm</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="87" />
-            <source>Setup:</source>
-            <translation type="obsolete">Aufbau:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="100" />
-            <source>Select setup configuration</source>
-            <translation type="obsolete">Aufbaukonfiguration auswählen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="120" />
-            <source>Detector</source>
-            <translation type="obsolete">Detektor</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="133" />
-            <source>Select detector (green, red) based on setup</source>
-            <translation type="obsolete">Detektor (grün, rot) je nach Aufbau auswählen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="142" />
-            <source>Perpendicular</source>
-            <translation type="obsolete">Senkrecht</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="162" />
-            <source>Drop BID files below:</source>
-            <translation type="obsolete">BID-Dateien unten ablegen:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="169" />
-            <source>G-Factor</source>
-            <translation type="obsolete">G-Faktor</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="202" />
-            <source>Drop TTTR files below:</source>
-            <translation type="obsolete">TTTR-Dateien unten ablegen:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="209" />
-            <source>FWHM (VV + 2G*VH)</source>
-            <translation type="obsolete">FWHM (VV + 2G*VH)</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="216" />
-            <source>Polarization</source>
-            <translation type="obsolete">Polarisation</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="236" />
-            <source>Output</source>
-            <translation type="obsolete">Ausgabe</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="296" />
-            <source>VH Timeshift (channels)</source>
-            <translation type="obsolete">VH-Zeitverschiebung (Kanäle)</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="349" />
-            <source>Compute</source>
-            <translation type="obsolete">Berechnen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="356" />
-            <source>VV Timeshift (channels)</source>
-            <translation type="obsolete">VV-Zeitverschiebung (Kanäle)</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="412" />
-            <source>Save</source>
-            <translation type="obsolete">Speichern</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="422" />
-            <source>Transfer to ChiSurf</source>
-            <translation type="obsolete">An ChiSurf übertragen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="465" />
-            <source>Parallel</source>
-            <translation type="obsolete">Parallel</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_correlate/correlatorWidget.ui" line="64" />
-            <source>Ch2</source>
-            <translation type="obsolete">Kanal2</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_correlate/correlatorWidget.ui" line="122" />
-            <source>w.res</source>
-            <translation type="obsolete">gew. Res.</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_correlate/correlatorWidget.ui" line="146" />
-            <source>correlate</source>
-            <translation type="obsolete">korrelieren</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_correlate/correlatorWidget.ui" line="153" />
-            <source>splits</source>
-            <translation type="obsolete">Aufteilungen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_correlate/correlatorWidget.ui" line="226" />
-            <source>Type</source>
-            <translation type="obsolete">Typ</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tttr_histogram.ui" line="14" />
-            <source>TTTR-Correlator</source>
-            <translation type="obsolete">TTTR-Korrelator</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_correlate/tttr_correlate.ui" line="154" />
-            <source>Correlation-Curves</source>
-            <translation type="obsolete">Korrelationskurven</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tttr_histogram.ui" line="212" />
-            <source>Add Curve</source>
-            <translation type="obsolete">Kurve hinzufügen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="35" />
-            <source>Channel Select</source>
-            <translation type="obsolete">Kanalauswahl</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="69" />
-            <source>dt[ns]</source>
-            <translation type="obsolete">dt[ns]</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="105" />
-            <source>Micro-time resoltion of the histogram</source>
-            <translation type="obsolete">Mikrozeit-Auflösung des Histogramms</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="115" />
-            <source>Effective number of TAC-channels in the histogram.</source>
-            <translation type="obsolete">Effektive Anzahl der TAC-Kanäle im Histogramm.</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="127" />
-            <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:9pt; font-weight:600;"&gt;Operators&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:600;"&gt;Logical&lt;/span&gt;: &amp;amp;, |, ~.&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:600;"&gt;Comparison&lt;/span&gt;: &amp;lt;, &amp;lt;=, ==, !=, &amp;gt;=, &amp;gt;.&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:600;"&gt;Unary arithmetic&lt;/span&gt;: -.&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:600;"&gt;Binary arithmetic&lt;/span&gt;: +, -, *, /, **, %.&lt;/p&gt;&lt;p&gt;&lt;span style=" font-size:9pt; font-weight:600;"&gt;Example&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Selecting channel 0 and channel 8&lt;/p&gt;&lt;p&gt;(ROUT == 0) | (ROUT == 8)&lt;/p&gt;&lt;p&gt;&lt;span style=" font-size:9pt; font-weight:600;"&gt;See&lt;/span&gt;&lt;/p&gt;&lt;p&gt;http://pytables.github.io/usersguide/condition_syntax.html&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation type="obsolete">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:9pt; font-weight:600;"&gt;Operatoren&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:600;"&gt;Logisch&lt;/span&gt;: &amp;amp;, |, ~.&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:600;"&gt;Vergleich&lt;/span&gt;: &amp;lt;, &amp;lt;=, ==, !=, &amp;gt;=, &amp;gt;.&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:600;"&gt;Unäre Arithmetik&lt;/span&gt;: -.&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:600;"&gt;Binäre Arithmetik&lt;/span&gt;: +, -, *, /, **, %.&lt;/p&gt;&lt;p&gt;&lt;span style=" font-size:9pt; font-weight:600;"&gt;Beispiel&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Kanal 0 und Kanal 8 auswählen&lt;/p&gt;&lt;p&gt;(ROUT == 0) | (ROUT == 8)&lt;/p&gt;&lt;p&gt;&lt;span style=" font-size:9pt; font-weight:600;"&gt;Siehe&lt;/span&gt;&lt;/p&gt;&lt;p&gt;http://pytables.github.io/usersguide/condition_syntax.html&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="137" />
-            <source>TAC div</source>
-            <translation type="obsolete">TAC-Teiler</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="150" />
-            <source>Micro-time divisor. The micro-times are divided by this number to coarsen the time-scale.</source>
-            <translation type="obsolete">Mikrozeit-Teiler. Die Mikrozeiten werden durch diese Zahl geteilt, um die Zeitskala zu vergröbern.</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="217" />
-            <source>Used channels in the histogram.</source>
-            <translation type="obsolete">Im Histogramm verwendete Kanäle.</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="227" />
-            <source>Number of photons in the histogram</source>
-            <translation type="obsolete">Anzahl der Photonen im Histogramm</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="253" />
-            <source>If this option is on only photons with a macro-time bigger than the specified macro-time are considered in the histogram.</source>
-            <translation type="obsolete">Wenn diese Option aktiviert ist, werden nur Photonen mit einer Makrozeit größer als die angegebene Makrozeit im Histogramm berücksichtigt.</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="256" />
-            <source>invert</source>
-            <translation type="obsolete">invertieren</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="263" />
-            <source>If this is on the minimum macro-time filter is used in the construction of the histogram.</source>
-            <translation type="obsolete">Wenn dies aktiviert ist, wird der Mindest-Makrozeit-Filter beim Aufbau des Histogramms verwendet.</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="266" />
-            <source>on/off</source>
-            <translation type="obsolete">ein/aus</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="282" />
-            <source>Minimum distance between photons in number of macro-time steps. All photons with a distance bigger than the minimum distance are not considered in the construction of the histogram.</source>
-            <translation type="obsolete">Mindestabstand zwischen Photonen in Makrozeit-Schritten. Alle Photonen mit einem Abstand größer als der Mindestabstand werden beim Aufbau des Histogramms nicht berücksichtigt.</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tcspcTTTRWidget.ui" line="304" />
-            <source>make decay</source>
-            <translation type="obsolete">Zerfall erzeugen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/tttr/tttr_histogram/tttr_histogram.ui" line="148" />
-            <source>Decay histograms</source>
-            <translation type="obsolete">Zerfallshistogramme</translation>
-        </message>
-    </context>
-    <context>
-        <name>MainWindow</name>
-        <message>
-            <location filename="../gui.ui" line="17" />
-            <source>ChiSurf</source>
-            <translation type="obsolete">ChiSurf</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="458" />
-            <source>Analysis</source>
-            <translation type="obsolete">Analyse</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="204" />
-            <source>Plot settings</source>
-            <translation type="obsolete">Diagrammeinstellungen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="269" />
-            <source>File</source>
-            <translation type="obsolete">Datei</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="273" />
-            <source>Project</source>
-            <translation type="obsolete">Projekt</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="279" />
-            <source>Fits</source>
-            <translation type="obsolete">Anpassungen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="299" />
-            <source>View</source>
-            <translation type="obsolete">Ansicht</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="303" />
-            <source>Docks</source>
-            <translation type="obsolete">Andockfenster</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="311" />
-            <source>Type Here</source>
-            <translation type="obsolete">Hier eingeben</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="324" />
-            <source>Macro</source>
-            <translation type="obsolete">Makro</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="330" />
-            <source>Settings</source>
-            <translation type="obsolete">Einstellungen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="371" />
-            <source>Console</source>
-            <translation type="obsolete">Konsole</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="433" />
-            <source>Datasets</source>
-            <translation type="obsolete">Datensätze</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="489" />
-            <source>Model:</source>
-            <translation type="obsolete">Modell:</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="502" />
-            <source>This selection box is updated according to the selected dataset.</source>
-            <translation type="obsolete">Dieses Auswahlfeld wird entsprechend dem ausgewählten Datensatz aktualisiert.</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="536" />
-            <source>Logging</source>
-            <translation type="obsolete">Protokoll</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="555" />
-            <source>Filter</source>
-            <translation type="obsolete">Filter</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="565" />
-            <source>hide</source>
-            <translation type="obsolete">ausblenden</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="574" />
-            <source>History</source>
-            <translation type="obsolete">Verlauf</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="589" />
-            <source>Read data</source>
-            <translation type="obsolete">Daten einlesen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="620" />
-            <source>Here all necessary parameters to open experimental data files are displayed.</source>
-            <translation type="obsolete">Hier werden alle notwendigen Parameter zum Öffnen experimenteller Datendateien angezeigt.</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="623" />
-            <source>File parameters</source>
-            <translation type="obsolete">Dateiparameter</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="692" />
-            <source>Drop files here.</source>
-            <translation type="obsolete">Dateien hier ablegen.</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="711" />
-            <source>Select a type of experiment. After selecting the experiment type you can select a setup-type</source>
-            <translation type="obsolete">Einen Experimenttyp auswählen. Nach Auswahl des Experimenttyps kann ein Aufbautyp gewählt werden</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="724" />
-            <source>Experiment</source>
-            <translation type="obsolete">Experiment</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="731" />
-            <source>File type</source>
-            <translation type="obsolete">Dateityp</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="744" />
-            <source>After selecting a setup-type adjust the parameters of the setup used to open the experimental data.</source>
-            <translation type="obsolete">Nach Auswahl eines Aufbautyps die Parameter des Aufbaus anpassen, mit dem die experimentellen Daten geöffnet werden.</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="757" />
-            <source>Data</source>
-            <translation type="obsolete">Daten</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="777" />
-            <source>Help for current experiment / reader</source>
-            <translation type="obsolete">Hilfe zum aktuellen Experiment / Leser</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="796" />
-            <source>Toolbar</source>
-            <translation type="obsolete">Werkzeugleiste</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="828" />
-            <source>Exit</source>
-            <translation type="obsolete">Beenden</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="837" />
-            <source>Save</source>
-            <translation type="obsolete">Speichern</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="840" />
-            <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Save all open-fits&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation type="obsolete">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Alle offenen Fits speichern&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="849" />
-            <source>Load</source>
-            <translation type="obsolete">Laden</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="854" />
-            <source>Info</source>
-            <translation type="obsolete">Info</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="917" />
-            <source>Help</source>
-            <translation type="obsolete">Hilfe</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="872" />
-            <source>Quit</source>
-            <translation type="obsolete">Beenden</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="875" />
-            <source>Ctrl+Q</source>
-            <translation type="obsolete">Ctrl+Q</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="884" />
-            <source>Close Fit</source>
-            <translation type="obsolete">Anpassung schließen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="896" />
-            <source>Fitting-parameters</source>
-            <translation type="obsolete">Anpassungsparameter</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="905" />
-            <source>About ChiSurf</source>
-            <translation type="obsolete">Über ChiSurf</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="926" />
-            <source>Save All Fit-results</source>
-            <translation type="obsolete">Alle Fit-Ergebnisse speichern</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="941" />
-            <source>Dataset</source>
-            <translation type="obsolete">Datensatz</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="952" />
-            <source>Plot-options</source>
-            <translation type="obsolete">Diagrammoptionen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="963" />
-            <source>Fit</source>
-            <translation type="obsolete">Anpassung</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="972" />
-            <source>Current Fit</source>
-            <translation type="obsolete">Aktueller Fit</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="975" />
-            <source>Ctrl+S</source>
-            <translation type="obsolete">Ctrl+S</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="984" />
-            <source>All Fits</source>
-            <translation type="obsolete">Alle Fits</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="987" />
-            <source>Save fits</source>
-            <translation type="obsolete">Fits speichern</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="990" />
-            <source>Save all fits</source>
-            <translation type="obsolete">Alle Fits speichern</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1005" />
-            <source>Fortune-Cookies</source>
-            <translation type="obsolete">Glückskekse</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1017" />
-            <source>Make Lifetime Filter</source>
-            <translation type="obsolete">Lebensdauerfilter erstellen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1026" />
-            <source>E-Calculator</source>
-            <translation type="obsolete">E-Rechner</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1035" />
-            <source>Kappa2-Distribution</source>
-            <translation type="obsolete">Kappa2-Verteilung</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1044" />
-            <source>Simple-Decay</source>
-            <translation type="obsolete">Einfacher Zerfall</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1049" />
-            <source>AV-Diffusion</source>
-            <translation type="obsolete">AV-Diffusion</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1061" />
-            <source>Anisotropy-Lines</source>
-            <translation type="obsolete">Anisotropielinien</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1070" />
-            <source>Diffusion-Calculator</source>
-            <translation type="obsolete">Diffusionsrechner</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1079" />
-            <source>Add dataset</source>
-            <translation type="obsolete">Datensatz hinzufügen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1082" />
-            <source>Add dataset. </source>
-            <translation type="obsolete">Datensatz hinzufügen. </translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1085" />
-            <source>Ctrl+N</source>
-            <translation type="obsolete">Ctrl+N</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1094" />
-            <source>Donor diffusion</source>
-            <translation type="obsolete">Donor-Diffusion</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1103" />
-            <source>FRET Peptide-Plane</source>
-            <translation type="obsolete">FRET-Peptidebene</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1112" />
-            <source>FRET from trajectory</source>
-            <translation type="obsolete">FRET aus Trajektorie</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1121" />
-            <source>Trajectory converter</source>
-            <translation type="obsolete">Trajektorien-Konverter</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1130" />
-            <source>fps.json editor</source>
-            <translation type="obsolete">fps.json-Editor</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1139" />
-            <source>Calculate Potential</source>
-            <translation type="obsolete">Potenzial berechnen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1148" />
-            <source>Tile Windows</source>
-            <translation type="obsolete">Fenster nebeneinander</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1157" />
-            <source>Tab Windows</source>
-            <translation type="obsolete">Fenster als Reiter</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1160" />
-            <source>Tab windows</source>
-            <translation type="obsolete">Fenster als Reiter</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1169" />
-            <source>Add fit</source>
-            <translation type="obsolete">Fit hinzufügen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1174" />
-            <source>Rotate/Translate</source>
-            <translation type="obsolete">Drehen/Verschieben</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1183" />
-            <source>Close all</source>
-            <translation type="obsolete">Alle schließen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1192" />
-            <source>Delete dataset</source>
-            <translation type="obsolete">Datensatz löschen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1197" />
-            <source>Change current dataset</source>
-            <translation type="obsolete">Aktuellen Datensatz wechseln</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1202" />
-            <source>Join trajectories</source>
-            <translation type="obsolete">Trajektorien zusammenführen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1207" />
-            <source>Remove clashes</source>
-            <translation type="obsolete">Kollisionen entfernen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1212" />
-            <source>Align trajectory</source>
-            <translation type="obsolete">Trajektorie ausrichten</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1217" />
-            <source>Save topology</source>
-            <translation type="obsolete">Topologie speichern</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1222" />
-            <source>FRET-Diffusion</source>
-            <translation type="obsolete">FRET-Diffusion</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1231" />
-            <source>Close all fits</source>
-            <translation type="obsolete">Alle Fits schließen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1236" />
-            <source>New Project</source>
-            <translation type="obsolete">Neues Projekt</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1241" />
-            <source>Save Project</source>
-            <translation type="obsolete">Projekt speichern</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1246" />
-            <source>Load in current fit</source>
-            <translation type="obsolete">In aktuellen Fit laden</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1255" />
-            <source>Load Fit</source>
-            <translation type="obsolete">Fit laden</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1264" />
-            <source>Load result in current fit</source>
-            <translation type="obsolete">Ergebnis in aktuellen Fit laden</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1267" />
-            <source>Convert</source>
-            <translation type="obsolete">Konvertieren</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1279" />
-            <source>Decay histogram</source>
-            <translation type="obsolete">Zerfallshistogramm</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1288" />
-            <source>Correlate</source>
-            <translation type="obsolete">Korrelieren</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1293" />
-            <source>VM=VV+2GVH</source>
-            <translation type="obsolete">VM=VV+2GVH</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1302" />
-            <source>Simulate decay</source>
-            <translation type="obsolete">Zerfall simulieren</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1307" />
-            <source>ExperimentChanged</source>
-            <translation type="obsolete">ExperimentChanged</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1312" />
-            <source>Setup Changed</source>
-            <translation type="obsolete">Aufbau geändert</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1321" />
-            <source>Update</source>
-            <translation type="obsolete">Aktualisieren</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1326" />
-            <source>Edit</source>
-            <translation type="obsolete">Bearbeiten</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1335" />
-            <source>Record</source>
-            <translation type="obsolete">Aufnehmen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1344" />
-            <source>Cascade Fit Windows</source>
-            <translation type="obsolete">Fit-Fenster kaskadieren</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1365" />
-            <source>CLSM</source>
-            <translation type="obsolete">CLSM</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1370" />
-            <source>Reset local settings</source>
-            <translation type="obsolete">Lokale Einstellungen zurücksetzen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1375" />
-            <source>Clear logging files</source>
-            <translation type="obsolete">Protokolldateien leeren</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1410" />
-            <source>Anisotropy</source>
-            <translation type="obsolete">Anisotropie</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1405" />
-            <source>FRET-Analysis</source>
-            <translation type="obsolete">FRET-Analyse</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1415" />
-            <source>Single Molecule</source>
-            <translation type="obsolete">Einzelmolekül</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1427" />
-            <source>ucFRET</source>
-            <translation type="obsolete">ucFRET</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1430" />
-            <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;A Bayesian FRET TCSPC analysis that converts &lt;/p&gt;&lt;p&gt;fluorescence decays into posterior model &lt;/p&gt;&lt;p&gt;densities of distance distributions.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation type="obsolete">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Eine bayessche FRET-TCSPC-Analyse, die &lt;/p&gt;&lt;p&gt;Fluoreszenzzerfälle in Posterior-Modell- &lt;/p&gt;&lt;p&gt;Dichten von Abstandsverteilungen umwandelt.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1439" />
-            <source>Quenching Estimator</source>
-            <translation type="obsolete">Quenching-Schätzer</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1444" />
-            <source>Close Project</source>
-            <translation type="obsolete">Projekt schließen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1453" />
-            <source>Reinitialize</source>
-            <translation type="obsolete">Neu initialisieren</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1456" />
-            <source>Reinitialize ChiSurf - clear all data and reset to initial state</source>
-            <translation type="obsolete">ChiSurf neu initialisieren – alle Daten löschen und auf den Anfangszustand zurücksetzen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1459" />
-            <source>Ctrl+R</source>
-            <translation type="obsolete">Ctrl+R</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="14" />
-            <source>Burst selection</source>
-            <translation type="obsolete">Burst-Auswahl</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="64" />
-            <source># Bins</source>
-            <translation type="obsolete"># Bins</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="81" />
-            <source>#Gauss</source>
-            <translation type="obsolete">#Gauß</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="98" />
-            <source>Max</source>
-            <translation type="obsolete">Max</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="105" />
-            <source>Min</source>
-            <translation type="obsolete">Min</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="141" />
-            <source>Feature</source>
-            <translation type="obsolete">Merkmal</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="168" />
-            <source>Process</source>
-            <translation type="obsolete">Verarbeiten</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="175" />
-            <source>Zip the output folder after processing</source>
-            <translation type="obsolete">Den Ausgabeordner nach der Verarbeitung zippen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="178" />
-            <source>Zip Output</source>
-            <translation type="obsolete">Ausgabe zippen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="208" />
-            <source>Remove the original folder after zipping</source>
-            <translation type="obsolete">Den Originalordner nach dem Zippen entfernen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="211" />
-            <source>Remove Folder</source>
-            <translation type="obsolete">Ordner entfernen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="236" />
-            <source>Clear</source>
-            <translation type="obsolete">Leeren</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="249" />
-            <source>Batch</source>
-            <translation type="obsolete">Stapel</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="278" />
-            <source>Show Data</source>
-            <translation type="obsolete">Daten anzeigen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="342" />
-            <source>Save bursts</source>
-            <translation type="obsolete">Bursts speichern</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="347" />
-            <source>Open folder</source>
-            <translation type="obsolete">Ordner öffnen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="352" />
-            <source>Save Histogram</source>
-            <translation type="obsolete">Histogramm speichern</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="357" />
-            <source>Update Histogram</source>
-            <translation type="obsolete">Histogramm aktualisieren</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="362" />
-            <source>Update Burst Selection</source>
-            <translation type="obsolete">Burst-Auswahl aktualisieren</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="367" />
-            <source>Update File Selection</source>
-            <translation type="obsolete">Dateiauswahl aktualisieren</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/burst/burst_selection/gui/assets/gui.ui" line="372" />
-            <source>Clear Files</source>
-            <translation type="obsolete">Dateien leeren</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1384" />
-            <source>NDXplorer</source>
-            <translation type="obsolete">NDXplorer</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1353" />
-            <source>Reset Layout</source>
-            <translation type="obsolete">Layout zurücksetzen</translation>
-        </message>
-        <message>
-            <location filename="../gui.ui" line="1356" />
-            <source>Put the docks back into the default arrangement and forget the saved one</source>
-            <translation type="obsolete">Docks in die Standardanordnung zurücksetzen und die gespeicherte Anordnung verwerfen</translation>
-        </message>
-    </context>
-    <context>
-        <name>SimpleErrorDialog</name>
-        <message>
-            <location filename="../widgets/simple_error_dialog.ui" line="20" />
-            <source>ChiSurf Error</source>
-            <translation type="obsolete">ChiSurf-Fehler</translation>
-        </message>
-        <message>
-            <location filename="../widgets/simple_error_dialog.ui" line="26" />
-            <source>ChiSurf failed to start due to an error:</source>
-            <translation type="obsolete">ChiSurf konnte aufgrund eines Fehlers nicht gestartet werden:</translation>
-        </message>
-        <message>
-            <location filename="../widgets/simple_error_dialog.ui" line="46" />
-            <source>Would you like to clear user settings? This might resolve the issue.</source>
-            <translation type="obsolete">Möchten Sie die Benutzereinstellungen zurücksetzen? Dies könnte das Problem beheben.</translation>
-        </message>
-        <message>
-            <location filename="../widgets/simple_error_dialog.ui" line="55" />
-            <source>Clear Settings</source>
-            <translation type="obsolete">Einstellungen zurücksetzen</translation>
-        </message>
-        <message>
-            <location filename="../widgets/simple_error_dialog.ui" line="62" />
-            <source>Cancel</source>
-            <translation type="obsolete">Abbrechen</translation>
-        </message>
-    </context>
-    <context>
-        <name>VvVhGFactorCalculator</name>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="14" />
-            <source>VV/VH G-Factor Calculator</source>
-            <translation type="obsolete">VV/VH-G-Faktor-Rechner</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="40" />
-            <source>Load VV/VH File</source>
-            <translation type="obsolete">VV/VH-Datei laden</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="47" />
-            <source>G-Factor:</source>
-            <translation type="obsolete">G-Faktor:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="64" />
-            <source>StdDev:</source>
-            <translation type="obsolete">StdAbw:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="81" />
-            <source>Background Correction</source>
-            <translation type="obsolete">Hintergrundkorrektur</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="88" />
-            <source>Corrected G-Factor:</source>
-            <translation type="obsolete">Korrigierter G-Faktor:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="105" />
-            <source>Corrected StdDev:</source>
-            <translation type="obsolete">Korrigierte StdAbw:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="122" />
-            <source>BG Parallel:</source>
-            <translation type="obsolete">HG parallel:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="139" />
-            <source>BG Perpendicular:</source>
-            <translation type="obsolete">HG senkrecht:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="156" />
-            <source>Flip VV&lt;-&gt;VH (data swapped in VV/VH)</source>
-            <translation type="obsolete">VV&lt;-&gt;VH tauschen (Daten in VV/VH vertauscht)</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="163" />
-            <source>Shift Perpendicular Decay (channels):</source>
-            <translation type="obsolete">Senkrechten Zerfall verschieben (Kanäle):</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="186" />
-            <source>Load FP VV/VH File</source>
-            <translation type="obsolete">FP-VV/VH-Datei laden</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="193" />
-            <source>No FP file loaded</source>
-            <translation type="obsolete">Keine FP-Datei geladen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="203" />
-            <source>rho [ns]:</source>
-            <translation type="obsolete">rho [ns]:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="226" />
-            <source>dt [ns/ch]:</source>
-            <translation type="obsolete">dt [ns/Kan.]:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="249" />
-            <source>tau [ns]:</source>
-            <translation type="obsolete">tau [ns]:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="272" />
-            <source>Target rS:</source>
-            <translation type="obsolete">Ziel-rS:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="295" />
-            <source>l1/l2:</source>
-            <translation type="obsolete">l1/l2:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="321" />
-            <source>Show fast dye</source>
-            <translation type="obsolete">Schnellen Farbstoff anzeigen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="331" />
-            <source>Show slow dye</source>
-            <translation type="obsolete">Langsamen Farbstoff anzeigen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="341" />
-            <source>Show raw</source>
-            <translation type="obsolete">Rohdaten anzeigen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="351" />
-            <source>Show corrected</source>
-            <translation type="obsolete">Korrigiert anzeigen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="361" />
-            <source>Warning: FP l1/l2 from steady-state anisotropy is an estimate; with one steady-state observable only one linked parameter can be determined.</source>
-            <translation type="obsolete">Warnung: FP l1/l2 aus der stationären Anisotropie ist eine Schätzung; mit nur einer stationären Messgröße kann nur ein verknüpfter Parameter bestimmt werden.</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="371" />
-            <source>r0:</source>
-            <translation type="obsolete">r0:</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="394" />
-            <source>No file loaded</source>
-            <translation type="obsolete">Keine Datei geladen</translation>
-        </message>
-        <message>
-            <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="404" />
-            <source>Batch...</source>
-            <translation type="obsolete">Stapel …</translation>
-        </message>
-    </context>
-    <context>
         <name>chisurf</name>
         <message>
             <source>A file holds millions of records, so the table shows one page. &lt;b&gt;Next&lt;/b&gt; and &lt;b&gt;Prev&lt;/b&gt; move by a page, &lt;b&gt;First&lt;/b&gt; and &lt;b&gt;Last&lt;/b&gt; jump to the ends. &lt;b&gt;First record&lt;/b&gt; and &lt;b&gt;Rows&lt;/b&gt; set the page by number.</source>
@@ -3273,11 +1294,6 @@ p, li { white-space: pre-wrap; }
             <translation>Das Werkzeug erneut erstellen.</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1291" />
-            <source>Built-in template</source>
-            <translation>Integrierte Vorlage</translation>
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1407" />
             <source>Calibration:</source>
             <translation>Kalibrierung:</translation>
@@ -3498,11 +1514,6 @@ p, li { white-space: pre-wrap; }
             <translation>Die angezeigten Verschiebungen behalten.</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4723" />
-            <source>Laser lines (nm:power)</source>
-            <translation>Laserlinien (nm:Leistung)</translation>
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4774" />
             <source>Leave the current style unchanged</source>
             <translation>Die aktuelle Stilvorlage unverändert lassen</translation>
@@ -3546,11 +1557,6 @@ p, li { white-space: pre-wrap; }
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5661" />
             <source>Native widgets use palette roles; Qt selectors, images, dimensions and gradients cannot be applied verbatim</source>
             <translation type="obsolete">Native Steuerelemente verwenden Palettenrollen; Qt-Selektoren, Bilder, Abmessungen und Verläufe können nicht unverändert angewendet werden</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5678" />
-            <source>New optical detector name</source>
-            <translation>Name des neuen optischen Detektors</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5709" />
@@ -4053,11 +2059,6 @@ p, li { white-space: pre-wrap; }
             <translation type="obsolete">Akzeptor-Lebensdauerkomponenten: relative Amplitude und Lebensdauer [ns] je Zeile.</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="543" />
-            <source>Acceptor routing channels</source>
-            <translation>Akzeptor-Routing-Kanäle</translation>
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="551" />
             <source>Acceptors distributed in space around the donor (no fixed distance): geometry and acceptor density determining the stretched-exponential decay.</source>
             <translation>Im Raum um den Donor verteilte Akzeptoren (kein fester Abstand): Geometrie und Akzeptordichte bestimmen den gestreckt-exponentiellen Zerfall.</translation>
@@ -4383,11 +2384,6 @@ p, li { white-space: pre-wrap; }
             <translation type="obsolete">Hintergrundrate (Hz):</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1161" />
-            <source>Bin width (ms)</source>
-            <translation>Klassenbreite (ms)</translation>
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1172" />
             <source>Binding model fitted to the fractions across the series.</source>
             <translation>Bindungsmodell, angepasst an die Anteile über die Serie.</translation>
@@ -4401,16 +2397,6 @@ p, li { white-space: pre-wrap; }
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1179" />
             <source>Binning of the two-dimensional proximity-ratio versus mean-micro-time histogram.</source>
             <translation>Klassierung des zweidimensionalen Histogramms aus Proximity-Ratio gegen mittlere Mikrozeit.</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1181" />
-            <source>Bins X</source>
-            <translation>Klassen X</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1182" />
-            <source>Bins Y</source>
-            <translation>Klassen Y</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1194" />
@@ -5348,11 +3334,6 @@ p, li { white-space: pre-wrap; }
             <translation>Detektor-, Spotgrößen- und Filtereinstellungen.</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2574" />
-            <source>Detector</source>
-            <translation>Detektor</translation>
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2580" />
             <source>Detectors found in the data and their roles.</source>
             <translation>Im Datensatz gefundene Detektoren und ihre Rollen.</translation>
@@ -5486,11 +3467,6 @@ p, li { white-space: pre-wrap; }
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2759" />
             <source>Donor lifetime without acceptor, Foerster radius R0 and linker width used for the FRET lines and the lifetime-based gamma.</source>
             <translation>Donor-Lebensdauer ohne Akzeptor, Förster-Radius R0 und Linkerbreite für die FRET-Linien und das lebensdauerbasierte Gamma.</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2766" />
-            <source>Donor routing channels</source>
-            <translation>Donor-Routing-Kanäle</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2772" />
@@ -5928,11 +3904,6 @@ p, li { white-space: pre-wrap; }
             <translation type="obsolete">Falsch positiv (p0):</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3471" />
-            <source>File type</source>
-            <translation>Dateityp</translation>
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3472" />
             <source>File, detector channels and bin time (us) from which the photon counting histogram is built.</source>
             <translation>Datei, Detektorkanäle und Zeitklasse (µs), aus denen das Photonenzählhistogramm erstellt wird.</translation>
@@ -6013,11 +3984,6 @@ p, li { white-space: pre-wrap; }
             <translation>Fit-Diagnose und Hilfsfunktionen: Leckage, direkte Anregung und Gamma aus einem simulierten Lichtweg berechnen sowie den Fit mit den Burst-Daten prüfen.</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3597" />
-            <source>Fit from (ms)</source>
-            <translation>Fit ab (ms)</translation>
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3605" />
             <source>Fit of the burst-wise correlation curve: mode, MaxEnt regularisation and diffusion-time and lag ranges.</source>
             <translation>Fit der burstweisen Korrelationskurve: Modus, MaxEnt-Regularisierung sowie Bereiche der Diffusionszeit und der Verzögerung.</translation>
@@ -6071,11 +4037,6 @@ p, li { white-space: pre-wrap; }
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3637" />
             <source>Fit the tail of the inter-photon-time distribution to get the per-detector background rates.</source>
             <translation>Den Ausläufer der Verteilung der Photonenzwischenzeiten anpassen, um die Hintergrundraten je Detektor zu erhalten.</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3640" />
-            <source>Fit to (ms)</source>
-            <translation>Fit bis (ms)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3645" />
@@ -6351,11 +4312,6 @@ p, li { white-space: pre-wrap; }
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4103" />
             <source>Histogram binning of the burst data: number of bins, range of the axis and minimum photons per burst.</source>
             <translation type="obsolete">Klassierung der Burst-Daten: Anzahl der Klassen, Achsenbereich und Mindestphotonen je Burst.</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4105" />
-            <source>Histogram column</source>
-            <translation>Histogrammspalte</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4107" />
@@ -6696,11 +4652,6 @@ p, li { white-space: pre-wrap; }
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4507" />
             <source>Keep the peak positions fixed across concentrations while fitting.</source>
             <translation type="obsolete">Die Peak-Positionen beim Anpassen über alle Konzentrationen hinweg festhalten.</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4651" />
-            <source>Kernel</source>
-            <translation>Kern</translation>
         </message>
         <message>
             <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="404" />
@@ -7096,11 +5047,6 @@ p, li { white-space: pre-wrap; }
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5179" />
             <source>Microtime range: Full decay (unfiltered)</source>
             <translation type="obsolete">Mikrozeitbereich: vollständiger Zerfall (ungefiltert)</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5470" />
-            <source>Min counts / bin</source>
-            <translation>Min. Zählungen je Klasse</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5191" />
@@ -8051,11 +5997,6 @@ p, li { white-space: pre-wrap; }
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6612" />
             <source>Photons per file, micro-time binning and what to keep.</source>
             <translation>Photonen je Datei, Mikrozeit-Klassierung und was behalten wird.</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6615" />
-            <source>Photons per slice</source>
-            <translation>Photonen je Teilstück</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6300" />
@@ -9223,11 +7164,6 @@ p, li { white-space: pre-wrap; }
             <translation>Spezies des Photonenzählhistogramms: mittlere Helligkeit (Zählungen je Molekül und Abtastzeit) und mittlere Molekülzahl.</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8882" />
-            <source>Spectra database path</source>
-            <translation>Pfad der Spektrendatenbank</translation>
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8897" />
             <source>Split every queued file with the options set above.</source>
             <translation>Jede eingereihte Datei mit den oben gesetzten Optionen aufteilen.</translation>
@@ -9544,8 +7480,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9294" />
-            <source>The .pto to inspect: one measurement in one file. Dropping a vendor photon file offers to pack it into a container first.</source>
-            <translation>Die zu prüfende .pto-Datei: eine Messung in einer Datei. Das Ablegen einer Hersteller-Photonendatei bietet an, sie zuerst in einen Container zu packen.</translation>
+            <source>The .pto to inspect: one measurement in one file.</source>
+            <translation>Die zu prüfende .pto-Datei: eine Messung in einer Datei.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9331" />
@@ -9968,11 +7904,6 @@ p, li { white-space: pre-wrap; }
             <translation>Wert für die gewählten Bursts vor der Fusion.</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10695" />
-            <source>Variant</source>
-            <translation>Variante</translation>
-        </message>
-        <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10696" />
             <source>Variational HMM settings: state range, random restarts and convergence precision.</source>
             <translation>Einstellungen des variationellen HMM: Zustandsbereich, Zufalls-Neustarts und Konvergenzgenauigkeit.</translation>
@@ -10231,11 +8162,6 @@ p, li { white-space: pre-wrap; }
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11795" />
             <source>µs-ALEX only — already PIE / ns-ALEX? Skip this step; the setup step already has your detector definition.</source>
             <translation>Nur µs-ALEX – bereits PIE / ns-ALEX? Diesen Schritt überspringen; der Setup-Schritt hat bereits Ihre Detektordefinition.</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11842" />
-            <source>τ (window)</source>
-            <translation>τ (Fenster)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11221" />
@@ -13067,7 +10993,7 @@ Das größte reduzierte χ², das beim gewählten Konfidenzniveau noch mit dem �
             <translation type="obsolete">Polarisationsmischung des Detektionswegs für den SENKRECHTEN Kanal. Klein: ~0–0,05 (typisch ~0,04).</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2522" />
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2574" />
             <source>Detector</source>
             <translation>Detektor</translation>
         </message>
@@ -28072,9 +25998,9 @@ Es kann auch programmatisch über convert_bid_file(pathlike) aufgerufen werden.<
             <translation>Binzeit</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1160" />
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1161" />
             <source>Bin width (ms)</source>
-            <translation>Binbreite (ms)</translation>
+            <translation>Klassenbreite (ms)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1162" />
@@ -29541,16 +27467,6 @@ Funktionen:
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1778" />
             <source>Click the plot to dial a lifetime between 0.1 and 10.0 ns.</source>
             <translation>Klicken Sie in das Diagramm, um eine Lebensdauer zwischen 0,1 und 10,0 ns einzustellen.</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1780" />
-            <source>Clip at Maximum</source>
-            <translation>Begrenzen bei Maximum</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1781" />
-            <source>Clip at Minimum</source>
-            <translation>Begrenzen bei Minimum</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1782" />
@@ -32319,13 +30235,13 @@ Funktionen:
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3054" />
-            <source>Entropy prior: what the recovered distribution is pulled toward where the data say nothing. 'uniform' is flat ignorance (the historical behaviour); 'lognormal' centres the prior on the diffusion-time grid at prior_c with a width of prior_w decades -- the inversion then reports the data's deviations from that expectation rather than from flatness.</source>
-            <translation>Entropie-Prior: wohin die gewonnene Verteilung gezogen wird, wo die Daten nichts aussagen. „uniform“ ist flache Unwissenheit (das bisherige Verhalten); „lognormal“ zentriert den Prior auf das Diffusionszeitraster bei prior_c mit einer Breite von prior_w Dekaden — die Inversion meldet dann die Abweichungen der Daten von dieser Erwartung statt von der Flachheit.</translation>
+            <source>Entropy prior: what the recovered distribution is pulled toward where the data say nothing. 'uniform' is flat ignorance; 'lognormal' centres the prior on the diffusion-time grid at prior_c with a width of prior_w decades -- the inversion then reports the data's deviations from that expectation rather than from flatness.</source>
+            <translation>Entropie-Prior: wohin die gewonnene Verteilung gezogen wird, wo die Daten nichts aussagen. „uniform“ ist flache Unwissenheit; „lognormal“ zentriert den Prior auf das Diffusionszeitraster bei prior_c mit einer Breite von prior_w Dekaden — die Inversion meldet dann die Abweichungen der Daten von dieser Erwartung statt von der Flachheit.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3055" />
-            <source>Entropy prior: what the recovered distribution is pulled toward where the data say nothing. 'uniform' is flat ignorance (the historical behaviour); 'lognormal' centres the prior on the radius grid at prior_c with a width of prior_w decades -- the inversion then reports the data's deviations from that expectation rather than from flatness.</source>
-            <translation>Entropie-Prior: wohin die gewonnene Verteilung gezogen wird, wo die Daten nichts aussagen. „uniform“ ist flache Unwissenheit (das bisherige Verhalten); „lognormal“ zentriert den Prior auf das Radiusraster bei prior_c mit einer Breite von prior_w Dekaden — die Inversion meldet dann die Abweichungen der Daten von dieser Erwartung statt von der Flachheit.</translation>
+            <source>Entropy prior: what the recovered distribution is pulled toward where the data say nothing. 'uniform' is flat ignorance; 'lognormal' centres the prior on the radius grid at prior_c with a width of prior_w decades -- the inversion then reports the data's deviations from that expectation rather than from flatness.</source>
+            <translation>Entropie-Prior: wohin die gewonnene Verteilung gezogen wird, wo die Daten nichts aussagen. „uniform“ ist flache Unwissenheit; „lognormal“ zentriert den Prior auf das Radiusraster bei prior_c mit einer Breite von prior_w Dekaden — die Inversion meldet dann die Abweichungen der Daten von dieser Erwartung statt von der Flachheit.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3057" />
@@ -32871,11 +30787,6 @@ Funktionen:
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3223" />
             <source>Exclude</source>
             <translation>Ausschließen</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3224" />
-            <source>Exclude when number of Outliers exceeds</source>
-            <translation>Ausschließen, wenn die Anzahl der Ausreißer überschreitet</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3225" />
@@ -33654,9 +31565,9 @@ Formaten.</translation>
             <translation>Die Achsen jedes angezeigten Felds an seine Kurve anpassen.</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3596" />
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3597" />
             <source>Fit from (ms)</source>
-            <translation>Anpassen ab (ms)</translation>
+            <translation>Fit ab (ms)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3599" />
@@ -33774,9 +31685,9 @@ Formaten.</translation>
             <translation>Alle anpassen, dann die Streuung ablesen</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3639" />
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3640" />
             <source>Fit to (ms)</source>
-            <translation>Anpassen bis (ms)</translation>
+            <translation>Fit bis (ms)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3641" />
@@ -47657,8 +45568,8 @@ Dieses Werkzeug ist besonders wertvoll für große Datensätze aus lang andauern
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9293" />
-            <source>The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it. Dropping a vendor photon file offers to pack it into a container first.</source>
-            <translation>Die .pto-Datei zur Prüfung – eine Messung in einer Datei: die Gerätedaten wortgetreu und jedes daraus berechnete Ergebnis daneben. Wenn Sie eine herstellerspezifische Photonendatei ablegen, wird angeboten, sie zuerst in einen Container zu packen.</translation>
+            <source>The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it.</source>
+            <translation>Die .pto-Datei zur Prüfung – eine Messung in einer Datei: die Gerätedaten wortgetreu und jedes daraus berechnete Ergebnis daneben.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9295" />
@@ -60416,7 +58327,7 @@ Der Korrelator-Workflow ist kein eigenständiger Menüeintrag mehr: Er wird als 
             <translation>Dateiparameter</translation>
         </message>
         <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3469" />
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3471" />
             <source>File type</source>
             <translation>Dateityp</translation>
         </message>
@@ -69947,10 +67858,6 @@ fortgesetzt werden.
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Local root prefix</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <source>Look at the bursts of the item's .mmfdb.pto before approving.</source>
             <translation type="unfinished" />
         </message>
@@ -70021,10 +67928,6 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Number of files and total size of the item.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Old root prefix in .mti</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -70554,10 +68457,6 @@ fortgesetzt werden.
         <message>
             <source>This tool packages legacy burst analysis folders (bi4_bur, bg4, br4, Info, .mti) into standardized .mmfdb.pto containers.</source>
             <translation type="obsolete" />
-        </message>
-        <message>
-            <source>This tool shows sessions as &lt;b&gt;panes&lt;/b&gt;: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The buttons beside the tabs control them.</source>
-            <translation>Dieses Werkzeug zeigt Sitzungen als &lt;b&gt;Felder&lt;/b&gt;: Registerkarten, geteilte Fenster und frei schwebende Fenster. Jedes Feld ist eine echte Shell oder ChiSurfs Python-Konsole. Die Schaltflächen neben den Registerkarten steuern sie.</translation>
         </message>
         <message>
             <source>Tick a file to draw its regions.</source>
@@ -85976,10 +83875,6 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Vier Referenzzerfälle mit bekanntem Anisotropiezerfall erzeugen, den Zerfall des langsamen Proteins laden und alle vier für die Stapelverarbeitung vormerken.</translation>
         </message>
         <message>
-            <source>Make the example photon file (two detectors under constant light) in the settings folder, add it to the workspace and read it.</source>
-            <translation>Die Beispiel-Photonendatei (zwei Detektoren unter konstantem Licht) im Einstellungsordner erzeugen, zum Arbeitsbereich hinzufügen und lesen.</translation>
-        </message>
-        <message>
             <source>Make the example photon stream in the settings folder and queue it.</source>
             <translation>Den Beispiel-Photonenstrom im Einstellungsordner erzeugen und in die Warteschlange stellen.</translation>
         </message>
@@ -87312,8 +85207,9 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>BVA zerlegt jeden Burst in Scheiben und fragt, ob deren FRET-Effizienz &lt;b&gt;stärker streut, als die Zählstatistik erlaubt&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Etwas Streuung gibt es immer: Bei 5 Photonen pro Scheibe hat ein statisches Molekül bei E = 0,5 eine Standardabweichung von &lt;b&gt;0,224&lt;/b&gt;.</translation>
         </message>
         <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6615" />
             <source>Photons per slice</source>
-            <translation>Photonen pro Scheibe</translation>
+            <translation>Photonen je Teilstück</translation>
         </message>
         <message>
             <source>Few photons per slice show faster changes, but the values scatter more and the static line lies higher. Many photons smooth the values and hide fast changes. 5 to 10 is usual.&lt;br/&gt;&lt;br/&gt;The static line is drawn for the current value: press &lt;b&gt;Run&lt;/b&gt; again after a change when &lt;i&gt;Auto update&lt;/i&gt; is off.</source>
@@ -90020,6 +87916,194 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Ein Knopf für den Laser: Das rote &lt;b&gt;Laser aus&lt;/b&gt; während der Emission sperrt sofort alle Strahlung (immer da, versagt nie); das graue &lt;b&gt;Laser an&lt;/b&gt; schaltet die Emission ein, sobald ein Programm gesetzt ist. Das Ende eines Laufs schließt den Anregungsverschluss; der Laser selbst bleibt, wie er ist.</translation>
         </message>
         <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; points the importer at the burst folder that ships with the plugin and scans it, so the inventory, the source resolution and the conversion below all have something to show.</source>
+            <translation>&lt;b&gt;Beispiel laden&lt;/b&gt; öffnet den mitgelieferten Burst-Ordner und liest ihn ein; so zeigen Bestandsliste, Quellensuche und Umwandlung darunter etwas an.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Spec&lt;/b&gt; says where the parameter panel of a model comes from: &lt;code&gt;ok&lt;/code&gt; is a view spec of its own, &lt;code&gt;none&lt;/code&gt; the general panel. A row reading &lt;code&gt;missing file&lt;/code&gt; names a spec that is not on disk: please report it.</source>
+            <translation>&lt;b&gt;Spec&lt;/b&gt; sagt, woher die Parameteransicht eines Modells kommt: &lt;code&gt;ok&lt;/code&gt; ist eine eigene Beschreibung, &lt;code&gt;none&lt;/code&gt; die allgemeine Ansicht. Eine Zeile mit &lt;code&gt;missing file&lt;/code&gt; nennt eine Beschreibung, die auf der Platte fehlt: bitte melden.</translation>
+        </message>
+        <message>
+            <source>Below the line: &lt;b&gt;Burst properties&lt;/b&gt;, &lt;b&gt;Background&lt;/b&gt; and &lt;b&gt;Titration&lt;/b&gt; (a concentration series fitted together, seeded with your bursts and γ / β). The five CSV files of the original program come from &lt;b&gt;csc alex-suite export-csv&lt;/b&gt;.</source>
+            <translation>Unter der Linie: &lt;b&gt;Burst-Eigenschaften&lt;/b&gt;, &lt;b&gt;Untergrund&lt;/b&gt; und &lt;b&gt;Titration&lt;/b&gt; (eine Konzentrationsreihe, gemeinsam angepasst, mit Ihren Bursts und γ / β als Start). Die fünf CSV-Dateien des ursprünglichen Programms schreibt &lt;b&gt;csc alex-suite export-csv&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Browse and gate a burst run: a run of a measurement container, or a burst folder.</source>
+            <translation>Einen Burst-Lauf ansehen und auswählen: ein Lauf eines Messcontainers oder ein Burst-Ordner.</translation>
+        </message>
+        <message>
+            <source>Burst folder export</source>
+            <translation>Burst-Ordner-Export</translation>
+        </message>
+        <message>
+            <source>Burst proximity ratio before and after fusion. Before the fused run is written this is the fragments' own photons; afterwards it is the written bursts, which also contain the photons between fragments.</source>
+            <translation>Burst-Proximity-Ratio vor und nach der Fusion. Bevor der fusionierte Lauf geschrieben ist, sind dies die eigenen Photonen der Fragmente; danach die geschriebenen Bursts, die auch die Photonen zwischen den Fragmenten enthalten.</translation>
+        </message>
+        <message>
+            <source>Compute 2CDE for a burst run: a run of a measurement container, or a burst folder.</source>
+            <translation>2CDE für einen Burst-Lauf berechnen: ein Lauf eines Messcontainers oder ein Burst-Ordner.</translation>
+        </message>
+        <message>
+            <source>Convert a burst folder to one container per measurement.</source>
+            <translation>Einen Burst-Ordner in einen Container je Messung umwandeln.</translation>
+        </message>
+        <message>
+            <source>Convert the burst folder into the project's measurement containers.</source>
+            <translation>Den Burst-Ordner in Messcontainer des Projekts umwandeln.</translation>
+        </message>
+        <message>
+            <source>Detector definition used to regenerate the burst columns (default: what was recorded with the source bursts).</source>
+            <translation>Detektordefinition, mit der die Burst-Spalten neu erzeugt werden (Standard: was mit den Ausgangs-Bursts aufgezeichnet wurde).</translation>
+        </message>
+        <message>
+            <source>Detector routing and PIE windows for bursts that were stored without them.</source>
+            <translation>Detektorkanäle und PIE-Fenster für Bursts, die ohne sie gespeichert wurden.</translation>
+        </message>
+        <message>
+            <source>Drop a burst folder on the ChiSurf window, or load the example.</source>
+            <translation>Einen Burst-Ordner auf das ChiSurf-Fenster ziehen oder das Beispiel laden.</translation>
+        </message>
+        <message>
+            <source>Estimate one curve from all measurements (lags always stay inside a measurement). A single short file rarely has enough burst pairs on its own.</source>
+            <translation>Eine Kurve aus allen Messungen schätzen (Verzögerungen bleiben stets innerhalb einer Messung). Eine einzelne kurze Datei enthält selten allein genug Burst-Paare.</translation>
+        </message>
+        <message>
+            <source>Estimate the same-molecule probability of a burst run (or burst folder) and report what a threshold would fuse.</source>
+            <translation>Die Wahrscheinlichkeit für dasselbe Molekül in einem Burst-Lauf (oder Burst-Ordner) schätzen und angeben, was ein Schwellenwert verschmelzen würde.</translation>
+        </message>
+        <message>
+            <source>Every file format of other software in one place, and the first stop of every file dropped on ChiSurf. Curve import: curves without setup metadata (ASCII columns, VV/VH halves, ChiSurf VV/VH files) become a curve set, each curve stating what it is (a decay, an IRF, an FCS correlation, ...), its sample and role and the setup channels it was recorded from, its polarisation following from the channel; the setup comes from the store or a Paris/Margarita info.txt. Burst folders of the Seidel-lab programs (bi4_bur, bg4/br4, BIDs, Info, .mti) become one .pto per measurement holding its TTTR files and its burst runs. Curves enter from the Datasets workspace or by dropping files on the window. Scripts: chisurf.plugins.core.formats.api; command line: chisurf-formats.</source>
+            <translation>Alle Dateiformate anderer Programme an einem Ort und die erste Station jeder Datei, die auf ChiSurf gezogen wird. Kurvenimport: Kurven ohne Angaben zum Aufbau (ASCII-Spalten, VV/VH-Hälften, VV/VH-Dateien von ChiSurf) werden ein Kurvensatz; jede Kurve sagt, was sie ist (ein Zerfall, eine IRF, eine FCS-Korrelation, ...), nennt ihre Probe, ihre Rolle und die Kanäle des Aufbaus, aus denen sie stammt; die Polarisation folgt aus dem Kanal. Der Aufbau kommt aus den gespeicherten Aufbauten oder aus einer info.txt von Paris/Margarita. Burst-Ordner der Programme des Seidel-Labors (bi4_bur, bg4/br4, BIDs, Info, .mti) werden ein .pto je Messung mit den TTTR-Dateien und den Burst-Läufen. Kurven kommen aus den Datensätzen oder werden auf das Fenster gezogen. Skripte: chisurf.plugins.core.formats.api; Kommandozeile: chisurf-formats.</translation>
+        </message>
+        <message>
+            <source>Fit H2MM to a burst run: a run of a measurement container, or a burst folder.</source>
+            <translation>H2MM an einen Burst-Lauf anpassen: ein Lauf eines Messcontainers oder ein Burst-Ordner.</translation>
+        </message>
+        <message>
+            <source>Fit each burst once more per H2MM state (Tau S0 (G|G) ... beside Tau (G|G)), after a fit of each state's decay pooled over the measurement, whose lifetime also starts the per-burst fits. Needs an H2MM run in the measurement's container.</source>
+            <translation>Jeden Burst je H2MM-Zustand noch einmal anpassen (Tau S0 (G|G) ... neben Tau (G|G)), nach einer Anpassung des über die Messung zusammengefassten Zerfalls jedes Zustands, deren Lebensdauer auch die Anpassungen je Burst startet. Benötigt einen H2MM-Lauf im Container der Messung.</translation>
+        </message>
+        <message>
+            <source>Gaussian hidden Markov model for binned time traces: fits states and transitions by Baum-Welch, decodes the state path, and reports emissions, dwell times, transition rates and an AIC/BIC state-count scan. The shared HMM seam of ChiSurf — the same analysis is reachable from the GUI, the CLI and over RPC, and other plugins call its GUI-free core instead of fitting their own.</source>
+            <translation>Gaußsches verstecktes Markow-Modell für gebinnte Zeitspuren: fittet Zustände und Übergänge mit Baum-Welch, dekodiert den Zustandspfad und liefert Emissionen, Verweildauern, Übergangsraten sowie einen AIC/BIC-Scan der Zustandszahl. Die gemeinsame HMM-Schnittstelle von ChiSurf — dieselbe Analyse ist über die Oberfläche, die Kommandozeile und über RPC erreichbar, und andere Plugins rufen ihren Kern ohne Oberfläche auf, statt selbst zu fitten.</translation>
+        </message>
+        <message>
+            <source>Import a burst folder dropped on the ChiSurf window: its TTTR files (found through the .mti) and its burst runs become one container; the runs appear as children of their photon streams.</source>
+            <translation>Einen auf das ChiSurf-Fenster gezogenen Burst-Ordner übernehmen: seine TTTR-Dateien (über die .mti gefunden) und seine Burst-Läufe werden ein Container; die Läufe erscheinen unter ihren Photonenströmen.</translation>
+        </message>
+        <message>
+            <source>List the installed plugins: switch them off, rename their menu entry, set their icon and whether their window remembers its state.</source>
+            <translation>Die installierten Plugins auflisten: ausschalten, den Menüeintrag umbenennen, das Symbol setzen und wählen, ob das Fenster seinen Zustand behält.</translation>
+        </message>
+        <message>
+            <source>Output: the measurement's container in the project: the original BID and its burst table, with provenance; it appears under its photon stream in the Datasets workspace.</source>
+            <translation>Ausgabe: der Container der Messung im Projekt, mit den ursprünglichen BIDs, ihrer Burst-Tabelle und der Herkunft; er erscheint unter seinem Photonenstrom im Arbeitsbereich „Datensätze“.</translation>
+        </message>
+        <message>
+            <source>Point the importer at the sample folder that ships with the plugin (.bur splits, an .mti file, bg4 backgrounds) and scan it.</source>
+            <translation>Den mitgelieferten Beispielordner (.bur-Dateien, eine .mti-Datei, bg4-Tabellen) öffnen und einlesen.</translation>
+        </message>
+        <message>
+            <source>Preview the fusion and write the fused bursts.</source>
+            <translation>Die Fusion in der Vorschau anzeigen und die fusionierten Bursts schreiben.</translation>
+        </message>
+        <message>
+            <source>Report the columns the flrCIF dictionary does not know.</source>
+            <translation>Die Spalten nennen, die das flrCIF-Wörterbuch nicht kennt.</translation>
+        </message>
+        <message>
+            <source>Resolve the burst run and detector definition from a burst workflow context.</source>
+            <translation>Burst-Lauf und Detektordefinition aus einem Burst-Workflow-Kontext auflösen.</translation>
+        </message>
+        <message>
+            <source>Resolve the burst runs and channel definitions from the workflow context.</source>
+            <translation>Die Burst-Läufe und Kanaldefinitionen aus dem Workflow-Kontext auflösen.</translation>
+        </message>
+        <message>
+            <source>Run BVA on a burst run: a run of a measurement container, or a burst folder.</source>
+            <translation>BVA auf einen Burst-Lauf anwenden: ein Lauf eines Messcontainers oder ein Burst-Ordner.</translation>
+        </message>
+        <message>
+            <source>Save the style sheet and apply it. Rules that are not supported stay in the file.</source>
+            <translation>Das Stylesheet speichern und anwenden. Nicht unterstützte Regeln bleiben in der Datei.</translation>
+        </message>
+        <message>
+            <source>Select a burst folder to import.</source>
+            <translation>Wählen Sie einen Burst-Ordner für den Import.</translation>
+        </message>
+        <message>
+            <source>Split the fit by the per-photon states of an H2MM run of the same bursts.</source>
+            <translation>Die Anpassung nach den Photonenzuständen eines H2MM-Laufs derselben Bursts aufteilen.</translation>
+        </message>
+        <message>
+            <source>Store the number of its fused burst for each original burst, as a table of the original run, to color or select the original bursts by it.</source>
+            <translation>Zu jedem ursprünglichen Burst die Nummer seines fusionierten Bursts speichern, als Tabelle des ursprünglichen Laufs, um die ursprünglichen Bursts danach zu färben oder auszuwählen.</translation>
+        </message>
+        <message>
+            <source>The burst folder (holding bi4_bur, bg4, br4, Info, .mti).</source>
+            <translation>Der Burst-Ordner (mit bi4_bur, bg4, br4, Info, .mti).</translation>
+        </message>
+        <message>
+            <source>The burst run to fuse (m000.pto/&lt;run&gt;), or a burst folder.</source>
+            <translation>Der Burst-Lauf, dessen Bursts fusioniert werden (m000.pto/&lt;run&gt;), oder ein Burst-Ordner.</translation>
+        </message>
+        <message>
+            <source>The burst runs of the analysis, in the order they are fitted. Click a row to select it, Delete removes it. Dropping a folder or a .pto container adds them.</source>
+            <translation>Die Burst-Läufe der Analyse in der Reihenfolge, in der sie angepasst werden. Klicken Sie eine Zeile an, um sie zu wählen; Löschen entfernt sie. Das Ablegen eines Ordners oder eines .pto-Containers fügt sie hinzu.</translation>
+        </message>
+        <message>
+            <source>The classic ALEX-Suite workflow, as a linear ChiSurf pipeline: files, µs-ALEX alternation, burst search, background, accurate FRET, E-S. Plus the titration/stack-plot analysis. Writes the same .pto container as the PIE burst workflow; csc alex-suite export-csv writes the CSV files of the original program from it.</source>
+            <translation>Der klassische ALEX-Suite-Workflow als lineare ChiSurf-Pipeline: Dateien, µs-ALEX-Wechsel, Burst-Suche, Untergrund, genaues FRET, E-S. Dazu die Titrations- und Stapeldiagramm-Analyse. Schreibt denselben .pto-Container wie der PIE-Burst-Workflow; csc alex-suite export-csv schreibt daraus die CSV-Dateien des ursprünglichen Programms.</translation>
+        </message>
+        <message>
+            <source>The folder to import. Drop a burst folder on the ChiSurf window: the drop hands it to this tool, which scans it.</source>
+            <translation>Der Ordner, der übernommen wird. Ziehen Sie einen Burst-Ordner auf das ChiSurf-Fenster: Er kommt in dieses Werkzeug und wird eingelesen.</translation>
+        </message>
+        <message>
+            <source>This plugin has no window:</source>
+            <translation>Dieses Plugin hat kein Fenster:</translation>
+        </message>
+        <message>
+            <source>This tool brings burst folders (bi4_bur, bg4, br4, Info, .mti) into the project: each measurement's burst runs become children of its photon stream in the Datasets workspace.</source>
+            <translation>Dieses Werkzeug übernimmt Burst-Ordner (bi4_bur, bg4, br4, Info, .mti) in das Projekt: Die Burst-Läufe jeder Messung stehen danach in den Datensätzen unter ihrem Photonenstrom.</translation>
+        </message>
+        <message>
+            <source>This window writes the bursts of a container (&lt;b&gt;.pto&lt;/b&gt;) for other programs: as a burst folder (&lt;b&gt;bi4_bur/*.bur&lt;/b&gt; and one companion folder per analysis), the format of the Seidel-lab programs, or as the CSV files of ALEX-Suite. The container stays the record; the export is a view of it.</source>
+            <translation>Dieses Fenster schreibt die Bursts eines Containers (&lt;b&gt;.pto&lt;/b&gt;) für andere Programme: als Burst-Ordner (&lt;b&gt;bi4_bur/*.bur&lt;/b&gt; und je Auswertung ein Zusatzordner), das Format der Programme des Seidel-Labors, oder als CSV-Dateien der ALEX-Suite. Der Container bleibt das Original, der Export ist eine Ansicht davon.</translation>
+        </message>
+        <message>
+            <source>Turn burst-ID files (first/last photon index per burst) into burst tables of the matching TTTR measurement, in its .pto container. Scriptable as convert_bid_file(path).</source>
+            <translation>Burst-ID-Dateien (erster/letzter Photonenindex je Burst) in Burst-Tabellen der zugehörigen TTTR-Messung umwandeln, in deren .pto-Container. In Skripten: convert_bid_file(path).</translation>
+        </message>
+        <message>
+            <source>What is written</source>
+            <translation>Was geschrieben wird</translation>
+        </message>
+        <message>
+            <source>Where the results go: into the project, each measurement's runs beside its photons.</source>
+            <translation>Wohin die Ergebnisse gehen: in das Projekt, die Läufe jeder Messung neben ihren Photonen.</translation>
+        </message>
+        <message>
+            <source>Working folder</source>
+            <translation>Arbeitsordner</translation>
+        </message>
+        <message>
+            <source>Write the bursts and their analyses as a burst folder (.bur, .bg4, ... and Info).</source>
+            <translation>Die Bursts und ihre Auswertungen als Burst-Ordner schreiben (.bur, .bg4, ... und Info).</translation>
+        </message>
+        <message>
+            <source>Write the fused bursts as a new run of the same container (of a burst folder: the container beside each photon file).</source>
+            <translation>Die fusionierten Bursts als neuen Lauf desselben Containers schreiben (bei einem Burst-Ordner: in den Container neben jeder Photonendatei).</translation>
+        </message>
+        <message>
+            <source>Write the results of a container (.pto) for other programs: as a burst folder (bi4_bur/*.bur, one table per further analysis, Info), the format of the Seidel-lab programs, or as the CSV files of ALEX-Suite.</source>
+            <translation>Die Ergebnisse eines Containers (.pto) für andere Programme schreiben: als Burst-Ordner (bi4_bur/*.bur, je weiterer Auswertung eine Tabelle, Info), das Format der Programme des Seidel-Labors, oder als CSV-Dateien der ALEX-Suite.</translation>
+        </message>
+        <message>
+            <source>pass: the native window opened and drew; fail: it raised, logged an error or timed out; skipped: blacklisted; no GUI: the plugin has no window; pending: no sweep has reached it.</source>
+            <translation>bestanden: das native Fenster ist geöffnet und gezeichnet worden; fehlgeschlagen: es hat einen Fehler ausgelöst, einen Fehler protokolliert oder ist abgelaufen; übersprungen: auf der Sperrliste; kein Fenster: das Plugin hat keines; ausstehend: kein Durchlauf hat es erreicht.</translation>
+        </message>
+        <message>
             <source>Theme</source>
             <translation>Design</translation>
         </message>
@@ -90084,6 +88168,82 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Breite der Modellkurve. Die verrauschten Kurven (Daten, IRF, Residuen, Autokorrelation) werden mit halber Breite gezeichnet, damit das Modell hervortritt.</translation>
         </message>
         <message>
+            <source>&lt;b&gt;Edit style sheets…&lt;/b&gt; opens the Styles page. A sheet you save there under a new name gets a card here.</source>
+            <translation>&lt;b&gt;Stylesheets bearbeiten…&lt;/b&gt; öffnet die Seite Stile. Ein Stylesheet, das Sie dort unter einem neuen Namen speichern, bekommt hier eine Karte.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Reset to defaults&lt;/b&gt; returns to Dark and saves it. Your own style sheets stay.</source>
+            <translation>&lt;b&gt;Auf Standard zurücksetzen&lt;/b&gt; stellt wieder auf Dark und speichert das. Ihre eigenen Stylesheets bleiben.</translation>
+        </message>
+        <message>
+            <source>A theme of your own</source>
+            <translation>Ein eigenes Design</translation>
+        </message>
+        <message>
+            <source>Atom selection, for example name CA. The listed atoms' pairwise distances are tested; a frame is dropped when any pair is closer than the minimum distance.</source>
+            <translation>Auswahl der Atome, zum Beispiel name CA. Geprüft werden die Abstände aller Paare dieser Atome; ein Bild entfällt, wenn ein Paar näher ist als der Mindestabstand.</translation>
+        </message>
+        <message>
+            <source>BG VH (counts)</source>
+            <translation>Untergrund VH (Counts)</translation>
+        </message>
+        <message>
+            <source>BG VV (counts)</source>
+            <translation>Untergrund VV (Counts)</translation>
+        </message>
+        <message>
+            <source>Back to the shipped theme</source>
+            <translation>Zurück zum mitgelieferten Design</translation>
+        </message>
+        <message>
+            <source>Click a card, for example &lt;b&gt;Light&lt;/b&gt;. Every window changes at once, and the next start opens in that theme.</source>
+            <translation>Klicken Sie auf eine Karte, zum Beispiel &lt;b&gt;Light&lt;/b&gt;. Alle Fenster ändern sich sofort, und der nächste Start öffnet in diesem Design.</translation>
+        </message>
+        <message>
+            <source>Click the Light card.</source>
+            <translation>Klicken Sie auf die Karte Light.</translation>
+        </message>
+        <message>
+            <source>Counts per channel subtracted from the VH decay of the samples.</source>
+            <translation>Counts pro Kanal, die vom VH-Zerfall der Proben abgezogen werden.</translation>
+        </message>
+        <message>
+            <source>Counts per channel subtracted from the VV decay of the samples.</source>
+            <translation>Counts pro Kanal, die vom VV-Zerfall der Proben abgezogen werden.</translation>
+        </message>
+        <message>
+            <source>Each card is a small window drawn in its own theme: title bar, buttons, a check box, a field, a chosen row and a curve. The card with the frame is the theme in use.</source>
+            <translation>Jede Karte ist ein kleines Fenster in ihrem eigenen Design: Titelleiste, Knöpfe, ein Kontrollkästchen, ein Feld, eine gewählte Zeile und eine Kurve. Die Karte mit dem Rahmen ist das verwendete Design.</translation>
+        </message>
+        <message>
+            <source>Paint an analysis region on the Channel A map with the brush; releasing the pointer recomputes with that region.</source>
+            <translation>Mit dem Pinsel einen Auswertebereich auf die Karte von Kanal A malen; beim Loslassen wird mit diesem Bereich neu gerechnet.</translation>
+        </message>
+        <message>
+            <source>Run the precompute automatically after every scan of a folder. Switch it off for big folders if you only look at a few files.</source>
+            <translation>Nach jedem Einlesen eines Ordners automatisch vorausberechnen. Bei großen Ordnern ausschalten, wenn Sie nur wenige Dateien ansehen.</translation>
+        </message>
+        <message>
+            <source>See a theme before you use it</source>
+            <translation>Ein Design ansehen, bevor Sie es verwenden</translation>
+        </message>
+        <message>
+            <source>Subtract the two typed backgrounds from every sample instead of the mean of the background region.</source>
+            <translation>Von jeder Probe die beiden eingegebenen Untergründe abziehen statt des Mittelwerts des Untergrundbereichs.</translation>
+        </message>
+        <message>
+            <source>The list holds the potential types. The fields below it are that type's parameters.</source>
+            <translation>Die Liste enthält die Arten von Potentialen. Die Felder darunter sind die Parameter der gewählten Art.</translation>
+        </message>
+        <message>
+            <source>Typed background</source>
+            <translation>Eingegebener Untergrund</translation>
+        </message>
+        <message>
+            <source>Use another one</source>
+            <translation>Ein anderes verwenden</translation>
+        </message>
+        <message>
             <source>How heavy the interface text is. As the theme: semi-bold with Dark and Light, regular with the classic themes. Only faces with a bold cut change; headings of the documentation have a switch of their own below.</source>
             <translation>Wie kräftig der Text der Oberfläche ist. Wie das Design: halbfett mit Dunkel und Hell, normal mit den klassischen Designs. Nur Schriften mit fettem Schnitt ändern sich; Überschriften der Dokumentation haben unten einen eigenen Schalter.</translation>
         </message>
@@ -90102,6 +88262,102 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Semi-bold</source>
             <translation>Halbfett</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1291" />
+            <source>Built-in template</source>
+            <translation>Integrierte Vorlage</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4723" />
+            <source>Laser lines (nm:power)</source>
+            <translation>Laserlinien (nm:Leistung)</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5678" />
+            <source>New optical detector name</source>
+            <translation>Name des neuen optischen Detektors</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="543" />
+            <source>Acceptor routing channels</source>
+            <translation>Akzeptor-Routing-Kanäle</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1181" />
+            <source>Bins X</source>
+            <translation>Klassen X</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1182" />
+            <source>Bins Y</source>
+            <translation>Klassen Y</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2766" />
+            <source>Donor routing channels</source>
+            <translation>Donor-Routing-Kanäle</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4105" />
+            <source>Histogram column</source>
+            <translation>Histogrammspalte</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4651" />
+            <source>Kernel</source>
+            <translation>Kern</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5470" />
+            <source>Min counts / bin</source>
+            <translation>Min. Zählungen je Klasse</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8882" />
+            <source>Spectra database path</source>
+            <translation>Pfad der Spektrendatenbank</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10695" />
+            <source>Variant</source>
+            <translation>Variante</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11842" />
+            <source>τ (window)</source>
+            <translation>τ (Fenster)</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1780" />
+            <source>Clip at Maximum</source>
+            <translation>Begrenzen bei Maximum</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1781" />
+            <source>Clip at Minimum</source>
+            <translation>Begrenzen bei Minimum</translation>
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3224" />
+            <source>Exclude when number of Outliers exceeds</source>
+            <translation>Ausschließen, wenn die Anzahl der Ausreißer überschreitet</translation>
+        </message>
+        <message>
+            <source>Local root prefix</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Old root prefix in .mti</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>This tool shows sessions as &lt;b&gt;panes&lt;/b&gt;: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The buttons beside the tabs control them.</source>
+            <translation>Dieses Werkzeug zeigt Sitzungen als &lt;b&gt;Felder&lt;/b&gt;: Registerkarten, geteilte Fenster und frei schwebende Fenster. Jedes Feld ist eine echte Shell oder ChiSurfs Python-Konsole. Die Schaltflächen neben den Registerkarten steuern sie.</translation>
+        </message>
+        <message>
+            <source>Make the example photon file (two detectors under constant light) in the settings folder, add it to the workspace and read it.</source>
+            <translation>Die Beispiel-Photonendatei (zwei Detektoren unter konstantem Licht) im Einstellungsordner erzeugen, zum Arbeitsbereich hinzufügen und lesen.</translation>
         </message>
         <message>
             <source>1/µs</source>
@@ -90124,24 +88380,12 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Anisotrope Gauß-ACF: Breiten sigma_x, sigma_y (µm) und Drehwinkel der Hauptachsen.</translation>
         </message>
         <message>
-            <source>Atom selection, for example name CA. The listed atoms' pairwise distances are tested; a frame is dropped when any pair is closer than the minimum distance.</source>
-            <translation>Atomauswahl, zum Beispiel name CA. Geprüft werden die paarweisen Abstände dieser Atome; ein Frame wird verworfen, wenn ein Paar näher ist als der Mindestabstand.</translation>
-        </message>
-        <message>
             <source>Axial box size (µm).</source>
             <translation>Axiale Boxgröße (µm).</translation>
         </message>
         <message>
             <source>Axial focus extent (µm).</source>
             <translation>Axiale Ausdehnung des Fokus (µm).</translation>
-        </message>
-        <message>
-            <source>BG VH (counts)</source>
-            <translation>UG VH (Counts)</translation>
-        </message>
-        <message>
-            <source>BG VV (counts)</source>
-            <translation>UG VV (Counts)</translation>
         </message>
         <message>
             <source>Background: {share:.1%} fitted, {expected:.1%} expected.</source>
@@ -90162,14 +88406,6 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Compute the traces ahead, and which folders are listed.</source>
             <translation>Zeitspuren im Voraus berechnen, und welche Ordner aufgelistet werden.</translation>
-        </message>
-        <message>
-            <source>Counts per channel subtracted from the VH decay of the samples.</source>
-            <translation>Counts pro Kanal, die vom VH-Zerfall der Proben abgezogen werden.</translation>
-        </message>
-        <message>
-            <source>Counts per channel subtracted from the VV decay of the samples.</source>
-            <translation>Counts pro Kanal, die vom VV-Zerfall der Proben abgezogen werden.</translation>
         </message>
         <message>
             <source>Drop the fit selected in the list below from the global fit.</source>
@@ -90256,10 +88492,6 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>PDB mit den Atomnamen (für eine DCD nötig)</translation>
         </message>
         <message>
-            <source>Paint an analysis region on the Channel A map with the brush; releasing the pointer recomputes with that region.</source>
-            <translation>Mit dem Pinsel einen Analysebereich auf die Karte von Kanal A malen; beim Loslassen wird mit diesem Bereich neu berechnet.</translation>
-        </message>
-        <message>
             <source>Photophysical bunching terms (triplet, blinking): amplitude and relaxation time (µs) each.</source>
             <translation>Photophysikalische Bunching-Terme (Triplett, Blinken): je Amplitude und Relaxationszeit (µs).</translation>
         </message>
@@ -90288,20 +88520,12 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Rotationsmatrix</translation>
         </message>
         <message>
-            <source>Run the precompute automatically after every scan of a folder. Switch it off for big folders if you only look at a few files.</source>
-            <translation>Die Vorausberechnung nach jedem Einlesen eines Ordners automatisch starten. Bei großen Ordnern ausschalten, wenn nur wenige Dateien angesehen werden.</translation>
-        </message>
-        <message>
             <source>Save or transfer the estimated IRF; Simple or Advanced.</source>
             <translation>Die geschätzte IRF speichern oder übergeben; Einfach oder Erweitert.</translation>
         </message>
         <message>
             <source>Save the named setup separately. The derived channel and timing fields are written anew on Apply.</source>
             <translation>Das benannte Setup getrennt speichern. Die abgeleiteten Kanal- und Zeitfelder werden bei Übernehmen neu geschrieben.</translation>
-        </message>
-        <message>
-            <source>Subtract the two typed backgrounds from every sample instead of the mean of the background region.</source>
-            <translation>Von jeder Probe die beiden eingegebenen Hintergründe abziehen statt des Mittelwerts des Hintergrundbereichs.</translation>
         </message>
         <message>
             <source>The PDB that names the atoms; a DCD stores coordinates only, so it needs one.</source>
@@ -90338,10 +88562,6 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>The folder of the curves, and Clear to remove them.</source>
             <translation>Der Ordner der Kurven, und Leeren, um sie zu entfernen.</translation>
-        </message>
-        <message>
-            <source>The list holds the potential types. The fields below it are that type's parameters.</source>
-            <translation>Die Liste enthält die Potentialtypen. Die Felder darunter sind die Parameter dieses Typs.</translation>
         </message>
         <message>
             <source>The micro-time decays of each detector over the micro-time channels, with the excitation windows marked. During the run Record finds the excitation pulses in these decays: when the windows do not hold them, the detected edges are drawn in orange and the Run panel on the left offers &lt;b&gt;Update windows&lt;/b&gt; or &lt;b&gt;Keep&lt;/b&gt; -- you decide; the run goes on.</source>
@@ -90382,10 +88602,6 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Two exchanging states with Gaussian distances (R, s). x1 is the occupancy of state 1, k_ex = k1+k2 in Hz.</source>
             <translation>Zwei austauschende Zustände mit gaußverteilten Abständen (R, s). x1 ist die Besetzung von Zustand 1, k_ex = k1+k2 in Hz.</translation>
-        </message>
-        <message>
-            <source>Typed background</source>
-            <translation>Eingegebener Hintergrund</translation>
         </message>
         <message>
             <source>Upper limit of the trace plot's y axis (counts per bin). Equal limits show the range of the data.</source>
@@ -90459,200 +88675,13 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>|d| (px)</source>
             <translation>|d| (px)</translation>
         </message>
-    </context>
-    <context>
-        <name>SimulationSetup</name>
         <message>
-            <source>Active margin (µm)</source>
-            <translation type="obsolete">Aktiver Rand (µm)</translation>
+            <source>Added to every coordinate after the rotation, in Ångström.</source>
+            <translation>Wird nach der Drehung zu jeder Koordinate addiert, in Ångström.</translation>
         </message>
         <message>
-            <source>Add a lifetime component (amplitude 1, lifetime 1 ns).</source>
-            <translation type="obsolete">Fügt eine Lebensdauerkomponente hinzu (Amplitude 1, Lebensdauer 1 ns).</translation>
-        </message>
-        <message>
-            <source>Amplitude and lifetime (ns) of each exponential component of this species' decay.</source>
-            <translation type="obsolete">Amplitude und Lebensdauer (ns) jeder exponentiellen Komponente des Zerfalls dieser Spezies.</translation>
-        </message>
-        <message>
-            <source>Clear pattern</source>
-            <translation type="obsolete">Muster entfernen</translation>
-        </message>
-        <message>
-            <source>Close the decay editor and discard its edits.</source>
-            <translation type="obsolete">Schließt den Zerfallseditor und verwirft seine Änderungen.</translation>
-        </message>
-        <message>
-            <source>Close without changing the simulation settings.</source>
-            <translation type="obsolete">Schließt, ohne die Simulationseinstellungen zu ändern.</translation>
-        </message>
-        <message>
-            <source>Coast safety</source>
-            <translation type="obsolete">Auslauf-Sicherheit</translation>
-        </message>
-        <message>
-            <source>Decay pattern file</source>
-            <translation type="obsolete">Zerfallsmuster-Datei</translation>
-        </message>
-        <message>
-            <source>Decay settings</source>
-            <translation type="obsolete">Zerfallseinstellungen</translation>
-        </message>
-        <message>
-            <source>Decay…</source>
-            <translation type="obsolete">Zerfall…</translation>
-        </message>
-        <message>
-            <source>Define the per-species fluorescence decay (lifetimes / IRF) or load an existing decay pattern. Opens at the selected species.</source>
-            <translation type="obsolete">Definiert den Fluoreszenzzerfall je Spezies (Lebensdauern / IRF) oder lädt ein vorhandenes Zerfallsmuster. Öffnet bei der gewählten Spezies.</translation>
-        </message>
-        <message>
-            <source>Diffusion coefficient (µm²/ms) for this species.</source>
-            <translation type="obsolete">Diffusionskoeffizient (µm²/ms) dieser Spezies.</translation>
-        </message>
-        <message>
-            <source>Drop the decay-pattern file so this species uses its lifetimes again.</source>
-            <translation type="obsolete">Entfernt die Zerfallsmuster-Datei, sodass diese Spezies wieder ihre Lebensdauern verwendet.</translation>
-        </message>
-        <message>
-            <source>Edit the simulated sample: species table (molecules, diffusion, per-colour brightness, background), the kinetics rate grids, per-species decay, geometry, microtime and performance settings. OK applies them, validated by the simulator engine, to the next run.</source>
-            <translation type="obsolete">Bearbeitet die simulierte Probe: Speziestabelle (Moleküle, Diffusion, Helligkeit je Farbe, Hintergrund), Kinetik-Ratentabellen, Zerfall je Spezies, Geometrie, Mikrozeit und Leistungseinstellungen. OK übernimmt sie, von der Simulator-Engine geprüft, für den nächsten Lauf.</translation>
-        </message>
-        <message>
-            <source>Enable the green detection channel (parallel + perpendicular).</source>
-            <translation type="obsolete">Aktiviert den grünen Detektionskanal (parallel + senkrecht).</translation>
-        </message>
-        <message>
-            <source>Enable the red detection channel (parallel + perpendicular).</source>
-            <translation type="obsolete">Aktiviert den roten Detektionskanal (parallel + senkrecht).</translation>
-        </message>
-        <message>
-            <source>Enable the yellow detection channel (parallel + perpendicular).</source>
-            <translation type="obsolete">Aktiviert den gelben Detektionskanal (parallel + senkrecht).</translation>
-        </message>
-        <message>
-            <source>Fluorescence lifetime of the component in ns; components with tau &lt;= 0 are skipped.</source>
-            <translation type="obsolete">Fluoreszenzlebensdauer der Komponente in ns; Komponenten mit tau &lt;= 0 werden übersprungen.</translation>
-        </message>
-        <message>
-            <source>Focus threshold</source>
-            <translation type="obsolete">Fokusschwelle</translation>
-        </message>
-        <message>
-            <source>Full width at half maximum of the Gaussian instrument response shared by all species; 0 = no IRF convolution.</source>
-            <translation type="obsolete">Halbwertsbreite der gaußschen Instrumentenantwort, die alle Spezies teilen; 0 = keine IRF-Faltung.</translation>
-        </message>
-        <message>
-            <source>Live preview of this species' micro-time decay on the simulator's TAC axis.</source>
-            <translation type="obsolete">Live-Vorschau des Mikrozeit-Zerfalls dieser Spezies auf der TAC-Achse des Simulators.</translation>
-        </message>
-        <message>
-            <source>Load simulation parameters from a JSON file.</source>
-            <translation type="obsolete">Lädt Simulationsparameter aus einer JSON-Datei.</translation>
-        </message>
-        <message>
-            <source>Max windows</source>
-            <translation type="obsolete">Max. Fenster</translation>
-        </message>
-        <message>
-            <source>Measured or saved decay pattern (.npy or text) that replaces the lifetimes for this species; empty = use the lifetimes.</source>
-            <translation type="obsolete">Gemessenes oder gespeichertes Zerfallsmuster (.npy oder Text), das die Lebensdauern dieser Spezies ersetzt; leer = Lebensdauern verwenden.</translation>
-        </message>
-        <message>
-            <source>Molecules (mean number in the box) for this species.</source>
-            <translation type="obsolete">Moleküle (mittlere Anzahl in der Box) dieser Spezies.</translation>
-        </message>
-        <message>
-            <source>Non-radiative (k_nrad)</source>
-            <translation type="obsolete">Nichtstrahlend (k_nrad)</translation>
-        </message>
-        <message>
-            <source>Non-radiative transition rates between species, row -&gt; column (1/ms). Double-click a cell to edit it.</source>
-            <translation type="obsolete">Nichtstrahlende Übergangsraten zwischen den Spezies, Zeile -&gt; Spalte (1/ms). Doppelklick auf eine Zelle zum Bearbeiten.</translation>
-        </message>
-        <message>
-            <source>One row per species: molecules M, diffusion D and the parallel/perpendicular brightness q of every enabled colour. The BG row holds the per-channel background. Double-click a number to edit it; double-click the Decay cell to edit that species' lifetime spectrum.</source>
-            <translation type="obsolete">Eine Zeile je Spezies: Moleküle M, Diffusion D und die parallele/senkrechte Helligkeit q jeder aktivierten Farbe. Die BG-Zeile enthält den Hintergrund je Kanal. Doppelklick auf eine Zahl zum Bearbeiten; Doppelklick auf die Zerfallszelle bearbeitet das Lebensdauerspektrum der Spezies.</translation>
-        </message>
-        <message>
-            <source>Open the simulation setup dialog, a complete JSON editor for all simulator parameters, or the known demo stream.</source>
-            <translation type="obsolete">Öffnet den Simulations-Einrichtungsdialog, einen vollständigen JSON-Editor für alle Simulatorparameter oder den bekannten Demo-Datenstrom.</translation>
-        </message>
-        <message>
-            <source>Optional throughput knobs (native tttrlib Sim* engine). Speed/accuracy trade-offs — see each tooltip. Defaults reproduce the exact fixed-step engine.</source>
-            <translation type="obsolete">Optionale Durchsatz-Regler (native tttrlib-Sim*-Engine). Kompromisse zwischen Geschwindigkeit und Genauigkeit – siehe jeweiligen Tooltip. Die Voreinstellungen reproduzieren die exakte Engine mit festem Schritt.</translation>
-        </message>
-        <message>
-            <source>Per-species molecules, diffusion and brightness; the last row is the background.</source>
-            <translation type="obsolete">Moleküle, Diffusion und Helligkeit je Spezies; die letzte Zeile ist der Hintergrund.</translation>
-        </message>
-        <message>
-            <source>Radiative (k_rad)</source>
-            <translation type="obsolete">Strahlend (k_rad)</translation>
-        </message>
-        <message>
-            <source>Radiative transition rates between species, row -&gt; column (1/ms). Double-click a cell to edit it.</source>
-            <translation type="obsolete">Strahlende Übergangsraten zwischen den Spezies, Zeile -&gt; Spalte (1/ms). Doppelklick auf eine Zelle zum Bearbeiten.</translation>
-        </message>
-        <message>
-            <source>Relative amplitude of the component (negative = rise term).</source>
-            <translation type="obsolete">Relative Amplitude der Komponente (negativ = Anstiegsterm).</translation>
-        </message>
-        <message>
-            <source>Remove the selected lifetime component (the last one if none is selected).</source>
-            <translation type="obsolete">Entfernt die gewählte Lebensdauerkomponente (die letzte, falls keine gewählt ist).</translation>
-        </message>
-        <message>
-            <source>Save the current simulation parameters to a JSON file.</source>
-            <translation type="obsolete">Speichert die aktuellen Simulationsparameter in einer JSON-Datei.</translation>
-        </message>
-        <message>
-            <source>Show the current simulation parameters as JSON below the form.</source>
-            <translation type="obsolete">Zeigt die aktuellen Simulationsparameter als JSON unter dem Formular.</translation>
-        </message>
-        <message>
-            <source>Simulation Setup</source>
-            <translation type="obsolete">Simulationseinrichtung</translation>
-        </message>
-        <message>
-            <source>Simulation setup…</source>
-            <translation type="obsolete">Simulationseinrichtung…</translation>
-        </message>
-        <message>
-            <source>Source species (row) of the transition.</source>
-            <translation type="obsolete">Ausgangsspezies (Zeile) des Übergangs.</translation>
-        </message>
-        <message>
-            <source>Species-interconversion transition rates (1/ms). Each grid is N x N, tracks the species count and reads row -&gt; column: the rate of leaving the row's species for the column's. The diagonal is not a rate.</source>
-            <translation type="obsolete">Übergangsraten der Spezies-Umwandlung (1/ms). Jede Tabelle ist N x N, folgt der Speziesanzahl und liest Zeile -&gt; Spalte: die Rate, mit der die Spezies der Zeile in die der Spalte übergeht. Die Diagonale ist keine Rate.</translation>
-        </message>
-        <message>
-            <source>The simulation parameters exactly as the simulator receives them (read-only).</source>
-            <translation type="obsolete">Die Simulationsparameter genau so, wie der Simulator sie erhält (schreibgeschützt).</translation>
-        </message>
-        <message>
-            <source>This species' lifetimes. Double-click to edit its lifetime spectrum, decay pattern and IRF.</source>
-            <translation type="obsolete">Lebensdauern dieser Spezies. Doppelklick bearbeitet Lebensdauerspektrum, Zerfallsmuster und IRF.</translation>
-        </message>
-        <message>
-            <source>Validate these settings with the simulator engine and use them for the next run.</source>
-            <translation type="obsolete">Prüft diese Einstellungen mit der Simulator-Engine und verwendet sie für den nächsten Lauf.</translation>
-        </message>
-        <message>
-            <source>View JSON</source>
-            <translation type="obsolete">JSON anzeigen</translation>
-        </message>
-        <message>
-            <source>Which species' decay is being edited. Switching keeps each species' edits; OK writes them all back.</source>
-            <translation type="obsolete">Welcher Spezies-Zerfall bearbeitet wird. Beim Wechsel bleiben die Änderungen jeder Spezies erhalten; OK schreibt alle zurück.</translation>
-        </message>
-        <message>
-            <source>Write the edited decays of all species back to the simulation setup.</source>
-            <translation type="obsolete">Schreibt die bearbeiteten Zerfälle aller Spezies in die Simulationseinrichtung zurück.</translation>
-        </message>
-        <message>
-            <source>Yellow</source>
-            <translation type="obsolete">Gelb</translation>
+            <source>The 3x3 rotation matrix every frame is multiplied by.</source>
+            <translation>Die 3x3-Rotationsmatrix, mit der jeder Frame multipliziert wird.</translation>
         </message>
     </context>
     <context>

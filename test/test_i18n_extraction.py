@@ -243,7 +243,7 @@ def test_the_merge_keeps_adds_obsoletes_and_revives_without_qt_tools(tmp_path):
     catalog = read_catalog(path)
     # "Load" was translated in the retired form: its text moved, its translation goes with it.
     assert catalog["chisurf"] == {"Open": "Öffnen", "Back": "Zurück", "Load": "Laden"}
-    assert not catalog.get("MainWindow"), "a retired Qt form context installs nothing"
+    assert not catalog.get("MainWindow"), "a context that is gone installs nothing"
     text = path.read_text(encoding="utf-8")
     assert '<translation type="obsolete">Weg</translation>' in text
     assert '<translation type="obsolete">Anpassen</translation>' in text

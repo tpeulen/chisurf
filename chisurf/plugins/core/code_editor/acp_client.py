@@ -2,7 +2,7 @@
 
 This module provides a pure-Python JSON-RPC 2.0 client over stdio subprocesses or
 in-memory transports that connects ChiSurf's Code Editor and AI Assistant to any
-ACP-compliant agent server with zero Qt dependencies.
+ACP-compliant agent server.
 
 See: https://agentclientprotocol.com
 """
@@ -47,10 +47,7 @@ def _child_environment() -> dict[str, str]:
 
 
 class Signal:
-    """A pure-Python signal matching Qt Signal semantics (.connect(), .disconnect(), .emit()).
-
-    Allows components to observe ACP events without requiring PyQt5 or PySide.
-    """
+    """An event other components can observe: ``connect``, ``disconnect``, ``emit``."""
 
     def __init__(self, *arg_types: type) -> None:
         self.arg_types = arg_types
@@ -78,10 +75,7 @@ class Signal:
 
 
 class AcpClient:
-    """Client for the Agent Client Protocol (ACP) over stdio or in-memory transport.
-
-    Pure-Python implementation with zero Qt dependencies.
-    """
+    """Client for the Agent Client Protocol (ACP) over stdio or in-memory transport."""
 
     def __init__(
         self,
@@ -143,20 +137,6 @@ class AcpClient:
     def _default_command() -> list[str]:
         """Return default command for launching ChiSurf's in-tree ACP server."""
         return [sys.executable, "-m", "chisurf.core.agent.acp_server"]
-
-    def set_fs_handlers(
-        self,
-        read_file_handler: Callable[[str, int | None, int | None], str] | None = None,
-        write_file_handler: Callable[[str, str], None] | None = None,
-        permission_handler: Callable[[dict[str, Any], list[dict[str, Any]]], str] | None = None,
-    ) -> None:
-        """Update filesystem and permission handlers."""
-        if read_file_handler is not None:
-            self.read_file_handler = read_file_handler
-        if write_file_handler is not None:
-            self.write_file_handler = write_file_handler
-        if permission_handler is not None:
-            self.permission_handler = permission_handler
 
     # ── Process Lifecycle ──────────────────────────────────────────────
 

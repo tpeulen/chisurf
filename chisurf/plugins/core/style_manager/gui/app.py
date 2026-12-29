@@ -64,7 +64,7 @@ class StyleManagerModel:
         self.status = ""
         self.apply_callback = None
         #: ``application_callback(css_text)`` restyles the running application; ``None`` uses
-        #: :meth:`restyle_application` (the Qt application when one is already loaded in this process).
+        #: :meth:`restyle_application` (every window of the program).
         self.application_callback = None
         self.applied_style = None
         self.ignored_rules = []
@@ -525,9 +525,7 @@ class StyleManagerApp(ImApp):
             if m.apply():
                 self.tour.notify_used("apply")
         im.set_item_tooltip(
-            tr(
-                "Save and apply supported palette rules to this native window; Qt-only rules remain in the file"
-            )
+            tr("Save the style sheet and apply it. Rules that are not supported stay in the file.")
         )
         self._remember("apply")
         im.same_line()

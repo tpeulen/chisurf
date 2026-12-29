@@ -11,7 +11,7 @@ from typing import Any, Callable, Protocol
 import numpy as np
 
 from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
-from chisurf.plugins.core.formats import read_vv_vh
+from chisurf.plugins.core.formats import read_vv_vh_pair
 from chisurf.plugins.core.formats.vv_vh import write_vv_vh
 
 from ..core.calculations import (
@@ -559,7 +559,7 @@ class GFactorModel:
         self.sample_file = str(full_path)
         if Path(full_path).is_file():
             try:
-                vv, vh = read_vv_vh(str(full_path), split=True)
+                vv, vh = read_vv_vh_pair(str(full_path))
                 vv = np.asarray(vv, dtype=float)
                 vh = np.asarray(vh, dtype=float)
                 n = min(len(vv), len(vh))
@@ -887,7 +887,7 @@ class GFactorModel:
         tau_ns: float | None = None,
     ) -> None:
         """Load a VV/VH file into the requested slot (fast reference, slow reference, or sample)."""
-        vv, vh = read_vv_vh(str(path), split=True)
+        vv, vh = read_vv_vh_pair(str(path))
         vv = np.asarray(vv, dtype=float)
         vh = np.asarray(vh, dtype=float)
         n = min(len(vv), len(vh))
@@ -1449,7 +1449,7 @@ class GFactorModel:
             if cancel_cb and cancel_cb():
                 raise RuntimeError("Batch stopped between decay files.")
             try:
-                par, perp = read_vv_vh(filename, split=True)
+                par, perp = read_vv_vh_pair(filename)
                 par = np.asarray(par, float)
                 perp = np.asarray(perp, float)
                 if params["flip"]:
@@ -1544,7 +1544,7 @@ class GFactorModel:
             else (self.selected_batch_file or (self.batch_files[0] if self.batch_files else None))
         )
         if target and Path(target).is_file():
-            par, perp = read_vv_vh(target, split=True)
+            par, perp = read_vv_vh_pair(target)
             par = np.asarray(par, dtype=float)
             perp = np.asarray(perp, dtype=float)
             if self.flip:
@@ -1645,7 +1645,7 @@ class GFactorModel:
         max_len = 0
         for path in self.batch_files:
             try:
-                par, perp = read_vv_vh(path, split=True)
+                par, perp = read_vv_vh_pair(path)
                 par = np.asarray(par, float)
                 perp = np.asarray(perp, float)
                 if self.flip:

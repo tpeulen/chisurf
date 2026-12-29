@@ -3,7 +3,7 @@
 Three gates, mirroring how ndXplorer tests its page:
 
 * the *bundle* -- the archive ships the shell, the emtk plugin tree and the
-  wheels, and leaves behind exactly the Qt GUI package and the plugins' test
+  wheels, and leaves behind exactly ``chisurf/gui`` and the plugins' test
   trees;
 * the *site* -- ``--build-only`` produces a page whose configuration
   ``boot.js`` reads is well-formed, and that boot.js runs against this
@@ -21,7 +21,6 @@ import ast
 import json
 import os
 import re
-import socket
 import subprocess
 import sys
 import zipfile
@@ -120,7 +119,7 @@ def test_the_tttrlib_wheel_covers_the_compat_modules_fast_paths(tmp_path):
         pytest.skip("no tttrlib Pyodide wheel built here; the page's build needs one")
     from emtk.web.serve import pack_zip
 
-    from chisurf.web import TTTRLIB_PYTHON_MODULES, find_wheel
+    from chisurf.web import find_wheel
 
     archive = zipfile.ZipFile(pack_zip(_bundle(), tmp_path / "app.zip"))
     compat = {
@@ -272,7 +271,7 @@ def test_bundle_ships_shell_emtk_and_wheels_without_qt_or_test_trees(tmp_path):
     manifests = [n for n in names if n.endswith("manifest.json")]
     assert len(manifests) >= 110, f"only {len(manifests)} plugin manifests shipped"
 
-    # ...without the Qt GUI package, the template, or the plugins' test trees.
+    # ...without chisurf/gui, the template, or the plugins' test trees.
     assert not [n for n in names if n.startswith("chisurf/gui/")]
     assert not [n for n in names if "cookiecutter" in n]
     tests = [
@@ -855,7 +854,6 @@ from mmfdb.schema.pdbx_metadata import extension_dictionary_hash, extension_dict
 with tempfile.TemporaryDirectory() as folder:
     copy = shutil.copy(photons, folder)
     settings = AnalysisSettings()
-    settings.output_formats = ["pto"]
     result = analyze_request(AnalysisRequest(files=[copy], settings=settings, output_dir=folder))
     container = result.output_paths["pto"]
     out = {

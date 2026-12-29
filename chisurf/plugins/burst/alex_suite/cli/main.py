@@ -1,11 +1,10 @@
-"""Headless ALEX Suite: alternation conversion, histograms, titration, and the old format's converter.
+"""Headless ALEX Suite: alternation conversion, histograms, titration, and the CSV files of ALEX-Suite.
 
 Everything the window does that is not already another tool's command. The burst
 search itself is ``csc burst-selection`` and the corrections are
 ``csc accurate-fret`` — those are not repeated here, because the pipeline is the
-ordinary one. The pipeline writes ``.pto`` containers only; ``export-legacy``
-is the converter for the five ALEX-Suite CSV files, for the scripts and
-spreadsheets built on that layout.
+ordinary one. The pipeline writes ``.pto`` containers; ``export-csv`` writes the
+five ALEX-Suite CSV files for the scripts and spreadsheets that read them.
 """
 
 from __future__ import annotations
@@ -140,17 +139,7 @@ def histogram(burst_table, gamma, beta, alpha, delta, min_photons, bins) -> None
             click.echo(f"S peak      {result.s_centres[int(np.argmax(result.s_hist))]:.3f}")
 
 
-#: The ``--parts`` names (the export file's suffix) and the :class:`LegacyExport` field each switches on.
-_PART_FIELDS = {
-    "meta": "metadata",
-    "hist_E": "e_histogram",
-    "hist_S": "s_histogram",
-    "hist_2D": "histogram_2d",
-    "original_bursts": "original_bursts",
-}
-
-
-@cli.command("export-legacy")
+@cli.command("export-csv")
 @click.argument("burst_table", type=BurstTableParam(exists=True))
 @click.argument("stem", type=click.Path())
 @click.option("--sample", default="", help="Sample description written into the _meta file.")
@@ -163,50 +152,23 @@ _PART_FIELDS = {
     show_default=True,
     help="Comma-separated subset of meta,hist_E,hist_S,hist_2D,original_bursts.",
 )
-def export_legacy(burst_table, stem, sample, buffer_, parts) -> None:
-    """Write the five ALEX-Suite CSV files the old program wrote, beside STEM.
+def export_csv(burst_table, stem, sample, buffer_, parts) -> None:
+    """Write the CSV files of the ALEX-Suite program beside STEM.
 
-    The converter for the old export layout: the pipeline itself stores the
-    analysis in the ``.pto`` container (pto end to end), so a script or
-    spreadsheet built on the ALEX-Suite files gets them from here instead.
-    BURST_TABLE is a ``.bur`` table or a ``.pto`` run
-    (``m000.pto/sliding_window_All 0.1500#60``).
+    BURST_TABLE is a run in a container (``m000.pto/sliding_window_All 0.1500#60``) or a
+    ``.bur`` table.
     """
-    from chisurf.plugins.burst.alex_suite.api.histograms import es_histograms
-    from chisurf.plugins.burst.alex_suite.api.legacy_export import (
-        LegacyExport,
-        Metadata,
-        write_legacy_export,
-    )
+    from chisurf.plugins.burst.alex_suite.api.csv_export import export_alex_csvs
 
     requested = [part.strip() for part in parts.split(",") if part.strip()]
-    unknown = [part for part in requested if part not in _PART_FIELDS]
-    if unknown:
-        raise click.ClickException(
-            f"unknown part(s) {unknown}; the parts are {sorted(_PART_FIELDS)}"
-        )
-    selected = LegacyExport(**{field: part in requested for part, field in _PART_FIELDS.items()})
-
-    path = pathlib.Path(burst_table)
-    pathlib.Path(stem).parent.mkdir(parents=True, exist_ok=True)
     try:
-        histograms = es_histograms(path)
-        burst_table_columns = None
-        if selected.original_bursts:
-            from chisurf.core.fluorescence.burst.table import read_burst_table
-
-            burst_table_columns = read_burst_table(path)
-        written = write_legacy_export(
-            stem,
-            histograms,
-            metadata=Metadata(sample_name=sample, buffer=buffer_),
-            parts=selected,
-            burst_table=burst_table_columns,
+        written = export_alex_csvs(
+            pathlib.Path(burst_table), stem, sample=sample, buffer=buffer_, parts=requested
         )
     except Exception as exc:
         raise click.ClickException(str(exc)) from exc
-    for export_path in written:
-        click.echo(f"wrote       {export_path}")
+    for path in written:
+        click.echo(f"wrote       {path}")
 
 
 @cli.command("titration")

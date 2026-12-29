@@ -34,7 +34,7 @@ class FusionSettings:
     max_gap_ms : float
         Hard ceiling on the gap fusion may bridge, whatever the probability says
         (``0`` removes it). This is not a second opinion about the molecule — it
-        is about what a fused burst *costs*. A burst on disk is one interval, so
+        is about what a fused burst *costs*. A burst is one interval, so
         bridging a gap puts the photons in that gap inside the burst, and at a
         few kHz of background a 70 ms gap adds hundreds of background photons to
         a burst that had a few hundred real ones. At low concentration ``P_same``
@@ -46,18 +46,14 @@ class FusionSettings:
     max_group : int
         Largest number of bursts one fused burst may contain (``0`` = no limit).
     pool_measurements : bool
-        Estimate one ``P_same`` curve from all measurements of the folder
+        Estimate one ``P_same`` curve from all measurements given
         (lags always stay inside a measurement) instead of one curve per file.
         Pooling is the default because a single short file rarely carries enough
         burst pairs to resolve the curve.
-    file_type : str
-        TTTR container type used to reopen the raw measurements when the fused
-        folder is written. ``"auto"`` lets the library identify it; the burst
-        folder's own reading manifest wins over this when it has one.
     write_source_companion : bool
-        Also write a ``fu4`` companion into the **source** folder recording,
+        Also store a table in the **source** run recording,
         per original burst, which fused burst it went into — so the grouping can
-        be inspected (or gated on) without opening the fused folder.
+        be inspected (or gated on) without opening the fused run.
     """
 
     threshold: float = 0.5
@@ -68,7 +64,6 @@ class FusionSettings:
     max_gap_ms: float = 10.0
     max_group: int = 0
     pool_measurements: bool = True
-    file_type: str = "auto"
     write_source_companion: bool = True
 
     def to_dict(self) -> dict[str, Any]:
@@ -90,11 +85,11 @@ class MeasurementFusion:
     Attributes
     ----------
     stem : str
-        Measurement stem, the ``.bur`` file name without its suffix.
+        Measurement stem, the name of its photon file without the suffix.
     source : pandas.DataFrame
         The original burst rows (zero rows removed), in time order.
     fused : pandas.DataFrame
-        The table-level merge of those rows — the preview, not the emitted file.
+        The table-level merge of those rows — the preview, not the written table.
     labels : numpy.ndarray
         Group label per source burst.
     """
@@ -112,7 +107,7 @@ class FusionAnalysis:
     Attributes
     ----------
     folder : pathlib.Path
-        The source burst-analysis folder.
+        The container of the first burst run, or the burst folder.
     settings : FusionSettings
         The settings it ran with.
     window : chisurf.core.fluorescence.burst.fusion.FusionWindow
@@ -124,14 +119,14 @@ class FusionAnalysis:
     tau_used_s : float
         The window bursts were actually grouped on — the curve's window capped
         by ``max_gap_ms``. It is this, not ``window.tau_max_s``, that describes
-        the emitted folder; the two differ exactly when the ceiling bound.
+        the fused run; the two differ exactly when the ceiling bound.
     measurements : list of MeasurementFusion
-        One entry per ``.bur`` file, in folder order.
+        One entry per measurement, in the order given.
     statistics : dict
         Burst counts, group sizes and the before/after observables.
     sources : dict
-        For a fusion of container runs: each measurement's run address
-        (``m000.pto/<run>``) by its stem. Empty for a legacy folder.
+        Each measurement's run address (``m000.pto/<run>``) by its stem. Empty for a burst
+        folder until its bursts are stored in the containers (on writing).
     """
 
     folder: Any

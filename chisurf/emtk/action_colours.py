@@ -88,9 +88,7 @@ def install() -> None:
         from emtk import style
     except Exception:  # noqa: BLE001 - a headless use without emtk
         return
-    setter = getattr(style, "set_role_policy", None)
-    if setter is not None:  # an emtk older than 0.1.52 draws the declared roles
-        setter(policy)
+    style.set_role_policy(policy)
 
 
 __all__ = ["NOT_ACTIONS", "VERBS", "install", "policy"]

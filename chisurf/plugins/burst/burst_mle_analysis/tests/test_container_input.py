@@ -129,8 +129,8 @@ def test_the_view_spec_has_no_run_picker_of_its_own(model):
     assert "run_rows" not in text and "select_run" not in text
 
 
-def test_legacy_burst_files_are_refused(hermetic_env, sample_copy):
-    """Q1 hard: the legacy .bur tree is not an input; only .pto containers are."""
+def test_burst_files_are_refused(hermetic_env, sample_copy):
+    """A ``.bur`` file is not an input; only ``.pto`` containers are."""
     m = MleViewModel()
     m.set_setup(CHANNEL_SETTINGS)
     assert m.add_files([sample_copy / BURST_TABLE]) == 0

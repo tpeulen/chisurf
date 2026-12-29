@@ -58,29 +58,6 @@ def encode_array(arr: np.ndarray) -> dict[str, Any]:
     }
 
 
-def decode_array(obj: dict[str, Any]) -> np.ndarray:
-    """Decode a base64-encoded array dict back to a NumPy array.
-
-    Parameters
-    ----------
-    obj : dict
-        Dictionary with keys ``dtype``, ``shape``, and ``data``.
-
-    Returns
-    -------
-    np.ndarray
-        The decoded array.
-    """
-    return (
-        np.frombuffer(
-            base64.b64decode(obj["data"]),
-            dtype=obj["dtype"],
-        )
-        .reshape(obj["shape"])
-        .copy()
-    )
-
-
 def _curve_to_dict(curve: chisurf.core.data.DataCurve) -> dict[str, Any]:
     """Serialize a single DataCurve to a JSON-serializable dict."""
     result: dict[str, Any] = {"name": getattr(curve, "name", "")}
@@ -174,51 +151,3 @@ def data_to_json(
         "reader_settings": _sanitize_metadata(reader_settings) if reader_settings else {},
     }
     return json.dumps(doc, sort_keys=True, ensure_ascii=True).encode("utf-8")
-
-
-def _dict_to_curve(d: dict[str, Any]) -> chisurf.core.data.DataCurve:
-    """Deserialize a single curve dict back to a DataCurve."""
-    kwargs: dict[str, Any] = {"name": d.get("name", "")}
-
-    for attr in ("x", "y", "ex", "ey"):
-        if attr in d:
-            kwargs[attr] = decode_array(d[attr])
-
-    if "mask" in d:
-        kwargs["mask"] = decode_array(d["mask"])
-
-    meta = d.get("meta_data", {})
-    for k, v in meta.items():
-        if isinstance(v, dict) and "dtype" in v and "data" in v:
-            meta[k] = decode_array(v)
-    kwargs["meta_data"] = meta
-    kwargs["load_filename_on_init"] = False
-
-    return chisurf.core.data.DataCurve(**kwargs)
-
-
-def data_from_json(
-    blob: bytes,
-) -> chisurf.core.data.DataCurve | chisurf.core.data.ExperimentDataGroup:
-    """Deserialize JSON bytes back to experimental data objects.
-
-    Parameters
-    ----------
-    blob : bytes
-        UTF-8 encoded JSON bytes produced by :func:`data_to_json`.
-
-    Returns
-    -------
-    DataCurve or ExperimentDataGroup
-        The deserialized data. Returns a single DataCurve if only one curve
-        is present, otherwise an ExperimentDataGroup.
-    """
-    doc = json.loads(blob.decode("utf-8"))
-    curves = [_dict_to_curve(c) for c in doc.get("curves", [])]
-
-    if len(curves) == 1:
-        return curves[0]
-    group: chisurf.core.data.ExperimentDataGroup[chisurf.core.data.DataCurve] = (
-        chisurf.core.data.ExperimentDataGroup(curves)
-    )
-    return group

@@ -19,7 +19,7 @@ So the rule is a split, not a count:
 | a curve — decay, correlation, anisotropy, IRF | a `curve_point` artifact | not a file of its own |
 | a table — bursts, pixels, molecules, tracks | an artifact at its grain | |
 | a raster | TIFF, carried inside the container | a scientific raster stays readable by other tools |
-| a project — datasets, fits, session | `.csp` | a different scope: many measurements |
+| a project — datasets, fits, session | `.cs.pto` | a different scope: many measurements |
 | metadata for deposition | mmCIF | an export |
 
 Everything else — `.bur` and its `…4` relatives, `.imaging.h5`, `kristine`,

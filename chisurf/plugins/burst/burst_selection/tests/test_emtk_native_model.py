@@ -103,8 +103,6 @@ def test_every_burst_row_counts_the_photons_of_its_span(hermetic):
     assert pf.tttrlib_search.algorithm == "sliding_window"
     assert dict(pf.tttrlib_search.parameters) == {"L": 20, "m": 10, "T": 0.0005}
     assert ms.burst_detection.min_photons == 60
-    # the run goes into the photon dataset's analysis container (the folder is an explicit export)
-    assert ms.output_formats == ["pto"]
     assert m.prepare_run() is None
     mine = m.run()
 

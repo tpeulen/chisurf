@@ -54,7 +54,7 @@ class FusionController:
             self.progress()
             if action == "fuse":
                 # Finish the writer as one operation; stopping halfway could leave
-                # an incomplete output folder and source grouping companions.
+                # an incomplete run in the container.
                 self.writing = True
                 try:
                     snapshot.write()
@@ -74,7 +74,6 @@ class FusionController:
         snapshot = copy.copy(self.model)
         snapshot.settings = copy.deepcopy(self.model.settings)
         snapshot.set_definition(copy.deepcopy(self.model.definition()))
-        snapshot._observers = []
         snapshot.folder_written = None
         self.running = True
         self._action = action
@@ -99,10 +98,10 @@ class FusionController:
             snapshot = future.result()
             if self._cancel.is_set() and not (self._action == "fuse" and snapshot._written):
                 raise CancelledError()
-            observers, handoff = self.model._observers, self.model.folder_written
+            handoff = self.model.folder_written
             previous_definition = copy.deepcopy(self.model.definition())
             self.model.__dict__.update(snapshot.__dict__)
-            self.model._observers, self.model.folder_written = observers, handoff
+            self.model.folder_written = handoff
             definition = self.model.definition()
             if definition != previous_definition:
                 # A new authoritative definition replaces the old editor draft.
@@ -110,11 +109,6 @@ class FusionController:
                 self.channel_text = json.dumps(definition, indent=2)
             if self._action == "fuse" and snapshot._written and callable(handoff):
                 handoff(snapshot._written)
-            self.model.notify(
-                "written"
-                if self._action == "fuse"
-                else ("demo" if self._action == "demo" else "analyzed")
-            )
             # The model's status is drawn under the actions; a copy here doubled it.
             self.status = ""
         except CancelledError:
@@ -182,7 +176,6 @@ class FusionController:
             self.apply_channels(json.dumps(data))
         self.model.settings = settings
         self.model._invalidate()
-        self.model.notify("changed")
         self.status = "Fusion settings loaded."
 
     def export_summary(self, path):
@@ -232,31 +225,16 @@ class FusionController:
             self._shown_definition = copy.deepcopy(definition)
 
     def draw_controls(self, remember=None, draw_input=None):
-        """The Input section (the workspace's burst runs), the TTTR file type and the detector
-        definitions."""
+        """The Input section (the workspace's burst runs) and the detector definitions."""
         from emtk import im
-
-        from chisurf.plugins.emtk_layout import captioned
 
         self.sync_channel_text()
         im.begin_disabled(self.running)
         if callable(draw_input):
             draw_input()
-        changed, file_type = captioned(
-            im.input_text, "TTTR file type##fusion_type", self.model.settings.file_type
-        )
-        im.set_item_tooltip(
-            tr(
-                "Use auto for header detection or specify SPC-130, PTU, HT3 or HDF; a source manifest takes precedence."
-            )
-        )
-        if changed:
-            self.model.settings.file_type = file_type
         expanded = im.collapsing_header("Detector definitions")
         im.set_item_tooltip(
-            tr(
-                "Define detector routing and PIE windows when a legacy source folder has no reading manifest."
-            )
+            tr("Detector routing and PIE windows for bursts that were stored without them.")
         )
         if expanded:
             changed, text = im.input_text_multiline(

@@ -22,7 +22,7 @@ from emtk.testing import RecordingPainter
 from chisurf.plugins.emtk_layout import action_caption
 
 PLUGIN = Path(__file__).resolve().parents[1]
-SPEC_FILE = PLUGIN / "switch_user_emtk.view.json"
+SPEC_FILE = PLUGIN / "switch_user.view.json"
 GUIDE_FILE = PLUGIN / "guide.json"
 SIZES = [(1200, 800), (800, 600)]
 
@@ -388,10 +388,6 @@ def test_settings_round_trip_and_no_password(world, model):
     )
     assert again.server_history[0] == "10.0.0.7" and again.password == ""
     assert "password" not in json.dumps(world.yaml).lower().replace("passwordless", "")
-    from chisurf.plugins.core.switch_user.app import SwitchUserApp
-
-    a = SwitchUserApp(client=FakeClient())
-    assert a.export_settings() == {} and a.restore_settings({"server": "x", "user": "y"}) is None
 
 
 def test_the_real_settings_were_not_touched(world, model):

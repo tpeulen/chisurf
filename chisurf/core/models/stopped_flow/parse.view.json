@@ -10,7 +10,6 @@
           "attr": "model_name",
           "label": "Model",
           "options_source": "catalogue_names",
-          "rebuild_on_change": true,
           "description": "Pick an equation from the catalogue; its initial parameter values are applied with it."
         },
         {

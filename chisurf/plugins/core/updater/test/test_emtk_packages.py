@@ -375,7 +375,6 @@ def test_the_app_draws_at_both_sizes_and_is_qt_free(fakes, monkeypatch):
             painter = RecordingPainter()
             app.draw(painter, 0, 0, *size)
         assert "Installed Packages" in painter.strings and "Operation Log" in painter.strings
-        app.close()
     monkeypatch.setattr(subprocess, "Popen", REAL_POPEN)
     monkeypatch.setattr(subprocess, "run", REAL_RUN)
     assert qt_free("updater", "chisurf.plugins.core.updater.gui.package_app:make_package_app")["ok"]

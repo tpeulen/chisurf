@@ -383,37 +383,6 @@ class Ramachandran:
         return self.E
 
 
-class Electrostatics:
-    def __init__(self, structure, type: str = "gb"):
-        """
-        :param type:
-        :return:
-        """
-        self.structure = structure
-        self.name = "ele"
-
-    def getEnergy(self) -> float:
-        """Calculate and return the electrostatic (GB) energy."""
-        structure = self.structure
-        # Eel = mfm.structure.potential.cPotentials_.gb(structure.xyz)
-        Eel = gb(structure.xyz)
-        self.E = Eel
-        return Eel
-
-
-class LJ_Bead:
-    def __init__(self, structure: chisurf.core.structure.Structure):
-        """Initialize a Lennard-Jones bead potential for *structure*."""
-        self.structure = structure
-        self.name = "LJ_bead"
-
-    def getEnergy(self) -> float:
-        """Calculate and return the Lennard-Jones bead energy."""
-        structure = self.structure
-        self.E = lennard_jones_calpha(structure)
-        return self.E
-
-
 class HPotential:
     name = "H-Bond"
     #: Residue-level: scores a :class:`~chisurf.core.structure.protein.ProteinCentroid`.
@@ -458,12 +427,6 @@ class HPotential:
         self.E = Ehbond
         self.nHbond = nHbond
         return self.E
-
-    def getNbrBonds(self):
-        """Return the number of hydrogen bonds."""
-        if self.nHbond is None:
-            return 0
-        return self.nHbond
 
     def updateParameter(self):
         """Update the hydrogen bond potential based on current OH/ON/CN/CH toggles."""
@@ -538,26 +501,6 @@ class GoPotential:
         Etot = go_energy(c.dist_ca, self.eMatrix, self.sMatrix)
         self.E = Etot
         return Etot
-
-    def getNbrNonNative(self):
-        """Return the number of non-native contacts."""
-        return getattr(self, "nNN", 0)
-
-    def getNbrNative(self):
-        """Return the number of native contacts."""
-        return getattr(self, "nNa", 0)
-
-    def set_sMatrix(self, sMatrix):
-        """Set the sigma (distance) matrix for the Gō potential."""
-        self.sMatrix = sMatrix
-
-    def set_eMatrix(self, eMatrix):
-        """Set the epsilon (energy) matrix for the Gō potential."""
-        self.eMatrix = eMatrix
-
-    def set_nMatrix(self, nMatrix):
-        """Set the native contact matrix."""
-        self.nMatrix = nMatrix
 
 
 class MJPotential:

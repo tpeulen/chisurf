@@ -1,4 +1,4 @@
-"""Qt-free core for the Batch-Analysis plugin (see :mod:`.runner`)."""
+"""GUI-free core for the Batch-Analysis plugin (see :mod:`.runner`)."""
 
 from .runner import (
     FIELDNAMES,

@@ -1,4 +1,4 @@
-"""Qt-free hidden-Markov-model analysis of binned time series."""
+"""GUI-free hidden-Markov-model analysis of binned time series."""
 
 from .analysis import (
     as_matrix,

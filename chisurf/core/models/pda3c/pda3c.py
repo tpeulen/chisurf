@@ -1428,7 +1428,7 @@ def _weighted_unique(values, weights):
 def get_pda3c_ratio_curves(fit) -> list:
     """Return data / model / residual curves for the AutoForm distribution plot.
 
-    Qt-free accessor, so the plot stays authorable in ``view.json``.
+    Plain accessor, so the plot stays authorable in ``view.json``.
 
     Parameters
     ----------

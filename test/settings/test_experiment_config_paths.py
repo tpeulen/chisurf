@@ -29,17 +29,6 @@ def test_a_file_in_the_settings_folder_changes_nothing(tmp_path, monkeypatch) ->
     assert _experiment_config() == before
 
 
-def test_a_left_over_file_is_reported_not_passed_over(tmp_path, monkeypatch, caplog) -> None:
-    from chisurf.core.experiments.bootstrap import ensure_experiments_registered
-
-    monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path))
-    ensure_experiments_registered(force=True)
-    assert "experiment_configs.yaml" not in caplog.text
-    (tmp_path / "experiment_configs.yaml").write_text("rics: {name: RICS}\n")
-    ensure_experiments_registered(force=True)
-    assert f"{tmp_path / 'experiment_configs.yaml'} is ignored" in caplog.text
-
-
 def test_no_experiment_yaml_is_shipped() -> None:
     assert not (pathlib.Path(path_utils.__file__).parent / "experiment_configs.yaml").exists()
 

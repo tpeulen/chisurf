@@ -137,7 +137,7 @@ def test_the_view_spec_has_no_run_picker_of_its_own():
     """The runs are rows of the Datasets workspace (the Input section lists them)."""
     from chisurf.plugins.burst.burst_fcs_correlator.gui import app
 
-    text = (Path(app.__file__).parent / "burst_fcs_emtk.view.json").read_text(encoding="utf-8")
+    text = (Path(app.__file__).parent / "burst_fcs.view.json").read_text(encoding="utf-8")
     assert "run_rows" not in text and "select_run" not in text
 
 

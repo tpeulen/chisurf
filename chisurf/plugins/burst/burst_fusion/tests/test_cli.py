@@ -2,7 +2,7 @@
 
 Every feature needs a way to run without the GUI; these tests are that path's
 guardrail — ``csc burst-fusion curve`` must report without writing, and
-``csc burst-fusion fuse`` must produce a folder.
+``csc burst-fusion fuse`` must write the fused run.
 """
 
 from __future__ import annotations
@@ -56,10 +56,11 @@ def test_curve_emits_json_when_asked(folder):
     assert payload["n_bursts_after"] < payload["n_bursts_before"]
 
 
-def test_fuse_writes_a_folder(folder, tmp_path):
-    # The fixture predates the reading manifest, so the detector definition is
-    # given explicitly — the path a scripted run on an archived folder takes.
+def test_fuse_writes_a_run_into_each_container(folder, tmp_path):
+    # The folder records no detector definition, so it is given.
     import json
+
+    from chisurf.plugins.core.formats.analysis_path import list_runs
 
     definition = tmp_path / "channels.json"
     definition.write_text(
@@ -73,7 +74,6 @@ def test_fuse_writes_a_folder(folder, tmp_path):
             }
         )
     )
-    out = tmp_path / "fused"
     result = CliRunner().invoke(
         cli,
         [
@@ -85,14 +85,13 @@ def test_fuse_writes_a_folder(folder, tmp_path):
             "2",
             "--detectors",
             str(definition),
-            "--output",
-            str(out),
         ],
     )
     assert result.exit_code == 0, result.output
     assert "gaps <= 2.000 ms" in result.output
-    assert (out / "bi4_bur" / "m000.bur").is_file()
-    assert (out / "Info" / "fusion.json").is_file()
+    container = folder.parent / "m000.pto"
+    assert list_runs(container) == [ANALYSIS, f"{ANALYSIS} fused p0.50"]
+    assert f"Written to {container}/{ANALYSIS} fused p0.50" in result.output
 
 
 def test_threshold_one_leaves_the_burst_count_alone(folder):

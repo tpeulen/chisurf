@@ -140,19 +140,6 @@ def _register_models(
     return added
 
 
-def _report_ignored_config() -> None:
-    """Say that an ``experiment_configs.yaml`` of an older version is not read any more."""
-    from chisurf.core.settings import get_path
-
-    path = get_path("settings") / "experiment_configs.yaml"
-    if path.is_file():
-        logger.warning(
-            "%s is ignored: experiments and models are part of the program now. How to add a "
-            "model of your own is described in the documentation (User-Defined Models).",
-            path,
-        )
-
-
 def ensure_experiments_registered(force: bool = False) -> dict[str, ExperimentEntry]:
     """Populate :data:`chisurf.experiment` from the experiment configuration.
 
@@ -180,7 +167,6 @@ def ensure_experiments_registered(force: bool = False) -> dict[str, ExperimentEn
     if already_populated and not force:
         return describe_registry()
 
-    _report_ignored_config()
     config = _experiment_config()
     for section_name, section in config.items():
         if section_name in _SKIPPED_SECTIONS or not isinstance(section, dict):

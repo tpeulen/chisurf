@@ -299,7 +299,7 @@ def test_lifetime_amplitude_options_and_the_r_t_window(shell):
     _click_editor(driver, shell, "anisotropy.rt")
     window = shell.data.editor.sections.dialogs[-1]
     _settle(driver, lambda: _idle(shell) and (window.error or window.data), "r(t)")
-    # One fit is not a VV/VH pair: the window says so, as the Qt one did.
+    # One fit is not a VV/VH pair: the window says so.
     assert "VV/VH channels are not available" in window.error
 
 

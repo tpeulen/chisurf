@@ -25,14 +25,11 @@ class LoadALVError(Exception):
     """
 
 
-def openASC(path, filename=None):
+def openASC(path):
     """
     Read data from a ALV .ASC files.
     """
     path = pathlib.Path(path)
-    if filename is not None:
-        warnings.warn("Using `filename` is deprecated.", DeprecationWarning)
-        path = path / filename
 
     with path.open("r", encoding="iso8859_15") as openfile:
         first = openfile.readline()

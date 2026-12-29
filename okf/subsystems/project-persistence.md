@@ -14,7 +14,7 @@ timestamp: '2026-10-10T00:00:00Z'
 A fit member's `sampling_chain` / `sampling_diagnostics` are captured into the
 `.cs.pto` (see [Sampling runs](#sampling-runs) below). Open front:
 
-1. Measure: `QT_QPA_PLATFORM=offscreen pixi run -e test python -m pytest
+1. Measure: `pixi run -e test python -m pytest
    test/project/test_sampling_roundtrip.py test/gui/test_sampling_diagnostics_reasons.py
    test/project/test_scientific_state_roundtrip.py -q -p no:cacheprovider` (5 + 6 + 15 passed
    on 2026-10-10). Trap: `add_fit` makes a `FitGroup` even for one dataset; the run lives on
@@ -36,20 +36,13 @@ A fit member's `sampling_chain` / `sampling_diagnostics` are captured into the
 The silent autosave and the undo/save/reload e2e landed (see [Autosave](#autosave)
 below). Open front, in order:
 
-1. Measure: `QT_QPA_PLATFORM=offscreen pixi run -e test python -m pytest
-   test/project/test_project_autosave.py test/history/test_action_history_audit.py
-   test/project/test_e2e_undo_redo_save_reload.py test/project/test_project_lifecycle.py
-   -q -p no:cacheprovider` (31 passed on 2026-10-10), then
-   `test/gui/test_autosave_main_window.py` (real offscreen Main, `interval_s=1`, decay
-   loaded, file present after 3 s, no modal). Trap: the hermetic settings dir looks like a
-   first run and schedules the onboarding wizard, a modal unrelated to autosave — the test
-   marks it shown; without that the "no modal" assertion measures the wizard.
+1. Measure: `pytest test/project/test_project_autosave.py test/history/test_action_history_audit.py
+   test/project/test_e2e_undo_redo_save_reload.py test/project/test_project_lifecycle.py`.
 2. Open: crash recovery is manual (open the `*.autosave.cs.pto`). Nothing offers it at
    start-up; a recovery prompt would have to sit outside the timer path (autosave itself
    must never open a dialog).
-3. Open: the timer is a `QTimer` owned by `Main` (`chisurf/startup/gui_services.py:
-   start_autosave`); the tick (`ProjectMixin._autosave_tick`, `lifecycle.Autosave.run`) is
-   Qt-free so a frame clock can drive it instead. Settings changes apply at the next start.
+3. Open: the interval is read when the window starts (`chisurf/emtk/shell_session.py`); a change of the setting
+   applies at the next start.
 4. Measure: each tick that is due captures the full live project to fingerprint it
    (`snapshot_fingerprint` base64-encodes resource entries). Sampling chain entries
    (`sampling/*.er4`) are now hashed by name+length, never encoded (2026-10-10); other
@@ -79,8 +72,8 @@ see [ndX](../plugins/ndxplorer.md)).
 ## Where to pick this up — October 5, 2026 (latest; supersedes the Oct 4 list below)
 
 Goal: a `.cs.pto` restores ChiSurf state for **all 42 configured models (11 families)**,
-proven by the actual-Main probe (`test/gui/test_all_model_document_gui.py` driving
-`test/gui/scientific_document_gui_probe.py`). Details of this session:
+held by `test/project/test_all_model_catalogue_roundtrip.py` (science), `test/gui/test_fit_window_pages_all_models.py`
+and `test/gui/test_model_editors_all_models.py` (windows). Details of the session:
 [handover](../plans/2026-10-05-handover-scientific-persistence.md) "Continuation".
 
 1. ✅ **Strict full-42 aggregate run: 42 passed / 0 failed** (2026-10-05, 2757 s; slowest row
@@ -103,14 +96,11 @@ proven by the actual-Main probe (`test/gui/test_all_model_document_gui.py` drivi
    history events) and now runs (18 passed).
 4. ✅ **Committed and pushed** (`tpeulen/mcts-native-baseline`): persistence `d577d93c1`,
    with mmfdb `69818f9`/`75b8fba`, emtk `61c27c5`, ndxplorer `04fd5f8` pushed alongside.
-5. ✅ **Window restore 1:1** — `test/gui/test_project_window_restore.py` saves a real Main in
-   one process and opens it in a fresh one (plain / one window maximized / tabbed): geometry,
-   docks, active window and stacking, tabs, code view, plot layout, plot+controller state and
-   zoom all equal (`216174a8a`, `4c794b170` toolkit-neutral layout, `7badd0143`). Out of scope
-   by the owner's decision: plugin tool windows, editor scroll positions.
+5. **Fit windows after reopening** — each fit gets its window, with the current fit chosen; plot settings, panel split and
+   zoom start at their defaults (see [known issues](../references/known-issues.md)). Plugin windows and scroll positions of
+   editors are out of scope by the owner's decision.
 6. ✅ **Undo/Redo one press per edit** (`b9fe7081c`): `fit.update` is `derived`; the browser
-   stops only at `OperationHistory.is_step_end`. Verified through the real menu actions, also
-   after reopening the saved project: `test/gui/test_project_history_restore.py` (`4e580e917`).
+   stops only at `OperationHistory.is_step_end`. `test/project/test_e2e_undo_redo_save_reload.py` holds it.
 7. **CI cannot collect tests** (not persistence): committed code of other lanes imports their
    *uncommitted* files (imaging `clsm_intensity_counts`, plugin-system `build_plugin_widget`,
    installer, code_editor/tttr_splitter modules, ribbon, dispatcher, games hub). A validated
@@ -204,8 +194,6 @@ by quality review must be closed first.
 | `archive.py` | PTO archive wrapper; not a competing scientific serializer. |
 | `storage.py` | Optional backend policy and exact-version MMFDB readback verification. |
 | `lifecycle.py` | Save/discard/cancel authorization and document identity/clean baseline. |
-| `ui_state.py` | Supported window state; geometry is separate from essential science. |
-| `ui_layout.py` | The window layout in toolkit-neutral terms + per-front-end hints; backend registry (Qt adapter: `chisurf/gui/layout_state.py`). |
 
 ## The temporary project (owner, 2026-10-26)
 
@@ -250,11 +238,11 @@ session still counts as modified and the close guard still asks. It writes throu
 `storage.save_file` directly — never by dispatching `project.archive`/`project.save`,
 which would add a history row per tick — so both existing atomic writers
 (`write_project`, `Project.save`) are reused and no third writer exists. It never opens a
-dialog; failures are logged (`ProjectMixin._autosave_tick`). An explicit save (file or
+dialog; failures are logged. An explicit save (file or
 MMFDB) deletes the autosave copy for the document identity before and after the save
-(`main_helper._discard_autosave`). Settings: `project.autosave.{enabled, interval_s}` in
-`settings_chisurf.yaml` (deep-merged defaults). Started by the `start_autosave`
-post-show service (after `bind_history_science`), stopped in `Main.closeEvent`.
+(`_discard_autosave`). Settings: `project.autosave.{enabled, interval_s}` in
+`settings_chisurf.yaml`. `chisurf/emtk/shell_session.py` looks from the frame loop whether a copy is due and
+writes it in a worker (`_autosave_tick`).
 User guide: [Saving projects](../../docs/guides/saving_projects.md) "Autosave".
 
 ## Path and damaged parts
@@ -313,28 +301,12 @@ File and database identities are mutually exclusive and updated only after
 explicit success. Ctrl+S is project save; Ctrl+Shift+S is portable Save As;
 Ctrl+Alt+S is the separate fit save.
 
-## UI state is toolkit-neutral (owner rule, 2026-10-05)
+## A project holds no window layout
 
-"A `.cs.pto` must open even if the backend later changes": Qt is being replaced by emtk, so nothing a project needs may
-be one toolkit's private format. The saved `ui` record is:
-
-- `fit_windows`: each fit view's plot state, keyed by fit UID. This is already JSON; the fit window's
-  `dock_layout` is emtk `DockManager.state()`, and Qt-era values are ignored on restore.
-- `window_arrangement`: stacking bottom to top, the active view, each view's state, and the MDI view mode, all keyed
-  by fit UID. The data and its validation live in `ui_state.py`; the toolkit calls go through the backend.
-- `layout` (`ui_layout.py`, schema 1): the main window rectangle and maximized flag, docks by stable name (visible,
-  floating, area, rect), fit views by UID (rect, state). This is what every front end restores from.
-- `backend.<name>`: an optional exact snapshot of the front end that saved the project (Qt: `saveGeometry` /
-  `saveState` hex). It is only a hint: a front end applies its own and ignores the others. Projects written earlier
-  kept these bytes at the top level (`geometry`, `dock_state`, `mdi_area`); they are read as `backend.qt`.
-- `active_tabs` + `active_tab_titles`: each main panel's tab, by index and by title. The title wins where it exists.
-
-Applying a layout is presentation. A dock or view the window lacks is reported and skipped, and never stops a project
-from opening. The science-identity checks (an unknown fit UID in `fit_windows` / `window_arrangement`) still raise,
-before anything is mutated. A new front end registers a `LayoutBackend` (matches, capture, apply, optional hint and
-arrangement hooks); `core` imports no toolkit (guard: `test/core/test_ui_layout.py`). Proofs:
-`test/gui/test_layout_state_qt.py`, a neutral round trip including a project written by another front end;
-`test/gui/test_project_window_restore.py`, save in one process and open in a fresh one, every widget fact equal.
+A project holds the science: datasets, fits, models, parameters, history, and in its `ui` record which fit and which
+dataset is selected and how the datasets are laid out in the list (`dataset_layout`). The arrangement of windows and
+docks belongs to the program window and is kept in the settings folder. A `.cs.pto` of an earlier release that holds
+`fit_windows`, `window_arrangement` or `layout` opens; these entries are not used.
 
 Open: plugin tool windows are not part of the project at all (only QSettings per tool). Recording them by plugin id plus
 `export_settings()` would make them reopen in whichever front end is selected.

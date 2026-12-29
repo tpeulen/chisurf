@@ -232,6 +232,7 @@ Screenshots: `01_open.png`, `02_tab1_Detector_Setup.png`, `21_full.png`,
 
 - RF-090 — `setup.params.set` reads `cs.cs.current_setup`, which no main window
   has; "Transfer to ChiSurf" fails silently here and in the IRF estimator.
+  Fixed: both add the curve to the datasets; the action is gone (2026-12-29).
 - RF-091 — **Compute** auto-saves a `.dat` into the user's raw-data folder
   without being asked, despite an explicit **Save** button.
 - RF-092 — the FWHM readout is noise-driven and swings 0.27 → 9.12 ns with the

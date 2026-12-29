@@ -1,4 +1,4 @@
-"""The Ask Docs pane of the help browser (emtk app), ported from the retired Qt ``AskPanel`` tests.
+"""The Ask Docs pane of the help browser (emtk app).
 
 The interesting behaviour is not that the pane draws -- it is what it does with an answer. A cited
 page has to become a link that *opens*, an answer with no page read has to be marked as such, and

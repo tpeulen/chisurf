@@ -58,10 +58,8 @@ class BurstSelectionClient:
         filetype: str | None = None,
         output_dir: str | Path | None = None,
         container_dirs: dict[str, str] | None = None,
-        legacy_output: bool = False,
-        legacy_output_folder_name: str | None = None,
+        store: bool = True,
         selected_setup: str | None = None,
-        legacy_parameters: dict[str, Any] | None = None,
         mmfdb: dict[str, Any] | None = None,
         progress_callback: Any = None,
     ) -> dict[str, Any]:
@@ -80,17 +78,13 @@ class BurstSelectionClient:
         filetype : str, optional
             Explicit TTTR container/file type from the selected detector setup.
         output_dir : str or Path, optional
-            Directory for generated output files.
+            Folder the measurement containers are written into; default beside the files.
         container_dirs : dict, optional
             Per input file, the folder its measurement container goes into.
-        legacy_output : bool
-            If ``True``, ask the API to write the legacy burstwise layout.
-        legacy_output_folder_name : str, optional
-            Legacy output folder name.
+        store : bool
+            Whether the bursts are written into the containers; ``False`` searches only.
         selected_setup : str, optional
-            Detector setup name stored in legacy metadata.
-        legacy_parameters : dict, optional
-            Additional legacy metadata fields.
+            Name of the detector setup, recorded in MMFDB.
         mmfdb : dict, optional
             MMFDB archival context.
         progress_callback : callable, optional
@@ -133,14 +127,10 @@ class BurstSelectionClient:
             params["output_dir"] = str(output_dir)
         if container_dirs:
             params["container_dirs"] = {str(k): str(v) for k, v in container_dirs.items()}
-        if legacy_output:
-            params["legacy_output"] = True
-        if legacy_output_folder_name is not None:
-            params["legacy_output_folder_name"] = legacy_output_folder_name
+        if not store:
+            params["store"] = False
         if selected_setup is not None:
             params["selected_setup"] = selected_setup
-        if legacy_parameters is not None:
-            params["legacy_parameters"] = legacy_parameters
         if mmfdb is not None:
             params["mmfdb"] = mmfdb
         if progress_callback is not None:
@@ -166,10 +156,10 @@ class BurstSelectionClient:
         file_paths : list of Path
             The files the search ran over.
         result : dict
-            That search's result (:meth:`analyze_files` with an empty ``output_formats``).
+            That search's result (:meth:`analyze_files` with ``store`` off).
         **request
             The request (``settings``, ``windows``, ``detectors``, ``container_dirs``, ...) of
-            :meth:`analyze_files`, its ``output_formats`` now ``["pto"]``.
+            :meth:`analyze_files`.
 
         Returns
         -------
@@ -202,21 +192,6 @@ class BurstSelectionClient:
                 if key in stored
             },
         }
-
-    def save_bur(self, dataframe, path: Path) -> None:
-        """Save a burst DataFrame as a .bur file.
-
-        Parameters
-        ----------
-        dataframe : pandas.DataFrame or mapping of str to array
-            Burst data to save.
-        path : Path
-            Output path.
-
-        """
-        from ..api.io import write_bur
-
-        write_bur(dataframe, path)
 
     def inspect_bur(self, path: Path) -> dict[str, Any]:
         """Inspect a .bur file.

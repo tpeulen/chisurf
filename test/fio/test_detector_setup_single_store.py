@@ -31,7 +31,7 @@ def test_rpc_save_is_visible_in_the_shared_loader(db_path):
     result = save_setup(SessionState(), "ALEX run", SETUP)
     assert result["ok"], result
     listed = load_detector_setups()["setups"]
-    # saved with a historic name, read under the emission|excitation one
+    # saved with a colour word, read under the emission|excitation name
     assert listed["ALEX run"]["detectors"]["G|G"]["chs"] == [0, 2]
 
 

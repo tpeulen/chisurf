@@ -1,4 +1,4 @@
-"""Headless optical path simulator — no Qt dependency."""
+"""Headless optical path simulator."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ class NodeState:
 
 class OpticalPathSimulator:
     """
-    Runs signal propagation on a plain graph dict (no Qt).
+    Runs signal propagation on a plain graph dict (no GUI toolkit).
 
     Usage (headless):
         sim = OpticalPathSimulator(db)

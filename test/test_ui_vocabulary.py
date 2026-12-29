@@ -74,7 +74,6 @@ SYNONYMS = {
 #: Files held by another lane while this vocabulary landed: path -> why it still differs.
 HELD: dict[str, str] = {}
 
-_QT_ONLY = re.compile(r"^\s*(from|import) (qtpy|PyQt5|PySide)", re.M)
 _KEY = re.compile(r"^[a-z_][a-z0-9_]*$")
 _WIDGETS = {"button", "small_button", "checkbox", "selectable", "toggle_button"}
 _TR = {"tr", "_tr", "_"}
@@ -123,8 +122,6 @@ def python_findings(path: pathlib.Path) -> list[str]:
         tree = ast.parse(source)
     except (SyntaxError, UnicodeDecodeError):
         return []
-    if _QT_ONLY.search(source) and "emtk" not in source:
-        return []  # a legacy Qt surface: not drawn by emtk (see gui-action-vocabulary for its toolbar)
     found = []
     for node in ast.walk(tree):
         caption = None
@@ -254,7 +251,6 @@ def test_held_files_still_need_their_edit():
         ('pairs = [("Help", "help"), ("Save", 3)]', 0),
         ('rows = [("Save", lambda: save(), tip)]', 1),
         ('rows = [("guide", self.start_guide)]', 0),
-        ('from qtpy import QtWidgets\nQtWidgets.QPushButton("Help"); im.button("Help")', 0),
     ],
 )
 def test_python_scan_sees_hand_drawn_variants(tmp_path, source, expected):

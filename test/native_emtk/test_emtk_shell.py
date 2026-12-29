@@ -24,7 +24,7 @@ CATALOG = {
         "entrypoints": {"emtk": "x:y"},
         "menu_hidden": True,
     },
-    "qt_only": {"display_name": "Tools:Qt", "entrypoints": {"gui": "x:y"}},
+    "command": {"display_name": "Tools:Command", "entrypoints": {"cli": "x:y"}},
     "action": {"display_name": "Setup:Switch", "entrypoints": {"action": "x:y"}},
 }
 
@@ -68,7 +68,7 @@ def _settle(driver: Driver, shell: EmtkShellApp, timeout: float = 60.0) -> None:
 
 def test_menu_entries_follow_the_manifest_menu_contract():
     entries = menu_entries(CATALOG)
-    # The command plugin (an ``action`` entrypoint) is offered; the Qt-only one is not.
+    # The command plugin (an ``action`` entrypoint) is offered; the one without a window is not.
     assert [e.plugin_id for e in entries] == ["about", "action", "fcs", "pch"]
     assert [e.action for e in entries] == [False, True, False, False]
     fcs = entries[2]

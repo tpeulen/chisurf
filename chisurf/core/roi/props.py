@@ -73,7 +73,6 @@ __all__ = [
     "regionprops_table",
     "PROPERTIES",
     "INTENSITY_PROPERTIES",
-    "LEGACY_PROPERTY_NAMES",
     "normalize_spacing",
 ]
 
@@ -148,75 +147,6 @@ _EULER_WEIGHTS_4 = np.array([0, 1, 0, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0, 0, 0], d
 # taken, so the hull encloses the pixels' *area* rather than their centres: a
 # single pixel then has a convex area of one, not zero.
 _HULL_OFFSETS = np.array([[-0.5, 0.0], [0.0, -0.5], [0.0, 0.5], [0.5, 0.0]])
-
-
-#: scikit-image's historical property names, mapped to the modern ones. Code
-#: written against older releases — and there is a lot of it — asks for
-#: ``max_intensity`` or ``BoundingBox``; answering is a dict lookup, and
-#: refusing only makes that code fail for no reason.
-LEGACY_PROPERTY_NAMES: dict[str, str] = {
-    "Area": "area",
-    "BoundingBox": "bbox",
-    "BoundingBoxArea": "area_bbox",
-    "CentralMoments": "moments_central",
-    "Centroid": "centroid",
-    "ConvexArea": "area_convex",
-    "ConvexImage": "image_convex",
-    "Coordinates": "coords",
-    "CroftonPerimeter": "perimeter_crofton",
-    "Eccentricity": "eccentricity",
-    "EquivDiameter": "equivalent_diameter_area",
-    "EulerNumber": "euler_number",
-    "Extent": "extent",
-    "FeretDiameter": "feret_diameter_max",
-    "FeretDiameterMax": "feret_diameter_max",
-    "FilledArea": "area_filled",
-    "FilledImage": "image_filled",
-    "HuMoments": "moments_hu",
-    "Image": "image",
-    "InertiaTensor": "inertia_tensor",
-    "InertiaTensorEigvals": "inertia_tensor_eigvals",
-    "IntensityImage": "image_intensity",
-    "Label": "label",
-    "LocalCentroid": "centroid_local",
-    "MajorAxisLength": "axis_major_length",
-    "MaxIntensity": "intensity_max",
-    "MeanIntensity": "intensity_mean",
-    "MinIntensity": "intensity_min",
-    "MinorAxisLength": "axis_minor_length",
-    "Moments": "moments",
-    "NormalizedMoments": "moments_normalized",
-    "Orientation": "orientation",
-    "Perimeter": "perimeter",
-    "Slice": "slice",
-    "Solidity": "solidity",
-    "WeightedCentralMoments": "moments_weighted_central",
-    "WeightedCentroid": "centroid_weighted",
-    "WeightedHuMoments": "moments_weighted_hu",
-    "WeightedLocalCentroid": "centroid_weighted_local",
-    "WeightedMoments": "moments_weighted",
-    "WeightedNormalizedMoments": "moments_weighted_normalized",
-    "bbox_area": "area_bbox",
-    "convex_area": "area_convex",
-    "convex_image": "image_convex",
-    "equivalent_diameter": "equivalent_diameter_area",
-    "filled_area": "area_filled",
-    "filled_image": "image_filled",
-    "intensity_image": "image_intensity",
-    "local_centroid": "centroid_local",
-    "major_axis_length": "axis_major_length",
-    "max_intensity": "intensity_max",
-    "mean_intensity": "intensity_mean",
-    "min_intensity": "intensity_min",
-    "minor_axis_length": "axis_minor_length",
-    "std_intensity": "intensity_std",
-    "weighted_centroid": "centroid_weighted",
-    "weighted_local_centroid": "centroid_weighted_local",
-    "weighted_moments": "moments_weighted",
-    "weighted_moments_central": "moments_weighted_central",
-    "weighted_moments_hu": "moments_weighted_hu",
-    "weighted_moments_normalized": "moments_weighted_normalized",
-}
 
 
 def _raw_moments(image: np.ndarray, order: int = 3, spacing=(1.0, 1.0)) -> np.ndarray:
@@ -900,32 +830,11 @@ class RegionProperties:
         return MaskROI(self.image, offset=self.offset, name=self.name or str(self.label))
 
     def __getitem__(self, key: str) -> Any:
-        """Return a property by name, as scikit-image's region objects allow.
-
-        scikit-image's historical names work too, so code written against an
-        older release keeps running.
-        """
+        """Return a property by name, as scikit-image's region objects allow."""
         try:
-            return getattr(self, LEGACY_PROPERTY_NAMES.get(key, key))
+            return getattr(self, key)
         except AttributeError as exc:
             raise KeyError(key) from exc
-
-    def __getattr__(self, name: str) -> Any:
-        """Resolve a historical scikit-image property name to its modern one.
-
-        Private and dunder lookups are refused immediately. ``__getattr__`` runs
-        for *every* miss, including the ones Python, copy, pickle and Qt make
-        behind the scenes (``__deepcopy__``, ``__getstate__``, ``__len__``), and
-        answering those through a lookup table — or worse, touching a module
-        global that interpreter shutdown has already set to ``None`` — turns a
-        routine probe into an error from somewhere unrelated.
-        """
-        if name.startswith("_"):
-            raise AttributeError(name)
-        modern = LEGACY_PROPERTY_NAMES.get(name) if LEGACY_PROPERTY_NAMES else None
-        if modern is None or modern == name:
-            raise AttributeError(name)
-        return getattr(self, modern)
 
     def to_dict(
         self, properties: Sequence[str] | None = None, separator: str = "-"
@@ -1017,7 +926,6 @@ def _measure(
 def regionprops(
     label_image: np.ndarray | ROI | Iterable[ROI],
     intensity_image: np.ndarray | None = None,
-    cache: bool = True,
     *,
     extra_properties: Sequence[Callable] | None = None,
     shape: Sequence[int] | None = None,
@@ -1039,8 +947,6 @@ def regionprops(
         Image the regions were found in; enables the intensity properties and
         the weighted centroid. A stack ``(n_frames, ny, nx)`` is summed over
         frames first.
-    cache : bool, optional
-        Accepted for signature compatibility. Properties are always cached.
     extra_properties : sequence of callable, optional
         Extra measurements; each is called with the cropped mask (and the
         cropped intensity image when it takes two arguments) and exposed under
@@ -1203,7 +1109,6 @@ def regionprops_table(
     intensity_image: np.ndarray | None = None,
     properties: Sequence[str] | None = None,
     *,
-    cache: bool = True,
     separator: str = "-",
     extra_properties: Sequence[Callable] | None = None,
     **kwargs: Any,
@@ -1225,8 +1130,6 @@ def regionprops_table(
     properties : sequence of str, optional
         Columns to report; defaults to :data:`PROPERTIES`, plus
         :data:`INTENSITY_PROPERTIES` when an intensity image is given.
-    cache : bool, optional
-        Accepted for signature compatibility.
     separator : str
         Joins the index onto multi-component property names.
     extra_properties : sequence of callable, optional
@@ -1271,9 +1174,7 @@ def regionprops_table(
     props = (
         measured
         if source is None
-        else regionprops(
-            source, intensity_image, cache, extra_properties=extra_properties, **kwargs
-        )
+        else regionprops(source, intensity_image, extra_properties=extra_properties, **kwargs)
     )
 
     if not props:

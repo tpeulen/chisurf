@@ -15,7 +15,7 @@ Notes:
 - The update URL is configured in the settings or defaults to the one specified in info.py.
 
 The windows are the native emtk apps in :mod:`.gui.app` (updater) and :mod:`.gui.package_app`
-(package manager); this package imports no Qt.
+(package manager).
 """
 
 from __future__ import annotations

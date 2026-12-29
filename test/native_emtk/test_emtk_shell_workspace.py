@@ -393,13 +393,13 @@ def test_the_arrangement_and_the_open_tools_survive_a_restart():
 def test_a_help_link_opens_the_help_browser_as_a_dock_not_a_second_process(monkeypatch):
     import subprocess
 
-    from chisurf.emtk import code_links
+    from chisurf.emtk.main_app import host_in_shell
 
     spawned = []
     monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: spawned.append(a))
     shell, driver = _shell()
     shown = []
-    assert code_links.host_in_open_shell("help", lambda: shown.append(True))
+    assert host_in_shell("help", lambda: shown.append(True))
     for _ in range(200):
         if all(h.build is None for h in shell.hosted.values()):
             break
@@ -410,7 +410,7 @@ def test_a_help_link_opens_the_help_browser_as_a_dock_not_a_second_process(monke
     assert shell.docks.region_of("plugin.help") == TOOL_REGION
     assert not shell.docks.in_workspace("plugin.help")
     shell.close()
-    assert not code_links.host_in_open_shell("help"), "no shell, no hosting: the caller goes on"
+    assert not host_in_shell("help"), "no shell, no hosting: the caller goes on"
 
 
 def test_the_workspace_speaks_german():

@@ -1,6 +1,6 @@
 """Native emtk switch-user window: sign in to the MMFDB as another account.
 
-The form, the buttons and the status line are the view spec ``switch_user_emtk.view.json``
+The form, the buttons and the status line are the view spec ``switch_user.view.json``
 drawn by :func:`emtk.view_form.draw_sections`; only the logo header, the Help / Guide buttons
 and the message-box window are drawn here. State and work are in
 :class:`~.model.SwitchUserModel`; the sign-in runs on a :class:`~chisurf.emtk.jobs.SnapshotJob`
@@ -51,7 +51,7 @@ class SwitchUserApp(RestsWhenIdle, ImApp):
             model = SwitchUserModel(client_factory=factory)
         self.model = model
         self.job = SnapshotJob(self.model)
-        spec = json.loads((HERE / "switch_user_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "switch_user.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1200, 800))
         self.panels = {p["name"]: p for p in spec["sections"]}
         self.form = FormState()
@@ -123,21 +123,9 @@ class SwitchUserApp(RestsWhenIdle, ImApp):
         if pressed == "close":
             model.dismiss_notice()
 
-    # -- persistence ------------------------------------------------------
-    def export_settings(self) -> dict:
-        """Nothing is kept here: the account and server live in the ``mmfdb`` settings.
-
-        The password is never stored.
-        """
-        return {}
-
-    def restore_settings(self, settings: dict) -> None:
-        """Accept (and ignore) state saved by earlier versions; settings come from ``mmfdb``."""
-
     def close(self) -> None:
-        """Forget a typed password and detach observers."""
+        """Forget a typed password."""
         self.model.password = ""
-        self.model._observers.clear()
 
 
 def make_app() -> SwitchUserApp:

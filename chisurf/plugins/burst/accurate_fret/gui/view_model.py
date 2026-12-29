@@ -1,6 +1,6 @@
-"""Qt-free view-model behind the accurate-FRET tool.
+"""GUI-free view-model behind the accurate-FRET tool.
 
-Holds the settings the AutoForm binds to, runs the Qt-free calibration from
+Holds the settings the AutoForm binds to, runs the GUI-free calibration from
 :mod:`chisurf.plugins.burst.accurate_fret.core`, and exposes the tables and plot
 series that ``accurate_fret.view.json`` reads.
 """
@@ -20,8 +20,6 @@ from chisurf.core.fluorescence.fret.dyes import FretPair
 from .. import core as _core
 
 logger = logging.getLogger(__name__)
-
-_VIEW_JSON = pathlib.Path(__file__).parent / "accurate_fret.view.json"
 
 #: Colour per burst class in the E-S / E-tau scatter plots.
 _CLASS_STYLE = {
@@ -45,11 +43,10 @@ BACKGROUND_FIELDS = (
 
 
 class AccurateFretViewModel:
-    """State and logic of the accurate-FRET calibration tool (no Qt)."""
+    """State and logic of the accurate-FRET calibration tool (no GUI toolkit)."""
 
     def __init__(self) -> None:
         #: The authored view spec (also the anchor for view-relative resources).
-        self._view_json = _VIEW_JSON
         # ── data source ──
         self.filename: str = ""
         #: The background rates the present table's measurement stores, ``{field: kHz}``: they go
@@ -99,26 +96,6 @@ class AccurateFretViewModel:
         self.results_text: str = (
             "Load a burst table (or drop one), map the channel columns and press Calibrate."
         )
-        self._observers: list[Callable[[str], None]] = []
-
-    # ── observer hook ──
-    def add_observer(self, cb: Callable[[str], None]) -> None:
-        """Register *cb* to be called with an event name on every change."""
-        self._observers.append(cb)
-
-    def notify(self, event: str = "changed") -> None:
-        """Notify observers that the state changed."""
-        for cb in list(self._observers):
-            try:
-                cb(event)
-            except Exception:
-                logger.debug("accurate-FRET observer failed", exc_info=True)
-
-    def view_spec(self):
-        """Resolve the AutoForm view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── data source ──
     def set_filename(self, path: str) -> None:
@@ -138,7 +115,6 @@ class AccurateFretViewModel:
         except Exception as exc:
             self._columns = {}
             self.results_text = f"Could not read {pathlib.Path(path).name}: {exc}"
-            self.notify("error")
             return
         self._map_columns()
         self._result = None
@@ -166,7 +142,6 @@ class AccurateFretViewModel:
             names = {"i_dd": "I_DD (donor)", "i_da": "I_DA (FRET)"}
             wanted = " and ".join(names[k] for k in missing)
             self.results_text = head + f" Choose the column of {wanted} under Channels."
-        self.notify("file")
 
     def take_stored_background(self) -> bool:
         """Fill Bg_G|G / Bg_R|G / Bg_R|R with the rates the measurement's container stores.
@@ -254,7 +229,6 @@ class AccurateFretViewModel:
         self.load_calibration_from_setup()
         if self._columns:
             self._map_columns()
-        self.notify("setup")
 
     def load_calibration_from_setup(self) -> bool:
         """Seed the photophysics fields from the setup's stored calibration.
@@ -288,34 +262,6 @@ class AccurateFretViewModel:
             if value is not None and np.isfinite(float(value)):
                 setattr(self, attr, float(value))
         return True
-
-    def save_calibration_to_setup(self) -> str:
-        """Store the calibration just determined on the selected detector setup.
-
-        The hand-off to every other tool: burst analysis, PDA and the filter
-        calculator all pick a detector setup already, and can read the factors
-        back with
-        :func:`chisurf.core.data_io.detector_setups.get_setup_calibration`.
-
-        Returns
-        -------
-        str
-            A status message.
-        """
-        if self._result is None:
-            return "Nothing to store — run a calibration first."
-        if not self.setup_name:
-            return "Pick a detector setup first — the calibration is stored on it."
-        from chisurf.core.data_io.detector_setups import set_setup_calibration
-        from chisurf.core.fluorescence.fret.calibration import calibration_to_setup
-
-        payload = calibration_to_setup(
-            self._result.calibration.calibration,
-            uncertainties=getattr(self._result.calibration, "uncertainties", None),
-        )
-        if not set_setup_calibration(self.setup_name, payload):
-            return f"No detector setup named {self.setup_name!r} to store the calibration on."
-        return f"Calibration stored on setup {self.setup_name!r}; other tools read it from there."
 
     def _channel_windows(self) -> dict:
         """Detector names of the setup per channel role.
@@ -411,7 +357,6 @@ class AccurateFretViewModel:
         self._dye_pair = pair
         if pair is None:
             self.results_text = "The dye pair could not be resolved in the database."
-            self.notify("error")
             return self.results_text
         if pair.forster_radius:
             self.forster_radius = float(pair.forster_radius)
@@ -422,7 +367,6 @@ class AccurateFretViewModel:
         if pair.donor.lifetime:
             self.donor_lifetime = float(pair.donor.lifetime)
         self.results_text = pair.summary()
-        self.notify("dyes")
         return f"{pair.donor.name} → {pair.acceptor.name}: R0 = " + (
             f"{pair.forster_radius:.1f} Å" if pair.forster_radius else "not in the database"
         )
@@ -432,11 +376,6 @@ class AccurateFretViewModel:
         if not self._lightpaths:
             self._lightpaths = _core.list_lightpaths(db_path=self.database_path)
         return ["", *[str(lp.get("name") or lp["operation_id"]) for lp in self._lightpaths]]
-
-    def refresh_lightpaths(self) -> None:
-        """Re-read the saved light paths from MMFDB."""
-        self._lightpaths = _core.list_lightpaths(db_path=self.database_path)
-        self.notify("changed")
 
     # ── the run ──
     def _channel(self, column: str):
@@ -507,7 +446,6 @@ class AccurateFretViewModel:
         reason = self.can_run()
         if reason:
             self.results_text = reason
-            self.notify("error")
             return False
         if progress:
             progress(0.1, "Reading columns")
@@ -544,13 +482,11 @@ class AccurateFretViewModel:
             # calibration. Let it out rather than reporting it as a failure --
             # a cancelled run has no result *and* nothing went wrong.
             self._result = None
-            self.notify("error")
             raise
         except Exception as exc:
             logger.debug("calibration failed", exc_info=True)
             self._result = None
             self.results_text = f"Calibration failed: {exc}"
-            self.notify("error")
             return False
         if progress:
             progress(1.0, "Done")
@@ -559,7 +495,6 @@ class AccurateFretViewModel:
         )
         self._write_container()
         self._publish_parameters()
-        self.notify("result")
         return True
 
     def _publish_parameters(self) -> None:

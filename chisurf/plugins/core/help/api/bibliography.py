@@ -21,7 +21,7 @@ A page cites it with ``{cite}`magde1972```, which becomes a link — to
 for the title, because a reader who wants the paper wants a way to *get* it, not
 a formatted string. The Literature page lists every entry.
 
-Nothing here needs Qt or Sphinx: the help browser, the ``?`` modal and the
+The help browser, the ``?`` modal and the
 generator that writes the Literature page all read the same file.
 """
 

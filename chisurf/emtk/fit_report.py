@@ -1,8 +1,7 @@
 """The pictures of a fit report, drawn by emtk: each member's plot pages and its model editor.
 
-The Qt shell grabbed its widgets (``QWidget.grab()``) for the Word report; these are the same two views, drawn
-on emtk's CPU rasteriser (:func:`emtk.export.png_bytes`), so the report needs no window, no GPU and no Qt
-widget: the fit window's pages (:class:`chisurf.emtk.fit_window.FitWindow`, the surface both shells show) and
+Two views are drawn for the Word report on emtk's CPU rasteriser (:func:`emtk.export.png_bytes`), so the
+report needs no window and no GPU: the fit window's pages (:class:`chisurf.emtk.fit_window.FitWindow`) and
 the model's ``view.json`` editor (:class:`chisurf.emtk.model_editor.ModelEditor` over the editor the server
 resolves, :func:`chisurf.server.services.model_svc.model_editor`).
 
@@ -75,10 +74,10 @@ def resolved_editor(fit: Any, member: int = 0) -> dict | None:
 def render_fit_images(
     fit: Any, *, editor: bool = True, pages: int | None = 1
 ) -> list[tuple[str, bytes]]:
-    """``[(caption, png)]``: each member's fit window and its model editor, as the Qt report had them.
+    """``[(caption, png)]``: each member's fit window and its model editor.
 
-    *pages* is how many of the window's pages are drawn, from the first (the fit and its residuals;
-    the Qt report grabbed the window as shown, which opens on it); ``None`` draws them all.
+    *pages* is how many of the window's pages are drawn, from the first (the fit and its residuals);
+    ``None`` draws them all.
 
     The fit group's selected member is moved through each member while drawing and put back.
     """

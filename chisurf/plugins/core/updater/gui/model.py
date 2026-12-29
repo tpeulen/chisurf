@@ -1,4 +1,4 @@
-"""Qt-free state and behaviour of the updater window (version check, changelog, update).
+"""GUI-free state and behaviour of the updater window (version check, changelog, update).
 
 Everything the window does that is not drawing lives here: the startup settings (``plugins.updater`` in the user's settings file), the changelog formatting, the version
 list and the changelog of the selected version, and the update itself. The network and the machine are reached
@@ -184,6 +184,7 @@ class UpdaterModel(DialogMixin):
         self.cs_settings = cs_settings
         #: Whether the check on start stays quiet (the Settings dialog / startup embed the window this way).
         self.suppress_initial_notification = bool(suppress_initial_notification)
+        #: Called after each message of a running update; the job on its thread sets this to show the text.
         self._observers: list[Callable[[str], None]] = []
         #: ``runner(method)`` starts a slow method in the background (the app's job); ``None`` runs it inline.
         self.runner: Callable[[str], bool] | None = None
@@ -211,18 +212,10 @@ class UpdaterModel(DialogMixin):
         self.updater = updater or ChiSurfUpdater(update_url=update_url)
         self._apply_channel()
 
-    # -- observer plumbing ----------------------------------------------------------------------------------------- #
-    def add_observer(self, callback: Callable[[str], None]) -> None:
-        """Register a callback invoked with an event name after every change."""
-        self._observers.append(callback)
-
     def notify(self, event: str = "changed") -> None:
-        """Tell observers something changed."""
+        """Tell the observers of a running job (:class:`chisurf.emtk.jobs.SnapshotJob`) that a text changed."""
         for callback in list(self._observers):
-            try:
-                callback(event)
-            except Exception:  # pragma: no cover - an observer must not break the model
-                pass
+            callback(event)
 
     @property
     def status_text(self) -> str:

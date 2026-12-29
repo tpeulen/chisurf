@@ -53,12 +53,6 @@ PROVIDERS: dict[str, tuple[str, str, str, str]] = {
     "Custom (OpenAI-compatible)": ("custom", "", "", ""),
 }
 
-LEGACY_PROVIDER_KEYS = {
-    "openai_api": "openai",
-    "mistral_api": "mistral",
-    "local_llm": "local",
-}
-
 #: What a model needs in a ``/chat/completions`` request beside the usual fields, by its id
 #: without the vendor prefix. gpt-6-luna reasons by default, and then refuses function calls and
 #: a sampling temperature (developers.openai.com/api/docs/models/gpt-6-luna).
@@ -183,10 +177,8 @@ DEFAULT_SETTINGS = {
 
 
 def normalize_provider_key(provider: str | None) -> str:
-    """Return the canonical provider key for saved or legacy settings."""
-    if not provider:
-        return DEFAULT_PROVIDER
-    return LEGACY_PROVIDER_KEYS.get(provider, provider)
+    """The provider key *provider*, or the default one when none is given."""
+    return provider or DEFAULT_PROVIDER
 
 
 def _get_settings_path() -> pathlib.Path:
@@ -222,21 +214,14 @@ def get_api_settings(provider: str | None = None) -> dict:
             # provider to defaults looks to the user like their keys vanished.
             _LOG.exception("Could not read AI settings from %s; using defaults", settings_path)
 
-    if "base_url" in all_settings and not any(
-        key in all_settings for key in DEFAULT_PROVIDER_SETTINGS
-    ):
-        legacy_provider = normalize_provider_key(all_settings.get("provider"))
-        all_settings = {
-            legacy_provider: all_settings,
-            "selected_provider": legacy_provider,
-        }
-
     # Determine which provider to get settings for
     if provider is None:
         # ACP is a transport, not an HTTP endpoint. Keep default HTTP callers
         # (including documentation Q&A) on the selected delegate.
-        provider = all_settings.get("selected_provider", DEFAULT_PROVIDER)
-        if normalize_provider_key(provider) == "acp":
+        provider = all_settings.get("selected_provider")
+        if provider not in DEFAULT_PROVIDER_SETTINGS:
+            provider = DEFAULT_PROVIDER
+        if provider == "acp":
             delegate = all_settings.get("acp", {}).get("acp_backend_provider")
             provider = (
                 delegate
@@ -347,7 +332,7 @@ def save_api_settings(settings: dict, provider: str | None = None) -> bool:
     # Update selected provider
     if provider != "acp":
         all_settings["selected_provider"] = provider
-    elif normalize_provider_key(all_settings.get("selected_provider")) == "acp":
+    elif all_settings.get("selected_provider") == "acp":
         delegate = settings.get("acp_backend_provider")
         all_settings["selected_provider"] = (
             delegate
@@ -375,11 +360,6 @@ def get_agent_settings() -> dict[str, Any]:
         "grill": settings.get("grill", True),
         "use_memory": settings.get("use_memory", True),
     }
-
-
-def save_agent_settings(settings: dict[str, Any]) -> bool:
-    """Save the agent behavior settings."""
-    return save_api_settings(settings)
 
 
 def _write_settings_file(settings_path, all_settings) -> bool:
@@ -488,39 +468,10 @@ def get_provider_api_key(provider: str) -> str:
     return ""
 
 
-def get_api_key() -> str:
-    """Get API key from settings or environment variable."""
-    settings = get_api_settings()
-    api_key = settings.get("api_key", "")
-
-    if not api_key:
-        api_key = get_provider_api_key(settings.get("provider", ""))
-
-    return api_key.strip()
-
-
-def get_base_url() -> str:
-    """Get base URL for API."""
-    settings = get_api_settings()
-    return settings.get("base_url", "").strip().rstrip("/")
-
-
 def get_model() -> str:
     """Get chat model name."""
     settings = get_api_settings()
     return settings.get("text_model", settings.get("model", "")).strip()
-
-
-def get_image_model() -> str:
-    """Get image generation model name."""
-    settings = get_api_settings()
-    model = settings.get("image_model", "").strip()
-    provider = settings.get("provider", DEFAULT_PROVIDER)
-    if model and (provider != "openai" or _looks_like_image_model(model)):
-        return model
-    if provider == "openai":
-        return "gpt-image-2"
-    return ""
 
 
 def _looks_like_image_model(model: str) -> bool:
@@ -612,46 +563,7 @@ def _metadata_mentions(value: str, *needles: str) -> bool:
     return any(needle in value for needle in needles)
 
 
-def get_temperature() -> float:
-    """Get temperature setting."""
-    settings = get_api_settings()
-    return float(settings.get("temperature", 0.3))
-
-
-def get_top_p() -> float:
-    """Get top_p setting."""
-    settings = get_api_settings()
-    return float(settings.get("top_p", 0.9))
-
-
-def get_max_tokens() -> int:
-    """Get max tokens setting."""
-    settings = get_api_settings()
-    return int(settings.get("max_tokens", 4096))
-
-
 def get_provider() -> str:
     """Get the LLM provider key."""
     settings = get_api_settings()
     return settings.get("provider", DEFAULT_PROVIDER)
-
-
-def get_available_providers() -> list[str]:
-    """Get list of providers that have saved settings."""
-    settings_path = _get_settings_path()
-    if not settings_path.is_file():
-        return list(DEFAULT_PROVIDER_SETTINGS.keys())
-
-    try:
-        with open(settings_path, encoding="utf-8") as f:
-            data = json.load(f)
-            if isinstance(data, dict):
-                # Return providers that have settings plus the selected one
-                providers = set(data.keys()) - {"selected_provider"}
-                selected = data.get("selected_provider", DEFAULT_PROVIDER)
-                providers.add(selected)
-                return list(providers)
-    except Exception:
-        pass
-
-    return list(DEFAULT_PROVIDER_SETTINGS.keys())

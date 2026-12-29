@@ -85,12 +85,9 @@ the consumers stop re-implementing them:
   rather than inferred: a parameter pinned at its bound is a fact about the fit,
   where a large drawn amplitude is only a symptom.
 
-The Qt side is `chisurf/gui/widgets/decay_panel.py` (`DecayPanel`) and the
-`decay_panel` AutoForm section, so a `view.json` gets the whole two-panel view —
-residuals above, decay below, x-linked — in one line. The burst-wise wizard and
-the region-wise tool draw the same picture from the same rules; the burst suite
-passing against the shared implementation is what says the extraction changed
-nothing.
+The picture with the residuals above and the decay below is `chisurf.emtk.residual_plot.ResidualPlot`. The
+region-wise tool draws it in the custom section `decay_panel` of its form
+(`chisurf/plugins/microscopy/region_mle/gui/app.py`), the burst-wise tool in its result dock.
 
 The plugin-scaffolding layer (`gui/tool.py`, `gui/view_model.py`, `api/`, `cli/`)
 of the two imaging tools is still largely duplicated; a shared `AutoFormMleTool`

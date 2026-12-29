@@ -1,4 +1,4 @@
-"""The Lifecycle panel of the native MMFDB Admin (ported from the Qt ``LifecycleView`` tests).
+"""The Lifecycle panel of the native MMFDB Admin.
 
 Load the definitions, show an entity's state and history, drive a transition and surface an
 illegal jump -- typed and pressed through the emtk Driver over a seeded temporary MMFDB.

@@ -1,70 +1,8 @@
 from __future__ import annotations
 
-import subprocess
-import sys
-import time
 from unittest.mock import patch
 
-from chisurf.server.startup import (
-    rpc_config_from_settings,
-    rpc_is_available,
-    terminate_and_collect_stderr,
-)
-
-
-def test_terminate_and_collect_stderr_does_not_block_live_process():
-    proc = subprocess.Popen(
-        [
-            sys.executable,
-            "-c",
-            "import sys, time; sys.stderr.write('server failed' + chr(10)); "
-            "sys.stderr.flush(); print('ready', flush=True); time.sleep(30)",
-        ],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
-    try:
-        assert proc.stdout is not None
-        # Observe readiness instead of racing interpreter startup under load.
-        assert proc.stdout.readline().strip() == b"ready"
-        assert proc.poll() is None
-        stderr = terminate_and_collect_stderr(proc, timeout=1.0)
-        assert "server failed" in stderr
-        assert proc.poll() is not None
-    finally:
-        if proc.poll() is None:
-            proc.kill()
-            proc.communicate(timeout=5.0)
-
-
-def test_terminate_and_collect_stderr_is_bounded():
-    proc = subprocess.Popen(
-        [
-            sys.executable,
-            "-c",
-            "import sys; sys.stderr.write('x' * 100)",
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
-    )
-
-    proc.wait(timeout=5.0)
-    stderr = terminate_and_collect_stderr(proc, limit=10, timeout=1.0)
-
-    assert stderr == "x" * 10
-
-
-def test_rpc_config_from_settings_returns_defaults():
-    config = rpc_config_from_settings("agent")
-    assert config["chisurf"]["host"] == "127.0.0.1"
-    assert config["chisurf"]["cmd_port"] == 8765
-    assert config["chisurf"]["pub_port"] == 8766
-    assert config["editor"]["cmd_port"] == 8775
-
-
-def test_rpc_config_from_settings_mmfdb_namespace():
-    config = rpc_config_from_settings("mmfdb")
-    assert config["chisurf"]["host"] == "127.0.0.1"
+from chisurf.server.startup import rpc_is_available
 
 
 def test_rpc_is_available_returns_false_for_unreachable():
@@ -128,75 +66,6 @@ def test_sync_current_fit_uid_from_chisurf_current_fit():
     with patch.dict("sys.modules", {"chisurf": mock_cs}):
         startup_mod.sync_current_fit_uid_from_live_chisurf(state)
     assert state.current_fit_uid == "fit-gui-1"
-
-
-def test_ensure_embedded_chisurf_rpc_server_returns_false_for_unreachable():
-    from chisurf.server.startup import ensure_embedded_chisurf_rpc_server
-
-    for port in (18765, 18766):
-        available = ensure_embedded_chisurf_rpc_server(
-            "127.0.0.1",
-            port,
-            port + 1,
-            timeout_s=0.5,
-            state=None,
-        )
-        assert available is False
-
-
-def test_ensure_embedded_chisurf_rpc_server_returns_true_when_available():
-    import json
-    import socket
-    import threading
-
-    import zmq
-
-    from chisurf.server.startup import ensure_embedded_chisurf_rpc_server
-
-    def _find_free_port() -> int:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            s.bind(("", 0))
-            return s.getsockname()[1]
-
-    cmd = _find_free_port()
-    pub = _find_free_port()
-    ctx = zmq.Context()
-    ready = threading.Event()
-    stop = threading.Event()
-
-    def _serve():
-        # A ZMQ socket must be created, used and closed on its owning thread.
-        rep = ctx.socket(zmq.REP)
-        try:
-            rep.bind(f"tcp://127.0.0.1:{cmd}")
-            ready.set()
-            while not stop.is_set():
-                if not rep.poll(50, zmq.POLLIN):
-                    continue
-                msg = rep.recv_string()
-                parsed = json.loads(msg)
-                reply = {"jsonrpc": "2.0", "result": {"ok": True}, "id": parsed.get("id", 1)}
-                rep.send_string(json.dumps(reply))
-        finally:
-            rep.close(linger=0)
-
-    thread = threading.Thread(target=_serve, daemon=True)
-    thread.start()
-    try:
-        assert ready.wait(5.0)
-        available = ensure_embedded_chisurf_rpc_server(
-            "127.0.0.1",
-            cmd,
-            pub,
-            timeout_s=2.0,
-            state=None,
-        )
-        assert available is True
-    finally:
-        stop.set()
-        thread.join(timeout=5.0)
-        assert not thread.is_alive()
-        ctx.term()
 
 
 def test_sync_current_fit_uid_from_list_selected():
