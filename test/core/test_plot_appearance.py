@@ -86,33 +86,3 @@ def test_no_setting_key_or_value_names_pyqtgraph():
 
     walk(yaml.safe_load(PACKAGED.read_text(encoding="utf-8")), ())
     assert not found, found
-
-
-def test_an_old_settings_file_loads_without_the_retired_plot_keys(tmp_path):
-    """A user file written before the cleanup opens without error and loses only the dead keys."""
-    from chisurf.core.settings.settings_utils import get_chisurf_settings
-
-    user = tmp_path / "settings_chisurf.yaml"
-    user.write_text(
-        yaml.safe_dump(
-            {
-                "gui": {
-                    "plot": {
-                        "backend": "pyqtgraph",
-                        "hideTitle": False,
-                        "pyqtgraph_config": {"antialias": True, "background": "w"},
-                        "line_width": 3.5,
-                        "colors": {"inactive_transparency": 0.2, "model": "#123456"},
-                    }
-                }
-            }
-        ),
-        encoding="utf-8",
-    )
-    plot = get_chisurf_settings(user)["gui"]["plot"]
-    assert not {"backend", "hideTitle", "pyqtgraph_config"} & set(plot)
-    assert plot["line_width"] == 3.5 and plot["colors"]["model"] == "#123456"
-    # 0.2 was the shipped value while nothing read it: the file held the old default.
-    assert plot["colors"]["inactive_transparency"] == 0.4
-    rewritten = yaml.safe_load(user.read_text(encoding="utf-8"))["gui"]["plot"]
-    assert "pyqtgraph_config" not in rewritten and "backend" not in rewritten

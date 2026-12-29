@@ -1,13 +1,6 @@
 """Settings-module and plugin-entrypoint tests for AI/LLM configuration.
 
-The widget-level tests that used to live here drove the pre-AutoForm dialog
-(``provider_combo``/``base_url_input``/``chat_model_combo``) and the retired
-``chisurf.plugins.ai_settings.plugin`` module, so they had been failing to even
-import since the AutoForm port. The current widget/model behaviour is covered by
-``chisurf/plugins/ai_settings/test/test_widgets.py``; what is unique here — the
-settings file round-trip and the plugin entrypoints — is kept and brought up to
-the canonical provider keys (``mistral``/``local``/``openai``, with the
-``*_api``/``local_llm`` spellings now legacy aliases).
+The page itself is covered by ``chisurf/plugins/ai_settings/test``.
 """
 
 import json
@@ -36,15 +29,14 @@ class TestAISettingsModule:
         known = {key for key, *_ in ai_settings.PROVIDERS.values()}
         assert ai_settings.get_provider() in known
 
-    def test_legacy_provider_keys_normalize(self):
-        """Settings written with the old ``*_api`` spellings still resolve."""
-        assert ai_settings.normalize_provider_key("mistral_api") == "mistral"
-        assert ai_settings.normalize_provider_key("openai_api") == "openai"
-        assert ai_settings.normalize_provider_key("local_llm") == "local"
-
-    def test_get_base_url_returns_string(self):
-        """Test that get_base_url returns a string."""
-        assert isinstance(ai_settings.get_base_url(), str)
+    def test_an_unknown_stored_provider_gives_the_default_one(self, tmp_path):
+        """A settings file naming a provider ChiSurf does not know opens with the default."""
+        path = tmp_path / "ai_api_settings.json"
+        path.write_text(json.dumps({"selected_provider": "no_such", "no_such": {"api_key": "k"}}))
+        with patch.object(ai_settings, "_get_settings_path", return_value=path):
+            settings = ai_settings.get_api_settings()
+        assert settings["provider"] == ai_settings.DEFAULT_PROVIDER
+        assert settings["base_url"]
 
     def test_get_model_returns_string(self):
         """Test that get_model returns a string."""
@@ -84,12 +76,13 @@ class TestAISettingsSaveLoad:
             test_file = pathlib.Path(tmpdir) / "ai_api_settings.json"
 
             test_settings = {
-                "provider": "mistral",
                 "base_url": "https://api.mistral.ai/v1",
                 "model": "mistral-small-latest",
                 "api_key": "test-mistral-key",
             }
-            test_file.write_text(json.dumps(test_settings))
+            test_file.write_text(
+                json.dumps({"selected_provider": "mistral", "mistral": test_settings})
+            )
 
             with patch.object(ai_settings, "_get_settings_path", return_value=test_file):
                 loaded = ai_settings.get_api_settings()

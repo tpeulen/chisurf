@@ -5,6 +5,7 @@ import json
 import logging
 import pathlib
 import shutil
+from collections.abc import Callable
 
 import numpy as np
 import yaml
@@ -74,122 +75,12 @@ def prune_defaults(values, defaults):
     return out
 
 
-#: Settings whose shipped default changed, with the values it used to have. A
-#: user file holding one of those was, as far as anyone can tell, holding the
-#: old default -- files were seeded with a full copy of the defaults until
-#: 26.1 -- so the value is dropped and the new default applies.
-FORMER_DEFAULTS: dict[tuple, tuple] = {
-    # Shipped as 0.2 while nothing read it; the plots drew the other fits of a
-    # group at a hard-coded 0.4, which is the look the setting now keeps.
-    ("gui", "plot", "colors", "inactive_transparency"): (0.2,),
-    # 0.35 was ignored (the grid drew at the theme's strength); 0.3 is that strength.
-    ("gui", "plot", "grid_alpha"): (0.35,),
-}
-
-#: Settings that no longer exist. A user file still holding one is cleaned on load,
-#: so a value that does nothing cannot sit in the file looking as if it did.
-#: ``gui.plot``: the renderer choice (emtk is the only one), the options of the
-#: removed pyqtgraph renderer, and a "hide titles" switch no plot ever read. The other ``gui``
-#: keys belonged to the removed Qt window; the code editor keeps its look in its own settings.
-RETIRED_KEYS: tuple[tuple, ...] = (
-    ("gui", "plot", "backend"),
-    ("gui", "plot", "pyqtgraph_config"),
-    ("gui", "plot", "hideTitle"),
-    ("gui", "application_font_size"),
-    ("gui", "table"),
-    ("gui", "fit_models"),
-    ("gui", "fit_progress_close_delay_ms"),
-    ("gui", "dock_tab_colors"),
-    ("gui", "memory_widget_update_interval_ms"),
-    ("gui", "collapsible_box"),
-    ("gui", "ribbon"),
-    ("gui", "dev_mode"),
-    ("gui", "editor", "caret_line_background_color"),
-    ("gui", "editor", "caret_line_visible"),
-    ("gui", "editor", "color_scheme"),
-    ("gui", "editor", "default_color"),
-    ("gui", "editor", "font_family"),
-    ("gui", "editor", "font_size"),
-    ("gui", "editor", "language"),
-    ("gui", "editor", "line_numbers_visible"),
-    ("gui", "editor", "margins_background_color"),
-    ("gui", "editor", "marker_background_color"),
-    ("gui", "editor", "paper_color"),
-)
-
-
-def _parent(mapping: dict, path: tuple) -> dict | None:
-    """The mapping holding the last key of *path*, or ``None``."""
-    parent: object = mapping
-    for key in path[:-1]:
-        parent = parent.get(key) if isinstance(parent, dict) else None
-    return parent if isinstance(parent, dict) else None
-
-
-def _drop_former_defaults(user: dict) -> dict:
-    """Remove the values :data:`FORMER_DEFAULTS` lists, and the :data:`RETIRED_KEYS`, from a user mapping."""
-    for path, former in FORMER_DEFAULTS.items():
-        parent = _parent(user, path)
-        if parent is not None and parent.get(path[-1]) in former:
-            del parent[path[-1]]
-    for path in RETIRED_KEYS:
-        parent = _parent(user, path)
-        if parent is not None:
-            parent.pop(path[-1], None)
-    return user
-
-
-def _migrate_plugin_addresses(settings: dict) -> dict:
-    """Move stored menu-address preferences to the current spectroscopy hierarchy."""
-
-    def address(value):
-        if not isinstance(value, str):
-            return value
-        for old, new in (
-            ("Imaging:", "Spectroscopy:Imaging:"),
-            ("Spectroscopy:Fluorescence Correlation Spectroscopy:", "Spectroscopy:Correlation:"),
-            ("Spectroscopy:Fluorescence decay:", "Spectroscopy:Decay:"),
-        ):
-            if value.startswith(old):
-                return new + value[len(old) :]
-        return value
-
-    def keyed(mapping):
-        if not isinstance(mapping, dict):
-            return mapping
-        result = dict(mapping)
-        for key in mapping:
-            current = address(key)
-            if current != key:
-                result.setdefault(current, result[key])
-                del result[key]
-        return result
-
-    plugins = settings.get("plugins")
-    if not isinstance(plugins, dict):
-        return settings
-    for key in ("disabled_plugins", "toolbar_plugins"):
-        if isinstance(plugins.get(key), list):
-            plugins[key] = [address(value) for value in plugins[key]]
-    if "plugin_order" in plugins:
-        plugins["plugin_order"] = keyed(plugins["plugin_order"])
-    statefulness = plugins.get("statefulness")
-    if isinstance(statefulness, dict) and "per_plugin" in statefulness:
-        statefulness["per_plugin"] = keyed(statefulness["per_plugin"])
-    return settings
-
-
 def get_chisurf_settings(setting_file: pathlib.Path, use_source_folder: bool = False) -> dict:
     """Return a settings file's content: packaged defaults, overlaid by the user's.
 
-    The packaged (source) settings are deep-merged *underneath* the user file,
-    so the user file needs to hold only what the user changed -- and it is not
-    seeded any more. A file seeded by an older ChiSurf holds a copy of every
-    default of its day, which froze each of them as if chosen; on load such a
-    file is migrated once: values equal to the current defaults, or to a
-    former default (:data:`FORMER_DEFAULTS`), are removed and the file is
-    rewritten with what remains. Pass ``use_source_folder=True`` to read the
-    packaged defaults directly.
+    The packaged settings are deep-merged *underneath* the user file, so that file needs to
+    hold only what the user changed. It is read and never written here: a key that nothing
+    reads does nothing, and a file that cannot be read gives the defaults.
 
     Parameters
     ----------
@@ -217,50 +108,34 @@ def get_chisurf_settings(setting_file: pathlib.Path, use_source_folder: bool = F
         return _read(original_settings)
     defaults = _read(original_settings)
     user = _read(setting_file)
-    if not (isinstance(defaults, dict) and isinstance(user, dict)):
-        return user if user else defaults
-    if setting_file.name == "settings_chisurf.yaml":
-        migrated = prune_defaults(
-            _drop_former_defaults(_migrate_plugin_addresses(copy.deepcopy(user))), defaults
-        )
-        if migrated != user:
-            try:
-                with open(setting_file, "w", encoding="utf-8") as fh:
-                    yaml.safe_dump(migrated, fh, default_flow_style=False, sort_keys=False)
-            except OSError:
-                logging.getLogger(__name__).warning(
-                    "could not rewrite %s without its copied defaults", setting_file
-                )
-            user = migrated
+    if not isinstance(user, dict):
+        return defaults
     return _deep_merge(defaults, user)
 
 
+#: The settings files a user edits in their own folder. ``settings_chisurf.yaml`` is not among
+#: them: it is read as defaults overlaid by the user's file, and a copy would pin every default
+#: of this release (see :func:`get_chisurf_settings`).
+USER_COPIES = ("anisotropy_corrections.json", "settings_colors.yaml")
+
+
 def copy_settings_to_user_folder():
-    """Copies all settings files from the package directory to the user folder,
-    ensuring that existing files are not overwritten.
-    """
+    """Put the files of :data:`USER_COPIES` into the user's folder where they are missing."""
     package_path = pathlib.Path(__file__).parent
     user_settings_path = get_path("settings")
     user_settings_path.mkdir(parents=True, exist_ok=True)
 
-    for file in package_path.iterdir():
-        if not file.is_file():
-            continue
-        # The main settings file is not copied: it is read as defaults overlaid by
-        # the user's file, and a copy would pin every default of this release (see
-        # get_chisurf_settings).
-        if file.name == "settings_chisurf.yaml":
-            continue
-        destination_file = user_settings_path / file.name
+    for name in USER_COPIES:
+        destination_file = user_settings_path / name
         if not destination_file.exists():  # Avoid overwriting existing files
-            shutil.copyfile(file, destination_file)
+            shutil.copyfile(package_path / name, destination_file)
 
     # Also copy style files
     copy_styles_to_user_folder()
 
 
-#: SHA-256 of the style sheets earlier versions put into the user's folder. A file that is one of
-#: them was never edited and is replaced; from now on :data:`SHIPPED_STYLES` remembers them.
+#: SHA-256 of the style sheets of the releases that kept no :data:`SHIPPED_STYLES`. A file that is
+#: one of them was never edited, and is replaced like one the record names.
 FORMER_STYLES = frozenset(
     {
         "a474c5d5d631a0ca3526c83a7f0566f997ba323bd500cfb3cb333149bbc97b56",  # dark.css
@@ -340,25 +215,57 @@ def copy_styles_to_user_folder():
             pass
 
 
+def _change_user_settings(change: Callable[[dict], None]) -> bool:
+    """Let *change* edit the content of the user's ``settings_chisurf.yaml`` and write it back.
+
+    The one writer of that file. It writes the user's file, not the packaged defaults inside
+    the installed package, and only what the user's file holds: dumping the live settings would
+    pin every default of this release. A file that cannot be read is kept beside the new one as
+    ``settings_chisurf.yaml.unreadable``.
+
+    Returns
+    -------
+    bool
+        True when the file was written.
+    """
+    settings_file = get_path("settings") / "settings_chisurf.yaml"
+    unreadable = object()
+    try:
+        data = (
+            safe_open_file(
+                file_path=settings_file,
+                processor=_safe_load,
+                default_value=unreadable,
+                error_message=f"Error opening settings file {settings_file}",
+            )
+            if settings_file.is_file()
+            else {}
+        )
+        if data is unreadable:
+            shutil.copyfile(settings_file, f"{settings_file}.unreadable")
+        if not isinstance(data, dict):
+            data = {}
+        change(data)
+        settings_file.parent.mkdir(parents=True, exist_ok=True)
+        with open(settings_file, "w", encoding="utf-8") as fh:
+            yaml.safe_dump(data, fh, default_flow_style=False, sort_keys=False)
+        return True
+    except Exception:
+        logging.getLogger(__name__).exception("Could not write %s", settings_file)
+        return False
+
+
+def _section(data: dict, *path: str) -> dict:
+    """The mapping at *path* in *data*, made when it is missing."""
+    for key in path:
+        if not isinstance(data.get(key), dict):
+            data[key] = {}
+        data = data[key]
+    return data
+
+
 def update_settings_section(section: str, values: dict) -> bool:
     """Merge *values* into one top-level section of the user's settings file.
-
-    The one place that writes ``settings_chisurf.yaml`` for a caller that owns a
-    single section. Three things it gets right that hand-rolled writers in the
-    tree did not:
-
-    **It writes the user's file**, ``get_path('settings')/settings_chisurf.yaml``
-    -- not the packaged defaults inside the installed package. Settings are
-    loaded as *packaged defaults deep-merged with the user file, user wins*, so
-    a write into the package directory is silently discarded on the next start
-    (and may not even be writable on a pip/conda install).
-
-    **It merges rather than dumps the whole tree.** Dumping the live
-    ``cs_settings`` bakes every merged default into the user file and destroys
-    the explanatory comments in it.
-
-    **It uses ``safe_dump``**, so a stray non-plain object cannot write
-    python-specific YAML tags that later fail to load.
 
     Parameters
     ----------
@@ -375,35 +282,8 @@ def update_settings_section(section: str, values: dict) -> bool:
         True when the file was written.
 
     """
-    settings_file = get_path("settings") / "settings_chisurf.yaml"
-    try:
-        # No user file yet is the normal first write, not an error to report.
-        data = (
-            safe_open_file(
-                file_path=settings_file,
-                processor=_safe_load,
-                default_value={},
-                error_message=f"Error opening settings file {settings_file}",
-            )
-            if settings_file.is_file()
-            else {}
-        )
-        if not isinstance(data, dict):
-            data = {}
-        block = data.get(section)
-        if not isinstance(block, dict):
-            block = {}
-        block.update(copy.deepcopy(values))
-        data[section] = block
-        settings_file.parent.mkdir(parents=True, exist_ok=True)
-        with open(settings_file, "w", encoding="utf-8") as fh:
-            yaml.safe_dump(data, fh, default_flow_style=False, sort_keys=False)
-        return True
-    except Exception:
-        logging.getLogger(__name__).exception(
-            "Could not write section %r to %s", section, settings_file
-        )
-        return False
+    values = copy.deepcopy(values)
+    return _change_user_settings(lambda data: _section(data, section).update(values))
 
 
 def build_fret_rda_axis(
@@ -455,30 +335,14 @@ def set_fret_rda_axis(
     ``rda_max``, ``rda_resolution`` and optionally ``rda_scale`` ("log" or
     "lin") and are used to build the distance grid for FRET-related models.
     """
-    try:
-        settings_file = get_path("settings") / "settings_chisurf.yaml"
-        data = safe_open_file(
-            file_path=settings_file,
-            processor=_safe_load,
-            default_value={},
-            error_message=f"Error opening settings file {settings_file}",
-        )
-        if not isinstance(data, dict):
-            data = {}
-        fret_cfg = data.get("fret")
-        if not isinstance(fret_cfg, dict):
-            fret_cfg = {}
-            data["fret"] = fret_cfg
-        fret_cfg["rda_min"] = float(rda_min)
-        fret_cfg["rda_max"] = float(rda_max)
-        fret_cfg["rda_resolution"] = int(rda_resolution)
-        if rda_scale is not None:
-            fret_cfg["rda_scale"] = str(rda_scale)
-        with open(settings_file, "w", encoding="utf-8") as fh:
-            yaml.safe_dump(data, fh, default_flow_style=False)
-        return True
-    except Exception:
-        return False
+    values: dict = {
+        "rda_min": float(rda_min),
+        "rda_max": float(rda_max),
+        "rda_resolution": int(rda_resolution),
+    }
+    if rda_scale is not None:
+        values["rda_scale"] = str(rda_scale)
+    return update_settings_section("fret", values)
 
 
 def apply_fret_rda_axis(
@@ -544,52 +408,13 @@ def set_optimization_settings(
     bool
         Whether the file was written.
     """
-    try:
-        settings_file = get_path("settings") / "settings_chisurf.yaml"
-        data = safe_open_file(
-            file_path=settings_file,
-            processor=_safe_load,
-            default_value={},
-            error_message=f"Error opening settings file {settings_file}",
-        )
-        if not isinstance(data, dict):
-            data = {}
-        optimization = data.get("optimization")
-        if not isinstance(optimization, dict):
-            optimization = {}
-            data["optimization"] = optimization
+
+    def change(data: dict) -> None:
         for key, values in (("sampling", sampling), ("leastsq", leastsq), ("mcts", mcts)):
-            if not values:
-                continue
-            section = optimization.get(key)
-            if not isinstance(section, dict):
-                section = {}
-                optimization[key] = section
-            section.update(values)
-        with open(settings_file, "w", encoding="utf-8") as fh:
-            yaml.safe_dump(data, fh, default_flow_style=False)
-        return True
-    except Exception:
-        return False
+            if values:
+                _section(data, "optimization", key).update(values)
 
-
-def set_check_experiment_config_updates_on_startup(check_updates: bool) -> bool:
-    try:
-        settings_file = get_path("settings") / "settings_chisurf.yaml"
-        data = safe_open_file(
-            file_path=settings_file,
-            processor=_safe_load,
-            default_value={},
-            error_message=f"Error opening settings file {settings_file}",
-        )
-        if not isinstance(data, dict):
-            data = {}
-        data["check_experiment_config_updates_on_startup"] = bool(check_updates)
-        with open(settings_file, "w", encoding="utf-8") as fh:
-            yaml.safe_dump(data, fh, default_flow_style=False)
-        return True
-    except Exception:
-        return False
+    return _change_user_settings(change)
 
 
 def set_mmfdb_login_settings(mmfdb_settings: dict) -> bool:
@@ -606,26 +431,7 @@ def set_mmfdb_login_settings(mmfdb_settings: dict) -> bool:
     bool
         ``True`` when the settings file was written successfully.
     """
-    try:
-        settings_file = get_path("settings") / "settings_chisurf.yaml"
-        data = safe_open_file(
-            file_path=settings_file,
-            processor=_safe_load,
-            default_value={},
-            error_message=f"Error opening settings file {settings_file}",
-        )
-        if not isinstance(data, dict):
-            data = {}
-        mmfdb_cfg = data.get("mmfdb")
-        if not isinstance(mmfdb_cfg, dict):
-            mmfdb_cfg = {}
-            data["mmfdb"] = mmfdb_cfg
-        mmfdb_cfg.update(mmfdb_settings)
-        with open(settings_file, "w", encoding="utf-8") as fh:
-            yaml.safe_dump(data, fh, default_flow_style=False)
-        return True
-    except Exception:
-        return False
+    return update_settings_section("mmfdb", mmfdb_settings)
 
 
 def set_data_loading_settings(data_loading_settings: dict) -> bool:
@@ -648,37 +454,12 @@ def set_data_loading_settings(data_loading_settings: dict) -> bool:
     bool
         ``True`` when the settings file was written successfully.
     """
-    try:
-        settings_file = get_path("settings") / "settings_chisurf.yaml"
-        data = safe_open_file(
-            file_path=settings_file,
-            processor=_safe_load,
-            default_value={},
-            error_message=f"Error opening settings file {settings_file}",
-        )
-        if not isinstance(data, dict):
-            data = {}
-        section = data.get("data_loading")
-        if not isinstance(section, dict):
-            section = {}
-            data["data_loading"] = section
-        section.update(data_loading_settings)
-        with open(settings_file, "w", encoding="utf-8") as fh:
-            yaml.safe_dump(data, fh, default_flow_style=False)
-        # Reflect the change in the live settings dict.
-        try:
-            import chisurf.core.settings as _cs_settings
-
-            live = _cs_settings.cs_settings.get("data_loading")
-            if not isinstance(live, dict):
-                live = {}
-                _cs_settings.cs_settings["data_loading"] = live
-            live.update(data_loading_settings)
-        except Exception:
-            pass
-        return True
-    except Exception:
+    if not update_settings_section("data_loading", data_loading_settings):
         return False
+    import chisurf.core.settings as _cs_settings
+
+    _section(_cs_settings.cs_settings, "data_loading").update(data_loading_settings)
+    return True
 
 
 def set_gui_setting(key: str, value) -> bool:
@@ -687,46 +468,13 @@ def set_gui_setting(key: str, value) -> bool:
     The user's file holds only what they changed, over the packaged defaults, so it is
     created empty when missing. Returns True when the value was saved.
     """
-    try:
-        settings_file = get_path("settings") / "settings_chisurf.yaml"
-
-        # Create an empty settings file if it doesn't exist: it holds only what
-        # the user changed, over the packaged defaults.
-        if not settings_file.is_file():
-            settings_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(settings_file, "w", encoding="utf-8") as fh:
-                yaml.safe_dump({}, fh)
-
-        data = safe_open_file(
-            file_path=settings_file,
-            processor=_safe_load,
-            default_value={},
-            error_message=f"Error opening settings file {settings_file}",
-        )
-        if not isinstance(data, dict):
-            data = {}
-
-        # Ensure gui section exists *and is the one attached to ``data``* — a
-        # ``data.get('gui', {})`` default is an orphan dict, so the write would be
-        # silently dropped for a settings file that has no ``gui:`` section yet.
-        gui_cfg = data.get("gui")
-        if not isinstance(gui_cfg, dict):
-            gui_cfg = {}
-        data["gui"] = gui_cfg
-
-        gui_cfg[key] = value
-        with open(settings_file, "w", encoding="utf-8") as fh:
-            yaml.safe_dump(data, fh, default_flow_style=False)
-        # The in-memory settings follow, so a window made later in this process starts alike.
-        try:
-            from chisurf.core.settings import cs_settings
-
-            cs_settings.setdefault("gui", {})[key] = value
-        except Exception:
-            pass
-        return True
-    except Exception:
+    if not update_settings_section("gui", {key: value}):
         return False
+    # The running settings follow, so a window made later in this process starts alike.
+    from chisurf.core.settings import cs_settings
+
+    _section(cs_settings, "gui")[key] = value
+    return True
 
 
 def set_use_ribbon_interface(use_ribbon: bool) -> bool:
@@ -753,53 +501,14 @@ def set_language(code: str) -> bool:
     ----------
     code
         Two-letter locale code (e.g. ``"en"``, ``"de"``). The change takes effect
-        on the next GUI start, when the ``QTranslator`` is installed.
+        on the next start of the window.
 
     Returns
     -------
     bool
         True if the setting was saved successfully, False otherwise.
     """
-    try:
-        settings_file = get_path("settings") / "settings_chisurf.yaml"
-
-        # Create an empty settings file if it doesn't exist: it holds only what
-        # the user changed, over the packaged defaults.
-        if not settings_file.is_file():
-            settings_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(settings_file, "w", encoding="utf-8") as fh:
-                yaml.safe_dump({}, fh)
-
-        data = safe_open_file(
-            file_path=settings_file,
-            processor=_safe_load,
-            default_value={},
-            error_message=f"Error opening settings file {settings_file}",
-        )
-        if not isinstance(data, dict):
-            data = {}
-
-        # See the note in :func:`set_use_ribbon`: the section has to be attached
-        # to ``data`` before it is written, or the language never persists.
-        gui_cfg = data.get("gui")
-        if not isinstance(gui_cfg, dict):
-            gui_cfg = {}
-        data["gui"] = gui_cfg
-
-        gui_cfg["language"] = str(code).strip() or "en"
-        with open(settings_file, "w", encoding="utf-8") as fh:
-            yaml.safe_dump(data, fh, default_flow_style=False)
-
-        # Update the in-memory settings so a subsequent get_locale() is consistent.
-        try:
-            from chisurf.core.settings import cs_settings
-
-            cs_settings.setdefault("gui", {})["language"] = gui_cfg["language"]
-        except Exception:
-            pass
-        return True
-    except Exception:
-        return False
+    return set_gui_setting("language", str(code).strip() or "en")
 
 
 def set_acquisition_settings(acquisition_settings: dict) -> bool:
@@ -819,40 +528,4 @@ def set_acquisition_settings(acquisition_settings: dict) -> bool:
     bool
         ``True`` when the settings file was written successfully.
     """
-    try:
-        settings_file = get_path("settings") / "settings_chisurf.yaml"
-        data = safe_open_file(
-            file_path=settings_file,
-            processor=_safe_load,
-            default_value={},
-            error_message=f"Error opening settings file {settings_file}",
-        )
-        if not isinstance(data, dict):
-            data = {}
-
-        # Ensure the gui section exists and is attached to ``data`` (see
-        # :func:`set_use_ribbon`).
-        gui_cfg = data.get("gui")
-        if not isinstance(gui_cfg, dict):
-            gui_cfg = {}
-        data["gui"] = gui_cfg
-
-        gui_cfg["acquisition"] = acquisition_settings
-
-        with open(settings_file, "w", encoding="utf-8") as fh:
-            yaml.safe_dump(data, fh, default_flow_style=False)
-
-        # Also update the in-memory dicts so the change is immediate
-        try:
-            import chisurf.core.settings as _cs
-
-            # gui is the same object as cs_settings['gui'], so updating one
-            # updates both.  Use direct assignment to ensure the dict reference
-            # is preserved.
-            _cs.gui["acquisition"] = acquisition_settings
-        except Exception:
-            pass
-
-        return True
-    except Exception:
-        return False
+    return set_gui_setting("acquisition", acquisition_settings)

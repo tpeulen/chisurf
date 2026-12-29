@@ -269,13 +269,6 @@ distribution plots, protein MC plots, the photon-filter wizard).
   Grid (`show_grid`, `grid_spacing`, `grid_line_width`, `grid_opacity`) and `node_size` of the node graphs
   (Global View, the light path, the provenance inspector, the node editor).
 
-Retired keys -- `backend` (emtk is the only renderer), `pyqtgraph_config` (the
-options of the removed pyqtgraph renderer) and `hideTitle` (read by no plot) --
-are removed from a user's settings file when it is loaded, as are the keys of `gui` that
-belonged to the earlier Qt window: `application_font_size` (use `fonts`), `table`, `fit_models`,
-`dock_tab_colors`, `fit_progress_close_delay_ms`, `memory_widget_update_interval_ms`,
-`collapsible_box`, `ribbon`, `dev_mode` and the fonts and colours of `editor`.
-
 ---
 
 (settings-threads)=

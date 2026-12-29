@@ -70,15 +70,6 @@ _object_store_root = _object_store.get("root") if isinstance(_object_store, dict
 if _object_store_root:
     os.environ["MMFDB_OBJECT_STORE_ROOT"] = str(_object_store_root)
 
-anisotropy = dict()
-anisotropy_data = safe_open_file(
-    file_path=get_path("chisurf") / "settings" / "anisotropy_corrections.json",
-    processor=json.load,
-    default_value={},
-    error_message="Error opening anisotropy corrections file",
-)
-anisotropy.update(anisotropy_data)
-
 verbose = False
 # Sections of settings_chisurf.yaml, rebound to the loaded values just below.
 gui: dict = dict()
@@ -90,11 +81,6 @@ locals().update(cs_settings)
 
 # ZMQ server is always auto-started — no setting required.
 gui.update(cs_settings.setdefault("gui", {}))
-
-
-def is_dev_mode() -> bool:
-    """Whether experimental mode is on (``enable_experimental``)."""
-    return bool(cs_settings.get("enable_experimental", False))
 
 
 # Open color settings file
@@ -130,7 +116,7 @@ def describe_parameter(name, owner=None, registry_id=None):
     surfaced in a fitting widget and one surfaced in an AutoForm field agree:
 
     1. An explicit ``registry_id`` (e.g. ``"rics.D"``) wins, checked against the
-       scoped ``by_qualified_id`` index first, then the legacy bare-name one.
+       scoped ``by_qualified_id`` index first, then the bare names.
     2. A class-scoped ``"<owner>.<name>"`` qualified id, so two unrelated
        classes reusing the same bare name never cross-contaminate.
     3. A non-ambiguous bare ``name`` (or a non-ambiguous entry listing ``name``

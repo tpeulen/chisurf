@@ -106,8 +106,7 @@ def test_no_setting_or_ui_string_names_pyqtgraph():
     A setting that names pyqtgraph is a control that changes nothing -- Settings ▸ Plots
     showed a "pyqtgraph Configuration" section and a renderer choice with one option for
     as long as the keys were in ``settings_chisurf.yaml``. Shipped settings, view specs,
-    guided tours and help pages are checked; the retired keys live on only in the
-    migration that removes them from old settings files (``settings_utils.RETIRED_KEYS``).
+    guided tours and help pages are checked.
     """
     import yaml
 

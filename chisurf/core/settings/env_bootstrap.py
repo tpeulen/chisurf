@@ -36,7 +36,7 @@ def _first_existing(paths: Iterable[pathlib.Path]) -> pathlib.Path | None:
 
 def _get_approot() -> pathlib.Path:
     # 1) Explicit override via env var
-    env = os.environ.get("CHISURF_APPROOT") or os.environ.get("NAPARI_APPROOT")
+    env = os.environ.get("CHISURF_APPROOT")
     if env:
         p = pathlib.Path(env)
         if p.is_dir():
@@ -210,7 +210,6 @@ def _apply_thread_env_from_settings() -> None:
         from .settings_utils import get_chisurf_settings
 
         settings_dir = get_path("settings")
-        # YAML source (existing behavior)
         settings_file = settings_dir / "settings_chisurf.yaml"
         cs_settings = get_chisurf_settings(settings_file, use_source_folder=False)
         yaml_threads = cs_settings.get("threads", {}) if isinstance(cs_settings, dict) else {}
