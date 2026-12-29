@@ -767,6 +767,10 @@ names development versions, no released version had the error.
 - **Burst folders keep their analyses on the way out and back.** An imported folder could not be written again
   ("ambiguous"), because every table came in as a lifetime fit. Each table is now taken in as what it is (lifetimes,
   BVA, 2CDE, H2MM, burst FCS, fusion), and the detectors and micro-time windows of `Info/analysis.json` come with it.
+  Bursts that an analysis skipped keep their place: the column *Burst Index* says which burst a row belongs to.
+- **Burst folders written from containers of the acquisition or of the AI agent** had a `.bur` without the zero rows of
+  the format, beside tables with them. A program that joins them by position gave a burst the BVA, 2CDE or
+  lifetime of another one. Export such folders again; the containers are right.
 - **Burst folders of several photon files:** the bursts of the second file and the following were read from the photons
   of the first file. Import such folders again.
 - **`Info/*.mti`** of a burst folder gives the length of the measurement in ms, as ndXplorer reads it; it was written

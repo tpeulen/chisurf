@@ -119,6 +119,8 @@ These formats hold less than the container:
   `.pto`. The folder holds bare numbers.
 - **Missing values.** A zero in a companion is the export's "skipped". The
   container holds the real NaN, so a true zero and a skipped burst look the same.
+  The import leaves a row of zeros out, and the column `Burst Index` of the table
+  says which burst each remaining row belongs to.
 - **Text columns.** Non-numeric columns are left out of companions.
 - **Run history.** Repeated runs of one analysis collapse to the most recent.
 - **Unregistered analyses.** They get no companion, only the text dump.

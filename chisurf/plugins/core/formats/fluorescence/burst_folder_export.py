@@ -223,7 +223,8 @@ def _files_of(store, table: str, stem: str) -> list[tuple[str, str, np.ndarray |
 
 
 def _write_bur(folder: pathlib.Path, stem: str, store, rows: np.ndarray | None) -> pathlib.Path:
-    """Write the burst rows as ``bi4_bur/<stem>.bur``: ``2N + 1`` rows, the data on the odd ones."""
+    """Write the burst rows as ``bi4_bur/<stem>.bur``: ``2N + 1`` rows, the data on the odd ones,
+    and a last column without name and values, which gives the format its tab at the end of a line."""
     from chisurf.core.datastore import column_names, store_from_arrays, write_csv_table
 
     columns = {}
@@ -234,6 +235,7 @@ def _write_bur(folder: pathlib.Path, stem: str, store, rows: np.ndarray | None) 
         column = np.full(2 * len(values) + 1, "0" if text else 0, object if text else values.dtype)
         column[1::2] = values
         columns[name] = column
+    columns[""] = np.full(len(column), "", object)
     out = folder / "bi4_bur" / f"{valid_file_name(stem)}.bur"
     out.parent.mkdir(parents=True, exist_ok=True)
     write_csv_table(out, store_from_arrays(columns))
@@ -396,6 +398,7 @@ def export_burst_folder(
     A zero in a companion is the export sentinel for "skipped"; the container
     still holds the real NaN.
     """
+    from chisurf.core.datastore import row_count
     from chisurf.plugins.core.formats.analysis_path import (
         export_tree,
         split_artifact_name,
@@ -440,7 +443,12 @@ def export_burst_folder(
                 "parents": list(m.parents(obj.uid)),
             }
             if _is_burst_table(name, operation):
-                entry["store"] = deinterleave_bursts(m.get_store(obj.uid))
+                stored = m.get_store(obj.uid)
+                entry["store"] = deinterleave_bursts(stored)
+                # Unpacked above as it is stored: a `.bur` with the rows of its companions?
+                entry["written"] = table.endswith(".bur") and (
+                    row_count(stored) == 2 * row_count(entry["store"]) + 1
+                )
                 entry["settings"] = m.provenance(obj.uid)["settings"]
                 entry["files"] = _files_of(entry["store"], table, path.stem)
                 bursts.append(entry)
@@ -458,13 +466,13 @@ def export_burst_folder(
                 results.append(entry)
 
     # -- the burst tables and what they were read from -----------------------------
-    from chisurf.core.datastore import row_count
-
     for entry in bursts:
         folder = target / valid_file_name(entry["run"] or path.stem)
-        if not entry["table"].endswith(".bur"):
+        if not entry["written"]:
             for stem, _name, rows in entry["files"]:
-                written.append(_write_bur(folder, stem, entry["store"], rows))
+                bur = _write_bur(folder, stem, entry["store"], rows)
+                if bur not in written:
+                    written.append(bur)
         written += _write_info(folder, path, members, entry)
 
     # -- place every result on its burst grid ------------------------------------

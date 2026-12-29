@@ -124,8 +124,9 @@ def write_container(
     written = write_burst_artifact(
         source,
         df,
-        # Named and laid out as the `.bur` of a burst folder (one zero row between the
-        # bursts): the burst folder export writes the table as it is.
+        # Named as the `.bur` of a burst folder, and stored with the rows it was given. A
+        # search gives the rows of that file (a zero row before each burst); the export adds
+        # them to a table that has one row per burst.
         name=bur_artifact_name(run, Path(source).stem),
         deinterleave=False,
         artifact_kind="burst_table",

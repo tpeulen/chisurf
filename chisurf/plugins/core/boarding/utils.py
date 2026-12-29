@@ -61,8 +61,8 @@ def mmfdb_info() -> dict:
     """Return ``{'connected': bool, 'path': str}`` for the metadata database.
 
     The MMFDB is the authoritative store for detector/FCS setups (and more); when
-    it is reachable, the legacy JSON files are expected to be absent, so their
-    absence must not be reported as an error.
+    it is reachable, the JSON files that hold them without it are expected to be
+    absent, so their absence must not be reported as an error.
     """
     path = ""
     try:
@@ -86,8 +86,8 @@ def mmfdb_info() -> dict:
 def detector_setups_summary() -> dict:
     """Return ``{'count', 'store', 'detail'}`` for detector setups (read-only).
 
-    Prefers MMFDB (the authoritative store) and falls back to the legacy JSON
-    file, counting quietly without triggering the file-missing warning dialog or
+    Prefers MMFDB (the authoritative store) and falls back to the JSON file that
+    is used without it, counting quietly without triggering the file-missing warning dialog or
     any migration side effect.
     """
     try:

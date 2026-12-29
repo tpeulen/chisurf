@@ -159,6 +159,10 @@ header of nothing. `is_sentinel_file_reference` in
 place that recognises those cells, and `load_tttrs_for_dataframe` skips them, so
 the mapping it returns holds real measurements only (RF-563).
 
+The import (`burst_folder_import._burst_numbers`) takes the places of the bursts from the `.bur` and
+leaves out the zero rows of a companion at those places. The table then declares its row key, `Burst Index`
+(`source_row_column`), so an imported container can be exported again and no burst is shifted.
+
 # Table discovery and missing results
 
 The shared reader of burst folders (BVA, 2CDE) selects canonical `.bur` files and companions

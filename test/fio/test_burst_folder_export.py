@@ -347,6 +347,46 @@ def test_the_way_out_and_back_gives_the_same_folder(exported, tmp_path: Path):
             np.testing.assert_array_equal(first[column], second[column])
 
 
+def test_skipped_bursts_keep_their_place_on_the_way_out_and_back(exported, tmp_path: Path):
+    """An analysis that skipped bursts comes back with fewer rows and says which bursts they are."""
+    from chisurf.plugins.core.formats.burst_folders.api import import_folder
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    container = tmp_path / exported[0].name
+    shutil.copy(exported[0], container)
+    cde = np.linspace(8.0, 40.0, 12)
+    cde[[0, 5, 11]] = np.nan
+    write_burst_artifact(
+        container,
+        store_from_arrays({"FRET-2CDE": cde}),
+        name="burstwise/2cde",
+        artifact_kind="burst_table",
+        operation_type="burst_2cde",
+        derived_from="burstwise/bursts",
+    )
+    out = tmp_path / "out"
+    export_burst_folder(container, out)
+    shutil.copy(exported[0].with_name("bs_demo.spc"), out / "bs_demo.spc")
+    (imported,) = import_folder(out / "burstwise", {"out_dir": str(tmp_path / "back")}).containers
+    with Measurement.open(imported, writable=False) as m:
+        (uid,) = (obj.uid for obj in m.artifacts() if obj.name.endswith("/2cde"))
+        table = m.get_store(uid)
+        assert numeric_column(table, "Burst Index").tolist() == [1, 2, 3, 4, 6, 7, 8, 9, 10]
+        assert m.provenance(uid)["source_row_column"] == "Burst Index"
+    export_burst_folder(imported, tmp_path / "again")
+    # the burst table has the rows of its companions: a reader joins them by position
+    for table in ("bi4_bur/bs_demo.bur", "2c4/bs_demo.2c4", "bv4/bs_demo.bv4"):
+        lines = (out / "burstwise" / table).read_text().splitlines()
+        assert len(lines) == 1 + (2 * 12 + 1), table
+        assert lines[0].endswith("\t"), table
+    first, second = (
+        read_companion(p / "burstwise" / "2c4" / "bs_demo.2c4") for p in (out, tmp_path / "again")
+    )
+    assert first[0] == second[0] == ["FRET-2CDE"]
+    np.testing.assert_array_equal(first[1], second[1])
+    assert first[1][[0, 5, 11], 0].tolist() == [0.0, 0.0, 0.0]
+
+
 def test_an_imported_measurement_of_two_files_reads_each_burst_from_its_own_photons(
     exported, tmp_path: Path
 ):

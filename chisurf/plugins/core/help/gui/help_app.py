@@ -2392,7 +2392,9 @@ class HelpGui:
                 im.indent(12.0)
                 im.dummy(0.0, 6.0)
                 push_text_style("body", bold=True, zoom=zoom)
-                im.text_colored(adm_color, adm_title)
+                im.text_colored(
+                    readable(adm_color, LEAST_FOR_TEXT, tuple(_style.CODE_BG)[:3]), adm_title
+                )
                 pop_text_style()
                 self._draw_rich(block.text, f"adm{idx}")
                 im.dummy(0.0, 8.0)
