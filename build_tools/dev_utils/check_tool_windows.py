@@ -1,7 +1,7 @@
-"""Isolated native-factory checks; these are runtime evidence, not parity proof.
+"""Open the window of every plugin in a process of its own and draw it once.
 
 Run with the environment that supplies the plugin's scientific dependencies:
-pixi run -e test python build_tools/dev_utils/emtk_migration/check_native.py --report /tmp/native-checks.json
+pixi run -e test python build_tools/dev_utils/check_tool_windows.py --report /tmp/tool-windows.json
 """
 
 from __future__ import annotations
@@ -14,14 +14,14 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--factory", help="Check one factory in the current subprocess")
-    parser.add_argument("--report", type=Path, default=Path("/tmp/chisurf-native-checks.json"))
+    parser.add_argument("--report", type=Path, default=Path("/tmp/chisurf-tool-windows.json"))
     parser.add_argument("--screenshots", type=Path)
     parser.add_argument("--timeout", type=float, default=60)
     args = parser.parse_args()
@@ -44,7 +44,7 @@ def main() -> int:
     if args.screenshots:
         args.screenshots.mkdir(parents=True, exist_ok=True)
     font_cache = Path(os.environ.get("MPLCONFIGDIR") or
-                      Path(tempfile.gettempdir()) / "chisurf-emtk-native-font-cache")
+                      Path(tempfile.gettempdir()) / "chisurf-emtk-font-cache")
     font_cache.mkdir(parents=True, exist_ok=True)
     for manifest in sorted((ROOT / "chisurf" / "plugins").rglob("manifest.json")):
         data = json.loads(manifest.read_text())
@@ -55,13 +55,7 @@ def main() -> int:
         spec = data.get("entrypoints", {}).get("emtk")
         record = {"id": data["id"], "manifest": str(manifest.relative_to(ROOT))}
         if not spec:
-            record.update(
-                status="pending"
-                if data.get("entrypoints", {}).get("gui")
-                or data.get("entrypoints", {}).get("script")
-                else "non_gui",
-                reason="No declared native factory",
-            )
+            record.update(status="non_gui", reason="The plugin has no window")
             results.append(record)
             continue
         with tempfile.TemporaryDirectory(prefix="chisurf-native-check-") as temp:
@@ -82,7 +76,7 @@ def main() -> int:
                 if process.stderr:
                     record["diagnostics"] = process.stderr[-4000:]
                 if not process.stdout.strip():
-                    raise ValueError(f"Native process exited without a result ({process.returncode})")
+                    raise ValueError(f"The process ended without a result ({process.returncode})")
                 parsed = json.loads(process.stdout.strip().splitlines()[-1])
                 record.update(parsed)
             except (subprocess.TimeoutExpired, ValueError, IndexError) as error:
@@ -93,7 +87,7 @@ def main() -> int:
     args.report.write_text(json.dumps({"checks": results}, indent=2) + "\n")
     counts = {
         status: sum(row["status"] == status for row in results)
-        for status in ("pass", "fail", "pending", "non_gui")
+        for status in ("pass", "fail", "non_gui")
     }
     print(json.dumps(counts))
     return int(bool(counts["fail"]))

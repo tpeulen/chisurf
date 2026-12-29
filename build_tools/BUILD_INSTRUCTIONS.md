@@ -47,7 +47,7 @@ pipeline on every platform; only the final wrap differs:
    package*, then pip-install the extras the recipe does not bundle:
    emtk and imp-bff at the versions of `pixi.lock`, and the local `modules/*`
    (ndxplorer, chimol, mmfdb, and `tttrlib`, which is compiled here).
-3. `strip_bloat()` — slim the env: drop unused Qt5 modules, remove build tools,
+3. `strip_bloat()` — slim the env: remove build tools,
    dependency test suites, headers, `pip`/`wheel`, `__pycache__`; trim ChiSurf's
    own test data, bundled examples and structural-potential source artifacts; and
    gzip the bundled mmCIF dictionaries (`.dic` → `.dic.gz`, read transparently at

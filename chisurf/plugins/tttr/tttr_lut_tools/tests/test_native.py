@@ -125,7 +125,7 @@ def test_actual_factory_is_qt_free(tmp_path):
     result = subprocess.run(
         [
             sys.executable,
-            "build_tools/dev_utils/emtk_migration/check_native.py",
+            "build_tools/dev_utils/check_tool_windows.py",
             "--factory",
             "chisurf.plugins.tttr.tttr_lut_tools.gui.app:create_app",
         ],

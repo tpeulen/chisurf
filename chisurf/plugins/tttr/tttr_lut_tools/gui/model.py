@@ -1,4 +1,4 @@
-"""Qt-free model behind the native LUT Tools window.
+"""Model behind the native LUT Tools window.
 
 :class:`LutToolModel` is the one object the ``lut_tools.view.json`` spec
 reads and writes. It wraps :class:`~.controller.LutWorkspace` (which holds the

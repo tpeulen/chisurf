@@ -1,4 +1,4 @@
-"""Standalone, Qt-free native LUT computation and detector settings workspace.
+"""Standalone, native LUT computation and detector settings workspace.
 
 The form (header, files, tab 1 parameters, tab 2 assignment, status) is the view spec
 ``lut_tools.view.json`` drawn by :func:`emtk.view_form.draw_sections` over
