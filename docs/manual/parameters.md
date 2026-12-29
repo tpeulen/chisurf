@@ -22,7 +22,7 @@ of a row, with the links.
 | *Value* | Double-click to type a new value. |
 | *Fixed* | Click to toggle. A fixed parameter keeps its value during fitting and sampling. |
 | *Lo*, *Hi*, *Bounds* | The allowed range; it applies while *Bounds* is ticked. Double-click a bound to type it. |
-| *Error* | One standard deviation, from the curvature of χ² at the optimum of the last fit. After a **Smart scan** of the parameter: half the width of its 68 % interval ({doc}`parameter_scan`). Empty for a parameter that sits on a bound. |
+| *Error* | One standard deviation, from the curvature of χ² at the optimum of the last fit. After a **Smart scan** of the parameter: half the width of its 68 % interval ({doc}`parameter_scan`). *N/A* before the first fit and for a parameter that sits on a bound. |
 | *Prior* | What is known about the parameter besides its bounds. |
 
 The last column, *Prior*, says what the fit believes about the parameter besides
