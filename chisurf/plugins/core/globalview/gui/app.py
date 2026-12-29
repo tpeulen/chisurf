@@ -2,7 +2,7 @@
 
 The :class:`.surface.GlobalViewSurface` asks its host for a file to save or open, a
 warning, the help modal, the guided tour, a refresh when a fit changes, and where the
-dock layout is kept. This app answers them in emtk, so the surface works without Qt.
+dock layout is kept. This app answers them.
 
 File choices are frame-driven here (an in-app :class:`emtk.file_dialog.FileDialog`)
 while the model asks synchronously. The ask hook opens the dialog and answers

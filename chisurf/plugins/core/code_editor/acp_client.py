@@ -2,7 +2,7 @@
 
 This module provides a pure-Python JSON-RPC 2.0 client over stdio subprocesses or
 in-memory transports that connects ChiSurf's Code Editor and AI Assistant to any
-ACP-compliant agent server with zero Qt dependencies.
+ACP-compliant agent server.
 
 See: https://agentclientprotocol.com
 """
@@ -47,10 +47,7 @@ def _child_environment() -> dict[str, str]:
 
 
 class Signal:
-    """A pure-Python signal matching Qt Signal semantics (.connect(), .disconnect(), .emit()).
-
-    Allows components to observe ACP events without requiring PyQt5 or PySide.
-    """
+    """An event other components can observe: ``connect``, ``disconnect``, ``emit``."""
 
     def __init__(self, *arg_types: type) -> None:
         self.arg_types = arg_types
@@ -78,10 +75,7 @@ class Signal:
 
 
 class AcpClient:
-    """Client for the Agent Client Protocol (ACP) over stdio or in-memory transport.
-
-    Pure-Python implementation with zero Qt dependencies.
-    """
+    """Client for the Agent Client Protocol (ACP) over stdio or in-memory transport."""
 
     def __init__(
         self,

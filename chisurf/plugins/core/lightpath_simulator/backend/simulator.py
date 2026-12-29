@@ -1,4 +1,4 @@
-"""Headless optical path simulator — no Qt dependency."""
+"""Headless optical path simulator."""
 
 from __future__ import annotations
 

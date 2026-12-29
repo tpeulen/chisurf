@@ -49,7 +49,7 @@ AUTO_CHECK_DELAY = 0.6
 
 
 class UpdaterApp(RestsWhenIdle, ImApp):
-    """Check for updates and install one without a Qt host."""
+    """Check for updates and install one."""
 
     window_title = "ChiSurf Updater"
 
@@ -64,8 +64,7 @@ class UpdaterApp(RestsWhenIdle, ImApp):
         self.job = SnapshotJob(self.model)
         self.model.runner = self.start_job
         #: Start the check that runs when the window opens:
-        #: ``auto_check_delay`` seconds after the first frame, so that a window only drawn (a screenshot, a
-        #: proof that no Qt is imported) never reaches for the network.
+        #: ``auto_check_delay`` seconds after the first frame, so that a window only drawn (a screenshot) never reaches for the network.
         self.auto_check = auto_check
         self.auto_check_delay = float(auto_check_delay)
         self._first_frame: float | None = None

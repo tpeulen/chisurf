@@ -1,4 +1,4 @@
-"""Native notebook cells and persistent ChiSurf shell, without Qt or Jupyter."""
+"""Native notebook cells and persistent ChiSurf shell."""
 
 from __future__ import annotations
 

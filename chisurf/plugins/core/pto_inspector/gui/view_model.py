@@ -2,8 +2,7 @@
 
 Holds the open container, the current selection, and the sources the view spec
 names — the artifact list, the provenance graph, the selected payload as a table
-or a curve, and the prose that says how it was made. No Qt import, so the whole
-thing is testable headlessly and the same object drives the CLI's output.
+or a curve, and the prose that says how it was made. The same object drives the CLI's output.
 
 The one piece of behaviour worth naming is the **jump to the tool**. A container
 records the *operation* that produced a result, never the program that ran it;

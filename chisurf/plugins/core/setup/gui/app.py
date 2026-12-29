@@ -45,7 +45,7 @@ SIDEBAR_WIDTH = 200.0
 
 
 def _default_rail_width(width: float) -> float:
-    """200 px like the Qt list; narrower windows give the hosted panel the room (the longest label
+    """200 px; narrower windows give the hosted panel the room (the longest label
     needs ~140 px), plus the rows' icon slot."""
     left = SIDEBAR_WIDTH if width >= 1100 else (180.0 if width >= 900 else 152.0)
     return left + im.selectable_icon_width()
@@ -107,7 +107,7 @@ class ConfigurationApp(ImApp):
         self.status = "Language set to " + dict(LANGUAGES)[code] + "; Save keeps it."
 
     def draw_language(self):
-        """The Qt editor's language selector: display name shown, locale code stored."""
+        """The language selector: display name shown, locale code stored."""
         codes = [c for c, _ in LANGUAGES]
         im.align_text_to_frame_padding()
         im.text_unformatted("Language:")

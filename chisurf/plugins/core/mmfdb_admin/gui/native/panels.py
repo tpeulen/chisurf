@@ -46,7 +46,7 @@ def database_type_label(status: dict) -> str:
 
 
 def overview_text(client: Any, status: dict, samples: list[dict]) -> str:
-    """The Overview report: connection, counts and quality warnings (the Qt text, verbatim)."""
+    """The Overview report: connection, counts and quality warnings."""
     parts = [
         "=== MMFDB Connection ===",
         "",

@@ -1,6 +1,6 @@
 """Export analysis results (tables) and their measurement into one ``.pto`` container.
 
-The other writers of this plugin start from other software's files (curves, legacy burst
+The other writers of this plugin start from other software's files (curves, burst
 folders). This one starts from results that already exist as tables -- a burst table a script
 wrote as CSV, a column mapping in memory -- and writes them into a container with what makes
 them reproducible: the dictionary terms of each table (artifact kind, operation type, row

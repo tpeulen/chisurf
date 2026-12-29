@@ -5,7 +5,7 @@ snapshotting the template's parameters and restoring them before every run so
 each item starts from the same initial guess, then collecting the per-parameter
 results; the template gets its own data, range and parameters back at the end. This module is deliberately GUI-free: the GUI wizard and the CLI both
 drive :func:`run_batch`, and the pure helpers (queue building, parameter
-snapshot/restore, CSV/DOCX/ZIP export) are unit-tested without a running Qt
+snapshot/restore, CSV/DOCX/ZIP export) are unit-tested without a running
 application.
 
 The template fit is chosen (and pre-optimised) by the user in ChiSurf; the

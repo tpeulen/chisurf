@@ -31,7 +31,7 @@ def restore_payload(payload):
 def restore_fit_windows(payload):
     """Reopen the restored fits' windows after a restore.
 
-    ``load_project_payload`` here skips window creation (it must run without Qt); inside
+    ``load_project_payload`` here skips window creation; inside
     ChiSurf the main window then opens each fit's window, and without one this is a no-op.
     """
     from chisurf.macros.core_fit import restore_gui_from_fits
@@ -222,7 +222,7 @@ class ProjectBrowserModel:
         return project, staged
 
     def _publish_current(self, result, project, staged, version_id=None):
-        """Adopt prevalidated identity and synchronize legacy GUI fields."""
+        """Adopt the checked identity in the document and in the shell."""
         document = getattr(self.context, "_project_document", None)
         if document is not None and staged is not None:
             document.adopt(staged)

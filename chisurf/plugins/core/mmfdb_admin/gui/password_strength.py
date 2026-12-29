@@ -1,7 +1,6 @@
 """Password strength: the score and the missing requirements an MMFDB password dialog shows (GUI-free).
 
-Shared by the Qt ``PasswordChangeDialog`` and the native admin's password dialog, so
-both grade a password, and refuse a weak administrator password, the same way.
+The password dialog grades a password and refuses a weak administrator password.
 """
 
 from __future__ import annotations

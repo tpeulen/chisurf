@@ -1,7 +1,6 @@
 """Compact average-power UI, the µW request gesture and post-measurement warnings.
 
-The legacy pulse-conditioned panel is not used by Record. Manual entries below are the
-objective meter reading paired with the diode reading, per laser.
+Manual entries are the objective meter reading paired with the diode reading, per laser.
 
 Two ways to reach a power exist, and only one of them may switch light on:
 

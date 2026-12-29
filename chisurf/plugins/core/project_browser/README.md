@@ -38,7 +38,7 @@ objects where available and processed-data JSON artifacts.
 
 ## GUI Behavior
 
-The window (`gui/app.py`, the retired Qt `ProjectBrowserTool`'s replacement) lists
+The window (`gui/app.py`) lists
 project groups with child version rows. Selecting a project restores the latest
 version; selecting a child restores that exact version. It uses the same RPC client. Database and archive I/O runs outside the render thread; current-session
 serialization and restoration uses `chisurf.emtk.project` on the main thread.
@@ -66,18 +66,10 @@ The plugin-local tests cover:
 - artifact and fit-parameter browsing for a version with sample data and a local fit;
 - manage-permission enforcement for deleting project versions;
 - in-process RPC registration through `ServiceDispatcher` and `InProcessClient`;
-- headless Qt construction of the project tree with sample project/version data;
-- headless Qt construction using the real in-process ChiSurf services against a
-  temporary MMFDB seeded with a CSV-backed sample project;
-- headless Qt restore of a selected version into a patched ChiSurf context, verifying
-  project payload load and active project metadata updates;
-- headless Qt delete confirmation and collision-remapped `.csp` import actions.
 - native save/version ancestry, latest/exact restore, real archive export and
   collision-remapped import, inspection and deletion against a temporary MMFDB;
 - native error handling, cancellation before mutation, preference restoration,
-  actual right-click overlay menu, file/confirmation dialogs and help under a hard
-  Qt import blocker.
+  actual right-click overlay menu, file/confirmation dialogs and help.
 
-Qt references are in `okf/plugins/emtk-references/core__project_browser.png` and its
-metadata. Native populated, save, delete and collision-preview screenshots are in
+Native populated, save, delete and collision-preview screenshots are in
 `test/renders/`.

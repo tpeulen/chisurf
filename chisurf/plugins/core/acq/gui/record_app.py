@@ -1533,7 +1533,7 @@ class RecordModel(
         ``""`` with no such device.
 
         Prefer the driver's declared single-acquisition limit. Current pqusb advertises
-        100 hours; legacy builds without that capability used a one-hour fallback. Neither
+        100 hours; for a build without that capability one hour is assumed. Neither
         finite timer is represented as unlimited, and no timestamp-resetting restarts are
         silently used to extend a recording.
         """

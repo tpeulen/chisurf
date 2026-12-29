@@ -10,7 +10,6 @@ Definition tool (:class:`~chisurf.plugins.core.setup_channel_definition.gui.app.
 and the FCS channel-pair editor of the Setup: FCS Definitions tool
 (:class:`~chisurf.plugins.fcs.fcs_channel_preset.gui.app.PresetApp`). Both are hosted, not
 copied: the same models, stores and dialogs. All state is in :class:`~.model.BoardingModel`.
-Nothing here imports Qt.
 """
 
 from __future__ import annotations

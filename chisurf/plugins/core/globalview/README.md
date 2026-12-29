@@ -36,7 +36,7 @@ Integration surfaces:
 
 - Python API: `chisurf.plugins.core.globalview.api`
 - GUI: the emtk app `chisurf.plugins.core.globalview.gui.app:make_app` (four docks:
-  Network, Parameters, Selection, View); the Qt `GraphWizard` host is retired
+  Network, Parameters, Selection, View)
 - Canonical RPC methods:
   - `globalview.graph.build` - Build parameter relationship graph
   - `globalview.parameters.list` - List all parameters across fits

@@ -1,8 +1,7 @@
 """Finding probes that are probably the same component (GUI-free).
 
 The curation of the fluorophore / optical-component table groups entries that a
-name-similarity and spectral-maximum likelihood ratio calls duplicates. Shared by
-the Qt ``DuplicateFinderThread`` and the native admin's Find duplicates.
+name-similarity and spectral-maximum likelihood ratio calls duplicates.
 """
 
 from __future__ import annotations

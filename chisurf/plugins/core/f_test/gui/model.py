@@ -4,10 +4,9 @@ import math
 from pathlib import Path
 from typing import Any
 
-from chisurf.core.dataspec import load_view_spec
 from chisurf.core.math.statistics import chi2_max, f_test_chi2r, f_test_confidence
 
-#: Edited attr -> the recompute method it triggers (mirrors the legacy slots).
+#: Edited attr -> the recompute method it triggers.
 _CONF_ATTRS = frozenset({"chi2_2", "n1", "n2"})
 _CHI2_2_ATTRS = frozenset({"chi2_1", "conf_level"})
 _CHI2_MAX_ATTRS = frozenset({"chi2_min", "npars", "dof", "conf_level_2"})

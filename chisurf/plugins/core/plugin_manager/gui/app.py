@@ -42,7 +42,7 @@ DEPENDENCY_TABLE = "dependency_rows"
 
 
 class PluginManagerApp(RestsWhenIdle, ImApp):
-    """Browse, configure, install and remove plugins without a Qt host."""
+    """Browse, configure, install and remove plugins."""
 
     window_title = "ChiSurf Plugin Manager"
 

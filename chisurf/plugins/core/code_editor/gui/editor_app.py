@@ -70,9 +70,6 @@ if TYPE_CHECKING:
 
 # EMTK's default 8 pt chrome is too small for the editor's dense desktop
 # workspace. Keep text-zoom preferences relative to this readable baseline.
-# 1.4 compensated for the old Qt-host DPI bug that rendered emtk text at the
-# wrong size on some platforms; with fonts now pixel-exact at the emtk level
-# the extra scale double-applied and made the whole UI too large.
 CODE_EDITOR_UI_SCALE = 1.0
 
 
@@ -3327,7 +3324,7 @@ def make_editor_app(project_root: str | None = None) -> CodeEditorApp:
 
 
 def main() -> None:
-    """Run Code Editor directly via pure EMTK without Qt."""
+    """Open the editor on its own."""
     from emtk.native import main as emtk_main
 
     emtk_main(

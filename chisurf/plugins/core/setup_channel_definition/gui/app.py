@@ -5,7 +5,7 @@ One window holding the shared editor
 Detectors, LUT handling, Optical Setup) under a thin strip with the host's Guide and Help buttons. The editor,
 its Setup row (:class:`~chisurf.emtk.channel_setup_bar.SetupToolbar`), its tables and its floating windows are the
 shared widget's; this app hosts it, opens the last used setup when it starts, remembers which sections are open and
-adds the plugin's Help window and guided tour. Nothing here imports Qt.
+adds the plugin's Help window and guided tour.
 """
 
 from __future__ import annotations

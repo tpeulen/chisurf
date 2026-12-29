@@ -1,9 +1,8 @@
 """Per-entity extras of the native entity panel (GUI-free).
 
-What the Qt ``sample_database`` tool offered besides plain CRUD, as model methods behind
-the ``x_`` sources and actions declared in ``gui/entity_extras.view.json``: the
+Model methods behind the ``x_`` sources and actions declared in ``gui/entity_extras.view.json``: the
 experiment's linked-data sub-table, Validate setup, Restore / Delete of an archived
-project version, and the row helpers of the old right-click menu (copy, tick).
+project version, and the row helpers of the right-click menu (copy, tick).
 """
 
 from __future__ import annotations

@@ -17,8 +17,8 @@ gives back genuine progress *and* transfer speed for that case:
    and the original path is returned unchanged -- no needless copy.
 
 The staged copy is **ephemeral**: :func:`staged_source` deletes it once the
-caller is done. Because there is no Qt dependency here, this is usable from the
-headless server/CLI as well as the GUI.
+caller is done. It is usable from the server and
+the command line as well as from the window.
 
 Examples
 --------
@@ -161,8 +161,7 @@ DEFAULTS = {
     "enabled": True,
     # Opening a vendor photon file produces the measurement's container, which
     # is what makes `.pto` the format ChiSurf works in rather than one it can
-    # also write. Off means a vendor file is read where it lies and results go
-    # to the legacy layouts.
+    # also write. Off means a vendor file is read where it lies.
     "import_to_container": True,
     "min_size": DEFAULT_MIN_SIZE,
     "threshold_mbps": DEFAULT_THRESHOLD_MBPS,
@@ -480,7 +479,7 @@ def open_tttr(
     routine : str or int, optional
         ``tttrlib`` container type. **Prefer ``None``**: the library identifies
         the container from the file, so guessing one from an extension is
-        unnecessary and gets it wrong. Legacy and misspelled names are resolved
+        unnecessary and gets it wrong. Ambiguous and misspelled names are resolved
         by :func:`resolve_container_type` rather than reaching ``tttrlib``,
         which answers an unknown type with an empty object rather than an error.
     channel_luts : dict, optional
@@ -1071,7 +1070,7 @@ def resolve_container_type(routine=None):
     ----------
     routine : str or int, optional
         Requested container type. ``None``, empty, or an unrecognised name
-        yields ``None`` (auto-detect); a known legacy alias is translated.
+        yields ``None`` (auto-detect); a known other name of a type is translated.
 
     Returns
     -------

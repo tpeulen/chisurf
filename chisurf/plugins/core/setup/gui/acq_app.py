@@ -1,8 +1,8 @@
 """The Acquisition destination of the Settings hub, native emtk (GUI-free).
 
-Parity target: the Qt ``AcquisitionSettingsWidget`` of the hub -- the standard output folder, the chunk size, the
+The standard output folder, the chunk size, the
 real-time pacing switch, the active device type and, for the simulator, its parameters. Every edit is stored at once
-under ``gui.acquisition`` (as the Qt panel does on each change) through
+under ``gui.acquisition`` through
 :func:`chisurf.core.settings.settings_utils.set_acquisition_settings`. The form is the spec
 ``acq_settings.view.json`` drawn by :func:`emtk.view_form.draw_sections`.
 
@@ -60,12 +60,12 @@ _FOCUS = {"focus_w0": 0, "focus_z0": 1}
 
 
 def simulation_defaults() -> dict[str, Any]:
-    """The parameters the Qt simulator dialog writes for a fresh form (a data file, checked against Qt by a test)."""
+    """The parameters of a fresh simulator form (a data file)."""
     return json.loads((HERE / "acq_sim_defaults.json").read_text(encoding="utf-8"))
 
 
 class AcquisitionSettingsModel:
-    """State of the Acquisition destination; every change is persisted like the Qt panel does."""
+    """State of the Acquisition destination; every change is stored at once."""
 
     def __init__(self, config: dict | None = None, persist=None) -> None:
         if config is None:
@@ -130,7 +130,7 @@ class AcquisitionSettingsModel:
             self.save()
 
     def browse_output(self) -> None:
-        """Ask the app for the folder chooser (the Qt ``...`` button)."""
+        """Ask the app for the folder chooser (the ``...`` button)."""
         self.request = "output"
 
     # -- simulator parameters ------------------------------------------------------------------------------------ #

@@ -231,7 +231,7 @@ class ProjectBrowserApp(ImApp):
         self.tour.notify_used("versions")
 
     def open_context_menu(self, record, position):
-        """The Qt-less tree's right-click menu: restore, inspect, export, delete (a project row offers the first two)."""
+        """The right-click menu: restore, inspect, export, delete (a project row offers the first two)."""
         project = not record.get("parent_id")
         entries = [
             ("Open / Restore", "Restore this selection.", self.panel.open),

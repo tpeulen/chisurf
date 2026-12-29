@@ -5,8 +5,7 @@ computed from it (see :mod:`chisurf.plugins.core.formats.pto`), and several phot
 plots (a time trace, a per-photon delta-time diagnostic) were sized for a
 single vendor file, one at a time. Merging several files into one container,
 or simply opening a long acquisition, hands the same plot millions of points
-at once -- Qt has to lay out and repaint every one of them, which is where
-the lag is, not in the data itself.
+at once, and every one of them has to be drawn.
 
 :func:`thin_for_plot` is the one place that decimation happens, so every
 caller gets the same, tested behaviour rather than reinventing a stride or a
@@ -28,8 +27,7 @@ __all__ = ["thin_for_plot", "per_curve_budget"]
 #: Sized against the screen rather than against the data: a plot is on the order
 #: of a thousand pixels wide, so this is already ~100 samples per pixel — far
 #: past the point where another point can change what is drawn, and min/max-per-
-#: bin means the extrema survive anyway. The earlier 1.5 M was 1000× the
-#: display's resolution, and Qt laid out and repainted every one of them.
+#: bin means the extrema survive anyway.
 DEFAULT_MAX_POINTS = 150_000
 
 
@@ -42,7 +40,7 @@ def per_curve_budget(total: int, n_curves: int, *, minimum: int = MIN_CURVE_POIN
     """Split a **per-plot** point budget across the curves sharing that plot.
 
     The budget is a property of the widget, not of a call to it: what makes a
-    plot slow is the number of points Qt has to lay out and repaint in it,
+    plot slow is the number of points to draw in it,
     summed over everything drawn there. Passing the whole budget to each
     :func:`thin_for_plot` call is therefore not a budget at all -- a panel
     drawing an all-photon and a selected-photon layer per file, over four
