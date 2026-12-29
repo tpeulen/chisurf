@@ -88,7 +88,6 @@
             "type": "toggle",
             "attr": "show_id",
             "label": "Show ID",
-            "call": "columns_changed",
             "weight": 0,
             "description": "Show or hide the ID column (the project or version identifier). Undecided, it shows when the list is wide enough."
           },
@@ -96,7 +95,6 @@
             "type": "toggle",
             "attr": "show_status",
             "label": "Show status",
-            "call": "columns_changed",
             "weight": 0,
             "description": "Show or hide the Status column (the state of a version's last operation). Undecided, it shows when the list is wide enough."
           }
