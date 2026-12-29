@@ -300,9 +300,10 @@ REFIT = {
 
 @pytest.mark.slow
 def test_the_refit_on_todays_geometry(golden):
-    result = st.Analysis(profile=False, workers=WORKERS).run("all")
+    result = st.Analysis(profile=False, workers=WORKERS).run("all").to_dict()
+    off = []  # all of them: the run takes hours
     for label, (stage, block) in VIEWS.items():
-        numbers = result.to_dict()["stages"][stage]["numbers"]["blocks"][block]
+        numbers = result["stages"][stage]["numbers"]["blocks"][block]
         scale = numbers["estimates"]["scale"]
         got = (
             scale["value"],
@@ -313,5 +314,6 @@ def test_the_refit_on_todays_geometry(golden):
             numbers["worst"][0][0],
         )
         ref = REFIT[label]
-        assert np.allclose(got[:4], ref[:4], rtol=1e-3), (label, got, ref)
-        assert got[4:] == ref[4:], (label, got, ref)
+        if not np.allclose(got[:4], ref[:4], rtol=1e-3) or got[4:] != ref[4:]:
+            off.append(f"{label}: {got}, not {ref}")
+    assert not off, "\n".join(off)
