@@ -45,7 +45,7 @@ Three settings are worth understanding before you press anything:
 |---|---|
 | **Donor / Acceptor** | Detector names as they appear in the `.bur` columns. Their channel definitions are *verified* against the count columns; a detector that fails is refused rather than used. |
 | **Min donor photons** (collapsed **Selection** panel) | Bursts below it are excluded, because the Gaussian kernel the model uses for `⟨t⟩` is not valid there. The model applies the identical cut. |
-| **⟨t⟩ min / max [ns]** | The mean-micro-time axis, in nanoseconds. Bursts outside it are excluded and counted. |
+| **⟨t⟩ min (ns)** / **⟨t⟩ max (ns)** | The mean-micro-time axis. Bursts outside it are excluded and counted. |
 
 The dataset reports what it dropped — typically 40–50% of bursts at a 20-photon
 cut on a measurement (22% on the simulated folder of §6: 3387 of 4340 bursts
