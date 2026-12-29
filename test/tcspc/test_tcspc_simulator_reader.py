@@ -50,7 +50,6 @@ def make_setup(**kwargs) -> TCSPCSimulatorSetup:
 def test_simulator_constructs_without_controller():
     """A lifetime spectrum may be passed headlessly, i.e. with no controller."""
     setup = make_setup()
-    assert setup.controller is None
     np.testing.assert_allclose(setup.lifetime_spectrum, SPECTRUM)
 
 

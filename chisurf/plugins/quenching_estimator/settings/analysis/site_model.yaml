@@ -68,8 +68,8 @@ settings:
   tau_min: 0.10
   visibility_power: 4
   # Grid options of the quenching model's maps (contact maps; the walk check uses its own).
-  grid_options: {critical_distance: 8.5, slow_radius: 8.5, probe_radius: 3.5,
-                 diffusion_coefficient: 7.5, slow_fact: 0.5, t_step: 0.032, n_photons: 1}
+  grid_options: {critical_distance: 8.5, slow_radius: 8.5,
+                 diffusion_coefficient: 7.5, t_step: 0.032, n_photons: 1}
   # The MalE structures, sites and stretched linker lengths (A).
   structures: {APO: 1OMP.cif, HOLO: 1ANF.cif}
   sites: [72, 92, 95, 186, 211, 219, 233, 309, 322]
