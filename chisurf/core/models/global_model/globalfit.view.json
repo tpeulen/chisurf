@@ -45,6 +45,7 @@
               "description": "Name of the fit entering the global analysis."
             }
           ],
+          "fit_rows": true,
           "height": 140,
           "selected_attr": "selected_local_fit",
           "description": "Fits whose residuals are minimised together. Select a row to remove it."

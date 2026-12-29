@@ -119,6 +119,7 @@
             "row_key": "index",
             "selected_call": "select_component",
             "editable": false,
+            "fit_rows": true,
             "height": 130,
             "columns": [
               {
@@ -278,6 +279,7 @@
             "selected_call": "select_line",
             "edited_call": "line_edited",
             "editable": false,
+            "fit_rows": true,
             "height": 150,
             "columns": [
               {

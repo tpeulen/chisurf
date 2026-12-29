@@ -74,6 +74,7 @@
         "options": {
           "source": "palette_rows",
           "editable": false,
+          "fit_rows": true,
           "height": 150,
           "selected_call": "select_palette",
           "activated_call": "activate_palette",
@@ -239,6 +240,7 @@
         "options": {
           "source": "saved_rows",
           "editable": false,
+          "fit_rows": true,
           "height": 200,
           "selected_call": "select_saved",
           "activated_call": "activate_saved",
@@ -434,6 +436,7 @@
             "options": {
               "source": "link_rows",
               "editable": false,
+              "fit_rows": true,
               "height": 110,
               "selected_call": "select_link",
               "delete_call": "delete_link",

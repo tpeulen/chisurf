@@ -40,6 +40,7 @@
         "selected_call": "x_data_select",
         "edited_call": "x_data_edited",
         "editable": true,
+        "fit_rows": true,
         "height": 110,
         "fit_columns": true,
         "min_column_width": 70
@@ -94,6 +95,7 @@
         "columns_source": "x_version_columns",
         "row_key": "_id",
         "selected_call": "x_version_select",
+        "fit_rows": true,
         "height": 110,
         "fit_columns": true,
         "min_column_width": 70

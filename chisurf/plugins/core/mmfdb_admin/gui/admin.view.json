@@ -260,7 +260,7 @@
         {"type": "panel", "title": "Parameters", "description": "The fitted parameters.",
          "sections": [
            {"type": "custom", "key": "data_table", "title": "", "description": "One row per parameter.",
-            "options": {"source": "parameter_rows", "row_key": "_row", "height": 110, "fit_columns": true,
+            "options": {"source": "parameter_rows", "row_key": "_row", "fit_rows": true, "height": 110, "fit_columns": true,
               "columns": [
                 {"key": "name", "title": "Parameter", "tooltip": "The parameter's name."},
                 {"key": "value", "title": "Value", "tooltip": "The fitted value."},
@@ -272,7 +272,7 @@
         {"type": "panel", "title": "Input products", "description": "The processed data the run read.",
          "sections": [
            {"type": "custom", "key": "data_table", "title": "", "description": "One row per input product.",
-            "options": {"source": "input_rows", "row_key": "_row", "height": 80, "fit_columns": true,
+            "options": {"source": "input_rows", "row_key": "_row", "fit_rows": true, "height": 80, "fit_columns": true,
               "columns": [
                 {"key": "processed_data_id", "title": "Product ID", "tooltip": "The product's id."},
                 {"key": "product_type", "title": "Type", "tooltip": "What the product is."},
@@ -284,7 +284,7 @@
         {"type": "panel", "title": "Output products", "description": "The processed data the run wrote.",
          "sections": [
            {"type": "custom", "key": "data_table", "title": "", "description": "One row per output product.",
-            "options": {"source": "output_rows", "row_key": "_row", "height": 80, "fit_columns": true,
+            "options": {"source": "output_rows", "row_key": "_row", "fit_rows": true, "height": 80, "fit_columns": true,
               "columns": [
                 {"key": "processed_data_id", "title": "Product ID", "tooltip": "The product's id."},
                 {"key": "product_type", "title": "Type", "tooltip": "What the product is."},

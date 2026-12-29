@@ -208,6 +208,7 @@
         {"type": "custom", "key": "data_table", "title": "",
          "description": "One row per provenance edge. Click a row to see its record on the right.",
          "options": {"source": "edge_rows", "row_key": "_row", "selected_call": "select_edge",
+           "fit_rows": true,
            "height": 150, "fit_columns": true,
            "columns": [
              {"key": "edge_id", "title": "edge id", "tooltip": "The edge's id."},
@@ -278,7 +279,7 @@
          ]},
         {"type": "custom", "key": "data_table", "title": "",
          "description": "The remote experiments. Tick the ones to import.",
-         "options": {"source": "remote_rows", "row_key": "_row", "edited_call": "edited", "height": 160, "fit_columns": true,
+         "options": {"source": "remote_rows", "row_key": "_row", "edited_call": "edited", "fit_rows": true, "height": 160, "fit_columns": true,
            "columns": [
              {"key": "checked", "title": "✓", "editable": true, "width": 30, "tooltip": "Tick to import."},
              {"key": "id", "title": "Remote ID", "tooltip": "The experiment's id in eLabFTW."},
@@ -319,7 +320,7 @@
          "description": "All studies, yours, or the public ones."},
         {"type": "custom", "key": "data_table", "title": "",
          "description": "The studies. Pick one to see its members and fields.",
-         "options": {"source": "study_rows", "row_key": "_row", "selected_call": "select_study", "height": 130, "fit_columns": true,
+         "options": {"source": "study_rows", "row_key": "_row", "selected_call": "select_study", "fit_rows": true, "height": 130, "fit_columns": true,
            "columns": [
              {"key": "name", "title": "Name", "tooltip": "The study's name."},
              {"key": "public", "title": "Public", "tooltip": "Whether everyone can see it."},
@@ -327,7 +328,7 @@
            ]}},
         {"type": "custom", "key": "data_table", "title": "Members:",
          "description": "The samples and artifacts in the picked study.",
-         "options": {"source": "member_rows", "row_key": "_row", "height": 100, "fit_columns": true,
+         "options": {"source": "member_rows", "row_key": "_row", "fit_rows": true, "height": 100, "fit_columns": true,
            "columns": [
              {"key": "member_type", "title": "Type", "tooltip": "sample or artifact."},
              {"key": "member_id", "title": "ID", "tooltip": "The member's id."},
@@ -335,7 +336,7 @@
            ]}},
         {"type": "custom", "key": "data_table", "title": "Configurable fields:",
          "description": "The picked study's own fields (grant, PI, ...).",
-         "options": {"source": "field_rows", "row_key": "_row", "height": 90, "fit_columns": true,
+         "options": {"source": "field_rows", "row_key": "_row", "fit_rows": true, "height": 90, "fit_columns": true,
            "columns": [
              {"key": "key", "title": "Key", "tooltip": "The field."},
              {"key": "value", "title": "Value", "tooltip": "Its value."}
@@ -376,7 +377,7 @@
          "description": "All protocols, your own, or the public ones."},
         {"type": "custom", "key": "data_table", "title": "",
          "description": "The protocols (latest versions). Pick one for its history and schema.",
-         "options": {"source": "protocol_rows", "row_key": "_row", "selected_call": "select_protocol", "height": 130, "fit_columns": true,
+         "options": {"source": "protocol_rows", "row_key": "_row", "selected_call": "select_protocol", "fit_rows": true, "height": 130, "fit_columns": true,
            "columns": [
              {"key": "name", "title": "Name", "tooltip": "The protocol."},
              {"key": "version", "title": "Version", "tooltip": "Its latest version."},
@@ -385,7 +386,7 @@
            ]}},
         {"type": "custom", "key": "data_table", "title": "Version history:",
          "description": "Every version of the picked protocol.",
-         "options": {"source": "version_rows", "row_key": "_row", "height": 90, "fit_columns": true,
+         "options": {"source": "version_rows", "row_key": "_row", "fit_rows": true, "height": 90, "fit_columns": true,
            "columns": [
              {"key": "version", "title": "Version", "tooltip": "The version."},
              {"key": "description", "title": "Description", "tooltip": "What it says."},
@@ -393,7 +394,7 @@
            ]}},
         {"type": "custom", "key": "data_table", "title": "Parameter schema (from operation type):",
          "description": "The parameters the protocol's operation type records.",
-         "options": {"source": "schema_rows", "row_key": "_row", "height": 90, "fit_columns": true,
+         "options": {"source": "schema_rows", "row_key": "_row", "fit_rows": true, "height": 90, "fit_columns": true,
            "columns": [
              {"key": "name", "title": "Name", "tooltip": "The parameter."},
              {"key": "value_type", "title": "Type", "tooltip": "Its type."},
@@ -453,7 +454,7 @@
       "sections": [
         {"type": "custom", "key": "data_table", "title": "Calibrations:",
          "description": "Every calibration value.",
-         "options": {"source": "calibration_rows", "row_key": "_row", "height": 170, "fit_columns": true,
+         "options": {"source": "calibration_rows", "row_key": "_row", "fit_rows": true, "height": 170, "fit_columns": true,
            "columns": [
              {"key": "calibration_type", "title": "Type", "tooltip": "What is calibrated."},
              {"key": "method", "title": "Method", "tooltip": "How it was obtained."},
@@ -463,7 +464,7 @@
            ]}},
         {"type": "custom", "key": "data_table", "title": "Stale uses (calibration superseded):",
          "description": "Results that used a calibration a newer one replaced.",
-         "options": {"source": "stale_rows", "row_key": "_row", "height": 110, "fit_columns": true,
+         "options": {"source": "stale_rows", "row_key": "_row", "fit_rows": true, "height": 110, "fit_columns": true,
            "columns": [
              {"key": "used_by_id", "title": "Used by", "tooltip": "The result that used it."},
              {"key": "calibration_type", "title": "Type", "tooltip": "What is calibrated."},
@@ -495,7 +496,7 @@
          ]},
         {"type": "custom", "key": "data_table", "title": "",
          "description": "The lots. Pick one to see its fields below.",
-         "options": {"source": "lot_rows", "row_key": "_row", "selected_call": "select_lot", "height": 160, "fit_columns": true,
+         "options": {"source": "lot_rows", "row_key": "_row", "selected_call": "select_lot", "fit_rows": true, "height": 160, "fit_columns": true,
            "columns": [
              {"key": "kind", "title": "Kind", "tooltip": "The reagent kind."},
              {"key": "name", "title": "Name", "tooltip": "Its name."},
@@ -506,7 +507,7 @@
            ]}},
         {"type": "custom", "key": "data_table", "title": "Selected lot:",
          "description": "The picked lot's fields.",
-         "options": {"source": "detail_rows", "row_key": "_row", "height": 100, "fit_columns": true,
+         "options": {"source": "detail_rows", "row_key": "_row", "fit_rows": true, "height": 100, "fit_columns": true,
            "columns": [
              {"key": "field", "title": "Field", "tooltip": "The field."},
              {"key": "value", "title": "Value", "tooltip": "Its value."}
@@ -530,7 +531,7 @@
       "sections": [
         {"type": "custom", "key": "data_table", "title": "Pipelines:",
          "description": "The registered pipelines. Pick one for its nodes, wiring and runs.",
-         "options": {"source": "pipeline_rows", "row_key": "_row", "selected_call": "select_pipeline", "height": 120, "fit_columns": true,
+         "options": {"source": "pipeline_rows", "row_key": "_row", "selected_call": "select_pipeline", "fit_rows": true, "height": 120, "fit_columns": true,
            "columns": [
              {"key": "name", "title": "Name", "tooltip": "The pipeline."},
              {"key": "version", "title": "Version", "tooltip": "Its version."},
@@ -539,21 +540,21 @@
            ]}},
         {"type": "custom", "key": "data_table", "title": "Nodes (transformer invocations):",
          "description": "The steps of the picked pipeline.",
-         "options": {"source": "node_rows", "row_key": "_row", "height": 90, "fit_columns": true,
+         "options": {"source": "node_rows", "row_key": "_row", "fit_rows": true, "height": 90, "fit_columns": true,
            "columns": [
              {"key": "name", "title": "Node", "tooltip": "The step."},
              {"key": "operation_type", "title": "Operation type", "tooltip": "The operation it runs."}
            ]}},
         {"type": "custom", "key": "data_table", "title": "Wiring (typed edges):",
          "description": "Which output feeds which input.",
-         "options": {"source": "edge_rows", "row_key": "_row", "height": 90, "fit_columns": true,
+         "options": {"source": "edge_rows", "row_key": "_row", "fit_rows": true, "height": 90, "fit_columns": true,
            "columns": [
              {"key": "from", "title": "From", "tooltip": "node.port the data comes from."},
              {"key": "to", "title": "To", "tooltip": "node.port it goes to."}
            ]}},
         {"type": "custom", "key": "data_table", "title": "Runs (recorded operation chains):",
          "description": "Every recorded run of the picked pipeline.",
-         "options": {"source": "run_rows", "row_key": "_row", "height": 90, "fit_columns": true,
+         "options": {"source": "run_rows", "row_key": "_row", "fit_rows": true, "height": 90, "fit_columns": true,
            "columns": [
              {"key": "name", "title": "Run", "tooltip": "The run."},
              {"key": "status", "title": "Status", "tooltip": "How it ended."},

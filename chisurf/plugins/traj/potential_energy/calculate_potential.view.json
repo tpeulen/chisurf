@@ -27,6 +27,7 @@
           "source": "added_potentials",
           "description": "Potentials used to score each frame; double-click a row or select it and press Delete to remove it.",
           "activated_call": "remove_potential_activated",
+          "fit_rows": true,
           "height": 96,
           "columns": [
             {"key": "name", "label": "Potential", "description": "Potential type."},

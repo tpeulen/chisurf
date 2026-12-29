@@ -496,6 +496,8 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
             "tree_key": "parent",
             "expanded_attr": "workspace_input_expanded",
             "editable": False,
+            # as high as its rows, and from here on it scrolls
+            "fit_rows": True,
             "height": 110,
             "filter": True,
             "drag_call": "workspace_input_drag",

@@ -26,6 +26,7 @@
                 "source": "user_rows",
                 "selected_call": "select_row",
                 "editable": false,
+                "fit_rows": true,
                 "height": 200,
                 "columns": [
                   {

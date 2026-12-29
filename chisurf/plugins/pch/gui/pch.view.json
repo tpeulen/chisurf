@@ -38,7 +38,7 @@
        "minimum": 1, "maximum": 10, "step": 1, "style": "spin", "call": "set_n_components",
        "description": "Number of molecular species in the model. Each species has a brightness ε and a mean occupancy ⟨N⟩."},
       {"type": "table", "name": "species", "description": "Starting values and fitted brightness epsilon and mean molecule number per species.", "source": "species", "editable": true,
-       "edited_call": "edit_species", "height": 150,
+       "edited_call": "edit_species", "fit_rows": true, "height": 150,
        "columns": [
          {"key": "component", "label": "#", "width": 40, "editable": false,
           "description": "Species number."},

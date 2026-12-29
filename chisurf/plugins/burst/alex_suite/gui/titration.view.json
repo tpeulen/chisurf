@@ -20,6 +20,7 @@
           "source": "series_rows",
           "editable": true,
           "update_call": "update_series_cell",
+          "fit_rows": true,
           "height": 190,
           "columns": [
             {

@@ -765,6 +765,7 @@
                                         "source": "preflight_rows",
                                         "row_key": "file",
                                         "editable": false,
+                                        "fit_rows": true,
                                         "height": 120,
                                         "min_height": 80,
                                         "min_column_width": 50,
