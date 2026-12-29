@@ -162,6 +162,8 @@ class LLTFApp(TourTarget, ImApp):
         #: The workspace address picked for each role (``decay``, ``vh``, ``irf``, ``irf_vh``);
         #: the files the fit reads are written from these.
         self.input_addresses: dict[str, str] = {}
+        #: Whether those files were chosen for a VV/VH fit (a pair in one file goes in whole).
+        self.input_polarized = False
         self.results_form = FormState()
         resources = Path(__file__).parent.parent
         self.help_window = EmTkHelpWindow(
@@ -237,16 +239,24 @@ class LLTFApp(TourTarget, ImApp):
 
     def start(self):
         """Start the fit (the model raises what is missing) and show its output."""
+        if self.input_addresses and self.input_polarized != self.model.polarized:
+            _set_files(self)
         self.model.start()
         self.pending_tab = "Analysis Output"
         self.arrays = None
         self.tour.notify_used("Fit")
 
+    def load_example(self, folder=None):
+        """Select the simulated VV/VH pair in place of the curves picked before."""
+        self.input_addresses.clear()
+        self.source_uid = ""
+        return self.model.load_example(folder)
+
     def controls(self, box):
         m = self.model
         tool_header(
             self,
-            example=lambda: self.error(m.load_example),
+            example=lambda: self.error(self.load_example),
             example_tip=tr(
                 "Simulate a VV/VH pair whose answer is known (lifetimes 1 and 4 ns, ρ = 1.5 ns, "
                 "r0 = 0.35, G = 1.2), select it in VV/VH mode with the example IRF."
@@ -577,24 +587,83 @@ def make_app():
     return LLTFApp()
 
 
-def _curve_file(address: str, folder: Path) -> str:
-    """A file the LLTF command line reads for the workspace curve *address*: the file it was read
-    from, else its points written as two columns into *folder* (a curve that lives in the session)."""
+def _holds_curve(path: Path, dataset) -> bool:
+    """Whether the first two columns of the text file *path* are the points of *dataset*."""
+    try:
+        rows = np.genfromtxt(path, usecols=[0, 1])
+    except (OSError, ValueError, IndexError):
+        return False
+    rows = np.atleast_2d(rows)
+    rows = rows[np.isfinite(rows).all(axis=1)]
+    points = np.column_stack([np.asarray(dataset.x, float), np.asarray(dataset.y, float)])
+    return rows.shape == points.shape and np.allclose(rows, points)
+
+
+def _holds_pair(path: Path) -> bool:
+    """Whether *path* holds VV and VH together (stacked, or time, VV, VH)."""
+    from ..core.polarized import read_polarized
+
+    try:
+        read_polarized(path, channel_width=1.0)
+    except Exception:  # noqa: BLE001 - whatever its reader says: not a pair
+        return False
+    return True
+
+
+def _curve_file(address: str, folder: Path, pair: bool = False) -> tuple[str, str]:
+    """The file the LLTF command line reads for the workspace curve *address*, and the folder the
+    curve came from (``""`` for one that has no file).
+
+    The curve is fitted as the workspace has it. The command line reads two columns, time (ns) and
+    counts: the file of the curve where it holds just these, else the points written into *folder*.
+    How a file with a header or with channel numbers is read is up to the reader that brought it
+    into the workspace. *pair*: a file that holds VV and VH together goes in as it is, and so does
+    the file of a dataset that is only linked.
+    """
     dataset = resolve_dataset(address)
     if dataset is None:
         if Path(address).is_file():
-            return address
+            return address, str(Path(address).parent)
         raise FileNotFoundError(f"{address} is not in the workspace")
-    for source in (getattr(dataset, "filename", ""), getattr(dataset, "address", "")):
-        if source and Path(str(source)).is_file():
-            return str(source)
+    sources = (str(getattr(dataset, name, "") or "") for name in ("filename", "address"))
+    source = next((Path(s) for s in sources if s and Path(s).is_file()), None)
+    origin = str(source.parent) if source is not None else ""
+    linked = not hasattr(dataset, "x")  # its data stayed in the file: there are no points
+    if source is not None and (
+        linked or _holds_curve(source, dataset) or (pair and _holds_pair(source))
+    ):
+        return str(source), origin
+    if linked:
+        raise FileNotFoundError(f"the file of {getattr(dataset, 'name', address)} is not there")
     name = str(getattr(dataset, "name", "") or "curve").replace("/", "_")
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{Path(name).stem or 'curve'}.dat"
     np.savetxt(
         target, np.column_stack([np.asarray(dataset.x), np.asarray(dataset.y)]), delimiter="\t"
     )
-    return str(target)
+    return str(target), origin
+
+
+def _set_files(app: LLTFApp) -> None:
+    """Write the files of the picked curves into the model (:attr:`LLTFApp.input_addresses`)."""
+    import tempfile
+
+    m, picked = app.model, app.input_addresses
+    folder = Path(tempfile.gettempdir()) / "chisurf-lltf-input"
+    for role, attr, partner in (
+        ("decay", "decay_file", "vh"),
+        ("vh", "vh_file", ""),
+        ("irf", "irf_file", "irf_vh"),
+        ("irf_vh", "irf_vh_file", ""),
+    ):
+        if role not in picked:
+            continue
+        whole = m.polarized and bool(partner) and partner not in picked
+        path, origin = _curve_file(picked[role], folder, pair=whole)
+        setattr(m, attr, path)
+        if role == "decay" and origin and not m.output_dir:
+            m.output_dir = origin  # beside the measurement, not beside a written copy
+    app.input_polarized = m.polarized
 
 
 def receive_decays(app: LLTFApp, payload: dict) -> None:
@@ -605,13 +674,10 @@ def receive_decays(app: LLTFApp, payload: dict) -> None:
     curve named *VH* fills the VH row of a VV/VH fit. A decay alone replaces the decay and keeps the
     IRF; an IRF alone replaces the IRF.
     """
-    import tempfile
-
     addresses = [str(a) for a in payload.get("decays") or []]
     uids = [str(u) for u in payload.get("datasets") or []]
     if not addresses:
         raise ValueError("no decay picked")
-    folder = Path(tempfile.gettempdir()) / "chisurf-lltf-input"
     picked = []
     for index, address in enumerate(addresses):
         dataset = resolve_dataset(address)
@@ -628,25 +694,20 @@ def receive_decays(app: LLTFApp, payload: dict) -> None:
     decays = [p for p in picked if not is_irf(p[1])]
     if not irfs and len(decays) >= 2:
         irfs = [decays.pop(1)]
-    m = app.model
-    # What the tool works on is the workspace address of each curve; a curve read into the session
-    # is written to a file only because the fit runs on files (``decay_file`` and friends).
-    addresses_by_role = app.input_addresses
+    # What the tool works on is the workspace address of each curve; the fit runs on files.
+    roles = app.input_addresses
     if decays:
         main = next((p for p in decays if not is_vh(p[1])), decays[0])
-        m.decay_file = _curve_file(main[0], folder)
-        addresses_by_role["decay"] = main[0]
-        app.source_uid = main[2]
         vh = next((p for p in decays if p is not main and is_vh(p[1])), None)
+        roles["decay"] = main[0]
+        app.source_uid = main[2]
         if vh is not None:
-            m.vh_file = _curve_file(vh[0], folder)
-            addresses_by_role["vh"] = vh[0]
+            roles["vh"] = vh[0]
     if irfs:
         irf = next((p for p in irfs if not is_vh(p[1])), irfs[0])
-        m.irf_file = _curve_file(irf[0], folder)
-        addresses_by_role["irf"] = irf[0]
         irf_vh = next((p for p in irfs if p is not irf and is_vh(p[1])), None)
+        roles["irf"] = irf[0]
         if irf_vh is not None:
-            m.irf_vh_file = _curve_file(irf_vh[0], folder)
-            addresses_by_role["irf_vh"] = irf_vh[0]
+            roles["irf_vh"] = irf_vh[0]
+    _set_files(app)
     app.arrays = None

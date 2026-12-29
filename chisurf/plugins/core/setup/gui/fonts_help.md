@@ -4,7 +4,7 @@ Set the fonts, the size of the text and the magnification of the window. Every c
 
 ## Interface
 
-**Size** is the size of all interface text in points (8 pt shipped). Headings, captions and code follow it unless they have a size of their own. **Magnification** scales the whole window -- text, spacing, icons and plots -- the way a browser zoom does; clicks still land where things are drawn. **Face** `theme` is the face of the theme: Inter with *Dark* and *Light*, the built-in `monospace` with the classic themes. Any installed family works.
+**Size** is the size of all interface text in points (8 pt shipped). Headings, captions and code follow it unless they have a size of their own. **Text weight** is how heavy the interface text is: *As the theme* is semi-bold with *Dark* and *Light* and regular with the classic themes; *Regular* and *Semi-bold* hold for every theme. **Magnification** scales the whole window -- text, spacing, icons and plots -- the way a browser zoom does; clicks still land where things are drawn. **Face** `theme` is the face of the theme: Inter with *Dark* and *Light*, the built-in `monospace` with the classic themes. Any installed family works.
 
 ## Editor and console
 

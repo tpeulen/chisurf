@@ -35,5 +35,5 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> dict[st
 
 def load_into(app) -> dict[str, Path]:
     """The tool's own Load example (writes the pair and selects it in VV/VH mode)."""
-    app.model.load_example(demo_folder())
+    app.load_example(demo_folder())
     return make_demo()

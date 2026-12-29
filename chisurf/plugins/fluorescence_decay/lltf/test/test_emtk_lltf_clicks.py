@@ -215,6 +215,57 @@ def test_a_curve_that_lives_in_the_session_is_written_for_the_command_line(ui, t
     }
 
 
+def _from_file(path, x, y):
+    """A decay as a reader leaves it in the workspace: points in ns and counts, and its file."""
+    from chisurf.core.data import DataCurve
+    from chisurf.core.plugin.workspace_input import register_result
+
+    curve = DataCurve(x=x, y=y, name=path.stem, load_filename_on_init=False)
+    curve.filename = str(path)
+    curve.data_kind = "decay"
+    register_result(curve)
+    return f"@{curve.unique_identifier}"
+
+
+def test_a_file_with_a_header_and_channel_numbers_is_fitted_as_the_workspace_has_it(ui, tmp_path):
+    from chisurf.plugins.fluorescence_decay.lltf.gui.app import receive_decays
+
+    channel, counts = np.arange(64.0), np.round(1e4 * np.exp(-np.arange(64) / 9.0))
+    header = tmp_path / "ibh.txt"
+    header.write_text(
+        "Time calibration 0.0141 ns\nChan  Data\n"
+        + "\n".join(f"{int(c)} {int(n)}" for c, n in zip(channel, counts, strict=True))
+    )
+    plain = tmp_path / "plain.dat"
+    np.savetxt(plain, np.column_stack([channel * 0.0141, counts]))
+    decay, prompt = (_from_file(f, channel * 0.0141, counts) for f in (header, plain))
+    m = ui.app.model
+    m.output_dir = ""
+    receive_decays(ui.app, {"decays": [decay, prompt]})
+    written = np.loadtxt(m.decay_file)  # the time axis of the reader, not channel numbers
+    assert np.allclose(written, np.column_stack([channel * 0.0141, counts]))
+    assert m.decay_file != str(header) and m.irf_file == str(plain)
+    assert m.output_dir == str(tmp_path)  # beside the measurement
+
+
+def test_a_file_with_vv_and_vh_goes_whole_into_the_polarised_fit(ui, tmp_path):
+    from chisurf.plugins.fluorescence_decay.lltf.core.polarized import read_polarized
+    from chisurf.plugins.fluorescence_decay.lltf.gui.app import _set_files, receive_decays
+
+    t = np.arange(64) * 0.05
+    three = tmp_path / "three.txt"
+    np.savetxt(three, np.column_stack([t, 100 * np.exp(-t), 60 * np.exp(-t)]))
+    total = _from_file(three, t, 100 * np.exp(-t) + 2 * 60 * np.exp(-t))
+    m = ui.app.model
+    receive_decays(ui.app, {"decays": [total]})
+    assert np.allclose(np.loadtxt(m.decay_file)[:, 1], 220 * np.exp(-t))  # the curve picked
+    m.mode = "VV/VH"
+    _set_files(ui.app)
+    assert m.decay_file == str(three) and np.allclose(
+        read_polarized(m.decay_file).vh, 60 * np.exp(-t)
+    )
+
+
 def test_the_output_directory_dialog_chooses_a_folder(ui):
     ui.click("Select...")
     assert ui.dialog_open and ui.shown("Output directory")
