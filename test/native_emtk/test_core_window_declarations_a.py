@@ -17,7 +17,7 @@ CASES = [
     ("f_test", "gui.app", "make_app", "gui/ftest.view.json", (1200, 800)),
     ("globalview", "gui.app", "make_app", "gui/globalview.view.json", (1200, 800)),
     ("help", "gui.help_app", "make_help_app", "gui/help_app.view.json", (800, 600)),
-    ("hmm", "gui.app", "make_app", "gui/hmm_emtk.view.json", (1200, 800)),
+    ("hmm", "gui.app", "make_app", "gui/hmm.view.json", (1200, 800)),
     ("lightpath_simulator", "gui.app", "create_app", "gui/lightpath.view.json", (1200, 800)),
     ("mmfdb_admin", "gui.app", "make_app", "gui/admin.view.json", (1200, 800)),
     ("model_manager", "gui.app", "make_app", "gui/models_emtk.view.json", (1200, 800)),

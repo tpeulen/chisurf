@@ -37,16 +37,16 @@ fit.summaries[0].mean_dwell  # seconds
 fit.transition_rates  # 1/s
 ```
 
-The GUI tool takes the same shortcut through `HmmTool.set_traces(...)`.
+The window's model takes the same shortcut: `HmmViewModel.set_traces(...)`.
 
 ## Layout
 
 ```
 api/       transport-agnostic dataclasses (settings, fit, scan)
-core/      GUI-free analysis — the seam other plugins call
+core/      analysis — what other plugins call
 backend/   ZMQ/JSON-RPC handlers
 cli/       csc hmm entrypoint
-gui/       AutoForm view-model + hmm.view.json (plots via emtk.implot)
+gui/       window (app.py), its model (view_model.py) and its form (hmm.view.json)
 ```
 
 The estimator itself is `chisurf.core.math.hmm.GaussianHMM`; its performance is

@@ -2,8 +2,7 @@
 
 Hermetic through ``conftest.py`` (HOME, chisurf/MMFDB folders in a temp folder); the last test proves the user's real
 ``~/.chisurf`` is untouched. The window drives ``HmmViewModel``: the numbers of a fit started from the window must equal
-those of the view model run directly on the same trace and settings, and the window's forms must carry the ranges,
-choices and decimals of the view model's own spec, ``hmm.view.json``.
+those of the view model run directly on the same trace and settings.
 """
 
 from __future__ import annotations
@@ -22,6 +21,20 @@ from chisurf.plugins.core.hmm.gui.view_model import HmmViewModel
 from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.emtk_layout import help_close_caption
 from chisurf.plugins.emtk_test_input import CTRL, SIZE, SMALL, Driver
+
+#: The settings of the form and their ranges.
+RANGES = {
+    "n_states": (1, 32),
+    "covariance_type": (None, None),
+    "time_step": (0.0, 1000.0),
+    "n_iter": (1, 100000),
+    "tol": (0.0, 1000.0),
+    "accelerate": (None, None),
+    "decode": (None, None),
+    "random_state": (0, 1000000),
+    "min_states": (1, 32),
+    "max_states": (1, 32),
+}
 
 PLUGIN = Path(__file__).parent.parent
 
@@ -146,67 +159,31 @@ def test_the_state_scan_in_the_window_equals_the_direct_scan(direct, ui, files):
     )
 
 
-def test_the_table_rows_show_what_the_html_tables_show(direct, ui, files):
-    ref = direct
-    ref.files, ref.time_step = [files["a"]], 0.001
-    ref.n_states = 3
-    ref.run()
-    html = ref.states_html()
-    html_cells = [
-        re.sub(r"<[^>]+>|&#9632;", "", c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", html)
-    ]
-    rows = ref.state_rows()
-    native_cells = []
-    for r in rows:
-        native_cells += [
-            str(r["state"]),
-            r["mean"],
-            r["std"],
-            f"{r['occupancy']:.3f}",
-            str(r["visits"]),
-            f"{r['dwell']:.4g}",
-        ]
-    assert native_cells == html_cells
-    trans = re.findall(r"<td[^>]*>(\d\.\d{4})", ref.transitions_html())
-    flat = [t[f"to_{j}"].split()[0] for t in ref.transition_rows() for j in range(3)]
-    assert flat == trans
+def test_the_table_rows_show_the_states_and_transitions_of_the_fit(direct, files):
+    direct.files, direct.time_step = [files["a"]], 0.001
+    direct.n_states = 3
+    direct.run()
+    fit = direct.fit
+    for row, state in zip(direct.state_rows(), fit.summaries, strict=True):
+        assert row["mean"] == ", ".join(f"{v:.3g}" for v in state.mean)
+        assert (row["occupancy"], row["visits"]) == (state.occupancy, state.n_dwells)
+        assert row["dwell"] == state.mean_dwell
+    shown = [[float(r[f"to_{j}"].split()[0]) for j in range(3)] for r in direct.transition_rows()]
+    np.testing.assert_allclose(shown, fit.transmat, atol=5e-5)
 
 
-def test_the_window_forms_carry_the_ranges_choices_and_decimals_of_the_view_model_spec():
-    vm_spec = json.loads((PLUGIN / "gui" / "hmm.view.json").read_text())
-    native = json.loads((PLUGIN / "gui" / "hmm_emtk.view.json").read_text())["panels"]
+def test_the_window_forms_carry_every_setting_with_its_range():
+    fields = {}
 
-    def leaves(sections, out):
+    def leaves(sections):
         for s in sections:
             if s.get("attr"):
-                out[s["attr"]] = s
-            leaves(s.get("sections", []), out)
-        return out
+                fields[s["attr"]] = s
+            leaves(s.get("sections", []))
 
-    ref = leaves(vm_spec["sections"], {})
-    nat = {}
-    for panel in native.values():
-        leaves(panel["sections"], nat)
-    assert (
-        {
-            "n_states",
-            "covariance_type",
-            "time_step",
-            "n_iter",
-            "tol",
-            "accelerate",
-            "decode",
-            "random_state",
-            "min_states",
-            "max_states",
-        }
-        <= set(nat)
-        == set(ref) - set()
-    )
-    for attr, section in ref.items():
-        for key in ("minimum", "maximum", "options", "decimals", "kind"):
-            if key in section:
-                assert nat[attr].get(key) == section[key], (attr, key)
+    for panel in json.loads((PLUGIN / "gui" / "hmm.view.json").read_text())["panels"].values():
+        leaves(panel["sections"])
+    assert {k: (s.get("minimum"), s.get("maximum")) for k, s in fields.items()} == RANGES
 
 
 # ───────────────────────────────────── loading data ───────────────────────────────────── #
@@ -607,7 +584,7 @@ def test_every_control_has_a_tooltip(demo):
 
 def test_every_spec_field_exists_on_the_model_and_is_described():
     model = HmmViewModel()
-    spec = json.loads((PLUGIN / "gui" / "hmm_emtk.view.json").read_text())["panels"]
+    spec = json.loads((PLUGIN / "gui" / "hmm.view.json").read_text())["panels"]
 
     def walk(sections):
         for s in sections:

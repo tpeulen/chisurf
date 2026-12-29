@@ -1,9 +1,8 @@
 """GUI-free view-model for the hidden-Markov-model tool.
 
 Holds the trace files and settings edited through ``hmm.view.json``, runs the
-GUI-free core (:mod:`...core.analysis`) and exposes the result as plot series
-and HTML tables for the AutoForm view. No Qt imports: the heavy :meth:`run` is
-driven from a background thread by the tool.
+core (:mod:`...core.analysis`) and gives the result as plot series and table rows.
+The window runs :meth:`run` and :meth:`run_scan` on a background thread.
 """
 
 from __future__ import annotations
@@ -19,8 +18,6 @@ from ..api.models import HmmFit, HmmSettings, StateScan
 from ..core.analysis import fit_traces, scan_state_counts
 
 logger = logging.getLogger(__name__)
-
-_VIEW_JSON = pathlib.Path(__file__).parent / "hmm.view.json"
 
 #: Colours cycled over the states, dimmest first. Distinguishable in both
 #: themes and colour-blind safe (Okabe-Ito, reordered dark to light).
@@ -45,7 +42,6 @@ class HmmViewModel:
     """State and logic of the HMM tool (no GUI toolkit)."""
 
     def __init__(self) -> None:
-        self._observers: list = []
         self.files: list[str] = []
         self.settings = HmmSettings()
         self.min_states = 1
@@ -61,26 +57,6 @@ class HmmViewModel:
         #: Why the last file that could not be read was not.
         self._unread = ""
 
-    # -- observer ------------------------------------------------------------
-
-    def add_observer(self, callback) -> None:
-        """Register ``callback(event)``, called on every state change."""
-        self._observers.append(callback)
-
-    def notify(self, event: str = "changed") -> None:
-        """Notify observers that the state changed."""
-        for callback in list(self._observers):
-            try:
-                callback(event)
-            except Exception:  # pragma: no cover - observer is caller-defined
-                logger.debug("HMM view-model observer failed", exc_info=True)
-
-    def view_spec(self):
-        """Return the parsed AutoForm view spec authored in ``hmm.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(json.loads(_VIEW_JSON.read_text(encoding="utf-8")))
-
     # -- edited properties ---------------------------------------------------
 
     @property
@@ -93,7 +69,6 @@ class HmmViewModel:
         self.files = [str(v) for v in (value or [])]
         self._traces, self._labels = [], []
         self._fit = self._scan = None
-        self.notify()
 
     @property
     def n_states(self) -> int:
@@ -103,7 +78,6 @@ class HmmViewModel:
     @n_states.setter
     def n_states(self, value) -> None:
         self.settings.n_states = max(1, int(value))
-        self.notify()
 
     @property
     def covariance_type(self) -> str:
@@ -113,7 +87,6 @@ class HmmViewModel:
     @covariance_type.setter
     def covariance_type(self, value) -> None:
         self.settings.covariance_type = str(value)
-        self.notify()
 
     @property
     def time_step(self) -> float:
@@ -124,7 +97,6 @@ class HmmViewModel:
     def time_step(self, value) -> None:
         if float(value) > 0:  # a dwell time in bins of no width means nothing
             self.settings.time_step = float(value)
-        self.notify()
 
     @property
     def n_iter(self) -> int:
@@ -134,7 +106,6 @@ class HmmViewModel:
     @n_iter.setter
     def n_iter(self, value) -> None:
         self.settings.n_iter = max(1, int(value))
-        self.notify()
 
     @property
     def tol(self) -> float:
@@ -144,7 +115,6 @@ class HmmViewModel:
     @tol.setter
     def tol(self, value) -> None:
         self.settings.tol = float(value)
-        self.notify()
 
     @property
     def accelerate(self) -> bool:
@@ -154,7 +124,6 @@ class HmmViewModel:
     @accelerate.setter
     def accelerate(self, value) -> None:
         self.settings.accelerate = bool(value)
-        self.notify()
 
     @property
     def decode(self) -> str:
@@ -164,7 +133,6 @@ class HmmViewModel:
     @decode.setter
     def decode(self, value) -> None:
         self.settings.decode = str(value)
-        self.notify()
 
     @property
     def random_state(self) -> int:
@@ -174,7 +142,6 @@ class HmmViewModel:
     @random_state.setter
     def random_state(self, value) -> None:
         self.settings.random_state = int(value)
-        self.notify()
 
     # -- data ----------------------------------------------------------------
 
@@ -197,7 +164,6 @@ class HmmViewModel:
         self._labels = list(labels or [f"trace {i + 1}" for i in range(len(self._traces))])
         self._unread = ""
         self._fit = self._scan = None
-        self.notify()
 
     def load(self) -> None:
         """Read every selected file into memory (no fitting)."""
@@ -221,14 +187,6 @@ class HmmViewModel:
         return self._traces
 
     # -- actions -------------------------------------------------------------
-
-    def request_run(self) -> None:
-        """Ask the host to run :meth:`run` on a background thread."""
-        self.notify("start_run")
-
-    def request_scan(self) -> None:
-        """Ask the host to run :meth:`run_scan` on a background thread."""
-        self.notify("start_scan")
 
     def load_example(self) -> None:
         """The demo affordance: the seeded two-state trace, loaded and fit."""
@@ -281,7 +239,7 @@ class HmmViewModel:
             raise RuntimeError("nothing to save: run a fit first")
         pathlib.Path(path).write_text(json.dumps(self._fit.to_dict(), indent=2), encoding="utf-8")
 
-    # -- rows for the native tables (the Qt view reads the HTML tables below) ---
+    # -- table rows ----------------------------------------------------------
 
     busy = False
 
@@ -296,7 +254,7 @@ class HmmViewModel:
 
     def disabled_reason(self, name: str) -> str:
         """What the action *name* still needs ('' when it can be used)."""
-        if name in ("request_run", "request_scan", "run", "run_scan"):
+        if name in ("request_run", "request_scan"):
             if not (self._traces or self.files):
                 return "Pick a trace in the Input section first, or press Load example."
         if name == "save_result" and self._fit is None:
@@ -441,11 +399,7 @@ class HmmViewModel:
             for j in range(n)
         ]
 
-    # -- view sources --------------------------------------------------------
-
-    def info_html(self) -> str:
-        """One-line status shown above the controls."""
-        return f"<b>Hidden Markov model</b><br/>{self._status}"
+    # -- plot series ---------------------------------------------------------
 
     def _decimate(self, values: np.ndarray):
         """Return ``(index, values)`` thinned to at most :attr:`max_points`."""
@@ -562,48 +516,3 @@ class HmmViewModel:
                 ("AIC", self._scan.aic, "#E69F00"),
             )
         ]
-
-    def states_html(self) -> str:
-        """Per-state table: emission mean, width, occupancy and dwell time."""
-        if self._fit is None:
-            return "<i>No fit yet.</i>"
-        unit = "s" if self.settings.time_step != 1.0 else "bins"
-        # Short headers: the panel is narrow, and a wrapped header reads worse
-        # than an abbreviation whose meaning the tooltip carries.
-        rows = [
-            "<tr><th>state</th><th>mean</th><th>std</th>"
-            f"<th>occ.</th><th>visits</th><th>dwell ({unit})</th></tr>"
-        ]
-        for summary in self._fit.summaries:
-            colour = state_color(summary.index)
-            mean = ", ".join(f"{v:.3g}" for v in summary.mean)
-            std = ", ".join(f"{v:.3g}" for v in summary.std)
-            rows.append(
-                f"<tr><td><span style='color:{colour}'>&#9632;</span> {summary.index}</td>"
-                f"<td>{mean}</td><td>{std}</td><td>{summary.occupancy:.3f}</td>"
-                f"<td>{summary.n_dwells}</td><td>{summary.mean_dwell:.4g}</td></tr>"
-            )
-        return "<table width='100%' cellspacing='4'>" + "".join(rows) + "</table>"
-
-    def transitions_html(self) -> str:
-        """Transition-matrix table, with rates when a time step is set."""
-        if self._fit is None:
-            return "<i>No fit yet.</i>"
-        transmat = np.asarray(self._fit.transmat)
-        rates = np.asarray(self._fit.transition_rates)
-        show_rates = self.settings.time_step != 1.0
-        header = "".join(f"<th>&rarr; {j}</th>" for j in range(len(transmat)))
-        rows = [f"<tr><th>from \\ to</th>{header}</tr>"]
-        for i, row in enumerate(transmat):
-            cells = []
-            for j, probability in enumerate(row):
-                text = f"{probability:.4f}"
-                if show_rates and i != j:
-                    text += f"<br/><small>{rates[i, j]:.3g} s<sup>-1</sup></small>"
-                # Shade by probability so the sticky diagonal reads at a glance.
-                shade = int(255 - 120 * min(float(probability), 1.0))
-                cells.append(
-                    f"<td align='center' bgcolor='#{shade:02x}{shade:02x}{shade:02x}'>{text}</td>"
-                )
-            rows.append(f"<tr><th>{i}</th>{''.join(cells)}</tr>")
-        return "<table width='100%' cellspacing='2'>" + "".join(rows) + "</table>"
