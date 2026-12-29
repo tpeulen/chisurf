@@ -90157,6 +90157,194 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>One button for the laser: red &lt;b&gt;Laser off&lt;/b&gt; while it emits blocks all emission at once (always there, never fails); grey &lt;b&gt;Laser on&lt;/b&gt; switches emission on once a program is applied. The end of a run closes the excitation shutter; the laser itself is not touched.</source>
             <translation>Un seul bouton pour le laser : le rouge &lt;b&gt;Laser éteint&lt;/b&gt;, pendant l’émission, bloque aussitôt toute émission (toujours là, n’échoue jamais) ; le gris &lt;b&gt;Laser allumé&lt;/b&gt; active l’émission dès qu’un programme est appliqué. La fin d’une mesure ferme l’obturateur d’excitation ; le laser lui-même n’est pas touché.</translation>
         </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; points the importer at the burst folder that ships with the plugin and scans it, so the inventory, the source resolution and the conversion below all have something to show.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; ouvre le dossier de bursts fourni avec l’outil et le parcourt ; l’inventaire, la recherche des sources et la conversion en dessous ont ainsi quelque chose à montrer.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Spec&lt;/b&gt; says where the parameter panel of a model comes from: &lt;code&gt;ok&lt;/code&gt; is a view spec of its own, &lt;code&gt;none&lt;/code&gt; the general panel. A row reading &lt;code&gt;missing file&lt;/code&gt; names a spec that is not on disk: please report it.</source>
+            <translation>&lt;b&gt;Spec&lt;/b&gt; indique d’où vient le panneau des paramètres d’un modèle : &lt;code&gt;ok&lt;/code&gt; est une description propre, &lt;code&gt;none&lt;/code&gt; le panneau général. Une ligne &lt;code&gt;missing file&lt;/code&gt; nomme une description absente du disque : merci de le signaler.</translation>
+        </message>
+        <message>
+            <source>Below the line: &lt;b&gt;Burst properties&lt;/b&gt;, &lt;b&gt;Background&lt;/b&gt; and &lt;b&gt;Titration&lt;/b&gt; (a concentration series fitted together, seeded with your bursts and γ / β). The five CSV files of the original program come from &lt;b&gt;csc alex-suite export-csv&lt;/b&gt;.</source>
+            <translation>Sous la ligne : &lt;b&gt;Propriétés des bursts&lt;/b&gt;, &lt;b&gt;Bruit de fond&lt;/b&gt; et &lt;b&gt;Titrage&lt;/b&gt; (une série de concentrations ajustée ensemble, initialisée avec vos bursts et γ / β). Les cinq fichiers CSV du programme d’origine sont écrits par &lt;b&gt;csc alex-suite export-csv&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Browse and gate a burst run: a run of a measurement container, or a burst folder.</source>
+            <translation>Parcourir et filtrer une série de bursts : une série d’un conteneur de mesure ou un dossier de bursts.</translation>
+        </message>
+        <message>
+            <source>Burst folder export</source>
+            <translation>Export en dossier de bursts</translation>
+        </message>
+        <message>
+            <source>Burst proximity ratio before and after fusion. Before the fused run is written this is the fragments' own photons; afterwards it is the written bursts, which also contain the photons between fragments.</source>
+            <translation>Rapport de proximité des bursts avant et après fusion. Avant l’écriture de la série fusionnée, ce sont les photons propres des fragments ; après, ce sont les bursts écrits, qui contiennent aussi les photons situés entre les fragments.</translation>
+        </message>
+        <message>
+            <source>Compute 2CDE for a burst run: a run of a measurement container, or a burst folder.</source>
+            <translation>Calculer 2CDE pour une série de bursts : une série d’un conteneur de mesure ou un dossier de bursts.</translation>
+        </message>
+        <message>
+            <source>Convert a burst folder to one container per measurement.</source>
+            <translation>Convertir un dossier de bursts en un conteneur par mesure.</translation>
+        </message>
+        <message>
+            <source>Convert the burst folder into the project's measurement containers.</source>
+            <translation>Convertir le dossier de bursts en conteneurs de mesure du projet.</translation>
+        </message>
+        <message>
+            <source>Detector definition used to regenerate the burst columns (default: what was recorded with the source bursts).</source>
+            <translation>Définition du détecteur utilisée pour régénérer les colonnes de bursts (par défaut, celle enregistrée avec les bursts d’origine).</translation>
+        </message>
+        <message>
+            <source>Detector routing and PIE windows for bursts that were stored without them.</source>
+            <translation>Voies des détecteurs et fenêtres PIE pour les bursts enregistrés sans elles.</translation>
+        </message>
+        <message>
+            <source>Drop a burst folder on the ChiSurf window, or load the example.</source>
+            <translation>Déposez un dossier de bursts sur la fenêtre ChiSurf, ou chargez l’exemple.</translation>
+        </message>
+        <message>
+            <source>Estimate one curve from all measurements (lags always stay inside a measurement). A single short file rarely has enough burst pairs on its own.</source>
+            <translation>Estimer une seule courbe à partir de toutes les mesures (les retards restent toujours à l’intérieur d’une mesure). Un seul petit fichier a rarement assez de paires de bursts à lui seul.</translation>
+        </message>
+        <message>
+            <source>Estimate the same-molecule probability of a burst run (or burst folder) and report what a threshold would fuse.</source>
+            <translation>Estimer la probabilité d’une même molécule pour une série de bursts (ou un dossier de bursts) et indiquer ce qu’un seuil fusionnerait.</translation>
+        </message>
+        <message>
+            <source>Every file format of other software in one place, and the first stop of every file dropped on ChiSurf. Curve import: curves without setup metadata (ASCII columns, VV/VH halves, ChiSurf VV/VH files) become a curve set, each curve stating what it is (a decay, an IRF, an FCS correlation, ...), its sample and role and the setup channels it was recorded from, its polarisation following from the channel; the setup comes from the store or a Paris/Margarita info.txt. Burst folders of the Seidel-lab programs (bi4_bur, bg4/br4, BIDs, Info, .mti) become one .pto per measurement holding its TTTR files and its burst runs. Curves enter from the Datasets workspace or by dropping files on the window. Scripts: chisurf.plugins.core.formats.api; command line: chisurf-formats.</source>
+            <translation>Tous les formats de fichiers d’autres logiciels au même endroit, et la première étape de tout fichier déposé sur ChiSurf. Import de courbes : des courbes sans description du montage (colonnes ASCII, moitiés VV/VH, fichiers VV/VH de ChiSurf) deviennent un jeu de courbes ; chaque courbe indique ce qu’elle est (un déclin, une IRF, une corrélation FCS, ...), son échantillon, son rôle et les voies du montage dont elle provient ; la polarisation découle de la voie. Le montage vient des montages enregistrés ou d’un info.txt de Paris/Margarita. Les dossiers de bursts des programmes du laboratoire Seidel (bi4_bur, bg4/br4, BIDs, Info, .mti) deviennent un .pto par mesure, avec ses fichiers TTTR et ses séries de bursts. Les courbes viennent des jeux de données ou sont déposées sur la fenêtre. Scripts : chisurf.plugins.core.formats.api ; ligne de commande : chisurf-formats.</translation>
+        </message>
+        <message>
+            <source>Fit H2MM to a burst run: a run of a measurement container, or a burst folder.</source>
+            <translation>Ajuster H2MM à une série de bursts : une série d’un conteneur de mesure ou un dossier de bursts.</translation>
+        </message>
+        <message>
+            <source>Fit each burst once more per H2MM state (Tau S0 (G|G) ... beside Tau (G|G)), after a fit of each state's decay pooled over the measurement, whose lifetime also starts the per-burst fits. Needs an H2MM run in the measurement's container.</source>
+            <translation>Ajuster chaque burst une fois de plus par état H2MM (Tau S0 (G|G) ... à côté de Tau (G|G)), après un ajustement du déclin de chaque état mis en commun sur la mesure, dont la durée de vie amorce aussi les ajustements par burst. Nécessite une exécution H2MM dans le conteneur de la mesure.</translation>
+        </message>
+        <message>
+            <source>Gaussian hidden Markov model for binned time traces: fits states and transitions by Baum-Welch, decodes the state path, and reports emissions, dwell times, transition rates and an AIC/BIC state-count scan. The shared HMM seam of ChiSurf — the same analysis is reachable from the GUI, the CLI and over RPC, and other plugins call its GUI-free core instead of fitting their own.</source>
+            <translation>Modèle de Markov caché gaussien pour traces temporelles regroupées : ajuste les états et les transitions par Baum-Welch, décode le chemin d'états et fournit les émissions, les temps de séjour, les taux de transition ainsi qu'un balayage AIC/BIC du nombre d'états. La couche HMM commune de ChiSurf — la même analyse est accessible depuis l'interface, la ligne de commande et par RPC, et les autres extensions appellent son cœur sans interface au lieu d'ajuster le leur.</translation>
+        </message>
+        <message>
+            <source>Import a burst folder dropped on the ChiSurf window: its TTTR files (found through the .mti) and its burst runs become one container; the runs appear as children of their photon streams.</source>
+            <translation>Importer un dossier de bursts déposé sur la fenêtre ChiSurf : ses fichiers TTTR (trouvés par le .mti) et ses séries de bursts deviennent un conteneur ; les séries apparaissent sous leurs flux de photons.</translation>
+        </message>
+        <message>
+            <source>List the installed plugins: switch them off, rename their menu entry, set their icon and whether their window remembers its state.</source>
+            <translation>Lister les plugins installés : les désactiver, renommer leur entrée de menu, choisir leur icône et si leur fenêtre garde son état.</translation>
+        </message>
+        <message>
+            <source>Output: the measurement's container in the project: the original BID and its burst table, with provenance; it appears under its photon stream in the Datasets workspace.</source>
+            <translation>Sortie : le conteneur de la mesure dans le projet, avec les BID d’origine, leur tableau de bursts et la provenance ; il apparaît sous son flux de photons dans Jeux de données.</translation>
+        </message>
+        <message>
+            <source>Point the importer at the sample folder that ships with the plugin (.bur splits, an .mti file, bg4 backgrounds) and scan it.</source>
+            <translation>Ouvrir le dossier d’exemple fourni avec l’outil (fichiers .bur, un fichier .mti, tables bg4) et le parcourir.</translation>
+        </message>
+        <message>
+            <source>Preview the fusion and write the fused bursts.</source>
+            <translation>Prévisualiser la fusion et écrire les bursts fusionnés.</translation>
+        </message>
+        <message>
+            <source>Report the columns the flrCIF dictionary does not know.</source>
+            <translation>Indiquer les colonnes que le dictionnaire flrCIF ne connaît pas.</translation>
+        </message>
+        <message>
+            <source>Resolve the burst run and detector definition from a burst workflow context.</source>
+            <translation>Résoudre la série de bursts et la définition du détecteur depuis le contexte de flux de travail de bursts.</translation>
+        </message>
+        <message>
+            <source>Resolve the burst runs and channel definitions from the workflow context.</source>
+            <translation>Résoudre les séries de bursts et les définitions de voies depuis le contexte de flux de travail.</translation>
+        </message>
+        <message>
+            <source>Run BVA on a burst run: a run of a measurement container, or a burst folder.</source>
+            <translation>Appliquer BVA à une série de bursts : une série d’un conteneur de mesure ou un dossier de bursts.</translation>
+        </message>
+        <message>
+            <source>Save the style sheet and apply it. Rules that are not supported stay in the file.</source>
+            <translation>Enregistrer la feuille de style et l’appliquer. Les règles non prises en charge restent dans le fichier.</translation>
+        </message>
+        <message>
+            <source>Select a burst folder to import.</source>
+            <translation>Sélectionnez un dossier de bursts à importer.</translation>
+        </message>
+        <message>
+            <source>Split the fit by the per-photon states of an H2MM run of the same bursts.</source>
+            <translation>Découper l’ajustement selon les états par photon d’une exécution H2MM des mêmes bursts.</translation>
+        </message>
+        <message>
+            <source>Store the number of its fused burst for each original burst, as a table of the original run, to color or select the original bursts by it.</source>
+            <translation>Enregistrer pour chaque burst d’origine le numéro de son burst fusionné, dans une table de la série d’origine, afin de colorer ou de sélectionner les bursts d’origine.</translation>
+        </message>
+        <message>
+            <source>The burst folder (holding bi4_bur, bg4, br4, Info, .mti).</source>
+            <translation>Le dossier de bursts (contenant bi4_bur, bg4, br4, Info, .mti).</translation>
+        </message>
+        <message>
+            <source>The burst run to fuse (m000.pto/&lt;run&gt;), or a burst folder.</source>
+            <translation>La série de bursts à fusionner (m000.pto/&lt;run&gt;), ou un dossier de bursts.</translation>
+        </message>
+        <message>
+            <source>The burst runs of the analysis, in the order they are fitted. Click a row to select it, Delete removes it. Dropping a folder or a .pto container adds them.</source>
+            <translation>Les séries de bursts de l’analyse, dans l’ordre où elles sont ajustées. Cliquez sur une ligne pour la sélectionner ; Supprimer la retire. Déposer un dossier ou un conteneur .pto les ajoute.</translation>
+        </message>
+        <message>
+            <source>The classic ALEX-Suite workflow, as a linear ChiSurf pipeline: files, µs-ALEX alternation, burst search, background, accurate FRET, E-S. Plus the titration/stack-plot analysis. Writes the same .pto container as the PIE burst workflow; csc alex-suite export-csv writes the CSV files of the original program from it.</source>
+            <translation>Le flux ALEX-Suite classique, en pipeline ChiSurf linéaire : fichiers, alternance µs-ALEX, recherche de bursts, bruit de fond, FRET précis, E-S. Ajoute l’analyse titrage / tracé empilé. Écrit le même conteneur .pto que le flux de bursts PIE ; csc alex-suite export-csv en écrit les fichiers CSV du programme d’origine.</translation>
+        </message>
+        <message>
+            <source>The folder to import. Drop a burst folder on the ChiSurf window: the drop hands it to this tool, which scans it.</source>
+            <translation>Le dossier à importer. Déposez un dossier de bursts sur la fenêtre de ChiSurf : il est remis à cet outil, qui le parcourt.</translation>
+        </message>
+        <message>
+            <source>This plugin has no window:</source>
+            <translation>Ce plugin n’a pas de fenêtre :</translation>
+        </message>
+        <message>
+            <source>This tool brings burst folders (bi4_bur, bg4, br4, Info, .mti) into the project: each measurement's burst runs become children of its photon stream in the Datasets workspace.</source>
+            <translation>Cet outil importe des dossiers de bursts (bi4_bur, bg4, br4, Info, .mti) dans le projet : les séries de bursts de chaque mesure figurent ensuite sous son flux de photons dans les jeux de données.</translation>
+        </message>
+        <message>
+            <source>This window writes the bursts of a container (&lt;b&gt;.pto&lt;/b&gt;) for other programs: as a burst folder (&lt;b&gt;bi4_bur/*.bur&lt;/b&gt; and one companion folder per analysis), the format of the Seidel-lab programs, or as the CSV files of ALEX-Suite. The container stays the record; the export is a view of it.</source>
+            <translation>Cette fenêtre écrit les bursts d’un conteneur (&lt;b&gt;.pto&lt;/b&gt;) pour d’autres programmes : en dossier de bursts (&lt;b&gt;bi4_bur/*.bur&lt;/b&gt; et un dossier annexe par analyse), le format des programmes du laboratoire Seidel, ou en fichiers CSV de l’ALEX-Suite. Le conteneur reste l’original ; l’export n’en est qu’une vue.</translation>
+        </message>
+        <message>
+            <source>Turn burst-ID files (first/last photon index per burst) into burst tables of the matching TTTR measurement, in its .pto container. Scriptable as convert_bid_file(path).</source>
+            <translation>Convertir des fichiers d’identifiants de bursts (indices du premier et du dernier photon de chaque burst) en tables de bursts de la mesure TTTR correspondante, dans son conteneur .pto. Dans un script : convert_bid_file(path).</translation>
+        </message>
+        <message>
+            <source>What is written</source>
+            <translation>Ce qui est écrit</translation>
+        </message>
+        <message>
+            <source>Where the results go: into the project, each measurement's runs beside its photons.</source>
+            <translation>Où vont les résultats : dans le projet, les séries de chaque mesure à côté de ses photons.</translation>
+        </message>
+        <message>
+            <source>Working folder</source>
+            <translation>Dossier de travail</translation>
+        </message>
+        <message>
+            <source>Write the bursts and their analyses as a burst folder (.bur, .bg4, ... and Info).</source>
+            <translation>Écrire les bursts et leurs analyses en dossier de bursts (.bur, .bg4, ... et Info).</translation>
+        </message>
+        <message>
+            <source>Write the fused bursts as a new run of the same container (of a burst folder: the container beside each photon file).</source>
+            <translation>Écrire les bursts fusionnés comme nouvelle série du même conteneur (pour un dossier de bursts : le conteneur à côté de chaque fichier de photons).</translation>
+        </message>
+        <message>
+            <source>Write the results of a container (.pto) for other programs: as a burst folder (bi4_bur/*.bur, one table per further analysis, Info), the format of the Seidel-lab programs, or as the CSV files of ALEX-Suite.</source>
+            <translation>Écrire les résultats d’un conteneur (.pto) pour d’autres programmes : en dossier de bursts (bi4_bur/*.bur, une table par analyse supplémentaire, Info), le format des programmes du laboratoire Seidel, ou en fichiers CSV de l’ALEX-Suite.</translation>
+        </message>
+        <message>
+            <source>pass: the native window opened and drew; fail: it raised, logged an error or timed out; skipped: blacklisted; no GUI: the plugin has no window; pending: no sweep has reached it.</source>
+            <translation>réussi : la fenêtre native s’est ouverte et a dessiné ; échec : elle a levé une erreur, journalisé une erreur ou dépassé le délai ; ignoré : sur liste noire ; sans fenêtre : le plugin n’en a pas ; en attente : aucun balayage ne l’a atteinte.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
