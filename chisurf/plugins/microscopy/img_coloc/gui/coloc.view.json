@@ -183,7 +183,7 @@
                          "on_draw": "on_gate_painted"},
              "description": "Joint histogram of the two channels (A horizontal, B vertical); the axes carry the intensities themselves. Drag the blue rectangle to gate a pixel population, paint one directly when it is not a box, or draw a shape in the Gate regions list — they combine rather than override one another."},
             {"type": "plot", "description": "Pearson correlation of channel A against channel B shifted by n pixels; a peak at zero shift indicates colocalization.", "source": "ccf_series", "title": "van Steensel CCF",
-             "x_label": "shift / px", "y_label": "PCC"},
+             "x_label": "shift (px)", "y_label": "PCC"},
             {"type": "custom", "key": "image", "target": "ccf_map_image", "title": "CCF map (2-D)",
              "options": {"colormap": true, "colormap_attr": "colormap", "invert_y": false},
              "description": "Full 2-D cross-correlation plane: the peak sits at the (Δx, Δy) that realigns the channels, so a vertical registration offset is visible too."},
@@ -193,7 +193,7 @@
              "options": {"colormap": true, "colormap_attr": "colormap"},
              "description": "Segmented objects: 1 = channel A only, 2 = channel B only, 3 = both — coincidence read directly off the map."},
             {"type": "plot", "description": "Histogram of distances in pixels between objects of the two channels.", "source": "object_distance_series", "title": "Object distances",
-             "x_label": "nearest-neighbour distance / px", "y_label": "objects"}
+             "x_label": "nearest-neighbour distance (px)", "y_label": "objects"}
           ]
         }
       ]

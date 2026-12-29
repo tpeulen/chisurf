@@ -1,6 +1,6 @@
 {
   "name": "Rhodamine 6G (3-state, triplet)",
-  "description": "Singlet-triplet scheme for a rhodamine: 4 ns fluorescence lifetime, ~1 % intersystem-crossing yield and a ~2 us triplet lifetime in air-saturated water (Widengren, Mets & Rigler, J. Phys. Chem. 99 (1995) 13368).",
+  "description": "Singlet-triplet scheme for a rhodamine: 4 ns fluorescence lifetime, ~1 % intersystem-crossing yield and a ~2 µs triplet lifetime in air-saturated water (Widengren, Mets & Rigler, J. Phys. Chem. 99 (1995) 13368).",
   "n_states": 3,
   "state_labels": ["S0", "S1", "T1"],
   "state_names": ["Ground state", "Excited singlet", "Triplet state"],

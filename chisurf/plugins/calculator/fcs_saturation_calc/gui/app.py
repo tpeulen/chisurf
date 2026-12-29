@@ -233,7 +233,7 @@ class SaturationApp(TourTarget, ImApp):
         self._form("photophysics")
         sat = self.model.saturation
         n = sat.n_states
-        unit = self.model.rate_unit
+        unit = self.model.rate_unit.replace("us", "µs")  # the settings files keep "1/us"
         self._fold(
             tr("K_dark ({unit}), row to column").format(unit=unit),
             "The power-independent transitions between states. Row is the state a transition starts from, column where it ends.",

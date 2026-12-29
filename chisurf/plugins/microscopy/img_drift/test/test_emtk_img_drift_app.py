@@ -158,7 +158,7 @@ def test_the_shift_table_lists_the_planted_drift(app, drv, tiff):
     ]
     assert shown == expected_rows(TRUTH)
     drv.click_text("Shifts")
-    assert {"Frame", "dx / px", "dy / px", "|d| / px"} <= set(drv.draw(2).strings)
+    assert {"Frame", "dx (px)", "dy (px)", "|d| (px)"} <= set(drv.draw(2).strings)
 
 
 # ── 2. every scenario recovers the planted drift ──────────────────────────────────────────────────────────── #
@@ -538,9 +538,9 @@ def test_every_view_says_what_to_do_before_there_is_a_result(app, drv):
 def test_every_view_is_drawn_after_a_measurement(app, drv, tiff):
     measured(app, drv, tiff)
     for tab, expect in (
-        ("Drift trace", {"frame", "displacement / px", "dx", "dy", "|d|"}),
+        ("Drift trace", {"frame", "displacement (px)", "dx", "dy", "|d|"}),
         ("Projection", {"Before", "After", "Colormap", "Reset view"}),
-        ("Shifts", {"Frame", "dx / px", "dy / px", "|d| / px"}),
+        ("Shifts", {"Frame", "dx (px)", "dy (px)", "|d| (px)"}),
     ):
         drv.click_text(tab)
         strings = set(drv.draw(2).strings)
@@ -590,7 +590,7 @@ def test_the_shift_table_header_sorts_by_value_and_a_row_click_changes_nothing(a
     assert unsorted == [f"{r['magnitude']:.2f}" for r in app.model.shift_table_rows()]
 
     def header():
-        return [t[:4] for t in drv.draw(1).texts if "|d| / px" in t[5]][0]
+        return [t[:4] for t in drv.draw(1).texts if "|d| (px)" in t[5]][0]
 
     drv.click(header())
     assert table_values(drv, magnitudes) == sorted(unsorted, key=float)

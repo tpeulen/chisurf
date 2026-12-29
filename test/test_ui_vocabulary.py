@@ -490,3 +490,30 @@ def test_the_example_takes_the_used_line_from_every_input():
         assert (used.workspace_input_status, used.workspace_input_selection) == ("", [])
     example_in_use(app)
     assert all(used.workspace_input_example_used for used in (alone, named, with_form, of_model))
+
+
+def _spec_texts(node):
+    """``(key, text)`` of every text of a view spec that the window shows."""
+    shown = {"label", "title", "description", "text", "caption", "x_label", "y_label", "empty"}
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key in shown and isinstance(value, str):
+                yield key, value
+            yield from _spec_texts(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _spec_texts(value)
+
+
+def test_units_of_the_specs_stand_in_round_brackets_with_their_own_sign():
+    """An axis said "shift / px", its neighbour "Time (s)", a field "PSF r step (um)"."""
+    unit = r"(?:ns|ps|µs|ms|s|kHz|Hz|nm|µm|Å|px|pixels|slices|nM|µM|mW|K|%)"
+    ascii_unit = re.compile(r"(?:\d |\(|\[|1/)(?:us|um)\b|\bum(?:\^2|2)/")
+    elsewhere = re.compile(rf" / {unit}$|\[{unit}\]$")
+    wrong = [
+        f"{path.relative_to(_ROOT)}: {key}: {text[:80]}"
+        for path in sorted(_SOURCE.rglob("*.view.json"))
+        for key, text in _spec_texts(json.loads(path.read_text(encoding="utf-8")))
+        if ascii_unit.search(text) or (key not in ("description", "text") and elsewhere.search(text))
+    ]
+    assert not wrong, "\n".join(wrong)

@@ -236,7 +236,7 @@
                     },
                     {
                       "type": "table",
-                      "description": "Fitted flow per tile: position in um and velocity components.",
+                      "description": "Fitted flow per tile: position in µm and velocity components.",
                       "source": "vector_rows",
                       "title": "Tiles",
                       "expand": true,

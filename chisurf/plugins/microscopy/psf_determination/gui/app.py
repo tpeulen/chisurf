@@ -362,7 +362,7 @@ class PsfDeterminationApp(TourTarget, ImApp):
             im.end_tab_bar()
         axis = self.profile_axis
         if implot.begin_plot(axis + " profile", (-1, -1)):
-            implot.setup_axes(axis + (" [slices]" if axis == "z" else " [pixels]"), "Intensity")
+            implot.setup_axes(axis + (" (slices)" if axis == "z" else " (px)"), "Intensity")
             implot.setup_legend()
             for series in getattr(self.model, axis + "_profile_series")():
                 if series.get("no_line"):

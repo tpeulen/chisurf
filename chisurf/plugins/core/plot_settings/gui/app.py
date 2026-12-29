@@ -171,7 +171,7 @@ class PlotSettingsApp(ImApp):
             flags = implot.FLAGS_NO_TITLE | implot.FLAGS_NO_MENUS
             flags |= 0 if legend else implot.FLAGS_NO_LEGEND
             implot.push_style_color(implot.COL_AXIS_GRID, grid_rgba)
-            x_label = tr("time / ns") if preview["labels"] and panel == "data" else ""
+            x_label = tr("time (ns)") if preview["labels"] and panel == "data" else ""
             y_label = names[panel] if preview["labels"] else ""
             shown = implot.begin_plot(f"##preview_{panel}", (-1.0, avail_h * share - 4.0), flags)
             if shown:

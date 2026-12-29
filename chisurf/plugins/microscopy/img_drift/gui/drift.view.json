@@ -104,7 +104,7 @@
               "source": "drift_series",
               "title": "Drift trace",
               "x_label": "frame",
-              "y_label": "displacement / px",
+              "y_label": "displacement (px)",
               "description": "Measured displacement per frame. A straight line is stage drift; a jump is a bump or a refocus; noise around zero means there was nothing to correct."
             },
             {
@@ -152,19 +152,19 @@
                 },
                 {
                   "key": "dx",
-                  "label": "dx / px",
+                  "label": "dx (px)",
                   "width": 110,
                   "description": "Displacement along the fast (pixel) axis."
                 },
                 {
                   "key": "dy",
-                  "label": "dy / px",
+                  "label": "dy (px)",
                   "width": 110,
                   "description": "Displacement along the slow (line) axis."
                 },
                 {
                   "key": "magnitude",
-                  "label": "|d| / px",
+                  "label": "|d| (px)",
                   "width": 110,
                   "description": "Total displacement from the origin."
                 }

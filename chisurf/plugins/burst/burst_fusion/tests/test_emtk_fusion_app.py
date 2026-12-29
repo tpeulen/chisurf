@@ -69,7 +69,7 @@ def _check_summary(model):
         "Fused groups",
         "Largest fused",
         "Bursts fused",
-        "Window, ms",
+        "Window (ms)",
     ]
     stats = model.analysis.statistics
     assert rows["Bursts"]["before"] == str(stats["n_bursts_before"])

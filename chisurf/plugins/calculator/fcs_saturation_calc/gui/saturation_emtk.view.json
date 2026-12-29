@@ -112,6 +112,12 @@
        "1/us",
        "1/ns"
       ],
+      "labels": [
+       "1/s",
+       "1/ms",
+       "1/µs",
+       "1/ns"
+      ],
       "call": "edited",
       "description": "Time base of the dark transition rates. Changing it rescales the entered values, it does not reinterpret them."
      },

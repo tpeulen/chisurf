@@ -571,9 +571,9 @@ def test_the_picture_tabs_show_an_image_with_axes_and_the_plot_tabs_their_series
         strings = drv.draw(3).strings
         assert app.item_rects.get(tab) and app.item_rects[tab][2] > 100, tab
     for tab, xl in (
-        ("van Steensel CCF", "shift / px"),
+        ("van Steensel CCF", "shift (px)"),
         ("PCC vs intensity", "intensity / ratio"),
-        ("Object distances", "nearest-neighbour distance / px"),
+        ("Object distances", "nearest-neighbour distance (px)"),
     ):
         app.docks.focus(tab)
         assert xl in drv.draw(3).strings, tab
@@ -837,9 +837,9 @@ def test_layout_empty_and_populated_has_no_clipped_or_overlapping_text(app, pair
                 str(pair),
                 "Channel A intensity",
                 "Channel B intensity",
-                "shift / px",
+                "shift (px)",
                 "intensity / ratio",
-                "nearest-neighbour distance / px",
+                "nearest-neighbour distance (px)",
             ),
         )
     names = (

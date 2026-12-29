@@ -27,7 +27,7 @@ and a table of one step with the lasers on is simply continuous light.
 - **Relative power** below 100 % is pulse-width modulation of the TTL line:
   every on-window is cut into PWM periods and the laser is on for that fraction
   of each period. **achieved** is the duty after timing quantisation.
-- **PWM period** sets the modulation rate (20 us .. 1 s). **min pulse** is the
+- **PWM period** sets the modulation rate (20 µs .. 1 s). **min pulse** is the
   shortest high or low time that will be produced; duties that would need a
   shorter pulse round to fully off or fully on.
 - Laser drivers low-pass their TTL input. Check with a photodiode that the chosen
@@ -35,7 +35,7 @@ and a table of one step with the lasers on is simply continuous light.
 
 ### PWM or cycle dithering (programmed sequences)
 
-PWM cuts every window, so short gapless ALEX windows (say 35 us) get dark time
+PWM cuts every window, so short gapless ALEX windows (say 35 µs) get dark time
 inside. **Cycle dithering** (`SOURce:PWM:MODE CYCLes`, back with `PWM`) keeps every
 window solid instead: a laser at relative power p is fully on in `round(M * p)` of
 `M` sequence periods, spread evenly, and dark in the others (M = 100, or 50/20/10
@@ -58,8 +58,8 @@ slower over USB and slowest over WiFi.
 
 | Control path | Limit | Where it comes from |
 |---|---|---|
-| Sequence (MCU plays) | edges to ~1 us; PWM period >= 20 us | timer interrupt, measured late max 0..15 us |
-| Sequence, dense edges | edges less than 13 us apart only in bursts of at most 3 ms | measured: longer runs make the player pause 1 ms every 4 ms |
+| Sequence (MCU plays) | edges to ~1 µs; PWM period >= 20 µs | timer interrupt, measured late max 0..15 µs |
+| Sequence, dense edges | edges less than 13 µs apart only in bursts of at most 3 ms | measured: longer runs make the player pause 1 ms every 4 ms |
 | Live control, USB | live updates at most every 20 ms (50 per second) | measured 8..18 ms per command incl. error check |
 | Live control, WiFi | live updates at most every 100 ms (10 per second) | estimate for the ESP8266 access point, not yet measured |
 
@@ -67,14 +67,14 @@ What the dense-edge rule means in practice (measured with all three lasers on):
 
 | PWM period | equal powers | unequal powers (e.g. 30 / 50 / 70 %) |
 |---|---|---|
-| 50 us (20 kHz) | clean | clean |
-| 40 us | clean | rejected in continuous mode |
-| 25 us (40 kHz) | clean | rejected in continuous mode |
-| 20 us | rejected | rejected |
+| 50 µs (20 kHz) | clean | clean |
+| 40 µs | clean | rejected in continuous mode |
+| 25 µs (40 kHz) | clean | rejected in continuous mode |
+| 20 µs | rejected | rejected |
 
 A setting that would break the rule is refused with a clear error and the
 previous, working setting stays active. Short bursts are allowed, e.g. 2.8 ms of
-40 us PWM inside an ALEX window.
+40 µs PWM inside an ALEX window.
 
 ## Windows
 
@@ -93,7 +93,7 @@ and the main window's size are remembered between runs in
 
 The **Sequence table** is the sequence: every row is one step with a duration,
 the lasers that may emit and the **sync** output. The microcontroller plays it
-with microsecond timing (steps from 20 us); everything else only edits the table.
+with microsecond timing (steps from 20 µs); everything else only edits the table.
 
 - The table is uploaded and played automatically: change anything (a duration, a
   preset, the run time, the low-power method) and it is sent about 150 ms after the
@@ -199,7 +199,7 @@ by itself - at start, when it is plugged in later, and after it was unplugged. P
   frame, none), spot photometry, and the calibration steps: 1 response (continuous
   laser light, exposure sweep), 2 gain, 3 absolute (only that laser on, its power at
   the sensor from a power meter), and the laser pulse response (the drivers emit no
-  light below ~90..180 us pulses).
+  light below ~90..180 µs pulses).
 - **Speed** (Light sensor window, row **pixels**): frame size 320x240 or 160x120 and
   pixel binning 1x1, 2x2 or 4x4, set from the computer at any time. Changing the frame
   size restarts the camera board: readings stop for about 5 s and come back with the

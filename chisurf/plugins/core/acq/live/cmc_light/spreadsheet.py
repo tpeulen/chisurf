@@ -67,7 +67,7 @@ class StepSheet:
         return len(self.channels_get())
 
     def columns(self):
-        cols = [("#", NUM_W), ("duration (us)", DUR_W)]
+        cols = [("#", NUM_W), ("duration (µs)", DUR_W)]
         cols += [(c["name"], LASER_W) for c in self.channels_get()]
         cols += [("start (ms)", START_W)]
         return cols

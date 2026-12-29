@@ -378,8 +378,9 @@ def test_the_rate_unit_list_rescales_the_dark_rates_and_the_table_title(drv):
     assert "K_dark (1/ms), row to column" in " ".join(
         s.replace("v ", "") for s in drv.draw(2).strings
     )
-    pick(drv, "rate_unit", "1/us")
-    assert rate(drv, "k2_1") == pytest.approx(250.0)
+    pick(drv, "rate_unit", "1/µs")
+    assert rate(drv, "k2_1") == pytest.approx(250.0) and model(drv).rate_unit == "1/us"
+    assert "K_dark (1/µs), row to column" in " ".join(drv.draw(2).strings)
     for unit in ("1/s", "1/ns"):
         pick(drv, "rate_unit", unit)
         assert model(drv).rate_unit == unit

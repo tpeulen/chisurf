@@ -164,6 +164,7 @@ class SaturationPanel:
                 "key": f"c{j}",
                 "label": str(label),
                 "format": "%.6g",
+                "align": "right",  # the empty diagonal made a column of texts of the first one
                 "description": f"Rate of the transition into {label}. Double click to type a value; zero removes the transition.",
             }
             for j, label in enumerate(labels)

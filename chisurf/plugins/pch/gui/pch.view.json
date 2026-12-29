@@ -13,7 +13,7 @@
          "description": "Write the histogram, the fit and the results text as NPZ, CSV and TXT files plus two PNG pictures."}
       ]}
     ]},
-    {"type": "panel", "title": "Data settings", "description": "File, detector channels and bin time (us) from which the photon counting histogram is built.", "sections": [
+    {"type": "panel", "title": "Data settings", "description": "File, detector channels and bin time (µs) from which the photon counting histogram is built.", "sections": [
       {"type": "custom", "key": "workspace_input",
        "description": "Pick the photon stream from the Datasets workspace (drop TTTR files on the ChiSurf window to add them there)."},
       {"type": "value", "attr": "filename", "label": "File", "kind": "str",

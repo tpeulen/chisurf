@@ -536,13 +536,13 @@ class GuidedAlignment:
         if "tauD_us" in ref and abs(f["tauD_us"] / ref["tauD_us"] - 1) > self.limits.tau_tol:
             ok = False
             msgs.append(
-                f"diffusion time {f['tauD_us']:.0f} us differs from the usual {ref['tauD_us']:.0f} us: the focus is distorted (cover slip, correction collar or focus depth)"
+                f"diffusion time {f['tauD_us']:.0f} µs differs from the usual {ref['tauD_us']:.0f} µs: the focus is distorted (cover slip, correction collar or focus depth)"
             )
         return (
             ok,
             ("PASS: " if ok else "FAIL: ")
             + (
-                f"{f['cpm_hz'] / 1e3:.1f} kHz per molecule, N {f['N']:.2f}, tauD {f['tauD_us']:.0f} us"
+                f"{f['cpm_hz'] / 1e3:.1f} kHz per molecule, N {f['N']:.2f}, tauD {f['tauD_us']:.0f} µs"
                 if ok
                 else "; ".join(msgs)
             ),

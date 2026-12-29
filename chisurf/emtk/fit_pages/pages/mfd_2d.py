@@ -145,7 +145,7 @@ class MfdMarginalPlot(plotbase.Plot):
             )
             traces, flags = (self.ratio_data, self.ratio_model), 0
         else:
-            plot_id, x_label, x_range = "mean micro time##mfd-micro", "⟨t⟩ / ns", self.micro_range
+            plot_id, x_label, x_range = "mean micro time##mfd-micro", "⟨t⟩ (ns)", self.micro_range
             traces, flags = (self.micro_data, self.micro_model), implot.FLAGS_NO_LEGEND
         reset, self._reset[which] = self._reset[which], False
         if reset:

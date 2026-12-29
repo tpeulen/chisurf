@@ -304,7 +304,7 @@ def test_fit_all_lists_every_bead_and_the_profile_tabs_show_the_fit(detected):
     assert m.results_text.count("ok=True") == 5
     detected.click_name("fit_selected")
     detected.settle()
-    for axis, label in (("x", "x [pixels]"), ("y", "y [pixels]"), ("z", "z [slices]")):
+    for axis, label in (("x", "x (px)"), ("y", "y (px)"), ("z", "z (slices)")):
         detected.click_text(f"{axis} profile")
         strings = [t[5] for t in detected.draw(3).texts]
         assert (

@@ -66,7 +66,7 @@
         "aspect_locked": false,
         "axes_visible": true,
         "x_label": "proximity ratio",
-        "y_label": "⟨t⟩ / ns"
+        "y_label": "⟨t⟩ (ns)"
       }
     },
     {

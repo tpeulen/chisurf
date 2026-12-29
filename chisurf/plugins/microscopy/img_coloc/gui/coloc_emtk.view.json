@@ -574,7 +574,7 @@
           "description": "The profile peaks at 0 for true colocalization and away from 0 when the channels are misregistered. Set van Steensel shift above 0 and press Run.",
           "options": {
             "source": "ccf_series",
-            "x_label": "shift / px",
+            "x_label": "shift (px)",
             "y_label": "PCC",
             "legend": false,
             "empty": "No CCF yet. Set van Steensel shift (Significance / profile) above 0 and press Run."
@@ -656,7 +656,7 @@
           "description": "A peak at short distance is real coincidence; a broad distribution centred on the mean inter-object spacing is what chance looks like.",
           "options": {
             "source": "object_distance_series",
-            "x_label": "nearest-neighbour distance / px",
+            "x_label": "nearest-neighbour distance (px)",
             "y_label": "objects",
             "legend": true,
             "empty": "No distances yet. Turn on Object analysis (Objects) and press Run."

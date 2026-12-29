@@ -135,7 +135,7 @@ background inside a burst. The ceiling is what keeps the step to the case it
 exists for: a single passage the search cut in two.
 
 When the ceiling is what bound the window, the status block says so, and the
-summary's **Window, ms** row (scroll the table) shows both numbers (what the probability allowed,
+summary's **Window (ms)** row (scroll the table) shows both numbers (what the probability allowed,
 what was used).
 
 ## 4. Judge it from the summary, not from the burst count

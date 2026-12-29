@@ -4,7 +4,7 @@
     {
       "type": "panel",
       "title": "Species",
-      "description": "Lifetime tau (ns) and diffusion coefficient D (um2/ms) of the two simulated species.",
+      "description": "Lifetime tau (ns) and diffusion coefficient D (µm²/ms) of the two simulated species.",
       "collapsed": false,
       "sections": [
         {"type": "value", "attr": "tau1_ns", "label": "τ₁ (ns)", "kind": "float",

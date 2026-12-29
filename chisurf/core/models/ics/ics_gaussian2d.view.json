@@ -13,7 +13,7 @@
           "collapsible": false
         }
       ],
-      "description": "Anisotropic Gaussian ACF: widths sigma_x, sigma_y (um) and rotation angle of the principal axes."
+      "description": "Anisotropic Gaussian ACF: widths sigma_x, sigma_y (µm) and rotation angle of the principal axes."
     },
     {
       "type": "panel",
@@ -27,7 +27,7 @@
           "collapsible": false
         }
       ],
-      "description": "Image sampling: pixel size (um) that converts pixel lags to physical lengths."
+      "description": "Image sampling: pixel size (µm) that converts pixel lags to physical lengths."
     }
   ],
   "plots": [

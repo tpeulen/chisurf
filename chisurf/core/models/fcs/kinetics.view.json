@@ -51,7 +51,7 @@
             "popup": false,
             "title": "Power-independent rates K_dark"
           },
-          "description": "Rate constants (1/us) of transitions between states that do not depend on excitation power (relaxation, ISC, blinking)."
+          "description": "Rate constants (1/µs) of transitions between states that do not depend on excitation power (relaxation, ISC, blinking)."
         },
         {
           "type": "custom",

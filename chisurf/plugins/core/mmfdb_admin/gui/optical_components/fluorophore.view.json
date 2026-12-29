@@ -62,7 +62,7 @@
       "label": "Extinction",
       "kind": "str",
       "read_only": true,
-      "description": "Molar extinction coefficient (M^-1 cm^-1)."
+      "description": "Molar extinction coefficient (M⁻¹ cm⁻¹)."
     },
     {
       "type": "value",

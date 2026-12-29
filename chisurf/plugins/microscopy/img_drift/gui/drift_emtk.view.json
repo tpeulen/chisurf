@@ -138,7 +138,7 @@
           "options": {
             "source": "drift_series",
             "x_label": "frame",
-            "y_label": "displacement / px",
+            "y_label": "displacement (px)",
             "legend": true,
             "empty": "Choose an image or press Measure: the displacement of every frame is drawn here."
           }
@@ -203,21 +203,21 @@
               },
               {
                 "key": "dx",
-                "title": "dx / px",
+                "title": "dx (px)",
                 "width": 110,
                 "format": "%+.2f",
                 "description": "Displacement along the fast (pixel) axis."
               },
               {
                 "key": "dy",
-                "title": "dy / px",
+                "title": "dy (px)",
                 "width": 110,
                 "format": "%+.2f",
                 "description": "Displacement along the slow (line) axis."
               },
               {
                 "key": "magnitude",
-                "title": "|d| / px",
+                "title": "|d| (px)",
                 "width": 110,
                 "format": "%.2f",
                 "description": "Total displacement from the origin."

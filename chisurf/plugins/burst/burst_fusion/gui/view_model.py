@@ -777,7 +777,7 @@ class FusionViewModel(WindowsPreflightMixin):
             _row("Largest fused", "—", f"{stats['largest_group']} frag."),
             _row("Bursts fused", "—", f"{stats['fused_fraction'] * 100:.1f} %"),
             _row(
-                "Window, ms",
+                "Window (ms)",
                 f"{self._analysis.window.tau_max_s * 1e3:.4g}",
                 f"{self._analysis.tau_used_s * 1e3:.4g}",
             ),

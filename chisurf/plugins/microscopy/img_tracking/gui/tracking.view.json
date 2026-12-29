@@ -139,7 +139,7 @@
             },
             {
               "type": "panel",
-              "description": "Pixel size in um and frame interval in s convert tracks to MSD and diffusion; tracks shorter than the minimum are dropped.",
+              "description": "Pixel size in µm and frame interval in s convert tracks to MSD and diffusion; tracks shorter than the minimum are dropped.",
               "title": "3. Transport",
               "collapsed": false,
               "sections": [
@@ -223,8 +223,8 @@
                   "type": "plot",
                   "source": "track_series",
                   "title": "Trajectories",
-                  "x_label": "x / px",
-                  "y_label": "y / px",
+                  "x_label": "x (px)",
+                  "y_label": "y (px)",
                   "legend": false,
                   "invert_y": true,
                   "description": "The linked trajectories in image coordinates, longest first. Look for tracks that jump abruptly across the field: those are identity swaps, and each one invents a displacement that never happened and inflates D."

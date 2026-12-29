@@ -596,7 +596,7 @@ def test_every_view_is_drawn_after_a_run(app, drv):
     tracked(app, drv)
     for tab, expect in (
         ("Movie", {"Z slice", "Play", "Colormap"}),
-        ("Trajectories", {"x / px", "y / px"}),
+        ("Trajectories", {"x (px)", "y (px)"}),
         ("MSD", {"lag", "MSD", "measured", "fit"}),
         ("Track lengths", {"track length / frames", "tracks"}),
         ("Tracks", {"#", "Points", "Frames", "Net (px)"}),
