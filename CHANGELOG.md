@@ -205,6 +205,11 @@ names development versions, no released version had the error.
 - **G-factor with a background.** The default window lay inside the decay when the pulse comes early: 0.900 instead
   of 1.241 and 0.919 instead of 1.098 on shipped files, or no value.
 - **Prompt of a response** was 0.03 to 0.13 ns too early (FWHM 0.05 to 0.30 ns).
+- **Histogram-Microtime without polarization.** With an empty second selection the Qt window added a stream
+  with the photons of all channels to the export: for the green detectors of the SPC example 8,192 rows and
+  319,624 counts, of which 183,657 did not belong to the selection. The export is one stream, 4,096 rows and
+  135,967 counts. The Qt window also showed 50 ps per bin for such a file whatever the file said; the tool
+  takes the time step the reader reports.
 
 #### FRET, distances and structures
 
@@ -621,6 +626,8 @@ names development versions, no released version had the error.
 - **GROMACS XTC trajectories are not read.** ChiSurf reads and writes DCD; a trajectory that exists only as
   `.xtc` has to be converted by the program that wrote it.
 - **pdb2pqr is not needed:** ProteinMC builds the amide hydrogen of the backbone itself.
+- **Fit files `.fit.json`** (a fit saved before October 2026, with two screenshots beside it) are not loaded.
+  Save the project, or save the fit again with *File → Fits → Save Current Fit…*.
 
 ### Deprecated
 
