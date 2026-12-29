@@ -27,6 +27,7 @@ from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
     explain_greyed,
+    layout_spec,
     same_line_or_wrap,
     tool_header,
     window_size,
@@ -197,8 +198,8 @@ class ImagingToolApp(ImApp):
         super().__init__(self.render, continuous=False)
 
     def prepare_spec(self, spec: dict) -> dict:
-        """Hook: the spec as loaded (a subclass may lay it out or extend it)."""
-        return spec
+        """Hook: the spec as loaded, with capped field widths and one grid per kind of field."""
+        return layout_spec(spec)
 
     # -- the workspace inputs ------------------------------------------------- #
     def _workspace_inputs(self) -> dict[str, Any]:
@@ -551,7 +552,6 @@ class ImagingToolApp(ImApp):
         im.separator()
         if message:
             im.text_wrapped(message)
-        im.separator()
 
     def _panel(self, name: str, factory: Any) -> Any:
         if name not in self.panels:

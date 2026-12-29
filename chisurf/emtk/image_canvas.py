@@ -10,7 +10,12 @@ from emtk.i18n import tr
 
 from chisurf.core.frame_stack import FrameStack
 from chisurf.plugins.calculator.inputs import bounded_float, bounded_int
-from chisurf.plugins.emtk_layout import captioned
+from chisurf.plugins.emtk_layout import (
+    NUMBER_WIDTH,
+    button_width,
+    field_beside,
+    same_line_or_wrap,
+)
 
 
 class ImageCanvas:
@@ -152,41 +157,51 @@ class ImageCanvas:
                 tr("Browse the axial stack; image picks and bead overlays refer to this slice.")
             )
         maps = ["magma", "inferno", "viridis", "gray"]
-        im.text_unformatted("Colormap")
-        _, index = im.combo(
-            "##Colormap", maps.index(self.colormap) if self.colormap in maps else 0, maps
+        # One row, or as many as a narrow panel needs. The button comes first: it is always there.
+        if im.button(tr("Reset view")):
+            self._reset_axes = True
+        im.set_item_tooltip(tr("Restore the full-image view after zooming or panning."))
+        _, index = field_beside(
+            im.combo,
+            "Colormap",
+            maps.index(self.colormap) if self.colormap in maps else 0,
+            maps,
+            width=max(button_width(name) for name in maps) + im.get_frame_height(),
         )
         self.colormap = maps[index]
         im.set_item_tooltip(tr("Color scale of the image; pixel values and fits remain unchanged."))
-        im.text_unformatted("Display gamma")
-        _, self.gamma = bounded_float(
-            "##Display gamma", self.gamma, minimum=0.1, maximum=5.0, step=0.1
+        _, self.gamma = field_beside(
+            bounded_float,
+            "Display gamma",
+            self.gamma,
+            minimum=0.1,
+            maximum=5.0,
+            step=0.1,
+            width=NUMBER_WIDTH,
         )
         im.set_item_tooltip(
             tr(
                 "Lift dim structures with gamma above one; display changes do not affect detection or fitting."
             )
         )
+        same_line_or_wrap("Automatic levels" + " " * 6)  # and its box
         _, self.auto_levels = im.checkbox(tr("Automatic levels"), self.auto_levels)
         im.set_item_tooltip(
             tr("Map the minimum and maximum finite image values to the color range.")
         )
         if not self.auto_levels:
-            _, self.low = captioned(
-                im.input_float, "Display minimum", self.low, step=1.0, group="levels"
+            _, self.low = field_beside(
+                im.input_float, "Display minimum", self.low, step=1.0, width=NUMBER_WIDTH
             )
             im.set_item_tooltip(
                 tr("Set the lower display level without changing stored pixel values.")
             )
-            _, self.high = captioned(
-                im.input_float, "Display maximum", self.high, step=1.0, group="levels"
+            _, self.high = field_beside(
+                im.input_float, "Display maximum", self.high, step=1.0, width=NUMBER_WIDTH
             )
             im.set_item_tooltip(
                 tr("Set the upper display level without changing stored pixel values.")
             )
-        if im.button(tr("Reset view")):
-            self._reset_axes = True
-        im.set_item_tooltip(tr("Restore the full-image view after zooming or panning."))
         texture = self.texture(source)
         ny, nx = source.shape[-2:]
         available = im.get_content_region_avail()

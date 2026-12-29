@@ -14,7 +14,7 @@ from typing import Any
 from emtk import im
 from emtk.i18n import tr
 
-from chisurf.plugins.emtk_layout import begin_with_margin, layout_spec
+from chisurf.plugins.emtk_layout import begin_with_margin
 
 from .app_base import ImagingToolApp
 from .editors import DetectorEditorMixin, PlaneMixin
@@ -84,10 +84,6 @@ class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
         model.pipeline_sink = model.pipeline_sink if callable(model.pipeline_sink) else None
         if self.DETECTOR_EDITOR:
             self._make_editor()
-
-    def prepare_spec(self, spec: dict) -> dict:
-        """Capped field widths and one grid per kind of field (``emtk_layout``)."""
-        return layout_spec(spec)
 
     # -- hub contract ----------------------------------------------------------------- #
     def start(self, method: str = "compute_job", *args: Any) -> bool:

@@ -28,7 +28,9 @@ from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
+    layout_spec,
     path_line,
+    same_line_or_wrap,
     tool_header,
     window_size,
 )
@@ -42,7 +44,7 @@ def _controls_spec(spec: dict) -> dict:
     """The spec's Calibration panel (its plot section is the plot dock)."""
     dock = spec["sections"][0]
     panel = next(s for s in dock["sections"] if s.get("title") == "Calibration")
-    return {"sections": panel["sections"]}
+    return layout_spec({"sections": panel["sections"]})
 
 
 def label(text):
@@ -229,19 +231,20 @@ class CalibrationApp(TourTarget, ImApp):
 
     def controls(self, box):
         self.remember("controls", tuple(box))  # the dock's box: what must hold the toolbar
-        tool_header(self)
+        tool_header(self, separator=False)
+        same_line_or_wrap(label("Refresh"))
         self.button(
             "Refresh",
             self.retry,
             "Bin the histograms again after correcting the source files.",
             key="refresh",
         )
+        im.separator()
         path_line(
             self.model.filename,
             tr("Photon file: {name}"),
             tr("Photon file: none picked (choose one in the Data tab)"),
         )
-        im.separator()
         if not self.model.window_names():
             im.text_wrapped(label("Configure detector windows in Imaging Tools"))
         self.form.rects.clear()
