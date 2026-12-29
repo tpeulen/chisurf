@@ -1,10 +1,10 @@
-"""Qt-free view-model for the TTTR Image Browser.
+"""View-model for the TTTR Image Browser.
 
 Drives the reusable ``image_browser`` AutoForm section: browsable file entries
 (with star ratings + size badges), the per-file intensity **mosaic** as the image
 canvas, per-tile channel/micro-time labels, and an editable annotation note.  All
-data flows through the existing Qt-free core via the RPC client
-(:class:`TTTRImageBrowserClient`) — this module holds no Qt.
+data flows through the existing core via the RPC client
+(:class:`TTTRImageBrowserClient`).
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ RATING_FILTERS = ["All", "≥ 1★", "≥ 2★★", "≥ 3★★★", "Only 0★
 
 
 class ImageBrowserViewModel:
-    """State + logic for the TTTR image browser (no Qt)."""
+    """State + logic for the TTTR image browser."""
 
     def __init__(self, client: TTTRImageBrowserClient | None = None) -> None:
         self._client = client or TTTRImageBrowserClient()

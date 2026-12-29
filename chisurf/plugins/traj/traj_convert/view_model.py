@@ -1,12 +1,10 @@
-"""Qt-free view-model backing the MD-Converter (trajectory converter) tool.
+"""View-model backing the MD-Converter (trajectory converter) tool.
 
 :class:`MDConverterViewModel` holds the interactive state (input topology and
 trajectory paths, the output directory / base name / extension, the frame
 range/stride, and the folder / split toggles) plus a running log, and performs
 the actual conversion — either splitting a trajectory into one structure file
-per frame, or converting it to a single file. It is deliberately free of Qt so
-the logic can be unit-tested headlessly; the GUI (``sections`` + ``widget``) owns
-all Qt concerns and drives this model.
+per frame, or converting it to a single file. The window (``app.py``) draws and drives this model.
 
 Mirrors :class:`chisurf.plugins.traj.traj_save_topology.view_model.SaveTopologyViewModel`.
 """
@@ -26,24 +24,20 @@ logger = logging.getLogger(__name__)
 
 #: Output file extensions offered by the converter.
 #:
-#: Only what can actually be *written*. The list used to also offer ``.xtc`` and
-#: ``.h5``: XTC support was dropped entirely on 2026-08-11 (DCD is lossless and
-#: enough) and HDF5 trajectories were retired. Offering an unwritable format in a combo box
-#: turns a wrong choice into a traceback at save time, after the user has picked
-#: a directory and a name.
+#: Only what can be *written*: an unwritable format in a combo box turns a wrong
+#: choice into a traceback at save time, after the user has picked a directory
+#: and a name.
 ENDINGS = (".dcd", ".pdb")
 
 
 class MDConverterViewModel:
-    """State + logic for the MD-Converter tool (no Qt)."""
+    """State + logic for the MD-Converter tool."""
 
     def output_formats(self) -> list:
         """Return the formats the Format combo offers.
 
-        A method, not the literal list in the view spec it replaces: that list
-        was a second copy of :data:`ENDINGS` and had already drifted from it,
-        still offering `.xtc` and `.h5` after both stopped being supported. It
-        must stay a *callable* -- AutoForm resolves a model-backed
+        A method, so that the view spec holds no second copy of :data:`ENDINGS`.
+        It must stay a *callable* -- AutoForm resolves a model-backed
         ``options_source`` by calling it, and a bare property that raises
         yields an empty combo with only a log line to say so.
         """

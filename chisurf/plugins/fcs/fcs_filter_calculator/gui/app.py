@@ -1,4 +1,4 @@
-"""Native EMTK lifetime/FRET filter calculator, independent of Qt widgets."""
+"""Window of the lifetime/FRET filter calculator."""
 
 from __future__ import annotations
 
@@ -151,7 +151,7 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
         self.submit(lambda model: model.compute())
 
     def _used(self, name):
-        """A named control was used: tell the guide, which knows the Qt toolbar's names too."""
+        """A named control was used: tell the guide, under its toolbar name too."""
         self.tour.notify_used(name)
         if name in TOUR_NAMES:
             self.tour.notify_used(TOUR_NAMES[name])

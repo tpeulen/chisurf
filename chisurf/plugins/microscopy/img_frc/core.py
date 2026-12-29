@@ -1,4 +1,4 @@
-"""Qt-free compute for the FRC resolution calculator.
+"""Compute for the FRC resolution calculator.
 
 Reads a TIFF stack or a photon stream through the shared image-source seam,
 splits it into two statistically independent halves, correlates them ring by

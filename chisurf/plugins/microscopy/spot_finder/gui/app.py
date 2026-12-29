@@ -22,7 +22,7 @@ from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.regions import RegionControls
-from chisurf.plugins.calculator.native_form import plain
+from chisurf.plugins.calculator.form import plain
 from chisurf.plugins.emtk_layout import (
     action_caption,
     button_row,

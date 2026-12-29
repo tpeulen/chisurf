@@ -1,1 +1,1 @@
-"""Native emtk TTTR image browser and its Qt-free model."""
+"""Native emtk TTTR image browser and its model."""

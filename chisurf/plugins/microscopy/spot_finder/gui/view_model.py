@@ -1,8 +1,8 @@
-"""Qt-free view-model for the spot finder.
+"""View-model for the spot finder.
 
-Holds the file list, the chosen workflow and its settings, runs the Qt-free
+Holds the file list, the chosen workflow and its settings, runs the
 detector over the selected files, and exposes the label image, the region
-markers and the run table for display. No Qt imports — the heavy
+markers and the run table for display. The heavy
 :meth:`SpotFinderViewModel.run` is driven from a background thread by the tool.
 
 The workflow selector is the load-bearing control. Detection settings are a
@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 
 class SpotFinderViewModel(MleObserverMixin):
-    """State + logic for the spot finder (no Qt)."""
+    """State + logic for the spot finder."""
 
     def __init__(self) -> None:
         self.files: list[str] = []

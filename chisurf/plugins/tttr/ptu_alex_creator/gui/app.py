@@ -6,7 +6,7 @@ queue (a ``data_table``) with its output folder. The right window shows the live
 excitation-phase candidates at the configured period (typed, or measured from the data with Detect period), including transition warnings and wrapped range overlays.
 Candidates never filter the converted photon stream. Loading,
 the preview, saving and the batch run are workers (one at a time) published on the UI thread; the conversion itself
-is the plugin's Qt-free :mod:`core` / :mod:`api`, shared with the CLI and the RPC backend.
+is the plugin's :mod:`core` / :mod:`api`, shared with the CLI and the RPC backend.
 """
 
 from __future__ import annotations

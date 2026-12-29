@@ -1,6 +1,6 @@
 """Native EMTK TTTR histogram workflow with the full shared setup editor.
 
-Two dock tabs on the left as in the Qt wizard (Inputs and options, Detector definition) and the decay on the right.
+Two dock tabs on the left (Inputs and options, Detector definition) and the decay on the right.
 The options are the view spec ``histogram.view.json`` drawn by emtk's view_form over :class:`HistogramFields` (a proxy of
 the model whose text fields, choices and actions the spec names); the detector definition is the shared
 channel-definition editor, not a copy. Computing runs on a worker, so the window draws only while something moves.
@@ -73,7 +73,7 @@ class HistogramFields:
     """What the option spec edits: attributes of the app's current model, plus the actions the buttons name.
 
     The channel lists are shown as comma-separated text (``parallel_text``); changing a detector, a channel list or the
-    time step keeps the model's derived values (output name, shifted histograms) in step, as the Qt wizard's signals did.
+    time step keeps the model's derived values (output name, shifted histograms) in step.
     """
 
     TEXT = {"parallel_text": "parallel", "perpendicular_text": "perpendicular"}

@@ -1,15 +1,13 @@
-"""Qt-free view-model backing the PSF Determination tool.
+"""View-model backing the PSF Determination tool.
 
 :class:`PsfViewModel` holds all interactive state (the loaded bead stack, the
 detected beads, the current selection and the last fit) and performs every
-computation through the plugin's Qt-free :mod:`..api` layer. It carries the
+computation through the plugin's :mod:`..api` layer. It carries the
 attribute fields that AutoForm binds its setting controls to, the ``source``
 methods the declarative plot/image sections read, and a small observer hook so
 the GUI refreshes when state changes.
 
-Deliberately free of Qt and pyqtgraph imports so it can be unit-tested headlessly
-and so the architecture's GUI/logic boundary is respected (mirrors
-:class:`chisurf.plugins.microscopy.clsm.gui.view_model.ClsmViewModel`).
+It draws nothing, so it runs and is tested without a window.
 """
 
 from __future__ import annotations
@@ -29,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 
 class PsfViewModel:
-    """State + logic for the interactive PSF Determination tool (no Qt)."""
+    """State + logic for the interactive PSF Determination tool."""
 
     def __init__(self) -> None:
         defaults = _models.PsfSettings()

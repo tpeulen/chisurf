@@ -1,12 +1,9 @@
-"""Native emtk Trace Browser, in stages: the **Setup** page (card T1), the **Browser** page (T2)
-and its trace area (T3b).
+"""Window of the Trace Browser: the **Setup** page and the **Browser** page with its trace area.
 
-The Qt tool opens on a two-page workspace: page 0 is the detector setup (the
-``DetectorWizardPage`` plus a *Continue* button), page 1 the trace browser.  This
-module draws page 0 with the shared emtk setup editor
+Page 0 is the detector setup, page 1 the trace browser.  Page 0 is the shared setup editor
 (:class:`chisurf.emtk.channel_definition.ChannelDefinitionWidget`); *Continue* hands
 the editor's result to :meth:`.model.TraceBrowserModel.accept_setup` (which derives
-the selected channels exactly as the Qt tool does) and switches the page.
+the selected channels) and switches the page.
 
 Page 1 is the form of ``trace_browser.view.json`` drawn by
 :func:`emtk.view_form.draw_form` (back button, folder, Open, include-subfolders,
@@ -18,8 +15,7 @@ the annotation box under it (the same field as the Notes column).  A trace is lo
 :class:`~chisurf.emtk.jobs.SnapshotJob`; the traces of all listed files are precomputed on
 another one after a scan.  Scanning a
 folder runs on a :class:`chisurf.emtk.jobs.SnapshotJob`; the folder is chosen with
-an :class:`emtk.file_dialog.FileDialog` in folder mode or dropped on the window.  Like
-the Qt constructor (which calls ``_on_continue()`` itself) the app opens on the Browser
+an :class:`emtk.file_dialog.FileDialog` in folder mode or dropped on the window.  The app opens on the Browser
 page whenever a setup is available (the last used saved one, or a remembered one).
 
 The buttons under the folder row act on the table's selection (one row, or every row after
@@ -33,7 +29,7 @@ without a host the three buttons are greyed.  Help and Guide
 (:class:`~chisurf.emtk.help_guide.EmTkHelpWindow`, :class:`~chisurf.emtk.help_guide.EmTkGuidedTour`)
 sit above the form on both pages.
 
-All state is in :class:`~.model.TraceBrowserModel`; this module imports no Qt.
+All state is in :class:`~.model.TraceBrowserModel`.
 """
 
 from __future__ import annotations
@@ -69,8 +65,7 @@ from .model import TraceBrowserModel
 
 HERE = Path(__file__).parent
 
-#: Line colours of the detectors the setups name (the Qt tool's traces are blue; here a
-#: detector keeps its own colour), RGBA in 0..1 as ``emtk.implot`` reads them.
+#: Line colours of the detectors the setups name, RGBA in 0..1 as ``emtk.implot`` reads them.
 DETECTOR_COLOURS = {
     dn.DONOR: (0.15, 0.78, 0.25, 1.0),  # green
     dn.ACCEPTOR: (0.92, 0.25, 0.22, 1.0),  # red
@@ -85,13 +80,13 @@ PALETTE = (
     (0.85, 0.40, 0.60, 1.0),
     (0.65, 0.75, 0.20, 1.0),
 )
-#: The colour of the ``Sum`` series (the Qt tool draws it as the last row of its plot).
+#: The colour of the ``Sum`` series.
 SUM_COLOUR = (0.70, 0.70, 0.70, 1.0)
 #: A displayed trace has at most about this many points (min and max of each pixel column).
 MAX_POINTS = 4000
-#: Bins of the counts histograms (the Qt plot's ``bin_count``).
+#: Bins of the counts histograms.
 HIST_BINS = 100
-#: Seconds the annotation must rest before it is written to the metadata file (Qt: 300 ms).
+#: Seconds the annotation must rest before it is written to the metadata file.
 NOTES_FLUSH_S = 0.3
 #: Height of the annotation box in pixels.
 NOTES_HEIGHT = 90.0
@@ -149,7 +144,7 @@ def decimate_minmax(x: Any, y: Any, max_points: int | None = None) -> tuple[np.n
 
 
 def counts_histogram(counts: Any, bins: int = HIST_BINS) -> tuple[np.ndarray, np.ndarray]:
-    """Histogram of the positive bin counts of one series, as the Qt plot draws it.
+    """Histogram of the positive bin counts of one series.
 
     Parameters
     ----------
@@ -200,7 +195,7 @@ class TraceView:
         columns = [(label, counts[:, i]) for i, label in enumerate(labels[: counts.shape[1]])]
         for i, (label, column) in enumerate(columns):
             self.series.append(self._entry(label, series_colour(label, i), time_axis, column))
-        if columns:  # the sum is drawn first, behind the detectors (the Qt plot ends with it)
+        if columns:  # the sum is drawn first, behind the detectors
             total = counts[:, : len(columns)].sum(axis=1)
             self.series.insert(0, self._entry("Sum", SUM_COLOUR, time_axis, total))
 
@@ -267,7 +262,7 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
         The state; a fresh one by default.
     setups_file : str or Path, optional
         Detector-setups JSON file offered on the setup page; ``None`` is the user's
-        canonical file, which is what the Qt setup page reads.
+        canonical file.
     on_request : callable, optional
         ``on_request(name, payload)`` of the host (the ChiSurf main window) that opens the other
         tool of a hand-off (``open_intensity_trace``, ``open_time_window``, ``open_ndxplorer``).
@@ -333,7 +328,7 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
         self.setup_docks.add_window(
             "setup", "Setup definition", self.draw_setup, dock="setup", closable=False
         )
-        # The Qt browser has the file table on the left and the plot on the right.
+        # The file table on the left, the plot on the right.
         self.browser_docks = DockManager(
             Split("h", 0.5, Region("files"), Region("plot")), name="trace_browser_browser"
         )
@@ -344,8 +339,7 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
             "plot", "Trace plot", self.draw_plot, dock="plot", closable=False
         )
         super().__init__(self.render)
-        # The Qt constructor calls ``_on_continue()`` itself: with a setup at hand the
-        # app opens on the Browser page too (the last used saved setup is selected).
+        # With a setup at hand the app opens on the Browser page (the last used saved setup is selected).
         if self._load_saved_setups(select_last=True):
             self.continue_to_browser()
 
@@ -460,7 +454,7 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
     def _load_saved_setups(self, select_last: bool) -> bool:
         """Offer the saved setups and, if asked, select the last used one.
 
-        Reads the store the Qt setup page reads (the MMFDB, falling back to the
+        Reads the store of the detector setups (the MMFDB, falling back to the
         setups JSON file, with the same one-time import of an old JSON file), so the
         drop-down lists the saved setups and the page starts on the last used one.
         With no saved setup the page starts empty.
@@ -501,10 +495,10 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
             self.tour.notify_used(name)
 
     def continue_to_browser(self) -> None:
-        """Accept the editor's setup and show the browser page (the Qt *Continue*).
+        """Accept the editor's setup and show the browser page.
 
         When a folder is open and the setup changed the file types or channels, the folder
-        is scanned again (the Qt tool keeps the old list until the next scan).
+        is scanned again.
         """
         assert self.editor is not None
         model = self.model
@@ -524,7 +518,7 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
         self.model.load_example()
 
     def back_to_setup(self) -> None:
-        """Return to the setup page (the Qt *Select setup* button)."""
+        """Return to the setup page."""
         self.model.back_to_setup()
 
     # -- one frame -------------------------------------------------------------
@@ -779,7 +773,7 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
             self._notes_dirty_for = current
 
     def _flush_notes(self) -> None:
-        """Write the metadata file once the annotation has rested (the Qt tool's 300 ms debounce).
+        """Write the metadata file once the annotation has rested.
 
         Also called before another file is selected, a folder is opened and when the app closes.
         """
@@ -870,9 +864,7 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
         """What the app remembers.
 
         The setup page: the setups file, the setup and its name.  The Browser page: folder,
-        include-subfolders, rating filter, bin window and y range (the Qt browser kept none of
-        these between sessions; the manifest's state schema only names the folder, the setup
-        and the channels).
+        include-subfolders, rating filter, bin window and y range.
         """
         assert self.editor is not None
         setup = json.loads(json.dumps(self.editor.model.get_settings(), default=_plain))
@@ -887,8 +879,7 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
     def restore_settings(self, state: dict) -> None:
         """Restore :meth:`export_settings`; with a setup at hand open the Browser page.
 
-        A remembered working setup (or, without one, the last used saved setup) is accepted as
-        the Qt constructor accepts the setup page's: the app opens on the Browser page.  The
+        A remembered working setup (or, without one, the last used saved setup) is accepted and the app opens on the Browser page.  The
         remembered folder is opened on a worker if it still exists.
         """
         state = state or {}

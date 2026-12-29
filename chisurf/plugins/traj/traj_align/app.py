@@ -2,7 +2,7 @@
 
 Drawn from ``align_trajectory.view.json`` by the shared trajectory-tool app; the
 spec's ``traj_align_io`` section is the trajectory and topology rows and the
-save button, as the Qt section draws them, followed by the atom selection and
+save button, followed by the atom selection and
 the stride.
 """
 

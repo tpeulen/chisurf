@@ -1,4 +1,4 @@
-"""Qt-free view-model for the Intensity imaging tool.
+"""View-model for the Intensity imaging tool.
 
 Owns **all** per-pixel intensity/count columns in the standard imaging HDF5.
 For every detector window (step-0 Setup) it writes, matching the names the
@@ -24,7 +24,7 @@ from chisurf.plugins.microscopy.imaging_common.base import ImagingMapViewModel
 
 
 class IntensityViewModel(ImagingMapViewModel):
-    """State + logic for the interactive Intensity imaging tool (no Qt)."""
+    """State + logic for the interactive Intensity imaging tool."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -32,7 +32,7 @@ class IntensityViewModel(ImagingMapViewModel):
     def compute(self, progress=None) -> bool:
         """Compute per-window intensity/count columns (MLE-compatible names).
 
-        Qt-free (safe off the UI thread); the base ``run``/GUI handle notify.
+        Safe off the UI thread; the base ``run``/GUI handle notify.
         """
         try:
             from chisurf.core.fluorescence.imaging import compute_windows, mfd_intensity_column

@@ -1,4 +1,4 @@
-"""Settings and Qt-free compute of the lifetime-FCS simulator.
+"""Settings and compute of the lifetime-FCS simulator.
 
 The form over it is ``gui/lfcs_sim.view.json``.
 """
@@ -16,7 +16,7 @@ RESULTS = ("reference_decays", "micro_time_resolution_ns", "condition_number", "
 
 
 class LifetimeFcsSimModel:
-    """Settings + Qt-free compute for the lifetime-FCS simulator."""
+    """Settings + compute for the lifetime-FCS simulator."""
 
     def __init__(self):
         self.tau1_ns = 1.0

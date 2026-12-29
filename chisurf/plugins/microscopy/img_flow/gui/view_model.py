@@ -1,9 +1,8 @@
-"""Qt-free view model for the flow-map tool.
+"""View model for the flow-map tool.
 
-Holds the settings the AutoForm binds to, drives the Qt-free compute through the
+Holds the settings the AutoForm binds to, drives the compute through the
 plugin client (so the GUI takes the same RPC path as the CLI), and exposes the
-results as the quiver/plot/table/info sources the view spec names. No Qt import
-here, so the whole thing is testable headlessly.
+results as the quiver/plot/table/info sources the view spec names.
 """
 
 from __future__ import annotations

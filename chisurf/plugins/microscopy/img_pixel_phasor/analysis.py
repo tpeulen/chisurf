@@ -1,6 +1,6 @@
 """Phasor analysis on calibrated ``g,s`` maps, in numpy.
 
-Qt-free phasor-space operations that consume calibrated ``g,s`` maps (as produced
+Phasor-space operations that consume calibrated ``g,s`` maps (as produced
 by :func:`chisurf.core.fluorescence.imaging.pixel_maps.phasor_maps`) and return
 derived maps, cursor masks, and reference-geometry polylines; the smoothing
 filters are tttrlib's scipy-identical ``tttrlib.ndimage``. These functions are the

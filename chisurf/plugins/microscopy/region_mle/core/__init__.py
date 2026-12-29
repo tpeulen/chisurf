@@ -1,4 +1,4 @@
-"""Qt-free computational core for region-wise MLE lifetime analysis."""
+"""Computational core for region-wise MLE lifetime analysis."""
 
 from __future__ import annotations
 

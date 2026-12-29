@@ -1,9 +1,9 @@
-"""Pure IRF-preparation helpers for pixel-wise MLE — no Qt at import time.
+"""Pure IRF-preparation helpers for pixel-wise MLE.
 
-These functions prepare the parallel/perpendicular IRF histograms consumed by
-the Qt-free core (:mod:`..core.pixel_mle`).  They are shared by the AutoForm
+These functions prepare the VV/VH IRF histograms consumed by
+the core (:mod:`..core.pixel_mle`).  They are shared by the AutoForm
 view-model, the RPC backend service and the CLI so the analysis runs without
-starting Qt.
+a window.
 """
 
 from __future__ import annotations

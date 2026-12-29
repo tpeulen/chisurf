@@ -1,4 +1,4 @@
-"""Photon/Burst filter step — the Qt-free settings model (drawn by :mod:`.gui.steps`).
+"""Photon/Burst filter step — the settings model (drawn by :mod:`.gui.steps`).
 
 An AutoForm rendering of the photon/burst filter step used inside the FCS
 Correlator workflow. Files come from the Files step, the container type/setup
@@ -7,7 +7,7 @@ this panel only exposes the filter *parameters* and the diagnostic plots — no
 file-drop / setup / save toolbar (unlike the standalone ``WizardTTTRPhotonFilter``).
 
 Only the two workflow-relevant modes are implemented here: ``burst`` and
-``count_rate`` (reusing the Qt-free core algorithms in
+``count_rate`` (reusing the core algorithms in
 ``chisurf.core.fluorescence.burst``). The standalone widget remains for the
 advanced modes (bocpd/kalman/cusum, MCS/decay histograms).
 """

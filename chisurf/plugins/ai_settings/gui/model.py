@@ -2,8 +2,7 @@
 
 The model holds the live state for a single provider and exposes the zero/one-arg
 methods the ``ai_settings.view.json`` sections invoke (choice ``call`` and
-``button_row`` actions). It contains no Qt imports so it stays headlessly
-testable; the tool wires :attr:`AISettingsModel.on_change` to refresh the form.
+``button_row`` actions). It runs without a window; the tool wires :attr:`AISettingsModel.on_change` to refresh the form.
 """
 
 from __future__ import annotations
@@ -86,7 +85,7 @@ class AISettingsModel:
         self._ready = False
         self._loading = False
         self._saving = False
-        #: Optional refresh callback, set by the tool (kept Qt-free here).
+        #: Optional refresh callback, set by the tool (kept here).
         self.on_change: typing.Callable[[], None] | None = None
         #: Optional off-thread runner injected by the tool: ``runner(work, done)``
         #: runs ``work()`` on a background thread and calls ``done(result)`` back on
@@ -394,7 +393,7 @@ class AISettingsModel:
     ) -> None:
         """Run ``work`` off-thread via the injected runner, else synchronously.
 
-        ``work`` must be self-contained (no ``self`` mutation, no Qt); ``done``
+        ``work`` must be self-contained (no ``self`` mutation, no drawing); ``done``
         receives its result on the GUI thread and performs the state/status update.
         """
         runner = self.async_runner

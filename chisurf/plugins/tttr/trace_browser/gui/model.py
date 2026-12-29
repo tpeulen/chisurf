@@ -1,4 +1,4 @@
-"""Qt-free state and actions of the Trace Browser.
+"""State and actions of the Trace Browser.
 
 :class:`TraceBrowserModel` holds the browser's state: the current folder, the
 include-subfolders flag, the setup (detector / channel definition) and the
@@ -16,8 +16,8 @@ Heavy methods (:meth:`~TraceBrowserModel.scan`,
 :class:`chisurf.emtk.jobs.SnapshotJob`; the model provides ``notify(event)``,
 ``_observers`` and ``add_observer`` for that.
 
-The module imports no Qt binding.  A trace that is not cached is computed by the
-Qt-free binner :mod:`..core.binning` (through :func:`..core.trace.load_trace`).
+A trace that is not cached is computed by the
+Binner :mod:`..core.binning` (through :func:`..core.trace.load_trace`).
 """
 
 from __future__ import annotations

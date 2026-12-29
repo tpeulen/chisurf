@@ -1,6 +1,6 @@
-"""Qt-free view-model backing the colocalization imaging tool.
+"""View-model backing the colocalization imaging tool.
 
-Holds the analysis settings the AutoForm binds to, runs the Qt-free compute, and
+Holds the analysis settings the AutoForm binds to, runs the compute, and
 exposes the maps / histogram / metric rows the ``coloc.view.json`` sections read.
 """
 
@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 
 class ColocViewModel:
-    """State + logic for the interactive two-channel colocalization tool (no Qt)."""
+    """State + logic for the interactive two-channel colocalization tool."""
 
     def __init__(self) -> None:
         #: The authored view spec (also the anchor for view-relative resources).

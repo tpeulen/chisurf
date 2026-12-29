@@ -301,7 +301,7 @@
               "type": "toggle",
               "attr": "paint_roi",
               "label": "Paint ROI",
-              "description": "Paint an analysis region on the Channel A map with the brush; releasing the pointer recomputes with that region. (The Qt tool painted with a modifier key.)"
+              "description": "Paint an analysis region on the Channel A map with the brush; releasing the pointer recomputes with that region."
             },
             {
               "type": "toggle",

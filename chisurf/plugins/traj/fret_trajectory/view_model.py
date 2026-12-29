@@ -1,4 +1,4 @@
-"""Qt-free view-model backing the Structure-to-Transfer (Trajectory→FRET) tool.
+"""View-model backing the Structure-to-Transfer (Trajectory→FRET) tool.
 
 :class:`FretTrajectoryViewModel` holds the interactive state — the source
 trajectory file(s), the donor / acceptor dipole atom-index pairs, the frame
@@ -7,7 +7,7 @@ averaging, read stride) — plus a running log, and performs the actual work by
 driving a :class:`~.traj2fret.CalculateTransfer` engine over the trajectory to
 produce the FRET/transfer time-series and write the CSV output.
 
-It is deliberately free of Qt so the compute can be unit-tested headlessly. The
+The window (``app.py``) draws and drives this model. The
 native app draws the declared trajectory/topology rows, twelve cascading atom
 choices and Process action, and drives this model. Mirrors
 :class:`chisurf.plugins.traj.traj_align.view_model.AlignTrajectoryViewModel`.
@@ -31,15 +31,15 @@ logger = logging.getLogger(__name__)
 
 
 class FretTrajectoryViewModel:
-    """State + logic for the Trajectory→FRET tool (no Qt).
+    """State + logic for the Trajectory→FRET tool.
 
     The heavy compute lives in an owned :class:`~.traj2fret.CalculateTransfer`
     engine that is fed plain values (donor/acceptor atom indices, time-step,
-    paths); the model never touches Qt widgets or dialogs.
+    paths); the model never touches the window.
     """
 
     def __init__(self, verbose: bool = False) -> None:
-        #: Compute engine (Qt-free); the model proxies its parameters.
+        #: Compute engine; the model proxies its parameters.
         self._engine = CalculateTransfer(verbose=verbose)
         self._engine.donor = (0, 1)
         self._engine.acceptor = (2, 3)
@@ -169,7 +169,7 @@ class FretTrajectoryViewModel:
         Parameters
         ----------
         filenames : list of str
-            One or more ``.h5`` trajectory paths.
+            One or more trajectory paths (``.dcd``, ``.pdb``).
         """
         filenames = [str(f) for f in filenames if str(f)]
         if not filenames:

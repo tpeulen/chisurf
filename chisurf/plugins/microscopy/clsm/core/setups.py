@@ -1,4 +1,4 @@
-"""CLSM acquisition-setup presets and marker auto-detection (Qt-free)."""
+"""CLSM acquisition-setup presets and marker auto-detection."""
 
 from __future__ import annotations
 

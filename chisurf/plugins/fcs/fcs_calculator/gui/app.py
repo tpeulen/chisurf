@@ -1,4 +1,4 @@
-"""Native FCS confocal calculator: the form, Guide and ? over a Qt-free model.
+"""Native FCS confocal calculator: the form, Guide and ? over a model.
 
 The form is ``fcs_calculator.view.json`` drawn by :func:`emtk.view_form.draw_form` over
 :class:`.model.ConfocalModel`; this app adds the Guide / Help row, the settings-file dialogs and a

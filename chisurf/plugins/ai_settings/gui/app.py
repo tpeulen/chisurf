@@ -1,4 +1,4 @@
-"""Native emtk AI Settings tool (Qt-free).
+"""Native emtk AI Settings tool.
 
 The form -- three collapsible sections (API Configuration,
 Models, Generation Settings), the Test connection / Save / Reset row and the

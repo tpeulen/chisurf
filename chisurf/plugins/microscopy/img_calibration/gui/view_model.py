@@ -1,4 +1,4 @@
-"""Qt-free view-model for the IRF & BG calibration step.
+"""View-model for the IRF & BG calibration step.
 
 Per detector it holds an **IRF file**, a **convolution range** (micro-time
 start/stop for the fit) and a **background** (kHz), edited against a live decay /
@@ -35,7 +35,7 @@ def _blank() -> dict:
 
 
 class CalibrationViewModel:
-    """State + logic for the interactive IRF & BG step (no Qt)."""
+    """State + logic for the interactive IRF & BG step."""
 
     def __init__(self) -> None:
         self.detectors: dict[str, dict] = {}

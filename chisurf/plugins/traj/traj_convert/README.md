@@ -23,8 +23,7 @@ packages, allowing researchers to leverage the strengths of multiple tools in th
 
 ## Requirements
 
-- ChiSurf's trajectory readers and writers (`chisurf.core.structure.trajectory_data`); no Qt for
-  the emtk window (`app.py`), Qt only for the legacy AutoForm widget (`widget.py`).
+- ChiSurf's trajectory readers and writers (`chisurf.core.structure.trajectory_data`); emtk for the window (`app.py`).
 
 ## Usage
 

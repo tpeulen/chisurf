@@ -1,8 +1,7 @@
-"""Qt-free view model for the drift-correction tool.
+"""View model for the drift-correction tool.
 
-Holds the settings the AutoForm binds to, runs the Qt-free compute, and exposes
-the results as the plot/table/image sources the view spec names. No Qt import
-here, so the whole thing is testable headlessly.
+Holds the settings the AutoForm binds to, runs the compute, and exposes
+the results as the plot/table/image sources the view spec names.
 """
 
 from __future__ import annotations

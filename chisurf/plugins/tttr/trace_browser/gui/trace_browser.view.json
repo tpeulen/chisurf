@@ -60,7 +60,7 @@
     },
     {
       "type": "toggle", "attr": "precompute_after_scan", "label": "Precompute after scan",
-      "description": "Run the precompute automatically after every scan of a folder, as the Qt browser did. Switch it off for big folders if you only look at a few files."
+      "description": "Run the precompute automatically after every scan of a folder. Switch it off for big folders if you only look at a few files."
     },
     {
       "type": "value", "attr": "folder_text", "label": "Folder", "kind": "str",

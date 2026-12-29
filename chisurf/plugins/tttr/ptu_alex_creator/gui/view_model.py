@@ -1,7 +1,7 @@
-"""Qt-free view-model backing the ALEX Creator tool.
+"""View-model backing the ALEX Creator tool.
 
 Thin state holder that binds AutoForm controls and delegates every computation to
-the plugin's Qt-free :mod:`..core` / :mod:`..api` layers (shared with the CLI and
+the plugin's :mod:`..core` / :mod:`..api` layers (shared with the CLI and
 RPC backend). Owns no conversion logic itself.
 
 Mirrors :class:`chisurf.plugins.tttr.tttr_splitter.gui.view_model.SplitterViewModel`.

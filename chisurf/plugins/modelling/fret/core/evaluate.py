@@ -24,7 +24,7 @@ def score_bodies(
 ) -> tuple[float, list[tuple]]:
     """Score a rigid-body pose against distance restraints without IMP.
 
-    This is the Qt-free, IMP-free counterpart of the IMP docking scorer: for each
+    This is the IMP-free counterpart of the IMP docking scorer: for each
     restraint the mean-position distance ``rmp = |global_position_a -
     global_position_b|`` is passed through the restraint's transfer function
     (:meth:`DistanceRestraint.get_effective_distance`) and scored with the

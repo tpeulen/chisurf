@@ -3,8 +3,8 @@
 Left: the Input section (the workspace's photon streams; the picked one is the
 input) and the output folder row, with the Convert/Split button and its
 progress bar. Right: the split options and the batch panel — its own Input
-section and the queue of streams processed with the current option set. The widget
-(:class:`~.controller.SplitterController`) keeps the Qt-free
+section and the queue of streams processed with the current option set. The controller
+(:class:`~.controller.SplitterController`) keeps the
 :class:`~..view_model.SplitterViewModel` and the dialogs; this app renders its
 state and calls back.
 """
@@ -27,7 +27,7 @@ from chisurf.plugins.emtk_layout import captioned, path_line, tool_header
 if TYPE_CHECKING:
     from .controller import SplitterController
 
-#: The smallest chunk the Qt spin box allowed (``splitter.view.json`` ``minimum``), in thousands of photons.
+#: The smallest chunk (``splitter.view.json`` ``minimum``), in thousands of photons.
 MIN_PHOTONS_PER_FILE_K = 100
 
 
@@ -240,7 +240,7 @@ class SplitterGui(TourTarget):
                     "(at least 100 k)."
                 )
             )
-            # The Qt spin box bounded what a user commits (100 k) while letting "3" through on the way to "300".
+            # What a user commits is bounded (100 k) while typing lets "3" through on the way to "300".
             if changed_k:
                 m.photons_per_file_k = max(1, int(v))
             if im.is_item_deactivated_after_edit() or (changed_k and not im.is_item_active()):

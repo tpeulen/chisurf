@@ -32,7 +32,7 @@ COMPONENTS_TABLE, LINES_TABLE = "component_rows", "line_rows"
 
 
 class FRETLineApp(ImApp):
-    """Build a mixture, sweep one parameter or fraction, overlay the lines, without a Qt host."""
+    """Build a mixture, sweep one parameter or fraction, overlay the lines."""
 
     window_title = "ChiSurf FRET Line Generator"
 

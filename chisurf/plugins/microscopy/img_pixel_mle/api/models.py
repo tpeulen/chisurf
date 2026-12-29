@@ -1,4 +1,4 @@
-"""Pure dataclasses for pixel-wise MLE analysis — no Qt, no tttrlib at import time."""
+"""Pure dataclasses for pixel-wise MLE analysis — no tttrlib at import time."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ class PixelMleSettings:
     twoi_star: bool = True
     bifl_scatter: bool = False
 
-    # Engine / threading (forwarded to the Qt-free core)
+    # Engine / threading (forwarded to the core)
     engine: str = "auto"  # "auto" | "fast" | "loop"
     n_workers: int | None = None  # None/0 = auto (cpu-1); 1 = serial
 

@@ -177,16 +177,11 @@ def find_ndx_windows() -> list:
     """Return the open in-process ndX windows, as their calibration surfaces.
 
     ndX runs inside the ChiSurf process, and every ndX app ChiSurf opens
-    (:func:`chisurf.plugins.ndxplorer.gui.app.make_app`, whichever shell hosts
-    it) registers its :class:`~chisurf.plugins.ndxplorer.gui.app.ChiSurfNdxSource`
+    (:func:`chisurf.plugins.ndxplorer.gui.app.make_app`)
+    registers its :class:`~chisurf.plugins.ndxplorer.gui.app.ChiSurfNdxSource`
     -- ``data_source``, ``constants``, ``update_plots`` -- as an ``"ndx"``
     session source while it is open. A tool that pushes a calibration or reads
     burst columns finds the windows there, with or without a GUI toolkit.
-
-    This used to scan Qt's top-level widgets for one with ``constants`` and
-    ``data_source``; ChiSurf's Qt ndX window had neither (it held the app), so
-    the scan found nothing and *Load from ndX* / *Push to ndX* said no window
-    was open while one was.
 
     Returns
     -------

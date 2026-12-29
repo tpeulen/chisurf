@@ -1,4 +1,4 @@
-"""Qt-free view-model for the FCS channel-definition editor.
+"""View-model for the FCS channel-definition editor.
 
 Holds the editing state (selected detector setup, its logical channels, the
 channel-pair list and the *public* flag) and the load/save logic, exposing the
@@ -34,7 +34,7 @@ Observer = typing.Callable[[str], None]
 
 
 class FCSChannelViewModel:
-    """State + logic behind the FCS channel-definition editor (Qt-free)."""
+    """State + logic behind the FCS channel-definition editor."""
 
     def __init__(self, db_path: str | None = None, *, detector_file=None, preset_file=None) -> None:
         self._db_path = db_path

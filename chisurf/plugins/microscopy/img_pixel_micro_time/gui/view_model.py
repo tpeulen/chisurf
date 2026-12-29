@@ -1,4 +1,4 @@
-"""Qt-free view-model backing the mean-micro-time imaging tool.
+"""View-model backing the mean-micro-time imaging tool.
 
 Computes the per-pixel mean micro-time (photon-weighted arrival time) for
 **every** detector window defined in the step-0 setup, and adds it to the
@@ -13,7 +13,7 @@ from chisurf.plugins.microscopy.imaging_common.base import ImagingMapViewModel
 
 
 class MicroTimeViewModel(ImagingMapViewModel):
-    """State + logic for the interactive mean-micro-time imaging tool (no Qt)."""
+    """State + logic for the interactive mean-micro-time imaging tool."""
 
     WINDOW_KIND = "mean_micro_time"
     OPERATION_TYPE = "pixel_lifetime_fitting"

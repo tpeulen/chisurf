@@ -1,6 +1,6 @@
 """Shared base classes for the per-pixel imaging map tools.
 
-The Qt-free view-model base (:class:`ImagingMapViewModel`) of the per-pixel imaging
+The view-model base (:class:`ImagingMapViewModel`) of the per-pixel imaging
 map tools. The Intensity / N&B / Micro-time / Phasor view-models are subclasses that
 implement ``_compute`` and the image accessors; the window is the native emtk app
 (:mod:`chisurf.plugins.microscopy.imaging_emtk`). The per-pixel results use the standard imaging-HDF5 (the same
@@ -24,7 +24,7 @@ _DISPLAY_ONLY_KEYS = frozenset({"intensity", "frames", "g_frames", "s_frames", "
 
 
 class ImagingMapViewModel:
-    """Qt-free base view-model for per-pixel imaging map tools.
+    """Base view-model for per-pixel imaging map tools.
 
     Subclasses set :attr:`RESULT_KEYS` (map names written to the result file),
     implement :meth:`_compute` returning ``{"maps": dict, "shape": (ny, nx)}``, and add the
@@ -386,7 +386,7 @@ class ImagingMapViewModel:
         self.notify("run")
 
     def compute(self, progress=None) -> bool:
-        """Compute per-pixel maps for all windows. **Qt-free** (safe off the UI thread).
+        """Compute per-pixel maps for all windows. Safe off the UI thread.
 
         Sets the maps/columns/signature but does NOT notify — the caller notifies
         on the UI thread. Returns True on success.

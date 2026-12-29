@@ -1,4 +1,4 @@
-"""Native CLSM map simulation; calculations use the unchanged Qt-free model."""
+"""Native CLSM map simulation; calculations use the unchanged model."""
 
 from __future__ import annotations
 

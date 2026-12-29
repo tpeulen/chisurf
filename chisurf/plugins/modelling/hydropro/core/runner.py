@@ -1,4 +1,4 @@
-"""Headless HYDROPRO / HYDRO++ execution and report parsing (no Qt).
+"""Headless HYDROPRO / HYDRO++ execution and report parsing.
 
 This module assembles the program's main input file, runs the external
 executable for each structure, and parses the resulting ``*.res`` report for the
@@ -17,7 +17,7 @@ from pathlib import Path
 
 from .settings import HydroProSettings
 
-# Optional progress/log callbacks used to drive a UI without coupling to Qt.
+# Optional progress/log callbacks that let a window follow the run.
 LogCallback = Callable[[str], None]
 ProgressCallback = Callable[[int, int], None]
 CancelCallback = Callable[[], bool]
@@ -162,7 +162,7 @@ def run_hydro(
     otherwise HYDRO++). Each structure runs in its own job directory under
     ``work_dir`` (default ``~/.hydropp_gui``). ``on_log`` / ``on_progress`` /
     ``should_cancel`` let a UI observe and interrupt the run without this module
-    depending on Qt.
+    knowing the window.
     """
     log = on_log or _noop_log
     exe_path = Path(exe_path)

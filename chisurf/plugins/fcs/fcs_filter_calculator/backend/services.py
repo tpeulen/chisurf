@@ -1,6 +1,6 @@
 """Backend RPC services for the FCS filter calculator.
 
-Wraps the Qt-free :mod:`..api` (which itself builds on
+Wraps the :mod:`..api` (which itself builds on
 ``chisurf.core.fluorescence.fcs.filtered``) as transport-agnostic RPC handlers
 under the ``fcs_filter.*`` namespace.
 """

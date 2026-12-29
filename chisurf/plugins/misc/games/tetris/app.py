@@ -1,4 +1,4 @@
-"""Standalone EMTK Tetris, driven by the same rules as the retained Qt view."""
+"""The Tetris window, driven by the rules of :mod:`.model`."""
 
 from __future__ import annotations
 

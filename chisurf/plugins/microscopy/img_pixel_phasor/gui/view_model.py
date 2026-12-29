@@ -1,4 +1,4 @@
-"""Qt-free view-model backing the per-pixel phasor-FLIM imaging tool.
+"""View-model backing the per-pixel phasor-FLIM imaging tool.
 
 Computes phasor (g, s) per pixel for **every** detector window (via tttrlib's
 built-in ``get_phasor``, raw + optional IRF reference) and adds them to the
@@ -17,7 +17,7 @@ from chisurf.plugins.microscopy.imaging_common.base import ImagingMapViewModel
 
 
 class PhasorImgViewModel(ImagingMapViewModel):
-    """State + logic for the interactive phasor-FLIM imaging tool (no Qt)."""
+    """State + logic for the interactive phasor-FLIM imaging tool."""
 
     WINDOW_KIND = "phasor"
     OPERATION_TYPE = "phasor_analysis"

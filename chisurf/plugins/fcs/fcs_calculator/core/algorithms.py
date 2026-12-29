@@ -1,4 +1,4 @@
-"""Qt-free core for the FCS confocal (diffusion/volume) calculator.
+"""Core for the FCS confocal (diffusion/volume) calculator.
 
 Unit conversions, the shape diffusion models, and a single ``compute_confocal``
 solver used by the backend RPC.

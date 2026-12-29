@@ -1,4 +1,4 @@
-"""Qt-free state and actions of the FCS confocal calculator.
+"""State and actions of the FCS confocal calculator.
 
 The fields, the constraint, the reference dye and the shape estimator are plain attributes the
 view spec (``fcs_calculator.view.json``) reads and writes; every edit recomputes the linked

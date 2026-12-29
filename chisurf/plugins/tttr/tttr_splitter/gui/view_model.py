@@ -1,9 +1,8 @@
-"""Qt-free view-model backing the TTTR Split / Convert tool.
+"""View-model backing the TTTR Split / Convert tool.
 
 :class:`SplitterViewModel` holds the interactive state (loaded TTTR object, the
 split/convert options that AutoForm binds its controls to, and the batch file
-list) and performs the split/transcode through :mod:`tttrlib`. It is deliberately
-free of Qt so the logic can be unit-tested headlessly; the native app
+list) and performs the split/transcode through :mod:`tttrlib`. The window
 (``gui.app``) draws and drives this model.
 
 Mirrors :class:`chisurf.plugins.microscopy.psf_determination.gui.view_model.PsfViewModel`.
@@ -66,7 +65,7 @@ _WITHOUT_MARKERS = {
 
 
 class SplitterViewModel:
-    """State + logic for the TTTR Split / Convert tool (no Qt)."""
+    """State + logic for the TTTR Split / Convert tool."""
 
     def __init__(self) -> None:
         #: The files the last split wrote, and ``{input: files}`` of the last batch run.

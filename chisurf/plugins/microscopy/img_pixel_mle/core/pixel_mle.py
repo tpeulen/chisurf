@@ -1,4 +1,4 @@
-"""Pixel-wise FLIM maximum-likelihood lifetime fitting (Qt-free).
+"""Pixel-wise FLIM maximum-likelihood lifetime fitting.
 
 Reads a confocal TTTR image (`tttrlib.CLSMImage`), builds a per-pixel
 polarisation-resolved micro-time histogram in the "VV/VH" layout, and fits a
@@ -17,10 +17,10 @@ Two throughput optimisations over the naive per-pixel Python loop:
   are run through tttrlib's batch entry point, which fits a whole chunk of
   pixels in one call with the GIL released, distributed across a thread pool
   (``fluorescence/mle/parallel.py``). No multiprocessing, so no fork/spawn
-  fragility and safe inside the Qt GUI.
+  fragility and safe inside a window.
 
 Both are controlled by :class:`PixelMleSettings` (``engine`` and ``n_workers``)
-and default to the fast path.  The module contains no Qt: it is the single
+and default to the fast path.  The module is the single
 computational core shared by the `img_pixel_mle` GUI wizard, its RPC backend
 service, and its CLI, and it is directly testable headlessly from a FLIM file.
 """

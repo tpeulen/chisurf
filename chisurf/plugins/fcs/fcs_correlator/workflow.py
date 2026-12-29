@@ -1,4 +1,4 @@
-"""The FCS correlator workflow, Qt-free: what each step hands the next.
+"""The FCS correlator workflow: what each step hands the next.
 
 Channel definitions → files → (photon/burst filter) → correlator → (merger). The native workflow (:mod:`chisurf.plugins.fcs.fcs_correlator.gui.app`)
 keep one :class:`FcsWorkflow` and call it when a step is opened; neither re-implements the hand-over.

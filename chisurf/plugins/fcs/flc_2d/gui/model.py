@@ -1,4 +1,4 @@
-"""Qt-free model of the 2D-FLCS tool.
+"""Model of the 2D-FLCS tool.
 
 :class:`FlcModel` holds the settings the declarative view edits, the loaded photon
 stream and IRF, and the results the plots show. Opening a stream, simulating one and

@@ -7,7 +7,7 @@ structures, it fits what the dye's quenching chemistry and stickiness must be (t
 
 Two halves, as everywhere in the plugin:
 
-- :class:`AnalysisModel` is Qt-free and draws nothing. It is the AutoForm model of ``analysis.view.json``: the
+- :class:`AnalysisModel` is and draws nothing. It is the AutoForm model of ``analysis.view.json``: the
   attributes the spec's fields edit, the actions its buttons call, and the table sources (``tables.<name>.rows`` /
   ``.columns``; the columns are the declared ones of ``settings/analysis/*.yaml``, so a renamed column is a settings
   change). Loading, building site tables and running stages happen on a worker thread
@@ -246,7 +246,7 @@ class Tables:
 
 
 class AnalysisModel:
-    """The Analysis page's state and actions (Qt-free; the AutoForm model of ``analysis.view.json``).
+    """The Analysis page's state and actions (the AutoForm model of ``analysis.view.json``).
 
     Parameters
     ----------

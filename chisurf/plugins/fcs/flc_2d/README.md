@@ -14,11 +14,11 @@ application in Kondo et al. (Proc. Natl. Acad. Sci. USA 116(23), 11247–11252,
 
 The plugin is now split into the migrated plugin layout:
 
-- `api.py` - Qt-free analysis API for notebooks, tests, CLI, and services.
+- `api.py` - Analysis API for notebooks, tests, CLI, and services.
 - `core.py` and `fit/` - numerical 2D-FDC, ILT, MEM, kinetics, and simulator code.
 - `backend/services.py` - JSON-RPC handlers under the `flc2d.*` namespace.
 - `gui/client.py` - typed client used by the GUI instead of direct backend calls.
-- `gui/model.py` - Qt-free model: settings, stream/IRF loading, simulation, the analysis run and its results.
+- `gui/model.py` - Model: settings, stream/IRF loading, simulation, the analysis run and its results.
 - `gui/app.py`, `gui/flc_2d.view.json` - native emtk app (`entrypoints.emtk`): toolbar, Settings and the result windows as tabs.
 - `cli/` - command-line entrypoint declared in `manifest.json`.
 
@@ -68,7 +68,7 @@ flc-2d bootstrap mol_*.ptu --dt 100 --dt 1000 --dt 100000 --ddt 10 \
     --tmin 125 --tmax 3050 --replicates 200 -o fdc_bootstrap.npz
 ```
 
-The CLI uses the same Qt-free API as the backend.
+The CLI uses the same API as the backend.
 
 ## API Example
 

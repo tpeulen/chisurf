@@ -19,8 +19,7 @@ This is useful for extracting a representative structure from a trajectory for f
 
 ## Requirements
 
-- ChiSurf's trajectory readers (`chisurf.core.structure.trajectory_data`); no Qt for
-  the emtk window (`app.py`), Qt only for the legacy AutoForm widget (`widget.py`).
+- ChiSurf's trajectory readers (`chisurf.core.structure.trajectory_data`); emtk for the window (`app.py`).
 
 ## Usage
 

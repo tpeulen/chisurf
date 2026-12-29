@@ -69,7 +69,7 @@ This plugin was created as part of the ChiSurf project.
 ## Native EMTK
 
 The manifest exposes `gui.app:make_app`. The tool uses the plugin's
-Qt-free core/API for phase preview, single-file conversion, batch
+Core/API for phase preview, single-file conversion, batch
 conversion and merge. It adds native file/database pickers, asynchronous work,
 queue context removal, help/guide, six-language labels/tooltips and saved
 settings/dock layout. Remembered files are loaded explicitly.

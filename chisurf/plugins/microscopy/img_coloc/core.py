@@ -1,4 +1,4 @@
-"""Qt-free compute for the colocalization plugin.
+"""Compute for the colocalization plugin.
 
 Loads a two-or-more-channel image (TIFF stack or photon stream) through the
 shared image-source seam and evaluates the colocalization coefficients on a

@@ -1,4 +1,4 @@
-"""High-level, Qt-free API for 2D fluorescence lifetime correlation (2D-FLC).
+"""High-level API for 2D fluorescence lifetime correlation (2D-FLC).
 
 Method: K. Ishii and T. Tahara, "Two-Dimensional Fluorescence Lifetime
 Correlation Spectroscopy. 1. Principle" and ". 2. Application", J. Phys.

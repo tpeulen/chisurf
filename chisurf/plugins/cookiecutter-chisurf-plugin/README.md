@@ -2,7 +2,7 @@
 
 A [cookiecutter](https://github.com/cookiecutter/cookiecutter) template for a new ChiSurf plugin. The
 plugin it generates follows the plugin standard: its window is an **emtk app declared by an AutoForm
-`view.json`** (no Qt), its numbers come from **backend services** reached through a client, and it
+`view.json`**, its numbers come from **backend services** reached through a client, and it
 ships a `?` help page and a guided tour.
 
 ## Requirements
@@ -26,7 +26,7 @@ Answer the prompts:
 - `class_prefix`: the prefix of the generated classes (`<prefix>App`, `<prefix>ViewModel`, `<prefix>Client`)
 
 Copy the generated directory into `chisurf/plugins/` (or `~/.chisurf/plugins/`) and open it with
-`python -m chisurf.plugins.<plugin_name>`, or from either ChiSurf shell's menu.
+`python -m chisurf.plugins.<plugin_name>`, or from the menu of ChiSurf.
 
 ## What you get
 
@@ -41,7 +41,7 @@ Copy the generated directory into `chisurf/plugins/` (or `~/.chisurf/plugins/`) 
   express (plots, images).
 - `gui/help.md` and `gui/guide.json`: the `?` page and the guided tour; replace both.
 - `backend/services.py`, `core/`, `api/`: the RPC handlers, the pure computation and its DTOs.
-- `tests/`: the manifest, the client, and the window drawn headlessly (no Qt imported).
+- `tests/`: the manifest, the client, and the window drawn without a screen.
 
 ## License
 

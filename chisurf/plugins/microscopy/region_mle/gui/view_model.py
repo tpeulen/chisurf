@@ -1,10 +1,10 @@
-"""Qt-free view-model for the molecule-wise MLE tool.
+"""View-model for the molecule-wise MLE tool.
 
 Holds the CLSM/IRF file lists and analysis settings edited through the AutoForm
-view (``region_mle.view.json``), runs the Qt-free core
+view (``region_mle.view.json``), runs the core
 (:func:`...core.region_mle.fit_regions_from_files`) over the selected files,
 and exposes the segmentation image, molecule markers and per-molecule table for
-display.  No Qt imports — the heavy ``run`` is driven from a background thread by
+display.  The heavy ``run`` is driven from a background thread by
 the tool.
 """
 
@@ -40,7 +40,7 @@ logger = logging.getLogger(__name__)
 
 
 class RegionMleViewModel(SetupDetectorMixin, MleObserverMixin):
-    """State + logic for the molecule-wise MLE tool (no Qt)."""
+    """State + logic for the molecule-wise MLE tool."""
 
     def __init__(self) -> None:
         self.files: list[str] = []

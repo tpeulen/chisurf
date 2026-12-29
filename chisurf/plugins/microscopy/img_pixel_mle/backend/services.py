@@ -60,7 +60,7 @@ def _build_irf_vv_vh(irf_file: str, settings: Any) -> Any:
 
 
 def _handle_analyze(params: dict[str, Any]) -> dict[str, Any]:
-    """Run pixel-wise MLE analysis headlessly through the Qt-free core."""
+    """Run pixel-wise MLE analysis headlessly through the core."""
     try:
         import os
 

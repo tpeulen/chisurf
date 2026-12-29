@@ -1,4 +1,4 @@
-"""Qt-free view-model backing the CLSM tool.
+"""View-model backing the CLSM tool.
 
 :class:`ClsmViewModel` holds all interactive state (TTTR data, CLSM images,
 representations, the pixel selection, regions and saved decays) and performs
@@ -10,8 +10,7 @@ that AutoForm binds its setting fields to, the ``source`` methods the declarativ
 plot sections read, and a tiny observer hook so the custom widgets refresh when
 state changes.
 
-Deliberately free of Qt and pyqtgraph imports so it can be unit-tested headlessly
-and so the architecture's GUI/logic boundary is respected.
+It draws nothing, so it runs and is tested without a window.
 """
 
 from __future__ import annotations
@@ -73,7 +72,7 @@ def _parse_int_list(text: str) -> list[int]:
 
 
 class ClsmViewModel:
-    """State + logic for the interactive CLSM tool (no Qt)."""
+    """State + logic for the interactive CLSM tool."""
 
     def __init__(self) -> None:
         self._presets = setups.builtin_setups()

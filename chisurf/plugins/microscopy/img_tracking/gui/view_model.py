@@ -1,6 +1,6 @@
-"""Qt-free view-model behind the particle-tracking tool.
+"""View-model behind the particle-tracking tool.
 
-Holds the settings the AutoForm binds to, runs the Qt-free pipeline from
+Holds the settings the AutoForm binds to, runs the pipeline from
 :mod:`chisurf.plugins.microscopy.img_tracking.core`, and exposes the tables,
 plot series and image overlays that ``tracking.view.json`` reads.
 
@@ -40,7 +40,7 @@ _TRACK_COLOURS = [
 
 
 class ImgTrackingViewModel:
-    """State and logic of the particle-tracking tool (no Qt)."""
+    """State and logic of the particle-tracking tool."""
 
     def __init__(self) -> None:
         #: The authored view spec (also the anchor for view-relative resources).

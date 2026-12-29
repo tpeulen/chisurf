@@ -7,12 +7,8 @@ docs are generated from it and the web UI reads it. This module makes the
 form read it too, by exposing a project dict as a flat set of attributes that
 ChiSurf's AutoForm can bind to.
 
-That removes the need for a hand-built form layout — and it removes a whole
-class of bug with them. The old widget kept its state in ~40 Qt controls and
-converted to a project dict on the way out (`to_project_dict`) and back on the
-way in (`load_project_dict`); the two directions were written by hand, and the
-conversion is exactly where the GUI drifted away from the CLI before. Here there
-is no conversion: :attr:`ProjectFormModel.project` *is* the state, so what the
+So the form needs no hand-built layout and no conversion between controls and
+project: :attr:`ProjectFormModel.project` *is* the state, and what the
 GUI saves is byte-for-byte a project the CLI and the web UI accept.
 
 Field names
@@ -23,7 +19,7 @@ to hurt (`av_parameter.` → `av_`, `fret.dyes.0.` → `donor_`, `fret.dyes.1.` 
 `tests/test_form_model.py` fails if the catalog grows a parameter the map does
 not cover — so a new input cannot appear in the docs and quietly miss the form.
 
-Nothing here imports Qt. The model is testable, and usable, without a display.
+The model is testable, and usable, without a display.
 """
 
 from __future__ import annotations
@@ -638,11 +634,9 @@ class ProjectFormModel:
         rule the GUI broke before, when it shipped its own quenching chemistry.
 
         The run is registered with :mod:`quest.tasks`, so a desktop run is
-        observable through `quest.jobs.list` like any other — that mechanism
-        existed from `LAY-07` but the desktop did not use it, and ran on the
-        GUI thread instead.
+        observable through `quest.jobs.list` like any other.
 
-        **Nothing here touches Qt and nothing here notifies.** A listener may
+        **Nothing here draws and nothing here notifies.** A listener may
         redraw widgets, which is only safe on the GUI thread, so the worker
         only stores its outcome; :meth:`poll_simulation` applies it. That is
         the whole reason this is three methods rather than one.

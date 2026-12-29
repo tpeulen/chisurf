@@ -242,7 +242,7 @@ def test_agrees_with_chisurfs_own_anisotropy_fit(tmp_path, monkeypatch):
     """
     import chisurf
     from chisurf.plugins.fluorescence_decay.tr_anisotropy.demo import DEMO, make_demo, paths
-    from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import NativeAnisotropyModel
+    from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import AnisotropyWindowModel
 
     make_demo(tmp_path)
     p = paths(tmp_path)
@@ -255,7 +255,7 @@ def test_agrees_with_chisurfs_own_anisotropy_fit(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(chisurf, "fits", [])
     monkeypatch.setattr(chisurf, "imported_datasets", [])
-    model = NativeAnisotropyModel()
+    model = AnisotropyWindowModel()
     model.example_folder = tmp_path
     model.load_example()
     assert model.load_data()

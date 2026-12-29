@@ -1,4 +1,4 @@
-"""The correlator step's settings and computation, Qt-free: what the native step app edits.
+"""The correlator step's settings and computation: what the native step app edits.
 
 The preset/channel combos, lifetime-filter buttons and Correlate are drawn by :mod:`.gui.steps`.
 """
@@ -405,7 +405,7 @@ class CorrelatorSettingsModel:
 
         In filter mode the A/B selectors pick species (filter rows): equal
         indices give that species' auto-correlation, distinct indices give the
-        A×B cross-correlation. Delegates to the Qt-free entrypoint
+        A×B cross-correlation. Delegates to the entrypoint
         :func:`chisurf.plugins.fcs.fcs_correlator.core.filtered_correlation_from_tttr`.
         """
         from chisurf.plugins.fcs.fcs_correlator.core import filtered_correlation_from_tttr

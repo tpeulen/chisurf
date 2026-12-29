@@ -1,10 +1,9 @@
-"""Qt-free view-model backing the Count Rate Analysis tool.
+"""View-model backing the Count Rate Analysis tool.
 
 :class:`CountRateViewModel` holds the dropped TTTR file list and the per-channel
 count-rate results, and computes count rates through :mod:`tttrlib`. The channel
-definition comes from the (Qt) ``DetectorWizardPage`` via an injected
-``channels_provider`` callable, keeping this model free of Qt so it is unit-
-testable headlessly. The native app (``gui.app``) draws it.
+definition comes from an injected ``channels_provider`` callable. The window
+(``gui.app``) draws this model.
 
 Mirrors :class:`chisurf.plugins.tttr.ptu_alex_creator.gui.view_model.AlexViewModel`.
 """
@@ -26,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 
 class CountRateViewModel:
-    """State + logic for the Count Rate Analysis tool (no Qt)."""
+    """State + logic for the Count Rate Analysis tool."""
 
     def __init__(self) -> None:
         self.files: list[str] = []

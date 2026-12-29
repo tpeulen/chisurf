@@ -1,4 +1,4 @@
-"""Qt-free spot and region detection for imaging data.
+"""Spot and region detection for imaging data.
 
 Detection is its own step. It was not: the molecule-wise MLE segmented the
 image inside the same function that fitted it, with one fixed algorithm, and

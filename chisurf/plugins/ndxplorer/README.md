@@ -28,10 +28,8 @@ information, enabling spatial correlation of spectroscopic properties.
 ## Requirements
 
 - Python packages:
-  - PyQt5
+  - emtk (the window)
   - numpy
-  - scipy
-  - matplotlib
   - ndxplorer (core functionality)
   - tttrlib (for TTTR file handling)
 

@@ -1,9 +1,9 @@
-"""Qt-free view-model for the pixel-wise FLIM MLE tool.
+"""View-model for the pixel-wise FLIM MLE tool.
 
 Holds the confocal (CLSM) + IRF file lists and analysis settings edited through
-the AutoForm view (``pixel_mle.view.json``), runs the Qt-free core
+the AutoForm view (``pixel_mle.view.json``), runs the core
 (:func:`...core.pixel_mle.fit_pixel_lifetimes_from_file`) over the selected
-files, and exposes the fitted lifetime map(s) for display.  No Qt imports — the
+files, and exposes the fitted lifetime map(s) for display.  The
 heavy :meth:`run` is driven from a background thread by the tool.
 
 The persistent settings holder is the transport-agnostic
@@ -91,7 +91,7 @@ _MAX_SLOTS = 5
 
 
 class PixelMleViewModel(SetupDetectorMixin, MleObserverMixin):
-    """State + logic for the pixel-wise MLE tool (no Qt)."""
+    """State + logic for the pixel-wise MLE tool."""
 
     def __init__(self) -> None:
         self.files: list[str] = []
@@ -400,7 +400,7 @@ class PixelMleViewModel(SetupDetectorMixin, MleObserverMixin):
         """Analyse every selected file (BLOCKING — call from a worker thread).
 
         Builds a prepared VV/VH IRF from the first IRF file, fits each imaging
-        file through the Qt-free core, writes a per-file ``<stem>_pixel_mle.csv``
+        file through the core, writes a per-file ``<stem>_pixel_mle.csv``
         next to it (or in the file's directory), and keeps the results + τ maps
         for display.
         """

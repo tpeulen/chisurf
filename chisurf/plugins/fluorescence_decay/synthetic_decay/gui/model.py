@@ -1,4 +1,4 @@
-"""Qt-free AutoForm view-model for the synthetic decay generator."""
+"""AutoForm view-model for the synthetic decay generator."""
 
 from __future__ import annotations
 

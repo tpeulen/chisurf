@@ -1,9 +1,9 @@
-"""Qt-free view-model for the CLSM Simulator tool.
+"""View-model for the CLSM Simulator tool.
 
 Loads an intensity image + per-detector lifetime map(s), simulates a CLSM photon
 image with
 :func:`chisurf.core.fluorescence.imaging.simulate.simulate_clsm_from_maps`, and
-exposes the input maps and the reconstructed image for browsing.  No Qt — the
+exposes the input maps and the reconstructed image for browsing.  The
 (slow) generation is driven from a worker thread by the tool.
 """
 
@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 
 
 class ClsmGeneratorViewModel:
-    """State + logic for the CLSM generator (no Qt)."""
+    """State + logic for the CLSM generator."""
 
     def __init__(self) -> None:
         self.intensity_path: str = ""

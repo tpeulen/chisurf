@@ -3,7 +3,7 @@
 Adapts the plugin's pure ``shift_file`` to the general transformer contract:
 declared typed ports, an ``operation_type`` whose parameter schema lives in the
 `.dic` (``mmfdb_operation_parameter_def``: ``global_shift`` + the repeatable
-role-indexed ``shift``), and a pure ``transform``. No Qt, no DB.
+role-indexed ``shift``), and a pure ``transform``. No DB.
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ class MicrotimeShifterTransformer:
     output_spec = [PortSpec(name="shifted", kinds=("processed_data",))]
 
     def transform(self, inputs: TransformInputs, parameters: dict) -> TransformResult:
-        """Pure transform: shift each input TTTR file. No Qt, no DB."""
+        """Pure transform: shift each input TTTR file. No DB."""
         global_shift = int(parameters.get("global_shift", 0) or 0)
         channel_shifts = _channel_shifts_from_parameters(parameters)
         filetype = parameters.get("filetype")

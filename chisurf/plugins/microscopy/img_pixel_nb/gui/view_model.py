@@ -1,4 +1,4 @@
-"""Qt-free view-model backing the Number & Brightness imaging tool.
+"""View-model backing the Number & Brightness imaging tool.
 
 Computes the N&B maps (apparent B and N, molecular brightness ε and number n)
 for **every** detector window of the step-0 setup, with the stack corrections,
@@ -35,7 +35,7 @@ CROSS_OFF = "(off)"
 
 
 class NBViewModel(ImagingMapViewModel):
-    """State + logic for the interactive N&B imaging tool (no Qt)."""
+    """State + logic for the interactive N&B imaging tool."""
 
     WINDOW_KIND = "nb"
     OPERATION_TYPE = "number_and_brightness"

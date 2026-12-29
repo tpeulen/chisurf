@@ -1,6 +1,6 @@
 """Pure computation for {{ cookiecutter.plugin_display_name }}.
 
-No Qt, no ZMQ, no global state. Accept and return API DTOs.
+No ZMQ, no global state. Accept and return API DTOs.
 """
 
 from __future__ import annotations

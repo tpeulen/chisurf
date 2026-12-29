@@ -1,4 +1,4 @@
-"""Qt-free core for the FCS confocal (diffusion/volume) calculator."""
+"""Core for the FCS confocal (diffusion/volume) calculator."""
 
 from .algorithms import (
     N_PER_nM_fL,

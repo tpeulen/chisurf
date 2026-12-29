@@ -1,13 +1,11 @@
-"""Qt-free view-model backing the Remove-Clashed-Frames tool.
+"""View-model backing the Remove-Clashed-Frames tool.
 
 :class:`RemoveClashesViewModel` holds the interactive state (the source
 trajectory path, an atom-selection expression, the read stride, the
 minimum clash distance and a running log) and performs the actual work —
 streaming a trajectory in chunks, dropping every frame that contains an
 atom-atom distance below the minimum, and writing the surviving frames to a
-fresh HDF5 trajectory. It is deliberately free of Qt so the logic can be
-unit-tested headlessly; the GUI (``sections`` + ``widget``) owns all Qt concerns
-and drives this model.
+fresh DCD trajectory. The window (``app.py``) draws and drives this model.
 
 The module-level numba kernel :func:`below_min_distance` does the per-frame clash test.
 
@@ -73,7 +71,7 @@ def below_min_distance(
 
 
 class RemoveClashesViewModel:
-    """State + logic for the Remove-Clashed-Frames tool (no Qt)."""
+    """State + logic for the Remove-Clashed-Frames tool."""
 
     def __init__(self) -> None:
         self.trajectory_filename: str = ""
