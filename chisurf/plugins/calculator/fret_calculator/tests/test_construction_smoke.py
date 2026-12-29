@@ -32,13 +32,6 @@ def test_the_app_constructs_with_two_tabs_and_computed_defaults() -> None:
     assert homo.k_homo > 0.0
 
 
-def test_package_root_has_no_qt_tool() -> None:
-    """The package root no longer exposes a Qt tool."""
-    import chisurf.plugins.calculator.fret_calculator as plugin
-
-    assert not hasattr(plugin, "FretCalculatorTool")
-
-
 def test_package_root_imports_without_qt() -> None:
     """Importing the plugin root must not pull in Qt.
 

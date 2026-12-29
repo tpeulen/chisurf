@@ -6,7 +6,6 @@ import pathlib
 
 import numpy as np
 
-from chisurf.core.dataspec import load_view_spec
 from chisurf.core.fluorescence.anisotropy.kappa2 import order_parameters, s2delta
 
 from .client import Kappa2DistClient

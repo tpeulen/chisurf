@@ -15,10 +15,9 @@ the plugin's manifest.
 from __future__ import annotations
 
 import ast
-import json
 import pathlib
 
-from chisurf.core.plugin.manifest import load_manifest, validate_manifest
+from chisurf.core.plugin.manifest import load_manifest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 PLUGIN_ROOT = REPO_ROOT / "chisurf" / "plugins"

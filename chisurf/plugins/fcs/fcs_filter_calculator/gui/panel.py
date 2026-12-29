@@ -566,10 +566,6 @@ class FilterPanel:
         pass
 
 
-def _spectrum_names(prefix, count):
-    return [(f"{prefix}amp_{i}", f"{prefix}life_{i}") for i in range(count)]
-
-
 class ComponentPanel:
     """A component definition (the source dict) as attributes, for a form built by :func:`component_spec`."""
 

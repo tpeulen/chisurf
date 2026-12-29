@@ -180,7 +180,6 @@ def test_fit_model_selector_rebuilds_parameter_rows():
 def test_run_settings_carry_the_selected_model(monkeypatch):
     # The run path must forward the chosen model + its start vector/fixed mask to
     # the core (not the fit23 tau/gamma/r0/rho fields).
-    from chisurf.plugins.microscopy.img_pixel_mle.gui import view_model as vm_mod
     from chisurf.plugins.microscopy.img_pixel_mle.gui.view_model import (
         PixelMleViewModel,
     )

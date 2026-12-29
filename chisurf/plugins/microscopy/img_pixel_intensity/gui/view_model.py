@@ -16,8 +16,6 @@ this file with their own columns.
 
 from __future__ import annotations
 
-import pathlib
-
 import numpy as np
 
 from chisurf.plugins.microscopy.imaging_common.base import ImagingMapViewModel

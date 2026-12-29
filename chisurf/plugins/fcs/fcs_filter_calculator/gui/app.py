@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import functools
-import hashlib
 import json
 from pathlib import Path
 
@@ -514,9 +513,6 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
         for key in (*TOUR_NAMES.values(), *ALIASES.values(), "Decay sources"):
             self._window_of.setdefault(key, "sources")
 
-    def refresh_saved_setups(self):
-        self.setup.model.refresh_setups()
-
     def draw_setup(self, box):
         self.setup.draw()
 
@@ -594,18 +590,6 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
     def component_color(index):
         """One colour per component, in order (a hash of the name gave two components the same one)."""
         return COMPONENT_COLOURS[index % len(COMPONENT_COLOURS)]
-
-    @staticmethod
-    def stable_color(label):
-        palette = [
-            (56, 189, 248, 255),
-            (251, 113, 133, 255),
-            (74, 222, 128, 255),
-            (250, 204, 21, 255),
-            (192, 132, 252, 255),
-            (251, 146, 60, 255),
-        ]
-        return palette[int(hashlib.sha1(label.encode()).hexdigest()[:8], 16) % len(palette)]
 
     def curve_names(self, detector, role, what, suffix=""):
         """``(caption, identity)`` of a curve: short for the legend, complete for its tooltip.

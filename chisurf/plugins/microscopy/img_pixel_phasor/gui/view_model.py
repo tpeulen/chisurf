@@ -7,7 +7,6 @@ standard imaging HDF5.
 
 from __future__ import annotations
 
-import pathlib
 from typing import Any
 
 import numpy as np

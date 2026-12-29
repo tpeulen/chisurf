@@ -9,11 +9,9 @@ from __future__ import annotations
 
 import html
 import logging
-import pathlib
 import typing
 import webbrowser
 
-from chisurf.core.dataspec import load_view_spec
 from chisurf.core.settings import ai_settings
 from chisurf.core.settings.ai_settings import DEFAULT_PROVIDER_SETTINGS, PROVIDERS
 

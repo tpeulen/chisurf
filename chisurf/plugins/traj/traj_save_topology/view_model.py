@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import html
 import logging
-import pathlib
 import time
 from collections.abc import Callable
 

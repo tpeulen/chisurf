@@ -12,7 +12,6 @@ import numpy as np
 import tttrlib
 
 import chisurf as cs
-from chisurf.core.dataspec import load_view_spec
 from chisurf.core.fluorescence.fcs.channel_setups import load_fcs_channel_setups
 from chisurf.core.fluorescence.fcs.correlate import lag_ticks
 

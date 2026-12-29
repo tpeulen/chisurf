@@ -654,24 +654,6 @@ class ColocViewModel:
         self.notify("gate")
         self.compute()
 
-    @staticmethod
-    def _to_value(bin_index: float, edges) -> float:
-        """Map a (fractional) histogram bin index to an intensity."""
-        edges = np.asarray(edges, dtype=float)
-        lo, hi = float(edges[0]), float(edges[-1])
-        n = len(edges) - 1
-        return float(lo + (hi - lo) * (float(bin_index) / n)) if n > 0 else lo
-
-    @staticmethod
-    def _to_bin(value: float, edges) -> float:
-        """Map an intensity to a (fractional) histogram bin index."""
-        edges = np.asarray(edges, dtype=float)
-        lo, hi = float(edges[0]), float(edges[-1])
-        n = len(edges) - 1
-        if hi <= lo or n <= 0:
-            return 0.0
-        return float((float(value) - lo) / (hi - lo) * n)
-
     # ── export ──
     def export_csv(self, path: str) -> str:
         """Write the coefficient table to *path* as CSV and return the path."""

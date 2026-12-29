@@ -10,7 +10,6 @@ Mirrors :class:`chisurf.plugins.tttr.tttr_splitter.gui.view_model.SplitterViewMo
 from __future__ import annotations
 
 import logging
-import pathlib
 from collections.abc import Callable
 
 from .. import core

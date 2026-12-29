@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import copy
 import logging
-import pathlib
 from collections.abc import Callable
 
 logger = logging.getLogger(__name__)

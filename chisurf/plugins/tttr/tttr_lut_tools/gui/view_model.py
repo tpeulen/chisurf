@@ -10,12 +10,10 @@ from __future__ import annotations
 
 import logging
 import os
-import pathlib
 from collections.abc import Callable
 
 import numpy as np
 
-from ..api import compute as _compute
 from ..api import io as _io
 from ..api import lut as _lut
 from ..api import reference as _reference

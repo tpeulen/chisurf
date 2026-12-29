@@ -18,8 +18,6 @@ import pathlib
 
 import numpy as np
 
-from chisurf.core.dataspec import load_view_spec
-
 from .correlator_model import parse_channels, parse_microtime_ranges
 
 _GUI_DIR = pathlib.Path(__file__).resolve().parent

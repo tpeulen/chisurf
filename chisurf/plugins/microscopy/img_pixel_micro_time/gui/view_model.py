@@ -7,8 +7,6 @@ standard imaging HDF5.
 
 from __future__ import annotations
 
-import pathlib
-
 from chisurf.plugins.microscopy.imaging_common.base import ImagingMapViewModel
 
 

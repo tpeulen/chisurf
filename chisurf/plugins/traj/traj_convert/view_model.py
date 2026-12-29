@@ -15,7 +15,6 @@ import glob
 import html
 import logging
 import os
-import pathlib
 import time
 from collections.abc import Callable
 

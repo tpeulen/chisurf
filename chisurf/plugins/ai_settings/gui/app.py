@@ -96,10 +96,6 @@ class AISettingsApp(RestsWhenIdle, ImApp):
         """A connection test or model listing is running."""
         return bool(self.job.busy)
 
-    def select_provider(self, provider: str) -> None:
-        """Show the saved settings of *provider*."""
-        self.model.set_provider(provider)
-
     def process_events(self) -> None:
         """Collect a finished request and report its failure (once per frame)."""
         self.job.poll()

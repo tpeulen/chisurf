@@ -8,7 +8,6 @@ decay computation.
 
 from __future__ import annotations
 
-import pathlib
 from collections.abc import Callable
 
 #: Field name → default value. These are the instrument constants the plugin uses.

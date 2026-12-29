@@ -22,8 +22,6 @@ import pathlib
 import tempfile
 import typing
 
-from chisurf.core.dataspec import load_view_spec
-
 #: Declarative layout consumed by :meth:`FCSChannelViewModel.view_spec`.
 
 #: Editable keys of a channel-pair record.

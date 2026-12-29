@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from .models import LCurveResult, MEMResult
-from .serialization import request_from_dict, result_to_payload, settings_from_dict, to_jsonable
+from .serialization import result_to_payload, settings_from_dict, to_jsonable
 from .serialization import request_to_payload as _request_to_payload
 
 PLUGIN_ID = "maxent_decay"
@@ -22,11 +22,6 @@ CANONICAL_METHODS = (
     METHOD_RUN_LCURVE,
     METHOD_DESCRIBE,
 )
-
-
-def mem_request_from_payload(payload: dict[str, Any]) -> Any:
-    """Build a MaxEnt request from a JSON-compatible payload."""
-    return request_from_dict(payload)
 
 
 def service_success(result: Any) -> dict[str, Any]:
