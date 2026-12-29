@@ -14,7 +14,6 @@ adapt the model parameters and the fit window to it.
 
 from __future__ import annotations
 
-
 import numpy as np
 
 import chisurf.core.fitting
