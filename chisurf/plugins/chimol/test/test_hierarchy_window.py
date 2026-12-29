@@ -28,6 +28,9 @@ class _Recorder:
     def stroke_rect(self, *a, **k):
         pass
 
+    def fill_triangle(self, *a, **k):
+        pass
+
     def gradient_rect(self, *a, **k):
         pass
 
@@ -36,6 +39,12 @@ class _Recorder:
 
     def push_clip(self, *a, **k):
         pass
+
+    def text_width(self, string):
+        return 7.0 * len(str(string))
+
+    def line_height(self):
+        return 14.0
 
     def pop_clip(self, *a, **k):
         pass

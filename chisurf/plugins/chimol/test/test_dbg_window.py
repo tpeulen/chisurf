@@ -575,6 +575,7 @@ def test_the_reference_lines_are_drawn_over_the_line():
     per-kind list the way the old bar-chart version of this test could.
     """
     from chimol.ui.gui import InternalGui
+    from emtk import style
 
     gui = InternalGui()
     gui.layout(1200, 800)
@@ -587,7 +588,8 @@ def test_the_reference_lines_are_drawn_over_the_line():
         12.0,
         ("fps", "frame rate", "fps", (120.0, 55.0, 58.0)),
     )
-    guide_colours = {colour for _v, colour in gui.NERD_GUIDES["fps"]}
+    # a guide's colour is a name in emtk's theme, so it follows the light and the dark one
+    guide_colours = {getattr(style, name) for _v, name in gui.NERD_GUIDES["fps"]}
     guide_indices = [
         i
         for i, call in enumerate(painter.calls)

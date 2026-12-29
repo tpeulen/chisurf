@@ -243,7 +243,7 @@ class TerminalApp(ImApp):
             (0.0, 0.0, width, self._toolbar_h),
             im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE,
         )
-        if im.small_button(tr("New") + "##term_new"):
+        if im.button(tr("New") + "##term_new"):
             self.new_pane()
             self.tour.notify_used("new")
         self.item_rects["new"] = im.get_item_rect()
@@ -251,29 +251,29 @@ class TerminalApp(ImApp):
         im.same_line()
         if self.default_kind == "python":
             im.begin_disabled(not self.available)
-            if im.small_button(tr("Terminal") + "##term_shell"):
+            if im.button(tr("Terminal") + "##term_shell"):
                 self.new_pane("shell")
             im.end_disabled()
             self.item_rects["shell"] = im.get_item_rect()
             im.set_item_tooltip(tr("Open a terminal CLI pane") if self.available else _no_shell())
             im.same_line()
-            if im.small_button(tr("Python") + "##term_python"):
+            if im.button(tr("Python") + "##term_python"):
                 self.new_pane("python")
             self.item_rects["python"] = im.get_item_rect()
             im.set_item_tooltip(tr("Open a Python console pane (the built-in console engine)"))
         else:
-            if im.small_button(tr("Python") + "##term_python"):
+            if im.button(tr("Python") + "##term_python"):
                 self.new_pane("python")
             self.item_rects["python"] = im.get_item_rect()
             im.set_item_tooltip(tr("Open a Python console pane (the built-in console engine)"))
         im.same_line()
-        if im.small_button(tr("Split ⇥") + "##term_split_h"):
+        if im.button(tr("Split ⇥") + "##term_split_h"):
             self.split_pane("right")
             self.tour.notify_used("split_right")
         self.item_rects["split_right"] = im.get_item_rect()
         im.set_item_tooltip(tr("Split the active pane side by side"))
         im.same_line()
-        if im.small_button(tr("Split ⇣") + "##term_split_v"):
+        if im.button(tr("Split ⇣") + "##term_split_v"):
             self.split_pane("down")
             self.tour.notify_used("split_down")
         self.item_rects["split_down"] = im.get_item_rect()
