@@ -70,7 +70,7 @@ def test_lazy_context_navigation_snapshot_and_state():
     assert restored.child.value == 12
     assert restored.child.received == child.received
     assert not restored.goto_role("pixel_mle")
-    assert "pending" in restored.error
+    assert "not available" in restored.error
 
 
 @pytest.mark.parametrize("role", [row[0] for row in PANELS])
@@ -79,10 +79,6 @@ def test_all_native_children_render_without_qt(role):
     sys.meta_path.insert(0, blocker)
     app = ImagingToolsApp(client=Client())
     try:
-        if app.factory(role) is None:
-            assert not app.goto_role(role)
-            assert "pending" in app.error
-            return
         assert app.goto_role(role), app.error
         for width, height in ((1200, 800), (800, 600)):
             painter = RecordingPainter()
