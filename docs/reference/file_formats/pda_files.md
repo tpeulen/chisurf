@@ -15,7 +15,7 @@ distribution analysis fits. Theory: {doc}`/concepts/pda2c` and
 
 ## Inputs
 
-The `PTU/HT3/SPC` reader (`chisurf.core.experiments.pda2c.Pda2cReader`) takes:
+The reader of the **PDA histograms** tool (`chisurf.core.experiments.pda2c.Pda2cReader`) takes:
 
 - TTTR files `tttrlib` reads — PicoQuant PTU/HT3, Becker & Hickl SPC, …;
 - `.bur` burst tables, which name per burst the measurement file and its first
@@ -23,14 +23,15 @@ The `PTU/HT3/SPC` reader (`chisurf.core.experiments.pda2c.Pda2cReader`) takes:
 - burst-analysis folders; a TTTR file with a `bi4_bur` (or `bur`) folder beside
   it is read burst-wise from the tables in that folder.
 
-Two further file types read three-colour data without a TTTR file:
-`Burst table (CSV/NPZ)` and `Simulator (3-colour)`.
+Two file types of the **PDA** experiment in the **Read data** dock read
+three-colour data without a TTTR file: `Burst table (CSV/NPZ)` and
+`Simulator (3-colour)`.
 
 ## Reader setup
 
-In the **Read data** dock choose **Experiment** `PDA` and **File type**
-`PTU/HT3/SPC`, add the files and press **Read**. Three things decide which
-photons become a histogram:
+Photon streams are read in the **PDA histograms** tool (**Spectroscopy →
+Single-Molecule → PDA histograms**), not in the **Read data** dock. Three things
+decide which photons become a histogram:
 
 - **the detector rows** — one routing-channel group per colour (defaults `0,3`
   green and `1,2` red), with a micro-time window per detector for two colours
