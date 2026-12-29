@@ -14,18 +14,3 @@ and the ``csc hmm`` command line.
 For photon-by-photon kinetics without binning use the H2MM plugin; for an
 empirical-Bayes treatment of many short FRET traces, ebFRET.
 """
-
-from __future__ import annotations
-
-import json as _json
-from pathlib import Path as _Path
-
-name = "Spectroscopy:Kinetics:Hidden Markov model"
-cli_entrypoint = "hmm=chisurf.plugins.core.hmm.cli.main:cli"
-
-_manifest_path = _Path(__file__).parent / "manifest.json"
-if _manifest_path.exists():
-    _manifest = _json.loads(_manifest_path.read_text(encoding="utf-8"))
-    name = _manifest.get("display_name", name)
-
-__all__ = ["name", "cli_entrypoint"]

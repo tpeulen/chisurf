@@ -10,5 +10,3 @@ The window is the native Record tool (``gui/record_app.py``); the demo dataset a
 its *Acquisition* fit window are ``dataset.py`` and ``chisurf.core.models.acquisition``.
 The package is GUI-free to import.
 """
-
-name = "Tools:Views:Acquisition"

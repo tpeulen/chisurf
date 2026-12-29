@@ -1,8 +1,6 @@
 """Burst browser: the native emtk app is :mod:`.gui.app`."""
 
-icon = "📇"
-name = "Spectroscopy:Single-Molecule:Burst Browser"
-__all__ = ["BurstBrowserViewModel", "name"]
+__all__ = ["BurstBrowserViewModel"]
 
 
 def __getattr__(name):

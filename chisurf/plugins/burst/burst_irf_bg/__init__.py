@@ -12,21 +12,3 @@ out from ``gui/irf_bg.view.json`` and drawn by the native emtk app in
 :mod:`.gui.app`. It is aggregated into the ``burst_analysis`` workflow hub
 (``menu_hidden`` keeps it off the ribbon) but stays standalone-launchable.
 """
-
-from __future__ import annotations
-
-# Plugin brand icon (unified emoji set)
-icon = "📉"
-
-from pathlib import Path
-
-from chisurf.core.plugin import load_manifest
-
-_manifest = load_manifest(Path(__file__).with_name("manifest.json"))
-name = (
-    _manifest.display_name
-    if _manifest is not None
-    else "Spectroscopy:Single-Molecule:Burst IRF & Background"
-)
-
-menu_hidden = True
