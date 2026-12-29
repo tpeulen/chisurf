@@ -1,4 +1,4 @@
-"""The port-check tool measures what a porter would otherwise only claim: tooltips, controls, no Qt."""
+"""The port-check tool measures what a porter would otherwise only claim: tooltips, controls, a clean start."""
 
 from __future__ import annotations
 
@@ -48,10 +48,10 @@ def test_recorder_restores_emtk_after_use():
 
 
 def test_a_real_port_produces_the_evidence_files(tmp_path):
-    """f_test is the reference port: it must come out clean, Qt-free and screenshotted."""
+    """f_test is the reference port: it must come out clean, start on its own and be screenshotted."""
     data = epp.after("f_test", tmp_path)
     assert data["controls_without_tooltip"] == []
-    assert data["qt_free"]["ok"], data["qt_free"]["output"]
+    assert data["fresh_process"]["ok"], data["fresh_process"]["output"]
     assert (tmp_path / "after_1200x800.png").stat().st_size > 2000
     assert (tmp_path / "after_800x600.png").stat().st_size > 2000
 
@@ -59,7 +59,7 @@ def test_a_real_port_produces_the_evidence_files(tmp_path):
 def test_the_command_line_writes_the_evidence_and_passes_a_clean_port(tmp_path):
     assert epp.main(["after", "f_test", "--out", str(tmp_path)]) == 0
     data = json.loads((tmp_path / "after.json").read_text())
-    assert data["controls_without_tooltip"] == [] and data["qt_free"]["ok"]
+    assert data["controls_without_tooltip"] == [] and data["fresh_process"]["ok"]
 
 
 def test_unknown_plugin_is_a_clear_error():
@@ -68,17 +68,17 @@ def test_unknown_plugin_is_a_clear_error():
 
 
 def test_entry_overrides_the_manifest_so_a_partial_port_can_be_checked(tmp_path):
-    """f_test's factory, named explicitly, builds and passes the Qt-free proof without the manifest."""
+    """f_test's factory, named explicitly, builds and opens in a fresh process without the manifest."""
     entry = "chisurf.plugins.core.f_test.gui.app:make_app"
     assert epp.build_emtk_app("no_such_plugin_id_needed", entry) is not None
-    assert epp.qt_free("no_such_plugin_id_needed", entry)["ok"]
+    assert epp.opens_in_fresh_process("no_such_plugin_id_needed", entry)["ok"]
 
 
 def test_a_missing_entry_is_a_clear_error(monkeypatch):
-    # A synthetic Qt-only manifest: a real plugin id stops being Qt-only the day it is ported.
-    monkeypatch.setattr(epp, "manifest_of", lambda _id: {"entrypoints": {"gui": "m:Tool"}})
+    # A synthetic manifest: every real plugin with a window names its emtk factory.
+    monkeypatch.setattr(epp, "manifest_of", lambda _id: {"entrypoints": {"cli": "m:main"}})
     with pytest.raises(ValueError, match="--entry"):
-        epp.build_emtk_app("qt_only")
+        epp.build_emtk_app("no_window")
 
 
 def test_a_numeric_input_is_one_control_with_its_tooltip():

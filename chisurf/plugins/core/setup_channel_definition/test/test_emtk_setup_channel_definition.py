@@ -515,10 +515,10 @@ def test_the_manifest_opens_the_emtk_tool_only():
     assert "gui" not in manifest["entrypoints"]
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free(ID)
+    result = opens_in_fresh_process(ID)
     assert result["ok"], result["output"]
     source = " ".join((PLUGIN / "gui" / name).read_text() for name in ("app.py", "model.py"))
     for forbidden in ("qtpy", "PyQt", "PySide", "chisurf.gui"):

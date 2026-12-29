@@ -851,8 +851,8 @@ def test_the_populated_window_has_a_tooltip_on_every_control_too(app, drv, tiff)
     assert sorted(missing) == [], sorted(missing)
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("img_drift")
+    result = opens_in_fresh_process("img_drift")
     assert result["ok"], result["output"]

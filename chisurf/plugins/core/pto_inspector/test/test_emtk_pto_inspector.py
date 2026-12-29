@@ -520,10 +520,10 @@ def test_the_new_strings_are_translated_in_all_locales():
         i18n.set_locale(original)
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("pto_inspector")
+    result = opens_in_fresh_process("pto_inspector")
     assert result["ok"], result["output"]
 
 

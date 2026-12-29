@@ -23,7 +23,7 @@ MANIFEST = Path(__file__).resolve().parents[1] / "manifest.json"
 
 
 def test_the_production_path_is_qt_free(tmp_path, monkeypatch):
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
     from . import seeded_admin as sa
 
@@ -31,7 +31,7 @@ def test_the_production_path_is_qt_free(tmp_path, monkeypatch):
     # subprocess at an empty temporary MMFDB, never the user's own.
     sa.use_folder(tmp_path / "mmfdb", monkeypatch)
     monkeypatch.setenv("HOME", str(tmp_path))
-    result = qt_free("mmfdb_admin", "chisurf.plugins.core.mmfdb_admin.gui.app:make_app")
+    result = opens_in_fresh_process("mmfdb_admin", "chisurf.plugins.core.mmfdb_admin.gui.app:make_app")
     assert result["ok"], result["output"]
 
 

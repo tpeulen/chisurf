@@ -856,10 +856,10 @@ def test_help_text_links_are_live_and_the_stage_labels_are_the_two_steps():
     assert STAGES == ("Compute LUT", "settings.tttr.json (optional)")
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("tttr_lut_tools")
+    result = opens_in_fresh_process("tttr_lut_tools")
     assert result["ok"], result["output"]
 
 

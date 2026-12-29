@@ -25,7 +25,7 @@ from chisurf.plugins.burst.burst_2cde.tests.demo_folder import build  # noqa: E4
 from test.gui.emtk_port_parity import (  # noqa: E402  (before tttrlib's `test`)
     build_emtk_app,
     emtk_inventory,
-    qt_free,
+    opens_in_fresh_process,
 )
 
 
@@ -344,8 +344,8 @@ def test_the_2cde_axis_fits_every_burst_of_a_new_result(folder, monkeypatch):
 
 
 # 6. no Qt
-def test_port_is_qt_free():
-    result = qt_free("burst_2cde")
+def test_the_window_opens_in_a_fresh_process():
+    result = opens_in_fresh_process("burst_2cde")
     assert result["ok"], result["output"]
 
 

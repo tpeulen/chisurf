@@ -598,10 +598,10 @@ def test_every_spec_field_is_declared_with_its_range():
     assert COLORMAPS[0:2] == ("viridis", "magma") and model.colormap in COLORMAPS
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("tttr_image_browser")
+    result = opens_in_fresh_process("tttr_image_browser")
     assert result["ok"], result["output"]
 
 

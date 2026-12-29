@@ -180,10 +180,10 @@ def test_every_control_has_a_tooltip(drv, tab):
     assert inventory["controls_without_tooltip"] == []
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    verdict = qt_free("fcs_filter_calculator")
+    verdict = opens_in_fresh_process("fcs_filter_calculator")
     assert verdict["ok"], verdict["output"]
 
 

@@ -325,10 +325,10 @@ def test_every_control_has_a_tooltip(drv, tab):
     assert emtk_inventory(drv.app, BIG)["controls_without_tooltip"] == []
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    verdict = qt_free("burst_fcs_correlator")
+    verdict = opens_in_fresh_process("burst_fcs_correlator")
     assert verdict["ok"], verdict["output"]
 
 

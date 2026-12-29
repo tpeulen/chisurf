@@ -18,7 +18,7 @@ import pytest
 REPO = next(p for p in Path(__file__).parents if (p / "pyproject.toml").exists())
 sys.path.insert(0, str(REPO))
 # isort: off
-from test.gui.emtk_port_parity import qt_free  # noqa: E402,F401  (before the plugin import)
+from test.gui.emtk_port_parity import opens_in_fresh_process  # noqa: E402,F401  (before the plugin import)
 from chisurf.plugins.traj.traj_save_topology.test.real_input import Ui as _Ui  # noqa: E402
 from emtk import keys  # noqa: E402
 from emtk.app import LEFT_BUTTON  # noqa: E402
@@ -419,7 +419,7 @@ def test_a_full_session_leaves_the_real_chisurf_folder_untouched(estimated, tmp_
 
 
 def test_importing_and_drawing_the_app_pulls_in_no_qt():
-    result = qt_free("irf_estimator")
+    result = opens_in_fresh_process("irf_estimator")
     assert result["ok"], result["output"]
 
 

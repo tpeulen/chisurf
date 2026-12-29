@@ -193,11 +193,11 @@ def test_fit_events_refresh_the_network(monkeypatch):
 
 
 # 6. no Qt
-def test_port_is_qt_free():
+def test_the_window_opens_in_a_fresh_process():
     sys.path.insert(0, str(REPO))
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("globalview")
+    result = opens_in_fresh_process("globalview")
     assert result["ok"], result["output"]
 
 

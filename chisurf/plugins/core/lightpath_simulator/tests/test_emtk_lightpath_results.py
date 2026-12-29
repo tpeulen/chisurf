@@ -286,10 +286,10 @@ def test_every_control_has_a_tooltip(app, catalogue):
     assert len(inventory["interactive"]) > 15
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    verdict = qt_free("lightpath_simulator")
+    verdict = opens_in_fresh_process("lightpath_simulator")
     assert verdict["ok"], verdict["output"]
 
 

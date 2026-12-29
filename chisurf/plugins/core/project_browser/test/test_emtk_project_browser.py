@@ -314,7 +314,7 @@ def test_settings_round_trip(db):
 
 
 # 6/7. no Qt, tooltips
-def test_port_is_qt_free(tmp_path):
+def test_the_window_opens_in_a_fresh_process(tmp_path):
     script = """
 import importlib.abc, sys
 class BlockQt(importlib.abc.MetaPathFinder):

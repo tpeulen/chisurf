@@ -17,7 +17,7 @@ HERE = Path(__file__).parent
 REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
 sys.path.insert(0, str(REPO))
 # isort: off
-from test.gui.emtk_port_parity import qt_free  # noqa: E402,F401
+from test.gui.emtk_port_parity import opens_in_fresh_process  # noqa: E402,F401
 from chisurf.plugins.tttr.microtime_histogram.gui.model import (  # noqa: E402
     HistogramModel,
     shift_histogram,
@@ -93,5 +93,5 @@ def test_binning_and_time_shifts_move_whole_bins(stream):
     np.testing.assert_allclose(model.combined, vv + 2 * 1.25 * vh)
 
 
-def test_qt_free():
-    assert qt_free("microtime_histogram")
+def test_the_window_opens_in_a_fresh_process():
+    assert opens_in_fresh_process("microtime_histogram")

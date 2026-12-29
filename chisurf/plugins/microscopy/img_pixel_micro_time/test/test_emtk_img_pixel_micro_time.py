@@ -405,8 +405,8 @@ def test_every_spec_attribute_and_action_exists_on_the_model():
     ]
 
 
-def test_the_port_is_qt_free():
-    C.qt_free("img_pixel_micro_time")
+def test_the_window_opens_in_a_fresh_process():
+    C.opens_in_fresh_process("img_pixel_micro_time")
 
 
 def test_every_control_has_a_tooltip(app, drv, flim):

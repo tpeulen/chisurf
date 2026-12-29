@@ -356,10 +356,10 @@ def test_main_action_end_to_end(tmp_path):
 
 
 # 6. no Qt, no chisurf.gui
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("flc-2d")
+    result = opens_in_fresh_process("flc-2d")
     assert result["ok"], result["output"]
 
 

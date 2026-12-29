@@ -1089,10 +1089,10 @@ def test_every_spec_field_exists_on_the_model_and_is_described():
         walk(panel["sections"])
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("vv_vh_g_factor", "chisurf.plugins.vv_vh_g_factor.gui.app:create_app")
+    result = opens_in_fresh_process("vv_vh_g_factor", "chisurf.plugins.vv_vh_g_factor.gui.app:create_app")
     assert result["ok"], result["output"]
 
 

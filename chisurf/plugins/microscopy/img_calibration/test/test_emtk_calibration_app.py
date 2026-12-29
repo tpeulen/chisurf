@@ -21,7 +21,7 @@ HERE = Path(__file__).parent
 REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
 sys.path.insert(0, str(REPO))
 # isort: off
-from test.gui.emtk_port_parity import build_emtk_app, emtk_inventory, qt_free  # noqa: E402
+from test.gui.emtk_port_parity import build_emtk_app, emtk_inventory, opens_in_fresh_process  # noqa: E402
 
 from chisurf.plugins.microscopy.img_calibration.gui.app import make_app  # noqa: E402
 from chisurf.plugins.tttr.tttr_microtime_shifter.tests.demo_data import build  # noqa: E402
@@ -342,8 +342,8 @@ def test_help_opens_with_its_page():
 
 
 # 6/7. no Qt, tooltips
-def test_port_is_qt_free():
-    result = qt_free("img_calibration")
+def test_the_window_opens_in_a_fresh_process():
+    result = opens_in_fresh_process("img_calibration")
     assert result["ok"], result["output"]
 
 

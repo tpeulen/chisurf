@@ -378,11 +378,11 @@ def test_fret_detectors_reads_the_green_and_red_detectors():
     assert fret_detectors({}) == {}
 
 
-def test_native_hub_is_qt_free():
+def test_the_window_opens_in_a_fresh_process():
     sys.modules.pop("test", None)
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("burst_analysis", "chisurf.plugins.burst.burst_analysis.gui.native:create_app")
+    result = opens_in_fresh_process("burst_analysis", "chisurf.plugins.burst.burst_analysis.gui.native:create_app")
     assert result["ok"], result["output"]
 
 

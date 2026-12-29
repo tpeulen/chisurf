@@ -1020,11 +1020,11 @@ def test_the_manifest_declares_the_emtk_entry_and_no_qt_one():
 
 
 def test_port_is_qt_free_by_the_entry_and_by_the_manifest():
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    first = qt_free("trace_browser", ENTRY)
+    first = opens_in_fresh_process("trace_browser", ENTRY)
     assert first["ok"], first["output"]
-    second = qt_free("trace_browser")  # the manifest's entrypoints.emtk
+    second = opens_in_fresh_process("trace_browser")  # the manifest's entrypoints.emtk
     assert second["ok"], second["output"]
 
 

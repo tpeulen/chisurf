@@ -778,10 +778,10 @@ def test_every_new_spec_key_exists_on_the_model():
     assert model.precompute_after_scan is True
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("trace_browser", ENTRY)
+    result = opens_in_fresh_process("trace_browser", ENTRY)
     assert result["ok"], result["output"]
 
 

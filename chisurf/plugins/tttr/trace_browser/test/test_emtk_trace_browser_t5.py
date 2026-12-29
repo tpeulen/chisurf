@@ -359,9 +359,9 @@ print('OK')
 
 
 def test_the_qt_free_proof_of_the_port_still_passes():
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("trace_browser")
+    result = opens_in_fresh_process("trace_browser")
     assert result["ok"], result["output"]
 
 

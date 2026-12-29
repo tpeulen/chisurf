@@ -713,10 +713,10 @@ def test_every_spec_field_exists_on_the_form_object_and_is_described():
         walk(panel["sections"])
 
 
-def test_the_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("maxent_decay")
+    result = opens_in_fresh_process("maxent_decay")
     assert result["ok"], result["output"]
 
 

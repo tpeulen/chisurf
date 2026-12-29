@@ -362,11 +362,11 @@ def test_the_mouse_wheel_scrolls_a_report_that_does_not_fit_the_small_window(pre
 
 
 # ---- GUI-free ------------------------------------------------------------------------------------------------------------- #
-def test_the_app_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
     # the emtk entrypoint of the manifest
-    result = qt_free("mfd_prepare")
+    result = opens_in_fresh_process("mfd_prepare")
     assert result["ok"], result["output"]
 
 

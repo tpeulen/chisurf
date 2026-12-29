@@ -580,10 +580,10 @@ def test_settings_round_trip(app):
 
 
 # ------------------------------------------------------------------- no Qt
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("boarding")
+    result = opens_in_fresh_process("boarding")
     assert result["ok"], result["output"]
 
 

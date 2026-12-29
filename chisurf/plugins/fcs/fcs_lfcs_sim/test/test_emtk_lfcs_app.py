@@ -281,11 +281,11 @@ def test_every_guide_target_is_drawn():
 
 
 # 6/7. no Qt, tooltips
-def test_port_is_qt_free():
+def test_the_window_opens_in_a_fresh_process():
     sys.path.insert(0, str(REPO))
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("fcs-lfcs-sim")
+    result = opens_in_fresh_process("fcs-lfcs-sim")
     assert result["ok"], result["output"]
 
 

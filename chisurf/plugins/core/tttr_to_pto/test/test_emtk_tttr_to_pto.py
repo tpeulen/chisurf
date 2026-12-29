@@ -528,10 +528,10 @@ def test_restore_is_refused_while_a_write_runs(tmp_path):
         app.close()
 
 
-def test_port_is_qt_free():
-    from test.gui.emtk_port_parity import qt_free
+def test_the_window_opens_in_a_fresh_process():
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("tttr_to_pto")
+    result = opens_in_fresh_process("tttr_to_pto")
     assert result["ok"], result["output"]
 
 

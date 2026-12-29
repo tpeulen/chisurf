@@ -395,14 +395,14 @@ def test_the_model_imports_no_qt(monkeypatch):
     start-up check waits for a moment of real running, and the child draws for a few milliseconds)."""
     import subprocess
 
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
     from .fakes import REAL_POPEN, REAL_RUN
 
     monkeypatch.setattr(subprocess, "Popen", REAL_POPEN)
     monkeypatch.setattr(subprocess, "run", REAL_RUN)
 
-    result = qt_free("updater", "chisurf.plugins.core.updater.gui.app:make_app")
+    result = opens_in_fresh_process("updater", "chisurf.plugins.core.updater.gui.app:make_app")
     assert result["ok"], result["output"]
 
 

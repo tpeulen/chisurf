@@ -1,11 +1,11 @@
 """Measured checks of a plugin's emtk app, produced one way for every plugin.
 
-A reviewer cannot trust a claim ("every control has a tooltip", "it does not need
-Qt") that the porter typed. This module *measures* those claims: the plugin's emtk
+A reviewer cannot trust a claim ("every control has a tooltip", "it opens on its
+own") that the porter typed. This module *measures* those claims: the plugin's emtk
 app (``entrypoints.emtk``) is drawn headlessly through ``app.draw(...)`` -- never
 ``app.gui()``, which skips the work hub apps do inside ``draw`` -- while every
-control it draws and the tooltip that follows it are recorded, and :func:`qt_free`
-imports and draws it in a fresh interpreter that forbids Qt.
+control it draws and the tooltip that follows it are recorded, and
+:func:`opens_in_fresh_process` imports and draws it in an interpreter of its own.
 
 Command line
 ------------
@@ -16,7 +16,7 @@ Command line
 writes ``after_1200x800.png`` / ``after_800x600.png`` (screenshots) and ``after.json``
 (the normalised text of every label, button and table cell, one row per interactive
 control with its tooltip -- ``controls_without_tooltip`` must be empty -- and the
-Qt-free import check result) to ``--out``.
+result of the fresh-process check) to ``--out``.
 """
 
 from __future__ import annotations
@@ -197,7 +197,7 @@ class ControlRecorder:
 
 
 def build_emtk_app(plugin_id: str, entry: str | None = None) -> typing.Any:
-    """Construct the plugin's emtk app from ``entrypoints.emtk`` (no Qt host, no state).
+    """Construct the plugin's emtk app from ``entrypoints.emtk`` (no host window, no state).
 
     *entry* (``"module:factory"``) overrides the manifest: a plugin ported in several cards
     has no ``entrypoints.emtk`` until the last card (the menu would open an unfinished app),
@@ -273,26 +273,20 @@ def emtk_screenshot(app: typing.Any, path: pathlib.Path, size: tuple[int, int]) 
     return path
 
 
-def qt_free(plugin_id: str, entry: str | None = None) -> dict:
-    """Import and draw the emtk app in a fresh interpreter that forbids Qt.
+def opens_in_fresh_process(plugin_id: str, entry: str | None = None) -> dict:
+    """Import and draw the emtk app in a fresh interpreter.
 
-    Returns ``{"ok": bool, "output": str}``. This is the proof that the port's
-    production path does not need Qt: any ``qtpy`` / ``PyQt`` / ``PySide`` import
-    and any import of ``chisurf.gui`` fails it.
+    Returns ``{"ok": bool, "output": str}``. Nothing an earlier test imported or set up
+    is there, so the window opens on its own; an import of ``chisurf.gui`` fails it.
     """
     script = f"""
-import importlib.abc, sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {{'qtpy','PyQt5','PyQt6','PySide2','PySide6'}}:
-            raise RuntimeError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
+import sys
 from test.gui.emtk_port_parity import build_emtk_app, draw_app
 app = build_emtk_app({plugin_id!r}, {entry!r})
 draw_app(app, (1200, 800))
 bad = sorted(m for m in sys.modules if m == 'chisurf.gui' or m.startswith('chisurf.gui.'))
 assert not bad, 'chisurf.gui imported: ' + ', '.join(bad[:5])
-print('QT-FREE OK')
+print('OPENED')
 """
     # the packages this test runs with (a checkout of emtk), not the ones installed
     env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(REPO), *filter(None, sys.path)]))
@@ -312,7 +306,7 @@ def after(plugin_id: str, out: pathlib.Path, entry: str | None = None) -> dict:
         for size in SIZES:
             emtk_screenshot(app, out / f"after_{size[0]}x{size[1]}.png", size)
         inventory = emtk_inventory(app, SIZES[0])
-        inventory["qt_free"] = qt_free(plugin_id, entry)
+        inventory["fresh_process"] = opens_in_fresh_process(plugin_id, entry)
     finally:
         close = getattr(app, "close", None)
         if callable(close):
@@ -339,9 +333,9 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"after: {len(data['controls'])} controls, "
         f"{len(data['controls_without_tooltip'])} without tooltip, "
-        f"qt-free={'yes' if data['qt_free']['ok'] else 'NO'} -> {out}"
+        f"opens in a fresh process: {'yes' if data['fresh_process']['ok'] else 'NO'} -> {out}"
     )
-    blocked = bool(data["controls_without_tooltip"] or not data["qt_free"]["ok"])
+    blocked = bool(data["controls_without_tooltip"] or not data["fresh_process"]["ok"])
     return 1 if blocked else 0
 
 

@@ -26,7 +26,7 @@ from chisurf.plugins.burst.burst_bva.gui.app import create_app  # noqa: E402
 from test.gui.emtk_port_parity import (  # noqa: E402  (before tttrlib's `test`)
     build_emtk_app,
     emtk_inventory,
-    qt_free,
+    opens_in_fresh_process,
 )
 
 
@@ -296,8 +296,8 @@ def test_draws_empty_and_populated(folder, size):
 
 
 # 6/7. no Qt, tooltips
-def test_port_is_qt_free():
-    result = qt_free("burst_bva")
+def test_the_window_opens_in_a_fresh_process():
+    result = opens_in_fresh_process("burst_bva")
     assert result["ok"], result["output"]
 
 

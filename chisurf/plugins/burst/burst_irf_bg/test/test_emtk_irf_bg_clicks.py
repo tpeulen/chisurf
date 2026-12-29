@@ -677,9 +677,9 @@ def test_draws_empty_and_populated(app, measurement, size):
 
 
 def test_importing_and_drawing_the_app_pulls_in_no_qt():
-    from test.gui.emtk_port_parity import qt_free
+    from test.gui.emtk_port_parity import opens_in_fresh_process
 
-    result = qt_free("burst_irf_bg")
+    result = opens_in_fresh_process("burst_irf_bg")
     assert result["ok"], result["output"]
 
 
