@@ -32,6 +32,7 @@ from emtk.i18n import tr
 
 from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.core.acq.gui.record_host import RecordHost
+from chisurf.plugins.emtk_layout import same_line_or_wrap
 
 HERE = Path(__file__).resolve().parent
 CALIBRATION_FILE = "instrument_calibration.json"
@@ -838,16 +839,15 @@ def draw_reference_buttons(app, model, width: float) -> None:
         im.align_text_to_frame_padding()
         if groups.get(g):
             im.text_disabled(tr(groups[g]))
-            im.same_line()
         for k, step in enumerate(st for st in steps if st.get("group", "") == g):
             state, why = model.reference_state(step)
             mark = {"ok": "✓", "fail": "✗", "due": "○"}[state]
-            if k:
-                im.same_line()
+            label = tr(step.get("button") or step.get("title", step["id"]))
+            if k or groups.get(g):  # a narrow panel takes the rest in a row of its own
+                same_line_or_wrap(f"{mark} {label}")
             if running:
                 im.begin_disabled()
             role = {"ok": None, "fail": "danger", "due": "primary"}[state]
-            label = tr(step.get("button") or step.get("title", step["id"]))
             if im.button(f"{mark} {label}##ref_{step['id']}", role=role):
                 model.measure_reference(step["id"])
             app.form.rects[f"ref_{step['id']}"] = im.get_item_rect()
@@ -857,7 +857,7 @@ def draw_reference_buttons(app, model, width: float) -> None:
                 f"{tr(step.get('title', step['id']))}: {tr(step.get('sample', ''))}\n\n{why}"
             )
     if level != "ok":
-        im.same_line()
+        same_line_or_wrap(tr("overridden" if model.references_override else "Override"))
         if model.references_override:
             im.text_disabled(tr("overridden"))
         else:

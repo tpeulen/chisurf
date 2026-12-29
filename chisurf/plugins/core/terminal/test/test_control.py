@@ -12,7 +12,8 @@ from __future__ import annotations
 import pytest
 from emtk.events import CONTROL_MODIFIER
 from emtk.keys import KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_UP
-from emtk.testing import Driver, RecordingPainter
+from emtk.painter import adopt_interface_font
+from emtk.testing import Driver, PixelPainter, RecordingPainter
 
 pytest.importorskip("emtk")
 
@@ -92,6 +93,35 @@ def test_new_output_sustains_frames_until_drawn():
 
 
 # ── the grid follows the box ─────────────────────────────────────────────
+
+
+def test_the_columns_stay_in_line_in_every_theme():
+    """The interface face of the themes has letters of different widths; a terminal is a grid."""
+    from emtk import theme
+
+    before = theme.current_theme()
+    widths = {}
+
+    class Painter(PixelPainter):  # the recording painter gives every letter the same width
+        def text(self, *args, **kwargs):
+            widths.update({s: self.text_width(s) for s in ("iiii", "WWWW")})
+            super().text(*args, **kwargs)
+
+    try:
+        for name in ("dark", "light", "classic_dark"):
+            theme.apply_theme(name)
+            session, control, driver = make()
+            driver.draw(2)
+            session.screen.feed("ls")
+            widths.clear()
+            painter = Painter(520, 260)
+            adopt_interface_font(painter)  # as a host does
+            outside = painter.text_width("W")
+            control.draw(painter, 0, 0, 520, 260)
+            assert widths["iiii"] == pytest.approx(widths["WWWW"]), name
+            assert painter.text_width("W") == outside, "the face is not given back"
+    finally:
+        theme.apply_theme(before)
 
 
 def test_draw_resizes_the_grid_to_the_box():

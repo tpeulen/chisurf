@@ -9,8 +9,9 @@ selection copy. The *engine* seam is one object with ``screen``, ``write``,
 in the app; a fake in tests), so drawing and key mapping are testable without
 a process.
 
-Cell sizes come from the painter each frame (``line_height`` and the width of
-``"W"``); when they no longer fit the box the grid is resized, which is also
+The screen is a grid, so it is drawn in the ``code`` face (*Settings → Fonts*), which is
+monospaced also when the interface face is not. Cell sizes come from the painter each frame
+(``line_height`` and the width of ``"W"``); when they no longer fit the box the grid is resized, which is also
 what tells the PTY (``TIOCSWINSZ`` → ``SIGWINCH`` in the child).
 """
 
@@ -20,6 +21,7 @@ from typing import Any
 
 from emtk import style as _style
 from emtk.events import ALT_MODIFIER, CONTROL_MODIFIER, META_MODIFIER, SHIFT_MODIFIER
+from emtk.fonts import role_font
 from emtk.keys import (
     KEY_BACKSPACE,
     KEY_DELETE,
@@ -37,6 +39,7 @@ from emtk.keys import (
     KEY_UP,
     letter_of,
 )
+from emtk.painter import painter_font
 
 __all__ = ["TerminalControl"]
 
@@ -135,6 +138,11 @@ class TerminalControl:
     # ── drawing ───────────────────────────────────────────────────────────
 
     def draw(self, p, x: float, y: float, w: float, h: float) -> None:
+        with painter_font(p, role_font("code")):
+            self._draw_grid(p, x, y, w, h)
+
+    def _draw_grid(self, p, x: float, y: float, w: float, h: float) -> None:
+        """Paint the visible rows and the caret in the painter's current, monospaced face."""
         from emtk.style import WINDOW_BG
         from emtk.theme import is_light
 

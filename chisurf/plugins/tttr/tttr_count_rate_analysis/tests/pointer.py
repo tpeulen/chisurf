@@ -39,11 +39,13 @@ class Pointer:
         return self.painter.strings
 
     def drawn(self, text: str) -> bool:
-        return text in self.painter.strings
+        return bool(self.boxes(text))
 
     # -- finding controls --------------------------------------------------------
     def boxes(self, text: str) -> list[tuple[float, float, float, float]]:
-        return [(t[0], t[1], t[2], t[3]) for t in self.painter.texts if t[5] == text]
+        # The classic look writes the fold arrow of a section into its caption, the others draw it.
+        names = (text, f"> {text}", f"v {text}")
+        return [(t[0], t[1], t[2], t[3]) for t in self.painter.texts if t[5] in names]
 
     def where(self, text: str, nth: int = 0) -> tuple[float, float]:
         """The centre of the *nth* box in which *text* was drawn (last frame)."""

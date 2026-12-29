@@ -275,6 +275,23 @@ def test_the_walker_spread_is_never_zero_in_any_direction():
     assert np.all(np.isfinite(start))
 
 
+def test_bounds_many_decades_apart_do_not_throw_the_walkers_to_the_lower_bound():
+    """Five molecules in the focus, bounds of 1e-6 to 1e9: the walkers start around five."""
+    import chisurf.core.fitting.fit  # noqa: F401
+    import chisurf.core.fitting.sample as sample
+
+    class _Model:
+        parameter_values = [5.0, 1440.0, 0.5]
+        parameter_bounds = [(1e-6, 1e9), (10.0, 20000.0), (0.0, 1.0)]
+
+    start = sample._ensemble_walker_start(_Model(), 64, 1e-3, np.random.default_rng(0))
+    np.testing.assert_allclose(start[:, 0], 5.0, rtol=0.01)
+    np.testing.assert_allclose(start[:, 1], 1440.0, rtol=0.01)
+    assert np.all(start.std(axis=0) > 0.0)
+    # a range that begins at zero gives the scale as before
+    assert 0.5e-4 < start[:, 2].std() < 2e-4
+
+
 def _truncated(x):
     """A Gaussian with no probability beyond 3 in any direction."""
     return _log_prob(x) if np.all(np.abs(np.asarray(x) - MU) <= 3.0) else -np.inf
