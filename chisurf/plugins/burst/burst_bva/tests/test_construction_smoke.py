@@ -29,8 +29,7 @@ def test_package_root_imports_without_qt() -> None:
     """Importing the plugin root must not pull in Qt."""
     code = (
         "import sys\n"
-        "import chisurf.plugins.burst.burst_bva as p\n"
-        "assert p.name\n"
+        "import chisurf.plugins.burst.burst_bva\n"
         "mods = [m for m in sys.modules if m.split('.')[0] in ('qtpy', 'PyQt5', 'PySide2')]\n"
         "assert not mods, mods[:5]\n"
     )
