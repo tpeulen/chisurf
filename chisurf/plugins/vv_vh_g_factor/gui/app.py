@@ -738,10 +738,11 @@ class GFactorApp(TourTarget, ImApp):
                 ("log_y", "Log counts"),
             ]
         )
-        for attr, label in toggles:
+        for number, (attr, label) in enumerate(toggles):
             width = im.calc_text_size(label)[0] + 2 * im.get_frame_height() + spacing
             if used and used + width > avail:
-                im.new_line()
+                if number == 0:  # still on the line of the choice
+                    im.new_line()
                 used = 0.0
             elif used:
                 im.same_line()
@@ -749,7 +750,6 @@ class GFactorApp(TourTarget, ImApp):
             setattr(self, attr, value)
             im.set_item_tooltip(tr("Show or hide this trace group, or change the intensity scale."))
             used += width
-        im.new_line()
         if (
             self.model.fast is None
             and self.model.slow is None
@@ -863,7 +863,6 @@ class GFactorApp(TourTarget, ImApp):
         im.same_line()
         _, self.show_corrected = im.checkbox(tr("Corrected r(t)"), self.show_corrected)
         im.set_item_tooltip(tr("Show or hide corrected anisotropy trace."))
-        im.new_line()
         aniso_series = self.series(selected_idx=self.plot_aniso_decay_idx)
         shown = int(self.show_raw) + int(self.show_corrected)
         if implot.begin_plot("##anisotropy", (-1, -1), self._legend_flags(aniso_series, shown)):
@@ -944,7 +943,6 @@ class GFactorApp(TourTarget, ImApp):
         im.same_line()
         _, self.show_g_line = im.checkbox(tr("G baseline") + "##chk", self.show_g_line)
         im.set_item_tooltip(tr("Show horizontal baseline for calibrated detector G-factor."))
-        im.new_line()
 
         ratio_series = self.series(selected_idx=self.plot_ratio_decay_idx)
         shown = int(self.show_ratio_raw) + int(self.show_ratio_corrected)

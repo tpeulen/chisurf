@@ -37,14 +37,14 @@
                   {
                     "key": "rho_ns",
                     "min_width": 55,
-                    "title": "rho (ns)",
+                    "title": "ρ (ns)",
                     "tooltip": "Rotational correlation time (ns). Click to edit.",
                     "editable": true
                   },
                   {
                     "key": "tau_ns",
                     "min_width": 55,
-                    "title": "tau (ns)",
+                    "title": "τ (ns)",
                     "tooltip": "Fluorescence lifetime (ns). Click to edit.",
                     "editable": true
                   },
