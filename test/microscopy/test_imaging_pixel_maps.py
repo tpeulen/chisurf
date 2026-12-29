@@ -47,8 +47,8 @@ def test_mean_micro_time_replaces_below_threshold_sentinels(monkeypatch):
     class CLSM:
         shape = (2, 1, 2)
 
-        def get_intensity(self):
-            return np.asarray([[[3, 1]]], dtype=np.uint16)
+        def get_intensity_u32(self):
+            return np.asarray([[[3, 1]]], dtype=np.uint32)
 
         def get_mean_micro_time(self, _tttr, _resolution, _minimum, stack_frames):
             if stack_frames:
