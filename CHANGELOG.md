@@ -882,6 +882,8 @@ names development versions, no released version had the error.
 
 #### Structures and FRET tools
 
+- **The spread of the distances between two dye clouds** (`standard_deviation_of_distances` in Python) is computed again;
+  every call ended in an error.
 - **A PDB file with several models** is read as a trajectory, one frame per model.
 - **Förster radius calculator:** a typed quantum yield, extinction coefficient or refractive index counts
   although the pair is in the table; dyes with only an excitation spectrum are offered as acceptors.
