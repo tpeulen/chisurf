@@ -6,6 +6,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
 from chisurf.plugins.core.formats.fluorescence.burst_states import UNASSIGNED, container_state_array
 
 
@@ -45,6 +46,15 @@ def recorded(tmp_path_factory):
         photon_index=np.array([100, 101, 102, 300, 301]),
     )
     burst_df = store_from_arrays({"First File": np.array(["m.spc"] * 4, dtype=object)})
+    # the burst search the H2MM run is derived from; its states are read back through it
+    write_burst_artifact(
+        container,
+        burst_df,
+        name="bursts",
+        artifact_kind="burst_table",
+        operation_type="burst_selection",
+        derived_from=(),
+    )
     path = np.array([0, 1, 1, 0, 0])
     written = write_burst_states(
         burst_df,
