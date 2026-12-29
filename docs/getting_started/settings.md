@@ -27,8 +27,8 @@ a plot, task colours and button roles (green starts a computation, blue is the m
 dialog, red deletes or stops) each have a
 light and a dark variant of their own.
 
-*Settings → Styles* edits a theme as a style sheet and keeps your own
-({doc}`/reference/settings`, `style_sheet`).
+The **Styles** destination of the Settings tool (*File → Setup → Settings*) edits a theme as a
+style sheet and keeps your own ({doc}`/reference/settings`, `style_sheet`).
 
 ```{figure} ../images/settings_theme_light.png
 :alt: The ChiSurf window in the light theme with a TCSPC lifetime fit: light docks, white tables and plots, a green Fit button and a red Remove fit button.
@@ -50,8 +50,8 @@ through them.
 ```{figure} ../images/settings_fonts.png
 :alt: The Settings tool with the Fonts destination: Interface, Editor and console, Documentation, Formulas and Rendering sections, each with a sample line in its font.
 
-Settings → Fonts. Under each section a sample line is drawn in that section's font and
-follows every change.
+The **Fonts** destination of the Settings tool. Under each section a sample line is drawn in that
+section's font and follows every change.
 ```
 
 | Section | Setting | What it does |
@@ -100,5 +100,5 @@ From Python (the console, a macro) the same settings are emtk's font configurati
 ```python
 from emtk import fonts
 fonts.update(zoom=1.25, code={"family": "Menlo"})   # applies on the next frame
-fonts.config().to_dict()                              # what Settings → Fonts saves
+fonts.config().to_dict()                              # what the Fonts destination saves
 ```

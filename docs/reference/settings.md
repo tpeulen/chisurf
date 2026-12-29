@@ -109,9 +109,8 @@ Used by: `chisurf.core.base.Data` for embedding raw files into YAML/JSON save fi
   missing ones. An `env` object in `~/.chisurf/settings.json` is merged over the
   YAML one.
 
-> **Removed:** `n_threads` governed the `numexpr` thread pool and went with
-> `numexpr`; thread counts come from the {ref}`threads <settings-threads>`
-> section.
+> There is no key `n_threads`: thread counts come from the
+> {ref}`threads <settings-threads>` section.
 
 ---
 
@@ -191,7 +190,8 @@ plot defaults. Many of these are read via `chisurf.settings.gui`.
   `classic_dark` or `classic_light`.
 
 - **`fonts`**  
-  Faces, sizes and magnification of the window, edited under **Settings → Fonts**; every key is described in
+  Faces, sizes and magnification of the window, edited on the **Fonts** page of the Settings window
+  (**File → Setup → Settings**); every key is described in
   {doc}`/getting_started/settings`.
 
 - **`acquisition.output_path`**  
@@ -269,12 +269,11 @@ distribution plots, protein MC plots, the photon-filter wizard).
   Grid (`show_grid`, `grid_spacing`, `grid_line_width`, `grid_opacity`) and `node_size` of the node graphs
   (Global View, the light path, the provenance inspector, the node editor).
 
-Retired keys -- `backend` (emtk is the only renderer), `pyqtgraph_config` (the
-options of the removed pyqtgraph renderer) and `hideTitle` (read by no plot) --
-are removed from a user's settings file when it is loaded, as are the keys of `gui` that
-belonged to the earlier Qt window: `application_font_size` (use `fonts`), `table`, `fit_models`,
-`dock_tab_colors`, `fit_progress_close_delay_ms`, `memory_widget_update_interval_ms`,
-`collapsible_box`, `ribbon`, `dev_mode` and the fonts and colours of `editor`.
+Keys that no part of the program reads are taken out of a user's settings file when it is loaded:
+`backend`, `pyqtgraph_config` and `hideTitle` of `gui.plot`, and of `gui` the keys
+`application_font_size` (use `fonts`), `table`, `fit_models`, `dock_tab_colors`,
+`fit_progress_close_delay_ms`, `memory_widget_update_interval_ms`, `collapsible_box`, `ribbon`,
+`dev_mode` and the fonts and colours of `editor`.
 
 ---
 
@@ -377,7 +376,7 @@ Sub‑sections:
 - **`sampling`** (MCMC / error‑estimation sampling)  
   Used by the fit controls' error estimate and
   `chisurf.core.fitting.fit.sample_fit`:
-  - **`method`** – the sampler (shipped `blocked`). The list is not maintained here: the samplers advertise themselves in `chisurf.core.fitting.sample.SAMPLERS`, and the settings dialog is populated from it (`emcee` is accepted as the old name of `ensemble`)
+  - **`method`** – the sampler (shipped `blocked`). The list is not maintained here: the samplers advertise themselves in `chisurf.core.fitting.sample.SAMPLERS`, and the settings dialog is populated from it (`emcee` is accepted as another name of `ensemble`)
   - **`chain_format`** – how the chains are stored: `er4` (tab-separated text) or `hdf5` (compressed table, ~4x smaller). Both open in nDXplorer. Editable from the fit controls (**Settings…**), which writes it back here
   - **`steps`** – number of steps per walker / chain
   - **`substeps`** – sampler steps between two recorded steps

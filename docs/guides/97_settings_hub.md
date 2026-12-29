@@ -40,7 +40,7 @@ opened (an unsaved edit, a selected row, which sections are folded) while you lo
 
 | Destination | Panel | Figure |
 |---|---|---|
-| Getting Started | the eight-step onboarding assistant (settings, fix, experiments, dependencies, detector setup, FCS channels) | {numref}`fig-settings-hub` |
+| Getting Started | the seven-step onboarding assistant (welcome, settings, fix, dependencies, detector setup, FCS channels, finish) | {numref}`fig-settings-hub` |
 | ChiSurf Settings | the typed editor of `settings_chisurf.yaml`: **Language**, **Open file**, **Reload**, **Validate**, **Help**, **Save**, **Save as**, **Edit source**, **Find a setting**, typed fields | {numref}`fig-settings-chisurf` |
 | Fonts | interface, editor and documentation fonts; magnification of the window | |
 | Acquisition | output folder (**Browse...**), chunk size, real-time simulation, device type and the simulator's parameters; every change is stored at once | {numref}`fig-settings-acquisition` |
