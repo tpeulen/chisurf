@@ -6,6 +6,8 @@ project with a few measurements could not be saved, and the message was "Broken 
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 MIB = 2**20
@@ -30,7 +32,8 @@ def test_a_project_of_any_size_is_saved_and_comes_back(
     assert client.export_csp(version_id=saved["version_id"], target_path=str(archive))["ok"]
     from chisurf.core.project.archive import ProjectArchive
 
-    assert ProjectArchive.open(archive).read_text("mmfdb_export.json").count(str(measured))
+    written = json.dumps(str(measured))  # JSON doubles the backslashes of a Windows path
+    assert written.strip('"') in ProjectArchive.open(archive).read_text("mmfdb_export.json")
 
     names = [row.get("original_filename") for row in client.list_objects()["objects"]]
     assert "project.json" not in names, "the copy that carried the project stays behind"
