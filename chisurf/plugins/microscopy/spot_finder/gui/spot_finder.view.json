@@ -16,10 +16,10 @@
           "sections": [
             {"type": "info", "source": "summary", "wrap": true, "height": 64},
             {"type": "custom", "key": "path_list", "target": "files", "title": "Imaging files",
-             "options": {"add_folders": false, "dialog_filter": "Imaging data (*.pto *.ptu *.ht3 *.spc *.pt3 *.tif *.tiff);;All files (*)"},
+             "options": {"add_folders": false},
              "description": "Photon or camera image file(s) to detect in. Drag-drop to add."},
             {"type": "choice", "attr": "workflow", "label": "Workflow",
-             "options_source": "workflow_choices", "rebuild_on_change": true,
+             "options_source": "workflow_choices",
              "description": "The recipe. single_molecule is the standard one — the pipeline the Region MLE has always been fitted on. Picking a workflow replaces every setting below with that recipe's; edit them afterwards to deviate from it."},
             {"type": "value", "attr": "name", "kind": "str", "label": "Detection name",
              "description": "Stem the regions are stored under, so two detections of the same field can be compared instead of one replacing the other."},

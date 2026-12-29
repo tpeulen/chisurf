@@ -17,7 +17,7 @@
           "n_col": 1,
           "sections": [
             {
-              "description": "The .pto to inspect: one measurement in one file. Dropping a vendor photon file offers to pack it into a container first.",
+              "description": "The .pto to inspect: one measurement in one file.",
               "type": "custom",
               "key": "data_source",
               "options": {
@@ -27,8 +27,7 @@
                 "filter": "Photon containers (*.pto);;All files (*)",
                 "extensions": [".pto"],
                 "mmfdb_kinds": ["raw_measurement", "raw_data"],
-                "guards": ["tttr_to_pto"],
-                "description": "The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it. Dropping a vendor photon file offers to pack it into a container first."
+                "description": "The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it."
               }
             },
             {
@@ -110,7 +109,6 @@
               "type": "plot",
               "title": "Curve",
               "source": "curve_series",
-              "axes_source": "curve_axes",
               "legend": true,
               "description": "The selected object drawn, when it is a curve — a decay, a correlation, an anisotropy, an IRF, a model or a residual. The axes take their units and their scale from the stored columns."
             },

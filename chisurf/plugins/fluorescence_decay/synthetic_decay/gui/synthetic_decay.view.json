@@ -65,7 +65,6 @@
           "options": ["vm", "vv/vh"],
           "labels": ["VM (magic angle)", "VV/VH (polarized)"],
           "style": "radio",
-          "rebuild_on_change": true,
           "description": "Detection mode. VM: magic angle — the decay carries no anisotropy. VV/VH: VV and VH channels generated with the rotation spectrum below; both share one photon budget when Noise is on."
         },
         {

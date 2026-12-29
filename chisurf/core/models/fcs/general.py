@@ -6,8 +6,7 @@ the default), ``"mdf"`` (the Enderlein Gauss-Lorentz MDF, :mod:`.mdf`), or
 directly selectable preset rather than a parameter buried in a table) — and
 add an arbitrary number of bunching and anticorrelation (photon-antibunching)
 relaxation terms (:mod:`.relaxation`). Only the panel for the active diffusion
-mode stays expanded — the ``diffusion_mode`` choice section re-folds its
-siblings live via ``rebuild_on_change``/``collapsed_when``'s ``not_equals``.
+mode is shown — each panel's ``hidden_when`` compares ``diffusion_mode``.
 Two-focus cross-correlation (a known inter-focus separation ``diam`` > 0, the
 Dertinger convention already used by the "Two-focus 3D diffusion" entry in the
 FCS parse-model catalogue, ``chisurf/core/models/fcs/models.yaml``) is

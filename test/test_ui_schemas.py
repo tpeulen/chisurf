@@ -10,12 +10,8 @@ declare and **silently drops the rest**, and the tour loader returns an empty
 tour rather than raising. A misspelled key is therefore not an error -- it is a
 control that never appears, or a step pointing at nothing, found by a user.
 
-Writing this suite found nine real defects that had shipped:
+Writing this suite found real defects that had shipped, among them:
 
-* ``rebuild_on_change`` on three ``value`` sections -- only ``choice``
-  implements it, and :class:`~chisurf.core.dataspec.ChoiceSection` says in its
-  own docstring why ``value``/``toggle`` deliberately do not (a rebuild
-  mid-drag on a spin box). The three specs asked for a rebuild and got nothing;
 * ``kind: "combo"`` on a ``choice`` -- the key is ``style``;
 * ``kind: "path"`` twice, which is not one of the implemented kinds, so both
   rendered as a plain string field with **no browse button** and nothing to say
@@ -266,8 +262,8 @@ def test_every_declared_field_is_in_the_scheme():
     "spec, why",
     [
         (
-            {"sections": [{"type": "value", "attr": "x", "rebuild_on_change": True}]},
-            "a value section cannot rebuild the form -- only a choice can",
+            {"sections": [{"type": "value", "attr": "x", "hide_label": True}]},
+            "a value section has no `hide_label`",
         ),
         (
             {"sections": [{"type": "choice", "attr": "x", "kind": "combo"}]},
@@ -349,7 +345,6 @@ def test_a_valid_document_is_accepted():
                                 "attr": "mode",
                                 "options": ["a", "b"],
                                 "style": "combo",
-                                "rebuild_on_change": True,
                             },
                         ],
                     }

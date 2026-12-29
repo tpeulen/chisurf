@@ -171,10 +171,6 @@ DEFAULTS = {
     "probe_min_seconds": DEFAULT_PROBE_MIN_SECONDS,
     "probe_min_bytes": DEFAULT_PROBE_MIN_BYTES,
     "progress_interval": DEFAULT_PROGRESS_INTERVAL,
-    # Per-guard persisted "stop asking" choices of the drop guards, keyed by guard name (e.g. "tttr_to_pto").
-    # A namespace rather than a single flat flag, so a second guard never has
-    # to avoid colliding with the first one's key.
-    "drop_guards": {},
     # Budget for chisurf.plugins.core.formats.decimate.thin_for_plot: how many points one
     # raw per-photon plot (a time trace, a delta-time diagnostic) draws in
     # total, across every curve in it -- a caller with several layers splits

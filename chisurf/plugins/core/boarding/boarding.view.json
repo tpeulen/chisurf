@@ -3,7 +3,6 @@
   "sections": [
     {
       "type": "wizard",
-      "nav_width": 210,
       "linear": false,
       "persist": "boarding",
       "steps": [

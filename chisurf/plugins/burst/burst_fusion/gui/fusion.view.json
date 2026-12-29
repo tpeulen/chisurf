@@ -17,7 +17,6 @@
           "description": "Fusion criterion and actions: P(same molecule) threshold, maximum gap and fragments.",
           "type": "panel",
           "title": "Fusion",
-          "dock_group": "controls",
           "n_col": 1,
           "sections": [
             {
@@ -174,7 +173,6 @@
         {
           "type": "plot",
           "title": "Same-molecule probability",
-          "dock_group": "results",
           "source": "p_same_series",
           "x_label": "Lag between bursts (ms)",
           "y_label": "P(same molecule)",
@@ -186,7 +184,6 @@
         {
           "type": "plot",
           "title": "Proximity ratio",
-          "dock_group": "results",
           "source": "proximity_series",
           "x_label": "Proximity ratio",
           "y_label": "probability density",
@@ -197,7 +194,6 @@
         {
           "type": "plot",
           "title": "Photons per burst",
-          "dock_group": "results",
           "source": "photon_series",
           "x_label": "log10 photons per burst",
           "y_label": "probability density",
@@ -207,7 +203,6 @@
         {
           "type": "plot",
           "title": "Burst duration",
-          "dock_group": "results",
           "source": "duration_series",
           "x_label": "log10 duration (ms)",
           "y_label": "probability density",
@@ -217,7 +212,6 @@
         {
           "type": "plot",
           "title": "Fragments per fused burst",
-          "dock_group": "results",
           "source": "group_size_series",
           "x_label": "original bursts in one fused burst",
           "y_label": "fused bursts",

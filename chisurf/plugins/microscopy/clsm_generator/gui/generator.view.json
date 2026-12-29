@@ -18,7 +18,7 @@
             {"type": "value", "attr": "sel_intensity", "kind": "file", "label": "Intensity image",
              "description": "Intensity image (TIFF or .npy/.npz); sets the per-pixel brightness."},
             {"type": "custom", "key": "path_list", "target": "sel_lifetime_files", "title": "Lifetime map(s)",
-             "options": {"add_folders": false, "dialog_filter": "Maps (*.tif *.tiff *.npy *.npz);;All files (*)"},
+             "options": {"add_folders": false},
              "description": "One fluorescence-lifetime map (ns) per detector channel, matching the intensity-image shape."},
             {"type": "panel", "description": "Scan timing, laser and detector settings of the simulated measurement.", "title": "Simulation", "n_col": 2, "collapsed": true, "sections": [
               {"type": "value", "attr": "pixel_size", "kind": "float", "label": "Pixel size (µm)", "decimals": 3, "minimum": 0.001, "maximum": 100.0,

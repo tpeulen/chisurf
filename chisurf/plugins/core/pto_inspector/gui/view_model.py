@@ -194,7 +194,7 @@ class PtoInspectorViewModel:
         return series
 
     def curve_axes(self) -> dict:
-        """Axis labels and scales for the selected curve (the plot's ``axes_source``).
+        """Axis labels and scales for the selected curve (read by the plot).
 
         The units come from the stored columns rather than from the artifact
         kind: an FCS lag axis is milliseconds and a decay axis is nanoseconds,

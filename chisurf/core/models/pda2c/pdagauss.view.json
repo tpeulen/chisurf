@@ -66,7 +66,6 @@
             "Intensity ratio S0/S1 (log)",
             "Distance R [\u00c5]"
           ],
-          "rebuild_on_change": true,
           "description": "Corrected axes (E, R) bin through the model's \u03b3 and R0, so they move with the correction factors; the raw ratios do not."
         },
         {

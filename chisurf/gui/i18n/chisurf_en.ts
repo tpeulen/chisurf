@@ -45862,12 +45862,12 @@ single-molecule or imaging experiments, making them more manageable for subseque
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9291" />
-            <source>The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it. Dropping a vendor photon file offers to pack it into a container first.</source>
+            <source>The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it.</source>
             <translation type="unfinished" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9292" />
-            <source>The .pto to inspect: one measurement in one file. Dropping a vendor photon file offers to pack it into a container first.</source>
+            <source>The .pto to inspect: one measurement in one file.</source>
             <translation type="unfinished" />
         </message>
         <message>

@@ -180,7 +180,6 @@
     {
       "type": "plot",
       "source": "binding_series",
-      "axes_source": "binding_axes",
       "title": "Binding isotherm",
       "legend": true,
       "description": "The fraction of the reporting population against ligand concentration, with the fitted isotherm.",

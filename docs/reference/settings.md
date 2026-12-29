@@ -559,9 +559,6 @@ Read by `chisurf.plugins.core.formats.staging`; edited in **Settings → Data lo
   Opening a vendor photon file creates the measurement's `.pto` container;
   off reads the vendor file where it lies.
 
-- **`drop_guards`**  
-  The "stop asking" choices of the drop prompts, keyed by prompt name.
-
 - **`project_photons`**  
   How a photon file dropped into the workspace enters the project: `link` (shipped) records path, size and checksum,
   `embed` copies the file into the project. The *Add as* choice of the Datasets panel sets it.

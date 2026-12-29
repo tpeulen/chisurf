@@ -12,7 +12,6 @@ rather than raising. So a misspelled key is not an error; it is a control that
 never appears, or a tour step that points at nothing, discovered by a user.
 
 The survey that prompted this found real instances across the shipped tree:
-``rebuild_on_change`` on a ``value`` section (only ``choice`` implements it),
 ``hide_label`` on a ``value``, ``kind: "path"`` where no such kind exists, and
 nine tour steps using ``target.widget`` where the loader reads ``target.name``
 -- nine steps that resolve to nothing and render as a centred bubble.
@@ -171,18 +170,11 @@ _CUSTOM_OPTION_KEYS: dict[str, set[str]] = {
     },
     "path_list": {
         "extensions",
-        "path_filter",
         "add_folders",
-        "dialog_filter",
         "mmfdb",
         "mmfdb_kinds",
         "mmfdb_scope",
-        "select_first",
         "checkable",
-        "allow_duplicates",
-        "replace_on_drop",
-        "folder_expander",
-        "guards",
         "max_height",
         "title",
         "target",

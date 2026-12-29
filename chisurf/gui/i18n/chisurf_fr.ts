@@ -7565,8 +7565,8 @@
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9294" />
-            <source>The .pto to inspect: one measurement in one file. Dropping a vendor photon file offers to pack it into a container first.</source>
-            <translation>Le fichier .pto à examiner : une mesure dans un fichier. Déposer un fichier de photons du fabricant propose de l’empaqueter d’abord dans un conteneur.</translation>
+            <source>The .pto to inspect: one measurement in one file.</source>
+            <translation>Le fichier .pto à examiner : une mesure dans un fichier.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9331" />
@@ -45772,8 +45772,8 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9293" />
-            <source>The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it. Dropping a vendor photon file offers to pack it into a container first.</source>
-            <translation>Le .pto à inspecter — une mesure dans un seul fichier : les données de l'instrument telles quelles, et chaque résultat calculé à partir d'elles à côté. Déposer un fichier de photons constructeur propose de l'empaqueter d'abord dans un conteneur.</translation>
+            <source>The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it.</source>
+            <translation>Le .pto à inspecter — une mesure dans un seul fichier : les données de l'instrument telles quelles, et chaque résultat calculé à partir d'elles à côté.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9295" />

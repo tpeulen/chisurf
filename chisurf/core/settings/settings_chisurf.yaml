@@ -43,9 +43,6 @@ data_loading:
   # of a thousand pixels wide, so this is already ~100 samples per pixel;
   # raising it costs repaint time without changing what is drawn.
   max_plot_points: 150000
-  # Per-guard "stop asking" answers for the drop guards, keyed by guard name
-  # (e.g. tttr_to_pto). Written by the guard's dialog, not by hand.
-  drop_guards: {}
 
 database:
   compression_data_limit: 102400

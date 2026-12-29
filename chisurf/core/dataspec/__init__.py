@@ -53,15 +53,6 @@ class Section:
     #: this to the widget's tooltip, so every section type can carry inline help
     #: straight from the ``.view.json``.
     description: str = ""
-    #: Only meaningful for a direct child of a :class:`DockAreaSection`: panels
-    #: sharing a ``dock_group`` open as tabs in one split instead of each taking
-    #: a column of its own. They stay separate docks -- draggable, closable and
-    #: individually restorable -- this only decides the initial arrangement.
-    dock_group: str = ""
-    #: Only meaningful for a direct child of a :class:`DockAreaSection`: the
-    #: panel is built and registered but starts hidden, so it is one click away
-    #: in the dock's restore menu without taking room by default.
-    start_hidden: bool = False
     #: Condition that hides the section entirely: ``{target, attr,
     #: equals|not_equals}``.
     hidden_when: typing.Optional[typing.Mapping[str, typing.Any]] = None
@@ -268,9 +259,8 @@ class CurveInputSection(Section):
     bespoke widget) keeps these inputs authorable in the ``.view.json`` while the
     GUI owns the single generic selector widget.
 
-    The renderer dispatches ``select_action`` with payload
-    ``{index_key: <idx>, name_key: <name>, "fit_index": <i>}`` on selection and
-    ``unload_action`` (if set) on unload.
+    The renderer dispatches ``select_action`` on selection and ``unload_action``
+    (if set) on unload.
     """
 
     #: Label shown next to the selector (e.g. ``"IRF"``).
@@ -279,10 +269,6 @@ class CurveInputSection(Section):
     select_action: str = ""
     #: Action dispatched when the curve is unloaded. Optional.
     unload_action: str = ""
-    #: Payload key carrying the selected curve's dataset index.
-    index_key: str = "idx"
-    #: Payload key carrying the selected curve's name.
-    name_key: str = "name"
     #: Optional attribute (on the target group) holding the current curve, read
     #: to display its name; e.g. ``"irf"``.
     name_attr: typing.Optional[str] = None
@@ -306,9 +292,8 @@ class PanelSection(Section):
     angle): ``{"target": "anisotropy", "attr": "polarization_type",
     "equals": "vm"}``. Use ``"not_equals"`` instead of ``"equals"`` to fold a
     panel *unless* the attribute has the given value (e.g. a diffusion-mode
-    selector where each mode's panel should be the only one expanded); pair
-    with a ``choice`` section that sets ``rebuild_on_change`` so switching the
-    mode live re-folds every panel bound to it. ``hidden_when`` (same
+    selector where each mode's panel should be the only one expanded).
+    ``hidden_when`` (same
     ``{target, attr, equals|not_equals}`` shape) goes further: the whole panel
     — header included — is left out of the layout
     instead of just folding its body. Use it when an "irrelevant" panel should
@@ -338,7 +323,7 @@ class ChoiceSection(Section):
     convolution type (``per``/``exp``/``full``), the linearization smoothing
     window, the polarization type. Either it binds directly to ``attr`` on the
     ``target`` group (``setattr`` then a model update), or it dispatches
-    ``set_action`` with ``{**action_fixed, value_key: <choice>, "fit_index": i}``.
+    ``set_action`` with ``{**action_fixed, "value": <choice>, "fit_index": i}``.
     Options are listed inline, or sourced from a named list via
     ``options_source`` (e.g. ``"window_function_types"``). A model-backed
     ``options_source`` may return either a flat list of values or a list of
@@ -360,8 +345,6 @@ class ChoiceSection(Section):
     set_action: str = ""
     #: Fixed payload merged into the dispatch (e.g. ``{"correction_type": "..."}``).
     action_fixed: typing.Mapping[str, typing.Any] = dataclasses.field(default_factory=dict)
-    #: Payload key carrying the chosen value.
-    value_key: str = "value"
     #: Render hint: ``"combo"`` or ``"radio"``.
     style: str = "combo"
     #: For combo style: allow free-typing in addition to picking (editable combo).
@@ -371,21 +354,6 @@ class ChoiceSection(Section):
     #: Optional model *method* invoked with the chosen value on change (for tool
     #: view-models that are not in the action registry). Complements ``attr``.
     call: str = ""
-    #: Optional model methods backing an add/remove button pair next to a combo
-    #: (managed/dynamic combos). ``remove`` is called with the current value.
-    add_action: str = ""
-    add_label: str = "+"
-    remove_action: str = ""
-    remove_label: str = "−"
-    #: When ``True``, changing the selection schedules a deferred full rebuild
-    #: of the hosting AutoForm (like a tool-specific host's combo-driven
-    #: ``rebuild()``, generalized here) so sibling panels whose
-    #: ``collapsed_when``/``not_equals`` is bound to this same attribute
-    #: re-fold immediately. Opt-in and scoped to this section only — unlike a
-    #: plain ``call``, it never fires for ``value``/``toggle`` edits, so it is
-    #: safe for a discrete mode selector without risking a rebuild mid-drag on
-    #: a spin box or slider elsewhere in the form.
-    rebuild_on_change: bool = False
 
 
 @dataclasses.dataclass(frozen=True)
@@ -394,7 +362,7 @@ class ToggleSection(Section):
 
     Covers ``do_convolution`` and the on/off correction flags. Like
     :class:`ChoiceSection` it either sets ``attr`` on the ``target`` group or
-    dispatches ``set_action`` with the boolean under ``value_key``.
+    dispatches ``set_action`` with the boolean under ``"value"``.
     """
 
     label: str = "Enabled"
@@ -403,7 +371,6 @@ class ToggleSection(Section):
     call: str = ""
     set_action: str = ""
     action_fixed: typing.Mapping[str, typing.Any] = dataclasses.field(default_factory=dict)
-    value_key: str = "value"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -413,7 +380,7 @@ class ValueSection(Section):
     The type is selected via ``kind``. Like :class:`ChoiceSection`
     and :class:`ToggleSection` it either writes ``attr`` on the ``target`` group
     (``setattr``) or dispatches ``set_action`` with the value under
-    ``value_key``. The numeric bounds/step/decimals/suffix only apply to the
+    ``"value"``. The numeric bounds/step/decimals/suffix only apply to the
     ``int``/``float`` kinds; ``placeholder`` applies to ``str``/``text``. The
     ``text`` kind renders a multi-line editor and ``date`` an ISO-date editor.
     """
@@ -434,8 +401,6 @@ class ValueSection(Section):
     set_action: str = ""
     #: Fixed payload merged into the dispatch.
     action_fixed: typing.Mapping[str, typing.Any] = dataclasses.field(default_factory=dict)
-    #: Payload key carrying the new value.
-    value_key: str = "value"
     #: Numeric constraints (int/float kinds).
     minimum: typing.Optional[float] = None
     maximum: typing.Optional[float] = None
@@ -560,13 +525,6 @@ class PlotSection(Section):
     source: str = ""
     x_label: str = ""
     y_label: str = ""
-    #: Optional model method returning ``{"x_label", "y_label", "log_x", "log_y"}``
-    #: (any subset), re-read on every refresh. For a plot whose axes depend on the
-    #: data rather than on the spec: a browser showing an FCS lag axis in
-    #: milliseconds on a log scale, then a decay axis in nanoseconds on a linear
-    #: one, cannot state either in JSON, and an axis labelled ``x`` in both is how
-    #: the two get confused.
-    axes_source: str = ""
     #: Maximum plot height in pixels (0 = unconstrained).
     height: int = 0
     log_x: bool = False
@@ -603,10 +561,8 @@ class DockAreaSection(Section):
     #: ``"horizontal"`` places them left-to-right, ``"vertical"`` top-to-bottom.
     #: The user can still drag panels into any tab/split afterwards.
     split: str = ""
-    #: Relative initial size of each split *group*, one entry per group (or per
-    #: child when no child declares a ``dock_group``). Without it every group
-    #: gets an equal share, which turns six panels into six unreadable slivers;
-    #: the numbers are weights, not pixels.
+    #: Relative initial size of each child, one weight per child. Without it every
+    #: child gets an equal share.
     sizes: typing.Tuple[int, ...] = ()
     #: When set, the dock arrangement (splits/tabs/sizes) is remembered across
     #: sessions under this plugin-unique settings key (typically the plugin's
@@ -685,8 +641,6 @@ class WizardSection(Section):
 
     #: Ordered steps of the wizard.
     steps: typing.Tuple[WizardStepSection, ...] = ()
-    #: Width (pixels) of the left navigation column.
-    nav_width: int = 200
     #: Gate *Next* on step completion when ``True``.
     linear: bool = False
     #: When set, the last-viewed step index is remembered across sessions under

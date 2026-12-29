@@ -7565,8 +7565,8 @@
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9294" />
-            <source>The .pto to inspect: one measurement in one file. Dropping a vendor photon file offers to pack it into a container first.</source>
-            <translation>Die zu prüfende .pto-Datei: eine Messung in einer Datei. Das Ablegen einer Hersteller-Photonendatei bietet an, sie zuerst in einen Container zu packen.</translation>
+            <source>The .pto to inspect: one measurement in one file.</source>
+            <translation>Die zu prüfende .pto-Datei: eine Messung in einer Datei.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9331" />
@@ -45678,8 +45678,8 @@ Dieses Werkzeug ist besonders wertvoll für große Datensätze aus lang andauern
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9293" />
-            <source>The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it. Dropping a vendor photon file offers to pack it into a container first.</source>
-            <translation>Die .pto-Datei zur Prüfung – eine Messung in einer Datei: die Gerätedaten wortgetreu und jedes daraus berechnete Ergebnis daneben. Wenn Sie eine herstellerspezifische Photonendatei ablegen, wird angeboten, sie zuerst in einen Container zu packen.</translation>
+            <source>The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it.</source>
+            <translation>Die .pto-Datei zur Prüfung – eine Messung in einer Datei: die Gerätedaten wortgetreu und jedes daraus berechnete Ergebnis daneben.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9295" />

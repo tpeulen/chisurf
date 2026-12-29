@@ -17,7 +17,7 @@
           "sections": [
             {"type": "info", "wrap": true, "source": "info_html", "max_height": 56},
             {"type": "custom", "key": "path_list", "target": "sel_files", "title": "Traces",
-             "options": {"add_folders": false, "max_height": 120, "dialog_filter": "Traces (*.csv *.txt *.dat *.npy);;All files (*)"},
+             "options": {"add_folders": false, "max_height": 120},
              "description": "Binned trace files: rows are time bins, columns are detection channels. Several files are fitted jointly as separate sequences."},
             {"type": "value", "attr": "n_states", "kind": "int", "label": "States", "minimum": 1, "maximum": 32,
              "description": "Number of hidden states. Use the state scan below rather than guessing — the likelihood always improves with more states, the information criteria do not."},

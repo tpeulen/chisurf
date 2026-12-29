@@ -1,5 +1,5 @@
 {
-  "_comment": "Editor layout for the TCSPC ParseDecayModel (a user-supplied decay equation). The equation catalogue lives in core (ParseModel.catalogue), so the picker is a plain `choice` over `catalogue_names` writing `model_name` -- no bespoke section. `rebuild_on_change` matters: a different equation has different parameters, so the table below must be rebuilt, not refreshed. The Convolution/Generic/Corrections panels are the same nuisance groups as lifetime.view.json -- keep them in step.",
+  "_comment": "Editor layout for the TCSPC ParseDecayModel (a user-supplied decay equation). The equation catalogue lives in core (ParseModel.catalogue), so the picker is a plain `choice` over `catalogue_names` writing `model_name` -- no bespoke section. The Convolution/Generic/Corrections panels are the same nuisance groups as lifetime.view.json -- keep them in step.",
   "sections": [
     {
       "type": "panel",
@@ -10,7 +10,6 @@
           "attr": "model_name",
           "label": "Model",
           "options_source": "catalogue_names",
-          "rebuild_on_change": true,
           "description": "Pick an equation from the catalogue; its initial parameter values are applied with it."
         },
         {
@@ -53,8 +52,6 @@
           "label": "IRF",
           "select_action": "model.change_irf",
           "unload_action": "model.unload_irf",
-          "index_key": "irf_idx",
-          "name_key": "irf_name",
           "name_attr": "irf"
         },
         {
@@ -89,8 +86,6 @@
           "label": "Background",
           "select_action": "model.set_background_curve",
           "unload_action": "model.unload_background_curve",
-          "index_key": "idx",
-          "name_key": "curve_name",
           "name_attr": "background_curve"
         },
         {
@@ -112,8 +107,7 @@
           "label": "Lin. table",
           "select_action": "model.set_linearization",
           "unload_action": "model.unload_lintable",
-          "index_key": "idx",
-          "name_key": "lin_name", "name_attr": "lintable"
+          "name_attr": "lintable"
         },
         {
           "type": "choice",

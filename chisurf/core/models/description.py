@@ -1312,7 +1312,6 @@ class DescriptionModel(ModelCurve):
                 label="Equation" if self._catalogue else "Model",
                 attr="structure",
                 options_source="structure_options",
-                rebuild_on_change=True,
             ),
             *(
                 (vs.ValueSection(label="Equation", kind="expression", attr="func"),)
@@ -1326,8 +1325,6 @@ class DescriptionModel(ModelCurve):
                         label=slot_info.get(slot, {}).get("label", slot),
                         select_action="model.set_dataset",
                         unload_action="model.unset_dataset",
-                        index_key="idx",
-                        name_key="name",
                         action_fixed={"slot": slot},
                         target="datasets",
                         name_attr=slot,
@@ -1413,8 +1410,6 @@ class DescriptionModel(ModelCurve):
                 label=slot_info.get(slot, {}).get("label", slot),
                 select_action="model.set_dataset",
                 unload_action="model.unset_dataset",
-                index_key="idx",
-                name_key="name",
                 action_fixed={"slot": slot},
                 target="datasets",
                 name_attr=slot,
@@ -1487,7 +1482,6 @@ class DescriptionModel(ModelCurve):
                             attr=f"scalars.{name}",
                             options=tuple(choice.get("options", ())),
                             labels=tuple(choice.get("labels", ())),
-                            rebuild_on_change=True,
                         )
                     )
             ids = [i for i in panel.get("parameters", ()) if i in visible]
