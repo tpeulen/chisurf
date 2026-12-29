@@ -294,7 +294,9 @@ class ImagePanel:
             im.end_disabled()
             im.begin_disabled(not stack)
             same_line_or_wrap(tr(FPS_SECTION["label"]) + " " * 24)  # and its field
+            im.begin_group()  # the form places its field from the row's left edge
             draw_sections([FPS_SECTION], self, self.form)
+            im.end_group()
             self.rects["fps"] = self.form.rects.get("fps", (0, 0, 0, 0))
             im.end_disabled()
         self.canvas.draw(source, markers=markers, pick_enabled=False, analysis_editable=False)
