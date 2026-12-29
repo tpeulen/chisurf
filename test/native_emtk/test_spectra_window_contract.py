@@ -106,7 +106,7 @@ def test_stacked_spectrum_is_reachable_with_wheel(database):
             after = app.item_rects["plot"]
             assert after[1] < before[1]
             assert after[1] >= 0
-            assert after[1] + after[3] <= size[1] - 30
+            assert after[1] + after[3] <= app.item_rects["back"][1]  # above the status strip
             assert app.model.detail["spectra"][0]["intensity"] == [0.0, 1.0, 0.0]
         finally:
             app.close()
