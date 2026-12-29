@@ -62,7 +62,7 @@ exec bwrap --die-with-parent --unshare-user --unshare-pid --unshare-uts --unshar
   --setenv PYTHONDONTWRITEBYTECODE 1 --setenv OMP_NUM_THREADS "${THREADS:-2}" \
   --setenv OPENBLAS_NUM_THREADS 1 --setenv MKL_NUM_THREADS 1 --setenv MPLBACKEND Agg \
   --setenv VK_DRIVER_FILES /usr/share/vulkan/icd.d/lvp_icd.x86_64.json --setenv LIBGL_ALWAYS_SOFTWARE 1 \
-  --setenv QT_QPA_PLATFORM offscreen --setenv WAYLAND_DISPLAY "" --setenv DISPLAY "" \
+  --setenv WAYLAND_DISPLAY "" --setenv DISPLAY "" \
   --setenv IMP_BFF_GPU off --setenv IMP_BFF_DATA /srv/bffdata --setenv TMPDIR /srv/scratch \
   --setenv CHISURF_SETTINGS_DIR /srv/settings --setenv MMFDB_SETTINGS_DIR /srv/mmfdb-settings \
   --setenv CHISURF_SHOT_DATA /srv/data/pictures --setenv TTTRLIB_DATA /srv/tttr-data \

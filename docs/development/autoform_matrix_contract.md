@@ -59,18 +59,3 @@ Focused tests:
 - `test/core/test_rate_matrix_binding.py`: live-value preservation, real nested
   parameter identity, addressed-owner notification, rejected edits, and a
   fresh interpreter without a window toolkit.
-- `test/gui/test_rate_matrix_live_binding.py`: externally changed and linked
-  rates, fixed/free controls, detail refresh, constrained six-state access, and
-  real keyboard editing of measured FCS kinetics. The scientific case verifies
-  changed prediction/relaxation modes, exact canonical recapture and a fresh
-  interpreter that blocks optional MMFDB and original input-file access.
-- `test/gui/test_rate_matrix.py`: existing section behavior and resizing.
-
-Set `CHISURF_RATE_CAPTURE_DIR` to a dedicated evidence directory to capture
-matching 620×900 and 360×600 views. Compare retained pre-change images with the
-same state and scroll position; a screenshot of the rightmost column separately
-proves scrolling access, not pixel parity with the initial leftmost view.
-
-This shared-editor enhancement is not acceptance of all configured models,
-actual Main publication, complete history or authenticated backend lifecycles.
-Those retain their separate catalogue/application gates.
