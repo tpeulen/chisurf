@@ -30,8 +30,6 @@ from chisurf.plugins.emtk_layout import window_size as shared_window_size
 if TYPE_CHECKING:
     from .model import _PhasorCalcModel
 
-WINDOW_BG = (30, 32, 38, 255)
-
 
 def _leaves(section: dict):
     """Every section inside *section*, toggles of a row included."""
@@ -392,7 +390,7 @@ class PhasorCalcApp(ImApp):
                 setattr(model, name, value)
 
 
-__all__ = ["PhasorCalcApp", "WINDOW_BG"]
+__all__ = ["PhasorCalcApp"]
 
 
 def make_app(**kwargs):

@@ -21,6 +21,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import plot_hint, tool_header, window_size
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 
@@ -28,7 +29,6 @@ from .model import MergerModel, read_files, read_folder
 
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
-ERROR = (230, 90, 90, 255)
 UNUSED = (150, 150, 150, 255)
 #: guide.json names its targets by the old widget names; they map onto this app's controls.
 TOUR_KEYS = {"lineEdit": "folder", "tableWidget": "curve_rows", "toolButton_3": "request_save"}
@@ -357,7 +357,7 @@ class MergerApp(ImApp):
     # -- drawing -----------------------------------------------------------------------
     def draw_status(self, section, model, state, width):
         if self.model.error:
-            im.push_style_color(im.Col.TEXT, ERROR)  # wrapped: a path does not fit a dock
+            im.push_style_color(im.Col.TEXT, STATUS["error"])  # wrapped: a path does not fit a dock
             im.text_wrapped(self.model.error)
             im.pop_style_color()
         else:

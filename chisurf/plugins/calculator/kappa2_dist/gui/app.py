@@ -32,7 +32,6 @@ from .model import _Kappa2DistModel
 #: The state object the app draws: ``_model`` (a :class:`.model._Kappa2DistModel`), ``busy``, ``dirty``, ``status``.
 Kappa2Dist = Any
 
-WINDOW_BG = (30, 32, 38, 255)
 #: The distribution's line colour (data colour, kept from the earlier app).
 ACCENT_BLUE = (31, 119, 180, 255)
 #: The marker of the assumed κ² (data colour).
@@ -398,7 +397,7 @@ class Kappa2App(ImApp):
             self.kappa2_gui.on_edit()
 
 
-__all__ = ["Kappa2App", "WINDOW_BG"]
+__all__ = ["Kappa2App"]
 
 
 def _install_save_dialog(app, write):

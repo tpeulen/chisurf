@@ -32,12 +32,12 @@ from chisurf.core.plugin.workspace_input import (
 from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.residual_plot import ResidualPlot, Residuals
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import LLTFModel
 
 YAML_FILTERS = [("YAML", ["*.yml", "*.yaml"]), ("All files", ["*"])]
-ERROR = (1.0, 0.45, 0.45, 1.0)
 TAB_TIPS = {
     "Information": "Show workflow guidance.",
     "Analysis Output": "Inspect live stdout and stderr from the fitting process.",
@@ -277,7 +277,7 @@ class LLTFApp(TourTarget, ImApp):
         self.remember("stop")
         im.end_disabled()
         if m.status.startswith(("Error:", "Unexpected error")) or "failed" in m.status:
-            im.text_colored(ERROR, m.status)
+            im.text_colored(STATUS["error"], m.status)
         else:
             im.text_wrapped(m.status)
         im.separator()

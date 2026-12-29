@@ -28,6 +28,7 @@ from emtk.docking import DockManager, Region, Split
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.status_colours import STATUS
 from chisurf.emtk.tool_hub import draw_step_help, mark_step
 from chisurf.plugins.emtk_layout import tool_header, window_size
 
@@ -40,7 +41,6 @@ HERE = Path(__file__).parent
 #: Seconds between two re-checks of the step marks while an embedded editor is showing.
 RECHECK_SECONDS = 1.5
 #: Colours that carry the outcome of an action (green: it worked, red: it did not).
-_OK, _FAILED = (0.18, 0.62, 0.22, 1.0), (0.85, 0.2, 0.2, 1.0)
 
 
 def _default_detector_editor() -> Any:
@@ -216,7 +216,9 @@ class BoardingApp(ImApp):
         self, section: dict, model: Any, state: FormState, width: float
     ) -> None:
         if model.repair_message:
-            im.text_colored(_OK if model.repair_ok else _FAILED, model.repair_message)
+            im.text_colored(
+                STATUS["ok"] if model.repair_ok else STATUS["error"], model.repair_message
+            )
 
     def _draw_notice(self, section: dict, model: Any, state: FormState, width: float) -> None:
         if model.notice:

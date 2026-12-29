@@ -39,11 +39,6 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-WINDOW_BG = (30, 32, 38, 255)
-ACCENT_BLUE = (31, 119, 180, 255)
-ACCENT_ORANGE = (255, 127, 14, 255)
-ACCENT_RED = (214, 39, 40, 255)
-ACCENT_GRAY = (158, 158, 158, 255)
 GATE_GREEN_FILL = (44, 160, 44, 48)
 GATE_RED_FILL = (214, 39, 40, 48)
 #: The detectors' lines in the phase plot, in the colours of their gates.
@@ -748,14 +743,10 @@ class AlexSuiteGui(TourTarget):
             ]
             for tab_id, tab_label in tabs:
                 is_selected = self.selected_tab == tab_id
-                if is_selected:
-                    im.push_style_color(Col.BUTTON, ACCENT_BLUE)
-                if im.button(f"{tab_label}##nav_{tab_id}"):
+                if im.button(f"{tab_label}##nav_{tab_id}", role="primary" if is_selected else None):
                     self.selected_tab = tab_id
                 im.set_item_tooltip(f"Switch to {tab_label}.")
                 self.remember(f"tab_{tab_id}")
-                if is_selected:
-                    im.pop_style_color(1)
                 im.same_line()
 
             im.separator()
@@ -858,7 +849,6 @@ def _draw_summary(summary: str) -> None:
 
 
 __all__ = [
-    "WINDOW_BG",
     "AlexAlternationApp",
     "AlexAlternationGui",
     "AlexAlternationState",

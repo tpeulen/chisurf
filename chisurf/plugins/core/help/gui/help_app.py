@@ -67,8 +67,6 @@ def _resolved(path: str | pathlib.Path) -> str:
     return str(pathlib.Path(path).resolve())
 
 
-WINDOW_BG = (28, 30, 36, 255)
-
 START_PAGES = [
     (
         "docs/getting_started/index.md",

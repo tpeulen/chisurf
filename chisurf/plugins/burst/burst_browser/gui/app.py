@@ -33,12 +33,13 @@ from emtk.widgets.data_table import TableBinding, draw_table
 from chisurf.core.datastore import column_names, column_values, is_missing
 from chisurf.core.plugin.workspace_input import WorkspaceInputMixin, read_address
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.status_colours import STATUS
 from chisurf.emtk.typed_field import typed_number_field
 from chisurf.plugins.emtk_layout import path_line, tool_header, window_size
 
 from ..view_model import BurstBrowserViewModel
 
-__all__ = ["BurstBrowserApp", "BurstBrowserGui", "WINDOW_BG", "receive_bursts"]
+__all__ = ["BurstBrowserApp", "BurstBrowserGui", "receive_bursts"]
 
 
 class _Input(WorkspaceInputMixin):
@@ -49,11 +50,7 @@ class _Input(WorkspaceInputMixin):
 
 logger = logging.getLogger(__name__)
 
-WINDOW_BG = (30, 32, 38, 255)
-ACCENT_GREEN = (46, 160, 67, 255)
 ACCENT_BLUE = (31, 119, 180, 255)
-ACCENT_GRAY = (158, 158, 158, 255)
-ACCENT_RED = (214, 39, 40, 255)
 REGION_FILL = (46, 117, 182, 60)
 REGION_BORDER = (90, 160, 240, 255)
 
@@ -184,7 +181,7 @@ class BurstBrowserGui:
 
     def _draw_column_selectors(self) -> None:
         avail_w = im.get_content_region_avail()[0]
-        im.text_colored(ACCENT_BLUE, "Columns & Detectors")
+        im.separator_text("Columns & Detectors")
 
         # Detector combo
         dets = self.model.detector_options()
@@ -222,7 +219,7 @@ class BurstBrowserGui:
         avail_w = im.get_content_region_avail()[0]
         half_w = max(50.0, (avail_w - 8.0) * 0.5)
 
-        im.text_colored(ACCENT_BLUE, "Burst Filters")
+        im.separator_text("Burst Filters")
 
         # E Range
         if self.model.have_E:
@@ -315,7 +312,7 @@ class BurstBrowserGui:
         im.spacing()
 
         # Region Drag & Drop Presets
-        im.text_colored(ACCENT_BLUE, "Draggable Region Presets")
+        im.separator_text("Draggable Region Presets")
         presets = [
             ("Low FRET", 0.05, 0.35),
             ("Mid FRET", 0.35, 0.65),
@@ -346,7 +343,7 @@ class BurstBrowserGui:
         im.spacing()
         im.separator()
         im.spacing()
-        im.text_colored(ACCENT_GREEN, self.model.status_text())
+        im.text_colored(STATUS["ok"], self.model.status_text())
 
     def _draw_table_view(self) -> None:
         avail_w, avail_h = im.get_content_region_avail()

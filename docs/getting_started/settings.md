@@ -14,13 +14,20 @@ the packaged defaults sit underneath it, so the file holds only what you changed
 
 ## Theme
 
-*Settings → Themes* lists the colour themes: **Dark Blue**, **Dark**, **Light**, **Dark Green**,
-**Dark Orange** and **Dark Violet**. A click switches the whole window at once: docks, tabs, tables,
+*Settings → Themes* lists the themes. **Dark** is the shipped one; **Light** is its counterpart.
+**Dark Blue**, **Dark Green**, **Dark Orange** and **Dark Violet** are *Dark* with a tint.
+**Classic Dark** and **Classic Light** are the look of earlier versions: one monospaced face, square
+corners and coloured dock headers. A click switches the whole window at once: docks, tabs, tables,
 fields, menus, plots, the console and the workspace. The choice is saved, so the next start opens in
-it. The
-*Dark* and *Light* themes keep text readable on every surface (WCAG contrast of at least 4.5:1). The colours of
-data in a plot, task colours and button roles (the blue main action, the red destructive one)
-each have a light and a dark variant of their own.
+it.
+
+A theme sets colours, distances, the rounding of corners and the face of the interface text. Every
+theme keeps text readable on every surface (WCAG contrast of at least 4.5:1). The colours of data in
+a plot, task colours and button roles (the blue main action, the red destructive one) each have a
+light and a dark variant of their own.
+
+*Settings → Styles* edits a theme as a style sheet and keeps your own
+({doc}`/reference/settings`, `style_sheet`).
 
 ```{figure} ../images/settings_theme_light.png
 :alt: The ChiSurf window in the light theme with a TCSPC lifetime fit: light docks, white tables and plots, a blue Fit button and red Remove buttons.
@@ -48,7 +55,7 @@ follows every change.
 
 | Section | Setting | What it does |
 |---|---|---|
-| Interface | Face | The face of buttons, labels, menus and tables. `monospace` is the built-in face: sharpest and fastest. |
+| Interface | Face | The face of buttons, labels, menus and tables. `theme` is the face of the theme: Inter with *Dark* and *Light*, the built-in `monospace` with the classic themes. |
 | | Size | All interface text, in points (8 pt shipped). Code, documentation and formulas follow it unless they have a size of their own. |
 | | Magnification | Scales the whole window -- text, spacing, icons and plots -- like a browser zoom. Clicks still land where things are drawn. |
 | Editor and console | Face, Size | The Console dock, the code editor and code blocks. Only monospaced faces are listed. A font picked in the code editor's own settings wins in that tool. |

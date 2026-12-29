@@ -17,7 +17,7 @@
           "label": "Face",
           "options_source": "families",
           "filter": true,
-          "description": "Face of the interface text. monospace is the built-in face: the sharpest and fastest. Any installed family works; a proportional one lays out from its measured widths."
+          "description": "Face of the interface text. theme is the face of the theme: Inter with Dark and Light, the built-in monospace with the classic themes. Any installed family works."
         },
         {
           "type": "value",

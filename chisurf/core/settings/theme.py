@@ -1,6 +1,6 @@
-"""The window's theme: ``gui.theme`` in ``settings_chisurf.yaml`` (``dark``, the default, or ``light``).
+"""The window's theme: ``gui.style_sheet`` in ``settings_chisurf.yaml``, else ``gui.theme`` (``dark``).
 
-The colours themselves are emtk's (:mod:`emtk.theme`: a value for every palette name, for
+The look itself is emtk's (:mod:`emtk.theme`: colours, distances, rounding and face, for
 windows, docks, tabs, tables, fields, menus, plots and the workspace). This module only keeps
 which one the user chose: :func:`apply_stored` hands it to emtk at startup, :func:`choose`
 switches the running window and writes the choice, so the next start opens in it too.
@@ -32,45 +32,56 @@ def stored() -> str:
     return name if name in THEMES else DEFAULT
 
 
-def apply_stored(styles=()) -> str:
-    """Apply the stored theme or style sheet to emtk (and to *styles* that already exist); returns its name."""
+def _apply(name: str, styles=()) -> str:
+    """Give emtk the look *name*, a theme or a style sheet with or without ``.css``.
+
+    A sheet in the user's folder goes first, then a theme of emtk, then a sheet of emtk.
+    """
     import pathlib
 
+    from emtk import styles as emtk_styles
+    from emtk import theme
+
+    from chisurf.core.settings import get_path
+
+    stem = name.removesuffix(".css")
+    sheet = get_path("settings") / "styles" / f"{stem}.css"
+    if pathlib.PurePath(stem).name == stem and sheet.is_file():
+        return theme.apply_stylesheet(sheet, name=stem, styles=styles)
+    if stem in theme.THEMES:
+        theme.apply_theme(stem, styles=styles)
+        return stem
+    shipped = emtk_styles.get_stylesheet_path(stem)
+    if shipped is None:
+        raise KeyError(
+            f"{name!r} is not a theme or style sheet ({', '.join(sorted(theme.THEMES))})"
+        )
+    return theme.apply_stylesheet(shipped, name=stem, styles=styles)
+
+
+def apply_stored(styles=()) -> str:
+    """Apply the stored theme or style sheet to emtk (and to *styles* that already exist); returns its name."""
     from emtk import theme
 
     try:
-        from chisurf.core.settings import cs_settings, get_path
+        from chisurf.core.settings import cs_settings
 
-        gui_cfg = cs_settings.get("gui") or {}
-        sheet_name = gui_cfg.get("style_sheet")
-        if sheet_name:
-            user_sheet = get_path("settings") / "styles" / sheet_name
-            if user_sheet.is_file():
-                return theme.apply_stylesheet(user_sheet, name=user_sheet.stem, styles=styles)
-            import chisurf
-
-            pkg_sheet = pathlib.Path(chisurf.__file__).parent / "gui" / "styles" / sheet_name
-            if pkg_sheet.is_file():
-                return theme.apply_stylesheet(pkg_sheet, name=pkg_sheet.stem, styles=styles)
-            try:
-                return theme.apply_stylesheet(sheet_name, styles=styles)
-            except Exception:
-                pass
-    except Exception:  # noqa: BLE001 - fallback to theme
-        pass
-
-    name = stored()
-    try:
-        theme.apply_theme(name, styles=styles)
-    except Exception:  # noqa: BLE001 - a theme must never stop the window from starting
-        _log.exception("Could not apply the theme %r; using the dark one", name)
-        theme.apply_theme(DEFAULT, styles=styles)
-        name = DEFAULT
-    return name
+        sheet = str((cs_settings.get("gui") or {}).get("style_sheet") or "").strip()
+    except Exception:  # noqa: BLE001 - unreadable settings: the default look
+        sheet = ""
+    for name in (sheet, stored()):
+        if not name:
+            continue
+        try:
+            return _apply(name, styles)
+        except Exception:  # noqa: BLE001 - a theme must never stop the window from starting
+            _log.warning("Could not apply the style %r", name, exc_info=True)
+    theme.apply_theme(DEFAULT, styles=styles)
+    return DEFAULT
 
 
 def stored_style() -> str:
-    """The stored style sheet file name, or default to ``dark_blue.css``."""
+    """The stored style sheet file name, or the stored theme's."""
     try:
         from chisurf.core.settings import cs_settings
 
@@ -89,17 +100,16 @@ STYLES_RECHECK_S = 2.0
 
 
 def _style_dirs() -> list:
-    """The folders style sheets are listed from: emtk's, ChiSurf's, the user's."""
+    """The folders style sheets are listed from: emtk's and the user's."""
     import pathlib
 
-    import chisurf
     from chisurf.core.settings import get_path
 
-    dirs = [pathlib.Path(chisurf.__file__).parent / "gui" / "styles"]
+    dirs = []
     try:
         from emtk import styles as emtk_styles
 
-        dirs.insert(0, pathlib.Path(emtk_styles.__file__).parent)
+        dirs.append(pathlib.Path(emtk_styles.__file__).parent)
     except Exception:  # noqa: BLE001 - listed without emtk's
         pass
     try:
@@ -138,58 +148,16 @@ def available_styles() -> list[str]:
     return styles
 
 
+#: The order of the shipped looks in a menu; what else there is follows by name.
+_FIRST = ("dark", "light", "dark_blue", "dark_green", "dark_orange", "dark_violet")
+_LAST = ("classic_dark", "classic_light")
+
+
 def _list_styles() -> list[str]:
     """The style sheet names, listed from the folders (:func:`available_styles` keeps them)."""
-    import pathlib
-
-    from emtk import theme as emtk_theme
-
-    import chisurf
-    from chisurf.core.settings import get_path
-
-    preferred = [
-        "dark_blue.css",
-        "dark.css",
-        "light.css",
-        "dark_green.css",
-        "dark_orange.css",
-        "dark_violet.css",
-    ]
-    styles: list[str] = []
-    seen_stems: set[str] = set()
-
-    def _add(filename: str) -> None:
-        stem = pathlib.Path(filename).stem
-        if stem not in seen_stems:
-            seen_stems.add(stem)
-            styles.append(f"{stem}.css")
-
-    for preferred_name in preferred:
-        _add(preferred_name)
-
-    try:
-        for s in emtk_theme.available_stylesheets():
-            _add(s)
-    except Exception:
-        pass
-
-    try:
-        pkg_dir = pathlib.Path(chisurf.__file__).parent / "gui" / "styles"
-        if pkg_dir.is_dir():
-            for sheet in sorted(pkg_dir.glob("*.css")):
-                _add(sheet.name)
-    except Exception:
-        pass
-
-    try:
-        user_dir = get_path("settings") / "styles"
-        if user_dir.is_dir():
-            for sheet in sorted(user_dir.glob("*.css")):
-                _add(sheet.name)
-    except Exception:
-        pass
-
-    return styles
+    found = {sheet.stem for folder in _style_dirs() for sheet in folder.glob("*.css")}
+    others = sorted(found.difference(_FIRST, _LAST))
+    return [f"{stem}.css" for stem in (*_FIRST, *others, *_LAST)]
 
 
 def choose(name: str, styles=()) -> bool:
@@ -198,7 +166,7 @@ def choose(name: str, styles=()) -> bool:
     Parameters
     ----------
     name : str
-        A theme name (``"dark"``, ``"light"``) or style sheet file name (``"dark_blue.css"``).
+        A theme name (``"dark"``, ``"classic_light"``) or style sheet file name (``"dark_blue.css"``).
     styles : iterable of emtk.im_core.Style
         Styles the caller keeps (an app with a style of its own) that should switch too.
 
@@ -206,54 +174,17 @@ def choose(name: str, styles=()) -> bool:
     -------
     bool
         True when the choice was written to the user's settings file.
-    """
-    import pathlib
 
+    Raises
+    ------
+    KeyError
+        For a name that is neither a theme nor a style sheet.
+    """
     from emtk import theme
 
-    import chisurf
-    from chisurf.core.settings import get_path
     from chisurf.core.settings.settings_utils import update_settings_section
 
-    applied = None
-    sheet_name = name
-
-    # Check candidates for stylesheet file
-    stem = pathlib.Path(name).stem
-    candidates = [f"{stem}.css", name] if not name.endswith(".css") else [name]
-
-    for cand in candidates:
-        user_sheet = get_path("settings") / "styles" / cand
-        if user_sheet.is_file():
-            applied = theme.apply_stylesheet(user_sheet, name=user_sheet.stem, styles=styles)
-            sheet_name = cand
-            break
-        pkg_sheet = pathlib.Path(chisurf.__file__).parent / "gui" / "styles" / cand
-        if pkg_sheet.is_file():
-            applied = theme.apply_stylesheet(pkg_sheet, name=pkg_sheet.stem, styles=styles)
-            sheet_name = cand
-            break
-        try:
-            import emtk.styles
-
-            p = emtk.styles.get_stylesheet_path(cand)
-            if p and p.is_file():
-                applied = theme.apply_stylesheet(p, name=p.stem, styles=styles)
-                sheet_name = cand
-                break
-        except Exception:
-            pass
-
-    if applied is None:
-        if name in theme.THEMES:
-            theme.apply_theme(name, styles=styles)
-            applied = name
-            sheet_name = f"{name}.css"
-        else:
-            raise KeyError(
-                f"{name!r} is not a theme or stylesheet ({', '.join(sorted(theme.THEMES))})"
-            )
-
+    sheet_name = f"{_apply(name, styles)}.css"
     base_theme = "light" if theme.is_light() else "dark"
     try:
         import chisurf.core.settings as settings

@@ -30,6 +30,7 @@ from emtk import im
 from emtk import style as _style
 from emtk.i18n import tr
 
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.core.acq.gui.record_host import RecordHost
 
 HERE = Path(__file__).resolve().parent
@@ -809,9 +810,6 @@ def draw_calibration_dock(app, model, width: float) -> None:
         )
 
 
-_GREEN, _RED, _AMBER = (0.30, 0.80, 0.40, 1.0), (0.95, 0.30, 0.30, 1.0), (0.95, 0.70, 0.20, 1.0)
-
-
 def draw_reference_buttons(app, model, width: float) -> None:
     """Simple mode's daily references: the verdict and one button per routine step (its state
     in its colour, its last result in the tooltip), and Override -- or, once a button was
@@ -820,10 +818,10 @@ def draw_reference_buttons(app, model, width: float) -> None:
         im.text_disabled(tr("Measuring a reference …"))
         return
     if getattr(model, "operator_missing", False):
-        im.text_colored(_AMBER, "● " + model.operator_block_text())
+        im.text_colored(STATUS["warn"], "● " + model.operator_block_text())
     level, verdict = model.reference_verdict()
     if level != "fail":  # out of spec: the red badge top right says it (beside IDLE)
-        im.text_colored({"ok": _GREEN, "due": _AMBER}[level], "● " + verdict)
+        im.text_colored({"ok": STATUS["ok"], "due": STATUS["warn"]}[level], "● " + verdict)
     im.set_item_tooltip(
         tr(
             "Green dye, red dye and IRF, measured within a day and in "
@@ -1006,11 +1004,15 @@ class ReferenceWizard:
         else:
             kind = flow.get("kind", "spec")
             if flow.get("ok"):
-                im.text_colored(_GREEN, "✓ " + tr("In spec"))
+                im.text_colored(STATUS["ok"], "✓ " + tr("In spec"))
             elif kind == "spec":
-                im.text_colored(_RED, "✗ " + tr("Out of spec — needs maintenance, call service"))
+                im.text_colored(
+                    STATUS["error"], "✗ " + tr("Out of spec — needs maintenance, call service")
+                )
             else:
-                im.text_colored(_AMBER, "▲ " + tr("Not done — fix the sample and measure again"))
+                im.text_colored(
+                    STATUS["warn"], "▲ " + tr("Not done — fix the sample and measure again")
+                )
             im.text_wrapped(flow.get("message", ""))
             if not flow.get("ok"):
                 if im.button(tr("Measure again") + "##ref_flow_again", role="primary"):
@@ -1019,7 +1021,7 @@ class ReferenceWizard:
                 self.form.rects["ref_flow_again"] = im.get_item_rect()
         for text, met in watch.lines() if watch else []:
             if met:
-                im.text_colored(_GREEN, "✓ " + text)
+                im.text_colored(STATUS["ok"], "✓ " + text)
             else:
                 im.text_disabled("○ " + text)
         if watch is not None and watch.shown():  # the live values: G factor, N, tauD ...
@@ -1028,11 +1030,13 @@ class ReferenceWizard:
         lights = watch.lights if watch else []
         passed = [tr(label) for level, label, _ in lights if level == "green"]
         if passed:  # the green ones on one line; each yellow or red one with what to do
-            im.text_colored(_GREEN, "● " + "   ● ".join(passed))
+            im.text_colored(STATUS["ok"], "● " + "   ● ".join(passed))
         for level, label, advice in lights:
             if level == "green":
                 continue
-            im.push_style_color(im.Col.TEXT, _AMBER if level == "yellow" else _RED)
+            im.push_style_color(
+                im.Col.TEXT, STATUS["warn"] if level == "yellow" else STATUS["error"]
+            )
             im.text_wrapped(f"● {tr(label)}: {advice}")
             im.pop_style_color()
         if watch is not None and watch.until.get("irf"):
@@ -1072,7 +1076,7 @@ class ReferenceWizard:
     def _power_line(self, step: dict) -> None:
         """The standard power: target, measured, and Set."""
         level, text = self.model.reference_power_state(step)
-        colour = {"green": _GREEN, "red": _RED, "grey": (0.6, 0.6, 0.6, 1.0)}[level]
+        colour = STATUS[level]
         im.text_colored(colour, ("● " if level != "grey" else "○ ") + text)
         im.set_item_tooltip(
             tr(

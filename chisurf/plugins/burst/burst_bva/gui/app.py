@@ -47,11 +47,8 @@ PLUGIN = Path(__file__).resolve().parents[1]
 #: The excitation-window check under the Input section (an AutoForm spec of its own).
 CHECK_SPEC = Path(__file__).resolve().with_name("windows_check.view.json")
 
-__all__ = ["BurstBvaApp", "BurstBvaGui", "WINDOW_BG", "receive_bursts"]
+__all__ = ["BurstBvaApp", "BurstBvaGui", "receive_bursts"]
 
-WINDOW_BG = (30, 32, 38, 255)
-ACCENT_BLUE = (31, 119, 180, 255)
-ACCENT_GRAY = (158, 158, 158, 255)
 ACCENT_RED = (214, 39, 40, 255)
 
 

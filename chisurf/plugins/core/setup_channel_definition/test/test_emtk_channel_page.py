@@ -247,13 +247,11 @@ def test_guide_and_help_buttons_of_the_host_strip(ui):
 def test_section_headers_fold_and_unfold_and_the_state_is_remembered(make):
     app, ui = make()
     assert (
-        ui.drawn("▼ TTTR Reading routine")
-        and ui.drawn("File Type:")
-        and not ui.drawn("Window Name")
+        ui.drawn("TTTR Reading routine") and ui.drawn("File Type:") and not ui.drawn("Window Name")
     )
-    ui.click("▼ TTTR Reading routine")
-    assert not ui.drawn("File Type:") and ui.drawn("▶ TTTR Reading routine")
-    ui.click("▶ PIE Windows")  # PIE Windows is folded at first
+    ui.click("TTTR Reading routine")
+    assert not ui.drawn("File Type:") and ui.drawn("TTTR Reading routine")
+    ui.click("PIE Windows")  # PIE Windows is folded at first
     assert ui.drawn("Window Name") and ui.drawn("prompt")
     state = json.loads(json.dumps(app.export_settings()))
     assert state["page"]["sections"] == {
@@ -266,7 +264,7 @@ def test_section_headers_fold_and_unfold_and_the_state_is_remembered(make):
     other.restore_settings(state)
     other_ui.frame(3)
     assert not other_ui.drawn("File Type:") and other_ui.drawn("Window Name")
-    ui.click("▼ LUT handling (TAC linearization)")
+    ui.click("LUT handling (TAC linearization)")
     assert not ui.drawn("Assign LUT...")
 
 
@@ -390,7 +388,7 @@ def test_plot_button_opens_the_decay_preview_and_dragging_a_gate_moves_the_range
     ]  # the line grabbed at 2048 is the end of the red gate (and the PIE windows' edge)
     assert low == 0 and 1400 < high < 1600, (low, high)
     ui.frame(2)
-    ui.click("▶ PIE Windows") if not app.page.open_sections["windows"] else None
+    ui.click("PIE Windows") if not app.page.open_sections["windows"] else None
     assert any(s == f"0:{high}" for s in ui.strings)  # the table shows the dragged gate
     ui.click("Plot")
     assert not window.open
@@ -399,7 +397,7 @@ def test_plot_button_opens_the_decay_preview_and_dragging_a_gate_moves_the_range
 # ========================================================================================== 3. PIE windows table
 def test_pie_windows_start_folded_and_add_edit_and_delete_by_pointer(make):
     app, ui = make()
-    ui.click("▶ PIE Windows")
+    ui.click("PIE Windows")
     ui.click("Add", nth=0)  # the PIE Windows one: it is the first section with a table drawn
     assert "New Window" in app.model.data["windows"] and app.model.data["windows"][
         "New Window"
@@ -948,8 +946,8 @@ def test_the_last_used_setup_is_remembered_in_the_mmfdb_too(tmp_path):
 
 def test_which_sections_are_open_survives_a_restart_of_the_tool(make):
     app, ui = make()
-    ui.click("▼ Detectors")
-    ui.click("▶ PIE Windows")
+    ui.click("Detectors")
+    ui.click("PIE Windows")
     saved = json.loads(json.dumps(app.export_settings()))
     other, other_ui = make()
     other.restore_settings(saved)
@@ -960,7 +958,7 @@ def test_which_sections_are_open_survives_a_restart_of_the_tool(make):
         "detectors": False,
         "lut": True,
     }
-    assert other_ui.drawn("▶ Detectors") and other_ui.drawn("▼ PIE Windows")
+    assert other_ui.drawn("Detectors") and other_ui.drawn("PIE Windows")
     other.restore_settings({"page": {"sections": {"reading": "yes", "nonsense": 1}}})
     assert other.page.open_sections["reading"] is True
     other.restore_settings({"page": "garbage"})  # wrong types are ignored

@@ -32,7 +32,6 @@ from chisurf.plugins.emtk_layout import action_button, tool_header
 if TYPE_CHECKING:
     from .native import NativeHeaderEditor
 
-WINDOW_BG = (30, 32, 38, 255)
 
 _TABLE_FLAGS = im.TableFlags.BORDERS | im.TableFlags.ROW_BG | im.TableFlags.RESIZABLE
 
@@ -340,4 +339,4 @@ class HeaderEditorApp(ImApp):
         self.header_gui.draw()
 
 
-__all__ = ["HeaderEditorApp", "WINDOW_BG"]
+__all__ = ["HeaderEditorApp"]

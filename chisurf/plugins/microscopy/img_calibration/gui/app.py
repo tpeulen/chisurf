@@ -24,6 +24,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
@@ -35,7 +36,6 @@ from chisurf.plugins.emtk_layout import (
 from .view_model import CalibrationViewModel
 
 HERE = Path(__file__).parent
-ERROR = (1.0, 0.45, 0.45, 1.0)
 
 
 def _controls_spec(spec: dict) -> dict:
@@ -253,7 +253,7 @@ class CalibrationApp(TourTarget, ImApp):
             im.text_disabled(label("Binning histograms…"))
         for message in (self.error, self.apply_error):  # shown while binning too
             if message:
-                im.text_colored(ERROR, message)
+                im.text_colored(STATUS["error"], message)
 
     def draw_irf_files(self, section, model, state, width):
         """The spec's IRF file list: this detector's files, summed into its IRF."""

@@ -500,8 +500,8 @@ class EmTkGuidedTour:
     def reveal(self, name: str, rect: tuple[float, float, float, float]) -> None:
         """Scroll the window that draws the control *name* to it, once per step.
 
-        Called while the control is drawn. A step about a plot below the visible part of a page
-        marked nothing.
+        For what is no item of its own, such as a plot below the visible part of a page: called
+        while it is drawn. The guide scrolls to every other control by itself (:meth:`draw`).
         """
         if not self.active or not self._to_reveal:
             return
@@ -777,6 +777,10 @@ class EmTkGuidedTour:
         target_rect = None
         if target:
             target_rect = self.target_rect()
+            if self._to_reveal and target_rect is not None:
+                # Once per step: a control below the visible part of a form is scrolled to, and the
+                # user can scroll away from it. Regions in regions take a frame each.
+                self._to_reveal = im.scroll_to_rect(target_rect)
         # An awaited control that the tool does not show in its present state (another page, an
         # example hidden while a device is connected) cannot be used: Next must not wait for it.
         shown = not target or target_rect is not None or not callable(self.get_target_rect)

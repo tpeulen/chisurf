@@ -48,9 +48,9 @@ def test_the_run_bar_colours_start_pause_stop_and_the_laser(tmp_path, monkeypatc
         assert model.start(), model.status_detail
         ui.draw(3)
         assert roles["bar_start_pause"] == "warning" and roles["bar_stop"] == "danger"
-        assert ra._status_colour(model) == ra._LIGHT_COLOURS["red"]
+        assert ra._status_colour(model) == ra.STATUS["red"]
         model.test_mode = True
-        assert ra._status_colour(model) == ra._LIGHT_COLOURS["amber"]
+        assert ra._status_colour(model) == ra.STATUS["amber"]
         model.test_mode = False
         model.stop()
         end = time.monotonic() + 60

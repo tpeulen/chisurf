@@ -1486,7 +1486,8 @@ class EmtkShellApp(ImApp):
                 "dark_green": tr("Dark Green"),
                 "dark_orange": tr("Dark Orange"),
                 "dark_violet": tr("Dark Violet"),
-                "dark_blue_flat": tr("Dark Blue Flat"),
+                "classic_dark": tr("Classic Dark"),
+                "classic_light": tr("Classic Light"),
             }
             if stem in special:
                 return special[stem]

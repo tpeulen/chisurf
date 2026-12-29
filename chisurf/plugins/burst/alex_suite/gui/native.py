@@ -26,6 +26,7 @@ from typing import Any
 
 from emtk.i18n import tr
 
+from chisurf.emtk.tool_hub import ToolHubApp
 from chisurf.plugins.burst.burst_analysis.gui import native as burst
 from chisurf.plugins.burst.burst_analysis.gui.native import BurstAnalysisHubApp
 from chisurf.plugins.burst.burst_analysis.workflow_context import burst_sources
@@ -565,6 +566,13 @@ class AlexHubApp(BurstAnalysisHubApp):
         """The last step (cleanup) is done -- in Simple, the automatic run is done."""
         results = getattr(self.children.get("results"), "model", None)
         return self.step_done("cleanup") or getattr(results, "result", None) is not None
+
+    def show_finish(self) -> bool:
+        return self.finish_ready()
+
+    def finish(self) -> None:
+        """Ask, then close: the suite has no lifetime fit that Burst Analysis runs before it closes."""
+        ToolHubApp.finish(self)
 
     def finish_message(self) -> str:
         return (

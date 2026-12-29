@@ -52,14 +52,11 @@ from .view_model import FusionViewModel
 if TYPE_CHECKING:
     from .controller import FusionController
 
-__all__ = ["BurstFusionApp", "BurstFusionGui", "WINDOW_BG", "receive_bursts", "receive_settings"]
+__all__ = ["BurstFusionApp", "BurstFusionGui", "receive_bursts", "receive_settings"]
 
 PLUGIN = pathlib.Path(__file__).resolve().parents[1]
 
-WINDOW_BG = (30, 32, 38, 255)
 ACCENT_BLUE = (31, 119, 180, 255)
-ACCENT_GRAY = (158, 158, 158, 255)
-ACCENT_RED = (214, 39, 40, 255)
 
 
 def _hex_to_rgba(

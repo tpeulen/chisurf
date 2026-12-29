@@ -18,6 +18,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
@@ -30,7 +31,6 @@ from .model import ConfocalModel
 
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
-ERROR = (230, 90, 90, 255)
 JSON_FILTERS = "JSON Files (*.json);;All Files (*)"
 #: guide.json names panels by title; those are the spec's fold headers here.
 TOUR_KEYS = {
@@ -175,7 +175,7 @@ class ConfocalApp(ImApp):
                 draw_form(self.spec, self.model, self.form)
                 self.item_rects.update(self.form.rects)
                 if self.model.error:
-                    im.text_colored(ERROR, self.model.error)
+                    im.text_colored(STATUS["error"], self.model.error)
                 elif self.model.status:
                     im.text_disabled(self.model.status)
             im.end_child()

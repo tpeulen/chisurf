@@ -30,6 +30,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.residual_plot import ResidualPlot, Residuals
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import LabelColumn, labelled, layout_spec, tool_header, window_size
 
 from ..core.estimation import estimate_irf
@@ -37,7 +38,6 @@ from .view_model import IRFViewModel
 
 HERE = Path(__file__).parent
 _EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="irf-estimation")
-ERROR = (230, 90, 90, 255)
 DATA_FILTERS = "VV/VH Files (*.dat);;All Files (*)"  # the saved IRF
 #: The plot's pens, by curve: colour and dash (``None`` is a solid line).
 PENS = {
@@ -386,7 +386,7 @@ class IRFEstimatorApp(ImApp):
         im.separator()
         im.text_wrapped(self.model.status)
         if self.error:
-            im.text_colored(ERROR, self.error)
+            im.text_colored(STATUS["error"], self.error)
         pulses = self.model.pulses_ns() if self.future is None else []
         if len(pulses) > 1:
             im.text_wrapped(

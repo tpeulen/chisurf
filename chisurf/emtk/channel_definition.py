@@ -82,7 +82,6 @@ Ranges are typed as start:end, several separated by commas or semicolons (0:10;2
 
 Use Read, then Plot: the micro-time decay of your data is shown with your PIE windows and detector ranges overlaid, so you can confirm the ranges cover the intended part of the decay before saving the setup.""")
 
-BLUE = (110, 165, 240, 255)
 #: Column and cell geometry of the label / field grids.
 FIELD_W = 170.0
 NUMBER_W = 120.0
@@ -798,27 +797,18 @@ class ChannelDefinitionWidget:
         return im.calc_text_size(label)[0] + 18.0
 
     def _section(self, key, title, tip, right=0.0):
-        """A section header (a clickable band with a triangle); whether the section is open. *right* leaves room beside it."""
+        """A folding section's header; whether the section is open. *right* leaves room beside it."""
         from emtk import im
-        from emtk.im_core import Col
 
+        room = im.get_content_region_avail()[0] - right
+        width = max(room - im.get_style().item_spacing[0], 40.0) if right else 0.0
         opened = self.open_sections[key]
-        width = max(
-            im.get_content_region_avail()[0]
-            - right
-            - (im.get_style().item_spacing[0] if right else 0.0),
-            40.0,
-        )
-        im.push_style_color(Col.TEXT, BLUE)
-        clicked = im.selectable(
-            f"{'▼' if opened else '▶'} {tr(title)}##section_{key}", True, (width, 0.0)
-        )
-        im.pop_style_color()
+        now = im.collapsing_header(f"{tr(title)}##section_{key}", opened, width)
         self._item("section_" + key, tip)
-        if clicked:
-            self.open_sections[key] = opened = not opened
+        if now != opened:
+            self.open_sections[key] = now
             self._used("section_" + key)
-        return opened
+        return now
 
     def _grid(self, rows):
         """Rows of label/field cells: ``rows = [[(label, draw_field, field_width), ...], ...]`` (one or two cells per row).

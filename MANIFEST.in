@@ -4,7 +4,6 @@ include chisurf/models/fcs/*.yaml
 include chisurf/models/parse/*.yaml
 include chisurf/settings/*.yaml
 include chisurf/settings/constants/*.json
-include chisurf/gui/styles/*.css
 include chisurf/gui/i18n/*.ts chisurf/gui/i18n/*.qm
 include chisurf/plugins/spectra_viewer/*.db
 # The curated sample_management.db seed is MMFDB package data, not ChiSurf's.

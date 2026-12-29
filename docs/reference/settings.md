@@ -174,8 +174,9 @@ plot defaults. Many of these are read via `chisurf.settings.gui`.
   If true, quitting ChiSurf asks "Quit ChiSurf?" first.
 
 - **`style_sheet`**  
-  The active emtk style sheet: a `.css` file shipped with emtk, or one of the
-  emtk `.css` style sheets in the user styles folder. Written by
+  The theme or style sheet of the window (shipped `dark.css`): a `.css` file in the folder `styles`
+  of the settings folder, a theme of emtk, or a `.css` file shipped with emtk, looked for in this
+  order. Written by
   **Settings → Themes** and by the **Styles** page of the Settings window.
 
 - **`modal_blur`**  
@@ -186,7 +187,8 @@ plot defaults. Many of these are read via `chisurf.settings.gui`.
   Show the ribbon (shipped `true`); off leaves the menus.
 
 - **`theme`**  
-  Colour theme of the window, `dark` (shipped) or `light`.
+  Theme of the window when `style_sheet` is empty or cannot be read: `dark` (shipped), `light`,
+  `classic_dark` or `classic_light`.
 
 - **`fonts`**  
   Faces, sizes and magnification of the window, edited under **Settings → Fonts**; every key is described in

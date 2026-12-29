@@ -23,8 +23,6 @@ from chisurf.plugins.emtk_layout import path_line, tool_header, window_size
 from .controller import AccurateFretController
 from .view_model import AccurateFretViewModel
 
-WINDOW_BG = (30, 32, 38, 255)
-
 
 def _colour(value):
     text = str(value).lstrip("#")

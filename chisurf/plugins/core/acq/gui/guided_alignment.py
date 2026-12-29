@@ -30,6 +30,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.plot_ink import ink
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.core.acq.live.alignment.guided import KnobTask, Operator
 
 HERE = Path(__file__).resolve().parent
@@ -43,14 +44,7 @@ STEP_LABELS = {
     "detectors": "Detectors",
     "verify": "Result",
 }
-_GREEN, _RED, _AMBER, _GREY, _BLUE = (
-    (0.30, 0.80, 0.40, 1.0),
-    (0.92, 0.33, 0.28, 1.0),
-    (0.95, 0.70, 0.20, 1.0),
-    (0.60, 0.60, 0.62, 1.0),
-    (0.40, 0.65, 0.95, 1.0),
-)
-ADVICE_COLOUR = {"TURN": _BLUE, "BACK": _AMBER, "STOP": _GREEN, "OTHER KNOB?": _RED}
+ADVICE_STATUS = {"TURN": "note", "BACK": "warn", "STOP": "ok", "OTHER KNOB?": "error"}
 ADVICE_TEXT = {
     "TURN": "keep turning, slowly",
     "BACK": "worse: turn the other way",
@@ -245,7 +239,11 @@ class GuidedAlignmentPanel(ImApp):
     def _draw_steps(self, section, model, state, width) -> None:
         for i, s in enumerate(STEPS):
             st = model.status[s]
-            colour = {"ok": _GREEN, "fail": _RED, "running": _BLUE}.get(st, _GREY)
+            colour = {
+                "ok": STATUS["ok"],
+                "fail": STATUS["error"],
+                "running": STATUS["running"],
+            }.get(st, STATUS["info"])
             mark = {"ok": "✔", "fail": "✘", "running": "▶"}.get(st, "○")
             if i:
                 im.same_line()
@@ -254,7 +252,9 @@ class GuidedAlignmentPanel(ImApp):
             im.text_colored(colour, f"{mark} {tr(STEP_LABELS[s])}")
 
     def _draw_instruction(self, section, model, state, width) -> None:
-        colour = {"ok": _GREEN, "fail": _RED, "warn": _AMBER}.get(model.instruction_kind) or ink()
+        colour = {"ok": STATUS["ok"], "fail": STATUS["error"], "warn": STATUS["warn"]}.get(
+            model.instruction_kind
+        ) or ink()
         im.set_window_font_scale(1.6)
         im.push_style_color(im.Col.TEXT, colour)
         im.text_wrapped(model.instruction)
@@ -276,7 +276,7 @@ class GuidedAlignmentPanel(ImApp):
             max(0.0, min(1.0, m["percent"] / 100.0)), (width, 54.0), f"{m['percent']:.0f} %"
         )
         im.set_window_font_scale(2.0)
-        im.text_colored(ADVICE_COLOUR.get(adv, _GREY), tr(adv))
+        im.text_colored(STATUS[ADVICE_STATUS.get(adv, "info")], tr(adv))
         im.set_window_font_scale(1.0)
         im.same_line()
         im.text(tr(ADVICE_TEXT.get(adv, "")))
@@ -284,7 +284,9 @@ class GuidedAlignmentPanel(ImApp):
     def _draw_log(self, section, model, state, width) -> None:
         im.separator()
         for kind, text in model.log[-12:]:
-            colour = {"ok": _GREEN, "fail": _RED, "warn": _AMBER}.get(kind, _GREY)
+            colour = {"ok": STATUS["ok"], "fail": STATUS["error"], "warn": STATUS["warn"]}.get(
+                kind, STATUS["info"]
+            )
             im.text_colored(colour, text)
 
 

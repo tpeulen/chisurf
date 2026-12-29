@@ -27,7 +27,6 @@ from urllib.request import url2pathname
 
 import emtk.im as im
 from emtk import style as _style
-from emtk import theme as _theme
 from emtk.app import ImApp
 from emtk.dialog_window import DialogWindow
 from emtk.docking import DockManager, Region, Split
@@ -62,25 +61,6 @@ from .editor_preferences import (
 
 if TYPE_CHECKING:
     from chisurf.plugins.core.code_editor.rpc_server import EditorRpcServer
-
-#: The Qt host's background behind the editor (``gui/tool.py``); not drawn by emtk.
-WINDOW_BG = (24, 26, 32, 255)
-#: The editor's own dark chrome, pushed over the dark theme (``Col`` role, colour).
-DARK_CHROME = (
-    (Col.WINDOW_BG, (24, 26, 32, 255)),
-    (Col.FRAME_BG, (38, 41, 48, 255)),
-    (Col.FRAME_BG_HOVERED, (48, 52, 62, 255)),
-    (Col.FRAME_BG_ACTIVE, (35, 85, 140, 255)),
-    (Col.BUTTON, (44, 48, 56, 255)),
-    (Col.BUTTON_HOVERED, (55, 60, 72, 255)),
-    (Col.BUTTON_ACTIVE, (35, 85, 140, 255)),
-    (Col.HEADER, (44, 48, 56, 255)),
-    (Col.HEADER_HOVERED, (55, 60, 72, 255)),
-    (Col.TAB, (44, 48, 56, 255)),
-    (Col.TAB_SELECTED, (35, 85, 140, 255)),
-    (Col.BORDER, (55, 60, 72, 255)),
-    (Col.TEXT, (240, 240, 240, 255)),
-)
 
 # EMTK's default 8 pt chrome is too small for the editor's dense desktop
 # workspace. Keep text-zoom preferences relative to this readable baseline.
@@ -1573,24 +1553,6 @@ class CodeEditorGui:
         width = float(w or vp.size[0] or 1100.0)
         height = float(h or vp.size[1] or 720.0)
 
-        # Cohesive dark chrome (same palette family as the burst shell): the
-        # default gray reads as unfinished. Only on the dark
-        # theme: the light theme (emtk.theme) is the editor's look as it is.
-        pushed = 0
-        if not _theme.is_light():
-            for role, colour in DARK_CHROME:
-                im.push_style_color(role, colour)
-            pushed = len(DARK_CHROME)
-        # Frame rounding and padding stay at the emtk defaults: the pushed
-        # 4 px rounding turned every button into a rounded tile, and the
-        # editor's chrome should look like the rest of the application's.
-        try:
-            self._draw_themed(width, height)
-        finally:
-            for _ in range(pushed):
-                im.pop_style_color()
-
-    def _draw_themed(self, width: float, height: float) -> None:
         self.model.process_events()
         self.chat_model.process_events()
         if self.chat_gui.provider_settings is not None:

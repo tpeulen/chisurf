@@ -27,6 +27,7 @@ from chisurf.core.fluorescence.excitation import alex
 from chisurf.core.settings.path_utils import get_path
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.i18n import install
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.core.formats.staging import TTTR_FILE_FILTER
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
@@ -63,7 +64,6 @@ FIELDS = (
 )
 PERIOD_LIMITS = (1, 65536)
 SHIFT_LIMITS = (-1000000, 1000000)
-ERROR_COLOUR = (235, 100, 90, 255)
 #: The histogram's line (data colour).
 HISTOGRAM_COLOUR = (68, 136, 255, 255)
 
@@ -678,7 +678,7 @@ class AlexApp(TourTarget, ImApp):
             )
         if self.message:
             if self.message_is_error:
-                im.push_style_color(im.Col.TEXT, ERROR_COLOUR)
+                im.push_style_color(im.Col.TEXT, STATUS["error"])
             im.text_wrapped(self.message)
             if self.message_is_error:
                 im.pop_style_color(1)

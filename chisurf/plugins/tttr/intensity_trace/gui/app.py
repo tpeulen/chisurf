@@ -454,13 +454,9 @@ class IntensityTraceApp(ImApp):
             if i:
                 im.same_line()
             selected = tab == self.tab
-            if selected:
-                im.push_style_color(im.Col.BUTTON, im.get_style().color(im.Col.TAB_SELECTED))
-            if im.button(tab):
+            if im.button(tab, role="primary" if selected else None):
                 self.tab = tab
                 self._used(f"tab_{tab}")
-            if selected:
-                im.pop_style_color(1)
             im.set_item_tooltip(
                 {
                     "Processing": "Time window, detector selection and histogram settings.",

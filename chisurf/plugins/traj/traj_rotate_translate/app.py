@@ -14,13 +14,13 @@ import numpy as np
 from emtk import im
 from emtk.i18n import tr
 
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import NUMBER_WIDTH, icon_label
 from chisurf.plugins.traj.emtk_tool import SaveAction, TrajToolApp, topology_field, trajectory_field
 
 from .view_model import RotateTranslateViewModel
 
 HERE = pathlib.Path(__file__).parent
-WARNING = (1.0, 0.75, 0.3, 1.0)
 CELL_WIDTH = NUMBER_WIDTH  # one matrix / translation cell lines up with the stride field below it
 
 MATRIX_TIP = (
@@ -137,7 +137,7 @@ class RotateTranslateApp(TrajToolApp):
         )
         problem = rotation_problem(self.model.rotation_matrix)
         if problem:
-            im.text_colored(WARNING, problem)
+            im.text_colored(STATUS["warn"], problem)
 
     def export_settings(self) -> dict:
         settings = super().export_settings()

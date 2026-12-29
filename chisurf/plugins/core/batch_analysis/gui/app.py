@@ -22,6 +22,7 @@ from emtk.file_dialog import FileDialog
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import button_row, icon_label, tool_header, window_size
 from chisurf.plugins.emtk_wizard import draw_steps
 
@@ -32,7 +33,6 @@ install_translations()
 
 HERE = Path(__file__).parent
 #: Colours that carry the outcome of a run (green: it worked, red: it did not).
-_OK, _FAILED = (0.18, 0.62, 0.22, 1.0), (0.85, 0.2, 0.2, 1.0)
 _CSV = [("CSV files (*.csv)", ["*.csv"]), ("All files (*)", ["*"])]
 
 
@@ -192,7 +192,7 @@ class BatchAnalysisApp(ImApp):
 
     def _draw_run_message(self, section: dict, model: Any, state: FormState, width: float) -> None:
         if model.message:
-            im.text_colored(_OK if model.message_ok else _FAILED, model.message)
+            im.text_colored(STATUS["ok"] if model.message_ok else STATUS["error"], model.message)
         elif model.step_id == "results" and model._results is None:
             im.text_wrapped(model.results_text)
         for line in model.outputs:

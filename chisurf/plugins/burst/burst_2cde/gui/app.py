@@ -41,13 +41,10 @@ from chisurf.plugins.emtk_layout import (
 
 from .view_model import TwoCdeViewModel
 
-__all__ = ["BurstTwoCdeApp", "BurstTwoCdeGui", "WINDOW_BG", "receive_bursts"]
+__all__ = ["BurstTwoCdeApp", "BurstTwoCdeGui", "receive_bursts"]
 
 PLUGIN = Path(__file__).resolve().parents[1]
 
-WINDOW_BG = (30, 32, 38, 255)
-ACCENT_BLUE = (31, 119, 180, 255)
-ACCENT_GRAY = (158, 158, 158, 255)
 #: the choices of the form: value -> what the user reads
 VARIANTS = {"fret": "FRET-2CDE", "alex": "ALEX-2CDE"}
 KERNELS = {"laplace": "Laplace", "gaussian": "Gaussian"}

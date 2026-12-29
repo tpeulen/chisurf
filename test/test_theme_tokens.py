@@ -3,11 +3,10 @@
 The light theme (Settings ▸ Light theme, :mod:`emtk.theme`) only reaches what reads the
 palette. A literal colour handed to ``im.text_colored`` or ``im.push_style_color`` stays
 the colour it was picked for: light-blue captions vanish on a light window, a dark field
-stays dark. So this file fails when shipped emtk code passes a colour tuple literal to either.
-Name a theme colour instead: ``emtk.style.TEXT_DANGER`` / ``TEXT_WARNING`` / ``TEXT_TIP`` /
-``TEXT_NOTE`` / ``HEADING_1..4`` / ``CODE_BG`` ..., or a button ``role``. Chrome a window
-keeps on purpose for the dark theme only is a named constant pushed under
-``not emtk.theme.is_light()`` (the code editor's ``DARK_CHROME``).
+stays dark. So this file fails when shipped emtk code passes a colour tuple literal, or a module
+constant that is one, to either. Name a theme colour instead: ``emtk.style.TEXT_DANGER`` /
+``TEXT_WARNING`` / ``TEXT_TIP`` / ``TEXT_NOTE`` / ``HEADING_1..4`` / ``CODE_BG`` ..., a status
+(:data:`chisurf.emtk.status_colours.STATUS`), or a button ``role``.
 
 It also checks that the theme choice round-trips through ``gui.theme`` and that the
 shell's Settings menu offers it.
@@ -36,12 +35,40 @@ def _literal_colour(node: ast.AST) -> bool:
     )
 
 
+def _colour_constants(tree: ast.Module) -> set[str]:
+    """The module's constants that are a colour tuple, or a table of them."""
+    names = set()
+    for node in tree.body:
+        if not isinstance(node, ast.Assign):
+            continue
+        for target in node.targets:
+            if isinstance(target, ast.Name):
+                values = node.value.values if isinstance(node.value, ast.Dict) else [node.value]
+                if values and all(_literal_colour(value) for value in values):
+                    names.add(target.id)
+            elif isinstance(target, ast.Tuple) and isinstance(node.value, ast.Tuple):
+                for name, value in zip(target.elts, node.value.elts):
+                    if isinstance(name, ast.Name) and _literal_colour(value):
+                        names.add(name.id)
+    return names
+
+
+def _constant_name(node: ast.AST) -> str | None:
+    """The name behind ``NAME``, ``NAME[key]`` and ``NAME.get(key)``."""
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        node = node.func.value if node.func.attr == "get" else node
+    if isinstance(node, ast.Subscript):
+        node = node.value
+    return node.id if isinstance(node, ast.Name) else None
+
+
 def literal_colour_findings(path: pathlib.Path, root: pathlib.Path = _ROOT) -> list[str]:
     """``text_colored((r, g, b), …)`` / ``push_style_color(Col.X, (r, g, b))`` calls in *path*."""
     try:
         tree = ast.parse(path.read_text(encoding="utf-8"))
     except (SyntaxError, UnicodeDecodeError):
         return []
+    constants = _colour_constants(tree)
     found = []
     for node in ast.walk(tree):
         if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
@@ -55,7 +82,10 @@ def literal_colour_findings(path: pathlib.Path, root: pathlib.Path = _ROOT) -> l
         )
         # a conditional between two literals is still a literal
         candidates = [colour.body, colour.orelse] if isinstance(colour, ast.IfExp) else [colour]
-        if any(c is not None and _literal_colour(c) for c in candidates):
+        if any(
+            c is not None and (_literal_colour(c) or _constant_name(c) in constants)
+            for c in candidates
+        ):
             found.append(f"{path.relative_to(root)}:{node.lineno}: {ast.unparse(node)[:90]}")
     return found
 
@@ -238,6 +268,10 @@ def test_the_draw_scans_see_fills_and_surface_constants(tmp_path, source, draws,
     "source, expected",
     [
         ("im.text_colored((200, 210, 230, 255), 'x')", 1),
+        ("ERROR = (230, 90, 90, 255)\nim.text_colored(ERROR, 'x')", 1),
+        ("_OK, _BAD = (0, 1, 0, 1), (1, 0, 0, 1)\nim.text_colored(_OK if ok else _BAD, 'x')", 1),
+        ("LEVEL = {'ok': (0, 1, 0, 1)}\nim.text_colored(LEVEL['ok'], 'x')", 1),
+        ("im.text_colored(STATUS['ok'], 'x')", 0),
         ("im.push_style_color(Col.TEXT, (0.9, 0.4, 0.4, 1.0))", 1),
         ("im.text_colored(A if ok else (1, 2, 3), 'x')", 1),
         ("im.text_colored(style.TEXT_DANGER, 'x')", 0),
@@ -344,4 +378,4 @@ def test_a_node_graph_follows_a_theme_switch_with_its_host_colours(settings_dir)
     colours = control.editor.style.colors
     assert colours[nodes.Col.GRID_BACKGROUND] == tuple(theme.LIGHT["PLOT_BG"])
     assert colours[nodes.Col.GRID_LINE][:3] == theme.LIGHT["TEXT"][:3] != dark_line[:3]
-    assert colours[nodes.Col.NODE_BACKGROUND] == nodes._LIGHT[nodes.Col.NODE_BACKGROUND]
+    assert colours[nodes.Col.NODE_BACKGROUND] == tuple(theme.LIGHT["WINDOW_BG"])

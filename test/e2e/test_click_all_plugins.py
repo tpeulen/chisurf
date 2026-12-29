@@ -1390,8 +1390,9 @@ def drawn_target_rect(driver, tour, recorder, target, result):
     """Find the awaited target's rectangle, visiting tabs the way a user would to reach it.
 
     A guide step may point at a control on a tab other than the one the click sweep
-    ended on. The tour does not switch tabs for the user, so the harness clicks each
-    visible tab header in turn (real clicks) until the target is drawn.
+    ended on. The tour looks behind the dock tabs by itself, within a few frames; where it finds
+    nothing, the harness clicks each visible tab header in turn (real clicks) until the target is
+    drawn.
 
     Returns
     -------
@@ -1404,11 +1405,13 @@ def drawn_target_rect(driver, tour, recorder, target, result):
         try:
             return driver.rect(target)
         except LookupError:
-            return tour.get_target_rect(target) if callable(tour.get_target_rect) else None
+            return tour.target_rect()  # not a place from before this step: a tab may cover it
 
-    rect = lookup()
-    if rect is not None:
-        return rect
+    for _ in range(24):
+        rect = lookup()
+        if rect is not None:
+            return rect
+        driver.frame()
     recorder.rows.clear()
     driver.frame()
     tabs = [

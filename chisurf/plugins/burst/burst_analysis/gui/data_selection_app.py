@@ -35,6 +35,7 @@ from emtk.widgets.view_spec import load_view_spec
 from chisurf.emtk.dataset_picker import no_database
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.plot_ink import ink
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.burst.workspace_io import NamedWorkspaceInput
 from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 from chisurf.plugins.emtk_layout import action_caption, action_tooltip, button_row
@@ -53,9 +54,6 @@ def shown_file_name(path: Path, peers) -> str:
         return f"{path.parent.name}/{name}"
     return name
 
-
-#: The background a host paints before the first frame.
-WINDOW_BG = (30, 32, 38, 255)
 
 #: MMFDB kinds the database picker offers for raw data.
 MMFDB_KINDS = ("raw_data", "raw_measurement", "external_reference")
@@ -557,9 +555,6 @@ def _number_columns() -> dict[str, tuple[str, str]]:
     walk(json.loads((HERE / "data_selection.view.json").read_text(encoding="utf-8")))
     return found
 
-
-#: The colour of the step's warning line (missing calibration files).
-WARNING_COLOUR = (240, 190, 80, 255)
 
 #: Said under the table while no setup gives the per-colour rows.
 NO_SETUP_HINT = "Choose a detector setup for the IRF and reference-dye rows."
@@ -1619,7 +1614,7 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         if warning:
             from emtk.im_core import Col
 
-            im.push_style_color(Col.TEXT, WARNING_COLOUR)
+            im.push_style_color(Col.TEXT, STATUS["warn"])
             im.text("⚠ " + warning)
             im.pop_style_color()
             im.set_item_tooltip(self.fallback_detail())
@@ -1895,7 +1890,6 @@ def make_app(**kwargs) -> BurstDataSelectionApp:
 __all__ = [
     "BurstDataSelectionApp",
     "BurstDataSelectionModel",
-    "WINDOW_BG",
     "expand_paths",
     "import_raw_file",
     "make_app",

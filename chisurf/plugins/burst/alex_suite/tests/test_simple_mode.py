@@ -38,6 +38,24 @@ def test_simple_is_files_and_results(hub):
     assert hub.selected in ("data", "results")
 
 
+def test_finish_is_offered_at_the_end_and_asks_before_it_closes(hub, monkeypatch):
+    """Bursts alone offered Finish, and pressing it looked for a lifetime fit the suite does not have."""
+    asked = []
+    monkeypatch.setattr(
+        hub.dialogs, "confirm", lambda title, text, on_answer: asked.append((text, on_answer))
+    )
+    hub.context.burst_folder = "bursts"
+    assert not hub.show_finish()
+    monkeypatch.setattr(hub, "step_done", lambda role: role == "cleanup")
+    assert hub.show_finish()
+    hub.finish()
+    Driver(hub, (1200, 800)).draw(3)
+    text, answer = asked[0]
+    assert "ALEX Suite" in text and not hub.close_requested
+    answer(True)
+    assert hub.close_requested
+
+
 def test_dropping_the_demo_runs_everything_with_no_input(hub):
     from chisurf.plugins.burst.alex_suite.api import auto
 

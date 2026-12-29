@@ -40,6 +40,7 @@ from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.plot_ink import ink, readable
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.core.acq.gui.power_controls import AveragePowerMixin
 from chisurf.plugins.core.acq.gui.record_alignment import AlignmentMixin
 from chisurf.plugins.core.acq.gui.record_calibration import CalibrationMixin
@@ -3012,16 +3013,10 @@ def _status_colour(model) -> tuple | None:
     session = getattr(model, "session", None)
     paused = getattr(session, "_pause_requested", None)
     if getattr(model, "test_mode", False) or (paused is not None and paused.is_set()):
-        return _LIGHT_COLOURS["amber"]
-    return _LIGHT_COLOURS["red"]
+        return STATUS["amber"]
+    return STATUS["red"]
 
 
-_LIGHT_COLOURS = {
-    "green": (0.25, 0.78, 0.35, 1.0),
-    "amber": (1.0, 0.72, 0.15, 1.0),
-    "red": (0.95, 0.32, 0.27, 1.0),
-    "grey": (0.55, 0.55, 0.55, 1.0),
-}
 _OVERALL = {
     "green": "Quality: good — continue",
     "amber": "Quality: usable — see the amber notes",
@@ -3046,24 +3041,24 @@ def _draw_qc(qc: dict | None, *, summary_only: bool = False, warnings_only: bool
             if check.get("action"):
                 detail += "\n\n" + str(check["action"])
             _short_line(
-                f"{check['name']}: {check.get('value', '')}", detail, _LIGHT_COLOURS[check["light"]]
+                f"{check['name']}: {check.get('value', '')}", detail, STATUS[check["light"]]
             )
         return
     if not qc or not qc.get("ready"):
-        im.text_colored(_LIGHT_COLOURS["grey"], "●")
+        im.text_colored(STATUS["grey"], "●")
         im.same_line()
         im.text(tr("Quality: no verdict yet"))
         im.set_item_tooltip((qc or {}).get("why", "") or tr("Not enough bursts yet."))
         return
     level = qc["level"]
-    im.text_colored(_LIGHT_COLOURS[level], "●")
+    im.text_colored(STATUS[level], "●")
     im.same_line()
     im.text(tr(_OVERALL[level]).split(" — ")[0])
     im.set_item_tooltip(tr(_OVERALL[level]))
     if summary_only:
         return
     for check in qc["checks"]:
-        im.text_colored(_LIGHT_COLOURS.get(check["light"], _LIGHT_COLOURS["grey"]), "●")
+        im.text_colored(STATUS.get(check["light"], STATUS["grey"]), "●")
         im.same_line()
         im.text_wrapped(f"{check['name']}: {check['value']}")
         tip = check["detail"] + (f"\n\n→ {check['action']}" if check.get("action") else "")
@@ -3872,18 +3867,18 @@ class RecordApp(ImApp):
         records = qc.history.records()
         out_of_bounds, reason = qc.check_quality_bounds()
         if out_of_bounds:
-            _short_line(f"● {tr('Call for maintenance')}: {reason}", reason, _LIGHT_COLOURS["red"])
+            _short_line(f"● {tr('Call for maintenance')}: {reason}", reason, STATUS["red"])
         elif records:
             _short_line(
                 f"● {tr('Setup within its reference')} ({len(records)} {tr('references')})",
                 tr("Each dye's latest reference against its own history."),
-                _LIGHT_COLOURS["green"],
+                STATUS["green"],
             )
         else:
             _short_line(
                 f"○ {tr('No reference yet')}",
                 tr("Measure a reference dye (FCS), then Save reference under New reference."),
-                _LIGHT_COLOURS["grey"],
+                STATUS["grey"],
             )
         if qc.simulated:
             im.same_line()
@@ -4483,7 +4478,7 @@ class RecordApp(ImApp):
                 im.same_line()
             connected = model.device is not None or model.source_kind != "device"
             im.align_text_to_frame_padding()
-            im.text_colored(_LIGHT_COLOURS["green" if connected else "red"], "●")
+            im.text_colored(STATUS["green" if connected else "red"], "●")
             im.set_item_tooltip(
                 (model.device_text if model.source_kind == "device" else tr("Simulated source"))
                 or tr("No device connected.")
@@ -4594,7 +4589,7 @@ class RecordApp(ImApp):
         detail = model.laser_detail or (
             tr("Sepia II is not available: {why}").format(why=reason) if reason else ""
         )
-        _short_line(f"● {model.laser_text}", detail, _LIGHT_COLOURS[model.laser_light()])
+        _short_line(f"● {model.laser_text}", detail, STATUS[model.laser_light()])
         state.rects["laser_status"] = (*top, width, 20.0)
 
     def _draw_laser_rate(self, section, model: RecordModel, state: FormState, width: float):
@@ -4740,7 +4735,7 @@ class RecordApp(ImApp):
             return
         top = im.get_cursor_screen_pos()
         if snap.get("live_analysis_dropped") or getattr(model.session, "_burst_overload", False):
-            im.push_style_color(im.Col.TEXT, _LIGHT_COLOURS["amber"])
+            im.push_style_color(im.Col.TEXT, STATUS["amber"])
             im.text(
                 f"⚠ {tr('Live burst analysis not possible for part of the run — it skipped photons and continues; raw photons are intact.')}"
             )
@@ -4761,7 +4756,7 @@ class RecordApp(ImApp):
                     "The live analysis restarted on the new burst search with the next photons. "
                     "The recording is complete; analyse it again for the whole run."
                 ),
-                _LIGHT_COLOURS["amber"],
+                STATUS["amber"],
             )
         hists = snap.get("histograms") or {}
         if hists and model.plot_choice not in hists:
@@ -4913,7 +4908,7 @@ class RecordApp(ImApp):
                     "count rates are scaled back. The recording has every photon. A longer "
                     "shortest lag (Settings: Correlation) makes it cheaper."
                 ),
-                _LIGHT_COLOURS["amber"],
+                STATUS["amber"],
             )
         if snap.get("correlation_gaps"):
             _short_line(
@@ -4923,12 +4918,12 @@ class RecordApp(ImApp):
                     "cannot keep up, batches go uncorrelated. Fewer correlations or a longer "
                     "shortest lag (Settings: Correlation) make it cheaper."
                 ),
-                _LIGHT_COLOURS["amber"],
+                STATUS["amber"],
             )
         if snap.get("correlator_throttled") or getattr(
             model.session, "_correlator_throttled", False
         ):
-            im.push_style_color(im.Col.TEXT, _LIGHT_COLOURS["amber"])
+            im.push_style_color(im.Col.TEXT, STATUS["amber"])
             im.text(
                 f"⚠ {tr('Live correlator throttled — analysis budget protected. Recorded photons are intact.')}"
             )
@@ -5479,7 +5474,7 @@ class RecordApp(ImApp):
                     dropped=snap.get("dropped", 0),
                     queued=snap.get("queued", 0),
                 ),
-                _LIGHT_COLOURS["green" if healthy else "red"],
+                STATUS["green" if healthy else "red"],
             )
             if snap.get("source_error"):
                 im.set_item_tooltip(str(snap["source_error"]))

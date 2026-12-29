@@ -27,6 +27,7 @@ import numpy as np
 from emtk import im
 from emtk.i18n import tr
 
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.core.acq.gui.record_host import RecordHost
 
 #: the running mean's span (s)
@@ -37,8 +38,6 @@ HISTORY_S = 30.0
 POLL_S = 0.05
 #: the view's frame interval (s): 30 per second
 FRAME_S = 1.0 / 30.0
-
-_GREEN, _RED, _GREY = (0.30, 0.85, 0.40, 1.0), (0.95, 0.35, 0.30, 1.0), (0.6, 0.6, 0.6, 1.0)
 
 
 class AlignmentSound:
@@ -283,7 +282,7 @@ def draw_alignment(app, model, box) -> None:
         if pin and mean is not None:
             d = (mean / pin - 1.0) * 100.0
             im.same_line(spacing=24.0)
-            im.text_colored(_GREEN if d >= 0 else _RED, f"{d:+6.1f} %")
+            im.text_colored(STATUS["ok"] if d >= 0 else STATUS["error"], f"{d:+6.1f} %")
             im.same_line(spacing=12.0)
             im.text_disabled(tr("of") + f" {_rate(pin)}")
         im.pop_font_scale()

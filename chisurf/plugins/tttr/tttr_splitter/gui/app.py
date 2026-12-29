@@ -27,7 +27,6 @@ from chisurf.plugins.emtk_layout import captioned, path_line, tool_header
 if TYPE_CHECKING:
     from .controller import SplitterController
 
-WINDOW_BG = (30, 32, 38, 255)
 #: The smallest chunk the Qt spin box allowed (``splitter.view.json`` ``minimum``), in thousands of photons.
 MIN_PHOTONS_PER_FILE_K = 100
 
@@ -369,4 +368,4 @@ class SplitterApp(ImApp):
         self.splitter_gui.draw()
 
 
-__all__ = ["SplitterApp", "WINDOW_BG"]
+__all__ = ["SplitterApp"]

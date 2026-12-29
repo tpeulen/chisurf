@@ -26,13 +26,13 @@ from chisurf.plugins.emtk_layout import (
 
 class StyleManagerModel:
     def __init__(self, styles_dir=None, package_dir=None):
-        import chisurf
+        from emtk import styles as emtk_styles
+
         from chisurf.core.settings import get_path
 
         self.styles_dir = pathlib.Path(styles_dir or get_path("settings") / "styles")
-        self.package_dir = pathlib.Path(
-            package_dir or pathlib.Path(chisurf.__file__).parent / "gui" / "styles"
-        )
+        #: Where the shipped sheets lie: emtk's.
+        self.package_dir = pathlib.Path(package_dir or pathlib.Path(emtk_styles.__file__).parent)
         self.styles_dir.mkdir(parents=True, exist_ok=True)
         self.editor = TextEditor()
         self._configure_default_editor()
@@ -102,18 +102,7 @@ class StyleManagerModel:
         self.files = sorted(css_files, key=lambda p: p.name)
 
     def copy_defaults(self):
-        sources = list(self.package_dir.glob("*.css"))
-        if not sources:
-            try:
-                from emtk import styles as emtk_styles
-
-                for name in emtk_styles.available_stylesheets():
-                    p = emtk_styles.get_stylesheet_path(name)
-                    if p is not None and p.is_file():
-                        sources.append(p)
-            except Exception:
-                pass
-        for source in sources:
+        for source in sorted(self.package_dir.glob("*.css")):
             destination = self.styles_dir / source.name
             if not destination.exists():
                 try:

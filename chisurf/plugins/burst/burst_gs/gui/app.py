@@ -40,7 +40,6 @@ from chisurf.plugins.emtk_layout import (
     window_size,
 )
 
-WINDOW_BG = (30, 32, 38, 255)
 PLUGIN = Path(__file__).resolve().parents[1]
 
 

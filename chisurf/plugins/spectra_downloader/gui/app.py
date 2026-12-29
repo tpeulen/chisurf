@@ -20,6 +20,7 @@ from emtk.app import ImApp
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
     begin_with_margin,
@@ -40,7 +41,6 @@ SPECTRUM_COLOURS = {
     "absorption": (0, 100, 200, 255),
     "transmission": (0, 150, 0, 255),
 }
-ERROR_COLOUR = (235, 100, 90, 255)
 HEADER = 0.0
 
 
@@ -487,7 +487,7 @@ class SpectraApp(TourTarget, ImApp):
     def draw_session(self, section, model, state, width):
         ok, text = self.session or (True, "")
         if not ok:
-            im.push_style_color(im.Col.TEXT, ERROR_COLOUR)
+            im.push_style_color(im.Col.TEXT, STATUS["error"])
         im.text_wrapped(tr(text) if text in TOOLTIPS else text)
         if not ok:
             im.pop_style_color(1)
@@ -586,7 +586,7 @@ class SpectraApp(TourTarget, ImApp):
         if self.message:
             im.separator()
             if self.message_is_error:
-                im.push_style_color(im.Col.TEXT, ERROR_COLOUR)
+                im.push_style_color(im.Col.TEXT, STATUS["error"])
             im.text_wrapped(self.message)
             if self.message_is_error:
                 im.pop_style_color(1)

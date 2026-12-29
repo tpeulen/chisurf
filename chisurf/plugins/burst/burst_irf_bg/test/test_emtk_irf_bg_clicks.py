@@ -355,7 +355,7 @@ def test_the_channel_definition_button_opens_the_editor_and_a_typed_routing_reac
     assert "TTTR Reading Routine:" not in draw(app).strings
     open_editor(app)
     strings = draw(app).strings
-    assert {"Channels", "G|G", "R|G", "▼ Detectors"} <= set(strings)
+    assert {"Channels", "G|G", "R|G", "Detectors"} <= set(strings)
     # the gates column, under its full or narrow-host header
     assert set(ChannelDefinitionWidget.DETECTOR_TITLES["ranges"]) & set(strings)
     type_into_cell(app, "G|G", "chs", "5")

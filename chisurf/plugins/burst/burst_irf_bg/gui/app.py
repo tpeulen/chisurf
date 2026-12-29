@@ -30,6 +30,7 @@ from emtk.view_form import FormState, draw_sections
 from emtk.widgets.view_spec import load_view_spec
 
 from chisurf.core.support.messages import error_line
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
     button_row,
@@ -45,14 +46,11 @@ from .view_model import IrfBackgroundViewModel
 if TYPE_CHECKING:
     from .controller import IrfBackgroundController
 
-__all__ = ["BurstIrfBackgroundApp", "BurstIrfBackgroundGui", "WINDOW_BG"]
+__all__ = ["BurstIrfBackgroundApp", "BurstIrfBackgroundGui"]
 
 logger = logging.getLogger(__name__)
 
-WINDOW_BG = (30, 32, 38, 255)
 ACCENT_BLUE = (31, 119, 180, 255)
-ACCENT_GRAY = (158, 158, 158, 255)
-ACCENT_RED = (214, 39, 40, 255)
 REGION_FILL = (46, 117, 182, 60)
 REGION_BORDER = (90, 160, 240, 255)
 
@@ -219,7 +217,7 @@ class BurstIrfBackgroundGui:
             target = copy.copy(self.model)
             target._observers = []
         im.begin_disabled(running)
-        im.text_colored(ACCENT_BLUE, "Burst Search & Baseline")
+        im.separator_text("Burst Search & Baseline")
         if not self.labels.ready:
             self.labels.measure([f["label"] for f in labelled(list(self._fields.values()))])
             self.labels.pad(list(self._fields.values()))
@@ -318,7 +316,7 @@ class BurstIrfBackgroundGui:
             controller.draw_status()
 
         im.spacing()
-        im.text_colored(ACCENT_GRAY, f"Files loaded: {len(self.model.files)}")
+        im.text_colored(STATUS["info"], f"Files loaded: {len(self.model.files)}")
         im.spacing()
         # The tool's own line (the extraction result); the controller's messages are drawn
         # with the inputs -- showing them here too doubled every one.

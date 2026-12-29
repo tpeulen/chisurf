@@ -32,6 +32,7 @@ from emtk.im_core import get_current_context
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.core.support.messages import error_line
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import button_row, shorten_middle, tool_header, window_size
 
 from ..view_model import BackgroundViewModel
@@ -39,14 +40,11 @@ from ..view_model import BackgroundViewModel
 if TYPE_CHECKING:
     from .controller import BackgroundController
 
-__all__ = ["BurstBackgroundApp", "BurstBackgroundGui", "WINDOW_BG"]
+__all__ = ["BurstBackgroundApp", "BurstBackgroundGui"]
 
 logger = logging.getLogger(__name__)
 
-WINDOW_BG = (30, 32, 38, 255)
 ACCENT_BLUE = (31, 119, 180, 255)
-ACCENT_GRAY = (158, 158, 158, 255)
-ACCENT_RED = (214, 39, 40, 255)
 #: The fit region: a blue wash and rim, visible on the dark and the light plot (emtk.theme).
 REGION_FILL = (46, 117, 182, 50)
 REGION_BORDER = (90, 160, 240, 255)
@@ -226,7 +224,7 @@ class BurstBackgroundGui:
         if self.controller is not None:
             self.controller.draw_inputs(remember=self.remember, track=self.track)
         im.begin_disabled(self.controller is not None and self.controller.running)
-        im.text_colored(ACCENT_BLUE, tr("Fit Settings"))
+        im.separator_text(tr("Fit Settings"))
 
         # Fit from / to (ms): spin fields -- typed or stepped, commits on Enter
         draw_sections(BACKGROUND_SECTIONS, self.model, self.param_form)
@@ -283,7 +281,7 @@ class BurstBackgroundGui:
             self.controller.stop()
 
         im.spacing()
-        im.text_colored(ACCENT_GRAY, f"Files loaded: {len(self.model.files)}")
+        im.text_colored(STATUS["info"], f"Files loaded: {len(self.model.files)}")
         im.spacing()
         im.text_wrapped(self.model.status)
 

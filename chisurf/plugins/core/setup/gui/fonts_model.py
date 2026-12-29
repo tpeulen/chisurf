@@ -63,7 +63,7 @@ class FontSettingsModel:
 
     # -- choices --------------------------------------------------------------------- #
     def families(self) -> list:
-        """Every installed family, after the generics (``monospace`` = the built-in face)."""
+        """Every installed family, after the generics (``theme`` = the face of the theme)."""
         return list(fonts.system_families())
 
     def mono_families(self) -> list:
@@ -72,7 +72,7 @@ class FontSettingsModel:
 
     def math_families(self) -> list:
         """``auto`` (the first installed STIX/Times face) and every installed family."""
-        return ["auto", *[f for f in fonts.system_families() if f != "monospace"]]
+        return ["auto", *[f for f in fonts.system_families() if f not in ("theme", "monospace")]]
 
     def oversample_choices(self) -> list:
         """``(value, label)`` pairs of the glyph raster scale, with what each means."""

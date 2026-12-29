@@ -606,12 +606,8 @@ class SpotFinderApp(ImApp):
             if index:
                 im.same_line()
             selected = self.table_view == index
-            if selected:
-                im.push_style_color(Col.BUTTON, im.get_style().color(Col.TAB_SELECTED))
-            if im.button(label):
+            if im.button(label, role="primary" if selected else None):
                 self.table_view = index
-            if selected:
-                im.pop_style_color(1)
             im.set_item_tooltip(
                 "Review all input outcomes."
                 if index == 0

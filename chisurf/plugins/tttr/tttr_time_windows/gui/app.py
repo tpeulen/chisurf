@@ -36,10 +36,8 @@ from chisurf.plugins.emtk_layout import (
 if TYPE_CHECKING:
     from .controller import TimeWindowController
 
-WINDOW_BG = (30, 32, 38, 255)
 #: More boundaries than this are not drawn (they would only cover the trace).
 MAX_BOUNDARY_LINES = 300
-ACCENT_RED = (214, 80, 80, 255)
 #: A window boundary: mid grey, visible on the dark and the light plot (emtk.theme).
 BOUNDARY_COLOUR = (140, 140, 150, 200)
 
@@ -371,4 +369,4 @@ class TimeWindowApp(ImApp):
         self.time_window_gui.draw()
 
 
-__all__ = ["TimeWindowApp", "WINDOW_BG"]
+__all__ = ["TimeWindowApp"]

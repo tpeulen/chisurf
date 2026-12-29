@@ -33,6 +33,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.core.support.messages import short_paths
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import (
     NUMBER_WIDTH,
     LabelColumn,
@@ -45,7 +46,6 @@ from chisurf.plugins.emtk_layout import (
     window_size,
 )
 
-ERROR = (1.0, 0.45, 0.45, 1.0)
 LOG_KEY = "log"
 #: The log shows this many lines before it scrolls; the window below it stays empty rather than all log.
 LOG_LINES = 9
@@ -544,7 +544,7 @@ class TrajToolApp(TourTarget, ImApp):
             im.same_line()
             im.text_disabled("Working…" + self.progress_text())
         if self.status:
-            im.text_colored(ERROR, self.status)
+            im.text_colored(STATUS["error"], self.status)
         elif self.notice:
             im.text_wrapped(self.notice)
 

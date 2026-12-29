@@ -11,16 +11,12 @@ import numpy as np
 from emtk import im
 from emtk import implot as ip
 
+from chisurf.emtk.status_colours import STATUS
+
 from ..qc import BAD, INFO, OK, WARN
 
 #: Smallest plot height: below it a window scrolls instead of squeezing the plot.
 MIN_PLOT_H = 220.0
-LEVEL_COLOUR = {
-    OK: (0.40, 0.80, 0.45, 1.0),
-    WARN: (0.95, 0.75, 0.25, 1.0),
-    BAD: (0.95, 0.35, 0.30, 1.0),
-    INFO: (0.60, 0.60, 0.60, 1.0),
-}
 #: The time-trace window shows this many seconds at a time.
 TRACE_SPAN_S = 10.0
 
@@ -122,7 +118,7 @@ def empty(text: str) -> None:
 
 def draw_quality(s, p) -> None:
     q = s.qc
-    im.text_colored(LEVEL_COLOUR[q.level], f"Overall: {q.level.upper()}")
+    im.text_colored(STATUS[q.level], f"Overall: {q.level.upper()}")
     im.same_line()
     e = s.exp
     im.text_disabled(
@@ -137,7 +133,7 @@ def draw_quality(s, p) -> None:
             for c in rows:
                 im.table_next_row()
                 im.table_next_column()
-                im.text_colored(LEVEL_COLOUR[c.level], c.level.upper())
+                im.text_colored(STATUS[c.level], c.level.upper())
                 im.table_next_column()
                 im.text(c.name)
                 im.set_item_tooltip(c.detail)

@@ -36,7 +36,6 @@ from chisurf.plugins.emtk_layout import (
 if TYPE_CHECKING:
     from .controller import CountRateController
 
-WINDOW_BG = (30, 32, 38, 255)
 
 #: The results table, declared: one row per channel with rate, spread, photons and time.
 RESULTS_TABLE = {
@@ -474,4 +473,4 @@ class CountRateApp(ImApp):
         self.count_rate_gui.draw()
 
 
-__all__ = ["CountRateApp", "WINDOW_BG"]
+__all__ = ["CountRateApp"]

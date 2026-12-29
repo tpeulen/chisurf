@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import logging
 import pathlib
 import shutil
@@ -258,50 +259,85 @@ def copy_settings_to_user_folder():
     copy_styles_to_user_folder()
 
 
-def copy_styles_to_user_folder():
-    """Copies all style files from the gui/styles directory to the user folder,
-    updating existing files if their content differs from the package version.
+#: SHA-256 of the style sheets earlier versions put into the user's folder. A file that is one of
+#: them was never edited and is replaced; from now on :data:`SHIPPED_STYLES` remembers them.
+FORMER_STYLES = frozenset(
+    {
+        "a474c5d5d631a0ca3526c83a7f0566f997ba323bd500cfb3cb333149bbc97b56",  # dark.css
+        "d494982aa27f0a4224d73a91168745055c3159d6cde10e4191fdcbf39a9dd34e",  # dark.css
+        "ed9ada5189e2dc1cf7c57907fa7fdd613a42ababf0c1254e9bf412ed4f9b5d67",  # dark.css
+        "f4dbef68791f169c3b2c2090a314d1ae5098b235d6dc5c61e1ce88472a1dfa2d",  # dark.css
+        "9dc227230b1bd8e858905fcf28257ecc516a88b803a332da4a1c00f967089ce3",  # dark_blue.css
+        "5e56371e835a8263850e4da73ce8adecb520485cc8feabf297bb2e55c80b259e",  # dark_green.css
+        "c276a70913b15c072a389e9cd5dc61a823f97c77f121a46836b00fc67ce36e8a",  # dark_orange.css
+        "f3b913da769dfd5301aa101541443972e49d99514ec818f4c785b3cc8baaea23",  # dark_violet.css
+        "527b6d4ccb7d26ed8b3b9cbab444f2d4f7553ddc10947d5f6cbd491d0a01c3e4",  # light.css
+        "ba5f900bc51c2297b55fba28115ca7efcfa4d822197659b013e2dc602d62ff86",  # light.css
+    }
+)
+
+#: Beside the user's style sheets: name -> SHA-256 of what ChiSurf put there.
+SHIPPED_STYLES = ".shipped.json"
+
+
+def _shipped_styles() -> list[pathlib.Path]:
+    """The style sheets of emtk, found by file system path, never by import.
+
+    This module runs at chisurf.core.settings import time, and importing emtk here would drag the
+    GUI toolkit stack into every pure-compute process (the burst MLE engine must stay importable
+    without it). find_spec() locates the package without executing it; a browser page that ships
+    chisurf.core alone has none.
     """
-    # Navigate from core/settings/settings_utils.py up to chisurf/ then gui/styles
-    package_path = pathlib.Path(__file__).resolve().parent.parent.parent / "gui" / "styles"
-    if not package_path.is_dir():
-        # The core without the GUI (a browser page ships chisurf.core alone):
-        # there are no style sheets to copy, and importing the settings must
-        # not need them.
-        return
-    user_settings_path = get_path("settings") / "styles"
-    user_settings_path.mkdir(parents=True, exist_ok=True)
+    import importlib.util
 
-    # Copy the shipped emtk stylesheets by FILESYSTEM PATH, never by import: this module
-    # runs at chisurf.core.settings import time, and importing emtk here would drag the
-    # GUI toolkit stack into every pure-compute process (the burst MLE engine must stay
-    # importable without it). find_spec() locates the package without executing it.
     try:
-        import importlib.util
-
         spec = importlib.util.find_spec("emtk")
-        if spec is not None and spec.origin:
-            for p in (pathlib.Path(spec.origin).parent / "styles").glob("*.css"):
-                if p.is_file():
-                    dest = user_settings_path / p.name
-                    if not dest.exists():
-                        shutil.copyfile(p, dest)
-    except Exception:
-        pass
+    except (ImportError, ValueError):
+        return []
+    if spec is None or not spec.origin:
+        return []
+    return sorted((pathlib.Path(spec.origin).parent / "styles").glob("*.css"))
 
-    for file in package_path.iterdir():
-        if file.is_file() and file.suffix == ".css":
-            destination_file = user_settings_path / file.name
-            if destination_file.exists():
-                try:
-                    src_text = file.read_text(encoding="utf-8")
-                    dst_text = destination_file.read_text(encoding="utf-8")
-                    if src_text != dst_text:
-                        shutil.copyfile(file, destination_file)
-                except Exception:
-                    pass
-            else:
-                shutil.copyfile(file, destination_file)
+
+def copy_styles_to_user_folder():
+    """Put emtk's style sheets into the user's styles folder, as examples to edit.
+
+    A sheet that is still the one ChiSurf put there is replaced when emtk has a new version of it;
+    one the user has edited stays as it is.
+    """
+    import hashlib
+
+    sheets = _shipped_styles()
+    if not sheets:
+        return
+    folder = get_path("settings") / "styles"
+    record = folder / SHIPPED_STYLES
+    try:
+        put = json.loads(record.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        put = {}
+    before = dict(put) if isinstance(put, dict) else {}
+    put = dict(before)
+    for sheet in sheets:
+        target = folder / sheet.name
+        try:
+            new = sheet.read_bytes()
+            old = target.read_bytes() if target.is_file() else None
+            if old != new:
+                if old is not None:
+                    known = hashlib.sha256(old).hexdigest()
+                    if known != before.get(sheet.name) and known not in FORMER_STYLES:
+                        continue  # edited by the user
+                folder.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(new)
+            put[sheet.name] = hashlib.sha256(new).hexdigest()
+        except OSError:
+            continue
+    if put != before:
+        try:
+            record.write_text(json.dumps(put, indent=1), encoding="utf-8")
+        except OSError:
+            pass
 
 
 def update_settings_section(section: str, values: dict) -> bool:

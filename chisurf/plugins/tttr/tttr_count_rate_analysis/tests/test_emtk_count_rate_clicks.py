@@ -283,11 +283,11 @@ def _window_table_drawn(ui):
 def test_the_editor_section_headers_fold_and_unfold(ui):
     editor = ui.app.tool.channel_editor
     assert ui.drawn("File Type:") and not _window_table_drawn(ui)
-    ui.click("▼ TTTR Reading routine")  # folds the section
+    ui.click("TTTR Reading routine")  # folds the section
     assert editor.open_sections["reading"] is False and not ui.drawn("File Type:")
-    ui.click("▶ TTTR Reading routine")
+    ui.click("TTTR Reading routine")
     assert ui.drawn("File Type:")
-    ui.click("▶ PIE Windows")  # folded at first
+    ui.click("PIE Windows")  # folded at first
     assert editor.open_sections["windows"] is True and _window_table_drawn(ui)
 
 

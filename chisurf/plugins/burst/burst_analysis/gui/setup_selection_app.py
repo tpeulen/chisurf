@@ -26,8 +26,6 @@ from chisurf.emtk.setup_step import SetupStepApp
 
 HERE = Path(__file__).resolve().parent
 
-#: The background a host paints before the first frame.
-WINDOW_BG = (30, 32, 38, 255)
 
 TITLE = "Detector setup"
 
@@ -297,4 +295,4 @@ def make_app(**kwargs: Any) -> BurstSetupSelectionApp:
     return BurstSetupSelectionApp(**kwargs)
 
 
-__all__ = ["BurstSetupSelectionApp", "TITLE", "WINDOW_BG", "make_app"]
+__all__ = ["BurstSetupSelectionApp", "TITLE", "make_app"]
