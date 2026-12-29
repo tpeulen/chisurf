@@ -1,4 +1,4 @@
-"""The FRET docking card: request parity with the form model, project round trip, a real run. Hermetic: temp
+"""The FRET docking card: the requests, project round trip, a real run. Hermetic: temp
 settings, no network, real example files."""
 
 from __future__ import annotations
@@ -45,21 +45,45 @@ def inputs(tmp_path):
 # ---- docking ----------------------------------------------------------------------------------------------------
 
 
-def test_docking_request_equals_the_form_model(inputs, tmp_path):
-    from chisurf.plugins.modelling.fret.gui.docking_model import DockingModel as _DockingModel
-
-    s, q = DockingSession(), _DockingModel()
+def test_every_operation_makes_its_request(inputs, tmp_path):
+    s = DockingSession()
     pdbs = [str(tmp_path / "protein_1R0A.pdb"), str(tmp_path / "dna.pdb")]
-    for m in (s, q):
-        m.fps_json, m.output_dir, m.n_frames, m.sigma_da = str(inputs), str(tmp_path / "o"), 77, 4.5
+    fps, out = str(inputs), str(tmp_path / "o")
+    s.fps_json, s.output_dir, s.n_frames, s.sigma_da = fps, out, 77, 4.5
     s.add_pdbs(pdbs)
-    q.pdb_paths = ", ".join(pdbs)
-    for op in ("dock", "refine", "screen", "score"):
-        s.operation = q.operation = op
-        assert s.build_params() == q.build_params()
-    s.operation = q.operation = "dock"
-    s.n_repeats = q.n_repeats = 3
-    assert s.build_params() == q.build_params()
+    common = {"pdb_paths": pdbs, "fps_json": fps, "score_set": ""}
+    dock = {
+        **common,
+        "output_dir": out,
+        "n_frames": 77,
+        "mc_steps": 10,
+        "n_best": 20,
+        "fixed_body": 0,
+        "sigma_da": 4.5,
+        "simulated_annealing": False,
+        "method": "minimize",
+        "refine_av_cycles": 0,
+        "ev_weight": 1.0,
+        "save_distributions": False,
+        "save_trajectory": False,
+    }
+    expected = {
+        "dock": dock,
+        "refine": {**common, "output_dir": out},
+        "screen": {
+            "pdb_inputs": pdbs,
+            "fps_json": fps,
+            "score_set": "",
+            "output_csv": str(Path(out) / "screen.csv"),
+        },
+        "score": {**common, "mean_position_restraint": True, "sigma_da": 4.5},
+    }
+    for op, request in expected.items():
+        s.operation = op
+        assert s.build_params() == (op, request)
+    s.operation = "dock"
+    s.n_repeats = 3
+    assert s.build_params() == ("errors", {**dock, "n_trials": 3})
 
 
 @pytest.mark.parametrize(
@@ -75,7 +99,6 @@ def test_docking_request_equals_the_form_model(inputs, tmp_path):
         ("simulated_annealing", True),
         ("ev_weight", 2.5),
         ("save_distributions", True),
-        ("av_backend", "imp-bff"),
         ("save_trajectory", True),
     ],
 )

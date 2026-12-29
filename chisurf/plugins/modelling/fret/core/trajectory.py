@@ -223,13 +223,6 @@ def compute_efficiencies(
     return (1.0 / (1.0 + x**6)).astype(np.float32, copy=False)
 
 
-# `_select_av_backend` is gone. It chose between LabelLib and an
-# `imp` branch that imported `quest.lib.imp_av` — a module QuEst stopped
-# shipping in July 2026 when `quest/lib` became `quest/core` — so `HAS_IMP_BFF`
-# was always False and the `imp` branch was unreachable. There is now one
-# backend, `IMP.bff`, reached through `.av.compute_avs_for_structure`.
-
-
 def _downsample_points(points: np.ndarray, max_points: int) -> np.ndarray:
     if points.shape[0] <= max_points:
         return points

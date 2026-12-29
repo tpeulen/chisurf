@@ -68,60 +68,6 @@ def test_evaluate_olga_structure():
         assert np.isfinite(r.value)
 
 
-def test_project_save_load():
-    """Verify that project save and load functions work correctly via Project schema."""
-    from chisurf.core.project import Project
-
-    with tempfile.TemporaryDirectory() as tmpdir:
-        # Create a mock project directory
-        proj_dir = os.path.join(tmpdir, "test_fret_proj")
-        os.makedirs(proj_dir)
-
-        # We can simulate the FretDockWizard save/load state
-        ui_fret = {
-            "fps_json": {"Positions": {}, "Distances": {}},
-            "reference_pdb": "protein.pdb",
-            "docking": {
-                "fps_path": "project.fps.json",
-                "pdb_path": "protein.pdb",
-                "out_path": "dock_out",
-                "max_iter": 1000,
-                "max_force": 50.0,
-                "n_trials": 2,
-                "k_clash": 5.0,
-            },
-        }
-
-        project = Project(
-            name="test_proj", description="Mock project", ui_state={"fret_dock_wizard": ui_fret}
-        )
-
-        # Save (a directory target becomes ``project.cs.pto`` inside it)
-        saved = project.save(proj_dir)
-        assert saved.name == "project.cs.pto"
-        assert os.path.exists(os.path.join(proj_dir, "project.cs.pto"))
-
-        # Load
-        loaded_project = Project.load(proj_dir)
-        loaded_ui = loaded_project.ui_state.get("fret_dock_wizard", {})
-        assert loaded_ui["reference_pdb"] == "protein.pdb"
-        assert loaded_ui["docking"]["pdb_path"] == "protein.pdb"
-        assert loaded_ui["docking"]["max_iter"] == 1000
-
-
-def test_click_cli_backends():
-    """Verify the click CLI info-backends command runs successfully."""
-    from click.testing import CliRunner
-
-    from ..cli import main
-
-    runner = CliRunner()
-    result = runner.invoke(main, ["info-backends"])
-    assert result.exit_code == 0
-    assert "AV backends" in result.output
-    assert "Active backend" in result.output
-
-
 def test_click_cli_info():
     """Verify the click CLI info command works on reference fps.json."""
     from click.testing import CliRunner
@@ -144,14 +90,7 @@ def test_fastapi_endpoints():
 
     client = TestClient(app)
 
-    # 1. Test /info-backends
-    resp = client.get("/fret/info-backends")
-    assert resp.status_code == 200
-    data = resp.json()
-    assert "active_backend" in data
-    assert "has_labellib" in data
-
-    # 2. Test /info
+    # /info
     resp = client.post("/fret/info", json={"fps_path": SCREENING_JSON})
     assert resp.status_code == 200
     data = resp.json()

@@ -78,19 +78,10 @@ def DockingParameters(**kwargs):  # noqa: N802 - it is a type name upstream
     """
     params = _bff().DockingParameters()
     for key, value in kwargs.items():
-        if key in _PLUGIN_ONLY:
-            continue
         if not hasattr(params, key):
             raise AttributeError(f"DockingParameters has no field {key!r}")
         setattr(params, key, value)
     return params
-
-
-#: Request knobs that are the plugin's and have no upstream field. They are
-#: accepted and dropped rather than rejected: `av_backend` chose between two
-#: accessible-volume codes, and IMP.bff's is the only one now. A request that
-#: still carries it is not wrong, it describes a choice that no longer exists.
-_PLUGIN_ONLY = frozenset({"av_backend"})
 
 
 def DockingResult(**kwargs):  # noqa: N802 - it is a type name upstream
@@ -705,7 +696,7 @@ def apply_poses(assembly, poses) -> None:
 def ensure_fps_json(fps_path: str, pdb_paths: Sequence[str] = ()) -> str:
     """Return an fps.json path the engine can read.
 
-    A legacy C# labelling file (``.txt``) is converted beside itself; a file
+    A labelling file of the C# FPS (``.txt``) is converted beside itself; a file
     that is already JSON is returned unchanged.
 
     Parameters
@@ -732,9 +723,8 @@ def ensure_fps_json(fps_path: str, pdb_paths: Sequence[str] = ()) -> str:
     path = str(fps_path)
     if path.lower().endswith(".json"):
         return path
-    # read_fps_json reads a legacy file into a document and writes nothing; it
-    # once converted beside itself as a side effect, and this waited for that
-    # file. The document is written here, beside the legacy file.
+    # read_fps_json reads the .txt file into a document and writes nothing: the
+    # document is written here, beside the .txt file.
     converted = os.path.splitext(path)[0] + ".fps.json"
     try:
         document = bff.read_fps_json(path, [str(p) for p in pdb_paths], False)

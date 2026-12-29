@@ -1,40 +1,12 @@
-# FRET Modeling Plugin
+# FRET docking and screening
 
-A comprehensive FRET-restrained modeling, rigid-body docking, structure screening, and trajectory evaluation suite for ChiSurf. This plugin is a unified successor to the C# application **FPS** and the C++ application **OLGA**.
+Rigid-body docking under FRET restraints, screening of structure libraries, evaluation of trajectories and the choice of
+informative label pairs. The accessible volumes and the docking engine are those of IMP.bff; the files are those of FPS
+and Olga (`fps.json`).
 
-## Submodule Architecture
+- **Window** (`gui/app.py`): **Structure → FRET → Docking & Screening**, with the pages Docking and Pair Selection.
+- **Command line** (`cli/main.py`): `csc fret --help`, see [docs/cli.md](./docs/cli.md).
+- **RPC** (`backend/services.py`): the methods `fret.*`.
+- **HTTP** (`api/router.py`, needs `fastapi`): see [docs/api.md](./docs/api.md).
 
-The plugin is designed with a strict separation of interface layers:
-- **GUI (`gui/wizard.py`)**: Qt-based GUI containing parameter editors, docking controls, results analysis, and 3D visualization.
-- **CLI (`cli/main.py`, `__main__.py`)**: Powerful `click`-based command-line interface.
-- **API (`api/router.py`)**: Web-ready `fastapi` router and standalone app.
-
-## Quick Start
-
-### Running the GUI Wizard
-Launch the wizard directly within the ChiSurf application or run it standalone:
-```bash
-python -m chisurf.plugins.modelling.fret.gui.wizard
-```
-
-### Running the CLI
-Run the Click CLI for various tasks:
-```bash
-# Print info about active/available backends
-python -m chisurf.plugins.modelling.fret info-backends
-
-# Print summary of labeling parameters
-python -m chisurf.plugins.modelling.fret info --fps examples/fps_4wj/4w_junction.fps.json
-```
-
-### Running the FastAPI Web API
-Deploy or test the API standalone using `uvicorn`:
-```bash
-uvicorn chisurf.plugins.modelling.fret.api:app --reload
-```
-
-## Documentation
-
-Detailed guides are available in the [docs](./docs) folder:
-- [Command Line Interface Documentation](./docs/cli.md)
-- [FastAPI Web API Documentation](./docs/api.md)
+`api/operations.py` is what all of them call. How the pairs are chosen: [docs/pair_selection.md](./docs/pair_selection.md).

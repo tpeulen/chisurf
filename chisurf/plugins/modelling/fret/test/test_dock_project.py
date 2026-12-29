@@ -97,7 +97,7 @@ def test_project_request_keeps_refine_av_cycles(tmp_path):
 
 
 def test_project_request_keeps_all_dock_request_params(tmp_path):
-    """Every supported sampling and backend setting survives project transport."""
+    """Every supported sampling setting survives project transport."""
     pdb = tmp_path / "a.pdb"
     fps = tmp_path / "x.fps.json"
     for path in (pdb, fps):
@@ -117,7 +117,6 @@ def test_project_request_keeps_all_dock_request_params(tmp_path):
         "fixed_body": 1,
         "refine_av_cycles": 2,
         "save_distributions": True,
-        "av_backend": "labellib",
         "save_trajectory": True,
     }
     _project.save_docking_project(
@@ -173,16 +172,16 @@ def test_save_load_poses_round_trip(tmp_path):
 
 
 def test_v1_project_loads_without_poses():
-    """A legacy project (no poses key) loads with an empty pose list."""
+    """A project without a poses key loads with an empty pose list."""
     proj = _project.load_docking_project(_PROJECT)
     assert proj.poses == []
     assert "initial_poses" not in proj.to_dock_request()
 
 
 def test_ensure_fps_json_accepts_csharp_txt(tmp_path):
-    """A legacy C# LPs .txt is converted to a usable fps.json (FPS-native input).
+    """A labelling file of the C# FPS (LPs .txt) is converted to a usable fps.json.
 
-    On a copy: the conversion is written beside the legacy file, and beside
+    On a copy: the conversion is written beside the .txt file, and beside
     the shipped example it left an untracked file in the source tree.
     """
     import shutil

@@ -1,8 +1,8 @@
-"""Native HYDROPRO / HYDRO++ window: the parameters, file buttons, run, results table and output pane.
+"""HYDROPRO / HYDRO++ window: the parameters, file buttons, run, results table and output pane.
 
-The parameter panels are the AutoForm spec ``gui/hydropro.view.json``, drawn by :func:`emtk.view_form.draw_sections`
-over :class:`~.gui.model.HydroProModel`; the buttons, the results ``data_table`` and the output pane are
-``gui/hydropro_emtk.view.json``. Only what a spec cannot draw is drawn here: the selectable output log, the Help and
+The parameter panels, the buttons, the results table and the output pane are the AutoForm spec
+``gui/hydropro.view.json``, drawn by :func:`emtk.view_form.draw_sections` over
+:class:`~.gui.model.HydroProModel`. Only what a spec cannot draw is drawn here: the selectable output log, the Help and
 Guide buttons and the in-app dialogs (file chooser, "executable required", notices). The calculation is
 :func:`~.core.runner.run_hydro` on a worker thread, as the CLI and the RPC service drive it.
 """
@@ -51,15 +51,12 @@ ACTION_TO_ALIAS = {action: alias for alias, action in ALIASES.items()}
 PARAMS_MIN = 360.0
 
 
-def build_spec(extra: dict | None = None) -> dict:
-    """The native spec: the parameter panels of ``hydropro.view.json`` (spin arrows, folds) plus the window's sections."""
-    view = json.loads((GUI / "hydropro.view.json").read_text(encoding="utf-8"))
-    if extra is None:
-        extra = json.loads((GUI / "hydropro_emtk.view.json").read_text(encoding="utf-8"))
+def build_spec(view: dict | None = None) -> dict:
+    """The sections of ``hydropro.view.json`` by window; the parameter panels get spin arrows and folds."""
+    if view is None:
+        view = json.loads((GUI / "hydropro.view.json").read_text(encoding="utf-8"))
     panels = []
     for panel in view["sections"]:
-        if panel.get("title") == "Results":  # its Status field moves to the results window
-            continue
         panel = copy.deepcopy(panel)
         panel["collapsible"] = True
         panel["n_col"] = 2
@@ -74,7 +71,7 @@ def build_spec(extra: dict | None = None) -> dict:
             panel["n_col"] = 1
             # Its own grid: a button row sharing the fields' grid starts under their value column and overruns a narrow window.
             panel["sections"].append(
-                {"type": "panel", "title": "", "sections": [extra["input_buttons"]]}
+                {"type": "panel", "title": "", "sections": [view["input_buttons"]]}
             )
             # The structures come from the Datasets workspace (manifest ``accepts`` ``structures``).
             panel["sections"].append(
@@ -86,7 +83,7 @@ def build_spec(extra: dict | None = None) -> dict:
                 }
             )
         panels.append(panel)
-    spec = {"params": panels, "results": extra["results"], "output": extra["output"]}
+    spec = {"params": panels, "results": view["results"], "output": view["output"]}
     for part in spec.values():
         cap_widths(part)
     for section in _walk(spec["params"]):
@@ -143,7 +140,7 @@ class HydroProApp(ImApp):
     window_title = "HYDRO++ / HYDROPRO Diffusion Coefficient Calculator"
 
     def __init__(self, model: HydroProModel | None = None) -> None:
-        primary = json.loads((GUI / "hydropro_emtk.view.json").read_text(encoding="utf-8"))
+        primary = json.loads((GUI / "hydropro.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(primary, (1100, 720))
         self.model = model or HydroProModel()
         self.model.open_url = self._open_url

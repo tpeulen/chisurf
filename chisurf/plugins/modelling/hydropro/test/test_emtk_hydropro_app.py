@@ -340,11 +340,10 @@ def test_every_numeric_field_is_a_spin_field_with_the_specs_limits_and_step():
             assert f["decimals"] == source["decimals"], f["attr"]
 
 
-def test_the_native_spec_is_the_view_spec_plus_the_actions():
+def test_the_window_shows_the_panels_of_the_view_spec():
     """Labels, descriptions and options come from ``hydropro.view.json`` itself: nothing is retyped."""
     view = json.loads((PLUGIN / "gui/hydropro.view.json").read_text())
-    native_titles = [p["title"] for p in build_spec()["params"]]
-    assert native_titles == [p["title"] for p in view["sections"] if p["title"] != "Results"]
+    assert [p["title"] for p in build_spec()["params"]] == [p["title"] for p in view["sections"]]
     declared = {s["attr"]: s for p in view["sections"] for s in p["sections"] if s.get("attr")}
     for panel in build_spec()["params"]:
         for s in panel["sections"]:

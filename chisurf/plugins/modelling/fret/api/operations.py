@@ -60,7 +60,6 @@ def dock(req: DockRequest | dict, stop_check=None) -> dict:
         fixed_body=r.fixed_body,
         refine_av_cycles=r.refine_av_cycles,
         save_distributions=r.save_distributions,
-        av_backend=r.av_backend,
         save_trajectory=r.save_trajectory,
     )
     if r.method == "minimize":
@@ -177,7 +176,6 @@ def estimate_errors(req: ErrorRequest | dict, stop_check=None) -> dict:
         refine_av_cycles=r.refine_av_cycles,
         ev_weight=r.ev_weight,
         save_distributions=r.save_distributions,
-        av_backend=r.av_backend,
         save_trajectory=r.save_trajectory,
     )
     data = imp_engine.estimate_errors(
