@@ -699,7 +699,9 @@ def test_layout_empty_and_populated_has_no_clipped_or_overlapping_text(app, flim
     rects.update({k: app.item_rects[k] for k in ("help", "guide", "cancel")})
     assert_inside(rects, size)
     assert_disjoint(rects, list(rects))
-    assert_short(app.form.rects, ["display_window"], 260)
+    # the choice fills its line in the settings column (271 px beside the compact look's caption),
+    # it does not run across the window
+    assert_short(app.form.rects, ["display_window"], 280)
 
 
 def test_the_image_gets_the_space_and_the_settings_stay_beside_it(app, drv, flim, size):
