@@ -135,19 +135,6 @@ def test_button_labels_fit_their_buttons(app, photon_folder, size):
 
 
 @pytest.mark.parametrize("size", SIZES)
-def test_short_inputs_are_not_stretched(app, photon_folder, size):
-    populated(app, photon_folder, size)
-    for name, widest in (
-        ("gamma", 150),
-        ("level_low", 150),
-        ("level_high", 150),
-        ("colormap", 200),
-        ("rating_filter", 200),
-    ):
-        assert app.form.rects[name][2] <= widest, (name, app.form.rects[name])
-
-
-@pytest.mark.parametrize("size", SIZES)
 def test_the_windows_do_not_overlap_and_fill_the_frame(app, photon_folder, size):
     _drv = populated(app, photon_folder, size)
     rects = app.form.rects

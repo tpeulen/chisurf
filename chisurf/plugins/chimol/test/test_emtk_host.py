@@ -210,8 +210,8 @@ def test_a_pointer_in_a_narrow_window_reaches_chimol_at_the_frame_position(app):
     Forwarding the host's coordinates unchanged put a click at the right edge of a 600 px window at
     x = 600 of a 760 px frame: the atom picked and the rotation centre were both off by the scale.
     """
-    app.draw(RecordingPainter(), 0, 0, 600, 446)
-    app.draw(RecordingPainter(), 0, 0, 600, 446)
+    app.draw(RecordingPainter(), 0, 0, 600, 440)
+    app.draw(RecordingPainter(), 0, 0, 600, 440)
     assert app._surface == (760, 420)
     vx, vy, vw, vh = app.item_rects["viewport"]
     seen = []

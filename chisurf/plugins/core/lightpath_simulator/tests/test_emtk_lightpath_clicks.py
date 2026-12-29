@@ -669,14 +669,13 @@ def test_the_delete_key_deletes_the_selected_node(drv):
 def test_easy_mode_tab_edits_the_graph(drv):
     drv.click_text("Easy Mode")
     shown = drv.draw(2).strings
-    assert "Laser lines wavelength:power:" in shown
-    x, y, w, h = [t[:4] for t in drv.painter.texts if t[5] == "Laser lines wavelength:power:"][0]
-    drv.click_at(x + 40, y + 24)
+    assert "Laser lines (nm:power)" in shown
+    x, y, w, h = [t[:4] for t in drv.painter.texts if t[5] == "Laser lines (nm:power)"][0]
+    drv.click_at(x + w + 40, y + h / 2)  # the field beside its caption
     assert drv.app.io.want_capture_keyboard
     drv.select_all()
     drv.type_text("488:0.5, 640:1.0")
     drv.enter()
-    drv.click_at(x + 40, y + 24 + 400) if False else None
     laser = next(n for n in drv.app.controller.document.nodes if n.type == "light_source")
     assert laser.config["manual_lines"] == "488:0.5, 640:1.0"
 

@@ -7460,8 +7460,8 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5551" />
-            <source>Molar extinction coefficient (M^-1 cm^-1).</source>
-            <translation>Молярный коэффициент экстинкции (M^-1 см^-1).</translation>
+            <source>Molar extinction coefficient (M⁻¹ cm⁻¹).</source>
+            <translation>Молярный коэффициент экстинкции (M⁻¹ см⁻¹).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5553" />

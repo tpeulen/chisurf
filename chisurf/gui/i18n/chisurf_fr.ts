@@ -13687,7 +13687,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5551" />
-            <source>Molar extinction coefficient (M^-1 cm^-1).</source>
+            <source>Molar extinction coefficient (M⁻¹ cm⁻¹).</source>
             <translation>Coefficient d'extinction molaire (M⁻¹ cm⁻¹).</translation>
         </message>
         <message>
@@ -88599,10 +88599,6 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Lower limit of the trace plot's y axis (counts per bin). Equal limits (0 and 0) show the range of the data. Entered the wrong way round with Y max, the two are swapped.</source>
             <translation>Limite inférieure de l’axe y de la trace (coups par bin). Des limites égales (0 et 0) montrent l’étendue des données. Saisies dans le mauvais ordre avec Y max, les deux sont échangées.</translation>
-        </message>
-        <message>
-            <source>Molar extinction coefficient (M⁻¹ cm⁻¹).</source>
-            <translation>Coefficient d’extinction molaire (M⁻¹ cm⁻¹).</translation>
         </message>
         <message>
             <source>N exchanging states with Gaussian distances (R, s) and a free n×n rate scheme k_ij (state i to j, Hz).</source>

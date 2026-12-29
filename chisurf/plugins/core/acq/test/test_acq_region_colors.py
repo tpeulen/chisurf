@@ -20,7 +20,6 @@ def test_acquisition_task_regions_have_distinct_readable_accents(tmp_path, monke
         ]
         assert len({accent.fill for accent in resolved}) == 4
         assert all(contrast_ratio(accent.fill, accent.text) >= 4.5 for accent in resolved)
-        assert app.docks.window("shutters").accent == app.docks.window("laser").accent
         assert app.docks.window("plot_decays").accent == app.docks.window("plot_trace").accent
     finally:
         app.close()

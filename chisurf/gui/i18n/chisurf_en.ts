@@ -4409,7 +4409,7 @@ The preview updates live as you edit.</source>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5551" />
-            <source>Molar extinction coefficient (M^-1 cm^-1).</source>
+            <source>Molar extinction coefficient (M⁻¹ cm⁻¹).</source>
             <translation type="unfinished" />
         </message>
         <message>

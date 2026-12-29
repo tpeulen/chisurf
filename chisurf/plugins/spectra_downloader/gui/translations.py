@@ -108,7 +108,7 @@ SOURCES = (
     mark("MMFDB password. Not needed when the session user is already an administrator."),
     mark("MMFDB probe identifier."),
     mark("MMFDB server host (server mode)."),
-    mark("Molar extinction coefficient (M^-1 cm^-1)."),
+    mark("Molar extinction coefficient (M⁻¹ cm⁻¹)."),
     mark("Next"),
     mark("No"),
     mark("No components selected."),
