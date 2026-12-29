@@ -123,11 +123,13 @@ a drag pans it. **Compute** recomputes; every edit also updates the curves.
 
 The state diagram shows the scheme (dark transitions orange, excitation pink,
 the rate on each arrow). Edit a rate by double-clicking its cell in the **K_dark**
-or **K_exc** table on the left (type, Enter) — 
-`K_dark[to, from]` in the chosen rate unit, and the excitation cross-sections
-`K_exc[to, from]`. Diagonals are derived and stay read-only.
+or **K_exc** table on the left (type, Enter). The row is the state a transition
+starts from, the column the state it ends in: **K_dark** holds the rates in the
+chosen rate unit, **K_exc** the excitation cross-sections. Diagonals are derived
+and stay read-only.
 
-**Load scheme** / **Save scheme** (or dropping a `.json` file on the window) read and write schemes as JSON:
+**Save scheme** writes a scheme as JSON. To load one, drop its `.json` file on the
+ChiSurf window and pick it under **Scheme** at the top of the controls:
 
 ```json
 {

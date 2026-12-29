@@ -4,11 +4,10 @@ Convert the results of an FCS fit, diffusion time and amplitude, into the diffus
 
 ## Steps
 
-1. Calibrate the focus: choose the [reference dye](chisurf:tool/fcs_calculator#Reference%20dye%20%28D%20%40%2025%20%C2%B0C%2C%20water%29) and enter the diffusion time that you measured with it.
-2. Choose under [Constraint](chisurf:tool/fcs_calculator#Constraint%20%28choose%20one%29) which quantity stays fixed.
-3. Enter [τ](chisurf:tool/fcs_calculator#tau_us) (µs) and [S](chisurf:tool/fcs_calculator#S) of your fit, and the [temperature](chisurf:tool/fcs_calculator#temp_C).
-4. Enter N or 1/N to get the concentration (nM).
-5. Read D (µm²/s), rₕ (nm), V_eff (fL) and the concentration.
+1. Calibrate the focus: choose the [reference dye](chisurf:tool/fcs_calculator#Reference%20dye%20%28D%20%40%2025%20%C2%B0C%2C%20water%29) and press **Apply Dref**, or choose **Fix D** and type D of your dye. Enter [τ](chisurf:tool/fcs_calculator#tau_us) (µs) and [S](chisurf:tool/fcs_calculator#S) of the fit of the dye, and the [temperature](chisurf:tool/fcs_calculator#temp_C). **Veff (fL)** is the detection volume.
+2. For your sample choose **Fix Veff** under [Constraint](chisurf:tool/fcs_calculator#Constraint%20%28choose%20one%29) and enter τ of its fit.
+3. Enter N or 1/N to get the concentration (nM). N is the number of a model whose amplitude is 1/N (*3D Gauss* and the general FCS model). Multiply the N of a model with the amplitude 1/(√8·N) by √8 first.
+4. Read D (µm²/s), rₕ (nm), V_eff (fL) and the concentration.
 
 ## The relations
 
