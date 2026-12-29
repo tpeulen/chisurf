@@ -73,10 +73,10 @@ Auto-detect in the setup editor, the setup still holding the SPC-130 windows.
 ## 3. During a Record run
 
 Record checks the setup's windows against the live decays once 5000 photons have arrived, and
-again whenever the count has doubled. A mismatch puts a warning on the Settings page **Burst
-search & analysis**, under *Instrument setup*, with **Update windows** (the next run uses the detected windows; this run is recorded whole) and
-**Keep** (asked again only if the decays show another pulse pattern). The run is never
-interrupted and nothing changes silently. One pulse only gives an info line: *one excitation
+again whenever the count has doubled. A mismatch puts a warning under **Run** in the Acquisition
+panel, with **Update windows** (the next run uses the detected windows; this run is recorded whole) and
+**Keep** (asked again only if the decays show another pulse pattern). The Settings page **Burst search & analysis** shows the same with the details of the check,
+under *Instrument setup*. The run is never interrupted and nothing changes silently. One pulse only gives an info line: *one excitation
 pulse seen — donor-only or not PIE; windows not checked*. The **Decays** dock draws the decays
 over the micro-time in ns with the run's window edges and, on a mismatch, the detected ones in
 orange.

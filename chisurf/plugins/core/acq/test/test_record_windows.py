@@ -132,6 +132,30 @@ def test_a_run_with_wrong_windows_warns_and_update_takes_the_detected_ones(model
     assert model.live_windows.check.status in ("ok", "info")
 
 
+def test_the_warning_stands_beside_the_run_not_only_in_the_settings(model):
+    """It was drawn on a page of the Settings alone, which nobody has open during a run."""
+    from chisurf.plugins.core.acq.gui.record_app import RecordApp
+    from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
+
+    def shown(words):
+        return any(words in str(text[5]) for text in ui.painter.texts)
+
+    assert model.start()
+    _run(model)
+    assert model.window_check_asking
+    app = RecordApp(model)
+    try:
+        ui = Driver(app, (1500, 900))
+        ui.draw(2)
+        assert not app.docks.is_shown("settings")
+        assert shown("The windows do not match the data") and shown("Update windows")
+        ui.click_text("Keep")
+        ui.draw(2)
+        assert not model.window_check_asking and not shown("Update windows")
+    finally:
+        app.close()
+
+
 def test_keep_leaves_the_windows(model):
     model.start()
     _run(model)

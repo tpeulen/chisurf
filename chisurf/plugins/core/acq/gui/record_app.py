@@ -3094,7 +3094,7 @@ DOCKS = (
     ("video", "Camera", "main"),
     ("quality", "Quality", "main"),
     ("setup_quality", "Setup quality", "main"),
-    ("points", "Points", "main"),
+    ("points", "Points", "side"),
     ("calibration", "Maintenance", "main"),
 )
 #: Height of the run bar above the docks.
@@ -3123,7 +3123,14 @@ _DOCK_ACCENTS = {
 
 
 def _layout():
-    return Split("h", 0.30, Region("settings"), Region("main", workspace=True))
+    # Points are picked on the image: its panel stands beside it, not in a tab over it. A region with
+    # nothing to show (every measurement but the scan) takes no room.
+    return Split(
+        "h",
+        0.30,
+        Region("settings"),
+        Split("h", 0.62, Region("main", workspace=True), Region("side")),
+    )
 
 
 def _trace_overlap(donor, acceptor):
@@ -3134,20 +3141,35 @@ def _trace_overlap(donor, acceptor):
     )
 
 
+def _round_up(value: float) -> float:
+    """The next of 1, 1.5, 2, 3, 5, 7.5 times a power of ten at or above *value*."""
+    if value <= 0.0:
+        return 0.0
+    decade = 10.0 ** np.floor(np.log10(value))
+    return next(
+        float(step * decade)
+        for step in (1.0, 1.5, 2.0, 3.0, 5.0, 7.5, 10.0, 15.0)
+        if step * decade >= value
+    )
+
+
 def _trace_y_limits(trace: dict) -> tuple[float, float]:
     """Scale from whole-run mean counts, not the largest transient burst.
 
     Twenty times the mean provides headroom for typical bursts; extreme bursts
-    may clip. The floor keeps an empty or very dim run readable.
+    may clip. A steady signal (a dye solution of a reference run) never comes near
+    that: the range then ends at a round number above the highest bin shown, so that
+    it does not jump from frame to frame. The floor keeps an empty or very dim run
+    readable.
     """
-    streams = trace.get("streams", ())
-    positive = sum(
-        max(0.0, float(s.get("run_mean_per_bin", 0.0))) for s in streams if s.get("sign", 1) > 0
-    )
-    negative = sum(
-        max(0.0, float(s.get("run_mean_per_bin", 0.0))) for s in streams if s.get("sign", 1) < 0
-    )
-    return -max(5.0, 20.0 * negative), max(5.0, 20.0 * positive)
+
+    def reach(sign: int) -> float:
+        streams = [s for s in trace.get("streams", ()) if sign * s.get("sign", 1) > 0]
+        mean = sum(max(0.0, float(s.get("run_mean_per_bin", 0.0))) for s in streams)
+        peak = max((float(np.max(np.abs(s["counts"]), initial=0)) for s in streams), default=0.0)
+        return max(5.0, min(20.0 * mean, _round_up(1.1 * peak)))
+
+    return -reach(-1), reach(1)
 
 
 def _plot_mirrored_trace(trace: dict, size, fill: bool = False) -> None:
@@ -3164,6 +3186,11 @@ def _plot_mirrored_trace(trace: dict, size, fill: bool = False) -> None:
 
     if implot.begin_plot("##mirrored_trace", size, implot.FLAGS_NO_TITLE):
         implot.setup_axes(tr("time (s)"), tr("photons per bin"))
+        # above the plot: the trace fills it from edge to edge, no corner stays free
+        implot.setup_legend(
+            implot.LOCATION_NORTH_WEST,
+            implot.LEGEND_FLAGS_OUTSIDE | implot.LEGEND_FLAGS_HORIZONTAL,
+        )
         log = implot.axis_is_log(implot.AXIS_Y1)
         y_min, y_max = _trace_y_limits(trace)
         if log:  # nothing at or below zero: upward from half a photon, room for both signs
@@ -3569,7 +3596,7 @@ class RecordApp(ImApp):
         self.form.on_used = self.tour.notify_used
         self.docks = RecordDockManager(_layout(), name="record_docks")
         for key, title, region in DOCKS:
-            is_ws = region == "main"
+            is_ws = region != "settings"
             self.docks.add_window(
                 key,
                 tr(title),
