@@ -144,11 +144,6 @@ def _grab_burst_selection_guides():
     app.model.select_file(0)
     assert app.run(force=True), app.model.status_text
     wait(driver, lambda: not app.job.busy, timeout=400)
-    # 33: the first second of m000.spc
-    app.model.window_start_s, app.model.window_length_s = 0.0, 1.0
-    app.model.load_diagnostics()
-    app.docks.focus("dt")
-    render(app, "33_burst_selection_dt.png", size=(1400, 860), driver=driver)
     # 35: the ten files and their burst counts, the bursts of all of them pooled in one histogram
     app.model.window_length_s = 0.0
     app.model.load_diagnostics()
@@ -159,6 +154,17 @@ def _grab_burst_selection_guides():
     app.model.gmm_components = 3
     app.model.fit_gmm()
     render(app, "29_burst_selection_gmm.png", size=(1400, 860), driver=driver)
+    # 33: the first second of m000.spc holds three short bursts (19, 22 and 39 photons): kept from 19 photons on
+    app.model.gmm_components = 0
+    app.model.min_photons = 19
+    assert app.run(force=True), app.model.status_text
+    wait(driver, lambda: not app.job.busy, timeout=400)
+    app.model.window_start_s, app.model.window_length_s = 0.0, 1.0
+    app.model.load_diagnostics()
+    assert app.model.burst_rows(3)[0]["First Photon"] == "383", app.model.burst_rows(3)
+    app.docks.focus("dt")
+    app.docks.focus("table")
+    render(app, "33_burst_selection_dt.png", size=(1400, 860), driver=driver)
     app.close()
 
 

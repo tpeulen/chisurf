@@ -501,13 +501,22 @@ def _recorded_s(model, index: int | None = None) -> float:
     return max(len(counts) for counts in trace["counts"].values()) * trace["bin_s"]
 
 
-def _render_held(app, model, name: str, driver) -> None:
+def _picture_held(app, model, name: str) -> None:
     """The picture of a running measurement: its display stands still while it is drawn."""
-    poll, model.poll = model.poll, lambda force=False: None
+
+    class Held:  # the point may end while the picture is drawn
+        running = True
+
+        def __getattr__(self, name):
+            return getattr(sequence, name)
+
+    sequence, poll = model.sequence, model.poll
+    model.sequence, model.poll = Held(), lambda force=False: None
     try:
-        render(app, name, driver=driver)
+        picture(app, FIG / name, (1500, 950), 3)
+        print("wrote", name, flush=True)
     finally:
-        model.poll = poll
+        model.sequence, model.poll = sequence, poll
 
 
 def points_picked() -> None:
@@ -528,12 +537,12 @@ def points_running() -> None:
     app, model, driver = _record()
     model.autopick_max = 3
     model.autopick()
-    model.realtime = True  # at the pace of a measurement: a live trace to look at
+    model.realtime, model.speed = True, 0.4  # slow enough for a computer that draws in software
     model.point_time_s = 2.0
     assert model.measure_points()
 
-    _record_until(driver, lambda: _recorded_s(model, 2) > 0.7)
-    _render_held(app, model, "65_points_running.png", driver)
+    _record_until(driver, lambda: _recorded_s(model, 2) > 0.6)
+    _picture_held(app, model, "65_points_running.png")
     model.realtime = False
     _record_until(driver, lambda: not model.running and model._sequence_finished)
     steps = {index: molecule.steps for index, molecule in model.molecules.items()}
@@ -555,7 +564,7 @@ def survey_running() -> None:
     model.survey_x0_um = model.survey_y0_um = 20.0
     model.survey_w_um = model.survey_h_um = 25.6
     model.autopick_max, model.point_time_s = 2, 1.0
-    model.realtime = True
+    model.realtime, model.speed = True, 0.5
     app.form.folds.update({"Survey": True, "Auto-pick": False, "Measurement": False})
     driver.frame(2)
     step, held = model.survey_step, []
@@ -571,7 +580,7 @@ def survey_running() -> None:
     driver.click("survey_start")
     _record_until(driver, lambda: held and _recorded_s(model) > 0.5)
     print(model.survey_text)
-    _render_held(app, model, "65_survey_running.png", driver)
+    _picture_held(app, model, "65_survey_running.png")
     model.survey_step = step
     model.realtime = False
     _record_until(driver, lambda: not model.survey_active, timeout=600)
