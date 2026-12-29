@@ -300,6 +300,6 @@ detector            okf/usecases/ndx-mfd-burst-gating.md  4  # OKF concept prose
 detector            okf/usecases/tcspc-simulate-and-recover.md  1  # OKF concept prose written before the rule; port when the concept is next touched
 hdf5                okf/usecases/trajectory-preparation.md  11  # OKF concept prose written before the rule; port when the concept is next touched
 polarisation        okf/usecases/vv-vh-g-factor-calibration.md  2  # OKF concept prose written before the rule; port when the concept is next touched
-hdf5                okf/workflows/build-and-env.md  14  # OKF concept prose written before the rule; port when the concept is next touched
+hdf5                okf/workflows/build-and-env.md  12  # OKF concept prose written before the rule; port when the concept is next touched
 hdf5                okf/workflows/imp-local-build.md  1  # OKF concept prose written before the rule; port when the concept is next touched
 hdf5                okf/workflows/ui-coverage.md  3  # quotes the captions of the imaging tools' buttons, which still write HDF5; changes with them
