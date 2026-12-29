@@ -44,8 +44,8 @@ calibration are {doc}`accurate_fret`.
   channels of one colour rise and fall together from burst to burst, and the donor colour is
   the one with bursts of its own (donor-only molecules). Without a donor-only population the
   data cannot settle it; the guess is a warning.
-* **Polarization.** Two channels per colour are a parallel/perpendicular pair, the brighter
-  taken as parallel.
+* **Polarization.** Two channels per colour are a VV/VH pair, the brighter
+  taken as VV.
 
 The result is an `Experiment`: its `kind` reads `1c`, `2c cw`, `2c PIE`, `2c µsALEX` or
 `MFD (… + pol)`; `warnings` lists what the data could not settle.
@@ -58,8 +58,7 @@ acceptor emission); AD is dropped. Without alternation every photon is under don
 and AA is empty.
 
 The burst search is tttrlib's all-photon sliding window
-([10.1016/S0168-1656(00)00412-0](https://doi.org/10.1016/S0168-1656(00)00412-0),
-[10.1021/jp063483n](https://doi.org/10.1021/jp063483n)): a burst is where *m* consecutive
+{cite}`nir2006`: a burst is where *m* consecutive
 photons arrive within *T*; overlapping ranges are merged and bursts with fewer than
 *Min photons* dropped. Defaults (`BurstSettings`): `min_photons = 30`, `m = 10`,
 `T = 500 µs`. The background of each stream is its count rate outside the bursts.
@@ -68,9 +67,9 @@ Per burst (`Bursts.columns`, ChiSurf/Seidel `.bur` names, so ndX and ChiSurf rea
 
 | Quantity | Definition |
 | --- | --- |
-| Proximity ratio $E$ | $I_{DA} / (I_{DD} + I_{DA})$ |
-| Stoichiometry $S$ (ALEX/PIE) | $(I_{DD} + I_{DA}) / (I_{DD} + I_{DA} + I_{AA})$ ([10.1073/pnas.0401690101](https://doi.org/10.1073/pnas.0401690101), [10.1529/biophysj.105.064766](https://doi.org/10.1529/biophysj.105.064766)) |
-| FRET-2CDE, ALEX-2CDE | tttrlib `TwoCDE`, Laplace kernel of width `cde_tau` (default 100 µs) ([10.1016/j.bpj.2011.11.4025](https://doi.org/10.1016/j.bpj.2011.11.4025)) |
+| Proximity ratio $E_\mathrm{PR}$ | $I_{DA} / (I_{DD} + I_{DA})$ |
+| Stoichiometry $S_\mathrm{PR}$ (ALEX/PIE) | $(I_{DD} + I_{DA}) / (I_{DD} + I_{DA} + I_{AA})$ {cite}`kapanidis2004,muller2005` |
+| FRET-2CDE, ALEX-2CDE | tttrlib `TwoCDE`, Laplace kernel of width `cde_tau` (default 100 µs) {cite}`tomov2012` |
 | `Tau (G\|G)`, `Tau (R\|R)` | mean micro-time of the burst's DD (AA) photons after the half-rise of that stream's whole decay — model-free, no IRF; TCSPC micro-time only, not µsALEX |
 | `r Experimental (G\|G)`, `r Experimental (R\|G)` | $(I_\parallel - G I_\perp)/(I_\parallel + 2 G I_\perp)$ with $G = 1$, no $l_1/l_2$ or background correction (polarization only) |
 | `TGX-TRR` | mean macro-time of donor-excited minus acceptor-excited photons, ms (ALEX/PIE) |
@@ -82,9 +81,9 @@ These are the apparent values, from the raw counts; the background comes off in 
 In advanced mode `jobs.corrections` first takes each burst's expected background off its
 counts (`jobs.background_counts`): per stream $s$,
 
-$$I_s \leftarrow I_s - B_s\,T,$$
+$$F_s = I_s - B_s\,t_b,$$
 
-with $B_s$ the stream's count rate outside the bursts and $T$ the burst duration. Burst
+with $B_s$ the stream's count rate outside the bursts and $t_b$ the burst duration. Burst
 durations differ, so this is done per burst rather than with tttrlib's single `bg_*` count
 (which is then zero). *Subtract background* (Corrections, on by default;
 `subtract_background=False` in the API) turns it off. Left in, an equal background in both
@@ -93,8 +92,7 @@ channels pulls a low-$E$ population towards 0.5: on a cw simulation at $E = 0.2$
 subtraction (`tests/test_background.py`). The calibration below sees the background-free
 counts too. Then `tttrlib.accurate_fret` corrects them with the factors γ (detection and
 quantum-yield ratio), α (leakage), δ (direct excitation)
-and β (excitation ratio) ([10.1529/biophysj.104.054114](https://doi.org/10.1529/biophysj.104.054114),
-[10.1038/s41592-018-0085-0](https://doi.org/10.1038/s41592-018-0085-0)). Defaults are neutral (γ = β = 1, α = δ = 0). *Auto-calibrate* fills
+and β (excitation ratio) {cite}`lee2005,hellenkamp2018`. Defaults are neutral (γ = β = 1, α = δ = 0). *Auto-calibrate* fills
 the factors from the measurement:
 
 * **ALEX/PIE** — all four from `tttrlib.auto_calibrate` (donor-only and acceptor-only
