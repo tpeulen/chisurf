@@ -17,18 +17,19 @@ experiment needs:
 | red dye (Alexa 568) | red detection volume, red brightness, direct excitation δ |
 | DNA with both dyes, too far apart for FRET | overlap volume, amplitude of 100 % co-diffusion |
 
-The measurements and the numbers are those of the published protocol {cite}`hemmen2021`. Repeat the
+The example follows the published protocol {cite}`hemmen2021`. Repeat the
 calibration on every measurement day. Theory: {ref}`concept-fcs-correlation`.
 
 **Settings of the example.** Pulsed interleaved excitation at 485 nm (6 µW, *prompt*) and 561 nm
 (1.4 µW, *delay*), powers measured at the objective; 10 MHz per laser line, 100 ns TAC window, 50 ns
 between the pulses, 4 ps per TCSPC channel. The dye solutions are drops on the objective slide.
-Detection channels 0 and 2 are green, 1 and 3 red (perpendicular and parallel).
+Detection channels 0 and 2 are green, 1 and 3 red: two detectors per colour, one for each
+polarization.
 
 ## 1. Correlation curves
 
-Correlate the photons in the {doc}`Correlator <overview_2>`, or load curves of the acquisition
-software. ChiSurf reads the formats listed in {doc}`/reference/file_formats/fcs_files`. In a `.cor`
+Correlate the photons with the **FCS** tool ({doc}`overview_2`, {doc}`/guides/75_fcs_toolbox`), or load
+curves of the acquisition software. ChiSurf reads the formats listed in {doc}`/reference/file_formats/fcs_files`. In a `.cor`
 file the columns are the lag time in ms, the amplitude, a column that starts with the measurement
 time in s and the mean count rate in kHz, and optionally the standard deviation of the amplitude.
 Without a standard deviation ChiSurf estimates it from the measurement time and the count rate, so a
@@ -66,6 +67,11 @@ w_0 = \sqrt{4 D\, t_D}, \qquad z_0 = s\, w_0, \qquad V_\mathrm{eff} = \pi^{3/2}\
 $$
 
 $D$ = 414 µm²/s (25 °C, water) gives $w_0$ = 0.377 µm, $z_0$ = 2.20 µm and $V_\mathrm{eff}$ = 1.74 fL.
+
+**Spectroscopy → Correlation → Diffusion/Volume Calculator** does the same arithmetic. Choose
+**Fix D**, type $D$ into **D (µm²/s)**, $t_D$ into **τ (µs)** and $s$ into **S (wz/wxy)**: **Veff (fL)**
+shows 1.74. With **N** = 0.76 the field **Conc (nM)** shows 0.73. For a sample choose **Fix Veff** and
+type its diffusion time: the tool gives $D$ and the hydrodynamic radius.
 
 $D$ depends on temperature and solvent: use the value for your conditions
 ({ref}`concept-reference-dye-calibration`). A relative error of $D$ appears 1.5 times in
