@@ -35,7 +35,7 @@ def _example_model(folder: Path):
 
     model = BatchModel(session=FakeSession(fits=TEMPLATES))
     model.selected_dataset_indices = list(range(N_DATASETS))
-    model.set_save_path(str(folder / f"{STEM}.csv"))
+    model.save_path = str(folder / f"{STEM}.csv")
     model.run()
     if model._thread is not None:
         model._thread.join(timeout=120.0)
@@ -65,5 +65,5 @@ def load_into(app) -> Path:
     model.reload_datasets()
     model.update()
     model.selected_dataset_indices = list(range(N_DATASETS))
-    model.set_save_path(str(demo_folder() / f"{STEM}.csv"))
+    model.save_path = str(demo_folder() / f"{STEM}.csv")
     return model.save_path and Path(model.save_path)

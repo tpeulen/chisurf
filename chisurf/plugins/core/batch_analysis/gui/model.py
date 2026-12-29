@@ -1,9 +1,8 @@
 """GUI-free state of the batch-analysis wizard drawn by :mod:`.app`.
 
 The wizard has five steps (Welcome, Loaded data, Files & fit, Run, Results), a check mark for every completed step and a
-Back / Next / Finish bar. This model extends :class:`~.view_model.BatchViewModel`, which holds the selection (datasets,
-files, template fit, the CSV path), the completion booleans and the fit / dataset resolution, and it drives
-:mod:`..core.runner` for the numbers. On top of the view model:
+Back / Next / Finish bar. The model holds the selection (datasets, files, template fit, the CSV path), what completes a
+step and the run; :mod:`..core.runner` does the numbers:
 
 * the run goes through a worker thread and reports ``i/total: name`` in a progress bar, and every message (no data, no
   fit, batch complete, failure) is a line in the window;
@@ -33,7 +32,6 @@ from emtk.i18n import mark, tr
 from chisurf.plugins.emtk_wizard import Step, Stepper
 
 from ..core import runner
-from .view_model import BatchViewModel
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +68,7 @@ def fit_window_png(fit: Any, path: str, size: tuple[int, int] = CAPTURE_SIZE) ->
         return ""
 
 
-#: The steps, with the titles, subtitles and completion conditions of ``batch.view.json``.
+#: The steps in their order; the panel of a step in ``batch.view.json`` has its id as name.
 STEPS: tuple[Step, ...] = (
     Step("welcome", mark("Welcome"), mark("Apply one template fit to many datasets or files.")),
     Step(
@@ -119,7 +117,7 @@ _WELCOME_PIECES = (
 RESULT_COLUMNS = runner.FIELDNAMES
 
 
-class BatchModel(Stepper, BatchViewModel):
+class BatchModel(Stepper):
     """The batch-analysis wizard: steps, the three tables, dialog requests and the threaded run.
 
     Parameters
@@ -137,8 +135,16 @@ class BatchModel(Stepper, BatchViewModel):
     def __init__(
         self, session: Any = None, capture: Callable[[str, str, int], str] | None = None
     ) -> None:
-        BatchViewModel.__init__(self)
         self.session = session
+        #: The files to process.
+        self.files: list[str] = []
+        #: Indices (into :meth:`imported_datasets`) ticked in the Loaded data step.
+        self.selected_dataset_indices: list[int] = []
+        #: Name of the template fit.
+        self.selected_fit_name = ""
+        #: The results CSV to write.
+        self.save_path = ""
+        self._results: runner.BatchResults | None = None
         #: ``capture(out_dir, name, run_index) -> png path`` for the DOCX report, called on the polling thread. With
         #: the process-global session (no *session*) the default draws the template fit's window.
         self.capture = (
@@ -174,7 +180,9 @@ class BatchModel(Stepper, BatchViewModel):
     def _fit_client(self):
         if self.session is not None:
             return self.session.client
-        return super()._fit_client()
+        from chisurf.core.api.fitting_client import get_fitting_client
+
+        return get_fitting_client()
 
     def _all_datasets(self) -> list:
         if self.session is not None:
@@ -189,6 +197,15 @@ class BatchModel(Stepper, BatchViewModel):
 
         return [d for d in self._all_datasets() if not _is_global_fit_dataset(d)]
 
+    def selected_datasets(self) -> list:
+        """The datasets ticked in the Loaded data step."""
+        available = self.imported_datasets()
+        return [available[i] for i in self.selected_dataset_indices if 0 <= i < len(available)]
+
+    def build_items(self) -> list[runner.BatchItem]:
+        """What a run processes: the ticked datasets, then the files."""
+        return runner.build_queue(self.selected_datasets(), self.files)
+
     def _dispatch(self):
         if self.session is not None:
             return lambda name, payload: self.session.dispatch(name, payload)
@@ -199,7 +216,11 @@ class BatchModel(Stepper, BatchViewModel):
     # -- fits -------------------------------------------------------------------------------------------------------- #
     def reload_fits(self) -> None:
         """Read the fit names again; an empty selection takes the first fit (the one a run would use)."""
-        self._fit_names = super().fit_names()
+        try:
+            self._fit_names = [f.name for f in self._fit_client().get_fit_objects()]
+        except Exception:
+            logger.debug("batch: could not list fits", exc_info=True)
+            self._fit_names = []
         if self._fit_names and not self.selected_fit_name:
             self.selected_fit_name = self._fit_names[0]
         self.refresh_completion()
@@ -207,6 +228,22 @@ class BatchModel(Stepper, BatchViewModel):
     def fit_names(self) -> list[str]:
         """The names of the fits (read when the step is entered, on Refresh and before a run)."""
         return list(self._fit_names)
+
+    def fit_index(self) -> int:
+        """The index of the template fit (the first fit when none is named), ``-1`` when there is none."""
+        if self.selected_fit_name in self._fit_names:
+            return self._fit_names.index(self.selected_fit_name)
+        return 0 if self._fit_names and not self.selected_fit_name else -1
+
+    @property
+    def fit_selected(self) -> bool:
+        """Whether there is a template fit."""
+        return self.fit_index() >= 0
+
+    @property
+    def has_results(self) -> bool:
+        """Whether a run has produced results."""
+        return self._results is not None and bool(self._results.rows)
 
     def load_example(self) -> None:
         """The demo affordance: the fake session of :mod:`..fakes` in, the wizard staged to run."""
@@ -289,7 +326,6 @@ class BatchModel(Stepper, BatchViewModel):
     def update(self) -> None:
         """After the file list or a tick changed."""
         self.reload_files()
-        super().update()
 
     def file_rows(self) -> list[dict]:
         """Rows of the file table: ``name``, ``folder``, ``path``."""
@@ -354,7 +390,7 @@ class BatchModel(Stepper, BatchViewModel):
 
     def choose_results(self, path: str) -> None:
         """The CSV path chosen in the save dialog; a pending Run goes on with it."""
-        self.set_save_path(path)
+        self.save_path = str(path or "")
         if self._run_after_dialog:
             self._run_after_dialog = False
             self.run()
@@ -365,11 +401,11 @@ class BatchModel(Stepper, BatchViewModel):
 
     # -- texts ------------------------------------------------------------------------------------------------------- #
     def welcome_md(self) -> str:
-        """The introduction of the first step (Markdown; :meth:`welcome_html` is the same text as HTML)."""
+        """The introduction of the first step (Markdown)."""
         return "\n\n".join(tr(piece) for piece in _WELCOME_PIECES) + "\n"
 
     def selection_md(self) -> str:
-        """A live summary of the selection (``selection_html`` as Markdown)."""
+        """A live summary of the selection (Markdown)."""
         fit = self.selected_fit_name or "*none*"
         return (
             "#### Ready to run\n\n"
@@ -579,10 +615,6 @@ class BatchModel(Stepper, BatchViewModel):
         self.selected_fit_name = str(settings.get("selected_fit_name", "") or "")
         self.save_path = str(settings.get("save_path", "") or "")
         self.reload_fits()
-
-    def close(self) -> None:
-        """Drop the observers (the worker is a daemon and ends with the process)."""
-        self._observers.clear()
 
 
 __all__ = ["BatchModel", "STEPS", "RESULT_COLUMNS"]
