@@ -53,9 +53,10 @@ The bursts are the bright state. Below the traces: the dwell times of the two st
    ChiSurf settings folder; `make_demo()` from
    `chisurf.plugins.tttr.intensity_trace.demo` returns that primary SPC path
    (`overwrite=True` regenerates it).
-2. **Load TTTR** — pick the file. It is binned at once.
-3. **Time Window → ms** — the bin width $\Delta t$ (0.1–999 ms, default 10 ms).
-   Changing it re-bins the file. Pick it from the dwell you want to see: about
+2. **Input** — click the photon file in the table (drop a file on the ChiSurf
+   window to add it to the Datasets). It is binned at once; **File** shows which.
+3. **Time Window → Bin width (ms)** on the **Processing** tab — the bin width
+   $\Delta t$ (default 10 ms). Changing it re-bins the file. Pick it from the dwell you want to see: about
    1 ms resolves single bursts of diffusing molecules, 10–100 ms suits
    immobilised molecules ({ref}`concept-intensity-traces`).
 4. **Detector Selection** — tick the detectors to show. The order is the order
@@ -68,7 +69,7 @@ The bursts are the bright state. Below the traces: the dwell times of the two st
 **Save Traces** writes `time_s`, one column per detector and, once an HMM has
 run, `HMM_State` to a CSV you name.
 
-With **Setup → Routing channels** the selection lists the routing channels the
+With **Setup** set to *Routing channels* the selection lists the routing channels the
 file uses, and every ticked one is its own trace.
 
 ### Find the levels (HMM tab)
@@ -107,8 +108,8 @@ TTTR file named `<stem>_HMM#<n>_<w>ms/`:
 | `hist/<stem>_hist_<detector>.csv`, `_hist_sum.csv` | count histograms with the current histogram settings |
 | `hist/<stem>_fret_hist.csv` | ratio histogram, 50 bins on [0, 1] |
 
-The `.bst` files are burst-ID files: **BID → Analysis** in File → Data turns
-them into a burst table, so the bursts of one HMM state can go on to lifetime or
+The `.bst` files are burst-ID files: `convert_bid_file` (below) turns one
+into a burst table, so the bursts of one HMM state can go on to lifetime or
 FRET analysis. Their second column is the index of the last photon *in* the
 run, as burst-ID readers take it.
 
@@ -145,50 +146,53 @@ with a mean dwell of 12 ms — about one transit through the focus.
 :name: fig-file-tools
 :width: 100%
 
-**TTTR → Time-Window BIDs** after **Process** on the SPC-132 smFRET file
+**TTTR→Time-Window BIDs** after **Process** on the SPC-132 smFRET file
 with 1000 ms windows: the preview shows its intensity trace with the window
 edges, and the log reports 63 windows, each one row of the run `time_window 1000 ms`.
 ```
 
 ### The tools
 
-**TTTR Split / Convert** — rewrite a recording in pieces or in another
+**Split/Convert** — rewrite a recording in pieces or in another
 container.
 
 ```{figure} figures/file_tools_split.png
 :name: fig-file-tools-split
 :width: 100%
 
-TTTR Split / Convert with an SPC file loaded (183,657 photons), to be written as PTU.
+Split/Convert with an SPC file loaded (183,657 photons), to be written as PTU.
 ```
 
-* *Input / Output*: **Input file**, **Output folder** (default: the input's
-  folder), **Input format** (*Auto* detects it) and **Output format** — any
+* *Input / Output*: click the photon file in the table; **Output folder**
+  (default: the input's folder).
+* *Split options*: **Input format** (*Auto* detects it) and **Output format** — any
   container tttrlib writes; a format different from the input transcodes.
-* *Split options*: **Split into files** cuts the stream into files of
+  **Split into files** cuts the stream into files of
   **Photons per file (k)** × 1000 photons (off: one file, `<stem>_all.<ext>`);
   **Reset macro times** starts each output at zero; **Keep original** — off
-  deletes the input after writing. The **Micro time binning** choice is currently
-  not applied to the written files.
-* *Batch*: drop `.ptu` files or folders (scanned recursively) and **▶ Start
-  batch** with the options above; **Output next to each file** writes
+  deletes the input after writing. **Micro time binning** joins that many
+  neighbouring micro-time channels into one.
+* *Batch*: select PTU files in the table of this dock, press **Use selected** and
+  then **Start batch** with the options above; **Output next to each file** writes
   each beside its source.
 * **Convert / Split** writes into `<output folder>/<stem>/`, pieces named
   `<stem>_00000.<ext>`, `<stem>_00001.<ext>`, …
 
-**⇄ .pto** — drop a vendor file to pack it into a `.pto` beside it, or a `.pto`
-to unpack the vendor files it embeds. Both directions keep what was dropped.
+**⇄ .pto** — select vendor files in the **Input** table and press **Use selected**
+to pack them into a `.pto` beside the first, or select a stream of a `.pto`
+to unpack the vendor files it embeds. Both directions keep the source.
 See {doc}`12_handling_tttr_files` and {ref}`concept-photon-container`.
 
 **PTO Inspector** — read what a `.pto` holds. See {doc}`63_pto_inspector`.
 
-**TTTR header** — the header tags of any file tttrlib reads, as a table (Name,
-Type, Value, Index) with a live JSON view. **Open**, **Add**, **Remove** and
-**Save as PTU**. Saving always writes a new PTU with the source's photons copied
+**TTTR Inspector** — the header tags of any file tttrlib reads, as a table (Name,
+Type, Value, Index) with a live JSON view. Click the file in the **Input** table;
+**Add** appends a tag, the button at the end of a row removes it, and
+**Save as PTU** saves. Saving always writes a new PTU with the source's photons copied
 and the edited tags, because PTU is the one container that keeps arbitrary
 tags; the source file is not changed.
 
-**TTTR → Time-Window BIDs** — cut each photon stream into consecutive windows of
+**TTTR→Time-Window BIDs** — cut each photon stream into consecutive windows of
 fixed duration and store them like bursts. Pick the streams in the **Input**
 section and press **Use selected**. **Time window (ms)** (default 10) sets the
 width. Press **Process** and read the number of windows per file in
@@ -202,15 +206,15 @@ left empty, the container is made beside the file. **Intensity trace preview**
 shows the trace with the window edges as dashed lines; more than 300 edges are
 not drawn.
 
-**BID → Analysis** — turn `.bst` / `.bid` files into a burst table. Define the
+**BID→Analysis** — turn a list of bursts (`.bid`, `.bst` or `.txt`) into a burst
+table. Define the
 detectors and PIE windows in **Detector setup** (or leave the defaults: one detector per
-routing channel, full micro-time range), add files in **BID files and conversion**
-and press **Process**. For each file the matching TTTR file is found by name — same stem,
-or a stem the BID name starts with (so `<stem>_state_1.bst` finds `<stem>.spc`)
-— in the file's folder or up to three folders above. With the default **PTO**
-output the burst table and the BID file are written into the measurement's
-`.pto`; **BUR**, **SL5** and **HDF5** add legacy burst tables, a selection mask
-or a columnar table, in the info folder `<bid stem>/` beside the TTTR file. **Load example** queues a
+routing channel, full micro-time range), select the photon files in the **Input**
+table of **BID files and conversion**, press **Use selected** and then **Process**.
+Each photon file takes the list with its own name beside it (`m000.spc` takes
+`m000.bid`, `m000.bst` or `m000.txt`); a file without a list is named and left out.
+The burst table and the list are written into the measurement's `.pto`, and the
+bursts appear under the photon file in the Datasets. **Load example** queues a
 simulated stream with six known bursts and its BID file (from
 `chisurf.plugins.burst.bid_to_analysis.demo.make_demo()`): converted, it gives
 six bursts whose photon numbers are `last − first + 1` of each BID row.
@@ -302,6 +306,6 @@ many short traces, ebFRET ({doc}`20_ebfret_binned_hmm`).
   `tttr_time_windows`, `bid_to_analysis` and `mfd_prepare`.
 
 Intensity trace and each File → Data tool open at 1100 × 720 and keep a size
-you set; Split / Convert and Time-Window BIDs also restore their options
-between sessions. Split / Convert shows its progress, **Stop** and completion
+you set; Split/Convert and TTTR→Time-Window BIDs also restore their options
+between sessions. Split/Convert shows its progress, **Stop** and completion
 message in the **Input / Output** dock.

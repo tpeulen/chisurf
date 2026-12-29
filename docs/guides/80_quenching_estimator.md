@@ -23,8 +23,7 @@ many sites, is the window's **Analysis** page: {doc}`111_quenching_analysis`.
 
 QuEst is part of ChiSurf: the engine is the `quenching_estimator` plugin
 (`chisurf/plugins/quenching_estimator/core/`), built on IMP.bff's accessible
-volume, Brownian walk and photon kernels. It used to be a separate package
-(`quest`), which ChiSurf no longer needs.
+volume, Brownian walk and photon kernels.
 
 ## Open the tool
 
@@ -45,7 +44,7 @@ decay, the dye's distance from its mean position along the first walker (84 ns) 
 ## Set it up
 
 All lengths are in Å and all times in ns. The defaults are those of
-`quest template`; the accessible-volume defaults are IMP.bff's (`IMP.bff.AV_DEFAULT_*`),
+`csc quest template`; the accessible-volume defaults are IMP.bff's (`IMP.bff.AV_DEFAULT_*`),
 the same ones every AV in ChiSurf uses.
 
 **Structure**
@@ -62,10 +61,14 @@ the same ones every AV in ChiSurf uses.
 **Dye** (the accessible volume, {ref}`concept-accessible-volume`)
 
 3. **Linker length** (20), **linker width** (4.5) and **dye radius** (3.5):
-   the single-sphere AV of the dye centre. At the default width a third of the
+   the single-sphere AV of the dye centre. At the default width 41 of the 151
    C$_\beta$ sites of 148L have **no** accessible volume and the run stops
    with *Accessible Volume is empty*; a narrower width (0.5) labels every site
    (see [Known defects](#known-defects)).
+   **Allowed sphere** (2.25): inside this radius around the attachment atom the
+   linker ignores obstacles, so it can leave the atom it is tied to.
+   **Obstacle radius scale** (0.84): the factor on the atoms' van der Waals
+   radii when they block the linker and the dye; 1.0 takes IMP's radii as they are.
 4. **Grid resolution** $d_g$ (0.9): the AV grid, which is also the grid the dye
    walks on. A coarser grid is faster and moves the contact boundaries.
 
@@ -157,7 +160,7 @@ A run returns:
   residue breakdown is read off a sample of the equilibrium occupancy without
   dwell times.
 
-`quest scan` names a site's dominant quencher only when the site loses at least
+`csc quest scan` names a site's dominant quencher only when the site loses at least
 1 % of its light (QY ≤ 0.99); the full quencher list is always reported.
 
 A quantum yield well below 1 with most of the rate from one residue type points
@@ -170,7 +173,7 @@ residue, is the design decision the number supports.
   $R_0 \propto Q_D^{1/6}$ ({ref}`concept-fret`).
 - The predicted decay is a reference for a measured donor-only decay
   ({doc}`10_lifetime_anisotropy_fitting` fits the measured one).
-- `quest scan` runs the same simulation for a list of labelling sites in the
+- `csc quest scan` runs the same simulation for a list of labelling sites in the
   `fps.json` format of the FPS JSON editor ({doc}`23_accessible_volume`).
 
 ## From a script and the command line
@@ -184,8 +187,14 @@ csc quest simulate -p project.quest.json \
     --pdb chisurf/plugins/quenching_estimator/examples/148l.pdb \
     --set attachment.chain=E --set attachment.residue=36 --set fret.enabled=false \
     --set t_max=2000 --set n_photons=200000 --set random_seed=7 -o decay.csv
-csc quest scan ...        # several sites, fps.json positions
+csc quest scan -p project.quest.json -l sites.fps.json \
+    --pdb chisurf/plugins/quenching_estimator/examples/148l.pdb -o scan.json
 ```
+
+`scan` takes the sites from the positions of an `fps.json` file and writes one
+record per site (quantum yield, lifetime, contact fraction, quenchers) as JSON.
+A site without an accessible volume gets a record with the status `failed`; the
+scan goes on.
 
 `decay.csv` holds the decay and the scalar results; for this run
 `quantum_yield_donor` is 0.774, the same number the window shows. With
@@ -230,14 +239,13 @@ excitation lower the brightness without changing the simulated decay.
 
 ## Known defects
 
-- **A third of T4 lysozyme's sites have no accessible volume at the default
-  linker width.** With IMP.bff's defaults (width 4.5 Å, grid 0.9 Å) 48 of the
-  151 C$_\beta$ sites of 148L chain E come back empty (among them 96, 99, 117,
-  129, 132, 139). The linker search is FPS's own (hops of three voxels from
-  every node); what walls these sites in is the radii: QuEst inflates atoms by
-  IMP's united-atom radii (carbon up to 2.275 Å), and with FPS's smaller Bondi
-  radii the same search leaves exactly FPS's 33 empty, 96, 117 and 132 among the
-  labelled. A width of 0.5 Å labels all 151.
+- **41 of T4 lysozyme's 151 sites have no accessible volume at the default
+  linker width.** With IMP.bff's defaults (width 4.5 Å, grid 0.9 Å, allowed
+  sphere 2.25 Å, obstacle radius scale 0.84) 41 of the 151 C$_\beta$ sites of
+  148L chain E come back empty (among them 99, 117 and 129). What walls these
+  sites in is the atom radii: with IMP's united-atom radii as they are
+  (**Obstacle radius scale** 1.0) 50 sites are empty, 96, 132 and 139 among
+  them. A width of 0.5 Å labels all 151.
 - **FRET: walk or pde.** *equilibrium* refuses a project with FRET enabled; the
   *walk* reads the transfer rate along the dyes' paths, the *pde* averages the
   acceptor over its volume (the fast-acceptor limit).

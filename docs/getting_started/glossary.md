@@ -372,8 +372,20 @@ or the **Tools** dock. In the source code a tool is a *plugin*.
 
 (term-dock)=
 **Dock.** A panel of the main window that can be moved, stacked and closed:
-**Read data**, **Datasets**, **Analysis**, **Plot settings**, **Log**,
-**Console**. {doc}`index`
+**Tools**, **Read data**, **Datasets**, **Analysis**, **Plot settings**,
+**Log**, **Console**. {doc}`index`
+
+(term-ribbon)=
+**Ribbon.** The band of buttons at the top of the main window, with the tabs
+**File**, **Main**, **Spectroscopy**, **Structure** and **Tools**. A path such
+as *Spectroscopy → Decay → IRF Estimation* names the tab, the group and the
+button; the menu bar has the same entries. {doc}`index`
+
+(term-workspace)=
+**Workspace.** The data of the session, as the **Datasets** dock lists them;
+every tool takes its input from there. Also the middle of the main window,
+where the *Start* page and the fit windows open.
+{ref}`getting-started-main-window`
 
 (term-project)=
 **Project.** The saved session: datasets, fits, parameters and links, in one

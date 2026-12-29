@@ -1,14 +1,14 @@
 ---
 type: Development Note
 title: Local CI With act
-description: This repository now mirrors the GitHub Actions Linux test job locally via act.
+description: How to run the Linux test job of GitHub Actions on your own computer with act, before a push.
 tags: [development]
 audience: developer
 ---
 
 # Local CI With `act`
 
-This repository now mirrors the GitHub Actions Linux test job locally via [`act`](https://github.com/nektos/act). Use it to validate Pixi environments before pushing to `development`.
+The Linux test job of GitHub Actions runs on your own computer with [`act`](https://github.com/nektos/act). Use it to check the Pixi environments before a push.
 
 ## Prerequisites
 
@@ -27,7 +27,7 @@ act workflow_dispatch \
   -P ubuntu-latest=catthehacker/ubuntu:full-latest
 ```
 
-The job installs Pixi, builds editable modules, and executes `pixi run test` under `xvfb`. Use `--container-architecture linux/amd64` if Docker defaults to another platform.
+The job checks out the sibling libraries, installs Pixi and runs `pixi run -e test test-smoke` under `xvfb-run`. It needs the secret `CHIMOL_DEPLOY_KEY` (`act -s CHIMOL_DEPLOY_KEY=...`); without it the job stops with a message. Use `--container-architecture linux/amd64` if Docker defaults to another platform.
 
 ## Running the Full CI Linux Job
 
@@ -40,7 +40,7 @@ act workflow_dispatch \
   -P ubuntu-latest=catthehacker/ubuntu:full-latest
 ```
 
-Only the Linux variant runs under `act`; macOS and Windows jobs remain remote-only. Pass `--artifact-server-path <path>` to persist coverage artifacts if required.
+Only the Linux job runs under `act`; the macOS and Windows jobs run on GitHub's machines. Pass `--artifact-server-path <path>` to persist coverage artifacts if required.
 
 ## Troubleshooting
 

@@ -298,7 +298,11 @@ def _switches_beside(sections: list) -> list:
     lines: list[list] = []
     for section in sections:
         kind = section.get("type")
-        if kind == "toggle" and lines and lines[-1][-1].get("type") in ("choice", "value", "toggle"):
+        if (
+            kind == "toggle"
+            and lines
+            and lines[-1][-1].get("type") in ("choice", "value", "toggle")
+        ):
             lines[-1].append(section)
         else:
             lines.append([section])

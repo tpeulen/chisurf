@@ -769,7 +769,7 @@ state, phase by phase, so the next session does not re-derive it.
 
 * **The floor was axis-aligned rects only, by design** — see
   [chimol-viewport-ui.md](chimol-viewport-ui.md) and
-  [`docs/development/chimol_widget_toolkit.md`](../../docs/development/chimol_widget_toolkit.md)'s
+  `docs/development/chimol_widget_toolkit.md` (page removed in December 2026)'s
   "What is not here, and why". `PlotLines` (`emtk/widgets.py:1001`)
   already substitutes a staircase-of-columns for a true polyline, and says
   explicitly this only holds "at sparkline sizes". None of ImPlot's line

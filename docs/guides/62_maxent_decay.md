@@ -213,7 +213,7 @@ amplitude) and 4.5 ns (40 %), simulated with 240 000 photons in 400 channels
 of 0.05 ns, 2 counts of background per channel and a Gaussian response at
 2.0 ns with a standard deviation of 0.15 ns. With the settings as they are
 ($\nu$ = 0.001, 192 lifetimes from 0.01 to 6 ns) the distribution has two
-maxima, at 1.01 and 4.53 ns, $\chi^2_r$ is 1.09, and the table reads:
+maxima, at 1.01 and 4.53 ns, $\chi^2_r$ is 1.09, and the table reads (rounded here):
 
 | **Result** | **Value ± error** | Simulated |
 | --- | --- | --- |

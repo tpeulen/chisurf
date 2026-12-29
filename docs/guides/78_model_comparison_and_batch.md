@@ -10,7 +10,7 @@ tags: [guides, fitting, headless]
 Two questions come after every fit. Does the model need the parameter you just
 added — is the second lifetime real? And does the answer hold when the same
 model is fitted to the next sample, and the one after? The **F-Test** tool
-answers the first from two fits' $\chi^2$; **Batch-Analysis** answers the second
+answers the first from two fits' $\chi^2$; **Batch Analysis** answers the second
 by running one template fit over many datasets and collecting the parameters in
 one table.
 
@@ -19,17 +19,17 @@ $\chi^2$ threshold), see {ref}`concept-fitting-objectives-f-test`. For what an
 interval on a parameter means, see
 [parameter uncertainty](../concepts/parameter_uncertainty.md).
 
-The example throughout is the repository's ibh donor-only decay
-(`test/data/tcspc/ibh_sample/Decay_577D.txt`, 4096 channels of 14.1 ps rebinned
-to 512, fit window channels 55:480) and its donor–acceptor partner
-(`Decay_577D+577A+GTPgS.txt`), with the shared `Prompt.txt` as IRF.
+The example throughout is the donor-only decay of the IBH sample in the source
+code (`test/data/tcspc/ibh_sample/Decay_577D.txt`, 4096 channels of 14.1 ps
+rebinned to 512, fit window channels 55:480) and its donor–acceptor partner
+(`Decay_577D+577A+GTPgS.txt`), with the shared `Prompt.txt` as IRF. The
+installers do not contain the test data.
 
 ## F-Test
 
 ### Open the tool
 
-**Tools → Calculators → 📉 F-Test** (manifest address `Tools:Calculators:F-Test`).
-The toolbar holds **From fit**,
+**Tools → Calculators → F-Test**. The toolbar holds **From fit**,
 **Load example** (a simulated two-lifetime decay fitted both ways), **Guide**
 and **Help**, which opens the formulas.
 
@@ -84,27 +84,24 @@ complex, so it exceeds one exactly when the extra parameters help.
 
 | comparison | $\chi^2_r$ | tool confidence | $\chi^2_{r,2}$ needed at 95 % | extra-SS $F$ ($p$) | $\Delta$AIC |
 |---|---|---|---|---|---|
-| 1 → 2 exp. | 11.12 → 6.16 | 1.0000 | 9.471 | 171 ($5\times10^{-55}$) | −2101 |
-| 2 → 3 exp. | 6.16 → 6.02 | 0.5911 | 5.244 | 5.8 (0.003) | −66 |
+| 1 → 2 exp. | 11.13 → 6.16 | 1.0000 | 9.476 | 171 ($4\times10^{-55}$) | −2104 |
+| 2 → 3 exp. | 6.16 → 6.06 | 0.5684 | 5.244 | 4.6 (0.011) | −51 |
 
 The second lifetime is justified by every measure. The third is not justified by
-the tool (0.59) but is by the extra-sum-of-squares test and by AIC. The tool's
+the tool (0.57) but is by the extra-sum-of-squares test and by AIC. The tool's
 variance-ratio form treats the two $\chi^2$ as independent; two fits of the same
 data are not, so it is conservative and needs the ratio to exceed one by about
 $3.3/\sqrt{\nu}$ (17 % here) regardless of how many parameters were added.
 But neither verdict should be trusted on this decay: $\chi^2_r = 6$ means the
-residuals are systematic misfit rather than noise, and the three-exponential fit
-put $\tau_1$ on its lower bound (0.1 ns, amplitude 0.05) — a boundary
-parameter the F reference distribution does not describe. Read the table as
+residuals are systematic misfit rather than noise. Read the table as
 "the third component is not resolved", and fix the model (IRF, scatter,
 background) before asking again.
 
-## Batch-Analysis
+## Batch Analysis
 
 ### Open the tool
 
-**Tools → Wizards → 📚 Batch Analysis** (manifest address `Tools:Wizards:Batch Analysis`).
-Before opening it, load a
+**Tools → Wizards → Batch Analysis**. Before opening it, load a
 representative dataset, create the fit you intend to use, and **optimise it by
 hand**: its parameter values — and which parameters are fixed — seed every run.
 
@@ -200,6 +197,7 @@ The numeric work is in `chisurf.plugins.core.batch_analysis.core.runner` and nee
 RPC-backed one; a script can pass its own:
 
 ```python
+import os
 import chisurf as cs
 import chisurf.core.actions          # run_batch dispatches fit.set_dataset / fit.run
 from chisurf.plugins.core.batch_analysis.core import runner
@@ -220,9 +218,10 @@ class DirectClient:
 cs.fits[:] = [template]                        # an optimised Fit
 cs.imported_datasets[:] = [ds_d0, ds_da]       # datasets it can be assigned
 items = runner.build_queue([ds_d0, ds_da], [])  # datasets, then file paths
+os.makedirs("exports", exist_ok=True)          # run_batch does not make the folder
 results = runner.run_batch(0, items, fit_client=DirectClient(),
                            fit_export_dir="exports")
-results.write_csv("results.csv")               # 32 rows for 2 items x 16 parameters
+results.write_csv("results.csv")               # 28 rows for 2 items x 14 parameters
 ```
 
 `template`, `ds_d0` and `ds_da` here came from
@@ -242,7 +241,7 @@ The F-test numbers above, from a script:
 
 ```python
 import numpy as np
-from scipy import stats
+from chisurf.core.math import special
 from chisurf.core.fluorescence.decay_fit_model import build_lifetime_fit
 from chisurf.core.math.statistics import chi2_max, f_test_chi2r, f_test_confidence
 
@@ -262,12 +261,12 @@ for n in (1, 2, 3):
     fits[n] = (fit.chi2r, fit.model.n_points - fit.model.n_free, fit.model.n_free)
 
 (c1, nu1, _), (c2, nu2, k2) = fits[2], fits[3]
-print(f_test_confidence(c1, c2, nu1, nu2))          # 0.591  (the tool)
+print(f_test_confidence(c1, c2, nu1, nu2))          # 0.568  (the tool)
 print(f_test_chi2r(c1, 0.95, nu1, nu2))             # 5.244  (chi2r(2) needed)
 F = (c1 * nu1 - c2 * nu2) / (nu1 - nu2) / c2        # extra-sum-of-squares F
-print(F, stats.f.sf(F, nu1 - nu2, nu2))             # 5.8, 0.0033
+print(F, special.f.sf(F, nu1 - nu2, nu2))           # 4.6, 0.011
 c, nu, k = fits[2]
-print(chi2_max(c, k, nu, 0.95))                     # 6.324
+print(chi2_max(c, k, nu, 0.95))                     # 6.323
 ```
 
 ## Using it well
@@ -294,8 +293,8 @@ results name them with the reason.
 ## Known defects
 
 * **F-Test confidence is the variance-ratio form.** For nested fits of the same
-  data it is conservative; on the example it gives 0.59 where the
-  extra-sum-of-squares test gives $p = 0.003$. There is no readout of the
+  data it is conservative; on the example it gives 0.57 where the
+  extra-sum-of-squares test gives $p = 0.011$. There is no readout of the
   extra-sum-of-squares $F$ or its $p$-value.
 * **Batch rows mix fitted, fixed and calculated values.** The table holds every
   parameter the model computes with (here `a0`, `t0`, `a1`, `t1`, `scatter`,

@@ -54,10 +54,15 @@ same transfer rate. This is the standard assumption, and it is what a long
 flexible linker is for.
 
 **Static isotropic distribution.** The dyes are randomly oriented but frozen on
-the lifetime timescale. The mean of $\kappa^2$ is still $2/3$, but averaging
-efficiencies instead of rates gives an effective value of about 0.476 — and more
-importantly each molecule now has its *own* $\kappa^2$ and therefore its own
-transfer rate, so the observable is a distribution, not a shifted mean. The probability density for
+the lifetime timescale. The mean of $\kappa^2$ is still $2/3$, but each molecule
+has its *own* $\kappa^2$ and therefore its own transfer rate, and the
+efficiencies average, not the rates. The single $\kappa^2$ that would give the
+mean efficiency is smaller than $2/3$ and depends on the distance: 0.41 at
+$R = R_0$ (the mean efficiency is 0.38 instead of 0.50) and 0.52 at $1.2\,R_0$.
+For acceptors spread at random in a rigid solution the decay follows the
+effective value $\langle|\kappa|\rangle^2 = 0.476$ {cite}`steinberg1971`
+({ref}`concept-distributed-acceptors`). The observable is a distribution, not a
+shifted mean. The probability density for
 this case is closed-form and ChiSurf provides it
 ({src}`chisurf/core/fluorescence/anisotropy/kappa2.py#p_isotropic_orientation_factor`):
 it is sharply peaked near zero and has a long tail, which is exactly the shape
@@ -90,12 +95,39 @@ weighted samples, any normalisation) and the isotropic one when none was
 computed; **show κ²** draws the one in use. The compiled kernel
 ({src}`chisurf/core/models/tcspc/kappa2_controls.py#used_kappa2_pairs` holds the
 rule on the ChiSurf side) passes three checks: with no distribution the static
-line is bit-for-bit the earlier isotropic one; a static delta at $2/3$ is the
+line is the isotropic one; a static delta at $2/3$ is the
 dynamic line at $2/3$ exactly ($\Delta E = 0$); and $\kappa^2$ uniform on
 $[0, a]$ reproduces the closed form
 $f_D(t) = e^{-t/\tau_D}\,(1 - e^{-c a t})/(c a t)$, $c = \tfrac{3}{2}(R_0/R)^6/\tau_0$,
 to $5\times10^{-7}$. A narrow distribution around $\kappa^2 = 0.1$ moves the
 standard Gaussian line by up to $\Delta E = 0.24$ from the isotropic static line.
+
+**Time-resolved.** Between the two limits the dyes reorient while the donor is
+excited. A donor that is still excited at the time $t$ has averaged $\kappa^2$
+over the time from 0 to $t$ only, so the average differs at every time of the
+decay:
+
+$$
+\bar\kappa^2(t) = \frac{1}{t}\int_0^t \kappa^2(t')\,dt',
+\qquad
+f_D(t) = e^{-t/\tau_D}\sum_R p(R)\,
+\Big\langle \exp\Big[-\frac{3}{2}\Big(\frac{R_0}{R}\Big)^6
+\frac{t\,\bar\kappa^2(t)}{\tau_0}\Big]\Big\rangle_{p(\bar\kappa^2(t))} .
+$$
+
+The distribution of $\bar\kappa^2(t)$ follows from the motion of the two dyes.
+Each dye has a rotational diffusion coefficient $D$ (ns⁻¹) and an order parameter
+$S^{(2)}$ between 0 and 0.9, with $r_\infty/r_0 = (S^{(2)})^2$. In the TCSPC
+FRET models these are the rows `d_donor`, `d_acceptor`, `s_donor` and
+`s_acceptor` of the box **FRET parameters**. They act only with
+**time-resolved κ²**. **dye motion** sets them from typed values, from the
+residual and the steady-state anisotropy, or from a fitted $r(t)$. A free dye
+($S^{(2)} = 0$) has the rotational correlation time $1/(6D)$, so the start
+value $D = 1/3$ ns⁻¹ stands for 0.5 ns. Fast motion gives the dynamic average
+and slow motion the static one. For one distance $R = R_0$ and
+$\tau_0 = \tau_{D(0)} = 4$ ns the efficiency is 0.500 with **dynamic κ²**,
+0.379 with **static κ²** and 0.481 with **time-resolved κ²** at the start
+values; $D = 1000$ ns⁻¹ gives 0.501 and $D = 10^{-4}$ ns⁻¹ gives 0.382.
 
 **Restricted.** The realistic case. Each dye reorients, but only within a cone
 set by its linker and its local environment. This is what the models below
@@ -131,7 +163,7 @@ $$
 \bigl|S^{(2)}\bigr| = \sqrt{\frac{r_\infty}{r_0}} .
 $$
 
-It is 0 for a freely reorienting dye and ±1 for a rigidly fixed one. ChiSurf uses
+It is 0 for a freely reorienting dye and 1 for a dye fixed along its axis. ChiSurf uses
 $S^{(2)}_D = -\sqrt{r_{\infty,D}/r_0}$ for the donor and
 $S^{(2)}_A = +\sqrt{r_{\infty,A}/r_0}$ for the acceptor, obtained from the residual
 anisotropies of the donor and of the *directly excited* acceptor. An order parameter
@@ -159,14 +191,17 @@ loosely — and a specific mutual geometry, which bounds it tightly.
 :::{warning}
 $r_\infty^{AD}$ is the hardest of the three to measure: it needs the sensitized
 acceptor emission separated from directly excited acceptor emission and from
-donor leakage. If it is not available, run the calculator with **r_AD known**
-switched off, which drops $\delta$ and returns the wider bound rather than a
+donor leakage. If it is not available, run the calculator with
+**r_AD known (use δ)** switched off, which drops $\delta$ and returns the wider bound rather than a
 falsely tight one.
 :::
 
 ## Two models, two questions
 
 ChiSurf implements two distributions, and they answer different questions.
+In the calculator **Kappa2 Distribution** they are the choices *cone* and
+*diffusion* of **Model**; the third choice, *isotropic*, is the static
+isotropic density from above.
 
 **Wobbling-in-a-cone (WIC).** Each dye reorients freely within a cone whose
 half-angle follows from its order parameter, and the two cone axes are separated
@@ -201,7 +236,7 @@ weighted sum, and the reported $\kappa^2$ is the single value that would
 reproduce that efficiency
 ({src}`chisurf/core/fluorescence/anisotropy/kappa2.py#kappasq_dwt`).
 
-This is why DWT needs the **FRET efficiency** as an input and WIC does not: DWT
+This is why DWT needs the efficiency (**FRET E**) as an input and WIC does not: DWT
 averages *efficiencies*, which is non-linear in distance, so it has to know where
 on the $E(R)$ curve the molecule sits. Averaging rates and averaging efficiencies
 give different answers, and the difference is largest at mid-range $E$ — exactly

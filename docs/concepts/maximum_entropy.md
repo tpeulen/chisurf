@@ -167,7 +167,7 @@ hundred-bin grid, *when the model is right*.
 Both run in IMP.bff: the grid's decays are the instrument's own basis (the
 same response preparation and convolution as every other lifetime fit), and
 the entropy-regularised programme is IMP.bff's Skilling–Bryan engine
-{cite}`skilling1984`, ported from tttrlib. Both
+{cite}`skilling1984`. Both
 carry the usual TCSPC nuisances — time shift, background, scatter, IRF
 background — and fit them alongside the distribution. The result of the solver carries a second $\chi^2$ (`chisq_pearson`,
 in a script only), weighted by the model rather than by the data. It was never
@@ -273,9 +273,6 @@ The errors do not hold systematic shifts:
 - When $\chi^2$ is well above 1 the tool says that the errors do not hold: check
   the IRF, its shift, the background and $\nu$.
 
-Earlier versions had a button **Sample** that drew a band around the
-distribution. The band did not depend on the number of photons and is gone.
-
 (concept-maximum-entropy-summary)=
 ## Model summary
 
@@ -318,6 +315,12 @@ amplitudes. $Q$ is minimized over $p_j \ge 0$.
 | **Fit time shift and backgrounds** | | off | fit these three beside the distribution |
 | **Decades below ν**, **Decades above ν** | decades | 2, 2 | span of the L-curve sweep |
 | **Amplitude** (axis) | counts | | the exported $p_j$ |
+
+The fit models show the same quantities as rows of their box: `log₁₀(ν)`
+(−3 at first), `τ_min`, `τ_max` and `τ bins` (0.01 ns, 6 ns, 192) in
+**Lifetime: MaxEnt**; `log₁₀(ν)`, `r_min`, `r_max` and `r bins` (5 Å, 156 Å,
+96) in **FRET: MaxEnt distances**, which has the box **FRET parameters** of the
+other FRET models as well.
 
 **Objective and uncertainty.** $Q$ is convex, so its minimum is unique for a
 given $\nu$, grid, prior and instrument values. The tool reports $\chi^2$ as

@@ -84,8 +84,9 @@ the measurement's `.pto` container). Choose the detector or type its channels, t
 press **Compute**: it draws VV, VH and VV + 2G·VH, saved or moved to Datasets with its
 own buttons; nothing is written into the data folder unasked. Its status line names the
 gate (*Bursts: 367 of the selection Stoichiometry 0.3..0.75*).
-The other analyses, and a decay whose bursts are not in a `.pto` container (a
-legacy analysis folder), are shown in a *Result from …* message. **Save → Burst
+PDA, FCS and PCH open their tools the same way (step 2). A selection whose bursts
+are not in a `.pto` container (a
+legacy analysis folder) is computed with the defaults and shown in a *Result from …* message. **Save → Burst
 IDs**'s follow-up *Compute microtime histogram* is the same send: with ChiSurf
 attached it opens the tool, standalone it says that ChiSurf computes it.
 
@@ -174,10 +175,10 @@ reference the correction factors need.
 
 ## Limits
 
-- **The menu result is a report, not a fit** — except the TCSPC decay, which
-  opens in the Microtime Histogram tool (above). PDA, PCH and FCS results are
-  summarised in a message and kept as `last_send`; they are not opened as a
-  ChiSurf dataset. Use the scripted bridge above to fit them.
+- **For bursts outside a `.pto` container the menu result is a report, not a fit.**
+  The results are summarised in a message and kept as `last_send`; they are not
+  opened as a ChiSurf dataset. Use the scripted bridge above to fit them, or run
+  the burst search in ChiSurf, which writes the run into the `.pto`.
 - **The decay's channel names are defaults.** `tcspc.from_bursts` labels
   routing channel 0 *green* and 1 *red*; a measurement wired the other way
   round (the BmrA µs-ALEX files: channel 0 detects the acceptor) is

@@ -21,6 +21,10 @@ selects parts of them, measures them, and writes them back out. Its command
 language, selection grammar and object menus follow **PyMOL**, so a PyMOL script
 and PyMOL muscle memory largely carry over.
 
+**Open it:** **Structure → Modelling → ChiMOL**. Press **Load example** under the
+view for T4 lysozyme (148L, the protein is chain E); the commands of this page
+can be tried on it.
+
 Use it when a structural question sits inside an analysis session — checking
 whether a labelling site is exposed, isolating a ligand, colouring a chain by a
 per-residue quantity you have just computed — without leaving ChiSurf for a
@@ -33,8 +37,8 @@ tracer draws every representation the viewport does — cartoon, sticks, spheres
 surface, wireframe — and sees through a translucent one, but not **labels**,
 which are rasterised glyphs; it names what it left out rather than letting you
 hunt for it in the picture. The current
-coverage and the known gaps are tracked in the OKF bundle under
-`okf/plugins/pymol-parity.md`.
+coverage and the known gaps are listed in `okf/plugins/pymol-parity.md` of the
+source repository.
 :::
 
 ## The window
@@ -1170,11 +1174,11 @@ Selections use PyMOL's grammar. The vocabulary is generated from PyMOL's own
 keyword table, including the abbreviations:
 
 ```text
-select site, chain A and resi 54          # named selection
+select site, chain E and resi 54          # named selection
 count_atoms polymer and not backbone      # sidechains
 count_atoms byres (resn NAG around 4)     # whole residues near the ligand
 count_atoms name CA within 8 of resn NAG
-count_atoms c. A and n. CA                # abbreviations
+count_atoms c. E and n. CA                # abbreviations
 count_atoms ss H                          # helices
 count_atoms pepseq FEML                   # a sequence motif
 count_atoms donors or acceptors           # anything that could hydrogen bond
@@ -1979,8 +1983,11 @@ Neither needs a display; the density figure above is made this way by
 | Undo | Coordinates only, per object, 16 deep (PyMOL's scope) |
 | Settings | 104 registered of PyMOL's 769 |
 
-`okf/plugins/pymol-parity.md` tracks the rest.
+`okf/plugins/pymol-parity.md` of the source repository lists the rest.
 
 ## See also
 
 - Tool: **ChiMOL** (`chisurf/plugins/chimol/`).
+- Guides: {doc}`23_accessible_volume` (dye clouds and the labelling plan) ·
+  {doc}`88_fret_docking` (comparing models with measured distances) ·
+  {doc}`81_trajectory_tools`.

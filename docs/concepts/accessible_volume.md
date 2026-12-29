@@ -129,7 +129,7 @@ surface and shows up as an anisotropy decay that levels off at $r_\infty > 0$.
 The **accessible-contact volume (ACV)** keeps the cloud and changes its
 weights. The points close to the surface, the **contact volume**, together get
 the fraction $w_\text{CV}$ of the weight, and the other points share the rest —
-so the point weights $w_i$ are no longer uniform. The contact weight can be
+so the point weights $w_i$ are not uniform. The contact weight can be
 estimated from the residual anisotropy $r_\infty$.
 
 The program has two definitions of the contact volume, and they are not the
@@ -328,7 +328,7 @@ window shows the same quantities).
 | `link_search` | | `fast` | how the linker is routed: `fast` or `fps` |
 | `radius_scale` | 1 | 0.84 | factor on the radii of the obstacle atoms |
 | `contact_volume_thickness`, `contact_volume_trapped_fraction` | Å, 1 | 0, −1 | the contact volume of a plan; off at first |
-| **Type** of a distance: `dRMP`, `dRDA`, `dRDAE`, `pRDA` | Å | | $R_\text{mp}$, $\langle R_{DA}\rangle$, $\langle R_{DA}\rangle_E$, $P(R_{DA})$; in Python `dRmp`, `dRDA`, `dRDAE`, `pRDA` |
+| **Type** of a distance: `dRMP`, `dRDA`, `dRDAE`, `pRDA` | Å | | $R_\text{mp}$, $\langle R_{DA}\rangle$, $\langle R_{DA}\rangle_E$, $P(R_{DA})$; in Python `dRmp`, `dRDA`, `dRDAE`, `pRDA`; in the plan file `Rmp`, `RDAMean`, `RDAMeanE`, `pRDA` |
 
 **Objective and uncertainty.** The AV has no fitted parameter. A structure is
 scored by the $\chi^2$ of

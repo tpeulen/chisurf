@@ -4,11 +4,11 @@ Look through a folder of photon images (TTTR scans), see what each detector reco
 
 ## What goes in
 
-Scans from the [Input table](chisurf:tool/tttr_image_browser#workspace_input_rows). The browser opens their folder and lists all scans in it. [Load example](chisurf:example/tttr_image_browser) brings one. The detectors and excitation windows come from the detector setup; inside [Image Tools](chisurf:tool/imaging_tools) from its step **Setup**. Without a setup there is one picture with all channels.
+Scans from the [Input table](chisurf:tool/tttr_image_browser#workspace_input_rows). The browser lists them and keeps ratings and notes in their folder. [Load example](chisurf:example/tttr_image_browser) brings one. The detectors and excitation windows come from the detector setup; inside [Image Tools](chisurf:tool/imaging_tools) from its step **Setup**. Without a setup there is one picture with all channels.
 
 ## Steps
 
-1. Pick a scan and press **Use selected**. **Include subfolders** lists more.
+1. Select the scans and press **Use selected**. **Include subfolders** lists every scan of their folder and of the folders below it.
 2. Click a [file](chisurf:tool/tttr_image_browser#rows). The [image](chisurf:tool/tttr_image_browser#image) has one part for each detector. The mouse wheel zooms, dragging moves it.
 3. Set the brightness with **Gamma** and the [levels](chisurf:tool/tttr_image_browser#levels), or drag the two lines in the histogram. This changes the picture, never the data.
 4. Give 0 to 3 [stars](chisurf:tool/tttr_image_browser#current_rating) and write a note. **Rating filter** shortens the list to the good ones.

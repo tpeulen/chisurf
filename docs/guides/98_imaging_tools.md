@@ -19,7 +19,7 @@ Simulator, Drift Correction, PSF Determination, Particle Tracking). Where the ri
 into one button whose menu lists them.
 ```
 
-Standalone: `pixi run -e test python -m chisurf.emtk --plugin imaging_tools`.
+Standalone: `python -m chisurf.emtk --plugin imaging_tools`.
 
 ## 1. Open the window
 
@@ -50,9 +50,8 @@ are built), **Particle Tracking**, **PSF Determination** and **CLSM Simulator** 
 is known; open the file it writes in Browser).
 
 Type in **Search** to keep the tools whose name or description contains the text. Hover over a tool for what it does;
-the same text is the description under the tool's name. A tool marked *pending* cannot be opened in this window yet and says so
-when you open it. If a step fails to open (a missing dependency), the header shows the reason and the rest of the
-window keeps working.
+the same text is the description under the tool's name. If a step fails to open (a missing dependency), the header
+shows the reason and the rest of the window keeps working.
 
 ## 3. What is shared
 
@@ -66,7 +65,8 @@ window keeps working.
   (a deep copy: later edits there do not reach a calibration that was already applied).
 
 Each step keeps its settings, drawn regions and results while you move between steps, and the window remembers them
-between sessions. A file dropped on the window goes to the open tool.
+between sessions. Your own files get in through **Datasets**: drop them on the ChiSurf window or use **File → Add data…**;
+every step lists them in its table. **Open in…** in the menu of a dataset hands it to the open step.
 
 ## 4. Moving through the steps
 

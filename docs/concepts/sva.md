@@ -105,7 +105,7 @@ SVA is the `sva` entry of `chisurf/core/fluorescence/burst/variance_analyses.yam
 windows of whole periods, quasi-binomial dispersion and columns are declared there, and the
 generic engine `chisurf.core.fluorescence.burst.variance` (`analyse_run`, `quasi_binomial`,
 `static_bound`) computes it; stored beside the bursts as `<run>/sva`. Window: the **Burst
-variance** tool, step 2.2 of Burst Analysis and of the ALEX Suite. Command:
+Variance** tool, step 2.2 of Burst Analysis and of the ALEX Suite. Command:
 `csc burst-variance run m.pto/<run> --analysis sva`.
 Workflow: [guide 117](../guides/117_burst_sva.md).
 

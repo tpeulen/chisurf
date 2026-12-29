@@ -8,13 +8,13 @@ A photon file (TTTR, also `.sm`) from the **Input** table. [Load example](chisur
 
 ## Steps
 
-1. Pick the file and press **Use selected**.
+1. Click the row of the file in the **Input** table.
 2. Press [Detect period](chisurf:tool/ptu_alex_creator#detect_period). It measures the period from the photons. A file whose detectors do not alternate is refused, and the period is kept.
 3. Adjust [Period and Shift](chisurf:tool/ptu_alex_creator#period_shift) if needed. Both are in units of the macro time, not in seconds. **Shift** moves the start of the donor excitation; choose it so that no excitation range is cut by the ends of the histogram.
 4. Check the [excitation ranges](chisurf:tool/ptu_alex_creator#redetect_regions) that were found, correct their bounds and tick **Review**.
 5. Press [Save as…](chisurf:tool/ptu_alex_creator#choose_save).
 
-For many files, pick them under [Batch](chisurf:tool/ptu_alex_creator#batch_files), choose an output folder and press [Run batch](chisurf:tool/ptu_alex_creator#run_batch). **Convert each** writes one file per input; **Merge into one** puts the measurements behind each other in time and writes one file.
+For many files, select them under [Batch](chisurf:tool/ptu_alex_creator#batch_files) and press **Use selected**, choose an output folder and press [Run batch](chisurf:tool/ptu_alex_creator#run_batch). **Convert each** writes one file per input; **Merge into one** puts the measurements behind each other in time and writes one file.
 
 ## Results
 

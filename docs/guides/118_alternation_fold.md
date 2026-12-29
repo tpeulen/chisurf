@@ -38,7 +38,7 @@ H2MM: the setting sits with the other options of the photon time base.
 
 For SVA the difference is small but systematic: on the ALEX Suite's example with 0.2 ms windows,
 26 of 491 bursts are dynamic on the folded clock (φ₀ = 1.24) and 30 on the raw clock (φ₀ = 1.07),
-because the incomplete first and last periods no longer enter a window.
+because on the folded clock the incomplete first and last periods do not enter a window.
 
 ## What it changes on real data
 

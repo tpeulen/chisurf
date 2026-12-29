@@ -15,8 +15,8 @@ Photon files (TTTR) or photon streams of a container, from the **Input** table. 
 
 ## Results
 
-- **Count Rates**: the rate of each channel in kHz, file by file. A trend over the files means that focus, concentration or laser power changed.
-- **Results**: for each channel the mean and the standard deviation of the rate over the files, the number of photons and the measurement time in seconds.
+- **Count rate per file**: the rate of each channel in kHz, file by file. A trend over the files means that focus, concentration or laser power changed.
+- **Results per channel**: for each channel the mean and the standard deviation of the rate over the files, the number of photons and the measurement time in seconds.
 
 The rate is the number of photons divided by the measurement time. The scatter between equal measurements should be close to the square root of the photon number divided by the time; a much larger standard deviation is a change of the sample or the instrument.
 

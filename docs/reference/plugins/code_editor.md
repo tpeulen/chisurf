@@ -17,7 +17,7 @@ Write and run Python scripts and notebooks that use ChiSurf.
 
 ## Steps
 
-1. Press [New](chisurf:tool/code_editor#new), open a file, or choose **File > Open Notebook…** for an example.
+1. Press [New](chisurf:tool/code_editor#new), open a file, or choose **File → Open Notebook…** for an example.
 2. Write in the [text area](chisurf:tool/code_editor#editor_text).
 3. Press [Run](chisurf:tool/code_editor#run). [Where it runs](chisurf:tool/code_editor#run_endpoint) is chosen beside it: in the running ChiSurf, with your data and fits, or in a program of its own.
 4. Read the text it prints in the dock **Output**.
@@ -39,12 +39,12 @@ Every shortcut calls what the matching button or menu item calls; tooltips name 
 |---|---|---|
 | Ctrl+S / Ctrl+Shift+S | Save / Save As | File menu |
 | Ctrl+O / Ctrl+N / Ctrl+W | Open / New / Close the document | File menu |
-| Ctrl+F | Show the find bar | Edit > Find |
+| Ctrl+F | Show the find bar | Edit → Find |
 | F3 | Select the next match (wraps) | Next |
 | Shift+F3 | Select the previous match (wraps) | Prev |
 | Esc | Hide the find bar | Close find |
-| F12 | Go to the Python definition (needs the Python LSP) | Def / Navigate > Go to definition |
-| Ctrl+Space | Ask for completions (needs the Python LSP) | Hint / Edit > Hint |
+| F12 | Go to the Python definition (needs the Python LSP) | Def / Navigate → Go to definition |
+| Ctrl+Space | Ask for completions (needs the Python LSP) | Hint / Edit → Hint |
 | Alt+Left / Alt+Right | Back / forward through caret positions | Back / Fwd |
 
 On a Mac, Option+arrow moves by word, so Back and Forward are Cmd+[ and Cmd+].

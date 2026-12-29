@@ -40,7 +40,7 @@ declares each one: its two streams (setup detectors, or VV and VH
 of one detector), the statistic (`ratio` or `anisotropy`), the slicing and clock, the ddof, the
 quantile, the dispersion model, the plot axis, the stored run and operation type, and its columns.
 One generic runner (`chisurf.core.fluorescence.burst.variance.analyse_run`) computes any entry;
-the Burst variance tool builds its settings tabs and plots from the same file, and
+the **Burst Variance** tool builds its settings tabs and plots from the same file, and
 `csc burst-variance run <run> --analysis <name>` runs one. A new analysis of two photon streams, a FRET
 variance of a second dye pair for instance, is a new entry and its columns' vocabulary terms.
 
@@ -71,8 +71,8 @@ r_i = \frac{n_{A,i}}{N_i}, \qquad
 p = \frac{\sum_i n_{A,i}}{\sum_i N_i},
 $$
 
-with $\delta = 0$ for BVA (the population SD it has always reported) and $\delta = 1$ for SVA
-and AVA.
+with $\delta = 0$ for BVA (the population SD) and $\delta = 1$ for SVA
+and AVA. Here $\delta$ is this correction of the divisor, not the direct excitation.
 The binomial $\chi^2 = \sum_i (n_{A,i} - N_i p)^2 / (N_i p (1-p))$ with $k-1$ degrees of freedom
 is SVA's dispersion statistic.
 
@@ -117,9 +117,9 @@ f_i = \frac{(b_A + b_B)\,d_i}{N_i}
 $$
 
 of slice $i$ (duration $d_i$; a photon slice spans $N_i - 1$ intervals, so $d_i$ is scaled by
-$N_i/(N_i - 1)$) is background, in A with probability $q = b_A/(b_A + b_B)$. The rest is signal at
+$N_i/(N_i - 1)$) is background, in A with probability $p_b = b_A/(b_A + b_B)$. The rest is signal at
 the ratio $p_s$ that keeps the burst's pooled ratio $p$. Each simulated slice is then binomial with
-$p_i = f_i q + (1 - f_i)\,p_s$. Slices of different duration carry different background
+$p_i = f_i p_b + (1 - f_i)\,p_s$. Slices of different duration carry different background
 fractions and scatter more, as they do in data. On a simulated static population with background
 only in B, the plain binomial bound flags more bursts than 5 %. The background-aware bound brings
 the rate back to 5 % (`test/core/test_burst_variance.py`). AVA takes the background as
@@ -189,5 +189,4 @@ change is then photophysics, not distance.
 - [Guide: burst variance](../guides/119_burst_variance.md): the tool, the command line and Python.
 - Engine `chisurf/core/fluorescence/burst/variance.py` (on `tttrlib.BurstVariance`); tool
   `chisurf/plugins/burst/burst_variance/`.
-- Torella et al., Biophys. J. 100, 1568 (2011):
-  [10.1016/j.bpj.2011.01.066](https://doi.org/10.1016/j.bpj.2011.01.066)
+- {cite}`torella2011` — burst variance analysis: the statistic and the static line.

@@ -193,14 +193,8 @@ range               chisurf/startup/services.py  1  # a value interval or id joi
 hdf5                docs/concepts/imaging_flim_phasor.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 detector            docs/concepts/kappa2_orientation.md  1  # a colour of something drawn or a current UI label; reword with the UI
 hdf5                docs/concepts/photon_container.md  3  # documents an HDF5 file feature that still exists; strike when the feature goes
-hdf5                docs/development/emtk_interaction_testing.md  1  # legacy manual / literature record / process notes, not current UI
 hdf5                docs/development/licenses.json  3  # legacy manual / literature record / process notes, not current UI
 hdf5                docs/development/licenses.md  1  # legacy manual / literature record / process notes, not current UI
-hdf5                docs/development/measurement_data_analysis_database_scope.md  8  # legacy manual / literature record / process notes, not current UI
-hdf5                docs/development/prd_fdb_architecture_migration.md  2  # legacy manual / literature record / process notes, not current UI
-hdf5                docs/development/prd_measurement_data_analysis_database.md  1  # legacy manual / literature record / process notes, not current UI
-hdf5                docs/development/prd_mmfdb_architecture.md  2  # legacy manual / literature record / process notes, not current UI
-hdf5                docs/development/prd_mmfdb_viewer_node_editor_workflows.md  4  # legacy manual / literature record / process notes, not current UI
 range               docs/fundamentals/instrumentation.md  1  # a value interval or id join, not a data range
 detector            docs/getting_started/index.md  1  # a colour of something drawn or a current UI label; reword with the UI
 detector            docs/guides/03_polymer_distance_distributions.md  1  # a colour of something drawn or a current UI label; reword with the UI
@@ -213,7 +207,6 @@ detector            docs/guides/20_ebfret_binned_hmm.md  1  # a colour of someth
 detector            docs/guides/21_lifetime_from_bursts.md  1  # a colour of something drawn or a current UI label; reword with the UI
 hdf5                docs/guides/24_scan_images.md  3  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/27_alex_smfret_workflow.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
-hdf5                docs/guides/34_exporting_burst_data.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/36_multispot.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/39_parameter_uncertainty.md  7  # documents an HDF5 file feature that still exists; strike when the feature goes
 bg                  docs/guides/46_ndxplorer.md  1  # bg: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
@@ -221,14 +214,13 @@ hdf5                docs/guides/46_ndxplorer.md  1  # documents an HDF5 file fea
 detector            docs/guides/56_fcs_saturation.md  1  # a colour of something drawn or a current UI label; reword with the UI
 hdf5                docs/guides/67_number_and_brightness.md  3  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/73_tttr_decay_and_correlation.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
-hdf5                docs/guides/74_intensity_traces_and_file_tools.md  2  # documents an HDF5 file feature that still exists; strike when the feature goes
+hdf5                docs/guides/74_intensity_traces_and_file_tools.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/75_fcs_toolbox.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 range               docs/guides/76_decay_analysis_tools.md  1  # a value interval or id join, not a data range
 hdf5                docs/guides/81_trajectory_tools.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/87_channel_definition.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/98_imaging_tools.md  5  # documents an HDF5 file feature that still exists; strike when the feature goes
-hdf5                docs/guides/h2mm.md  2  # documents an HDF5 file feature that still exists; strike when the feature goes
-hdf5                docs/guides/index.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
+hdf5                docs/guides/h2mm.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/screenshots/guides_26_36.py  2  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/manual/parameter_sampling.md  1  # legacy manual / literature record / process notes, not current UI
 detector            docs/reference/figures.md  2  # a colour of something drawn or a current UI label; reword with the UI

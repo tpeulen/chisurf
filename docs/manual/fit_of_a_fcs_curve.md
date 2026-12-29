@@ -31,7 +31,9 @@ your correlation files -- here **Seidel Kristine** (`.cor`). Load the files with
 **Add data…** (also **File → Add data…**, Ctrl+N), or drop them on the window. The pictures
 in this chapter use three repeated measurements of free Alexa 488
 (`A488_ACF_1.cor` … `A488_ACF_3.cor`: the detector-1 autocorrelation of the three
-Zeiss Confocor3 A488 measurements bundled in `test/data/fcs/confocor3`).
+Zeiss Confocor3 A488 measurements in `test/data/fcs/confocor3` of the source code).
+A curve correlated from your own photon file with the **FCS** tool
+({doc}`/guides/75_fcs_toolbox`) is in **Datasets** already.
 
 ```{image} figures/fcs_datasets_added.png
 :align: center
@@ -87,14 +89,14 @@ or add your own models (see {doc}`/reference/user_models`).
 :align: center
 ```
 
-Press **▶ Fit** (the **Fit** section of the dock):
+Press **Fit** (section **Fit** of the dock):
 
 ```{image} figures/fcs_first_fit.png
 :align: center
 ```
 
 Fitted over the whole curve, the bunching term takes an amplitude of 0.97 at
-75 ns and `N` drops to 0.17: it is fitting the first point (0.2 µs), which
+74 ns and `N` drops to 0.16: it is fitting the first point (0.2 µs), which
 carries the detector's afterpulsing, not the photophysics of the dye. A result
 like this -- a relaxation time at the first lag point, an amplitude near 1 -- is
 a sign that the fit range is wrong, not the model.
@@ -103,7 +105,10 @@ The table also gives an **Error** for each parameter, from the curvature of χ²
 around the solution. It is **NOT** a reliable **uncertainty** of the fit result,
 but it gives a first hint whether the uncertainty is rather large or small. What
 it does and does not say -- and what to do instead -- is
-{ref}`concept-parameter-uncertainty`.
+{ref}`concept-parameter-uncertainty`. Under the result the dock adds a line for
+correlation curves: neighbouring points vary together, so the error bars are too
+small unless the curve was merged from at least five pieces
+({ref}`concept-fcs-parameter-errors`).
 
 For a more reliable estimate, ChiSurf can (i) scan the χ² surface (the
 **Parameter scan** tab) or (ii) sample the posterior with **Sample…**, which also shows the
@@ -122,18 +127,17 @@ the edges of the shaded range in the plot:
 :align: center
 ```
 
-*Of note*: To reliably fit your diffusion time, the **baseline** (0 or 1, depends
-on the correlation algorithm) **MUST** **be reached** in your correlation curve
-(or in the fit range, respectively).
+To fit the diffusion time reliably, the curve must reach its baseline (0 or 1,
+depending on the correlation algorithm) inside the fit range.
 
-Press **▶ Fit** again and observe the changes:
+Press **Fit** again and observe the changes:
 
 ```{image} figures/fcs_second_fit.png
 :align: center
 ```
 
-Now `N` = 4.86, `td` = 25.6 µs, `s` = 7.26, and a bunching term of 21 % at
-0.90 µs -- triplet blinking of the dye. The shape factor is at the upper end of
+Now `N` = 4.84, `td` = 25.4 µs, `s` = 7.56, and a bunching term of 22 % at
+0.86 µs -- triplet blinking of the dye. The shape factor is above
 what a well-aligned confocal setup gives (about 3 to 7); on a single short
 measurement it is poorly determined by the long-lag tail.
 
@@ -147,8 +151,9 @@ range and fit them as done for the first curve:
 :align: center
 ```
 
-The second curve, fitted alone, gives `s` = 12.7 and a negative bunching amplitude
--- more evidence that one measurement does not pin the volume down.
+Fitted alone, the second curve gives `s` = 5.98 with a bunching time of 2.7 µs and the
+third `s` = 6.50 with 1.3 µs -- one measurement does not pin the volume and the
+bunching term down.
 
 Next, we link the fits together so that shared parameters are minimised jointly.
 Decide on one "parent" curve to which all others point -- here curve 1 -- and
@@ -167,11 +172,9 @@ and (iii) the bunching time `bt` of curves 2 and 3 to curve 1. Linked
 parameters are shown in blue, with the value of the parameter they follow.
 
 A child now computes with curve 1's `td`, `s` and `bt` but still with the `N`
-and `ba` it found alone -- for curves 2 and 3 a negative bunching amplitude that
-belonged to a 33 µs `bt` -- so its model rises over the data (χ²ᵣ of several
-hundred). Press **▶ Fit** once in each child: only its own `N` and `ba` (and the
-offset `b`) are free, and the curve fits again with the shared values. Curve 3
-after that fit:
+and `ba` it found alone. Press **Fit** once in each child: only its own `N` and
+`ba` (and the offset `b`) are free, and the curve fits with the shared values.
+Curve 3 after that fit:
 
 ```{image} figures/fcs_linked_parameters.png
 :align: center
@@ -187,13 +190,13 @@ choose **Global fit** under **Model** and press **Add fit**:
 The global fit opens as a fit window of its own. In its **Analysis** dock, pick
 each curve's fit in **Add** and press **Add**, so that **Local fits** lists the
 three curves (**Remove** and **Clear** take them out again; there is no need
-to keep the global fit out of its own list). Press **▶ Fit**: all curves are now
+to keep the global fit out of its own list). Press **Fit**: all curves are now
 fitted jointly, with the linked `td`, `s` and `bt` shared and `N` and `ba` free
 per curve. Read the joint values on the global fit's **Info** tab: each curve's
 parameters under its number (`1:N`, `2:N`, ...), the linked ones with the
-parameter they follow (→`td`). Here the joint fit gives `td` = 25.6 µs,
-`s` = 6.64 and `bt` = 1.5 µs, with `N` = 5.2 to 5.3 and `ba` = 15 to 17 % per
-curve, at a global χ²ᵣ of 1.0:
+parameter they follow (→`td`). Here the joint fit gives `td` = 25.3 µs,
+`s` = 6.86 and `bt` = 1.2 µs, with `N` = 5.1 to 5.3 and `ba` = 15 to 18 % per
+curve, at a global χ²ᵣ of 0.84 (0.59, 0.91 and 1.01 for the three curves):
 
 ```{image} figures/fcs_global_fit.png
 :align: center

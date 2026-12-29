@@ -56,7 +56,7 @@ Two practical consequences follow from $G$ being a *statistical* quantity:
 
 - **Anything that adds uncorrelated photons lowers the amplitude** without
   changing its shape, so an uncorrected background makes $N$ too large and the
-  brightness too low. Hence the $X_\text{back}$ factor below.
+  brightness too low. Hence the $X_B$ factor below.
 - **Anything correlated that is not the process of interest is
   indistinguishable by shape alone** — detector afterpulsing mimics fast
   photodynamics, and a slow drift mimics a slow diffusing component.
@@ -150,7 +150,7 @@ Every model in ChiSurf's catalogue
 each describing a different physical process on a different timescale:
 
 $$
-G(\tau) = G_\infty \;+\; \frac{1}{N}\cdot X_\text{back}\cdot
+G(\tau) = G_\infty \;+\; \frac{1}{N}\cdot X_B\cdot
 \underbrace{P(\tau)}_{\text{photodynamics}}\cdot
 \underbrace{D(\tau)}_{\text{diffusion}}
 $$
@@ -160,8 +160,8 @@ $$
 - **$1/N$ (amplitude)** — the zero-lag amplitude is inversely proportional to the
   number of molecules $N$ in the volume. *Fewer molecules → larger fluctuations →
   higher $G(0)$.* This is the basis of concentration measurement by FCS.
-- **$X_\text{back}$ (background correction)** — uncorrelated background photons
-  dilute the amplitude by $X_\text{back} = (1-B/I)^2$ ($I$ total, $B$ background
+- **$X_B$ (background correction)** — uncorrelated background photons
+  dilute the amplitude by $X_B = (1-B/I)^2$ ($I$ total, $B$ background
   count rate); the `(1-BG/Counts)**2` factor in the `… + background` models.
 - **$P(\tau)$ (photodynamics)** — fast blinking of a *single* molecule (triplet,
   protonation, antibunching): raises/dips the curve at short lag.
@@ -461,10 +461,13 @@ $$
 $$
 
 with $M = T/\Delta\tau$ samples, $\langle n\rangle = I\,\Delta\tau$ the mean
-counts per channel at count rate $I$, and $q = e^{-\Delta\tau/\tau_D}$ (the curve
-approximated by $G_0 e^{-2\tau/\tau_D}$). The three terms are the intrinsic
+counts per channel at count rate $I$, and $q = e^{-\Delta\tau/\tau_D}$: the curve
+is approximated by $G_0\,q^{m} = G_0\,e^{-\tau/\tau_D}$, and $q^{2m}$ is its square.
+The three terms are the intrinsic
 fluctuation of the particle number, shot noise times signal, and pure shot
-noise. Two consequences worth knowing: at the low occupancies FCS uses, the
+noise. The program takes for $\tau_D$ the lag time at which the curve has lost
+half of its amplitude, and above a lag time of 10 ms it multiplies the
+variance by 10 ms$/\tau$, which is not part of Koppel's result. Two consequences worth knowing: at the low occupancies FCS uses, the
 signal-to-noise ratio is set by the counts per molecule per channel, not by the
 concentration {cite}`koppel1974,qian1990c`; and at lags approaching the chunk
 length a further *particle noise* — too few molecules entered and left during

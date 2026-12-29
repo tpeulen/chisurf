@@ -10,7 +10,7 @@ The photon files of the bursts and the detector setup.
 
 1. Check the [detectors](chisurf:tool/burst_background#bg_channels).
 2. Pick the [photon files](chisurf:tool/burst_background#workspace_input_rows) and press **Use selected**.
-3. Press [Run](chisurf:tool/burst_background#bg_run).
+3. Press [Estimate Background](chisurf:tool/burst_background#bg_run).
 4. Check in the [histogram](chisurf:tool/burst_background#bg_iht_plot) that the line lies on the tail; change **Fit from (ms)** if not.
 5. Read the [rates](chisurf:tool/burst_background#bg_rate_plot).
 

@@ -18,8 +18,7 @@ does to it), see {ref}`concept-point-spread-function`.
 
 ## Open the tool
 
-It lives in **Tools → Calculators**, as the **🔬 PSF calculator** entry
-in the calculator list. It has no menu entry of its own. Like the other
+Open **Tools → Calculators → PSF Calculator**. Like the other
 calculators it opens no file and produces no dataset: it turns the optical
 parameters into a volume.
 
@@ -104,13 +103,13 @@ and **512 nm** axial, against 189 nm from the formula, which is 12 % wider.
 Things to check:
 
 * **Linear polarization.** The panel reports the x width only. With *Linear x*
-  that is the long axis (250 nm). The y width is 179 nm, and you only see it by
-  switching to *Linear y*. A single "resolution" hides a 40 % difference
-  between the two axes.
-* **Radial** currently reports a focus *tighter* than circular (181 nm). That
+  that is the long axis (251 nm). The y width is 182 nm, and you only see it by
+  switching to *Linear y*. A single "resolution" hides a difference of almost
+  40 % between the two axes.
+* **Radial** reports a focus *tighter* than circular (184 nm). That
   number comes from a known error in the underlying library (the longitudinal
-  field is over-weighted). A correct integral gives about 241 nm, wider than
-  circular. Do not use the radial width yet.
+  field is over-weighted), and the **Result** panel says so. A correct integral
+  gives about 241 nm, wider than circular. Do not use the radial width.
 * **Azimuthal** has a zero on axis, so its "lateral FWHM" is the outer width
   of the ring, not a resolution.
 * An **axial FWHM equal to the stack height**, or `nan`, means the profile
@@ -119,7 +118,7 @@ Things to check:
 
 ## Export
 
-The **Export .npy** and **Export .tif** buttons on the toolbar write the volume currently computed
+The **Export .npy** and **Export .tif** buttons on the toolbar write the computed volume
 (greyed until a volume exists; the file dialog proposes a name that records the optics):
 
 | Format | Contents | For |

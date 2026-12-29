@@ -21,8 +21,7 @@ and tunes the same extraction (Burst MLE's **IRF tool** button).
 In order of preference (`AUTO_ORDER`, the one order every "Auto" follows): a
 reference dye first, because it is measured in the same conditions as the
 sample, then a scatter, then the photons outside the bursts, then a blind
-estimate. A scatter stays selectable (Burst MLE's **IRF from**). The
-sections below are in the order the sources were introduced.
+estimate. A scatter stays selectable (Burst MLE's **IRF from**).
 
 ## A scatter (water, Ludox)
 
@@ -76,14 +75,13 @@ recovered by deconvolving them:
 - **Binning.** A photon's bin minus its pulse's bin is the delay binned with a
   triangle (both instants fall anywhere in their bins), so the kernel is the
   decay integrated with that triangle, not sampled at the bin starts -- at
-  64 ps bins and ρ = 0.2 ns the point sample put the IRF 70 ps late.
+  64 ps bins and ρ = 0.2 ns the point sample puts the IRF 70 ps late.
 
-An earlier version of this step took the ρ at which the IRFs deconvolved from VV
-and from VH looked most alike. A deconvolution that stops at the noise leaves
-each of the two too wide by an amount of its own, and a longer rotation hides
-the difference: on decays without noise that search gave 0.61 ns for a rotation
-of 0.40 ns, and 0.27 ns for 0.20 ns. The fit above gives 0.399 ± 0.003 ns for
-0.40 ns.
+The ρ at which the IRFs deconvolved from VV and from VH look most alike is not
+the rotation. A deconvolution that stops at the noise leaves each of the two
+too wide by an amount of its own, and a longer rotation hides the difference:
+on decays without noise such a search gives 0.61 ns for a rotation of 0.40 ns,
+and 0.27 ns for 0.20 ns. The fit above gives 0.399 ± 0.003 ns for 0.40 ns.
 
 **Measured** on a simulated dye (τ = 4 ns, ρ = 0.2 ns, $r_0$ = 0.38, $G$ = 1;
 1.2 million photons in VV and VH together on a floor of 300 counts per bin;
@@ -111,8 +109,7 @@ and the dye's own fit has $\chi^2_r$ 0.92 to 1.05.
 On the example session of Burst Analysis (`burst_analysis/sample_session.py`:
 a Gaussian IRF of σ = 80 ps, a Rh110 reference of 4 ns, bursts of a dye of
 3.0 ns) the decay of all burst photons, fitted with the IRF taken from the
-reference dye, gives 3.00 ns (2.996 ns). With the rotation of the earlier
-version it gave 2.95 ns.
+reference dye, gives 3.00 ns (2.996 ns).
 
 A gate that shows the dye no decay (Rh110 in the red detectors after the red
 pulse) gives no IRF: its strongest peak must stand clear of the noise. The IRF's

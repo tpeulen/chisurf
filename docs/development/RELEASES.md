@@ -80,7 +80,7 @@ ChiSurf uses GitHub Actions (`pixi-ci.yml`) to automate the build and release pr
 
 ### Triggering a Release via Tags
 
-1.  **Draft a Tag**: Following the naming convention in `VERSIONING.md`, created a new git tag.
+1.  **Make a tag** with a name as in [VERSIONING.md](VERSIONING.md).
     - Example: `git tag -a v26.1 -m "Stable release 26.1"`
     - Example: `git tag -a v26.1a1 -m "Alpha 1 release"`
 2.  **Push the Tag**: `git push origin v26.1`
@@ -89,7 +89,7 @@ ChiSurf uses GitHub Actions (`pixi-ci.yml`) to automate the build and release pr
     - Build platform-specific installers (DMG, AppImage, EXE).
     - Create a GitHub Release.
     - Upload all artifacts to the release.
-    - **Mark as Pre-release**: If the tag contains `a`, `b`, or `rc`, the GitHub Release is automatically marked as a pre-release.
+    - **Mark as pre-release**: a tag with `a`, `b` or `rc` in its name gives a GitHub Release that is marked as a pre-release.
 
 ### Triggering a Manual Release
 
@@ -98,11 +98,11 @@ You can manually trigger a release build using the `workflow_dispatch` trigger i
 1.  Go to **Actions** -> **Build and Release** workflow.
 2.  Click **Run workflow**.
 3.  Choose the branch (e.g., `dev` or `26`).
-4.  Select the **Release Type** (dev, alpha, beta, rc, stable). This determines the versioning metadata for the build.
+4.  Leave **Release type** as it is. The version of the build comes from git (the tag, or `YY.devN` without one, see [VERSIONING.md](VERSIONING.md)); the build does not read this field.
 5.  Tick **Keep the installers for download** only if they may be public; without it, only the conda packages can be downloaded from the run.
 
 ## Build/Publish Notes
 
-- **Version Persistence**: The {src}`rattler-recipe/generate_version.py` script dynamically computes the version from git tags.
+- **Version**: {src}`rattler-recipe/generate_version.py` computes the version from the git tags; `build_tools/build_installer.py` asks it for the version of an installer.
 - **Installer Naming**: Installers are versioned (e.g., `ChiSurf-Windows-Setup-26.1.exe`).
-- **Release Notes**: GitHub Release notes are automatically generated from commit messages between the current and previous tag.
+- **Release notes**: GitHub makes the notes of a release from the commits between this tag and the one before. The changes for users are in `CHANGELOG.md`.

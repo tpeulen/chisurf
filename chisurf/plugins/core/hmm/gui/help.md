@@ -8,7 +8,7 @@ One or more traces with counts in time bins, as text files. Each column is a cha
 
 ## Steps
 
-1. Load the traces and enter the **Bin width (s)**, which turns probabilities into rates: 0.001 for bins of 1 ms.
+1. Select the traces in the **Input** table and press **Use selected**. Enter the **Bin width (s)**, which turns probabilities into rates: 0.001 for bins of 1 ms.
 2. Press [Scan states](chisurf:tool/hmm#request_scan) and find the number of states with the lowest BIC.
 3. Set this number and press [Fit](chisurf:tool/hmm#request_run).
 4. Check the intensity histogram and the dwell times.

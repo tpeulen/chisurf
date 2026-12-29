@@ -26,8 +26,8 @@ placeholder.
 * **Burst MLE** tab: the **Input** section lists the burst runs of the measurement containers in the Datasets
   workspace (drop a measurement on the ChiSurf window and run a burst search; *Open in…* or dragging rows onto this
   window does the same as **Use selected**), then **Clear**, **Auto IRF/background**, **Fit this decay**, **Fit bursts**,
-  **Stop**, **Save results** and **Save/Load settings**; below them the burst-file table, the detector and fit window,
-  the IRF settings and the editable *Fit parameters* table (start value, fixed flag, fitted value). A change refits the
+  **Stop**, **Save results** and **Save settings**; below them the burst-file table, the detector and fit window
+  and the editable *Fit parameters* table (start value, fixed flag, fitted value). A change refits the
   current decay. Its last three rows are the detector's time shifts, in Simple mode too: **IRF shift VV** and
   **IRF shift VH** (the IRF against the VV and VH data, bins) and **Shift VV/VH** (the VH decay against the VV decay,
   whole bins). They start at the calibration on the reference dye (hover a row: from which dye, its χ²ᵣ, or "set by
@@ -52,8 +52,8 @@ placeholder.
 * **IRF/BG files** tab (outside Burst Analysis only; in the pipeline the files are Data Selection's): the **Measured IRF** and **Measured background** sections take photon streams from the
   workspace (measured patterns, per detector or *one for all*), **Save VV/VHs**. **Optimize settings** (in the *Burst MLE* tab) searches the
   shifts, IRF window and thresholds for the lowest 2I*; **Save fit** stores a detector's fit settings on the selected
-  detector setup. The fit model **Tail fit (multi-exp)** previews a multi-exponential tail fit (no IRF; not used by
-  **Fit bursts**).
+  detector setup. The fit model **Tail fit (single-exp)** fits one exponential to the tail of the VV + VH decay
+  (no IRF); it is the start model of `R|G` and `R|R`.
 * **Decay and fit**: the micro-time decay of the current file (data), the fitted model, the IRF and the
   background, VV window followed by VH window, on a log axis. IRF and background are scaled to the area of the data for
   display only; their fit weight is the scatter parameter. Under it, on the same x axis, the **weighted residuals**
@@ -66,8 +66,8 @@ placeholder.
 
 ## The model
 
-The default model (`fit23`, Maus 2001) fits the lifetime $\tau$, the scatter fraction $\gamma$, the fundamental
-anisotropy $r_0$ and the rotational correlation time $\rho$ to the VV and VH decays together. The
+The start model of the detector `G|G` is PhotonMLE. Like Fit23 (`fit23`, Maus 2001) it fits the lifetime $\tau$, the scatter fraction $\gamma$, the fundamental
+anisotropy $r_0$ and the rotational correlation time $\rho$ to the VV and VH decays together; PhotonMLE computes them photon by photon, Fit23 from the histogram of the burst. The
 quantity minimised is the likelihood statistic $2I^*$; it is about one per degree of freedom for a good fit. The model
 curve is the exponential decay convolved with the IRF, plus the scaled background and the scattered light.
 
@@ -91,7 +91,7 @@ curve is the exponential decay convolved with the IRF, plus the scaled backgroun
   one means that the rate holds more than background: bursts that the search missed, or a buffer brighter than the
   sample's.
 * The **fit window** is fitted as a window: the model is normalised over the window's bins, not over the period
-  with the bins outside it scored as zeros (which bent every fit).
+  with the bins outside it scored as zeros (that would bend the fit).
 * The **fit window** is given in micro-time bins after binning. Leave out the empty bins before the prompt and the
   noisy tail.
 * A fit whose $\gamma$ ran to its bound is marked as diverged; the displayed model is then clipped and the status line
@@ -99,15 +99,16 @@ curve is the exponential decay convolved with the IRF, plus the scaled backgroun
 
 ## Fit23, Fit24 and Fit25
 
-**Fit model** selects Fit23, Fit24 or Fit25 for both preview and batch. Double-click a parameter's **Start** to edit it; click **Fixed** to hold a fitted parameter. Each model retains its edits in saved settings.
+**Fit model** selects PhotonMLE, Fit23, Fit24, Fit25 or the tail fit for both preview and batch. Double-click a parameter's **Start** to edit it; click **Fixed** to hold a fitted parameter. Each model retains its edits in saved settings.
 
-* **Fit23:** tau, gamma, r0 and rho; one lifetime with polarization.
+* **PhotonMLE** and **Fit23:** tau, gamma, r0 and rho; one lifetime with polarization.
+* **Tail fit (single-exp):** tail_start and tau; one exponential from the channel tail_start on, without IRF.
 * **Fit24:** tau1, gamma, tau2, A2 and offset; a two-lifetime mixture. A2 reports the effective second-component amplitude.
 * **Fit25:** four fixed candidate lifetimes and gamma. Candidate values are editable but remain fixed inputs; the winner is reported as selected_index (0-based). Its r0 is always 0.38.
 
-Fit26 needs two reference patterns and fit_nexp needs array inputs, so neither is offered here. The tail fitter is preview-only. A completed batch retains its original model and output schema even if you change the selector before saving.
+Fit26 needs two reference patterns and fit_nexp needs array inputs, so neither is offered here. A completed batch retains its original model and output schema even if you change the selector before saving.
 
-The setup gives the TAC linearization tables (LUT) and the time shifts of the channels; they are applied when the files are read. Header timing is used unless Override timing is explicitly selected; setup micro-time values are in ps and period values in ns. Binning is applied once.
+The setup gives the TAC linearization tables (LUT) and the time shifts of the channels; they are applied when the files are read. The timing of the file header is used unless a timing value is typed into the reading fields of **Detector setup**; micro-time values there are in ps and period values in ns. Binning is applied once.
 
 ## Results
 

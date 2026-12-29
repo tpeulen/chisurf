@@ -30,9 +30,9 @@ Choose it in the model selector as
 
 ## What the model computes
 
-Each fluorophore contributes a lifetime spectrum (panels **Fluorophore A
-decay** with `xA0`, `tA0`, … and **Fluorophore B decay** with `xD0`, `tD0`, …,
-set up like any other
+Each fluorophore contributes a lifetime spectrum (boxes **Fluorophore A
+decay** and **Fluorophore B decay**, each a table of amplitudes `x_L,i` and
+lifetimes `τ_L,i`, set up like any other
 {doc}`multi-exponential decay <fluorescence_lifetime>`). The transfer rate is
 taken from a **distance distribution** — the same Gaussian distribution
 machinery the other FRET models use — so a distribution of separations between
@@ -42,6 +42,9 @@ The equations, and how they were checked, are in the
 
 ## Parameters
 
+The box **PDDEM** is a table with a row for each quantity (*transfer*, *pure*,
+*excitation*, *emission*, *α*) and a column for each fluorophore (*A*, *B*).
+
 | Parameter | Meaning |
 | --- | --- |
 | `AtB` | Factor on the transfer rate from *A* to *B*, 0 to 10; 1 at first. 0 forbids the direction. |
@@ -49,15 +52,16 @@ The equations, and how they were checked, are in the
 | `xA`, `xB` | Excitation probabilities of *A* and *B* — how the excitation light is distributed over the two positions. Only their ratio shapes the decay. |
 | `mA`, `mB` | Emission (detection) probabilities of *A* and *B*. Only their ratio shapes the decay. |
 | `pureA`, `pureB` | Incomplete labelling: `pureA` is the probability that position *B* carries no dye, `pureB` that position *A* carries none. The share of molecules with only *A* is `pureA (1 - pureB) / (1 - pureA pureB)`; it equals `pureA` when `pureB` is 0. |
-| `R0`, `tau0`, `kappa2` | Förster radius, the lifetime it was determined for, and the orientation factor. The rate at distance *R* is `1.5 kappa2 (R0/R)^6 / tau0`. |
-| **share of A in the emission**, **share of B in the emission** | Results, not inputs: `mA / (mA + mB)` and `mB / (mA + mB)`. |
+| `R_0`, `τ_0`, `κ²` (box **FRET parameters**) | Förster radius, the lifetime it was determined for, and the orientation factor. The rate at the distance $R$ is $\tfrac{3}{2}\kappa^2 (R_0/R)^6/\tau_0$. |
+| row *α* | Results, not inputs: the share of *A* and of *B* in the detected emission, `mA / (mA + mB)` and `mB / (mA + mB)`. |
 
 The excitation and emission probabilities are what make the model *partial*:
 with `xA` = 1, `xB` = 0, `mA` = 0, `mB` = 1 only the migrated
 excitation is observed, and the decay is dominated by the transfer step.
 
 ```{note}
-The distances are computed on the distance axis of the model: 96 points from 1
-to 130 Å, logarithmic at first. Every distance gives two exponentials per pair
-of lifetimes.
+The distances are computed on the distance axis of the model (box **Gaussian
+distances**): 96 points from 1 to 130 Å, evenly spaced in $\ln R$ unless
+**Linear distance axis** is ticked. Every distance gives two exponentials per
+pair of lifetimes.
 ```

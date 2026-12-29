@@ -15,7 +15,7 @@ k = 3/2 · κ² · (R0/R)⁶ / τ0.
 1. Choose [Trajectory](chisurf:tool/traj_fret#trajectory) and [Topology](chisurf:tool/traj_fret#topology), or press [Load example](chisurf:example/traj_fret).
 2. Pick two atoms for the [Donor](chisurf:tool/traj_fret#donor) and two for the [Acceptor](chisurf:tool/traj_fret#acceptor).
 3. Set R0, τ0 and the time between frames.
-4. Press [Process](chisurf:tool/traj_fret#process) and choose the table to write.
+4. Press [Process trajectory](chisurf:tool/traj_fret#process) and choose the table to write.
 
 ## Dipole atoms
 
@@ -32,7 +32,7 @@ atom of each dye is used and κ² = 2/3.
 
 ## Results
 
-A CSV table with the columns `Frame`, `time[ns]`,
+A text file separated by tabs, with the columns `Frame`, `time[ns]`,
 `RDA[Ang]`, `kappa`, `kappa2`, `FRETrate[1/ns]`. The table holds no
 efficiency and no mean, because the right mean depends on the time scales: average the rate when the molecule moves
 faster than the donor decays, and the efficiency when it moves more slowly.

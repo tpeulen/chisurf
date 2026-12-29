@@ -173,7 +173,7 @@ should delete the stamp. Content hashing is available in
 default because hashing the photon files costs more than the analysis it would
 save.
 
-It also cannot know about a change made outside chisurf to something that is
+It also cannot know about a change made outside ChiSurf to something that is
 neither a file nor a setting — an environment variable that switches a numerical
 backend, say. The version of the fitting library is covered; the way it was
 configured at run time is not.

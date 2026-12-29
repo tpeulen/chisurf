@@ -10,7 +10,7 @@ All settings of ChiSurf in one window: a list of pages on the left, the chosen p
 | Page | What it sets |
 |---|---|
 | Getting Started | the first settings after the installation, step by step |
-| ChiSurf Settings, Fonts, [Styles](chisurf:settings/style), [Plots](chisurf:settings/plots) | how the program and its plots look and behave |
+| ChiSurf Settings, Theme, Fonts, [Styles](chisurf:settings/style), [Plots](chisurf:settings/plots) | how the program and its plots look and behave |
 | Acquisition | recording photons |
 | [Channel Definition](chisurf:tool/setup_channel_definition), [FCS Definitions](chisurf:tool/fcs_channel_preset), [TTTR LUT Tools](chisurf:tool/tttr_lut_tools) | the detectors of your microscope, the pairs that are correlated, the correction of the time axis |
 | Models, Plugins, Plugin Check | which fit models and tools are offered |
@@ -21,7 +21,7 @@ All settings of ChiSurf in one window: a list of pages on the left, the chosen p
 
 ## When a change takes effect
 
-- **Acquisition** stores every change at once.
+- **Theme**, **Fonts** and **Acquisition** store every change at once.
 - **ChiSurf Settings** and **Plots** wait for **Save** or **Apply**.
 - **Updates** and **Packages** do something only when you press a button.
 

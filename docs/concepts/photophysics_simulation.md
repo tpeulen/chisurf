@@ -75,7 +75,7 @@ W(\mathbf{r}) = \exp\!\left(-\,\frac{2(x^2+y^2)}{w_{xy}^2}
                               -\,\frac{2 z^2}{w_z^2}\right),
 $$
 
-so the aspect ratio $\gamma=w_z/w_{xy}$ is the structure parameter that also
+so the shape of the focus $s=w_z/w_{xy}$ is the same parameter that
 appears in the FCS diffusion model. A more faithful, numerically pre-computed
 vectorial-PSF can be substituted for the Gaussian when the exact focus shape
 matters, but the Gaussian is the natural match to the analytic FCS models.
@@ -122,7 +122,8 @@ the "wrong" channel.
 
 - **Background** — a constant, molecule-independent Poisson process per channel
   (sample Raman/scatter plus detector dark counts) adds uncorrelated photons that
-  dilute every FCS amplitude by $(1-B/I)^2$ and broaden burst histograms.
+  dilute every FCS amplitude by $(1-B/I)^2$ ($B$ the background count rate, $I$
+  the total count rate) and broaden burst histograms.
 - **Micro-time / IRF** — each photon carries a TCSPC micro-time drawn from the
   emitting species' fluorescence-decay pattern (a mono- or multi-exponential of
   lifetime $\tau$), optionally convolved with an instrument response function.

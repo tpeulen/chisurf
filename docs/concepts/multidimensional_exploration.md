@@ -102,7 +102,10 @@ E \;=\; \frac{F_A/(\gamma\,F_D)}{1 + F_A/(\gamma\,F_D)},
 F_D = N_{G|G} - \mathrm{Bg}_{G|G}\,T, \quad F_A = N_{R|G} - \mathrm{Bg}_{R|G}\,T - \dots
 $$
 
-where $N_{\bullet}$ are the burst's photon counts per detector, $T$ its
+where $N_{\bullet}$ are the burst's photon counts per detector ($N_{G|G}$ and
+$N_{R|G}$ are $I_{DD}$ and $I_{DA}$ of the
+{ref}`table of symbols <symbols-and-units>`, $F_D$ and $F_A$ its $F_{DD}$ and
+$F_{DA}$), $T$ its
 duration, and the background rates $\mathrm{Bg}_{<detector>}$ (kHz, one per
 detector of the setup, so $\mathrm{Bg}\,T$ is photons), $\gamma$, $g_G/g_R$,
 $\Phi_A/\Phi_D$, $R_0$, $\tau_{D(0)}$ are the constants. Change a constant and
@@ -220,8 +223,7 @@ A burst table with forty parameters holds 780 two-parameter plots, and the one
 that shows the populations is rarely the first one tried. **Find informative
 projections** scores every pair (and every candidate third axis) and lists them
 best first, in the background, so the plots worth looking at are found rather
-than hunted for. The idea is *VizRank* (Leban, Zupan, Vidmar & Bratko,
-[10.1007/s10618-005-0031-5](https://doi.org/10.1007/s10618-005-0031-5)): score
+than hunted for. The idea is *VizRank* {cite}`leban2006`: score
 each projection, rank them. A **Rank by** switch picks one of three questions,
 and every score is computed on one random sample of the bursts (5 000 by
 default), identical for every view.
@@ -235,8 +237,7 @@ and smoothed with a Gaussian of width $0.125\,n^{-1/6}$ of the axis range
 (about 0.6 of Scott's rule, which oversmooths multimodal clouds). Every cell
 climbs to its highest neighbour, so each density peak collects a basin; merging
 basins from the highest saddle down — the elder rule of 0-dimensional
-persistent homology (Edelsbrunner, Letscher & Zomorodian,
-[10.1007/s00454-002-2885-2](https://doi.org/10.1007/s00454-002-2885-2)) — pairs
+persistent homology {cite}`edelsbrunner2002` — pairs
 every peak but the highest with the valley that separates it from a denser one.
 A split counts, and its two sides become separate **islands**, when the valley
 is significant against the Poisson noise of the smoothed counts,
@@ -356,4 +357,6 @@ failed database write is reported separately; the burst-ID files are still saved
 - {cite}`sisamakis2010` — the multiparameter detection scheme and the correction factors it rests on.
 - {cite}`kalinin2010` — photon distribution analysis combined with lifetime, and what each adds.
 - {cite}`mcinnes2018` — the embedding used to lay out a many-dimensional burst set in two.
+- {cite}`leban2006` — VizRank: every projection is scored and the projections are ranked.
+- {cite}`edelsbrunner2002` — persistence: each density peak is paired with the valley that separates it from a higher one.
 - {cite}`campello2013` — the density-based clustering that finds populations without being told how many; the method is in {ref}`concept-density-clustering`.

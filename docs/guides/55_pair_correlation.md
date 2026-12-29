@@ -160,6 +160,9 @@ carpet = pcf_from_kymograph(intensity, deltas=(0, 4, -4), timing=timing,
 `intensity` is `(n_time, n_positions)`. Set `time_unit` to whatever one row
 actually is — `"line"`, `"frame"` or `"pixel"` — because that is what every lag
 is measured in, and getting it wrong rescales every transit time silently.
+The record is split into 8 segments, and a record whose segments come out too
+short is refused (49 rows, 6 per segment, is refused); pass `n_segments=` for a
+short kymograph.
 
 ## The arrows: a velocity field
 
@@ -251,27 +254,14 @@ It is one-dimensional and per-pixel, which makes it the route for a flow profile
 5. **Is the intensity flat where the pCF says "barrier"?** A dark line is an
    absent sample, not a wall.
 
-## Known defects
+## Check your result
 
-- The frame-marker reader regression was repaired in tttrlib. Checked
-  2026-10-08, the unchanged default demo reads all **50 frames** and
-  **715,744 photons**, and retains all 25 tiles with none escaped. The measured
-  peak velocity is **0.76845 times the simulated profile peak**: shear within
-  a tile biases the estimator down. This is a workflow and direction check,
-  not an exact recovery of the input velocity or instrument calibration.
-- `pcf_from_kymograph` splits the record into 8 segments by default and
-  refuses one whose segments come out too short (49 rows, 6 per segment, is
-  refused); pass `n_segments=` for a short kymograph.
-
-## Regenerating the figures
-
-```bash
-pixi run -e docs python docs/guides/make_figures.py
-```
-
-The two figures on this page come from `fig_pcf_flow_arrows` and
-`fig_pcf_barrier` there, which run the very functions described above on
-phantoms whose velocity is known.
+In **Flow** press **Load example**, then **Map flow**. The example scan has
+50 frames and 722 194 photons. All 25 tiles are kept and none escaped; the
+status line reads *25/25 tiles, mean speed 1.08 µm/s*. The largest speed of the
+profile is 1.55 µm/s, 0.77 of the simulated 2.0 µm/s in the middle of the
+channel: shear within a tile biases the estimator down. The example checks the
+workflow and the direction, not an exact velocity.
 
 ## See also
 

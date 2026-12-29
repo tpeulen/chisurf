@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Exploring & fitting multidimensional data (ndX)
-description: ndX (the ndxplorer package, formerly written out as ndXplorer) is ChiSurf's interactive explorer for tables with many columns — burst data (E, S, lifetime, brightness, …), imaging-derived parameters, or posterior draws.
+description: ndX (the ndxplorer package) is ChiSurf's interactive explorer for tables with many columns — burst data (E, S, lifetime, brightness, …), imaging-derived parameters, or posterior draws.
 tags: [guides, fitting, bursts, tcspc, lifetime, imaging]
 ---
 
@@ -18,7 +18,7 @@ is, why constants are fitting parameters, and how a marginal fit works;
 
 ## What it does
 
-ndX (the `ndxplorer` package, formerly written out as *ndXplorer*) is ChiSurf's
+ndX (the `ndxplorer` package) is ChiSurf's
 interactive explorer for tables with many columns — burst
 data (E, S, lifetime, brightness, …), imaging-derived parameters, or posterior
 draws. You **project** the cloud onto one or two axes, **gate** a sub-population,
@@ -56,7 +56,10 @@ is one burst; each numeric column is a selectable axis.
 ### ndX in ChiSurf
 
 In ChiSurf, **Tools → Views → ndX** (the ribbon button) opens the same
-application in a ChiSurf window. Messages ("Loaded 500 rows from …", what a
+application in a ChiSurf window. To open your own bursts, right-click a burst
+run in the **Datasets** and choose **Open in… → ndX**, or use ndX's
+**File → Import** (**Analysis-Folder** for a burst folder, **Import Text files
+(\*.csv,\*.dat)** for a table). Messages ("Loaded 500 rows from …", what a
 fit or a save did) appear in the **status bar** along the window's bottom edge,
 with the axes — and, over the map, the point under the pointer — at its right. So do the tools that hand ndX a table: the
 trace browser's one-click ndX, the MMFDB admin's *Open in ndX*, the imaging
@@ -66,7 +69,7 @@ ALEX Suite's E–S step. Hosted, the window gets what only ChiSurf has:
 - **Send selection to** (right-click on the map; a submenu) — the gated bursts are exported as
   *Burst IDs* and the PDA, FCS, TCSPC-decay or PCH tool opens on them with its own
   settings, nothing is computed for you (the {ref}`bridges <concept-md-bridges>`).
-  **File → Save → Burst IDs…** exports the same IDs without opening a tool.
+  **File → Save → Burst IDs** exports the same IDs without opening a tool.
   The IDs appear in the Datasets workspace as a **Burst IDs** folder under the burst run;
   any PDA, FCS or micro-time-histogram tool takes them from there (*Input* table).
   Hover a Burst IDs row for its gates and burst count. Double-click it for the full record
@@ -74,7 +77,7 @@ ALEX Suite's E–S step. Hosted, the window gets what only ChiSurf has:
   {doc}`120_pda_histograms`.
 - **File → Import → From MMFDB…** — pick a burst selection registered in MMFDB
   (you must be logged in to ChiSurf's MMFDB) and open it here. **File → Save →
-  Burst IDs…** then records the saved selection mask and gate settings in that same
+  Burst IDs** then records the saved selection mask and gate settings in that same
   authenticated database, linked to the selected input artifact. The source
   artifact is not modified. Opening or merging another table detaches that
   identity; select it again through MMFDB before expecting write-back. If login
@@ -272,13 +275,11 @@ In the Parameters tab the leakage $\alpha$ is the constant `alpha`, and the dire
 
 The window's `Fg`, `Fr` and `Fy` are these three divided by the burst's
 duration $T$, in kHz; the duration cancels in the ratios. Values are not cut at
-0; a settings folder saved before 25 Dec 2026 takes the shipped definitions on
-loading. Ratios of the per-detector **count rates**
+0. Ratios of the per-detector **count rates**
 are not ratios of counts: each rate is divided by its own detector's photon
 span. A table without photon numbers has nothing else and uses them. On simulated bursts with a known background (E = 0.30, S = 0.50,
-`test_background_rates.py`) the shipped equations give E 0.300 / S 0.500; the
-earlier rate-minus-placeholder form (`Bg` 1.2, `Br` 0.6 kHz) gave E 0.32 /
-S 0.53, and even with the true rates the rate ratios gave E 0.31.
+`test_background_rates.py`) the shipped equations give E 0.300 / S 0.500;
+with the true rates the rate ratios give E 0.31.
 
 **Where the values come from.** When ndX opens a run Burst Analysis wrote
 (`m000.pto/<run>`), the `Bg_<detector>` values are the run's own background,
@@ -296,10 +297,10 @@ The Parameters tab on a measured FRET sample without a buffer measurement: `Bg_G
 the tooltip says where the numbers come from.
 ```
 
-A settings folder written before these definitions (`~/.ndxplorer` from an
-ndX before 25 Dec 2026) takes the shipped definitions of ndX's equations on load, and its
-retired constants (`Bg`, `Br`, `By`, `B_<detector>`, `n_bg`, `g_bg`, `s_bg`)
-are dropped; the user's own equations and values stay.
+A settings folder (`~/.ndxplorer`) of an ndX older than 25 Dec 2026 takes the
+shipped definitions of ndX's equations on load, and its constants `Bg`, `Br`,
+`By`, `B_<detector>`, `n_bg`, `g_bg`, `s_bg` are dropped; your own equations
+and values stay.
 
 #### Referencing the phasor to the instrument and removing background
 
@@ -322,7 +323,7 @@ duration (a pixel table) has `f_bg (<det>)` = 0. The constants (Parameters
 tab, defaults meaning *no correction*): `g_irf`, `s_irf` per channel (1, 0) and
 the `Bg_<detector>` above.
 
-**FRET > Phasor reference from IRF…** fills `g_irf`, `s_irf` per colour with
+**FRET → Phasor reference from IRF…** fills `g_irf`, `s_irf` per colour with
 tttrlib from an IRF (scatter or mirror; or a dye of known **reference
 lifetime**, whose place on the circle is divided out,
 $z_{irf} = z_{ref}(1 - i\omega\tau_{ref})$) at `f_rep` × `harmonic`, its flat
@@ -331,7 +332,7 @@ them. A channel without an IRF (an `R|G` detector the mirror did not reach) is
 refused rather than turned into a phasor of noise.
 
 ```{figure} figures/ndxplorer_phasor_reference_dialog.png
-FRET > Phasor reference from IRF… on the image test table (made from
+FRET → Phasor reference from IRF… on the image test table (made from
 `pq_ht3_clsm.ht3`, 32 MHz), with its mirror measurement `crn_clv_mirror.ht3` as
 IRF: for `G|G` g_irf = 0.981, s_irf = 0.181 (3.6 % dark counts removed).
 ```
@@ -819,7 +820,7 @@ session was saved.
 - If another program (ChiSurf) is writing the file, the save says so and the
   window carries on; save again once that program is done.
 - In the **browser** the dropped file is an in-memory copy: the session is
-  written into it, and **File → Download .pto with session** hands the file
+  written into it, and **File → Download .pto with session…** hands the file
   back as a download (on a desktop it saves a copy where you choose).
 - A newer calibration wins: if a FRET calibration was stored after the session
   (FRET → Save calibration), its constants are kept and the session's are not.

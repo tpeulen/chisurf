@@ -1,181 +1,207 @@
 ---
 type: Development Note
-title: ChiSurf Client-Server Architecture
-description: This is the current architecture reference for ChiSurf's headless server and hybrid GUI/server migration.
-tags: [development, headless, gui]
+title: The server and the Python interface
+description: How the ChiSurf window, scripts and other programs reach one session through the JSON-RPC server, the client and the API facade.
+tags: [development, server, rpc, api]
 audience: developer
 ---
 
-# ChiSurf Client-Server Architecture
+# The server and the Python interface
 
-This is the current architecture reference for ChiSurf's headless server and
-hybrid GUI/server migration. The implementation source of truth is
-`chisurf/server/`, `chisurf/core/api/`, and `chisurf/core/actions/`.
+A ChiSurf session (datasets, fits, models, parameters, project) lives in a
+server. The window, a script and another program all reach it the same way:
+they send JSON-RPC 2.0 requests and hear events. This page says where the
+parts are and how to use them. The method names are listed in
+[Architecture](architecture.md); the server also lists them itself
+(`meta.methods`).
 
-## Goals
-
-- Keep GUI startup stable while server-owned workflows are added incrementally.
-- Use only ZMQ and JSON-RPC 2.0 for process communication.
-- Keep `chisurf.server` Qt-free.
-- Make server contracts explicit through namespaced RPC methods and JSON-safe DTO shapes.
-- Move computation and authoritative runtime state toward the server over time.
-- Preserve plugin and macro compatibility during migration.
-
-## Current Hybrid State
-
-- The GUI process still owns real Python objects for many workflows through `chisurf.fits` and `chisurf.imported_datasets`.
-- `chisurf.server` can run as a headless JSON-RPC server with its own `SessionState`.
-- `chisurf.core.api.ChiSurfAPI` provides `local`, `hybrid`, and `server` modes.
-- `chisurf.core.api._client.ChisurfClient` wraps ZMQ RPC calls and installs typed methods from {src}`chisurf/server/client_methods.json`.
-- The server registers methods from {src}`chisurf/server/server_methods.json`.
-- Transparent proxies exist under `chisurf.core.api._proxies`, but normal GUI startup must not install them by default.
-
-## Process Model
+## Who talks to whom
 
 ```text
-GUI Process                                      Server Process
------------                                      --------------
-Qt widgets                                       ChiSurfServer
-Plugins                                         ServiceDispatcher
-Macros / console                                SessionState
-ChiSurfAPI                                      Service modules
-ChisurfClient  -- ZMQ REQ/REP JSON-RPC ------>  ZmqServer command socket
-ZMQ subscriber <-- ZMQ PUB/SUB events --------  EventBus
+window (chisurf/emtk)            script, notebook, other program
+        |                                     |
+   ChiSurfAPI (mode "server")           ChisurfClient
+        |                                     |
+        +------------ JSON-RPC 2.0 -----------+
+                          |
+                   ChiSurfServer
+        ServiceDispatcher -> services -> SessionState
+                          |
+                      EventBus -> subscribers
 ```
 
-## Key Components
+* The window starts its own server on a thread of the same process
+  (`chisurf/emtk/session.py`), on free loopback ports. It calls the server
+  through `ChiSurfAPI(client=..., mode="server")` and hears its events through
+  `chisurf.core.server_events.ServerEventSubscriber`. It reads no session
+  object directly.
+* A server without a window is started from the command line (below).
+* The browser version has no sockets. There the same dispatcher answers in the
+  page through `chisurf/server/transport/in_process.py`.
 
-| Component | Path | Responsibility |
-|-----------|------|----------------|
-| `ChiSurfAPI` | {src}`chisurf/core/api/__init__.py` | Stable facade for local, hybrid, and server-mode operations |
-| `PluginContext` | {src}`chisurf/core/api/context.py` | Context object for migrated plugins |
-| `ChisurfClient` | {src}`chisurf/core/api/_client.py` | High-level client over ZMQ JSON-RPC |
-| `ChiSurfServer` | {src}`chisurf/server/app.py` | Server lifecycle and component wiring |
-| `ServiceDispatcher` | {src}`chisurf/server/dispatcher.py` | RPC method lookup and service invocation |
-| `SessionState` | {src}`chisurf/server/session.py` | Server-side datasets, fits, experiments, project/session snapshots |
-| `ServiceResult` | {src}`chisurf/server/services/__init__.py` | Standard `{"ok": bool, ...}` service return shape |
-| `service_error()` | {src}`chisurf/server/services/__init__.py` | Structured service error helper |
-| Protocol metadata | {src}`chisurf/server/protocol.py` | JSON-RPC helpers, protocol version, method catalogue, schemas |
+## The parts of the server
 
-## Server Responsibilities
+| Part | File | What it does |
+|---|---|---|
+| Server | `chisurf/server/app.py` | `ChiSurfServer`: owns the dispatcher, the event bus and the transport |
+| Dispatcher | `chisurf/server/dispatcher.py` | `ServiceDispatcher`: maps a method name to a service function |
+| Method table | `chisurf/server/server_methods.json` | the RPC name of every core method and the service function behind it |
+| Services | `chisurf/server/services/` | the functions that do the work: datasets, fits, models, model sections, parameters, projects, session, plots, graph, bursts, PDA, detector setups, FLR, code editor, agent, log |
+| Session | `chisurf/server/session.py` | `SessionState`: the datasets, fits and project of this server |
+| Events | `chisurf/server/eventbus.py` | `EventBus` (ZMQ PUB) and `InProcessEventBus` |
+| Jobs | `chisurf/server/jobs.py` | `JobManager`: work that runs longer than one request |
+| Transport | `chisurf/server/transport/` | `zmq.py` (REQ/REP and PUB/SUB sockets), `in_process.py` (no socket) |
 
-- Own a `SessionState` instance.
-- Execute RPC service handlers without importing Qt or `chisurf.gui`.
-- Return JSON-safe dictionaries.
-- Publish state-change events through ZMQ PUB/SUB where handlers are wired with `event_bus`.
-- Expose protocol and method metadata through `meta.protocol` and `meta.methods`.
+A plugin adds its own methods: its manifest names a function under
+`entrypoints.services`, and the server calls it with the dispatcher at start
+(see [Plugins](plugin_architecture.md)).
 
-## GUI Responsibilities
+## Start a server without a window
 
-- Own Qt widgets, windows, plots, and view state.
-- Keep `chisurf.cs` as the local main-window object.
-- Use `ChiSurfAPI`, `PluginContext`, or `ChisurfClient` for server-facing operations.
-- Avoid installing transparent Python object proxies by default.
-- During migration, continue to support local objects where workflows have not yet moved to server mode.
+```bash
+python -m chisurf.server --cmd-port 8765 --pub-port 8766 --host 127.0.0.1 --log-level INFO
+```
 
-## RPC Method Registry
+`--cmd-port` is the request socket, `--pub-port` the event socket. The server
+binds to the loopback address by default. It has no login: bind it to another
+address only on a network you trust.
 
-The authoritative registry is {src}`chisurf/server/server_methods.json`. The client
-method wrappers are generated from {src}`chisurf/server/client_methods.json`.
+## Call the server from Python
 
-| Namespace | Methods |
-|-----------|---------|
-| `meta` | `meta.ping`, `meta.methods`, `meta.protocol` |
-| `dataset` | `dataset.list`, `dataset.get`, `dataset.curve_data`, `dataset.load`, `dataset.rename`, `dataset.group`, `dataset.ungroup`, `dataset.remove`, `dataset.clear` |
-| `fit` | `fit.list`, `fit.get`, `fit.create`, `fit.add`, `fit.run`, `fit.update`, `fit.save`, `fit.curve_data`, `fit.select`, `fit.reorder`, `fit.set_dataset`, `fit.set_result_idx`, `fit.set_fit_range`, `fit.range.auto`, `fit.mask.set`, `fit.remove`, `fit.clear`, `fit.diagnostics`, `fit.posterior`, `fit.reweight_prior`, `fit.parameter_snapshot`, `fit.restore_parameters`, `fit.sample.*`, `fit.parameter_scan.*`, `fit.group.*` |
-| `parameter` | `parameter.get`, `parameter.set_value`, `parameter.set_fixed`, `parameter.set_bounds`, `parameter.set_bounds_on`, `parameter.set_prior`, `parameter.link`, `parameter.unlink` |
-| `project` | `project.info`, `project.save`, `project.load` |
-| `session` | `session.describe`, `session.clear`, `session.snapshot`, `session.restore` |
-| `model` | `model.finalize`, `model.set_parse_function`, `model.component.add`, `model.component.remove`, `model.state.get`, `model.state.set` |
-| `graph` | `graph.build`, `graph.build_fits` |
-| `plot` | `plot.fit_data` |
-| `detector_setups` | `detector_setups.list`, `detector_setups.get`, `detector_setups.save`, `detector_setups.current`, `detector_setups.set_current` |
-| `flr` | `flr.metadata.*`, `flr.analysis.update`, `flr.photon_stream.*`, `flr.export`, `flr.probe_types`, `flr.probes` |
-| `editor` | `editor.document.list`, `editor.document.get`, `editor.document.set`, `editor.document.apply_edits`, `editor.document.ruff_check`, `editor.document.ruff_fix` |
-| `log` | `log.write` |
+```python
+from chisurf.core.api._client import ChisurfClient, RemoteError
 
-The flat aliases (`ping`, `list_datasets`, `get_dataset_info`, `list_fits`,
-`get_fit_info`, `run_fit`, `get_parameter`, `set_parameter_value`,
-`save_project`, `load_project`, …) were removed — each method answers to its
-namespaced name only. `list_methods` is kept as a version-independent health
-probe. `ChisurfClient` still offers the short Python spellings
-(`client.list_datasets()`, `client.ping()`); they are convenience wrappers that
-send the namespaced method over the wire.
+client = ChisurfClient(cmd_port=8765, pub_port=8766)
+client.connect()
+try:
+    print(client.ping())
+    for row in client.list_datasets():
+        print(row)
+    client.call("fit.run", {"fit_index": 0})
+except RemoteError as error:
+    print(error)
+finally:
+    client.close()
+```
 
-## Payload Principles
+* `client.call(method, params)` sends any method by its RPC name.
+* Every method of `chisurf/server/client_methods.json` is also a Python method
+  of the client. The dots of the RPC name are two underscores:
+  `dataset.load` is `client.dataset__load(...)`, `fit.run` is
+  `client.fit__run(...)`.
+* Short names exist for the common calls: `list_datasets`, `get_dataset_info`,
+  `remove_datasets`, `clear_datasets`, `list_fits`, `get_fit_info`, `run_fit`,
+  `remove_fits`, `clear_fits`, `save_project`, `load_project`,
+  `get_project_info`, `list_methods`, `ping`.
+* `client.subscribe(topic, callback)` calls `callback` for every event whose
+  topic starts with `topic`.
 
-- Every payload must be JSON-serializable.
-- Payloads must not contain Qt objects or arbitrary Python domain objects.
-- Payloads should include stable `uid` strings wherever possible.
-- GUI and plugin code should compare server-owned objects by `uid`, not Python identity.
-- There is no dataclass layer: handlers build the dicts directly, each handler
-  module owning its own shape (`chisurf/server/services/fits.py::_fit_dto` for fits).
+## The API facade
 
-Example fit summary, as returned by `fit.list` (`_fit_dto`):
+`chisurf.core.api.ChiSurfAPI` is the one interface for code inside ChiSurf
+(the window, macros, plugins). It has the same calls in every mode:
+
+| Mode | Where a call goes |
+|---|---|
+| `"server"` | to the server, through the client it was given |
+| `"local"`, `"hybrid"` | to the objects of this process |
+
+The window uses `"server"`. A tool that needs its own connection gets one with
+`chisurf.core.api.fitting_client.install_fitting_client`.
+
+## Proxy objects
+
+Code written for objects (`fit.model.parameters_all`, `fit.data.name`) can run against
+a server without a change. `chisurf/core/api/_proxies.py` has one class per
+object. Each reads its values from the server when asked and sends an RPC call
+when changed:
+
+| Class | Stands for | Calls that change the server |
+|---|---|---|
+| `DatasetProxy`, `DataProxy` | a dataset and its curve | none |
+| `FitProxy` | a fit | `run`, `save`, `update`, `set_result_idx`, `set_dataset`, `model_finalize`, `model_set_parse_function` |
+| `ModelProxy` | the model of a fit | none |
+| `ParameterProxy` | one fitting parameter | `set_value`, `set_fixed`, `set_bounds`, `set_bounds_on`, `link_to`, `unlink` |
+| `ProxyDatasetList`, `ProxyFitList` | `chisurf.imported_datasets`, `chisurf.fits` | `remove`, `pop`, `clear` |
+
+`install_proxies(client)` puts the two lists in place of `chisurf.fits` and
+`chisurf.imported_datasets`. A proxy is found by its UID, so it stays valid
+when the order of the fits changes.
+
+## Events
+
+The server publishes an event after a change of the session. A topic is a
+dotted name. A subscriber names a prefix: `"fit."` gets every fit event.
+
+| Topics | Sent when |
+|---|---|
+| `dataset.added`, `dataset.removed`, `dataset.cleared` | the list of datasets changes |
+| `fit.created`, `fit.removed`, `fit.cleared`, `fit.reordered`, `fit.selected` | the list of fits or the selected fit changes |
+| `fit.ran`, `fit.updated`, `fit.result_idx_changed` | a fit has new results |
+| `fit.dataset_changed`, `fit.mask_changed` | the data or the fit range of a fit changes |
+| `fit.group.member_added`, `fit.group.member_removed`, `fit.group.member_selected`, `fit.group.parameters_linked` | a global fit changes |
+| `model.state.changed`, `model.component.added`, `model.component.removed` | a model changes |
+| `session.restored` | a saved session is put back |
+
+The topics a method sends are named in its entry of `server_methods.json`
+(`events`). `test/server/test_event_topic_contract.py` fails when a service
+sends a topic that no entry names, and the other way round.
+
+A window redraws from events. It does not ask in a loop.
+
+## Errors
+
+A service function returns a dictionary. With `"ok": true` the transport sends
+its content as the JSON-RPC `result`. With `"ok": false` the transport sends a
+JSON-RPC `error`:
 
 ```json
 {
-  "index": 0,
-  "uid": "fit-uuid",
-  "name": "Fit 1",
-  "type": "FitGroup",
-  "chi2": 1.23,
-  "chi2r": 1.05,
-  "n_points": 1024,
-  "n_free": 5,
-  "dataset_name": "sample.ptu",
-  "dataset_uid": "dataset-uuid",
-  "model_name": "Lifetime",
-  "parameter_count": 12,
-  "data": {},
-  "model": {},
-  "parameters": []
+  "jsonrpc": "2.0",
+  "id": 7,
+  "error": {
+    "code": -32004,
+    "message": "fit not found",
+    "data": {"error_code": "NOT_FOUND", "exception_type": null}
+  }
 }
 ```
 
-## Error Model
+| `error_code` | `code` | Meaning |
+|---|---|---|
+| `NOT_FOUND` | -32004 | the named dataset, fit or parameter does not exist |
+| `INVALID_INPUT` | -32005 | a parameter of the call is missing or wrong |
+| `INVALID_STATE` | -32006 | the call is not possible in the present state |
+| `OPERATION_FAILED` | -32007 | the work started and failed |
+| (an exception) | -32603 | the service function raised |
 
-There are two layers of errors:
+A service makes such a result with `service_error` of
+`chisurf/server/services/__init__.py`. The client raises `RemoteError` for a
+JSON-RPC error and for a failed connection (`TRANSPORT_ERROR`).
 
-- Transport/protocol failures use JSON-RPC error envelopes.
-- Service-level failures usually return `{"ok": false, "error": "...", "error_code": "...", "jsonrpc_code": ...}` inside a JSON-RPC `result` for compatibility.
+## Long work
 
-Client transport failures and server-side JSON-RPC errors are represented by
-`chisurf.core.api._client.RemoteError`.
+A call that takes long returns a job id at once and the work runs in the
+`JobManager`. The caller asks for the state or hears the events:
 
-## Event Model
+| Start | State or result | Stop |
+|---|---|---|
+| `fit.sample.start` | `fit.sample.status` | `fit.sample.cancel` |
+| `fit.parameter_scan.start` | `fit.parameter_scan.result` | `fit.parameter_scan.cancel` |
 
-State-changing services that are registered with `event_bus` publish events on
-the server event bus and ZMQ PUB socket. Event payloads should contain enough
-IDs for the GUI to refresh only affected views.
+## Rules for new code
 
-Important topics include session, dataset, fit, parameter, project, and job
-changes. Exact emitted topics should be checked in the service implementation
-when extending a workflow.
+* A service function takes a dictionary of plain values and returns one. It
+  imports no window code.
+* A new core method gets a line in `server_methods.json`; a method the client
+  should offer by name also gets a line in `client_methods.json`.
+* A change of the session is followed by an event.
+* A window calls the API and redraws from events.
 
-## Why Not Transparent Proxies By Default?
+## Tests
 
-Existing GUI and plugin code often relies on real Python behavior:
-
-- object identity with `is` and `id()`
-- `isinstance(...)`
-- direct method calls such as `fit.run()` and `fit.update()`
-- deep mutation such as `p.link = parameter`
-- mutable object graphs such as `fit.model.parameters_all_dict`
-
-JSON-backed proxies cannot preserve those semantics reliably. The migration
-therefore uses explicit RPC methods, DTOs, and facade methods. Proxies may be
-used only for explicit headless experiments, not normal GUI startup.
-
-## Acceptance Criteria For Clean Architecture
-
-The migration is complete when:
-
-- The GUI can start without constructing authoritative datasets/fits locally.
-- Fit execution, dataset loading, parameter mutation, and project load/save happen through server RPC for migrated workflows.
-- Main GUI views render DTO snapshots rather than real server-owned objects.
-- Plugins use `PluginContext` or `ChiSurfAPI` for server-owned state.
-- `chisurf.fits` and `chisurf.imported_datasets` are no longer authoritative in the GUI process.
-- `chisurf.server` imports and runs without Qt installed.
-- Multiple GUI instances spawn or connect to independent server sessions without port or state collisions.
-- Server integration tests cover the main workflows.
+`test/server/` tests the dispatcher, the services, the two transports, the
+client and the proxies. `test/server/test_rpc_method_names.py` checks that an
+operation has one RPC name, `test/server/test_service_module_contract.py`
+that the service modules of the method table exist and name no function
+twice.

@@ -13,7 +13,7 @@ generator: build_tools/docs/generate_plugin_docs.py
 
 **In ChiSurf:** [Spectroscopy → Decay → VV/VH Anisotropy Decay](chisurf:tool/vv_vh_anisotropy) · [load the example](chisurf:example/vv_vh_anisotropy) · [guided tour](chisurf:guide/vv_vh_anisotropy)
 
-Compute the anisotropy r(t) from a parallel (VV) and a perpendicular (VH) decay, and the value r∞ it ends at.
+Compute the anisotropy r(t) from the VV and the VH decay, and the value r∞ it ends at.
 
 **Deprecated.** For new work determine G with the [VV/VH G-Factor Calculator](chisurf:tool/vv_vh_g_factor) and fit both decays together with a polarization model; the [Anisotropy Wizard](chisurf:tool/tr_anisotropy) sets this up. A fit of both decays includes the instrument response and the photon statistics; the curve r(t) computed here does not.
 

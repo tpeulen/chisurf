@@ -21,7 +21,7 @@ shared setup or source. Use it before the per-pixel maps, because every map is
 built from frames that must already be aligned: correct the stack, **Export stack**,
 and continue on the corrected file.
 
-You can drop a file onto the window. It accepts
+It accepts
 
 * **TIFF stacks** (and anything else the image reader handles), and
 * **photon streams** — PTU, HT3, SPC — reconstructed into a confocal-scan image.
@@ -33,7 +33,10 @@ afterwards.
 
 ## Measure
 
-1. **Image** — **Browse…**, pick a **Database** entry, or drop a file.
+1. **Image** — click the image or the photon stream in the table below the
+   field. A file dropped on the ChiSurf window, or added with
+   **File → Add data…**, is listed there; **Load example** writes a simulated
+   stack.
 2. **Measure on** — the channel that drives the estimate. Pick the brightest,
    most structured one. The sample moves as a whole, so this single estimate is
    applied to every channel.
@@ -45,6 +48,10 @@ afterwards.
    **Estimator** panel holds **Smoothing (σ px)** of the correlation and
    **Sub-pixel refinement**.
 5. Press **Measure**. Choosing a file measures it at once; press **Measure** again after changing the reference, the channel or the estimator.
+
+**Load example** is a stack of 6 frames that moves 2 pixels down and 1 pixel
+to the left from frame to frame. The status line must read *Max drift 11.2 px
+over 6 frames.*
 
 ```{figure} figures/drift_workspace.png
 :name: fig-drift-workspace
@@ -122,12 +129,14 @@ csc img-drift movie.tif --channel 0 --reference first \
     --out-shifts drift.csv --out-stack corrected.tif
 ```
 
+For the stack of **Load example** it prints:
+
 ```
 source        : movie.tif (image)
-frames        : 12
+frames        : 6
 channels      : ch0
-max drift     : 24.19 px
-final offset  : dy=+22.00 dx=-11.00 px
+max drift     : 11.18 px
+final offset  : dy=+10.00 dx=-5.00 px
 wrote shifts  : drift.csv
 wrote stack   : corrected.tif
 ```

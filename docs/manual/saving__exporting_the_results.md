@@ -41,6 +41,6 @@ reports into *all_fits.docx*. Global fits are left out; their members are fits o
 their own. When some of the folders are there already, you are asked once whether
 to overwrite or skip them.
 
-Saved with ChiSurf before 2026-10, a fit was a *.fit.json* with two screenshots
-beside it; that file cannot be loaded (save the project instead, or save the fit
-again).
+A *.fit.json* with two screenshots beside it is a fit saved by a version of
+ChiSurf before October 2026. **Load Fit…** does not read it: read the data, fit
+again and save the fit.

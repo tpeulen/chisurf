@@ -82,23 +82,25 @@ uncertainties are supported.
 Step *3.1 Burst segmentation (H2MM)* (tick *Advanced*) of **Spectroscopy →
 Single-Molecule → Burst Analysis** (no menu entry of its own;
 `python -m chisurf.emtk --plugin burst_h2mm` opens it alone). The left dock has two
-tabs. **H2MM settings** has the action buttons (**Run H2MM**,
-**Restart**, **Stop**, **Bootstrap**, **LL scan**, **Save plot**, **Dwells in ndX**,
-**Export dwells**, **Export tables**, **Save settings** (a saved file comes back as a *setup* row of the
-workspace), **Guide**, **Help**) above the settings form: *Input* (the burst run, picked
-from the workspace; inside Burst Analysis it is the result of Burst Selection), *Data* (**Donor (G|G)**,
-**Acceptor (R|G)** and the optional **Aex detector**), *Model selection* (**Min/Max states**, **Criterion** bic/icl, **Scan
-patience**), *Optimisation* (**Engine**, **Restarts**, **Seed**, **Max iterations**,
-**Min photons / burst**, **Macro-time scale**, **Nanotime divisors**) and *Output*
-(**Decoder** and **Decoder seed**, **Write state photons**, **State photons as PTU**,
-**State photons sidecar**). The settings file stores the analysis options, not the
-detector setup. **Detector setup** is the shared detector editor (reading routine, PIE
+tabs. **H2MM settings** begins with **Help** and **Guide** and the *Input* (the burst
+run, picked from the workspace; inside Burst Analysis it is the result of Burst
+Selection). Below are the action buttons (**Run H2MM**, **Restart**, **Stop**,
+**Bootstrap**, **LL scan**, **Save plot**, **Dwells in ndX**, **Export dwells**,
+**Export tables**, **Save settings**) and the settings: *Data* (**Donor (G|G)**,
+**Acceptor (R|G)** and the optional **Aex detector**), *Model selection* (**Min states**,
+**Max states**, **Criterion** bic/icl, **Scan patience**), *Optimisation* (**Engine**,
+**Restarts**, **Seed**, **Max iterations**, **Min photons / burst**, **Macro-time
+scale**, **Fold ALEX alternation**, **Nanotime divisors**) and *Output* (**Decoder** and
+**Decoder seed**, **Write state photons**, **State photons as PTU**, **State photons
+sidecar**). **Save settings** writes the analysis options and the detector setup to one
+file; that file comes back as a *setup* row of the
+workspace. **Detector setup** is the shared detector editor (reading routine, PIE
 windows, detectors with their routing channels and micro-time gates): the detectors
 defined there are what the three detector choices offer. On the right, *Rates and
 states* lists the fitted rates and the per-state E and occupancy, and the plots are
 tabs: **Dwell FRET**, **Selection** (BIC/ICL), **Decays**, **LL scan**, **TDP**, **Dwell
 times** and **State path** (the **Burst** field and **Dynamic bursts only** pick the
-burst). **Run** keeps a fit whose inputs and settings did not change; **Restart** refits
+burst). **Run H2MM** keeps a fit whose inputs and settings did not change; **Restart** refits
 it.
 
 ```{figure} figures/19_h2mm_tool.png
@@ -135,7 +137,7 @@ state.
 The restarts are **seeded**, so the same bursts and the same options give the
 same answer every time. The seed is an ordinary fit option (*Seed*, default 0),
 it is recorded in the result alongside the settings it was fitted with, and the
-status line reports it: `Selected 3 states (BIC) from 2495 bursts / 275973
+status line reports it: `Selected 3 states (BIC) from 2980 bursts / 228338
 photons (seed 0)`.
 
 This matters more than it looks. Model selection over state counts is not always
@@ -143,7 +145,7 @@ decisive — with few bursts, or states that overlap in E, two independent sets 
 restarts can prefer different state counts. Reporting a state count without the
 seed that produced it is therefore not reproducible. To find out whether your
 result is robust rather than lucky, change the seed and refit: an answer that
-survives several seeds is one you can report. Pressing **🔁 Restart** does *not*
+survives several seeds is one you can report. Pressing **Restart** does *not*
 do this — it reproduces the same fit, by design.
 
 ## Choosing a decoder
@@ -156,27 +158,28 @@ The default, **Viterbi**, returns the single most likely state sequence. That is
 not the same as the distribution of photons over states, and the difference is
 one-directional: photons whose posterior is (0.7, 0.3) all land in state 0, so
 well-separated states are inflated and ambiguous or short-lived ones are erased.
-On simulated two-state data with 75 / 25 occupancy and overlapping E, Viterbi
-counts 0.789 / 0.211 where the truth is 0.713 / 0.287.
+On simulated two-state data with overlapping E (0.40 and 0.60, occupancy
+0.75 / 0.25, 400 bursts of 200 photons) Viterbi counts 0.87 / 0.13, where the
+posterior occupancy is 0.76 / 0.24.
 
 | *Decoder* | what it does | use it for |
 |---|---|---|
-| Viterbi (most likely path) | the maximum-likelihood sequence | one trajectory to look at; dwell and transition statistics |
-| Jitter (draw per photon) | draws each photon from its own posterior | occupancies, per-state decays and spectra, a state-labelled photon stream |
-| FFBS (draw whole paths) | draws a whole trajectory from the joint posterior | the same, **plus** dwell times and transition counts; error bars over several draws |
+| Viterbi | the most likely sequence | one trajectory to look at; dwell and transition statistics |
+| Jitter | draws each photon from its own posterior | occupancies, per-state decays and spectra, a state-labelled photon stream |
+| FFBS | draws a whole trajectory from the joint posterior | the same, **plus** dwell times and transition counts; error bars over several draws |
 
 Two things are handled for you:
 
 - **The unbiased occupancy is always reported**, whichever decoder ran, as
   `posterior_populations` in the result and in the status line
-  (`… — occupancy 0.713, 0.287`). Compare it against the counted `populations`
+  (`… - occupancy 0.763, 0.237`). Compare it against the counted `populations`
   to see how much the argmax is costing you.
 - **Jitter never drives dwell statistics.** Its draws are independent per
   photon, so they shatter a solid dwell into single photons. Selecting it still
   gives you dwells and transitions — derived from a Viterbi path, with
   `dwell_decoder` recording that. If you want sampled *dwells*, use FFBS.
 
-*Seed* beside the decoder makes a draw reproducible; the same seed gives the
+**Decoder seed** makes a draw reproducible; the same seed gives the
 same assignment, independent of how many threads ran it. Change it to draw an
 independent assignment and see how much of your result is decoding noise.
 
@@ -237,12 +240,12 @@ therefore produces a curve whose shape is set by the efficiency rather than by
 any lifetime: two states with identical lifetimes but different E would show
 different "decays". It is not a decay of anything.
 
-The *Per-state decay* panel splits photons by stream and merges only within a
+The tab **Decays** splits photons by stream and merges only within a
 colour: one curve per (colour, state), drawn in the colour of the light that
 produced it, with the line style giving the state (solid S0, dashed S1, …).
 
-Colours × states is more curves than a small plot can carry, so the panel has a
-**filter bar**: a checkbox per detection colour and one per state. It opens
+Colours × states is more curves than a small plot can carry, so the tab has a
+row of checkboxes: one per detector (`G|G`, `R|G`, …) and one per state. It opens
 showing the **donor alone, all states** — the per-state donor lifetime is the
 FRET readout, and everything at once is unreadable — with the other colours one
 tick away. The legend appears only when more than one colour is shown; with a
@@ -266,8 +269,9 @@ drawn dashed in the plot. The yellow directly-excited-acceptor curve of a PIE
 sample is not part of this data set.
 ```
 
-The underlying histograms are written to **`h2mm_state_decays.csv`**, at the
-finest key that is physically meaningful:
+The histograms are the table `h2mm state decays` of the run. **Export tables**
+(or `--output <folder>` on the command line) writes them as
+`h2mm_state_decays.csv`, at the finest key that is physically meaningful:
 
 | Column | Meaning |
 |---|---|

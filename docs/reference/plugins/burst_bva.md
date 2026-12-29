@@ -21,7 +21,7 @@ A burst run of the Datasets and a detector setup. [Load example](chisurf:example
 
 ## Steps
 
-1. Pick the [burst run](chisurf:tool/burst_bva#workspace_input_rows) and press **Use selected**.
+1. Click the [burst run](chisurf:tool/burst_bva#workspace_input_rows) in the **Input** section.
 2. Check that donor and acceptor are the right [detectors](chisurf:tool/burst_bva#Detectors).
 3. Set the [photons per slice](chisurf:tool/burst_bva#BVA%20Settings), usually 5 to 10.
 4. Press [Run](chisurf:tool/burst_bva#run) and read the [plot](chisurf:tool/burst_bva#bva_plot).
@@ -84,8 +84,7 @@ count, which is the right choice when the count rate varies strongly across a
 burst. It takes effect with *Slice by photons* off. The windows then hold different
 photon numbers, and the static line is drawn for their median.
 
-**Donor (G|G) and acceptor (R|G)** come from the detector setup on the *Channel
-Definitions* tab. Get them backwards and the analysis still completes.
+**Donor (G|G) and acceptor (R|G)** come from the detector setup on the **Detectors** tab. Get them backwards and the analysis still completes.
 
 ## Problems
 

@@ -8,8 +8,8 @@ The micro-time histogram of the mixture, and the decay of each component: measur
 
 ## Steps
 
-1. Load the [mixed decay](chisurf:tool/fcs_filter_calculator#Mixed).
-2. Load the decays of the components, or press [Auto-fit](chisurf:tool/fcs_filter_calculator#Auto-fit).
+1. In the tab **Data**, pick the [mixed decay](chisurf:tool/fcs_filter_calculator#Mixed) from the Datasets workspace.
+2. Pick the decays of the components there (**Measured pattern**), or press [Auto-fit](chisurf:tool/fcs_filter_calculator#Auto-fit).
 3. Press [Unmix](chisurf:tool/fcs_filter_calculator#Unmix).
 4. Check the result as described below and save the filters.
 5. In [FCS](chisurf:tool/fcs_correlator), step **Correlator**, pick the file under **Lifetime filters**.

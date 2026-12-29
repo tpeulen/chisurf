@@ -20,7 +20,7 @@ See how the parameters of all open fits depend on each other, and link them to m
 1. Open at least two fits, then this window. The [network](chisurf:tool/globalview#Network) shows fits and parameters.
 2. Drag from one parameter onto another: the first now takes the value of the second. [Link](chisurf:tool/globalview#link_selected) does the same for two selected ones.
 3. Check in the [factor graph](chisurf:tool/globalview#representation) which parameters are shared.
-4. Run the fit in the main window: linked fits are fitted together.
+4. Fit them together in the main window: select **Global Dataset** in **Datasets**, add a fit with the model `Global fit`, add the fits to its **Local fits** and press **Fit**. A single fit run alone only takes the values it follows.
 5. [Save](chisurf:tool/globalview#save_network) the links to use them for other datasets.
 
 ## The network

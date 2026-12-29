@@ -13,6 +13,7 @@ The photon files in which the bursts were searched, and the detector setup.
 3. Set what counts as a [burst](chisurf:tool/burst_irf_bg#min_photons) and is left out.
 4. Press [Compute](chisurf:tool/burst_irf_bg#irf_bg_run).
 5. Check the [response](chisurf:tool/burst_irf_bg#IRF%20%28non-burst%20scatter%29) and the [rates](chisurf:tool/burst_irf_bg#irf_bg_results).
+6. Press **Send to MLE** to use the response and the background in Burst MLE. **Export MLE patterns** writes them to a file.
 
 ## What is in the non-burst stream
 

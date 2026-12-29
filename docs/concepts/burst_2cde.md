@@ -175,8 +175,8 @@ the burst browser or in ndX.
 
 ChiSurf's defaults are $\tau = 100\ \mu\mathrm{s}$ with the Laplace kernel (the kernel
 Tomov used), and `dynamic_fraction(threshold=12.0)` for the static/dynamic split. The
-kernels are truncated for speed — at $5\tau$ (Laplace, as in {cite}`tomov2012`) and
-$3\tau$ (Gaussian, as in FRETBursts) — where the neglected tail is below $e^{-5}$ and
+kernels are truncated for speed — at $5\tau$ (Laplace) and
+$3\tau$ (Gaussian), as in FRETBursts {cite}`ingargiola2016` — where the neglected tail is below $e^{-5}$ and
 $e^{-4.5}$ of the peak.
 
 **2CDE has a timescale window, and it is set by $\tau$ and the burst duration.**

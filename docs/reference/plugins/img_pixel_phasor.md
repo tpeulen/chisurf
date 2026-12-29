@@ -21,7 +21,7 @@ A photon file (TTTR) of a scan with line and frame markers, from the **Input** s
 
 ## Steps
 
-1. Pick the scan in the [Input section](chisurf:tool/img_pixel_phasor#workspace_input_rows) and press **Use selected**.
+1. Click the row of the scan in the [Input section](chisurf:tool/img_pixel_phasor#workspace_input_rows).
 2. Set **Min photons**. Pixels with fewer photons get no phasor: they are empty in the maps and in the table and do not count in a mean.
 3. Set the [Frequency](chisurf:tool/img_pixel_phasor#frequency) in MHz; −1 takes the repetition rate from the file.
 4. Choose the **IRF reference** of each detector window.

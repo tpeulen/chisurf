@@ -32,10 +32,15 @@ def stored() -> str:
     return name if name in THEMES else DEFAULT
 
 
-def _apply(name: str, styles=()) -> str:
-    """Give emtk the look *name*, a theme or a style sheet with or without ``.css``.
+def _source(name: str):
+    """What *name*, a theme or a style sheet with or without ``.css``, stands for.
 
     A sheet in the user's folder goes first, then a theme of emtk, then a sheet of emtk.
+
+    Returns
+    -------
+    tuple
+        ``(stem, path)`` of a sheet, ``(stem, None)`` of a theme.
     """
     import pathlib
 
@@ -47,16 +52,53 @@ def _apply(name: str, styles=()) -> str:
     stem = name.removesuffix(".css")
     sheet = get_path("settings") / "styles" / f"{stem}.css"
     if pathlib.PurePath(stem).name == stem and sheet.is_file():
-        return theme.apply_stylesheet(sheet, name=stem, styles=styles)
+        return stem, sheet
     if stem in theme.THEMES:
-        theme.apply_theme(stem, styles=styles)
-        return stem
+        return stem, None
     shipped = emtk_styles.get_stylesheet_path(stem)
     if shipped is None:
         raise KeyError(
             f"{name!r} is not a theme or style sheet ({', '.join(sorted(theme.THEMES))})"
         )
-    return theme.apply_stylesheet(shipped, name=stem, styles=styles)
+    return stem, shipped
+
+
+def _apply(name: str, styles=()) -> str:
+    """Give emtk the look *name* (:func:`_source`); returns the name without ``.css``."""
+    from emtk import theme
+
+    stem, sheet = _source(name)
+    if sheet is not None:
+        return theme.apply_stylesheet(sheet, name=stem, styles=styles)
+    theme.apply_theme(stem, styles=styles)
+    return stem
+
+
+def read(name: str):
+    """The :class:`emtk.theme.Theme` that :func:`choose` would apply for *name*, without applying it."""
+    from emtk import theme
+    from emtk.stylesheet import read_stylesheet
+
+    stem, sheet = _source(name)
+    return theme.THEMES[stem] if sheet is None else read_stylesheet(sheet, name=stem)
+
+
+def label(name: str) -> str:
+    """The name a menu or a settings page shows for theme or style sheet *name*."""
+    from emtk.i18n import tr
+
+    stem = name.removesuffix(".css")
+    shipped = {
+        "dark": tr("Dark"),
+        "light": tr("Light"),
+        "dark_blue": tr("Dark Blue"),
+        "dark_green": tr("Dark Green"),
+        "dark_orange": tr("Dark Orange"),
+        "dark_violet": tr("Dark Violet"),
+        "classic_dark": tr("Classic Dark"),
+        "classic_light": tr("Classic Light"),
+    }
+    return shipped.get(stem) or stem.replace("_", " ").title()
 
 
 def apply_stored(styles=()) -> str:
@@ -200,4 +242,14 @@ def choose(name: str, styles=()) -> bool:
     return update_settings_section("gui", {KEY: base_theme, "style_sheet": sheet_name})
 
 
-__all__ = ["DEFAULT", "KEY", "apply_stored", "available_styles", "choose", "stored", "stored_style"]
+__all__ = [
+    "DEFAULT",
+    "KEY",
+    "apply_stored",
+    "available_styles",
+    "choose",
+    "label",
+    "read",
+    "stored",
+    "stored_style",
+]

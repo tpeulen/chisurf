@@ -11,7 +11,7 @@ generator: build_tools/docs/generate_plugin_docs.py
 (plugin-excitation_windows)=
 # Excitation Windows
 
-**In ChiSurf:** [Setup → Excitation Windows](chisurf:tool/excitation_windows) · [load the example](chisurf:example/excitation_windows) · [guided tour](chisurf:guide/excitation_windows)
+**In ChiSurf:** [File → Setup → Excitation Windows](chisurf:tool/excitation_windows) · [load the example](chisurf:example/excitation_windows) · [guided tour](chisurf:guide/excitation_windows)
 
 Find the laser pulses in a measurement, get the excitation windows that a PIE or µs-ALEX analysis needs, and check whether the windows of a detector setup fit the data.
 
@@ -54,7 +54,7 @@ A window outside the data's channel range, a pulse no window holds, a window bou
 pulse, a window holding two pulses, *prompt* and *delayed* swapped, a window without photons, and
 windows defined at another channel width (converted, and said so).
 
-The same check runs in the setup editor (*Auto-detect windows*), during a run of the
+The same check runs in the setup editor (**Auto-detect** under *PIE Windows*), during a run of the
 [Acquisition](chisurf:tool/acq) tool, and before burst selection on PIE data.
 
 ## Command line
@@ -75,7 +75,7 @@ csc windows check run.ptu --setup my.setup.json --write fixed.setup.json
 | Field | Value |
 | --- | --- |
 | Plugin id | `excitation_windows` |
-| Menu path | Setup → **Excitation Windows** |
+| Menu path | File → Setup → **Excitation Windows** |
 | Categories | Setup, TTTR |
 | Version | 1.0.0 |
 | Surfaces | cli, emtk, services |

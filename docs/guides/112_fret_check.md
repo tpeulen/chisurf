@@ -29,10 +29,12 @@ it is not.
 
 ## 0. Open data
 
-Drop a TTTR file on the window — PicoQuant PTU/HT3/T3R/T2, Becker & Hickl SPC, SM, PTO, any
-container tttrlib reads. No file at hand: under **Measurement → Try it without a file**,
+Drop a TTTR file on the ChiSurf window — PicoQuant PTU/HT3/T3R/T2, Becker & Hickl SPC, SM, PTO, any
+container tttrlib reads. It is listed in the **Input** section of the Measurement window:
+click its row to analyse it. No file at hand: under **Measurement → Try it without a file**,
 pick an **Example** and press **Simulate** (5 s simulated by tttrlib's photon simulator: cw,
-PIE or µsALEX, with or without polarization, noise channels, one colour). The analysis runs
+PIE or µsALEX, with or without polarization, noise channels, one colour). **Load example** at
+the top of the window simulates the example that is chosen there. The analysis runs
 in the background; **Cancel** stops it, the earlier result stays. Files above 256 MB are read
 in chunks.
 
@@ -80,10 +82,10 @@ duration and count rate histograms, and E against the donor lifetime `Tau (G|G)`
 
 1. **Channels.** A wrong window or a swapped donor/acceptor breaks everything downstream.
    Edit *Donor*, *Acceptor* (routing channels, comma separated; with polarization parallel
-   first) and the *Dex*/*Aex window* (`start-stop`), then **Apply**. **Re-detect** returns to
+   first) and the *Dex*/*Aex window* (`start:stop`), then **Apply**. **Re-detect** returns to
    what the photons say. Lines starting with `!` in Measurement are guesses the data could not
    settle.
-2. **Burst search.** *Min photons*, *m photons* within *T* (µs), *2CDE τ*, and *V_eff* (fL,
+2. **Burst search.** *Min photons*, *m photons*, *within T* (µs), *2CDE τ*, and *V_eff* (fL,
    only for the concentration estimate); **Apply**.
 3. **Corrections.** **Subtract background** (on: each burst loses its out-of-burst rate × its
    duration, per stream), γ, α, δ, β, or **Auto-calibrate** (ALEX/PIE: all four; cw: α only);

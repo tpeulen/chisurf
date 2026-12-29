@@ -77,8 +77,7 @@ distance produces long, beautiful, wrong tracks.
 
 **Max gap (frames)** lets a track bridge frames in which the particle was
 missed. It is the number of missing frames in a row: 0 closes no gap, 1 bridges
-one missing frame, 2 bridges two. In earlier versions 0 and 1 gave the same
-tracks, so with the same setting tracks are longer now. Three simulated movies
+one missing frame, 2 bridges two. Three simulated movies
 of 20 particles in which 5 to 6 % of the detections were missed
 (**Spot amplitude** 30) gave:
 
