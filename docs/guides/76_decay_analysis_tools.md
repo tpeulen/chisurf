@@ -533,7 +533,8 @@ csc lltf fit bi.dat chisurf/plugins/fluorescence_decay/lltf/example/IRF_D0.dat \
 # Reduced chi-square: 1.02
 ```
 
-`bi.dat` holds 2 000 360 photons. `csc lltf fit` takes `-c` for a YAML
+`bi.dat` holds 2 000 360 photons. `csc lltf fit` takes `-sp` for the output
+folder (without it: a folder `lltf_output` beside the decay file), `-c` for a YAML
 configuration, `-n` for a fixed component count, `-pt`/`-sm` for the scan's
 threshold and mode, `--noise-model neyman` for a curve that is not counts
 (on `bi.dat` it returns 3.94 ns and 0.95 ns), `--skiprows`, `--delimiter`, `--time-column` and
