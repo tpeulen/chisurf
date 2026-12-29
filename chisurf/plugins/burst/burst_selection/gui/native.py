@@ -1025,7 +1025,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
                 if key in curves:
                     implot.plot_line(
                         tr("All photons") if key == "all" else tr("Selected photons"),
-                        *curves[key],
+                        *(curves[key] if key == "all" else m.selected_dt_line()),
                     )
             for key, data in curves.items():
                 if key not in ("all", "selected"):
