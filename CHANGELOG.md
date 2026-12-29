@@ -603,6 +603,15 @@ Corrected calculations. A result computed before differs by the amount given.
 - **`csc burst-bva` and `csc burst-2cde` have no `--output` and no `--save-settings`.** The table goes into the burst run, with its
   settings. The server methods `burst_fcs.parse_bst` and `burst_fcs.parse_bur` are gone: burst FCS reads burst runs.
 
+- **One name for each function of the core tools' interfaces.** Help pages are read and saved with `help.docs.list`,
+  `help.docs.read` and `help.docs.save` (not `help.list_docs`, `help.read_doc`, `help.save_doc`); `read_vv_vh(path, split=True)`
+  returns the channels by name, and `read_vv_vh_pair(path)` returns VV and VH; `download_structure` replaces
+  `download_pdb_file`; the light-path simulation takes a light-path graph only. The connection of MMFDB Admin is read from
+  `mmfdb.client` in the settings, not from `mmfdb.rpc_host` and `mmfdb.pub_port`.
+
+- **Plugin Manager: only plugins with a `manifest.json` are listed and installed.** The pin to a toolbar and the choice of the
+  window kind are gone; neither had an effect. *Plugin Check* names a plugin without a window *no GUI*.
+
 - **ChiSurf no longer patches NumPy on import.** It wrote the NumPy 1 aliases back into the `numpy` module, so every library in the process saw a NumPy that was not the one it was installed against, and code here could be written against names its NumPy does not have. The eight call sites that relied on it (`np.trapz` in the Förster overlap integral and the light-path spectral propagation, `np.bool8` in ndxplorer) use the current spellings.
 
 - **The fake `distutils` for Python 3.12 is gone.** Importing ChiSurf injected stand-in `distutils`, `distutils.version` and `distutils.spawn` modules into `sys.modules`. It was already dead: setuptools ships `_distutils_hack`, so the real import resolves, and `mdtraj` — the package it named as its reason — is not a dependency any more.
@@ -613,6 +622,9 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **Plugin Manager: *Move up* and *Move down* change the order in the ribbon**, and a plugin that is switched off is gone from
+  the ribbon, whichever way the settings name it.
+- **Welcome wizard:** the step *Settings* has its check mark when the settings folder exists; it was always ticked.
 - **Burst folders keep their analyses on the way out and back.** An imported folder could not be written again
   ("ambiguous"), because every table came in as a lifetime fit. Each table is now taken in as what it is (lifetimes,
   BVA, 2CDE, H2MM, burst FCS, fusion), and the detectors and micro-time windows of `Info/analysis.json` come with it.
