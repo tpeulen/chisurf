@@ -36,9 +36,9 @@ def test_the_wizard_has_its_six_steps():
 
 
 def test_every_reference_resolves_on_the_model():
-    from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import NativeAnisotropyModel
+    from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import AnisotropyWindowModel
 
-    model = NativeAnisotropyModel()
+    model = AnisotropyWindowModel()
 
     def walk(sections):
         for section in sections:

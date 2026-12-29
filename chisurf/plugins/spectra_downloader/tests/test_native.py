@@ -137,14 +137,14 @@ def test_server_import_reuses_session_and_checks_admin(app, monkeypatch):
 
     monkeypatch.setattr("chisurf.plugins.core.mmfdb_admin.gui.client.MMFDBClient", Client)
     monkeypatch.setattr(
-        "chisurf.plugins.spectra_downloader.gui.native.cached_token", lambda *a: "session-token"
+        "chisurf.plugins.spectra_downloader.gui.state.cached_token", lambda *a: "session-token"
     )
     assert m.server_client().token == "session-token"
     assert m.add_all() == {"probes": 2}
     assert calls[-1][0] == "fluorophores.import_reference_set"
     assert calls[-1][1]["source_path"] == str(m.db.db_path)
     monkeypatch.setattr(
-        "chisurf.plugins.spectra_downloader.gui.native.client_is_admin", lambda *a: False
+        "chisurf.plugins.spectra_downloader.gui.state.client_is_admin", lambda *a: False
     )
     with pytest.raises(PermissionError):
         m.add_all()
@@ -228,7 +228,7 @@ app.close(); db.close()
 assert not attempts, attempts
 """
     result = subprocess.run(
-        [sys.executable, "-c", script, str(tmp_path / "native.db")], capture_output=True, text=True
+        [sys.executable, "-c", script, str(tmp_path / "state.db")], capture_output=True, text=True
     )
     assert result.returncode == 0, result.stderr
 
@@ -246,7 +246,7 @@ def test_scraper_process_streams_output_and_rejects_concurrent_run(app, monkeypa
             return 0
 
     monkeypatch.setattr(
-        "chisurf.plugins.spectra_downloader.gui.native.subprocess.Popen",
+        "chisurf.plugins.spectra_downloader.gui.state.subprocess.Popen",
         lambda command, **kwargs: calls.append((command, kwargs)) or Process(),
     )
     assert app.model.run_script()

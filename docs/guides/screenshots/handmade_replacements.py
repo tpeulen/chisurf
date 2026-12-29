@@ -150,7 +150,7 @@ def manual_anisotropy_rid():
 
     from chisurf.emtk.fit_docks import ANALYSIS_KEY, DATASETS_KEY
     from chisurf.emtk.main_app import make_app
-    from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import NativeAnisotropyModel
+    from chisurf.plugins.fluorescence_decay.tr_anisotropy.gui.model import AnisotropyWindowModel
 
     out = MANUAL_IMAGES
     app = make_app(persist=False)
@@ -209,7 +209,7 @@ def manual_anisotropy_rid():
     def wizard(label, irf, decay, bin_width, corrections=None, rotations=None):
         rate = 80.0 if bin_width < 0.0085 else 71.0  # the recording's own laser rate
         known = {r["uid"] for r in data.datasets.fits}
-        m = NativeAnisotropyModel()
+        m = AnisotropyWindowModel()
         m.stacked_files, m.first_column_is_time, m.use_header = True, False, False
         m.bin_width = bin_width
         m.irf_vv_path, m.data_vv_path = str(_recorded_at(irf, rate)), str(_recorded_at(decay, rate))

@@ -1,4 +1,4 @@
-"""Qt-free state and actions for the staging spectra workflows."""
+"""State and actions for the staging spectra workflows."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Qt-free view-model backing the TTTR Inspector tool.
+"""View-model backing the TTTR Inspector tool.
 
 :class:`HeaderEditorViewModel` holds the parsed header tags of any
 :mod:`tttrlib`-readable time-tagged file (PicoQuant PTU/HT3, Becker&Hickl SPC,
@@ -10,8 +10,7 @@ only through the PTU container, so saving always produces a PTU file (the photon
 data of the source is copied verbatim).
 
 The editable tag table lives in the custom ``header_table`` section; the
-read-only JSON view binds to :attr:`json_text`. Free of Qt so it is unit-testable
-headlessly.
+read-only JSON view binds to :attr:`json_text`.
 """
 
 from __future__ import annotations
@@ -60,7 +59,7 @@ SAMPLE_JSON = json.dumps(
 
 
 class HeaderEditorViewModel:
-    """State + logic for the TTTR Header Editor (no Qt)."""
+    """State + logic for the TTTR Header Editor."""
 
     TYPE_MAPPING = {
         0xFFFF0008: "Empty",

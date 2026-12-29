@@ -21,7 +21,7 @@ from emtk.view_form import FormState, draw_form
 from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.plot_ink import rgba
-from chisurf.plugins.calculator.native_form import plain
+from chisurf.plugins.calculator.form import plain
 from chisurf.plugins.emtk_layout import button_row, tool_header, window_size
 
 from .model import SaturationModel

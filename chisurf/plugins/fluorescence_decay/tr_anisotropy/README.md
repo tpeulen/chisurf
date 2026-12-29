@@ -23,7 +23,7 @@ tr_anisotropy/
   core/fits.py                VV/VH parameter link/constraint plan (as data)
   gui/view_model.py           AnisotropyViewModel (state, loading, fit creation)
   gui/app.py                  the window (make_app)
-  gui/model.py                NativeAnisotropyModel (readers, linked fits, spectra tables)
+  gui/model.py                AnisotropyWindowModel (readers, linked fits, spectra tables)
   gui/anisotropy.view.json    step titles and the form of every step
   cli/main.py                 `anisotropy irf-correct` / `anisotropy spectrum`
   test/                       headless tests

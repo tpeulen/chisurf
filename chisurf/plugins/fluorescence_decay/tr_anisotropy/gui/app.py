@@ -32,7 +32,7 @@ from chisurf.plugins.emtk_layout import (
     window_size,
 )
 
-from .model import NativeAnisotropyModel
+from .model import AnisotropyWindowModel
 
 HERE = Path(__file__).parent
 VV_COLOUR, VH_COLOUR = (59, 120, 255), (255, 91, 91)
@@ -60,7 +60,7 @@ class AnisotropyApp(ImApp):
     def __init__(self, model=None):
         primary = json.loads((HERE / "anisotropy.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(primary, (1100, 720))
-        self.model = model or NativeAnisotropyModel()
+        self.model = model or AnisotropyWindowModel()
         self.steps = primary["wizard"]["sections"][0]["steps"]
         if model is None:
             self.model.error(

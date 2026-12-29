@@ -1,4 +1,4 @@
-"""Qt-free OS audio transport with true process pause/resume and cleanup."""
+"""OS audio transport with true process pause/resume and cleanup."""
 
 import os
 import shutil
@@ -40,7 +40,7 @@ def resume(process) -> None:
         process.send_signal(signal.SIGCONT)
 
 
-class NativeSoundPlayer:
+class SoundPlayer:
     def __init__(self, command=None, clock=time.monotonic, spawn=subprocess.Popen):
         self.command = command
         self.clock = clock

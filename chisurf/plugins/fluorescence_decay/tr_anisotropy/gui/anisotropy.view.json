@@ -1,6 +1,6 @@
 {
   "window": {"width": 1100, "height": 720},
-  "_comment": "The anisotropy wizard: the titles of its steps and one panel per step, drawn by emtk.view_form.draw_form over NativeAnisotropyModel.",
+  "_comment": "The anisotropy wizard: the titles of its steps and one panel per step, drawn by emtk.view_form.draw_form over AnisotropyWindowModel.",
   "wizard": {
     "sections": [
       {"type": "wizard", "steps": [

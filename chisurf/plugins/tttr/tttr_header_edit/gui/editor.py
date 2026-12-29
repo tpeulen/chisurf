@@ -1,4 +1,4 @@
-"""Qt-free launcher for the shared header table and scientific file model.
+"""Launcher for the shared header table and scientific file model.
 
 The input is the Datasets workspace: the Header tags dock draws the generated Input section (the
 manifest's ``accepts[].from_workspace``) over this app, and :func:`receive_photons` reads the
@@ -21,7 +21,7 @@ from .app import HeaderEditorGui
 from .view_model import HeaderEditorViewModel
 
 
-class NativeHeaderEditor(RestsWhenIdle, WorkspaceInputMixin, ImApp):
+class HeaderEditor(RestsWhenIdle, WorkspaceInputMixin, ImApp):
     workspace_input_plugin = "tttr_header_edit"
 
     def __init__(self, json_data=None):
@@ -145,10 +145,10 @@ class NativeHeaderEditor(RestsWhenIdle, WorkspaceInputMixin, ImApp):
 
 
 def create_app(json_data=None):
-    return NativeHeaderEditor(json_data=json_data)
+    return HeaderEditor(json_data=json_data)
 
 
-def receive_photons(app: NativeHeaderEditor, payload: dict) -> None:
+def receive_photons(app: HeaderEditor, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``photons``): read the header of ``payload["file"]``,
     an address as the workspace hands it (a TTTR file or a container's photon stream)."""
     from chisurf.core.plugin.workspace_input import read_address

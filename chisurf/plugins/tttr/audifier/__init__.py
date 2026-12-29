@@ -1,7 +1,7 @@
 """TTTR Audifier plugin.
 
 Convert TTTR photon streams to audio, with a live micro-time / lifetime waterfall
-preview. Native emtk app (``gui/``): a Qt-free
+preview. The window (``gui/``):
 :class:`~.gui.view_model.AudifierViewModel` drives the detector setup, the
 per-detector/channel mixer, declarative audio + waterfall parameter panels, and
 the reusable general ``waterfall`` section, laid out from
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from chisurf.core.plugin import load_manifest
 
-# Qt-free lifetime-analysis helpers exposed for direct access (numpy only at import;
+# Lifetime-analysis helpers exposed for direct access (numpy only at import;
 # the plotting helpers import emtk when called).
 from chisurf.plugins.tttr.audifier.lifetime_analysis import (
     compute_lifetime_waterfall,

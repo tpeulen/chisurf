@@ -30,7 +30,7 @@ from chisurf.plugins.emtk_layout import (
     window_size,
 )
 
-from .native import SpectraState
+from .state import SpectraState
 from .translations import LOCALES, TOOLTIPS, install, tr
 
 HERE = Path(__file__).parent
@@ -45,7 +45,7 @@ HEADER = 0.0
 
 
 def _optical_view():
-    """The mmfdb-admin component detail spec (found by path: importing its package would import Qt)."""
+    """The mmfdb-admin component detail spec (found by path, without importing its package)."""
     return (
         Path(__file__).resolve().parents[2]
         / "core"

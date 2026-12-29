@@ -1,13 +1,12 @@
-"""Qt-free view-model backing the TTTR Audifier tool.
+"""View-model backing the TTTR Audifier tool.
 
 :class:`AudifierViewModel` holds the audio- and waterfall-synthesis parameters
 that AutoForm binds its controls to, the loaded :class:`~..core.TTTRData`, and
-the detector/channel mixing state, and orchestrates the (Qt-free) synthesis and
+the detector/channel mixing state, and orchestrates the synthesis and
 waterfall computations in :mod:`..core` / :mod:`..lifetime_analysis`. Colors are
-kept as ``(r, g, b)`` float tuples (no ``QColor``) so the whole model is free of
-Qt and unit-testable headlessly. The detector page, per-channel/detector
-controls, the waterfall image and the audio transport are Qt custom sections that
-edit this model.
+kept as ``(r, g, b)`` float tuples. The window draws the detector
+page, the per-channel/detector controls, the waterfall image and the audio transport over
+this model.
 
 Mirrors the other TTTR view-models (ALEX, Count Rate).
 """
@@ -40,7 +39,7 @@ from ..lifetime_analysis import compute_lifetime_waterfall
 
 
 class AudifierViewModel:
-    """State + logic for the TTTR Audifier tool (no Qt)."""
+    """State + logic for the TTTR Audifier tool."""
 
     CHORD_TYPES = list(CHORD_TYPE_NAMES)
 
