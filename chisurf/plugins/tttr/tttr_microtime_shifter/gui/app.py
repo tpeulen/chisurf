@@ -181,7 +181,6 @@ class MicrotimeShifterApp(TourTarget, ImApp):
         self.sample_spec = json.loads((HERE / "sample.view.json").read_text(encoding="utf-8"))
         self.sample_form = FormState()
         self.shift_fields = ShiftFields(self)
-        self.shift_form = FormState()
         self.shift_channels = ()
         self.shift_sections = []
         self.sample_fields = SampleFields(self)
@@ -199,7 +198,7 @@ class MicrotimeShifterApp(TourTarget, ImApp):
             wait_for_controls=True,
             on_step_change=self.reveal_step,
         )
-        self.form.on_used = self.shift_form.on_used = self.tour.notify_used
+        self.form.on_used = self.tour.notify_used
         self.job = BackgroundJob()
         self.dialog = None
         self.dialog_callback = None
@@ -811,6 +810,7 @@ class MicrotimeShifterApp(TourTarget, ImApp):
                         "kind": "int",
                         "style": "spin",
                         "step": 1,
+                        "width": 100,
                         "description": "Shift micro-times cyclically; the global and routing-channel shifts "
                         "are added modulo the bin count.",
                     }
@@ -829,9 +829,9 @@ class MicrotimeShifterApp(TourTarget, ImApp):
                     }
                 )
             self.shift_sections = [{"type": "panel", "title": "", "n_col": 2, "sections": rows}]
-        self.shift_form.rects.clear()
-        draw_sections(self.shift_sections, self.shift_fields, self.shift_form)
-        self.item_rects.update(self.shift_form.rects)
+        # The form's own state: the channel captions share the caption column of the panels above.
+        draw_sections(self.shift_sections, self.shift_fields, state)
+        self.item_rects.update(state.rects)
         self.remember(
             "channel_shifts", (top[0], top[1], width, im.get_cursor_screen_pos()[1] - top[1])
         )

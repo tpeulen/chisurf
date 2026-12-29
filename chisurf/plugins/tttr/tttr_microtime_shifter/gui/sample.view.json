@@ -11,6 +11,7 @@
           "attr": "name",
           "label": "Sample name",
           "kind": "str",
+          "width": 300,
           "description": "Sample identity recorded with the shifted files' provenance."
         },
         {
@@ -18,6 +19,7 @@
           "attr": "description",
           "label": "Description",
           "kind": "text",
+          "width": 300,
           "description": "Free-text description of the sample and the experiment."
         },
         {
@@ -25,6 +27,7 @@
           "attr": "buffer_description",
           "label": "Buffer",
           "kind": "text",
+          "width": 300,
           "description": "Buffer composition recorded with the sample."
         }
       ]
@@ -39,6 +42,7 @@
           "attr": "entity_name",
           "label": "Entity name",
           "kind": "str",
+          "width": 300,
           "description": "Name of the labelled molecule."
         },
         {
@@ -46,6 +50,7 @@
           "attr": "entity_type",
           "label": "Entity type",
           "kind": "str",
+          "width": 300,
           "description": "Kind of molecule (protein, DNA, RNA ...)."
         },
         {
@@ -53,6 +58,7 @@
           "attr": "sequence",
           "label": "Construct sequence",
           "kind": "text",
+          "width": 300,
           "description": "Sequence of the measured construct; compared with the reference to document mutations."
         },
         {
@@ -60,6 +66,7 @@
           "attr": "uniprot_accession",
           "label": "UniProt accession",
           "kind": "str",
+          "width": 300,
           "description": "UniProt entry the reference sequence is fetched from."
         },
         {
@@ -67,6 +74,7 @@
           "attr": "pdb_id",
           "label": "PDB ID",
           "kind": "str",
+          "width": 300,
           "description": "PDB entry of the structure."
         },
         {
@@ -74,6 +82,7 @@
           "attr": "pdb_chain_id",
           "label": "PDB chain",
           "kind": "str",
+          "width": 300,
           "description": "Chain of the PDB entry."
         },
         {
@@ -81,6 +90,7 @@
           "attr": "organism",
           "label": "Organism",
           "kind": "str",
+          "width": 300,
           "description": "Source organism."
         },
         {
@@ -88,6 +98,7 @@
           "attr": "reference_sequence",
           "label": "Reference sequence",
           "kind": "text",
+          "width": 300,
           "description": "Reference (wild-type) sequence, fetched from UniProt or typed."
         }
       ]
@@ -124,6 +135,7 @@
           "attr": "donor",
           "label": "Donor dye",
           "kind": "str",
+          "width": 300,
           "description": "Name of the donor probe on the first entity."
         },
         {
@@ -131,6 +143,7 @@
           "attr": "acceptor",
           "label": "Acceptor dye",
           "kind": "str",
+          "width": 300,
           "description": "Name of the acceptor probe on the first entity."
         }
       ]
