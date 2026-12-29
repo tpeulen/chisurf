@@ -1,11 +1,60 @@
 ---
 type: Subsystem
 title: Light and dark theme
-description: The emtk window's colour theme. emtk.theme holds a value for every palette name of emtk.style (windows, docks, tabs, tables, fields, menus, plots, code, the host surface). Settings → Dark theme / Light theme switches it live and stores it in gui.theme. A guard keeps literal colours out of the windows.
+description: The look of the emtk window. A theme of emtk (0.1.63) carries colours, measures, faces and button colours; dark and light follow Blender, the old look is classic_dark / classic_light. The Settings menu switches it live and stores it. A guard keeps literal colours out of the windows.
 resource: chisurf/core/settings/theme.py
 tags: [gui, emtk, theme, colour, settings, accessibility]
-timestamp: '2026-10-14T00:00:00Z'
+timestamp: '2026-12-29T00:00:00Z'
 ---
+
+# State on 29 December 2026: a theme is the whole look
+
+This section is current; the ones below tell how it came about. The owner asked on 28 December for
+nicer windows with Blender as the example, and for themes in emtk.
+
+**What a theme is.** `emtk.theme.Theme` has a palette, measures (`emtk.style.METRICS`: corner radii,
+padding, spacing, shadow, how far an accent colours a tab), faces (`ui_font`, `prose_font`) and the
+colours of the button roles. emtk's manual has the page *Themes* (`docs/themes.rst` there).
+
+| Theme | Look |
+|---|---|
+| `dark`, `light` | after Blender: neutral grey, round corners, sections as cards, one blue, Inter |
+| `classic_dark`, `classic_light` | the look until 0.1.62: square, near-black or white, monospaced |
+| `dark_blue`, `dark_green`, `dark_orange`, `dark_violet` | `dark` with a tint, as style sheets in `emtk/styles` |
+
+**Who applies it.** An emtk `ImApp` or host applies `$EMTK_THEME`, else `dark`, when nobody has
+applied a theme. ChiSurf applies the one stored in the settings. ChiMOL and ndXplorer inside
+ChiSurf take what is applied; alone, ChiMOL has the setting `internal_gui_theme`. A program that
+only draws with a painter and widgets keeps the classic values until it calls `apply_theme`.
+
+**ChiSurf's own style sheets are gone.** The dark blue default was ChiSurf's `dark.css`. A sheet the
+user edited in the settings folder stays and is offered under *User styles*.
+
+**Rules for code that draws**
+
+- Read a colour while drawing (`style.TEXT`), never into a module constant or a default argument.
+- `style.VALUE` is the value a control shows, `style.GOLD` the text cursor and what has the
+  keyboard. Good, warning, error and hint: `chisurf/emtk/status_colours.py` (`STATUS["warn"]`).
+- Boxes with the corners of the theme: `emtk.boxes` (`frame`, `fill`, `popup`, `card`).
+- Colours with a meaning (detectors, data sets, gates) stay constants. Look at them in `light` too.
+- Something kept between frames has the theme in its key: `theme.on_change`, `fonts.generation()`,
+  and `ImageAtlas.moves` for vertices, because letters are images in the atlas.
+- Text beside a button or a field (`im.same_line`) is level with its label by itself (since
+  29 December). `im.align_text_to_frame_padding()` is needed only for text *before* the control.
+
+**Traps that were met**
+
+- A host whose atlas took only its own images failed with *Selected font glyph does not fit the host
+  image atlas*: a theme with a real face sends letters as images. Take emtk's `ImageAtlas`.
+- A guided tour pointed at controls below the visible part of a form. `im.scroll_to_rect(rect)`
+  scrolls the region that hides an item; the tour calls it for every step.
+- A test that aims at a button must aim after the window has settled: a message that wraps moves
+  what is below it one frame later.
+- Digits of Inter are wider than those of the old face: a field that has to show twelve characters
+  needs 99 instead of 95 pixels.
+
+**To look at it**: `python docs/make_screenshots.py gallery` in emtk draws every widget in both
+themes; `docs/guides/screenshots/run.py` in ChiSurf draws the tools.
 
 # Where to pick this up
 
