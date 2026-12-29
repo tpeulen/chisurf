@@ -1752,7 +1752,7 @@ class HelpGui:
                     )
                     if im.selectable(title, active):
                         self.model.open_page(path_str)
-                    im.set_item_tooltip(tr("Open this documentation item"))
+                    im.set_item_tooltip(f"{title}\n{tr('Open this documentation item')}")
                     self._draw_document_context_menu(path_str)
 
                     if excerpt:
