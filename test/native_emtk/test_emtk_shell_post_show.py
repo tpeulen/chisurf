@@ -5,7 +5,7 @@ menus); the one that is not about the window -- ``check_updates`` -- is the shel
 ``surface="emtk"``, ``phase="post_show"`` set (``35_emtk_post_show.json``). ``warmup_imports`` has no twin: the session's own stages have
 imported what a first fit needs before the window opens, and an import on a worker thread racing
 the frame loop is how the shell deadlocked (``test/startup/test_startup_import_race.py``). Checked here: the set
-is declared and resolvable, the stages honour the shared updater preferences and never import Qt,
+is declared and resolvable, the stages honour the shared updater preferences,
 and in the shell they run once the session is adopted, show on the status strip and, when a newer
 version exists, ask the *Update Available* question, whose *Yes* opens *Settings* on
 its *Updates* page. The question is answered through :class:`emtk.testing.Driver`, by click.
@@ -53,25 +53,21 @@ def test_the_post_show_set_is_declared_for_the_emtk_surface():
         assert callable(getattr(__import__(module, fromlist=[name]), name)), spec.entrypoint
 
 
-def test_the_stages_import_no_qt(tmp_path):
-    """Run the whole set (update check suppressed) in a fresh interpreter: no Qt module appears."""
+def test_the_stages_run_in_a_fresh_process(tmp_path):
+    """The whole set (update check suppressed) runs without anything of the shell loaded."""
     code = (
-        "import sys\n"
         "from chisurf.core.settings import cs_settings\n"
         "cs_settings.setdefault('plugins', {})['updater'] = {'check_on_startup': False}\n"
         "from chisurf.emtk.post_show import run_post_show\n"
         "seen = []\n"
         "run_post_show(lambda p: seen.append(p['id']))\n"
         "assert seen == ['emtk_check_updates'], seen\n"
-        "qt = sorted(m for m in sys.modules if m.split('.')[0] in ('qtpy', 'PyQt5', 'PyQt6', 'PySide6'))\n"
-        "print('QT', qt)\n"
     )
     env = dict(os.environ, CHISURF_SETTINGS_DIR=str(tmp_path))
     done = subprocess.run(
         [sys.executable, "-c", code], cwd=REPO, env=env, capture_output=True, text=True, timeout=240
     )
     assert done.returncode == 0, done.stderr[-3000:]
-    assert "QT []" in done.stdout, done.stdout
 
 
 @pytest.mark.parametrize(

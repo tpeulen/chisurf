@@ -10,7 +10,7 @@ Pins three things:
      enumeration, and the coarse action->operation_type mapping is read from the
      dictionary's ``_item_enumeration.detail``, not from Python.
 
-Headless: no Qt, no DB.
+Headless: no window, no DB.
 """
 
 from __future__ import annotations

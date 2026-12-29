@@ -14,9 +14,8 @@ One frame of the toolkit-free window on the offscreen canvas
 read-back of the image, so the GPU has finished when the clock stops and the
 number is the frame and not the queue depth. The median of many is reported,
 because the first frames after a representation change pay for buffer uploads
-that a steady state does not. (It used to time ``paintGL`` + ``glFinish`` of the
-retired Qt window's OpenGL widget; numbers from before the WebGPU port and the
-Qt retirement are not comparable with these.)
+that a steady state does not. (Numbers of the OpenGL renderer, from before the
+WebGPU port, are not comparable with these.)
 
 The **second table is the diagnostic**, and is the reason this script exists in
 this shape. It renders the same scene at four pixel counts. A frame that is

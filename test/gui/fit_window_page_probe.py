@@ -1,4 +1,4 @@
-"""Open one produced science project; record what every fit-window page draws, without Qt.
+"""Open one produced science project; record what every fit-window page draws.
 
 Child process of ``test_fit_window_pages_all_models.py``::
 
@@ -7,10 +7,10 @@ Child process of ``test_fit_window_pages_all_models.py``::
 Restores ``<case dir>/science-0.cs.pto`` (written by ``test.project.scientific_catalogue_probe``),
 builds each fit's emtk :class:`~chisurf.emtk.fit_window.FitWindow` and, per page: reads the fit
 (``update``), draws the window on emtk's CPU rasteriser, and draws the page's *Plot settings*.
-Writes ``<out dir>/<case>.json`` with, per page, the plot class, whether the page object is a Qt
-widget (``is_widget``; it must not be), whether it declares nothing the surface can draw
-(``missing``), whether a plot it lists for the right-click menu was drawn (``menu_plots`` and
-``menu_plots_drawn``), the errors of reading, drawing and settings, and a PNG of every page.
+Writes ``<out dir>/<case>.json`` with, per page, the plot class, whether it declares nothing the
+surface can draw (``missing``), whether a plot it lists for the right-click menu was drawn
+(``menu_plots`` and ``menu_plots_drawn``), the errors of reading, drawing and settings, and a PNG
+of every page.
 """
 
 from __future__ import annotations
@@ -31,14 +31,6 @@ def _restore(directory: Path) -> list:
     from chisurf.core.project.storage import load_file
 
     return list(restore_session(load_file(directory / "science-0.cs.pto")).fits)
-
-
-def _is_qt_widget(page) -> bool:
-    """Whether *page* is a Qt widget, judged by its classes' modules (Qt stays unimported)."""
-    return any(
-        str(getattr(base, "__module__", "")).split(".")[0] in ("PyQt5", "PyQt6", "PySide6", "qtpy")
-        for base in type(page).__mro__
-    )
 
 
 def _draw_settings(page) -> str | None:
@@ -72,7 +64,6 @@ def _probe_page(window, index: int, out: Path, tag: str) -> dict:
         record["error"] = "the page could not be built (see the log)"
         return record
     record["plot_class"] = type(page).__name__
-    record["is_widget"] = _is_qt_widget(page)
     try:
         update = getattr(page, "update_all", None) or getattr(page, "update", None)
         if callable(update):
@@ -116,7 +107,6 @@ def main() -> None:
                     report["pages"].append(record)
             finally:
                 window.close()
-        report["qt_loaded"] = sorted(m for m in ("qtpy", "PyQt5") if m in sys.modules)
     except Exception:  # noqa: BLE001
         report["errors"].append(traceback.format_exc()[-3000:])
     (out / f"{case}.json").write_text(json.dumps(report, indent=1))

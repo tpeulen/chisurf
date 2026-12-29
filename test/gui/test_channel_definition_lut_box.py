@@ -3,7 +3,7 @@
 Verifies the editor reorganizes into foldable boxes, the LUT box reflects the
 loaded setup's ``apply_lut`` + per-channel LUTs, and ``get_settings`` round-trips
 the LUT keys. The editor is driven through ``emtk.testing.Driver`` over the
-plugin's emtk app, with no Qt host.
+plugin's emtk app.
 """
 
 import json

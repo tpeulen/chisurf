@@ -1,9 +1,8 @@
 """The OKF bundle is prose: no captures, archives or arrays are tracked under ``okf/``.
 
-The Qt->emtk migration kept its evidence (before/after PNGs, zips of source snapshots, control
-inventories, reports) in ``okf/validation/`` and ``okf/plugins/emtk-ports/`` -- about a gigabyte
-that nobody read once the ports were accepted. The migration closed on 2026-10-20 and both trees
-were removed; ``.gitignore`` keeps them out, and this guard fails if a binary is committed under
+Evidence of a port (before/after PNGs, zips of source snapshots, reports) is read once and grows to
+a gigabyte. ``.gitignore`` keeps ``okf/validation/`` and ``okf/plugins/emtk-ports/`` out, and this
+guard fails if a binary is committed under
 ``okf/`` anyway (``git add -f`` passes the ignore file). A test that needs reference values keeps
 them as text beside itself (``<plugin>/test/data/``), not in the knowledge bundle.
 """

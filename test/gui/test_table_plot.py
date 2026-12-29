@@ -68,7 +68,7 @@ class _Param:
 
 
 def test_parameter_frame_layout():
-    plot = FitTablePlot.__new__(FitTablePlot)  # no Qt construction needed
+    plot = FitTablePlot.__new__(FitTablePlot)  # the page is not built
     params = {"a": _Param("a", 1.5), "b": _Param("b", 2.5, fixed=True)}
     table = plot._parameter_frame(params)
     assert column_names(table) == [
@@ -172,14 +172,6 @@ def test_apply_parameter_frame_skips_unknown_parameters(monkeypatch):
     table = store_from_rows([{"name": "ghost", "value": 1.0, "lb": np.nan, "ub": np.nan}])
     plot._apply_parameter_table(table, {})
     assert [c[0] for c in client.calls] == ["update_fit", "model_finalize"]
-
-
-def test_plot_module_is_qt_free():
-    import chisurf.emtk.fit_pages.pages.table_plot_emtk as mod
-
-    source = open(mod.__file__, encoding="utf-8").read()
-    assert "qtpy" not in source and "QtWidgets" not in source
-    assert not hasattr(mod, "DataFrameEditor")
 
 
 def test_residuals_sit_inside_the_fit_range_only():

@@ -5,7 +5,7 @@ A class of bugs (the FCS dialog writing to MMFDB on construction; opening an
 from doing I/O during widget construction. This static guard parses every GUI module
 and fails if any class ``__init__`` *directly* calls an MMFDB write/open entrypoint.
 
-It is AST-only (no Qt needed, runs anywhere). Calls inside nested functions/lambdas
+It is AST-only (runs anywhere). Calls inside nested functions/lambdas
 defined in ``__init__`` are deferred callbacks and are intentionally not flagged.
 """
 

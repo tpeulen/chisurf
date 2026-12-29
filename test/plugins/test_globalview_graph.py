@@ -3,7 +3,7 @@
 `build_graph` renders registered parameter groups (plugin working models) as
 ``"group"`` owner nodes alongside fits, and draws link edges between parameters
 regardless of owner — so a plugin parameter linked to a fit parameter shows an
-edge. Pure (no Qt).
+edge. Pure (no window).
 """
 
 import pathlib

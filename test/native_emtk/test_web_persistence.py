@@ -11,7 +11,7 @@ Four gates:
   a save, and a page without threads (Pyodide's shape) saves right away;
 * the *restore* -- a stored payload put back on a fresh shell reopens the
   plugins it lists, with their dock layouts applied first;
-* the *factory* -- ``chisurf.web.make_app`` in the Pyodide shape (no Qt, no
+* the *factory* -- ``chisurf.web.make_app`` in the Pyodide shape (no
   sockets) boots with a stored payload and reopens the plugin it names, then
   writes the changed shape back.
 """
@@ -385,7 +385,7 @@ def test_a_malformed_payload_is_skipped_never_fatal():
         shell.close()
 
 
-# -- the factory, without Qt or sockets (the Pyodide shape) ---------------------- #
+# -- the factory, without sockets (the Pyodide shape) ---------------------------- #
 
 _PROBE = r'''
 import json, socket, sys
@@ -448,7 +448,7 @@ print(json.dumps(result))
 
 
 def test_page_factory_restores_a_stored_payload_and_writes_back():
-    """The Pyodide shape of a return visit: no Qt, sockets raise, the stored
+    """The Pyodide shape of a return visit: sockets raise, the stored
     payload reopens its plugin, and the next change is written back."""
     seed = {"version": 1, "saved_at": 1.0, "shell": {"open": ["pch"], "ribbon": None}, "docks": {}}
     probe = _PROBE.replace("SEED_JSON", json.dumps(json.dumps(seed)))

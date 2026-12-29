@@ -85,7 +85,7 @@ def test_mismatched_dimensions_do_not_mutate_or_notify():
     assert not seen
 
 
-def test_binding_works_in_a_fresh_interpreter_with_qt_blocked():
+def test_binding_works_in_a_fresh_process():
     """A renderer's toolkit is not a dependency of the shared data/action API."""
     import subprocess
     import sys

@@ -1,4 +1,4 @@
-"""Headless tests for the model view-spec layer (no Qt required)."""
+"""Headless tests for the model view-spec layer."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ def test_lifetime_model_view_spec_structure():
 
 def test_curve_input_section_loads_from_json():
     """The curve_input section type round-trips through the JSON loader as pure
-    data (no Qt), carrying the action names (PRD-38).
+    data, carrying the action names (PRD-38).
     """
     spec = vs.load_view_spec(
         {

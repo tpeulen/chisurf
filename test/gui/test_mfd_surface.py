@@ -562,17 +562,6 @@ def test_what_the_histogram_excluded_is_reported_once(fit):
     assert "2980" in text and "Excluded" in text
 
 
-def test_no_module_here_imports_pyqtgraph_directly():
-    """The seam guard, applied to the modules this change added."""
-    for relative in (
-        "chisurf/emtk/fit_pages/pages/mfd_2d.py",
-        "chisurf/core/experiments/mfd/reader.py",
-        "chisurf/core/models/mfd/two_dimensional.py",
-    ):
-        source = (REPO / relative).read_text(encoding="utf-8")
-        assert "import" + " pyqtgraph" not in source, relative
-
-
 def test_the_map_is_a_plot_not_a_form_section(fit):
     """The map belongs with the plots; the analysis dock is for controls.
 

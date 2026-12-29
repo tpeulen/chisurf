@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Tests for chisurf.core.data_io.detector_setups (Qt-free)."""
+"""Tests for chisurf.core.data_io.detector_setups."""
 
 import json
 import pathlib

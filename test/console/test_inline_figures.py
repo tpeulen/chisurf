@@ -7,7 +7,7 @@ stopped being a ChiSurf dependency), so nothing selected the inline backend and 
 figure went to a non-interactive one. The console now selects it itself
 (:func:`chisurf.core.console.mpl_inline.install`).
 
-The engine half runs without Qt.
+The engine half runs without a window.
 """
 
 from __future__ import annotations

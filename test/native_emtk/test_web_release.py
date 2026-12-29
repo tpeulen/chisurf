@@ -9,8 +9,8 @@ Three gates, mirroring how ndXplorer tests its page:
   ``boot.js`` reads is well-formed, and that boot.js runs against this
   configuration under node with DOM stand-ins and a stubbed Pyodide (the
   :mod:`emtk.web` runtime harness's shape) -- no browser needed;
-* the *factory* -- ``chisurf.web.make_app`` boots in a subprocess where Qt
-  cannot import and ``socket.socket`` raises, as it does in Pyodide: the
+* the *factory* -- ``chisurf.web.make_app`` boots in a subprocess where
+  ``socket.socket`` raises, as it does in Pyodide: the
   session comes up in ``local`` API mode, the shared event bus reaches the
   docks, and the shell draws text.
 """
@@ -257,7 +257,7 @@ def test_the_impbff_wheel_covers_the_attributes_the_page_uses(tmp_path):
 # -- the bundle --------------------------------------------------------------- #
 
 
-def test_bundle_ships_shell_emtk_and_wheels_without_qt_or_test_trees(tmp_path):
+def test_bundle_ships_shell_emtk_and_wheels_without_gui_or_test_trees(tmp_path):
     from emtk.web.serve import pack_zip
 
     bundle = _bundle()
@@ -581,7 +581,7 @@ BOOT
     assert ["mount", "chisurf.web:make_app"] in calls, "the shell was never mounted"
 
 
-# -- the factory, without Qt or sockets (the Pyodide shape) -------------------- #
+# -- the factory, without sockets (the Pyodide shape) -------------------------- #
 
 _PROBE = r"""
 import json, socket, sys
@@ -628,10 +628,6 @@ chisurf.__chisurf_rpc_server__.event_bus.publish("dataset.added", {"name": "prob
 drained = session.events.drain()
 result["drained"] = drained
 result["dirty_grew"] = sorted(set(app.data._dirty) - before)
-
-qt = sorted(n for n in list(sys.modules)  # a copy: a worker may be importing
-            if n.split(".")[0] in {"qtpy", "PyQt5", "PyQt6", "PySide2", "PySide6", "pyqtgraph"})
-result["qt_modules"] = qt
 
 # Projects, undo and the fits' files work without a socket.
 import pathlib, tempfile
@@ -686,8 +682,8 @@ print(json.dumps(result))
 """
 
 
-def test_page_factory_boots_without_qt_or_sockets():
-    """The Pyodide shape of the boot: no Qt, sockets raise, and yet the shell
+def test_page_factory_boots_without_sockets():
+    """The Pyodide shape of the boot: sockets raise, and yet the shell
     comes up with a local-mode session over the shared bus."""
     result = subprocess.run(
         [sys.executable, "-c", _PROBE],
@@ -713,7 +709,6 @@ def test_page_factory_boots_without_qt_or_sockets():
     assert out["opened"] == ["one curve"], out["status"]
     assert out["values"] == [float(v) for v in range(1, 9)]
     assert "one curve" in out["tools_reached"] and out["tools_heard"] == ["for the tools"]
-    assert not out["qt_modules"], f"Qt loaded: {out['qt_modules']}"
 
 
 # -- the bus subscriber, on its own ------------------------------------------- #

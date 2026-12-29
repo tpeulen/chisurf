@@ -157,7 +157,7 @@ def test_every_packaging_platform_runs_smoke_checks_first():
     assert {"runner.os == 'Linux'", "runner.os != 'Linux'"} <= set(conditions)
     assert "xvfb-run -a" in conditions["runner.os == 'Linux'"]["run"]
     # The smoke run needs no environment of its own on macOS and Windows.
-    assert "QT_QPA_PLATFORM" not in conditions["runner.os != 'Linux'"].get("env", {})
+    assert not conditions["runner.os != 'Linux'"].get("env")
 
 
 def test_the_imp_bff_sdist_is_released_beside_every_installer():

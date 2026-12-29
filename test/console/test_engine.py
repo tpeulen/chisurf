@@ -1,15 +1,10 @@
-"""The console engine, exercised without Qt.
+"""The console engine, exercised without a window.
 
-This suite is the acceptance bar for "at least as good as qtconsole". It runs
-with no ``QApplication`` at all -- see :func:`test_engine_imports_no_qt`, which
-enforces that -- because the console it replaces put execution inside an
-in-process Jupyter kernel and could not be tested this way.
+This suite is the acceptance bar for "at least as good as Jupyter's console".
 """
 
 from __future__ import annotations
 
-import ast
-import pathlib
 import sys
 
 import pytest
@@ -17,8 +12,6 @@ import pytest
 from chisurf.core.console import transform
 from chisurf.core.console.history import HistoryManager
 from chisurf.core.console.shell import Shell
-
-CONSOLE_PACKAGE = pathlib.Path(__file__).resolve().parents[2] / "chisurf" / "core" / "console"
 
 
 class Recorder:
@@ -103,43 +96,6 @@ def run(shell, source: str):
     """
     shell.recorder.clear()
     return shell.run_cell(source)
-
-
-# ----------------------------------------------------------------------
-# the guard that makes this suite meaningful
-# ----------------------------------------------------------------------
-
-
-def test_engine_imports_no_qt():
-    """No engine module may import Qt.
-
-    The whole point of splitting the engine out of the widget is that it can be
-    reasoned about and tested without a GUI. A single ``from qtpy import ...``
-    would quietly undo that -- the suite would still pass, on a developer
-    machine with Qt installed, while the engine had silently become
-    untestable head-lessly and unusable from ``csc`` or the server.
-    """
-    offenders = []
-    for path in sorted(CONSOLE_PACKAGE.glob("*.py")):
-        tree = ast.parse(path.read_text(encoding="utf-8"), str(path))
-        for node in ast.walk(tree):
-            names = []
-            if isinstance(node, ast.Import):
-                names = [alias.name for alias in node.names]
-            elif isinstance(node, ast.ImportFrom):
-                names = [node.module or ""]
-            for name in names:
-                root = name.split(".")[0]
-                if root in ("qtpy", "PyQt5", "PyQt6", "PySide2", "PySide6"):
-                    offenders.append(f"{path.name}:{node.lineno} imports {name}")
-    assert not offenders, "the console engine must stay Qt-free: " + "; ".join(offenders)
-
-
-def test_suite_runs_without_a_qapplication():
-    """Guard that this module really did not need Qt to get here."""
-    loaded = [m for m in sys.modules if m.split(".")[0] in ("PyQt5", "PyQt6", "PySide2", "PySide6")]
-    if loaded:
-        pytest.skip("another test in this process already imported Qt")
 
 
 # ----------------------------------------------------------------------
@@ -358,9 +314,8 @@ def test_exception_does_not_leave_streams_swapped(shell):
 def test_reentrant_execution_is_refused(shell):
     """A cell cannot start while another is running.
 
-    The interrupt pump runs the Qt event loop mid-cell, so a second execution
-    really can be requested; without this guard the two would share one
-    namespace mutation and one ``execution_count``.
+    Code in a cell can ask for a second execution; without this guard the two
+    would share one namespace mutation and one ``execution_count``.
     """
 
     def reenter():

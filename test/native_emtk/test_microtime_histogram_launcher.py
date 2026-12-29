@@ -9,7 +9,7 @@ import pytest
 
 @pytest.fixture
 def native_launch(monkeypatch):
-    """Observe startup and host lifecycle without opening a GPU or Qt application."""
+    """Observe startup and host lifecycle without opening a window."""
     from emtk import native
 
     from chisurf.plugins.tttr.microtime_histogram.gui import app

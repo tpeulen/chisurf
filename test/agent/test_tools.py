@@ -168,7 +168,7 @@ def test_model_names_tolerate_case_and_stray_whitespace(loaded):
 
 
 def test_an_ambiguous_model_name_asks_for_the_full_one(monkeypatch):
-    """Against a fixed registry, so the answer does not depend on Qt state."""
+    """Against a fixed registry, so the answer does not depend on what was loaded before."""
     monkeypatch.setattr(
         fitting_tools,
         "_model_names",

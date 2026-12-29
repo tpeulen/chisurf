@@ -134,7 +134,7 @@ def test_optical_graph_extraction_matches_roundtrip(tmp_path):
     assert widget.config["kappa2"] == 0.6
 
 
-def test_the_native_channel_page_and_its_windows_render_without_qt(tmp_path):
+def test_the_native_channel_page_and_its_windows_draw_in_a_fresh_process(tmp_path):
     code = """
 import logging,numpy as np
 class Errors(logging.Handler):

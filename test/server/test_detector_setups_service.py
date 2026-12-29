@@ -1,7 +1,7 @@
 """Headless tests for the central ``detector_setups.*`` RPC service.
 
 These exercise the live session-active channel (``set_current`` / ``current``)
-and the persistent listing path without any Qt/GUI involvement.
+and the persistent listing path without any GUI involvement.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ def _dispatcher() -> ServiceDispatcher:
 
 
 def test_no_gui_import_in_server():
-    """SV-01 guard: chisurf.server must not import chisurf.gui (which brings Qt)."""
+    """SV-01 guard: chisurf.server must not import chisurf.gui."""
     import ast
     import inspect
 

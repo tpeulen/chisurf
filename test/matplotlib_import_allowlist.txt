@@ -19,7 +19,7 @@
 #               for colormap LUTs + to_rgba, shared by chiplot, emtk apps and
 #               ndXplorer).
 #   figure   -- a static figure written to a file (PNG for a report, a
-#               workflow step, an agent tool). chiplot.figure: Qt-free, drawn
+#               workflow step, an agent tool). chiplot.figure: drawn
 #               by emtk implot on the CPU rasteriser (emtk.export).
 #   plot     -- an interactive plot inside a GUI. chiplot.Plot.
 #   math     -- LaTeX formula rendered to an image. Needs a math typesetter in
@@ -35,7 +35,7 @@
 
 # --- figure --- (done 2026-10-06: emtk.figure, vector via emtk's SVG/PDF painters)
 
-# --- plot --- (done 2026-10-06: the last importer, the Qt LLTF wizard, is retired)
+# --- plot --- (done 2026-10-06)
 
 # --- math ---
 

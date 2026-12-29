@@ -1,6 +1,6 @@
 """The node-graph plot settings: what the reader returns and what it writes.
 
-Everything here runs with no Qt and no window: the reader, the style it
+Everything here runs without a window: the reader, the style it
 writes, and the two places that consume it -- :class:`GraphControl`, whose
 every graph starts from the settings, and Global View's ``apply_network_style``,
 which must *keep* them rather than redefine the grid it just inherited.

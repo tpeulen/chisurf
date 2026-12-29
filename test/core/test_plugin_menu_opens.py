@@ -4,7 +4,7 @@ The emtk shell opens a plugin from its manifest: ``entrypoints.action`` runs as
 an action, ``entrypoints.emtk`` builds the app. A plugin with neither has a
 **dead menu entry, silently**: nothing opens and nothing is logged.
 
-Static: no Qt, no plugin import.
+Static: no plugin import.
 """
 
 from __future__ import annotations

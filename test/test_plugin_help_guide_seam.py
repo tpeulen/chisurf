@@ -15,7 +15,7 @@ yet modernised — never somewhere to add yourself to make this test pass. This
 file fails when a listed plugin has been done (stale entry) and when an unlisted
 one is missing its files (regression). The end state is an empty allow-list.
 
-The checks are deliberately static — no Qt, no plugin imports — so this runs in
+The checks are deliberately static — no plugin imports — so this runs in
 the fast suite and cannot be defeated by a tool that fails to construct.
 """
 
@@ -404,7 +404,7 @@ def test_help_is_substantive_and_links_live(plugin: GuiPlugin):
 
 
 #: Calls or bases that draw ``?``/**Guide** for a tool that ships the files. An emtk app
-#: has no Qt toolbar to attach to: it draws the window and the tour itself.
+#: draws the window and the tour itself.
 _DRAWS_HELP = re.compile(
     r"\b(ensure_help_toolbar|add_toolbar_help|attach_help_and_guide"
     r"|NavigationPanelTool|BurstAnalysisTool|RunStepApp|AutoFormMleTool|TrajToolApp|ImagingToolApp|PixelToolApp"

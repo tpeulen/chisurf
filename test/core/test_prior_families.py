@@ -1,4 +1,4 @@
-"""The smooth-prior catalogue both shells' Prior selectors share (Qt-free)."""
+"""The smooth-prior catalogue every Prior selector shares."""
 
 from __future__ import annotations
 

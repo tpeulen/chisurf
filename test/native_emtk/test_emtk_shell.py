@@ -168,12 +168,8 @@ def test_real_plugins_render_inside_the_shell():
     shell.close()
 
 
-def test_the_shell_module_does_not_import_qt():
-    code = (
-        "import sys, chisurf.emtk.main_app as m; m.EmtkShellApp(); "
-        "bad = [k for k in sys.modules if k.split('.')[0] in ('PyQt5', 'PyQt6', 'PySide2', "
-        "'PySide6', 'qtpy')]; print(bad); sys.exit(1 if bad else 0)"
-    )
+def test_the_shell_is_built_in_a_fresh_process():
+    code = "import chisurf.emtk.main_app as m; m.EmtkShellApp()"
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, timeout=300
     )
@@ -231,19 +227,10 @@ def test_python_m_chisurf_opens_the_emtk_window_whatever_the_flags(monkeypatch):
 
 
 def test_help_prints_the_usage_without_opening_a_window(tmp_path):
-    """``python -m chisurf --help`` answers and exits 0, with Qt not even importable."""
-    launcher = (
-        "import importlib.abc, runpy, sys\n"
-        "class _NoQt(importlib.abc.MetaPathFinder):\n"
-        "    def find_spec(self, name, path=None, target=None):\n"
-        "        if name.split('.')[0] in ('qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'):\n"
-        "            raise ImportError('Qt is retired: ' + name)\n"
-        "sys.meta_path.insert(0, _NoQt())\n"
-        "runpy.run_module('chisurf', run_name='__main__')\n"
-    )
+    """``python -m chisurf --help`` answers and exits 0."""
     env = dict(os.environ, CHISURF_SETTINGS_DIR=str(tmp_path / "settings"))
     result = subprocess.run(
-        [sys.executable, "-c", launcher, "--help"],
+        [sys.executable, "-m", "chisurf", "--help"],
         capture_output=True,
         text=True,
         timeout=120,

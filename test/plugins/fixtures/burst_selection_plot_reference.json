@@ -1,5 +1,5 @@
 {
-  "source": "Frozen original Qt tool on measured m000/m001; original raw samples, not log/downsampled display values.",
+  "source": "Frozen reference tool on measured m000/m001; original raw samples, not log/downsampled display values.",
   "metadata": {
     "n_files": 2,
     "n_bursts": 198,

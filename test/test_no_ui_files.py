@@ -1,6 +1,6 @@
-"""No Qt Designer ``.ui`` files, no ``.ui`` loaders and no ``.ui`` packaging globs.
+"""No Designer ``.ui`` files, no ``.ui`` loaders and no ``.ui`` packaging globs.
 
-The Qt shell is retired and every form is an AutoForm ``view.json`` drawn by emtk,
+Every form is an AutoForm ``view.json`` drawn by emtk,
 so there is nothing for a ``.ui`` file to be loaded by. There is no allow-list: a
 new Designer file, a ``loadUi``-style call or a ``*.ui`` package-data glob fails.
 """
@@ -16,7 +16,6 @@ ROOT = Path(__file__).resolve().parents[1]
 LOADER_NAMES = {
     "loadUi",
     "loadUiType",
-    "qtpy_loadUi",
     "init_with_ui",
     "resolve_ui_path",
     "_compiled_ui_class",
