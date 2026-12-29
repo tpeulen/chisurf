@@ -57,8 +57,6 @@ if TYPE_CHECKING:
 
 #: Settings id of the shell's own layout and preferences (``<settings>/emtk/emtk_shell.*.json``).
 SHELL_ID = "emtk_shell"
-#: Height of the menu bar strip.
-MENU_BAR = 20.0
 #: The region tools open in (tabbed docks beside the workspace in the central region).
 TOOL_REGION = "center"
 #: Prefix of a hosted plugin's dock window key.
@@ -66,6 +64,11 @@ PLUGIN_KEY = "plugin."
 _log = logging.getLogger("chisurf.emtk.shell")
 #: The shell open in this process (a weak reference), for :func:`host_in_shell`.
 _ACTIVE_SHELL: Any = None
+
+
+def menu_bar_height() -> float:
+    """The strip of the menu bar: a row of the theme and the line under it."""
+    return im.get_frame_height() + 1.0
 
 
 def active_shell() -> Any:
@@ -1208,7 +1211,7 @@ class EmtkShellApp(ImApp):
             self._draw_tool_only(hosted, width, height)
             return
         self._draw_menu_bar(width)
-        top = MENU_BAR + self._draw_ribbon(width)
+        top = menu_bar_height() + self._draw_ribbon(width)
         self._colour_docks()
         from chisurf.emtk.status_strip import draw_strip, strip_rect
 
@@ -1274,12 +1277,12 @@ class EmtkShellApp(ImApp):
         """The ribbon under the menu bar; returns its height (none while *Menu Switch* hid it)."""
         if not self._ribbon_enabled:
             return 0.0
-        height = self.ribbon.height()
-        im.set_next_window_pos((0.0, MENU_BAR), im.Cond.ALWAYS)
+        top, height = menu_bar_height(), self.ribbon.height()
+        im.set_next_window_pos((0.0, top), im.Cond.ALWAYS)
         im.set_next_window_size((width, height), im.Cond.ALWAYS)
         flags = im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         if im.begin("shell ribbon", flags=flags):
-            self.ribbon.draw((0.0, MENU_BAR, width, height))
+            self.ribbon.draw((0.0, top, width, height))
             self._menu_open = self._menu_open or self.ribbon.menu_open()
         im.end()
         return height
@@ -1318,7 +1321,7 @@ class EmtkShellApp(ImApp):
 
     def _draw_menu_bar(self, width: float) -> None:
         im.set_next_window_pos((0.0, 0.0), im.Cond.ALWAYS)
-        im.set_next_window_size((width, MENU_BAR), im.Cond.ALWAYS)
+        im.set_next_window_size((width, menu_bar_height()), im.Cond.ALWAYS)
         self._menu_open = False
         flags = im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE | im.WindowFlags.MENU_BAR
         if im.begin("shell menu bar", flags=flags):

@@ -33,10 +33,6 @@ SPEC = json.loads((HERE / "saturation.view.json").read_text(encoding="utf-8"))
 STATE_COLOURS = ("#42a5f5", "#66bb6a", "#ab47bc", "#ffa726", "#ef5350", "#26c6da")
 DARK_COLOUR = "#ffa726"
 EXCITATION_COLOUR = "#ec407a"
-#: Height of one table row and the header, for sizing a table to its rows.
-ROW_H = 20.0
-#: What a table with a selected row's description under it takes below its rows (two lines and their gap).
-NOTE_H = 46.0
 #: Colours of the selected tab button (button, hovered, active), the tab bar's selected colour.
 MIN_CONTROLS = 400.0
 SELECTED_TAB = ((66, 133, 220, 255), (82, 148, 235, 255), (66, 133, 220, 255))
@@ -179,13 +175,12 @@ class SaturationApp(TourTarget, ImApp):
             if source in state.rects:
                 self.item_rects[alias] = state.rects[source]
 
-    def _fold(self, title: str, tip: str, form: str, rows: int, key: str) -> None:
+    def _fold(self, title: str, tip: str, form: str, key: str) -> None:
         """A titled table: the fold header, then the table sized to its rows."""
         opened = im.collapsing_header(tr(title) + "##" + key, im.TreeNodeFlags.DEFAULT_OPEN)
         im.set_item_tooltip(tr(tip))
         self.item_rects[key + "_header"] = im.get_item_rect()
         if opened:
-            SPEC[form]["sections"][0]["height"] = ROW_H * (rows + 1) + 8.0
             self._form(form)
 
     def _draw_controls(self, box) -> None:
@@ -218,28 +213,23 @@ class SaturationApp(TourTarget, ImApp):
         else:
             im.text_disabled(" ")
         self._form("photophysics")
-        sat = self.model.saturation
-        n = sat.n_states
         unit = self.model.rate_unit.replace("us", "µs")  # the settings files keep "1/us"
         self._fold(
             tr("K_dark ({unit}), row to column").format(unit=unit),
             "The power-independent transitions between states. Row is the state a transition starts from, column where it ends.",
             "k_dark",
-            n,
             "k_dark",
         )
         self._fold(
             "K_exc cross-sections, row to column",
             "Excitation transitions relative to the peak excitation rate; 1 means a full cross-section.",
             "k_exc",
-            n,
             "k_exc",
         )
         self._fold(
             "State brightness Q",
             "Relative fluorescence emitted by each state; dark states have zero.",
             "brightness",
-            n,
             "brightness",
         )
         self.remember("controls", tuple(box))
@@ -370,9 +360,8 @@ class SaturationApp(TourTarget, ImApp):
         return np.stack([np.cos(angle), np.sin(angle)], axis=1)
 
     def _draw_state_tab(self) -> None:
-        total = im.get_content_region_avail()[1]
-        optics_h = ROW_H * 12 + 14.0 + NOTE_H
-        self._diagram(max(total - optics_h - 28.0, 140.0))
+        # what the table below leaves
+        self._diagram(im.stretch_height("state_scheme", minimum=140.0))
         if im.collapsing_header(
             tr("Optics and measurement") + "##optics", im.TreeNodeFlags.DEFAULT_OPEN
         ):
@@ -381,7 +370,6 @@ class SaturationApp(TourTarget, ImApp):
                     "Power, wavelength, extinction, beam waists, diffusion and the measurement settings."
                 )
             )
-            SPEC["optics"]["sections"][0]["height"] = optics_h
             self._form("optics")
 
     def _diagram(self, height: float) -> None:

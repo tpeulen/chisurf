@@ -23,6 +23,7 @@ from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.status_colours import STATUS
 from chisurf.plugins.emtk_layout import (
     begin_with_margin,
+    strip_height,
     tool_header,
     window_size,
 )
@@ -38,7 +39,6 @@ SPECTRUM_COLOURS = {
     "absorption": (0, 100, 200, 255),
     "transmission": (0, 150, 0, 255),
 }
-HEADER = 0.0
 
 
 def _optical_view():
@@ -581,7 +581,7 @@ class SpectraApp(TourTarget, ImApp):
             ctx.request_frame_at(ctx.io.now + 0.1)
         vp = im.get_main_viewport()
         width, height = float(vp.size[0]), float(vp.size[1])
-        left, bar = min(200.0, max(150.0, width * 0.20)), 30.0
+        left, bar = min(200.0, max(150.0, width * 0.20)), strip_height()
         im.set_next_window_pos((0.0, 0.0), im.Cond.ALWAYS)
         im.set_next_window_size((left, height), im.Cond.ALWAYS)
         if begin_with_margin(tr("Spectra")):

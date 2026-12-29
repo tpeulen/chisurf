@@ -403,9 +403,8 @@ class AnisotropyApp(ImApp):
         im.text(tr(step["title"]))
         im.text_wrapped(tr(step.get("subtitle", "")) if step.get("subtitle") else "")
         im.separator()
-        avail_w, avail_h = im.get_content_region_avail()
-        bar = 34.0
-        if im.begin_child("step_body", (avail_w, max(60.0, avail_h - bar))):
+        avail_w = im.get_content_region_avail()[0]
+        if im.begin_child("step_body", (avail_w, im.stretch_height("step_body", minimum=60.0))):
             if self.step_index == 0:
                 im.text_wrapped(_clean_html_text(m.welcome_html()))
             elif self.step_index == 1:
@@ -423,7 +422,8 @@ class AnisotropyApp(ImApp):
         im.separator()
         back_w = im.calc_text_size(tr("Back"))[0] + 2 * im.get_style().frame_padding[0]
         status_w = max(100.0, avail_w - 2 * (back_w + 24.0) - 30.0)
-        im.begin_child("status", (status_w, 22.0), scrollable=False)
+        im.begin_child("status", (status_w, im.get_frame_height()), scrollable=False)
+        im.align_text_to_frame_padding()
         im.text_disabled(tr(m.status)[:200])
         im.end_child()
         spacing = im.get_style().item_spacing[0]

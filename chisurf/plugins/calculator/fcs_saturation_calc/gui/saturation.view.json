@@ -155,7 +155,6 @@
     "edited_call": "edit_dark",
     "editable_call": "dark_editable",
     "fit_rows": true,
-    "height": 110,
     "description": "Power-independent dark transition rates K_dark: the row is the state a transition starts from, the column the state it ends in, in the rate units above. The ground-state row is the excitation (use K_exc) and the diagonal is not a rate. Double click a cell to type a value; zero removes the transition.",
     "fit_columns": true
    }
@@ -172,7 +171,6 @@
     "edited_call": "edit_exc",
     "editable_call": "exc_editable",
     "fit_rows": true,
-    "height": 110,
     "description": "Excitation cross-sections K_exc relative to the peak excitation rate: row is the state a transition starts from, column the state it ends in. Double click a cell to type a value between 0 and 1.",
     "fit_columns": true
    }
@@ -189,7 +187,6 @@
     "edited_call": "edit_parameter",
     "editable_call": "parameter_editable",
     "fit_rows": true,
-    "height": 110,
     "description": "Relative brightness Q of every state: the fluorescence a molecule emits while in it. Dark states have zero.",
     "fit_columns": false
    }
@@ -208,7 +205,6 @@
     "tooltip_key": "description",
     "selection_note": false,
     "fit_rows": true,
-    "height": 250,
     "description": "Optics and measurement: power P, wavelength, extinction epsilon, beam waists w_r and w_z, diffusion coefficient D, number of molecules N, offset b and background bg. The relaxation times tau_R of the scheme are results and cannot be edited.",
     "fit_columns": false
    }

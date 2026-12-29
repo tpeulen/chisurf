@@ -663,9 +663,7 @@ class SimulationSetupDialog:
         """Draw the dialog (and the decay editor above it) over *box*."""
         if self.window.open:
             close = self.window.begin(box)
-            avail = im.get_content_region_avail()
-            foot = 40.0 if not self.model.status else 62.0
-            im.begin_child("##sim_setup_body", (0.0, max(avail[1] - foot, 80.0)))
+            im.begin_child("##sim_setup_body", (0.0, im.stretch_height("setup", minimum=80.0)))
             draw_form(self.spec, self.model, self.form, titles=True)
             im.end_child()
             if self.model.status:
@@ -684,8 +682,7 @@ class SimulationSetupDialog:
                 self.cancel()
         if self.decay_window.open and self.decay is not None:
             close = self.decay_window.begin(box)
-            avail = im.get_content_region_avail()
-            im.begin_child("##sim_decay_body", (0.0, max(avail[1] - 40.0, 80.0)))
+            im.begin_child("##sim_decay_body", (0.0, im.stretch_height("decay", minimum=80.0)))
             draw_form(self.decay_spec, self.decay, self.decay_form, titles=True)
             im.end_child()
             ok, cancel = self._buttons(
