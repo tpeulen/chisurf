@@ -220,7 +220,6 @@ global_pda.save(study, "bmra_global_pda.cs.pto")       # reopens in ChiSurf
 
 Not yet: tying a state's distances to a structure prediction (AV `<R_DA>_E`
 per construct), un-sharing a population for one construct, per-state widths.
-See IMP.bff `okf/pda-global.md` ("Where to pick this up").
 
 ## Fitting a kinetic scheme
 

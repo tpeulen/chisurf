@@ -1,11 +1,11 @@
 ---
 type: Guide
-title: Aligning detectors in micro-time (Micro-time Shifter)
-description: Bringing the detectors of one TCSPC measurement onto a common micro-time axis with the Micro-time Shifter — queue files, align on the rising edge, fine-tune per-channel shifts, write shifted copies or archive them in MMFDB — in the window, from the command line and from Python.
+title: Aligning detectors in micro-time (Microtime Shifter)
+description: Bringing the detectors of one TCSPC measurement onto a common micro-time axis with the Microtime Shifter — queue files, align on the rising edge, fine-tune per-channel shifts, write shifted copies or archive them in MMFDB — in the window, from the command line and from Python.
 tags: [guides, tcspc, database, mmfdb, python]
 ---
 
-# Aligning detectors in micro-time (Micro-time Shifter)
+# Aligning detectors in micro-time (Microtime Shifter)
 
 **What you get:** shifted copies of your photon files in which every routing
 channel (detector) has its response on the same micro-time bin, ready for a
@@ -29,7 +29,7 @@ tooltip, **Help** explains the window and **Guide** walks through it.
 :name: fig-microtime-shifter
 :width: 100%
 
-The Micro-time Shifter on a file with two detectors whose responses lie 400
+The Microtime Shifter on a file with two detectors whose responses lie 400
 bins apart. After **Auto align** the two histograms lie on top of each other;
 the green (target bin) and yellow (trigger level) lines are the draggable
 settings. With **Load example** (routing channels 0 and 1, 4096 bins) the

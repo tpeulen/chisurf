@@ -82,7 +82,7 @@ it.
   same photon files that the installed program reads.
 - **Burst analysis**: search, selection, background, lifetimes of the single
   bursts and the burst table.
-- **ndXplorer** for burst tables: in ChiSurf, or alone at
+- **ndX** for burst tables: in ChiSurf, or alone at
   <https://peulen.xyz/chisurf/?app=ndx>.
 - **Projects**, scripts in the **Console**, the **Documentation**, all
   themes and languages.

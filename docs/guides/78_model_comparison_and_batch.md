@@ -10,7 +10,7 @@ tags: [guides, fitting, headless]
 Two questions come after every fit. Does the model need the parameter you just
 added — is the second lifetime real? And does the answer hold when the same
 model is fitted to the next sample, and the one after? The **F-Test** tool
-answers the first from two fits' $\chi^2$; **Batch-Analysis** answers the second
+answers the first from two fits' $\chi^2$; **Batch Analysis** answers the second
 by running one template fit over many datasets and collecting the parameters in
 one table.
 
@@ -97,7 +97,7 @@ residuals are systematic misfit rather than noise. Read the table as
 "the third component is not resolved", and fix the model (IRF, scatter,
 background) before asking again.
 
-## Batch-Analysis
+## Batch Analysis
 
 ### Open the tool
 

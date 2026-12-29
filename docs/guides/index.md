@@ -300,7 +300,7 @@ A path in bold is a path of the menu bar and of the ribbon. *Read data* is the d
 | [Browsing a folder of scan images (Image Browser)](86_image_browser.md) | **Spectroscopy → Imaging → Image Tools**, step *Browser* |
 | [Detector setup: channels, PIE windows, timing and LUTs](87_channel_definition.md) | **File → Setup → Settings**, page *Channel Definition* |
 | [FRET docking and pair selection](88_fret_docking.md) | **Structure → FRET → Docking & Screening** |
-| [Aligning detectors in micro-time (Micro-time Shifter)](88_microtime_shifter.md) | **Tools → Photon data → Microtime Shifter** |
+| [Aligning detectors in micro-time (Microtime Shifter)](88_microtime_shifter.md) | **Tools → Photon data → Microtime Shifter** |
 | [Histogramming micro-times per detector and polarization (Histogram-Microtime)](89_microtime_histogram.md) | **Spectroscopy → Decay → Histogram-Microtime** |
 | [Updating ChiSurf (Updater)](90_updater.md) | **File → Setup → Settings**, page *Updates* |
 | [The G-factor of a polarised setup (VV/VH G-Factor Calculator)](91_vv_vh_g_factor.md) | **Spectroscopy → Decay → VV/VH G-Factor Calculator** |

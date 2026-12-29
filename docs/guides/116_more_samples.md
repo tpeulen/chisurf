@@ -78,8 +78,7 @@ A batch is scheduled, not looped (`more_samples.SampleQueue`):
   samples get the freed cores.
 
 Measured on an 8-core laptop (7 workers, 16 GB, about 3 GB free; other jobs kept its load average
-at 20–30, so these are lower bounds), the benchmark is described in
-`okf/plugins/burst.md`:
+at 20–30, so these are lower bounds):
 
 | Batch | One after the other | Side by side | Speed-up |
 |---|---|---|---|

@@ -75,5 +75,5 @@ when the window reopens. The window has **Guide** and **Help** buttons.
 ## Theory
 
 [FRET](../concepts/fret.md), [energy migration](../concepts/energy_migration.md); the Förster radius itself is
-computed in [Spectra, overlap integrals and R₀](83_spectra_and_r0.md). Tool: FRET-Calculator
+computed in [Spectra, overlap integrals and R₀](83_spectra_and_r0.md). Tool: FRET Calculator
 (`chisurf/plugins/calculator/fret_calculator/`).

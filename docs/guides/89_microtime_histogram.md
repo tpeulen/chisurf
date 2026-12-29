@@ -178,7 +178,7 @@ print(demo_model.cumulative_parallel.sum(), demo_model.cumulative_perpendicular.
 
 - Check the channels of the detector against a quick intensity per channel before believing a VV/VH split: a swapped
   pair inverts the anisotropy.
-- Histogram shifts do not wrap; if a decay starts before bin 0 use the photon Micro-time Shifter
+- Histogram shifts do not wrap; if a decay starts before bin 0 use the photon Microtime Shifter
   ({doc}`88_microtime_shifter`) instead.
 - The combined trace needs the right G; a wrong G tilts it, it does not remove the polarization.
 

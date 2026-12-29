@@ -135,7 +135,7 @@ cut the 3125 channels in the wrong place: the prompt window would end at 65.5 ns
 detector stream map, the half-open/inclusive range dialects, rescaling, the photon mask -- is
 tttrlib's (`tttrlib.setup_detectors`, `setup_gates`, `setup_micro_time_resolution`,
 `setup_channel_map`, `ranges_to_inclusive`, `rescale_micro_time_ranges`, `micro_time_mask`): one
-reader for tttrlib's `StreamingBurstAnalyzer.from_setup`, ChiSurf and ndXplorer. The pulse and
+reader for tttrlib's `StreamingBurstAnalyzer.from_setup`, ChiSurf and ndX. The pulse and
 ALEX detection and the check are ChiSurf's (`chisurf.core.fluorescence.excitation`), used by every
 tool through one pre-flight.
 

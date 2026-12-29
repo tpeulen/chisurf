@@ -263,16 +263,6 @@ profile is 1.55 µm/s, 0.77 of the simulated 2.0 µm/s in the middle of the
 channel: shear within a tile biases the estimator down. The example checks the
 workflow and the direction, not an exact velocity.
 
-## Regenerating the figures
-
-```bash
-pixi run -e docs python docs/guides/make_figures.py
-```
-
-The two figures on this page come from `fig_pcf_flow_arrows` and
-`fig_pcf_barrier` there, which run the very functions described above on
-phantoms whose velocity is known.
-
 ## See also
 
 - Tool: **Flow Maps** (`chisurf/plugins/microscopy/img_flow/`).

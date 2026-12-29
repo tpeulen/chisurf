@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Exploring & fitting multidimensional data (ndX)
-description: ndX (the ndxplorer package, formerly written out as ndXplorer) is ChiSurf's interactive explorer for tables with many columns — burst data (E, S, lifetime, brightness, …), imaging-derived parameters, or posterior draws.
+description: ndX (the ndxplorer package) is ChiSurf's interactive explorer for tables with many columns — burst data (E, S, lifetime, brightness, …), imaging-derived parameters, or posterior draws.
 tags: [guides, fitting, bursts, tcspc, lifetime, imaging]
 ---
 
@@ -18,7 +18,7 @@ is, why constants are fitting parameters, and how a marginal fit works;
 
 ## What it does
 
-ndX (the `ndxplorer` package, formerly written out as *ndXplorer*) is ChiSurf's
+ndX (the `ndxplorer` package) is ChiSurf's
 interactive explorer for tables with many columns — burst
 data (E, S, lifetime, brightness, …), imaging-derived parameters, or posterior
 draws. You **project** the cloud onto one or two axes, **gate** a sub-population,

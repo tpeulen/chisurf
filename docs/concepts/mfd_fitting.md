@@ -186,7 +186,7 @@ produce the familiar linker-broadened static line ({cite}`kalinin2012`) — and 
 on the decay *shape*, which is why it must not be a free broadening parameter tacked
 on afterwards.
 
-## What the gate actually tested
+## What the check of the model compares
 
 The position of an MFD cloud is easy to hit; several wrong models hit it. The width
 is not, and it is what matters: **any width the model fails to explain will later be

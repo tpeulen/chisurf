@@ -74,7 +74,7 @@ Set binning in the detector definition so every tool reading it
 agrees.
 
 For an extraction from a script, save the following as `irf_background.py` and run
-`pixi run -e test python irf_background.py`:
+`python irf_background.py`:
 
 ```python
 import tttrlib
@@ -654,7 +654,7 @@ rows = session.run_batch(max_workers=1)
 paths = session.export_results()
 ```
 
-Run the same script without a window through `pixi run -e test python demo_fit.py`.
+Run the same script without a window through `python demo_fit.py`.
 Use a fresh dedicated output directory for the demo. Its generated files can
 also be loaded through the normal burst-file selector.
 

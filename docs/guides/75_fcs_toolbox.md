@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: 'FCS toolbox: from photon stream to a curve worth fitting'
-description: Correlating TTTR photon streams in the Spectroscopy:FCS tool — channel definitions, photon filtering, chunked multi-tau correlation, merging repeats with error bars — and converting correlation files between formats.
+description: Correlating TTTR photon streams in the FCS tool (Spectroscopy → Correlation → FCS) — channel definitions, photon filtering, chunked multi-tau correlation, merging repeats with error bars — and converting correlation files between formats.
 tags: [guides, fcs, photons, fitting, tttr, correlation, uncertainty, file-formats]
 ---
 

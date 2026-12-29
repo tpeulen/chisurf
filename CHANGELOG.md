@@ -215,7 +215,10 @@ names development versions, no released version had the error.
 
 - **Worm-like chain.** The distribution of distances lacked the factor R². For a contour length of
   100 Å and a persistence length of 30 Å the root mean square distance was 39.5 Å instead of 65 Å, and
-  E at R0 = 52 Å 0.77 instead of 0.33. Old persistence lengths cannot be converted; fit again.
+  E at R0 = 52 Å 0.77 instead of 0.33. One coefficient of the distribution also had the wrong sign. A fitted
+  persistence length was too long by a factor of 2.2 to 3.2 on a linear distance axis and 2.4 to 4.6 on the
+  logarithmic one (chains with 30 to 8 Å). The factor depends on the chain, so old persistence lengths cannot be
+  converted; fit again.
 - **FRET models with *static κ²*** and no computed distribution (decay fits, *FRET Line Generator*) left out the
   7.6 % of the molecules with κ² below 0.01, which hardly transfer energy. This holds for development versions since
   14 September 2026. With R0 = 52 Å the efficiency was 0.839 instead of 0.828 at 30 Å and 0.641 instead of 0.637 at
@@ -258,8 +261,9 @@ names development versions, no released version had the error.
   converted; fit such data again. Gaussian distances and the worm-like chain did not have the error.
 - **DEER Rice** is the distance between two points with Gaussian clouds in space, as its texts
   said. It was the two-dimensional distribution: for ν = 30 Å, σ = 10 Å a mean of 31.7 Å
-  instead of 33.3 Å, for ν = 20 Å, σ = 15 Å 26.4 Å instead of 30.5 Å; narrow distributions
-  hardly change. Repeat such fits: both ν and σ came out too large. The tooltips of the DEER
+  instead of 33.3 Å, for ν = 20 Å, σ = 15 Å 26.3 Å instead of 30.5 Å; narrow distributions
+  hardly change. Repeat such fits: ν came out too large (by 0.1 Å at 40 Å with σ = 3 Å, by 1.7 Å at 30 Å with
+  σ = 10 Å) and σ a little too small (9.7 to 9.8 instead of 10 Å). The tooltips of the DEER
   models now give the unit in use (Å).
 - **Accessible volumes: P(R_DA).** `pRDA` pairs each probability with the centre of its
   bin. The default axis gave the lower edge, 2.6 % too short; the decay model *FRET:

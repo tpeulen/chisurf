@@ -37,8 +37,8 @@ tracer draws every representation the viewport does — cartoon, sticks, spheres
 surface, wireframe — and sees through a translucent one, but not **labels**,
 which are rasterised glyphs; it names what it left out rather than letting you
 hunt for it in the picture. The current
-coverage and the known gaps are tracked in the OKF bundle under
-`okf/plugins/pymol-parity.md`.
+coverage and the known gaps are listed in `okf/plugins/pymol-parity.md` of the
+source repository.
 :::
 
 ## The window
@@ -1983,7 +1983,7 @@ Neither needs a display; the density figure above is made this way by
 | Undo | Coordinates only, per object, 16 deep (PyMOL's scope) |
 | Settings | 104 registered of PyMOL's 769 |
 
-`okf/plugins/pymol-parity.md` tracks the rest.
+`okf/plugins/pymol-parity.md` of the source repository lists the rest.
 
 ## See also
 
