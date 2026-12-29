@@ -629,6 +629,10 @@ names development versions, no released version had the error.
 - **The legend of a plot** takes the corner with the least data.
 - **The log is quiet:** the level is WARNING (`log_level: 30`). A settings file or `CHISURF_LOG_LEVEL` sets
   another one.
+- **A `settings_chisurf.yaml` written by ChiSurf before 26.1** holds every former default as if it had been chosen.
+  Rename it once to get the new ones.
+- **A settings file that cannot be read stays in place.** ChiSurf starts with the defaults and says so in the log. Saving
+  a setting keeps the unreadable file beside the new one.
 - **Hidden-Markov fits** use the compiled recursions of tttrlib: 1.1 to 1.6 times faster, same results.
 
 ### Removed
@@ -645,6 +649,24 @@ names development versions, no released version had the error.
   import error finds the function in the module that defines it: `tttr_lut_tools.api.lut` for the linearisation tables,
   `spectra_downloader.gui.app.SpectraApp` for the spectra window, `tttr_header_edit.gui.editor.HeaderEditor` for the header
   editor.
+- **Setups of an installation without the database are not taken over on their own.** *Import setups library* (detector
+  setups) and *Import JSON* (FCS pairs) read `detector_setups.json` and `fcs_channel_setups.json`.
+- **Settings of development versions in an old form are not read:** light-path presets with
+  `emission_splitter_probe_id`, detector setups with the fields `calibration` and `crosstalk`, and AI settings in one flat
+  list or with old provider names. Set them again.
+- **A project holds no arrangement of windows.** The main window keeps its own in the settings folder. Projects that hold
+  one open as before.
+- **`--emtk-shell`** is gone; the main window needs no option. In the console `%matplotlib qt` and `%matplotlib widget`
+  are gone; figures appear in the text.
+- **For scripts:** `chisurf.cs` (the main window), `chisurf.action_execute` and `chisurf.action_catalog` are gone. Use
+  `chisurf.core.actions.dispatch(name, payload)` and `get_action_catalog()`. `ChiSurfAPI` has the modes `local` and
+  `server`. The Python client of the server calls each method by its one name, `client.dataset__list()` and
+  `client.fit__run(...)`; the short names `list_datasets`, `run_fit` and so on are gone. Undo and redo use
+  `history.navigate(index)`; the replay of events and the `.jsonl` files of the history are gone.
+- **For plugins:** a plugin is what its `manifest.json` declares. `name`, `icon` and `gui` in `__init__.py` do nothing.
+- **Second names, ignored parameters and modules that only forwarded** are gone from the core: a TCSPC reader takes
+  `polarization` (not `mode`), region properties have one name each (`area`, not scikit-image's older synonyms).
+  `test/test_no_legacy_components.py` keeps them out.
 - **GROMACS XTC trajectories are not read.** ChiSurf reads and writes DCD; a trajectory that exists only as
   `.xtc` has to be converted by the program that wrote it.
 - **pdb2pqr is not needed:** ProteinMC builds the amide hydrogen of the backbone itself.

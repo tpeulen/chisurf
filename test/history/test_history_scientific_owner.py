@@ -1,5 +1,7 @@
 """Execute history using real models and the canonical scientific owner."""
 
+import json
+
 import numpy as np
 import pytest
 
@@ -102,10 +104,10 @@ def test_scientific_history_envelope_roundtrip_at_undone_cursor(tmp_path):
         fit.model.update()
     history.record("parameter.value", "set a", persist=False)
     history.navigate(-1)
-    path = tmp_path / "scientific.jsonl"
-    history.save_jsonl(path)
+    path = tmp_path / "scientific.json"
+    path.write_text(json.dumps(history.export_state()), encoding="utf-8")
     fresh = OperationHistory()
-    assert fresh.load_jsonl(path)["success"] is True
+    fresh.import_state(json.loads(path.read_text(encoding="utf-8")))
     assert fresh.cursor_index() == -1
     assert fresh.can_navigate(0)
     fresh.configure_science(capture, publish)

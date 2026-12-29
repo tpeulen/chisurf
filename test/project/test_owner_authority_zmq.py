@@ -13,7 +13,7 @@ from chisurf.core.api import ChiSurfAPI
 from chisurf.core.api._client import ChisurfClient, RemoteError
 from chisurf.core.project import capture_session
 from chisurf.core.project.project import ResourceContext
-from chisurf.core.project.transition import _authorization_scope
+from chisurf.core.project.transition import _authorization_scope, replace_project
 from chisurf.server.session import SessionState
 from test.server.helpers import find_free_port
 
@@ -98,10 +98,10 @@ server.serve_forever()
             assert captured.fits == []
             assert captured.datasets == {}
             # Exact project policy also protects public/direct registered paths.
-            rejected = api.restore_project_payload(
-                capture_session([], [], name="another operation")
-            )
-            assert rejected == {"ok": False, "cancelled": True}
+            other = capture_session([], [], name="another operation")
+            with pytest.raises(RemoteError):
+                api.restore_project_payload(other)
+            assert replace_project(other) == {"ok": False, "cancelled": True}
             assert api.capture_project().resources.entries == incoming.resources.entries
         finally:
             if client is not None:
