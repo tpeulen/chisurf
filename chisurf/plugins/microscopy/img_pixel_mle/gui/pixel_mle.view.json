@@ -149,6 +149,7 @@
           "attr": "fit_model",
           "call": "set_fit_model",
           "label": "Fit model",
+          "min_chars": 36,
           "options": [
             "fit23",
             "fit24",

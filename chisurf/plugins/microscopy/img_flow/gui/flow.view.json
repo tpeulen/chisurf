@@ -66,6 +66,7 @@
           "type": "choice",
           "attr": "method",
           "label": "Estimator",
+          "min_chars": 34,
           "options": [
             "stics",
             "pcf"

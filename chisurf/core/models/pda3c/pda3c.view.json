@@ -78,7 +78,7 @@
         {
           "type": "info",
           "wrap": true,
-          "text": "Rate scheme k_ij (state i to j, Hz), one state per distance population. Every entry is a fitting parameter: zero the transitions the scheme does not have, free the ones it does, link rates that share a value. All zero means no scheme. Rates are absolute — T_window must match how the data was segmented. Fitted rates of three or more states are too fast by some tens of percent; those of two states are right within their errors."
+          "text": "Rate scheme k_ij (state i to j, Hz), one state per distance population; all zero means no scheme. Fitted rates of three or more states are too fast by some tens of percent.", "description": "Every entry is a fitting parameter: zero the transitions the scheme does not have, free the others, link rates that share a value. Rates are absolute: T_window must match how the data was segmented. Rates of two states are right within their errors."
         },
         {
           "type": "custom",
