@@ -98,7 +98,7 @@ machine never stops ChiSurf from starting:
 ```yaml
 gui:
   fonts:
-    ui: {family: monospace, size: 9.0, bold: false}
+    ui: {family: theme, size: 9.0, bold: null}   # null: the weight of the theme; true, false: always
     code: {family: "Menlo, monospace", size: 11.0, bold: false}
     prose: {family: prose, size: 10.5, bold: false}
     zoom: 1.25

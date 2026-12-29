@@ -90221,6 +90221,26 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Width of the model curve. The noisy curves (data, IRF, residuals, autocorrelation) are drawn at half of it, so the model stands out.</source>
             <translation>Épaisseur de la courbe du modèle. Les courbes bruitées (données, FRI, résidus, autocorrélation) sont tracées à la moitié, pour que le modèle ressorte.</translation>
         </message>
+        <message>
+            <source>How heavy the interface text is. As the theme: semi-bold with Dark and Light, regular with the classic themes. Only faces with a bold cut change; headings of the documentation have a switch of their own below.</source>
+            <translation>Graisse du texte de l’interface. Comme le thème : demi-gras avec Sombre et Clair, normal avec les thèmes classiques. Seules les polices qui ont une version grasse changent ; les titres de la documentation ont leur propre réglage plus bas.</translation>
+        </message>
+        <message>
+            <source>Text weight</source>
+            <translation>Graisse</translation>
+        </message>
+        <message>
+            <source>As the theme</source>
+            <translation>Comme le thème</translation>
+        </message>
+        <message>
+            <source>Regular</source>
+            <translation>Normal</translation>
+        </message>
+        <message>
+            <source>Semi-bold</source>
+            <translation>Demi-gras</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

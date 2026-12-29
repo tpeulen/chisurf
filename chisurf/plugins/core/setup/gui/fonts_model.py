@@ -28,6 +28,10 @@ PREVIEW_TEXT = {
 }
 
 
+#: The weights of the interface text and what emtk keeps for each (``None``: as the theme sets it).
+WEIGHTS = {"theme": None, "regular": False, "semibold": True}
+
+
 class FontSettingsModel:
     """Backing model of ``fonts.view.json``.
 
@@ -78,6 +82,14 @@ class FontSettingsModel:
         """``(value, label)`` pairs of the glyph raster scale, with what each means."""
         return [(1.0, tr("1× (sharpest)")), (2.0, tr("2× (smoother)")), (3.0, "3×"), (4.0, "4×")]
 
+    def weight_choices(self) -> list:
+        """``(value, label)`` pairs of the weight of the interface text."""
+        return [
+            ("theme", tr("As the theme")),
+            ("regular", tr("Regular")),
+            ("semibold", tr("Semi-bold")),
+        ]
+
     # -- interface ------------------------------------------------------------------- #
     @property
     def ui_family(self) -> str:
@@ -94,6 +106,16 @@ class FontSettingsModel:
     @ui_size.setter
     def ui_size(self, value: float) -> None:
         self._set(ui={"size": float(value)})
+
+    @property
+    def ui_weight(self) -> str:
+        """A key of :data:`WEIGHTS`."""
+        bold = self._cfg().ui.bold
+        return next(name for name, value in WEIGHTS.items() if value is bold)
+
+    @ui_weight.setter
+    def ui_weight(self, value: str) -> None:
+        self._set(ui={"bold": WEIGHTS[str(value)]})
 
     @property
     def zoom(self) -> float:

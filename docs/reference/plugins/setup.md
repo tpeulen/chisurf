@@ -131,6 +131,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- | --- | --- |
 | Face | `ui_family` | choice | choices: `families` | Face of the interface text. theme is the face of the theme: Inter with Dark and Light, the built-in monospace with the classic themes. Any installed family works. |
 | Size | `ui_size` | float | 6.0 … 24.0 (step 0.5) | Size of all interface text. Headings, captions and code follow it unless they have a size of their own. 8 pt is the shipped size. |
+| Text weight | `ui_weight` | choice | choices: `weight_choices` | How heavy the interface text is. As the theme: semi-bold with Dark and Light, regular with the classic themes. Only faces with a bold cut change; headings of the documentation have a switch of their own below. |
 | Magnification | `zoom` | float | 0.5 … 3.0 (step 0.05) | Magnifies the whole window -- text, spacing, icons and plots together, as a browser zoom does. 1.00 is actual size; 1.25 suits a high-resolution screen viewed from a distance. |
 
 ### Editor and console

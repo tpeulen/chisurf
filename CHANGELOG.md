@@ -14,6 +14,8 @@ first, the single entries follow.
 - A new look in neutral grey, dark or light (*Settings → Themes*), with four tints and the former
   look as *Classic*. *File → Setup → Settings → Theme* shows every theme as a small window before
   you choose it. A style sheet of your own stays in use and has a card there.
+- The themes are compact: corners are nearly square, fields stand side by side where there is room,
+  and the text is semi-bold. *Settings → Fonts → Text weight* makes it regular again.
 - All data are in one workspace. A project is one `.cs.pto` file, with undo and automatic saving;
   work that has no project yet is kept in a temporary one.
 - File dialogs list name, size and date, sort and search, and keep favourite and recent folders;

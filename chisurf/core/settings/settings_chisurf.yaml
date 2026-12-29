@@ -79,7 +79,7 @@ gui:
   # oversample is the glyph raster scale of system fonts, fallbacks are tried
   # for characters a face lacks. These defaults are the shipped look.
   fonts:
-    ui: {family: theme, size: 0.0, bold: false}
+    ui: {family: theme, size: 0.0, bold: null}  # null: the weight of the theme
     code: {family: monospace, size: 0.0, bold: false}
     prose: {family: prose, size: 0.0, bold: false}
     heading: {family: prose, size: 0.0, bold: true}

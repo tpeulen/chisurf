@@ -97,6 +97,28 @@ def test_typing_the_interface_size_redraws_every_role_and_saves_it():
     assert "saved" in app.model.status
 
 
+def test_the_text_weight_follows_the_theme_until_one_is_chosen():
+    from emtk import theme
+
+    model = FontSettingsModel()
+    assert model.ui_weight == "theme" and fonts.config().ui.bold is None
+    before = theme.current_theme()
+    try:
+        theme.apply_theme("dark")
+        assert fonts.role_bold("ui")
+        theme.apply_theme("classic_dark")
+        assert not fonts.role_bold("ui")
+        model.ui_weight = "semibold"
+        assert fonts.role_bold("ui") and _stored()["ui"]["bold"] is True
+        theme.apply_theme("dark")
+        model.ui_weight = "regular"
+        assert not fonts.role_bold("ui") and _stored()["ui"]["bold"] is False
+        model.ui_weight = "theme"
+        assert fonts.role_bold("ui") and _stored()["ui"]["bold"] is None
+    finally:
+        theme.apply_theme(before)
+
+
 def test_a_documentation_size_changes_only_the_documentation():
     app, drv = _driver()
     ui, prose = app.previews["ui"][1], app.previews["prose"][1]
