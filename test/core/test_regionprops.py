@@ -188,6 +188,15 @@ def test_a_disc_is_round_and_a_bar_is_not():
     assert stick.circularity < 0.6
 
 
+def test_nothing_is_rounder_than_a_disc():
+    y, x = np.mgrid[-20:21, -20:21]
+    disc = regionprops(x * x + y * y <= 15.3**2)[0]
+    assert disc.circularity > 0.95
+    for shape in ((1, 1), (2, 2), (3, 3), (7, 7)):
+        assert regionprops(np.ones(shape, dtype=bool))[0].circularity <= 1.0
+    assert regionprops(np.ones((1, 20), dtype=bool))[0].circularity < 0.2
+
+
 def test_solidity_falls_when_a_region_is_concave():
     """A ring fills far less of its convex hull than a disc does."""
     disc = EllipseROI(15, 15, 12)

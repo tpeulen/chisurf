@@ -77,16 +77,10 @@ first, the single entries follow.
   percent. Two states are right.
 - **G-factor from a reference dye that rotates slowly** stays 2 to 3 % too large. Take a dye that rotates
   fast, or type G into the detector setup.
-- **Confocal volume from the reference dye** (Burst Analysis, *Data Selection*): the stated errors are too
-  small, 3.1 µs for a scatter of 4.8 µs in the diffusion time and 0.20 fL for 0.43 fL in the volume.
 - **H2MM** can add a state that lives 1 to 100 clock ticks to bursts of a single species (4 of 8 simulated
   samples). Compare with ICL, which found one state in all of them.
 - **The last point of a dataset** takes part in no fit; the lifetime of a test decay moves by less than
   0.0001 ns.
-- **PSF calculator:** the lateral width for radial polarisation in the vectorial model (181 nm shown, 241 nm
-  right) and the axial width of the Gaussian model (115 nm shown, 456 nm right; 520 nm, NA 1.4) are wrong.
-  The summary of the tool says so.
-- **Circularity of a region of a few pixels** is above 1 (3 × 3 pixels: 1.77). Use it for sorting only.
 - **FCS files:** curves of ALV, ConfoCor3 and China files level off at 1, those of PyCorrFit, `.pqres` and
   `.dat` files at 0.
 - **Browser version:** open a folder in one tab or program at a time; two writers of one `.pto` file are not
@@ -403,6 +397,9 @@ names development versions, no released version had the error.
 
 #### FCS and counting
 
+- **Errors of the confocal volume** (Burst Analysis, *Data Selection*) were about two times too small: 0.20 fL for a
+  volume that scatters by 0.42 fL. They now come from fits that leave out one tenth of the measurement each. The values
+  do not change.
 - **Reference diffusion coefficients of sucrose and ribonuclease A.** The table held the values at 20 °C as values at 25 °C;
   they are 524.7 and 136.2 µm²/s now (458.6 and 119.0 before). A calibration with one of them gave a lateral
   radius 7 % and a confocal volume 18 % too small. The dyes are unchanged.
@@ -519,6 +516,11 @@ names development versions, no released version had the error.
 - **CLSM-Draw: mean arrival time** of a scan was the sum over the frames, 65 ns instead of 3.82 ns for 40 frames.
 - **Particle tracking.** A gap of 1 bridged nothing; it bridges one missing frame now, so there are fewer and longer
   tracks (143 instead of 193 in the test). The command line gave D = 0.115 instead of 0.5 µm²/s.
+- **PSF calculator.** The lateral width for radial polarisation was too small (181 nm, now 241 nm) and the length of the
+  Gaussian model four times too short (115 nm, now 457 nm); 520 nm, NA 1.4 in oil. Compute such foci again.
+- **Circularity of regions** (Spot Finder, region tables and files) uses the outline of the pixels and is at most 1. A
+  square of 3 × 3 pixels had 1.77, one of 7 × 7 pixels 1.07, now 1 and 0.95; a round spot of 10 pixels radius had 0.92, now
+  about 1. Set thresholds on the circularity again.
 - **PSF determination.** A bead seen in several planes was counted in each of them (7 beads as 21).
 - **CLSM simulator.** A stack of 100 frames of 64 × 64 px was read as one image of 100 × 64 px.
 - **RICS precision for membranes:** relative error of D 0.472 instead of 0.486 (1 µm²/s, 8 µs). A best dwell time at
@@ -971,7 +973,6 @@ names development versions, no released version had the error.
 
 #### Imaging
 
-- **PSF calculator:** the summary says where the radial focus and the length of the Gaussian are wrong.
 - **Spot Finder:** the texts say that the threshold of *log* and *dog* is in units of the image.
 - **Imaging Tools read PTU images whatever the unsaved setup says.** Such an image was refused or read as
   SPC-130.

@@ -596,10 +596,8 @@ class RegionProperties:
         (``1`` for a straight step, ``sqrt(2)`` for a diagonal one) rather than
         simply counted, which would underestimate a 45-degree edge by 29 %.
 
-        On regions only a few pixels across the discretisation bias is large in
-        either direction — a 7x7 square measures 24 rather than 28 — so treat
-        :attr:`circularity` on small objects as a sorting key, not a
-        measurement.
+        The line runs through the centres of the border pixels, half a pixel inside
+        the outline: a 7x7 square measures 24 rather than 28.
         """
         codes = self._border_codes()
         histogram = np.bincount(codes.ravel(), minlength=len(_PERIMETER_WEIGHTS))
@@ -625,11 +623,13 @@ class RegionProperties:
 
         Not a scikit-image property; the imaging plugins here report it because
         it is the cheapest discriminator between a single molecule and an
-        aggregate or a scratch. See the caveat on :attr:`perimeter` for small
-        regions, where the value can exceed 1.
+        aggregate or a scratch. Uses :attr:`perimeter_crofton`, the length of the
+        outline that belongs to the area. :attr:`perimeter` runs through the centres of
+        the border pixels and is too short for it: a 3x3 square came out at 1.77. No
+        shape is rounder than a disc, so what the pixels add above ``1`` is cut off.
         """
-        p = self.perimeter
-        return float(4.0 * math.pi * self.area / (p * p)) if p > 0 else 0.0
+        p = self.perimeter_crofton
+        return min(1.0, float(4.0 * math.pi * self.area / (p * p))) if p > 0 else 0.0
 
     def _scale_length(self, value: float) -> float:
         """Scale a boundary length by the spacing, refusing an anisotropic one.

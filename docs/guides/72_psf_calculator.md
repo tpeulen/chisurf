@@ -106,10 +106,9 @@ Things to check:
   that is the long axis (251 nm). The y width is 182 nm, and you only see it by
   switching to *Linear y*. A single "resolution" hides a difference of almost
   40 % between the two axes.
-* **Radial** reports a focus *tighter* than circular (184 nm). That
-  number comes from a known error in the underlying library (the longitudinal
-  field is over-weighted), and the **Result** panel says so. A correct integral
-  gives about 241 nm, wider than circular. Do not use the radial width.
+* **Radial** reports a focus *wider* than circular (246 nm). The lobe along
+  the axis is narrow, but the transverse ring around it widens the sum. Radial
+  light beats linear light only behind an annular aperture.
 * **Azimuthal** has a zero on axis, so its "lateral FWHM" is the outer width
   of the ring, not a resolution.
 * An **axial FWHM equal to the stack height**, or `nan`, means the profile

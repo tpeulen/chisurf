@@ -765,9 +765,9 @@ def diffusion_3d(
 
 def _correlate(
     tttr: Any, info: Mapping, n_chunks: int
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """The mean correlation of *info*'s photons over *n_chunks* equal parts of the measurement
-    and its standard error: the cross-correlation of the parallel and the perpendicular channels
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """The mean correlation of *info*'s photons over *n_chunks* equal parts of the measurement,
+    its standard error and the curves of the parts: the cross-correlation of the parallel and the perpendicular channels
     (free of dead time and afterpulsing), else the autocorrelation of the one channel.
 
     The channels' masks are made once for the whole measurement and each part is a view of the
@@ -805,7 +805,7 @@ def _correlate(
         tau = np.asarray(lags, dtype=float) * dt_ms
         curves.append(np.asarray(g, dtype=float))
     if tau is None or not curves:
-        return np.zeros(0), np.zeros(0), np.zeros(0)
+        return np.zeros(0), np.zeros(0), np.zeros(0), np.zeros((0, 0))
     stack = np.vstack(curves)
     mean = stack.mean(axis=0)
     sem = (
@@ -813,7 +813,7 @@ def _correlate(
         if len(curves) > 1
         else np.abs(mean) * 0.01
     )
-    return np.asarray(tau, dtype=float), mean, sem
+    return np.asarray(tau, dtype=float), mean, sem, stack
 
 
 def confocal_volume(
@@ -842,7 +842,8 @@ def confocal_volume(
     dict
         ``detector``, ``D_um2_s``, ``N``, ``tau_d_ms``, ``s``, ``offset``, ``w0_um``, ``z0_um``,
         ``veff_fl``, ``concentration_nM``, ``chi2r``, ``counts`` and the curve (``tau_ms``,
-        ``g``, ``sem``, ``model``).
+        ``g``, ``sem``, ``model``). A key with ``_err`` is the standard error, from fits that
+        leave out one part of the measurement each (NaN with a single part).
     """
     from chisurf.core.fluorescence.diffusion import effective_volume, lateral_waist
     from chisurf.core.math.numerics import least_squares
@@ -865,14 +866,15 @@ def confocal_volume(
         }
         detector = max(counts, key=lambda det: counts[det])
     info = detectors[detector]
-    taus, gs, sems = [], [], []
+    taus, gs, sems, stacks = [], [], [], []
     seconds = 0.0
     for tttr in tttrs:
-        tau, g, sem = _correlate(tttr, info, n_chunks)
+        tau, g, sem, parts = _correlate(tttr, info, n_chunks)
         if tau.size:
             taus.append(tau)
             gs.append(g)
             sems.append(sem)
+            stacks.append(parts)
             seconds += _seconds(tttr)
     if not taus:
         raise ValueError(f"Too few photons of the reference dye on {detector} to correlate.")
@@ -888,20 +890,39 @@ def confocal_volume(
     half = t[np.argmin(np.abs(y - (1.0 + amplitude / 2.0)))]
     start = [1.0 / amplitude, float(half), 5.0, 1.0]
 
-    def residual(p):
-        return (diffusion_3d(t, *p) - y) / e
+    def fitted(curve, first_guess):
+        return least_squares(
+            lambda p: (diffusion_3d(t, *p) - curve) / e,
+            first_guess,
+            bounds=([1e-4, 1e-5, 1.0, 0.5], [1e5, 1e3, 30.0, 2.0]),
+        )
 
-    fit = least_squares(residual, start, bounds=([1e-4, 1e-5, 1.0, 0.5], [1e5, 1e3, 30.0, 2.0]))
-    n, tau_d, s, offset = (float(v) for v in fit.x)
+    def quantities(p) -> np.ndarray:
+        """N, tau_D (ms), s, offset, w0 (um), z0 (um) and the effective volume (fl)."""
+        number, tau_ms, ratio, base = (float(v) for v in p)
+        waist = lateral_waist(tau_ms * 1e-3, float(diffusion_um2_s))
+        volume = effective_volume(tau_ms * 1e-3, float(diffusion_um2_s) * 1e-12, ratio) * 1e18
+        return np.array([abs(number), tau_ms, ratio, base, waist, ratio * waist, volume])
+
+    fit = fitted(y, start)
+    n, tau_d, s, offset, w0, z0, veff_fl = (float(v) for v in quantities(fit.x))
     dof = max(1, t.size - 4)
     chi2r = float(np.sum(fit.fun**2) / dof)
-    # standard errors from the curvature at the minimum, scaled by the reduced chi-square
-    try:
-        cov = np.linalg.inv(fit.jac.T @ fit.jac) * max(chi2r, 1.0)
-        errors = np.sqrt(np.clip(np.diag(cov), 0.0, None))
-    except np.linalg.LinAlgError:
-        errors = np.full(4, np.nan)
-    e_n, e_tau, e_s, e_offset = (float(v) for v in errors)
+    # Standard errors by leaving out one part of the measurement at a time (jackknife). The
+    # points of a correlation curve are not independent: the curvature of chi-square states
+    # errors that are too small by a factor of about two.
+    variance = np.zeros(7)
+    for g_file, parts in zip(gs, stacks):
+        k = len(parts)
+        if k < 2:
+            variance[:] = np.nan
+            break
+        without = [
+            quantities(fitted(y + ((g_file - part) / (k - 1) / len(gs))[keep], fit.x).x)
+            for part in parts
+        ]
+        variance += (k - 1) / k * np.sum((without - np.mean(without, axis=0)) ** 2, axis=0)
+    e_n, e_tau, e_s, e_offset, e_w0, e_z0, e_veff = (float(v) for v in np.sqrt(variance))
     rate_khz = (
         sum(int(np.count_nonzero(_in_gate_mask(tt, info, 1, _n_raw(tt)))) for tt in tttrs)
         / seconds
@@ -909,17 +930,11 @@ def confocal_volume(
         if seconds > 0
         else float("nan")
     )
-    tau_d_s = tau_d * 1e-3
-    w0 = lateral_waist(tau_d_s, float(diffusion_um2_s))
-    veff_m3 = effective_volume(tau_d_s, float(diffusion_um2_s) * 1e-12, s)
-    veff_fl = veff_m3 * 1e18
-    concentration = abs(n) / (veff_fl * 1e-15 * AVOGADRO) * 1e9 if veff_fl > 0 else float("nan")
-    rel_tau = e_tau / tau_d if tau_d > 0 else float("nan")
-    rel_s = e_s / s if s > 0 else float("nan")
+    concentration = n / (veff_fl * 1e-15 * AVOGADRO) * 1e9 if veff_fl > 0 else float("nan")
     return {
         "detector": detector,
         "D_um2_s": float(diffusion_um2_s),
-        "N": abs(n),
+        "N": n,
         "N_err": e_n,
         "tau_d_ms": tau_d,
         "tau_d_ms_err": e_tau,
@@ -928,15 +943,15 @@ def confocal_volume(
         "offset": offset,
         "offset_err": e_offset,
         "w0_um": w0,
-        "w0_um_err": w0 * rel_tau / 2.0,
-        "z0_um": s * w0,
-        "z0_um_err": s * w0 * math.hypot(rel_tau / 2.0, rel_s),
+        "w0_um_err": e_w0,
+        "z0_um": z0,
+        "z0_um_err": e_z0,
         "veff_fl": veff_fl,
-        "veff_fl_err": veff_fl * math.hypot(1.5 * rel_tau, rel_s),
+        "veff_fl_err": e_veff,
         "concentration_nM": concentration,
         # the count rate of the detector and the brightness of one molecule: setup quality
         "count_rate_khz": rate_khz,
-        "brightness_khz": rate_khz / abs(n) if n else float("nan"),
+        "brightness_khz": rate_khz / n if n else float("nan"),
         "chi2r": chi2r,
         "fit_range_ms": [float(t[0]), float(t[-1])],
         "tau_ms": tau.tolist(),

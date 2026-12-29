@@ -144,10 +144,10 @@ half-maximum crossings.
 | Model / pupil state | FWHM $x$ | FWHM $y$ | FWHM $z$ |
 | --- | --- | --- | --- |
 | Airy (scalar), formula $0.514\,\lambda/\mathrm{NA}$ | 191 nm | 191 nm | — (repeated along $z$) |
-| Gaussian, FWHM set to $0.5\,\lambda/\mathrm{NA}$ | 186 nm | 186 nm | see below |
+| Gaussian, FWHM set to $0.5\,\lambda/\mathrm{NA}$ | 186 nm | 186 nm | 457 nm (Gaussian beam of the same waist) |
 | Vectorial, circular / unpolarized / linear at 45° | 210 nm | 210 nm | 510 nm |
 | Vectorial, linear $x$ | 250 nm | 179 nm | 510 nm |
-| Vectorial, radial | 181 nm (see warning) | 181 nm | 541 nm |
+| Vectorial, radial | 241 nm | 241 nm | 541 nm |
 | Vectorial, azimuthal | doughnut: centre 0.6 % of the ring peak | | |
 
 The circular focus is 10 % wider than 0.514 λ/NA. The linear focus is 40 %
@@ -168,22 +168,8 @@ objective scatter around 230–245 nm laterally {cite}`cole2011`, which is what 
 ~210 nm excitation focus becomes once the bead size, the pinhole and aberrations
 are added.
 
-:::{warning}
-Two of the calculator's models are wrong in one respect each, and both errors
-come from the TTTR library's `psf_volume`:
-
-* **Radial.** The longitudinal term is weighted twice as strongly as in the
-  integrals above, which makes the radial focus look *tighter* than the
-  circular one (181 against 210 nm). A direct numerical Debye integral over the
-  pupil gives 241 nm for radial and 209 nm for circular. This agrees with the
-  full-aperture result of {cite}`dorn2003`. The linear and circular results
-  match the same check to within 1 nm.
-* **Gaussian, axial.** The envelope $1/(1 + (z/z_R)^2)$ uses
-  $z_R = \pi\sigma^2 n/\lambda$. That is a quarter of the Rayleigh range of a
-  Gaussian beam with waist $w_0 = 2\sigma$, so the Gaussian's axial FWHM
-  (117 nm at NA 1.4) is about four times too short. Use the Gaussian for its
-  lateral profile only.
-:::
+The radial and the circular width agree with a direct numerical Debye integral over
+the pupil (241 and 209 nm) and with the full-aperture result of {cite}`dorn2003`.
 
 ## Sampling
 

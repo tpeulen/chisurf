@@ -99,16 +99,17 @@ $$
 f_\text{circ} = \frac{4\pi A}{P^2} ,
 $$
 
-equal to 1 for a disc and smaller for anything less compact.
+equal to 1 for a disc and smaller for anything less compact. Here $P$ is the
+Crofton length, the outline that encloses the counted pixels. The weighted
+perimeter runs through the centres of the border pixels, half a pixel inside:
+a 3×3 square would score 1.77, rounder than a circle.
 
 :::{admonition} Circularity on small objects
-:class: warning
-Discretisation biases $P$ in both directions, and $f_\text{circ}$ divides by its
-square. A 7×7 pixel square measures $P = 24$ where the continuum says 28, giving
-$f_\text{circ} = 1.07$ — a *square* that scores rounder than a circle. For
-objects a few pixels across (single molecules, exactly) treat circularity as a
-sorting key, not a measurement; eccentricity and solidity are better behaved
-there.
+:class: note
+Digital discs of 3 to 40 pixels radius score 0.96 to 1, a 7×7 square 0.95 and a
+line of 20 pixels 0.17. Below about ten pixels the grid decides more than the
+shape: 2×2 and 3×3 pixels both score 1. Eccentricity and solidity are better
+behaved there.
 :::
 
 **Solidity** is the fraction of its own convex hull the region fills,

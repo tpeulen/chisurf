@@ -6,20 +6,8 @@ description: Open, resolved and withdrawn defects with their measurement, owner 
 
 ## The Project Browser opens a project past the main window (found 2026-12-29)
 
-status: open — read in the code, not tried. It can cost a user unsaved work.
-
-*Open / Restore* in the Project Browser asks nothing when the open project has unsaved changes, and the main window does not
-learn that another project is open: it keeps the name, the file and the database identity of the former one. *Save Project*
-(Ctrl+S) then writes the restored project over the former file, or as a new version of the former database project.
-
-What to do until then: save first, and save under a new name (*Export Project…*) after a restore.
-
-**Where to pick this up.** The browser keeps its own document at the `chisurf` module (`current_context`,
-`_project_document`, `_publish_current` in `chisurf/plugins/core/project_browser/gui/model.py`) and asks a function
-`_guard_project_transition` that nothing provides (`gui/app.py`, `open_selected`). The main window has both:
-`chisurf.emtk.main_app.active_shell().project` with `guard(then)` and `document` (`chisurf/emtk/shell_session.py`). Let the
-browser call `guard` before it fetches the version, and adopt the identity in that document. The *file* branch of
-`save_remote` in the same model asks for `_save_project_snapshot`, which nothing provides either: it always fails.
+status: resolved 2026-12-29 — commit a945df953: the browser works on the open project of the main window, asks about unsaved
+work first, and *Save* goes to the restored version.
 
 ## A project does not keep the plot settings, the panel split and the zoom (found 2026-12-29)
 
@@ -103,20 +91,8 @@ with 500, 60 000 and 200 000 photons. tttrlib's writers had the same fault; ther
 
 ## Circularity of a small region is above 1 (found 2026-12-28)
 
-status: open — in ChiSurf (`chisurf/core/roi/props.py`: `RegionProperties.circularity`, `perimeter`); the owner decides between a cap at 1 and another perimeter.
-
-Circularity is 4πA/P², with A the number of pixels and P the perimeter counted from the border pixels (1 for a straight
-step, √2 for a diagonal one). For a region of a few pixels this P is shorter than the outline, and the value exceeds 1,
-which no shape has. Spot Finder shows it as it comes: a region of 3 × 3 pixels has A = 9, P = 8 and circularity
-4π · 9 / 64 = 1.767 (seen in the table of the example, 2026-12-28); a square of 7 × 7 pixels has P = 24 and 1.07.
-
-The docstring of `circularity` and the page `docs/concepts/region_properties.md` say so and advise to use the value of
-small regions for sorting only. The table and the saved region file (`region.circularity`) carry no such note.
-
-**Where to pick this up.**
-
-- Open: cap the value at 1, or take the perimeter of `perimeter_crofton` (less biased for large convex regions, noisier
-  for small ones). Either changes the numbers in saved region files, so not without a decision.
+status: resolved 2026-12-29 — `circularity` takes the Crofton outline and is at most 1; a 3 × 3 square gave 1.77. The values in
+region files written before differ.
 
 ---
 
@@ -214,24 +190,21 @@ data, with detectors of different response and with l1 and l2.
 
 ## The errors of the confocal volume are too small (found 2026-12-28)
 
-status: open — with the owner; unchanged in ChiSurf (`burst_analysis/samples.py`, `confocal_volume`).
+status: resolved 2026-12-29 — `confocal_volume` fits ten times more, each time without one of the ten parts of the measurement
+(jackknife), and takes the errors from these fits. The values themselves do not change.
 
-Data Selection fits the correlation curve of the reference dye and states errors of the diffusion time, z0/w0, w0 and the
-effective volume. 20 runs of the Burst Analysis example with other random numbers scatter more than these errors say:
+The fit took the points of the correlation curve as independent, but neighbours come from the same photons. 24 simulated
+measurements of the reference dye with other random numbers:
 
-| quantity | simulated | mean | scatter | stated error |
+| quantity | mean | scatter | error before | error now |
 | --- | --- | --- | --- | --- |
-| diffusion time (µs) | 145.3 | 146.3 | 4.8 | 3.1 |
-| z0/w0 | 3.0 | 3.26 | 0.73 | 0.25 |
-| w0 (µm) | 0.500 | 0.507 | 0.008 | 0.005 |
-| effective volume (fL) | 2.09 | 2.35 | 0.43 | 0.20 |
+| diffusion time (µs) | 146.2 | 4.9 | 3.2 | 5.6 |
+| z0/w0 | 3.23 | 0.73 | 0.26 | 0.60 |
+| w0 (µm) | 0.507 | 0.009 | 0.006 | 0.010 |
+| effective volume (fL) | 2.33 | 0.42 | 0.20 | 0.34 |
+| N | 0.340 | 0.0031 | 0.0013 | 0.0045 |
 
-Reason: the fit takes the points of the curve as independent. They are not: neighbours come from the same photons, and
-points five apart still correlate with 0.53. The reduced chi-square is 0.7, so it does not show the fault.
-
-What helps: the curve is already made of ten parts of the measurement. Leaving out one part at a time and fitting again
-gives 5.2 µs for the diffusion time (40 runs; their scatter is 4.8 µs) and 0.54 for z0/w0 (scatter 0.67); the true value lies
-within one such error in 68 % and 65 % of the runs, with the stated errors in 40 % and 35 %. It costs ten small fits.
+The mean lies within one error in 54 to 79 % of the runs (before: 17 to 50 %).
 
 w0 is 1 % too large in the mean for another reason: the window calculates it from the diffusion coefficient of Rhodamine
 110 at 22.5 °C (440 µm²/s), the example simulates 430 µm²/s.
@@ -4995,23 +4968,10 @@ tools have no Qt part any more.
 
 The full text is in commit def99bed7 of this file.
 
-## PSF calculator: backend and two tttrlib optics errors (found 2026-09-23)
+## PSF calculator: two tttrlib optics errors (found 2026-09-23)
 
-status: open — in tttrlib, one line each; the tool says it in its summary. Two old tests of tttrlib demand the present numbers, so the owner decides.
-
-At 520 nm and NA 1.4 in oil:
-
-| Model | Shown | Right | Cause in tttrlib, `ext/python/CLSMSuperRes.i` |
-|---|---|---|---|
-| Vectorial, radial polarisation, lateral FWHM | 181 nm | 241 nm | `vectorial_psf`: the field along the axis counts twice |
-| Gaussian, axial FWHM | 115 nm | 456 nm | `psf_volume`: a quarter of the Rayleigh range |
-
-What to do: use linear, circular or azimuthal polarisation, which are right, and the vectorial model for the axial width
-(510 nm). No other tool uses these functions: FCS, image correlation, deconvolution and PSF determination have their own.
-
-**Where to pick this up.** When tttrlib is repaired, `tests/test_psf_calculator.py` fails on purpose: then remove
-`known_error()` in `psf_calculator/core.py` and the notes in `gui/help.md`, `docs/concepts/point_spread_function.md` and
-`docs/guides/72_psf_calculator.md`.
+status: resolved 2026-12-29 — tttrlib 0.27.0a1 gives 241 nm for the radial focus (was 181 nm) and 457 nm for the length of the
+Gaussian (was 115 nm); 520 nm, NA 1.4 in oil. The warnings in the tool and the documentation are gone.
 
 ## FCS toolbox defects (found 2026-09-23)
 

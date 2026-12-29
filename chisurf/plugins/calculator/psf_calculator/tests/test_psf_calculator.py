@@ -209,9 +209,7 @@ def _radial_focus_fwhm(na: float, n: float, wavelength_nm: float) -> float:
     )
 
 
-def test_the_summary_warns_of_the_optics_that_are_wrong_and_of_no_others():
-    """When tttrlib computes the radial focus and the Gaussian's length right, this fails: the
-    lines of ``known_error`` (and the warnings in help.md and the concept page) can go then."""
+def test_radial_width_and_gaussian_length_are_those_of_the_theory():
     model = PSFModel()
     model.na, model.n_immersion, model.wavelength_nm = 1.4, 1.518, 520.0
     model.nxy, model.nz, model.pixel_size_nm, model.z_step_nm = 61, 41, 15.0, 30.0
@@ -221,17 +219,11 @@ def test_the_summary_warns_of_the_optics_that_are_wrong_and_of_no_others():
     radial = model._fwhm(volume[model.nz // 2][model.nxy // 2], model.pixel_size_nm)
     truth = _radial_focus_fwhm(1.4, 1.518, 520.0)
     assert truth == pytest.approx(241.0, abs=3.0)
-    assert radial < 0.8 * truth
-    assert "too narrow" in model.summary_text()
+    assert radial == pytest.approx(truth, rel=0.02)
 
     model.model = "gaussian"
     model.compute()
     volume, middle = model.volume, model.nxy // 2
     axial = model._fwhm(volume[:, middle, middle], model.z_step_nm)
     waist = 2.0 * (0.5 * 520.0 / 1.4) / 2.35482  # the 1/e² radius of the intensity is 2 σ
-    assert axial < 0.3 * 2.0 * np.pi * waist**2 * 1.518 / 520.0
-    assert "too short along z" in model.summary_text()
-
-    for name, polarization in (("vectorial", "circular"), ("vectorial", "x"), ("airy", "radial")):
-        model.model, model.polarization = name, polarization
-        assert model.known_error() == ""
+    assert axial == pytest.approx(2.0 * np.pi * waist**2 * 1.518 / 520.0, rel=0.02)
