@@ -5699,21 +5699,6 @@ class RecordApp(ImApp):
         if self._video_auto_connect_pending:
             self._video_auto_connect_pending = False
             self.video.connect()
-        # One-time migration of only the old oversized rates split; keep tab placements.
-        if not self.docks.extras.get("compact_rates_v1"):
-            from emtk.docking import Region
-
-            for name, split in self.docks.splits.items():
-                if (
-                    split.axis == "v"
-                    and isinstance(split.first, Region)
-                    and split.first.name == "rates"
-                    and isinstance(split.second, Region)
-                    and split.second.name == "side"
-                    and split.ratio > 0.30
-                ):
-                    self.docks.set_ratio(name, 0.30)
-            self.docks.extras["compact_rates_v1"] = True
         self.model.poll()
         self.model.refresh_shutter_form()
         self._persist_loaded_settings()
