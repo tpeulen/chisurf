@@ -25,6 +25,7 @@ from emtk.im_core import get_current_context
 
 from chisurf.core.support.messages import plain_message
 from chisurf.emtk.background_build import BackgroundBuild
+from chisurf.emtk.chimol_view import device_scale, set_pixel_ratio
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
 
@@ -227,11 +228,7 @@ class ChimolHostApp(ImApp):
             max(760, int(w)),
             max(420, int(h - self.STATUS_H)),
         )
-        scale = getattr(painter, "_scale", getattr(painter, "scale", 1.0))
-        try:
-            self._pixel_ratio = max(1.0, float(scale))
-        except (TypeError, ValueError):
-            self._pixel_ratio = 1.0
+        self._pixel_ratio = device_scale(painter)
         self._adopt_start()
         if self.in_own_tab:
             super().draw(painter, x, y, w, h)
@@ -252,16 +249,9 @@ class ChimolHostApp(ImApp):
     @staticmethod
     def _set_pixel_ratio(chimol, ratio: float) -> None:
         """Render the offscreen canvas at the host's physical-pixel density."""
-        renderer = chimol.renderer
-        canvas: Any = getattr(renderer, "_canvas", None)
-        get_ratio = getattr(canvas, "get_pixel_ratio", None)
-        set_ratio = getattr(canvas, "set_pixel_ratio", None)
-        if not callable(get_ratio) or not callable(set_ratio):
-            return
-        if abs(float(get_ratio()) - ratio) > 1e-6:
-            set_ratio(ratio)
-            width, height = canvas.get_logical_size()
-            renderer.on_resize(int(width), int(height), ratio)
+        if set_pixel_ratio(chimol.renderer, ratio):
+            width, height = chimol.renderer._canvas.get_logical_size()
+            chimol.renderer.on_resize(int(width), int(height), ratio)
 
     def _resize_chimol(self, w, h) -> None:
         if self._chimol_app is not None:

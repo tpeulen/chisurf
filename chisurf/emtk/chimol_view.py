@@ -41,6 +41,31 @@ logger = logging.getLogger(__name__)
 _BUTTONS = (LEFT_BUTTON, RIGHT_BUTTON, MIDDLE_BUTTON)
 
 
+def device_scale(painter: Any) -> float:
+    """Device pixels per point of *painter*, also inside another painter (2 on a Retina screen), at least 1."""
+    for _depth in range(8):
+        own = getattr(painter, "__dict__", {})
+        for name in ("_scale", "scale"):
+            value = own.get(name)
+            if isinstance(value, (int, float)) and value > 0:
+                return max(1.0, float(value))
+        painter = own.get("_real") or own.get("painter") or own.get("p")
+    return 1.0
+
+
+def set_pixel_ratio(renderer: Any, ratio: float) -> bool:
+    """Have chimol's offscreen canvas draw *ratio* device pixels per point; whether that changed it."""
+    canvas = getattr(renderer, "_canvas", None)
+    get_ratio = getattr(canvas, "get_pixel_ratio", None)
+    set_ratio = getattr(canvas, "set_pixel_ratio", None)
+    if not callable(get_ratio) or not callable(set_ratio):
+        return False
+    if abs(float(get_ratio()) - ratio) <= 1e-6:
+        return False
+    set_ratio(ratio)
+    return True
+
+
 class ChimolView:
     """An embedded ChiMOL viewer, created on first draw.
 
@@ -195,7 +220,9 @@ class ChimolView:
             return True
         # Below the minimum, render larger by one factor on both axes, so the scaled-down picture keeps its aspect.
         k = max(1.0, self.min_size[0] / w, self.min_size[1] / h)
-        self._resize(int(round(w * k)), int(round(h * k)))
+        # In device pixels: a picture in points is blurred on a Retina screen.
+        ratio = max(1.0, device_scale(get_current_context().p) / k)
+        self._resize(int(round(w * k)), int(round(h * k)), ratio)
         renderer = self.app.renderer
         update = getattr(renderer, "update_count", None)
         if not (
@@ -216,18 +243,20 @@ class ChimolView:
             self._input()
         return True
 
-    def _resize(self, w: int, h: int) -> None:
-        """Render at ``w x h``: the offscreen canvas first (it reports no size it was not given), then the renderer."""
-        if (w, h) == self._render_size and self.frame is not None:
-            return
+    def _resize(self, w: int, h: int, ratio: float = 1.0) -> None:
+        """Render at ``w x h`` points, *ratio* device pixels each: the offscreen canvas first (it reports no size it
+        was not given), then the renderer."""
         renderer = self.app.renderer
+        denser = set_pixel_ratio(renderer, ratio)
+        if (w, h) == self._render_size and self.frame is not None and not denser:
+            return
         set_logical = getattr(getattr(renderer, "_canvas", None), "set_logical_size", None)
         if callable(set_logical):
             try:
                 set_logical(w, h)
             except Exception:  # noqa: BLE001 - a fixed-size canvas blits as before
                 logger.debug("chimol canvas did not resize", exc_info=True)
-        renderer.on_resize(w, h, 1.0)
+        renderer.on_resize(w, h, ratio)
         self._render_size = (w, h)
         self._painted_update = None
 

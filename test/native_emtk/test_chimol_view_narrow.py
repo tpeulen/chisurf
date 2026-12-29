@@ -24,7 +24,7 @@ PDB = Path(chimol.__file__).parent / "data" / "demos" / "148l.pdb"
 def test_the_view_is_drawn_at_the_size_of_its_region(size):
     from emtk import im
     from emtk.app import ImApp
-    from emtk.testing import Driver
+    from emtk.testing import Driver, RecordingPainter
 
     from chisurf.emtk.chimol_view import ChimolView
 
@@ -51,6 +51,15 @@ def test_the_view_is_drawn_at_the_size_of_its_region(size):
         assert view._render_size == size, "the picture was rendered larger and scaled down"
         gui = view.app.renderer._internal_gui
         assert gui.window("mouse").collapsed  # a small region folds the mouse block
+        assert view.frame.shape[:2] == (size[1], size[0])
+        # On a Retina screen a point is two pixels: drawn in points, the molecule and its menus were blurred.
+        painter = RecordingPainter()
+        painter.scale = 2.0
+        driver.app.draw(painter, 0.0, 0.0, *map(float, size))
+        assert view._render_size == size
+        assert view.frame.shape[:2] == (2 * size[1], 2 * size[0])
+        driver.frame(2)
+        assert view.frame.shape[:2] == (size[1], size[0])
         SHOTS.mkdir(parents=True, exist_ok=True)
         driver.screenshot(SHOTS / f"chimol_view_{size[0]}x{size[1]}.png")
     finally:
