@@ -4,6 +4,21 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## Short lifetimes come out a little too long with coarse channels (found 2026-12-29)
+
+status: open — in tttrlib (`fconv` and its variants, `modules/spectroscopy/decay/include/DecayConvolution.h`) and IMP.bff's copy; the owner decides.
+
+The convolution takes the response as points that are joined by straight lines (trapezium rule), while a detector collects
+over a whole channel. With channels of 50 ps a lifetime of 0.3 ns comes out 0.4 % too long and one of 0.1 ns 3 %; from 1 ns
+on the error is below 0.05 %. With 16 ps channels it is about ten times smaller. ChiSurf's lifetime models use it.
+
+What to do: record short lifetimes with narrow channels, and do not bin such decays before the fit.
+
+**Where to pick this up.** The integral over the channel is known in closed form. It changes numbers that old tests of
+tttrlib insist on, so the change waits for the owner's word.
+
+---
+
 ## The Project Browser opens a project past the main window (found 2026-12-29)
 
 status: resolved 2026-12-29 — commit a945df953: the browser works on the open project of the main window, asks about unsaved
@@ -70,6 +85,12 @@ w0 is 1 % too large in the mean for another reason: the window calculates it fro
 status: resolved 2026-12-29 — tttrlib 0.27.0a1 gives 241 nm for the radial focus (was 181 nm) and 457 nm for the length of the
 Gaussian (was 115 nm); 520 nm, NA 1.4 in oil. The warnings in the tool and the documentation are gone.
 
+## Histogram-Microtime names the curves VV and VH for an unpolarised stream (found 2026-12-28)
+
+status: resolved 2026-12-29 — commit f3f6f4b95: with **Polarization resolved** off the one curve is called *Decay*, and check boxes are there only for curves that are drawn.
+
+---
+
 ## A modelled response leaves an error in the lifetimes (found 2026-12-28)
 
 status: open — a limit of the approximation, visible as a χ²r above 1; nothing is planned.
@@ -126,12 +147,6 @@ with 500, 60 000 and 200 000 photons. tttrlib's writers had the same fault; ther
 ## Plugin Check lists helper packages as plugins (found 2026-12-28)
 
 status: open — in ChiSurf (`chisurf/plugins/core/plugin_check/gui/model.py`, `discover`): the packages `imaging_common` and `mle_common` (manifest `"library": true`, no entry point) get rows *Imaging Common* and *Mle Common* with the status *no GUI*; rows of libraries should be left out or marked as libraries.
-
----
-
-## Histogram-Microtime names the curves VV and VH for an unpolarised stream (found 2026-12-28)
-
-status: open — in ChiSurf (`chisurf/plugins/tttr/microtime_histogram/gui/app.py`, `draw_plot`, the lists `flags` and `vectors`, and the line "FWHM (VV + 2G VH)"): with **Polarization resolved** off, the one stream is still drawn as *VV*, and the toggles *VH* and *VV + 2G VH* stay; the captions should follow `model.polarized`.
 
 ---
 

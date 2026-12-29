@@ -73,6 +73,8 @@ first, the single entries follow.
 - **Decay fits without a measured response:** the modelled peak leaves an error in the lifetimes. Simulated
   decays gave 3.95 to 4.02 ns for 4.0 ns, and at worst 0.82 and 4.18 ns for 1.0 and 4.5 ns, with a χ²r up to 4.5.
   A fit with a measured response does not have this error.
+- **Lifetimes far below 1 ns with wide channels** come out slightly too long: with 50 ps channels 0.4 % at 0.3 ns
+  and 3 % at 0.1 ns, below 0.05 % from 1 ns on. Use narrow channels and do not bin such decays.
 - **G-factor from a reference dye that rotates slowly** stays 2 to 3 % too large. Take a dye that rotates
   fast, or type G into the detector setup.
 - **H2MM** can add a state that lives 1 to 100 clock ticks to bursts of a single species (4 of 8 simulated

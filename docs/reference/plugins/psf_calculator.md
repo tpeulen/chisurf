@@ -44,9 +44,9 @@ unchanged in every plane, so it has no axial width.
 wings: beyond the Airy first zero it holds 1.6% of its energy against the Airy
 pattern's 16%, about ten times less. That is exactly where out-of-focus
 background and crosstalk between detector elements live, so anything judged on
-a Gaussian-simulated background inherits that error. Its axial envelope is
-about four times too short (the vectorial focus at NA 1.4 is 512 nm long), so
-use it for the lateral profile only.
+a Gaussian-simulated background inherits that error. Along the axis it
+is that of a Gaussian beam with the same waist: 475 nm at the defaults, where the
+vectorial focus is 512 nm long.
 
 ## Polarization entering the pupil
 
@@ -54,7 +54,7 @@ use it for the lateral profile only.
 | --- | --- |
 | Linear (x, y, or at an angle) | elongates the spot along its own axis |
 | Circular / left / unpolarized | radially symmetric; identical in intensity |
-| Radial | a strong longitudinal lobe on axis inside a transverse ring; over the full aperture the total focus is *wider* than circular — it beats linear only with an annular aperture. The calculator over-weights the longitudinal field and shows it tighter (184 nm against 211 nm); a correct integral gives about 241 nm, so do not use the radial width |
+| Radial | a strong longitudinal lobe on axis inside a transverse ring; over the full aperture the total focus is *wider* than circular — it beats linear only with an annular aperture. At the defaults it is 246 nm against 211 nm |
 | Azimuthal | a doughnut, with an exact zero on the optical axis |
 
 The **Polarization vectors** toggle draws the state as strokes on a ring above
