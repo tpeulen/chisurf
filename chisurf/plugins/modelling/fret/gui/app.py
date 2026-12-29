@@ -20,8 +20,14 @@ from emtk.i18n import mark, tr
 from chisurf.emtk.background_build import BackgroundBuild, draw_opening
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.plugin_icons import entry_icon
-from chisurf.emtk.tool_hub import draw_step_help, mark_step
-from chisurf.plugins.emtk_layout import begin_with_margin, tool_header, window_size
+from chisurf.emtk.tool_hub import draw_step_help, mark_step, step_help_actions
+from chisurf.plugins.emtk_layout import (
+    begin_with_margin,
+    header_height,
+    header_text,
+    tool_header,
+    window_size,
+)
 
 HERE = Path(__file__).resolve().parent
 
@@ -44,8 +50,6 @@ ENTRIES = [
 
 #: Width of the tool list: wide enough for "Docking & Screening" with its icon at the default font.
 NAV_WIDTH = 190.0
-#: Height of the strip naming the selected tool.
-HEADER = 62.0
 
 
 class FretApp(ImApp):
@@ -64,7 +68,7 @@ class FretApp(ImApp):
         self._pending_state: dict[str, dict] = {}
         self.error = ""
         self.item_rects: dict[str, tuple[float, float, float, float]] = {}
-        self.child_box = (NAV_WIDTH, HEADER, 950.0, 634.0)
+        self.child_box = (NAV_WIDTH, 0.0, 910.0, 720.0)
         self._painter = None
         self._builder = BackgroundBuild(wake=self.request_frame)
         self._prebuilt: dict[Hashable, tuple[Any, BaseException | None]] = {}
@@ -179,29 +183,31 @@ class FretApp(ImApp):
                 im.set_item_tooltip(tr(panel["description"]))
         im.end()
 
+        name, about, room = tr(entry["name"]), tr(entry["description"]), max(1.0, width - NAV_WIDTH)
+        actions = [*step_help_actions(self.child), "example"] if self.child is not None else []
+        head = header_height(name, actions, about, room)
         im.set_next_window_pos((NAV_WIDTH, 0), im.Cond.ALWAYS)
-        im.set_next_window_size((max(1.0, width - NAV_WIDTH), HEADER), im.Cond.ALWAYS)
+        im.set_next_window_size((room, head), im.Cond.ALWAYS)
         if begin_with_margin(
             "Tool description", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
-            im.text_unformatted(tr(entry["name"]))
+            im.align_text_to_frame_padding()
+            im.text_unformatted(name)
             if self.child is not None:
                 draw_step_help(self.child, self.item_rects, example=True)
-            im.push_text_wrap_pos()
-            im.text_wrapped(tr(entry["description"]))
-            im.pop_text_wrap_pos()
+            header_text(about)
         im.end()
 
-        self.child_box = (NAV_WIDTH, HEADER, max(1.0, width - NAV_WIDTH), max(1.0, height - HEADER))
+        self.child_box = (NAV_WIDTH, head, room, max(1.0, height - head))
         self.item_rects["tool_area"] = self.child_box
         if self.child is not None:
             self.draw_child(self._painter, self.child, *self.child_box, local_coordinates=True)
         elif self._builder.busy:
             draw_opening(tr(self.selected), self.child_box, "FRET tool opening")
         else:
-            im.set_next_window_pos((NAV_WIDTH + 16, HEADER + 16), im.Cond.ALWAYS)
+            im.set_next_window_pos((NAV_WIDTH + 16, head + 16), im.Cond.ALWAYS)
             im.set_next_window_size(
-                (max(1.0, width - NAV_WIDTH - 32), max(1.0, height - HEADER - 32)), im.Cond.ALWAYS
+                (max(1.0, room - 32), max(1.0, height - head - 32)), im.Cond.ALWAYS
             )
             if begin_with_margin(
                 "Tool status", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE

@@ -2365,15 +2365,12 @@ class HelpGui:
                 im.dummy(0.0, 4.0)
 
             elif block.kind == "admonition":
-                adm_color = (
-                    (110, 190, 255, 255)
-                    if block.arg in ("note", "tip", "hint", "seealso")
-                    else (
-                        (235, 185, 95, 255)
-                        if block.arg in ("warning", "caution", "attention")
-                        else (245, 110, 110, 255)
-                    )
-                )
+                if block.arg in ("note", "tip", "hint", "seealso"):
+                    adm_color = _style.TEXT_NOTE
+                elif block.arg in ("warning", "caution", "attention"):
+                    adm_color = _style.TEXT_WARNING
+                else:
+                    adm_color = _style.TEXT_DANGER
                 adm_title = block.items[0] if block.items else block.arg.capitalize()
                 clean_body, _ = self._expand_inline_markup(block.text)
                 clean_body = clean_body.replace("`", "")

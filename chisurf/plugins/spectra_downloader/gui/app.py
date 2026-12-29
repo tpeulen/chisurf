@@ -430,9 +430,7 @@ class SpectraApp(TourTarget, ImApp):
         for panel in PANELS:
             if self.navigation_search.lower() not in tr(panel).lower():
                 continue
-            if im.selectable(
-                tr(panel) + "##nav." + panel, self.panel == panel, size=(width - 8, 24)
-            ):
+            if im.selectable(tr(panel) + "##nav." + panel, self.panel == panel):
                 self.select_panel(panel)
             im.set_item_tooltip(tr(TOOLTIPS.get(panel, panel)))
             self.item_rects["nav." + panel] = im.get_item_rect()

@@ -197,8 +197,6 @@ class BurstBrowserGui:
             self.track("detector")
             self.model.on_detector_changed(dets[new_det_idx])
 
-        im.spacing()
-
         # Histogram column combo
         cols = self.model.hist_column_options()
         cur_col_idx = 0

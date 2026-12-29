@@ -518,7 +518,7 @@ class SettingsPanel:
                 continue
             shown_count += 1
             is_active = self.category == key
-            if im.selectable(tr(label) + f"##grp_{key}", is_active, size=(0, 24)):
+            if im.selectable(tr(label) + f"##grp_{key}", is_active):
                 self.category = key
                 if key == "json":
                     self.source_mode = True

@@ -88687,6 +88687,18 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Says when the matrix is no rotation.</source>
             <translation>Sagt, wenn die Matrix keine Rotation ist.</translation>
         </message>
+        <message>
+            <source>CLSM image</source>
+            <translation>CLSM-Bild</translation>
+        </message>
+        <message>
+            <source>Choose among independently reconstructed channel images.</source>
+            <translation>Unter den einzeln rekonstruierten Bildern der Kanäle wählen.</translation>
+        </message>
+        <message>
+            <source>Choose among stored representations.</source>
+            <translation>Unter den gespeicherten Darstellungen wählen.</translation>
+        </message>
     </context>
     <context>
         <name>chisurf.emtk.file_places</name>

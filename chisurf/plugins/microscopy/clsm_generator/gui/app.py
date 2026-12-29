@@ -20,6 +20,7 @@ from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
     button_row,
+    captioned,
     path_line,
     tool_header,
     window_size,
@@ -405,11 +406,9 @@ class ClsmGeneratorApp(ImApp):
         if pressed:
             self.tour.notify_used(pressed)
         self.draw_input("settings", "Load settings", "Load settings")
-        im.align_text_to_frame_padding()
-        im.text(tr("Output format"))
-        im.same_line(120)
-        im.set_next_item_width(120)
-        _, index = im.combo("##output_format", FORMATS.index(self.output_format), list(FORMATS))
+        _, index = captioned(
+            im.combo, "Output format", FORMATS.index(self.output_format), list(FORMATS)
+        )
         self.output_format = FORMATS[index]
         self.remember("output_format")
         im.set_item_tooltip(
@@ -452,11 +451,7 @@ class ClsmGeneratorApp(ImApp):
         index = next(
             (i for i, entry in enumerate(entries) if entry["id"] == self.model.current_view), 0
         )
-        im.align_text_to_frame_padding()
-        im.text(tr("Map"))
-        im.same_line(80)
-        im.set_next_item_width(-1)
-        edited, index = im.combo("##map", index, [entry["label"] for entry in entries])
+        edited, index = captioned(im.combo, "Map", index, [entry["label"] for entry in entries])
         self.remember("map")
         im.set_item_tooltip(
             tr("Browse input brightness, each detector lifetime and reconstructed photon counts.")

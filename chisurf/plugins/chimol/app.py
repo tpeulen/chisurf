@@ -27,7 +27,7 @@ from chisurf.core.support.messages import plain_message
 from chisurf.emtk.background_build import BackgroundBuild
 from chisurf.emtk.chimol_view import device_scale, set_pixel_ratio
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
+from chisurf.plugins.emtk_layout import action_button, action_caption, window_margin, window_size
 
 if TYPE_CHECKING:
     from chimol.hosts.native.app import ChimolApp
@@ -44,8 +44,6 @@ _STARTING = threading.Lock()
 class ChimolHostApp(ImApp):
     """Run ChiMOL inside an EMTK surface."""
 
-    #: Height of the status strip kept below the viewport.
-    STATUS_H = 26.0
     #: Height of chimol's command prompt at the bottom of its own frame, in
     #: frame pixels (the guide points at it; it is drawn by chimol, not here).
     PROMPT_H = 18.0
@@ -76,6 +74,9 @@ class ChimolHostApp(ImApp):
         self._surface = size
         self._pixel_ratio = 1.0
         self._viewport_h = float(size[1])
+        #: Height of the status strip below the viewport: a row of buttons of the theme, measured in
+        #: every frame.
+        self.status_height = 0.0
         self._objects_seen: int | None = None
         self._drag_from: tuple[float, float] | None = None
         self.item_rects: dict[str, tuple[float, float, float, float]] = {}
@@ -226,7 +227,7 @@ class ChimolHostApp(ImApp):
         # the clamped size and let the blit scale to the actual width.
         self._surface = (
             max(760, int(w)),
-            max(420, int(h - self.STATUS_H)),
+            max(420, int(h - self.status_height)),
         )
         self._pixel_ratio = device_scale(painter)
         self._adopt_start()
@@ -281,7 +282,11 @@ class ChimolHostApp(ImApp):
     def render(self):
         width, height = im.get_main_viewport().size
         box = (0, 0, width, height)
+        viewer = not (self.in_own_tab or self._error)
+        im.push_style_var("window_padding", (0.0, 0.0) if viewer else window_margin())
         im.begin("ChiMOL", box)
+        im.pop_style_var()
+        self.status_height = im.get_frame_height() + 2.0 * im.get_style().item_spacing[1]
         if self.in_own_tab:
             im.heading(tr("ChiMOL opens in a tab of its own"), level=2)
             im.text_wrapped(
@@ -302,7 +307,7 @@ class ChimolHostApp(ImApp):
             return
         # Reserve a status strip: chimol's own viewport draws its command bar
         # at the bottom of its frame, so overlaying text there collides.
-        viewport_h = max(1.0, height - self.STATUS_H)
+        viewport_h = max(1.0, height - self.status_height)
         self._viewport_h = viewport_h
         if self._frame is not None:
             im.image(self._frame, size=(width, viewport_h))
@@ -321,6 +326,8 @@ class ChimolHostApp(ImApp):
         if self._objects_seen is not None and objects > self._objects_seen:
             self.tour.notify_used("load_example")
         self._objects_seen = objects
+        im.set_cursor_pos_x(window_margin()[0])
+        im.align_text_to_frame_padding()
         im.text(tr("ChiMOL · {count} object(s)").format(count=objects))
         self.item_rects["status"] = im.get_item_rect()
         self._toolbar(width)

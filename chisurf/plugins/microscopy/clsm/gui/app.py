@@ -14,7 +14,7 @@ from emtk.app import ImApp
 from emtk.dialog_window import DialogWindow
 from emtk.docking import DockManager, Region, Split
 from emtk.file_dialog import FileDialog
-from emtk.i18n import tr
+from emtk.i18n import mark, tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
@@ -23,6 +23,7 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.regions import RegionControls
 from chisurf.plugins.emtk_layout import (
     button_row,
+    captioned,
     tool_header,
     window_size,
 )
@@ -424,11 +425,7 @@ class ClsmApp(TourTarget, ImApp):
         index = (
             names.index(self.model.setup.setup_name) if self.model.setup.setup_name in names else 0
         )
-        im.align_text_to_frame_padding()
-        im.text(tr("Setup preset"))
-        im.same_line(150)
-        im.set_next_item_width(-1)
-        changed, index = im.combo("##Setup preset", index, names)
+        changed, index = captioned(im.combo, "Setup preset", index, names)
         self.remember("setup_preset")
         im.set_item_tooltip(
             tr(
@@ -445,16 +442,16 @@ class ClsmApp(TourTarget, ImApp):
                 "current_clsm_name",
                 self.model.clsm_image_names,
                 "remove_clsm",
-                "CLSM image",
-                "Choose among independently reconstructed channel images.",
+                mark("CLSM image"),
+                mark("Choose among independently reconstructed channel images."),
                 "Remove CLSM",
             ),
             (
                 "current_representation_name",
                 self.model.representation_names,
                 "remove_representation",
-                "Representation",
-                "Choose among stored representations.",
+                mark("Representation"),
+                mark("Choose among stored representations."),
                 "Remove representation",
             ),
         ]:
@@ -462,24 +459,22 @@ class ClsmApp(TourTarget, ImApp):
             if not names:
                 continue
             current = getattr(self.model, attr)
-            im.align_text_to_frame_padding()
-            im.text(label)
-            im.same_line(150)
-            narrow = im.get_content_region_avail()[0] < 330.0
-            im.set_next_item_width(-1 if narrow else im.get_content_region_avail()[0] - 90.0)
-            changed, index = im.combo(
-                "##" + attr, names.index(current) if current in names else 0, names
+            changed, index = captioned(
+                im.combo,
+                f"{label}##{attr}",
+                names.index(current) if current in names else 0,
+                names,
+                beside="Remove",
             )
             self.remember(attr)
-            im.set_item_tooltip(tip)
+            im.set_item_tooltip(tr(tip))
             if changed:
                 if attr == "current_representation_name":
                     self.model.select_representation(names[index])
                     self.selection_changed()
                 else:
                     self.model.current_clsm_name = names[index]
-            if not narrow:
-                im.same_line()
+            im.same_line()
             if im.button("Remove##remove_" + attr):
                 getattr(self.model, remove)(getattr(self.model, attr))
                 self.selection_changed()
@@ -541,11 +536,7 @@ class ClsmApp(TourTarget, ImApp):
             self.selection_changed()
         elif pressed == "Save painted region":
             self.model.add_roi(self._roi_name)
-        im.align_text_to_frame_padding()
-        im.text(tr("Region name"))
-        im.same_line(150)
-        im.set_next_item_width(-1)
-        _, self._roi_name = im.input_text("##roi_name", self._roi_name)
+        _, self._roi_name = captioned(im.input_text, "Region name##roi_name", self._roi_name)
         self.remember("roi_name")
         im.set_item_tooltip(tr("Name for the saved painted mask."))
         self.regions.draw()

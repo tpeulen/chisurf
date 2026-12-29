@@ -17,6 +17,8 @@ def test_the_docking_window_has_one_help_and_the_tools_own_beside_its_name():
             assert sum(s.endswith("  Help") for s in strings) == 1, name
             assert sum(s.endswith("  Guide") for s in strings) == 1, name
             assert {"tool_help", "tool_guide"} <= set(app.item_rects), name
+            x, y, w, h = app.item_rects["tool_help"]
+            assert app.child_box[1] <= y + 3 * h, f"{name}: no empty strip above the tool"
         assert app.item_rects["tool_help"][0] > app.child_box[0]
     finally:
         app.close()

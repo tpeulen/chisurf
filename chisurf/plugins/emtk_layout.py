@@ -35,7 +35,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Callable, Iterator, Sequence
 
-from emtk import im, implot
+from emtk import im, implot, style
 from emtk.i18n import tr
 from emtk.style import METRICS
 from emtk.view_form import icon_caption
@@ -402,12 +402,26 @@ def path_line(path: Any, template: str = "{name}", empty: str = "") -> None:
 _CAPTION_COLUMNS: dict[str, tuple[int, float, float]] = {}
 
 
-def captioned(draw: Callable[..., Any], label: str, *args: Any, group: str = "", **kwargs: Any):
+def _caption(text: str) -> None:
+    """The caption of the field that follows on the line, in the colour a form gives its captions."""
+    im.align_text_to_frame_padding()
+    im.text_colored(style.LABEL, text)
+
+
+def captioned(
+    draw: Callable[..., Any],
+    label: str,
+    *args: Any,
+    group: str = "",
+    beside: str = "",
+    **kwargs: Any,
+):
     """Draw a hand-written field with its caption on the left, as the form specs do.
 
     ``captioned(im.combo, "Input format", index, options, group="splitter")`` instead of
     ``im.combo("Input format", index, options)``, which puts the caption on the right. The fields
-    of one *group* start at the same x (the widest caption of the frame before). Tooltips set after
+    of one *group* start at the same x (the widest caption of the frame before). *beside* is
+    the caption of a button that follows on the line: the field leaves it room. Tooltips set after
     the call belong to the field.
     """
     text = tr(label.split("##", 1)[0])
@@ -418,10 +432,10 @@ def captioned(draw: Callable[..., Any], label: str, *args: Any, group: str = "",
     own = im.calc_text_size(text)[0]
     widest = max(widest, own)
     _CAPTION_COLUMNS[group] = (frame, widest, column)
-    im.align_text_to_frame_padding()
-    im.text_unformatted(text)
+    _caption(text)
     im.same_line(0.0, max(column - own, 0.0) + im.get_style().item_spacing[0])
-    im.set_next_item_width(max(60.0, im.get_content_region_avail()[0]))
+    after = button_width(beside) + im.get_style().item_spacing[0] if beside else 0.0
+    im.set_next_item_width(max(60.0, im.get_content_region_avail()[0] - after))
     return draw(f"##{label}", *args, **kwargs)
 
 
@@ -433,8 +447,7 @@ def field_beside(draw: Callable[..., Any], label: str, *args: Any, width: float,
     im.same_line()
     if im.get_content_region_avail()[0] < im.calc_text_size(text)[0] + gap + width:
         im.new_line()
-    im.align_text_to_frame_padding()
-    im.text_unformatted(text)
+    _caption(text)
     im.same_line()
     im.set_next_item_width(max(min(width, im.get_content_region_avail()[0]), 1.0))
     return draw(f"##{label}", *args, **kwargs)
