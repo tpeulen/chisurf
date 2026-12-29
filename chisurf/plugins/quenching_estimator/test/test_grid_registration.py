@@ -34,7 +34,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from chisurf.plugins.quenching_estimator.core.av import AV, available_av_backends, grid_center_index
+from chisurf.plugins.quenching_estimator.core.av import AV, grid_center_index
 from chisurf.plugins.quenching_estimator.core.av import center_grid_indices as _center_grid_indices
 
 STRUCTURE = Path(__file__).parent / "148l.pdb"
@@ -42,13 +42,9 @@ RESOLUTION = 0.5
 # E36: labelable at IMP.bff's default AV width (E96, the old site, is empty there).
 SITE = 36
 
-BACKENDS = [b for b in ("imp_bff",) if b in available_av_backends()]
 
-pytestmark = pytest.mark.skipif(not BACKENDS, reason="no accessible-volume backend")
-
-
-@pytest.fixture(scope="module", params=BACKENDS)
-def av(request):
+@pytest.fixture(scope="module")
+def av():
     return AV(
         str(STRUCTURE),
         chain_identifier="E",
@@ -57,7 +53,6 @@ def av(request):
         simulation_grid_resolution=RESOLUTION,
         save_av=False,
         verbose=False,
-        av_backend=request.param,
     )
 
 

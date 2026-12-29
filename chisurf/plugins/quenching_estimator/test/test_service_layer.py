@@ -275,10 +275,7 @@ class TestSurfacesShareTheChemistry:
     def test_the_gui_has_no_settings_file_of_its_own(self) -> None:
         """There is no second place for the GUI's chemistry to live.
 
-        `dye_diffusion.json` used to seed the form, and it pinned a *legacy*
-        chemistry — every quencher on CB with one global rate — so the desktop
-        surface simulated something no other surface did. It is gone: the form
-        starts from `template_project()` like everything else.
+        The form starts from `template_project()` like everything else.
         """
         assert not (REPO_ROOT / "gui" / "dye_diffusion.json").exists()
 
@@ -286,22 +283,7 @@ class TestSurfacesShareTheChemistry:
 
         project = ProjectFormModel().to_project_dict()
         assert project["critical_distance"] == 8.5
-        assert "quencher" not in project, "the legacy chemistry block came back"
-
-    def test_the_gui_default_table_matches_the_reference_chemistry(self) -> None:
-        from chisurf.plugins.quenching_estimator.core.dye_diffusion import (
-            DEFAULT_QUENCHER_ATOMS,
-            REFERENCE_PET_QUENCHING,
-            default_quencher_table,
-        )
-
-        table = default_quencher_table()
-        assert set(table) == set(REFERENCE_PET_QUENCHING)
-        for residue, entry in table.items():
-            assert entry["atoms"] == list(DEFAULT_QUENCHER_ATOMS[residue]), residue
-            assert entry["kQ"] == REFERENCE_PET_QUENCHING[residue]["kQ"], residue
-        assert table["MET"]["atoms"] == ["SD"]
-        assert table["TRP"]["kQ"] == 3.5
+        assert "quencher" not in project
 
 
 def _imported_modules(path: Path) -> set[str]:

@@ -4,26 +4,22 @@ stops being objects and becomes JSON.
 Modelled on ChiSurf's per-plugin RPC contracts (names, envelopes, a
 descriptor), because QuEst is one of its plugins and a
 host that can introspect every other plugin the same way is the point of
-`LAY-05`. Method names were already namespaced (`quest.simulate`, like
-`lightpath.simulate`); what was missing was a version, an error taxonomy, a
-machine-readable descriptor, and a statement of where serialization happens.
+`LAY-05`: a version, an error taxonomy, a machine-readable descriptor, and a
+statement of where serialization happens.
 
 # Errors carry a code, not just a sentence
 
-`fail("Simulation failed: ...")` gave a host nothing to branch on but the text
-of a message, so improving a message was a breaking change. Every failure now
+A host must be able to branch on more than the text of a message. Every failure
 carries a stable `error_code` from :data:`ERROR_CODES`, and the exception type
 that produced it. ChiSurf's `RemoteError` reads exactly these fields.
 
 # Serialization belongs to the transport, not to the handler
 
-`result_payload` used to run *inside* `simulate_handler`, so an in-process
-caller paid a numpy→list conversion it did not want — including the fitting loop
-`OBJ-02` chose as QuEst's primary consumer, which calls `simulate` thousands of
-times. The handlers return native objects; a transport that needs JSON calls
+An in-process caller — a fitting loop calls `simulate` thousands of times — must
+not pay for a numpy→list conversion. The handlers return native objects; a transport that needs JSON calls
 :func:`to_payload` at its boundary.
 
-That trade is real and worth naming: **the payload shape now depends on the
+That trade is real and worth naming: **the payload shape depends on the
 transport.** What keeps the two honest is
 `tests/test_contract.py`, which round-trips every method's native result through
 `to_payload` and validates it against the same schema `quest/manifest.json`

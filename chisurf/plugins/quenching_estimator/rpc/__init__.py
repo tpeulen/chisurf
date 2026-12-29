@@ -24,7 +24,6 @@ from chisurf.plugins.quenching_estimator.rpc.services import (
     METHODS,
     local_client,
     register_services,
-    result_payload,
     simulation_payload,
 )
 
@@ -35,7 +34,6 @@ __all__ = [
     "METHODS",
     "local_client",
     "register_services",
-    "result_payload",
     "simulation_payload",
     "PLUGIN_ID",
     "CONTRACT_VERSION",

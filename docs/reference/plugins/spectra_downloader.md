@@ -116,4 +116,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Manifest: {src}`chisurf/plugins/spectra_downloader/manifest.json`
 - UI spec: {src}`chisurf/plugins/spectra_downloader/gui/endpoint_auth.view.json`
 - UI spec: {src}`chisurf/plugins/spectra_downloader/gui/overview.view.json`
-- UI spec: {src}`chisurf/plugins/spectra_downloader/gui/spectra_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/spectra_downloader/gui/spectra.view.json`
