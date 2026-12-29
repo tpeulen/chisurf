@@ -30,35 +30,17 @@ pip = ">=26.0.1,<27"
 numpy = "*"
 pyyaml = "*"
 markdown = "*"
-# HDF5 is a BUILD dependency of tttrlib on every platform — `find_package(HDF5)`
-# in its CMake is not optional — and it used to arrive by accident, dragged in by
-# PyTables. Dropping PyTables took it out of the macOS environment with it, and
-# `build-tttrlib` has been unable to configure there ever since ("Could NOT find
-# HDF5"). It was declared for win-64 and linux-64 only, which is why the failure
-# looked platform-specific rather than like the missing dependency it is.
+# HDF5 is a BUILD dependency of tttrlib on every platform: `find_package(HDF5)`
+# in its CMake is not optional.
 hdf5 = "*"
-# click-didyoumean was dropped: chisurf.core.cli.support.DidYouMeanGroup is the
-# in-tree replacement. pytools was dropped: nothing imports it.
 click = "*"
 # Plugin-manifest and view-spec validation (chisurf.core.plugin.manifest,
 # chisurf.core.dataspec.schema): without it those validators report every
 # document valid, because their import fails.
 jsonschema = "*"
-# qtpy / pyqt were dropped (W9 S6): the window is the emtk shell and nothing imports Qt
-# (test/test_no_qt_imports.py).
-# pyqtgraph and chiplot were dropped: every plot is drawn with emtk.implot
-# (test/test_pyqtgraph_seam.py).
-# matplotlib was dropped: colour tables are emtk.colormaps, static figures
-# emtk.figure (PNG/SVG/PDF), formulas emtk.tex. It stays a test oracle
-# ([feature.test]) and the console's optional inline plotting uses it when the
-# user has it.
-# scikit-image was dropped: regionprops lives in chisurf.core.roi.props and
-# the five segmentation primitives the imaging tools used (gaussian,
-# threshold_otsu, clear_border, peak_local_max, watershed) in
-# chisurf.core.roi.segmentation.
-# imageio, tifffile and imagecodecs were dropped: data images are TIFF, through
-# tttrlib's bundled libtiff behind chisurf.plugins.core.formats.image. pillow is here for
-# pictures, not measurements: chimol's render export and the docs figure tooling.
+# Data images are TIFF, through tttrlib's bundled libtiff behind
+# chisurf.plugins.core.formats.image. pillow is here for pictures, not measurements:
+# chimol's render export and the docs figure tooling.
 pillow = "*"
 # chimol's requirements (its editable install takes none): the three codecs of the chunks
 # in a .chm.pto. The same in build_tools/build_installer.py (MODULE_REQUIREMENTS).
@@ -68,28 +50,9 @@ brotli-python = "*"
 # llama.cpp (the agent's on-device model server) is optional: see
 # [feature.agent.dependencies]. The agent works with any OpenAI-compatible
 # server without it.
-# deprecation was dropped: chisurf.core.support.decorators.deprecated replaces it.
-# pandas was dropped: chisurf.core.datastore (tttrlib.DataStore) is the
-# storage model everywhere in the tree now, and nothing shipped imports
-# pandas any more (PRD-82).
-# scipy was dropped: its numerics are IMP.bff's (optimisers, special
-# functions, distributions, ODEs) and tttrlib's (image, spatial, signal, MAT
-# files); nothing shipped imports it (okf/subsystems/scipy-retirement.md).
-# numba was dropped: nothing in chisurf, ndxplorer or quest imports
-# it (2026-10-05); kernels are vectorised NumPy, and compiled speed lives in
-# tttrlib (photons, curves) or IMP.bff (coordinates).
-# boost-cpp was dropped: nothing links it. The C++ that used to want Boost --
-# the burbulator library and the Cython extensions -- is retired, tttrlib
-# builds against the C++17 standard library instead, and no built extension
-# in the tree or in the local modules records a libboost load command.
-# ipython was dropped: the console is chinsole (chisurf.core.console), and
-# nothing shipped imports IPython. nbformat was dropped: the notebook editor
-# reads and writes .ipynb through chisurf/plugins/core/code_editor/ipynb.py,
-# byte-identical to nbformat's output (nbformat stays the test oracle).
-# pyopengl was dropped: only the deleted Qt molecular view imported it.
-# sqlalchemy was dropped: mmfdb imports it inside its postgres functions only and
-# raises "install mmfdb[postgres]" without it; the sqlite path never reaches it.
-# typing-extensions was dropped: nothing in the tree imports it.
+# Packages the tree replaced by its own code, with the module that does the work, are
+# listed in okf/workflows/build-and-env.md; test/test_no_retired_dependency_imports.py
+# keeps them out.
 # WebGPU: the graphics API emtk draws the ChiSurf window, the plugins and chimol
 # with, and the platform surface plumbing (native windows, offscreen rendering).
 # The conda-forge package is `wgpu-py` (PyPI's is `wgpu`, imported as `wgpu`
@@ -99,13 +62,10 @@ brotli-python = "*"
 # osx-arm64 (the first one pixi happened to report).
 wgpu-py = "*"
 rendercanvas = "*"
-# The window backend for chimol's Qt-free default. `rendercanvas` ships the
-# glfw backend but not the binding it needs, so without this the toolkit-free
-# run falls back to the offscreen canvas and renders every frame into a buffer
-# nobody can see. Deliberately NOT `rendercanvas.auto`, whose last fallback
-# imports PyQt5 -- on a machine with Qt installed "automatic" means Qt, which
-# is the outcome the Qt-free host exists to avoid. conda-forge spells the binding
-# `pyglfw` (PyPI: `glfw`); its `glfw` is the C library alone, `import glfw` fails with it.
+# The window backend. `rendercanvas` ships the glfw backend but not the binding it
+# needs: without this it falls back to the offscreen canvas and draws every frame into
+# a buffer nobody can see. conda-forge spells the binding `pyglfw` (PyPI: `glfw`); its
+# `glfw` is the C library alone, `import glfw` fails with it.
 pyglfw = "*"
 python-docx = "*"
 # ihm (python-ihm; import ihm) reads and writes the IHM/mmCIF dictionaries: the MMFDB importer and
@@ -113,11 +73,6 @@ python-docx = "*"
 # (chisurf.emtk.fit_pages.pages.fitinfo) and chimol's mmCIF reader. mmfdb is installed --no-deps, so nothing
 # else brought it in.
 ihm = "*"
-# scikit-learn and hdbscan were dropped: every estimator the tree reached for —
-# GMM, k-means, PCA/IncrementalPCA, StandardScaler and the surrogate's MLP —
-# now lives in chisurf.core.ml; HDBSCAN is the photon library's own
-# (tttrlib.hdbscan). See okf/subsystems/machine-learning.md.
-# pygments was dropped: nothing in the tree (or emtk, chimol, mmfdb) imports it.
 # Imported directly, so declared directly rather than left to arrive with
 # something else: the ZMQ transport, the AV quenching kernel, and the version
 # comparison in the startup shim.
@@ -127,9 +82,8 @@ packaging = "*"
 # msgpack-python (`msgpack` does not exist as a conda package).
 msgpack-python = ">=1.1.2"
 # Build tools for the editable module installs + the local tttrlib source build,
-# which run in this default env via `build-extensions`. Formerly a separate
-# top-level [build-dependencies] table (deprecated by pixi); numpy/python are
-# omitted here because they are already declared above.
+# which run in this default env via `build-extensions`. numpy and python are
+# declared above.
 cmake-build-extension = ">=0.6.1,<0.7"
 cmake = ">=3.31.8,<4"
 swig = ">=4.4.0,<5"
@@ -149,8 +103,7 @@ llvm-openmp = ">=22.1.3,<23"
 rmf = ">=1.7.0,<2"
 
 # PyPI-only runtime deps (no conda package exists). This block is the single home
-# for such deps — the former chisurf-env.yaml pip section is gone. (latexify-py
-# went with the Qt parse-model widget, its only importer.)
+# for such deps.
 [pypi-dependencies]
 # The UI toolkit: the ChiSurf window, every plugin, the node editor and chimol
 # draw with it, so it is not optional. Not on conda-forge;
@@ -221,12 +174,10 @@ pandas = "*"
 # Test-only: colormap parity tests compare emtk.colormaps against
 # matplotlib's tables. The shipped package imports it nowhere.
 matplotlib-base = "*"
-# Test-only: every parity test of the scipy retirement uses scipy as the
-# independent oracle. The shipped package imports it nowhere.
+# Test-only: scipy is the independent oracle of the numerics tests. The shipped package imports it nowhere.
 scipy = "*"
-# Test-only notebook execution (test/plugins/burst/test_mmfdb_example_notebooks.py):
-# nbconvert + ipykernel were dragged in by the `notebook` runtime dependency,
-# removed in 2026-08; the slow example-notebook test still needs them.
+# Test-only notebook execution (test/plugins/burst/test_mmfdb_example_notebooks.py),
+# with ipykernel below.
 nbconvert = "*"
 # Oracle of chisurf/plugins/core/code_editor/test/test_ipynb.py.
 nbformat = "*"
@@ -264,9 +215,8 @@ myst-parser = "*"
 docs-plugins = { cmd = "python build_tools/docs/generate_plugin_docs.py" }
 docs-specs = { cmd = "python build_tools/docs/generate_spec_rst.py" }
 docs-screenshots = { cmd = "python docs/guides/make_screenshots.py" }
-# docs-manual is retired: the docs/manual/ RST worked-examples are now hand-
-# maintained (folded into the Guides section), no longer regenerated from the
-# manual.docx. The task is kept for one-off re-imports but is NOT a docs-html dep.
+# docs-manual extracts text and figures of docs/_old_manual/manual.docx once more. The
+# pages in docs/manual/ are edited by hand, so docs-html does not run it.
 docs-manual = { cmd = "python build_tools/docs/convert_manual.py" }
 docs-clean = { cmd = "rm -rf docs/_build" }
 # The Literature page is generated from docs/references/bibliography.yaml, which

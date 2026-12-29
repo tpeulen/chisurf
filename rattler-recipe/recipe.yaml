@@ -75,15 +75,9 @@ build:
       # END_ENTRY_POINTS
 
 requirements:
-  # No `build:` section: nothing here is compiled. The C/C++ compilers, cmake,
-  # ninja, make, cython, pythran, swig, pybind11, eigen, boost-cpp, doxygen and
-  # hdf5 that used to sit here were the toolchain of the burbulator C++ library
-  # and the Cython extensions, all retired -- there is no `.pyx`, no `.i` and no
-  # `Extension` left in the tree, and `pip install .` links nothing. They were
-  # kept alive only by rattler-recipe/build.sh, which had not run since the
-  # inline `script:` above replaced it. Whatever still needs a toolchain builds
-  # elsewhere: tttrlib in build_tools/build_tttrlib.py, the local
-  # modules in build_tools/build_installer.py.
+  # No `build:` section: nothing here is compiled. What needs a toolchain builds
+  # elsewhere: tttrlib in build_tools/build_tttrlib.py, the local modules in
+  # build_tools/build_installer.py.
   host:
     - python 3.12.*
     # git backs the version fallback in chisurf/core/info.py when the build runs
@@ -114,18 +108,10 @@ requirements:
     # the C lib); it backs the MMFDB payload codec / JSON-RPC service.
     - msgpack-python >=1.1.2
     - markdown
-    # click-didyoumean removed: chisurf.core.cli.support.DidYouMeanGroup is the
-    # in-tree replacement (a difflib call over the group's own command names).
     - click
     # Validates plugin manifests and view specs (chisurf.core.plugin.manifest,
-    # chisurf.core.dataspec.schema). It was retired as unused and came back with
-    # those validators; undeclared, they reported every document valid because
-    # the import failed.
+    # chisurf.core.dataspec.schema): without it they report every document valid.
     - jsonschema
-    # pytools and msgpack-numpy removed: nothing in the tree (or in MMFDB)
-    # imports them. tqdm removed: chisurf.core.runtime.progress draws the two
-    # terminal progress bars the tree needs.
-    # qtpy / pyqt removed: the window is the emtk shell and nothing imports Qt.
     # WebGPU, which emtk draws with: wgpu is the graphics API, rendercanvas the
     # per-platform surface, pyglfw the native window backend.
     # conda-forge spells them wgpu-py and pyglfw; PyPI spells them wgpu and glfw,
@@ -134,42 +120,14 @@ requirements:
     - wgpu-py
     - rendercanvas
     - pyglfw
-    # pyqtgraph and chiplot removed: every plot is drawn with emtk.implot.
-    # matplotlib removed: emtk.colormaps / emtk.figure / emtk.tex replace it.
-    # scikit-image was dropped: regionprops lives in chisurf.core.roi.props and
-    # the five segmentation primitives the imaging tools used (gaussian,
-    # threshold_otsu, clear_border, peak_local_max, watershed) in
-    # chisurf.core.roi.segmentation.
-    # deprecation removed: chisurf.core.support.decorators.deprecated is the in-tree
-    # replacement for the decorator, warning classes and docstring note.
-    # pandas removed: chisurf.core.datastore (tttrlib.DataStore) is the
-    # storage model everywhere in the tree, and nothing shipped imports
-    # pandas any more (PRD-82). Solved-closure delta: 256 -> 255 packages.
-    # scipy removed: IMP.bff and tttrlib carry the numerics chisurf used it for.
-    # boost-cpp removed: it was a build-time C++ library that outlived the build
-    # it belonged to. Nothing in the tree or in the local modules links libboost
-    # -- tttrlib builds against the C++17 standard library -- so shipping it in
-    # `run:` installed a compiler dependency into every user's environment.
-    # ipython and nbformat removed: the console is chinsole, and .ipynb files
-    # are read and written by code_editor/ipynb.py.
-    # guidata/guiqwt removed: guiqwt's users (global_tcspc, surfaceplot) were
-    # ported to emtk, and guidata's DataFrameEditor was replaced by the
-    # in-tree chitable widget family. No third-party GUI toolkit remains.
+    # Packages the tree replaced by its own code are listed in
+    # okf/workflows/build-and-env.md.
     - python-docx
     - ihm
-    # scikit-learn and hdbscan removed: chisurf.core.ml holds every estimator
-    # the tree reaches for (GMM, k-means, PCA, StandardScaler, MLPRegressor);
-    # HDBSCAN is the photon library's (tttrlib.hdbscan).
     - ${{ "libcxx" if osx }}
     - micromamba
     # llama.cpp is optional (the agent's on-device model server): see
-    # run_constraints. pygments removed: nothing imports it.
-    # Imported by the application but previously left to arrive transitively --
-    # true only by luck, and a packaged install is where that luck runs out.
-    # sqlalchemy removed: mmfdb's sql_backend imports it inside its postgres
-    # functions only and raises "install mmfdb[postgres]" without it; chisurf's
-    # sqlite path never reaches it. PyOpenGL removed with the Qt molecular view.
-    # the rest were already in the closure.
+    # run_constraints.
     - pyzmq >=25.0          # the ZMQ/JSON-RPC client and server
     - packaging             # version comparisons in the startup shim
     - pillow                # PNG/JPEG/RGB-TIFF reader; TIFF stacks go through
@@ -184,9 +142,7 @@ requirements:
 # import pulls nothing outside `run:` (no tttrlib, no mmfdb), so it fails
 # exactly when a run dependency has been forgotten.
 #
-# There used to be a second test, `chisurf --version`, which would have opened the
-# window and blocked the build forever (the Qt entry point ignored its argv). The
-# emtk entry point now answers `--help` without opening a window. Anything added
+# `chisurf --help` answers without opening a window. Anything added
 # here must be headless and must terminate.
 tests:
   # No `pip check` here: emtk, imp-bff and mmfdb are not conda packages, the installer adds
