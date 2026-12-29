@@ -190,7 +190,6 @@
           "type": "choice",
           "label": "Template fit",
           "attr": "selected_fit_name",
-          "width": 420,
           "options_source": "fit_names",
           "description": "The pre-optimised fit whose parameters seed every run."
         },

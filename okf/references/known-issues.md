@@ -4106,7 +4106,7 @@ Found by `test_emtk_plugin_real_use[lang_de-*|lang_fr-*]`:
 * A caption padded to a shared label column (`chisurf/plugins/emtk_layout.py::LabelColumn`, used by 19 tools) was
   in no catalogue, so every padded caption drew English ("Regularization" in `irf_estimator`). Fixed in emtk
   `571952a` (`view_form._tr_label` keeps the padding and translates the words), and `LabelColumn` now measures the
-  translated captions. Guard: `test/native_emtk/test_padded_captions_translated.py`.
+  translated captions. Guard: `test/native_emtk/test_captions_translated.py`.
 * Layouts measured the English source and drew the translation, so "Suivant" was clipped at the anisotropy wizard's
   right edge. The same pattern was in `tttr_count_rate_analysis`, `user_editor`, `mmfdb_admin` and `fcs_correlator`
   (`_same_line_if_fits`). All five are fixed. Guard: `test/test_measured_text_is_translated.py`.
