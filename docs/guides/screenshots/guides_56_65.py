@@ -294,6 +294,7 @@ def _grab_65_record_devices(out=None):
         app = RecordApp(model)
         try:
             ui = Driver(app, size)
+            model.disconnect_instrument_simulator()  # the program starts with the simulated setup
             model.source_kind, model.device_index = "device", mh.key
             model.advanced = True  # the settings form sits behind Advanced
             ui.draw(2)

@@ -28,7 +28,7 @@ sys.path.insert(0, str(HERE))
 
 from emtk_shot import FIG  # noqa: E402
 
-SIZE = (1000, 470)
+SIZE = (1000, 560)
 
 
 def legacy_export_figures() -> None:

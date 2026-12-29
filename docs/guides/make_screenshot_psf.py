@@ -35,7 +35,7 @@ def _grab_psf_calculator():
 
     driver = Driver(app, (1400, 860))
     driver.frame(2)
-    wait(driver, lambda: not app.busy and m.volume is not None)
+    wait(driver, lambda: not app.busy and m.volume is not None, timeout=900)
     render(app, "psf_calculator.png", driver=driver)
     return app
 

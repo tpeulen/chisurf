@@ -20,8 +20,11 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 FIG = REPO / "docs" / "guides" / "figures"
-if str(REPO) not in sys.path:
-    sys.path.insert(0, str(REPO))
+for _path in (str(REPO), str(pathlib.Path(__file__).resolve().parent)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
 
 
 class Shell:

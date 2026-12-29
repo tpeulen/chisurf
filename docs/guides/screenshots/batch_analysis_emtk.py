@@ -23,7 +23,10 @@ os.environ["MMFDB_DATABASE_PATH"] = str(tmp / "m" / "db.sqlite")
 (tmp / "s").mkdir()
 (tmp / "m").mkdir()
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 os.chdir(REPO)
+
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
 
 import numpy as np  # noqa: E402
 from emtk.testing import RecordingPainter  # noqa: E402

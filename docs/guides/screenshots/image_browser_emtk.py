@@ -21,7 +21,7 @@ for entry in (REPO, REPO / "docs" / "guides"):
         sys.path.insert(0, str(entry))
 
 from emtk.testing import Driver as ShotDriver  # noqa: E402
-from screenshots.emtk_shot import FIG  # noqa: E402
+from screenshots.emtk_shot import FIG, hand_over  # noqa: E402
 
 SIZE = (1200, 800)
 DATA = REPO / "test" / "data" / "clsm"
@@ -87,7 +87,7 @@ def main() -> None:
     app = make_app()
     drv = Driver(app, SIZE)
     app.model.apply_setup_settings(ChannelDefinition(SETUP).get_settings())
-    drv.drop(str(work))
+    hand_over(app, "tttr_image_browser", work / "Leica_SP8.ptu", work / "sub" / "Leica_SP5.ptu")
     _settle(drv, app)
     x, y, w, h = drv.text_rect("Leica_SP8.ptu")
     drv.hover(x + w / 2, y + h / 2)

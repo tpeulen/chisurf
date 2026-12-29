@@ -119,7 +119,7 @@ def _grab_burst_selection_guides():
     """Guides 29, 33, 35: Burst Selection (emtk app) on the ten sm-DNA SPC-130 files (29 and 35 pool all ten)."""
     from emtk.testing import Driver
 
-    from emtk_shot import app_from, render, wait
+    from emtk_shot import app_from, hand_over, render, wait
 
     data = _sm_dna_copy()
     folder = data.parent / "spc"
@@ -141,7 +141,7 @@ def _grab_burst_selection_guides():
     )
     driver = Driver(app, (1400, 860))
     driver.frame(3)
-    app.model.add_paths(sorted(folder.glob("*.spc")))
+    hand_over(app, "burst_selection", *sorted(folder.glob("*.spc")))
     app.model.select_file(0)
     assert app.run(force=True), app.model.status_text
     wait(driver, lambda: not app.job.busy, timeout=400)

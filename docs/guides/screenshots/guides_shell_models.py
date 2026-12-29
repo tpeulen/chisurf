@@ -173,7 +173,11 @@ def _grab_pda() -> None:
 
     shell = _shell()
     ensure_experiments_registered()
-    reader = next(r for r in chisurf.experiment["PDA"].readers if str(r.name) == "PTU/HT3/SPC")
+    from chisurf.core.experiments.pda2c import Pda2cReader
+
+    # the reader of the PDA histograms tool, which makes such a dataset from photons
+    reader = Pda2cReader(channels=[[0], [1]], record_provenance=False)
+    reader.experiment = chisurf.experiment["PDA"]
     curve = _pda_curve()
     curve.experiment = reader.experiment
     curve.setup = reader

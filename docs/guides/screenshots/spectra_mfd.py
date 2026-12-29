@@ -3,6 +3,9 @@ import os, sys, pathlib, tempfile
 # Scratch settings, set before chisurf reads them: a capture never touches the user's preferences.
 os.environ.setdefault("CHISURF_SETTINGS_DIR", tempfile.mkdtemp(prefix="chisurf_grab_settings_"))
 import chisurf.core.settings  # noqa
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
 S = pathlib.Path(__import__("tempfile").mkdtemp(prefix="chisurf_grab_"))
 FIG = pathlib.Path(__file__).resolve().parents[1] / "figures"
 BURST = "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/burstwise_All 0.1000#15"

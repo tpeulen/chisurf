@@ -14,6 +14,9 @@ from __future__ import annotations
 import pathlib
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
+
 #: ndX's checkout, put on the path when ndX is not installed.
 NDX = pathlib.Path(__file__).resolve().parents[3] / "modules" / "ndxplorer"
 

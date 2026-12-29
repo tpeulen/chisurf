@@ -22,12 +22,16 @@ import json
 import os
 import pathlib
 import shutil
+import sys
 import tempfile
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 
 import chisurf.core.settings  # noqa: E402,F401
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
 
 FIG = pathlib.Path(__file__).resolve().parents[1] / "figures"
 if "SHOTS_FIG" in os.environ:
@@ -75,7 +79,7 @@ def _grab_13_burst_selection(work: pathlib.Path | None = None, grab: bool = True
     """Burst Selection (emtk app) on the ten SPC-132 dsDNA files, searched; returns the burst folder."""
     from emtk.testing import Driver
 
-    from emtk_shot import app_from, render, wait
+    from emtk_shot import app_from, hand_over, render, wait
 
     _bh_setup()
     work = work or _sm_dna_copy()
@@ -83,7 +87,7 @@ def _grab_13_burst_selection(work: pathlib.Path | None = None, grab: bool = True
     app.apply_setup({}, _BH_SETUP)  # the setup _bh_setup() just stored
     driver = Driver(app, (1600, 1000))
     driver.frame(3)
-    app.model.add_paths(sorted(work.glob("m00*.spc")))
+    hand_over(app, "burst_selection", *sorted(work.glob("m00*.spc")))
     app.model.select_file(0)
     assert app.run(force=True), app.model.status_text
     wait(driver, lambda: not app.job.busy, timeout=400)
@@ -201,7 +205,7 @@ def _grab_12_tttr_to_pto() -> None:
     """TTTR <-> .pto (native app): three split SPC files packed into one .pto, then unpacked."""
     from emtk.testing import Driver
 
-    from emtk_shot import app_from, wait
+    from emtk_shot import app_from, hand_over, wait
 
     work = pathlib.Path(tempfile.mkdtemp(prefix="pto_"))
     for i in range(3):
@@ -214,9 +218,9 @@ def _grab_12_tttr_to_pto() -> None:
         app.poll()
         return not app.job.running and not app.pending
 
-    app.files_dropped([str(work / f"m00{i}.spc") for i in range(3)])
+    hand_over(app, "tttr_to_pto", *(work / f"m00{i}.spc" for i in range(3)))
     wait(driver, idle)
-    app.files_dropped([str(work / "m000.pto")])
+    hand_over(app, "tttr_to_pto", work / "m000.pto")
     wait(driver, idle)
     driver.hover((12.0, 408.0))
     driver.frame(2)

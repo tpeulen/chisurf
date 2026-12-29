@@ -25,7 +25,10 @@ os.environ["MMFDB_DATABASE_PATH"] = str(tmp / "m" / "db.sqlite")
 sample = tmp / "BH_SPC132.spc"
 shutil.copy(REPO / "test" / "data" / "tttr" / "BH" / "132" / "BH_SPC132.spc", sample)
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 os.chdir(REPO)
+
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
 
 from emtk.testing import RecordingPainter  # noqa: E402
 
@@ -43,6 +46,19 @@ SETUP = {
     },
     "tttr_reading": {"file_type": "SPC-130", "macro_time_resolution": 13.5, "micro_time_resolution": 3.3, "micro_time_binning": 1},
 }
+#: What the page of guide 87 shows: every table with rows of its own (the caption lists them).
+PAGE_SETUP = {
+    "windows": {"all": [0, 4095], "prompt": [700, 2000]},
+    "detectors": {
+        "G|G": {"chs": [0, 1], "micro_time_ranges": [[0, 4095]], "g_factor": 1.0, "l1": 0.05, "l2": 0.02},
+        "R|G": {"chs": [8, 9], "micro_time_ranges": [[100, 4095]], "g_factor": 1.2, "l1": 0.03, "l2": 0.01},
+    },
+    "tttr_reading": dict(SETUP["tttr_reading"]),
+    "apply_lut": True,
+    "channel_luts": {"0": [float(i) for i in range(4096)]},
+    "channel_lut_sources": {"0": "identity.lut"},
+    "channel_shifts": {"1": 2},
+}
 
 
 def shot(app, name, size):
@@ -53,12 +69,13 @@ def shot(app, name, size):
     print("wrote", name)
 
 
-app = make_app(settings=SETUP, file_path=str(tmp / "setups.json"))
+app = make_app(settings=PAGE_SETUP, file_path=str(tmp / "setups.json"))
 driver.settle(app, (1200, 800))
 driver.populate(app, sample)
-shot(app, "channel_definition_page.png", (1000, 640))
+app.page.open_sections.update(reading=True, windows=True, detectors=True, lut=True)
+shot(app, "channel_definition_page.png", (1100, 800))
 app.page.preview_window.show()
-shot(app, "channel_definition_plot.png", (1000, 640))
+shot(app, "channel_definition_plot.png", (1100, 800))
 app.page.preview_window.hide()
 app.close()
 

@@ -30,10 +30,10 @@ def _app():
 def grab_fit24() -> None:
     """Fit24 on m000.bur of the BH SPC-132 sample (green = routing 0/8), after Auto IRF/background."""
     from emtk.testing import Driver
-    from emtk_shot import render, wait
-    from guides_15_25 import _BH_DETECTORS, _sm_dna_copy
+    from emtk_shot import hand_over, render, wait
+    from guides_15_25 import _BH_DETECTORS, _pto_from_bur, _sm_dna_copy
 
-    _work, folder = _sm_dna_copy()
+    work, folder = _sm_dna_copy()
     app = _app()
     definition = {
         "detectors": {
@@ -46,7 +46,9 @@ def grab_fit24() -> None:
     app.model.set_setup(definition)
     driver = Driver(app, SIZE)
     driver.frame(3)
-    assert app.model.add_files([folder / "bi4_bur" / "m000.bur"])
+    hand_over(app, "burst_mle_analysis", _pto_from_bur(work, folder / "bi4_bur" / "m000.bur"))
+    wait(driver, lambda: not app.job.busy)
+    assert app.model.n_bursts, app.model.status_text
     app.model.current_detector = "green"
     driver.frame(3)
     app.auto_extract()

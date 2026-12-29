@@ -16,7 +16,7 @@ import tempfile
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from emtk_shot import FIG  # noqa: E402
+from emtk_shot import FIG, park  # noqa: E402
 
 
 def main() -> None:
@@ -48,9 +48,8 @@ def main() -> None:
         time.sleep(0.02)
         driver.frame()
     driver.frame(4)
-    driver.click((354, 602))  # the "Förster radius" result tab
-    driver.frame(4)
-    driver.frame(3)
+    driver.click("Förster radius")  # the result tab
+    park(driver)
     driver.screenshot(FIG / "104_lightpath_simulator.png")
     print("wrote 104_lightpath_simulator.png")
     app.close()

@@ -19,6 +19,7 @@ os.environ.setdefault("CHISURF_SETTINGS_DIR", tempfile.mkdtemp(prefix="chisurf_p
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import numpy as np  # noqa: E402
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 FIG = REPO / "docs" / "guides" / "figures"
@@ -99,21 +100,8 @@ def _grab_hydropro() -> None:
     full = FIG / "_hydropro_full.png"
     image = Image.open(full).convert("RGB")
     full.unlink()
-
-    def title_bar(row: int) -> bool:
-        red, _green, blue = image.getpixel((800, row))
-        return blue > red + 40 and blue > 90
-
-    # The dialog moves with the layout of the window: its lower edge comes from the place of its
-    # buttons, its upper edge is the blue title bar above them.
-    _x, y, _w, h = driver.rect("Close")
-    top = int(y)
-    while top > 0 and not title_bar(top):
-        top -= 1
-    while top > 0 and title_bar(top - 1):
-        top -= 1
-    assert top > 0, "no title bar above the buttons of the dialog"
-    image.crop((326, top - 5, 874, int(y + h) + 12)).save(FIG / "hydropro_exe_dialog.png")
+    x, y, w, h = app.prompt_window.box  # where the dialog was drawn, with its title bar
+    image.crop((int(x), int(y), int(x + w) + 1, int(y + h) + 1)).save(FIG / "hydropro_exe_dialog.png")
     print("wrote hydropro_exe_dialog.png", flush=True)
     _close(app)
 

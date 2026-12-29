@@ -16,6 +16,8 @@ OUT = sys.argv[3] if len(sys.argv) > 3 else "."
 
 def main():
     os.environ["CHISURF_SETTINGS_DIR"] = sys.argv[1]
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import program_window  # noqa: F401  (fonts, theme and painters of the program's window)
     from emtk import testing
     from emtk.testing import Driver
     from chisurf.plugins.burst.burst_analysis.gui.native import make_app, receive_photons

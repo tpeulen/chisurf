@@ -12,6 +12,8 @@ import io
 import pathlib
 import time
 
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
+
 #: Where the manual's figures live.
 OUT = pathlib.Path(__file__).resolve().parents[2] / "manual" / "figures"
 

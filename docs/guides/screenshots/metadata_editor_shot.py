@@ -35,7 +35,7 @@ FLRCIF_RECORD = {
     "solvent_phase": "aqueous",
     "labeling_efficiency": "0.92",
     "donor_only_fraction": "0.18",
-    "operator": "TP",
+    "operator": "demo",
     "sample_id": "T4L-S44pAcF-I150C",
 }
 
@@ -52,7 +52,7 @@ def flrcif_file(folder: pathlib.Path) -> None:
     app.pick_schema("flrCIF")
     app.path = path
     app.editor.open(app._schema(), app._read(path))
-    driver = RealisticDriver(app, (900, 480), real_painter=True)
+    driver = RealisticDriver(app, (900, 620), real_painter=True)
     driver.frame(4)
     driver.screenshot(FIG / "113_metadata_editor_flrcif.png")
     print("wrote 113_metadata_editor_flrcif.png", flush=True)

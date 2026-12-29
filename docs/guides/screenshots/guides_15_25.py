@@ -20,6 +20,9 @@ import numpy as np  # noqa: E402
 
 import chisurf.core.settings  # noqa: E402,F401
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
+
 FIG = pathlib.Path(__file__).resolve().parents[1] / "figures"
 _SPC_FILE = pathlib.Path("test") / "data" / "tttr" / "BH" / "132" / "BH_SPC132.spc"
 
@@ -92,7 +95,7 @@ def _grab_15_background():
     import json
 
     from emtk.testing import Driver
-    from screenshots.emtk_shot import app_from, wait
+    from screenshots.emtk_shot import app_from, hand_over, wait
 
     work = pathlib.Path(tempfile.mkdtemp())
     spc = work / _SPC_FILE.name
@@ -101,7 +104,7 @@ def _grab_15_background():
     driver = Driver(app, (1280, 820))
     driver.frame(2)
     assert app.controller.apply_detectors(json.dumps(_BH_DETECTORS)), app.controller.status
-    app.controller.add_files([spc])
+    hand_over(app, "burst_background", spc)
     driver.frame(2)
     app.controller.run()
     wait(driver, lambda: (app.controller.poll(), not app.controller.running)[1], timeout=600)
@@ -284,6 +287,20 @@ def _sm_dna_copy():
     return work, sorted(work.glob("burstwise_All*"))[0]
 
 
+def _pto_from_bur(work: pathlib.Path, bur: pathlib.Path) -> pathlib.Path:
+    """The measurement container of *bur*: its photons with the burst table as one run.
+
+    Burst MLE reads runs of containers; a burst folder of the old program goes through
+    *File, Data, Legacy Export* first, which does the same.
+    """
+    from chisurf.plugins.burst.burst_selection.api.io import write_container
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+
+    raw = work / f"{bur.stem}.spc"
+    write_container(raw, read_bur_file(bur), parameters={"run": 1}, run="All 0.1000#15")
+    return raw.with_suffix(".pto")
+
+
 def _grab_19_h2mm():
     """H2MM on the BH SPC-132 smFRET burst folder: a real 1-3 state scan."""
     from emtk.testing import Driver
@@ -322,7 +339,7 @@ def _grab_21_burst_mle():
     in-repo sample with its own channel map (green = routing 0/8, red = 1/9 per the folder's burst-analysis handoff).
     """
     from emtk.testing import Driver
-    from emtk_shot import app_from, render, wait
+    from emtk_shot import app_from, hand_over, render, wait
 
     work, folder = _sm_dna_copy()
     app = app_from("burst_mle_analysis")
@@ -337,7 +354,9 @@ def _grab_21_burst_mle():
     app.model.set_setup(definition)
     driver = Driver(app, (1400, 900))
     driver.frame(3)
-    assert app.model.add_files([folder / "bi4_bur" / "m000.bur"])
+    hand_over(app, "burst_mle_analysis", _pto_from_bur(work, folder / "bi4_bur" / "m000.bur"))
+    wait(driver, lambda: not app.job.busy)
+    assert app.model.n_bursts, app.model.status_text
     app.model.current_detector = "green"
     driver.frame(3)
     app.auto_extract()

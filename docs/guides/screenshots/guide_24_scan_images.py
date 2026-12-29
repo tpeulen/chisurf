@@ -27,12 +27,14 @@ sys.path.insert(0, str(REPO))
 
 
 def _built(preset: str, path: str, channels: str):
-    from emtk_shot import app_from
+    from emtk.testing import Driver
+    from emtk_shot import app_from, hand_over, wait
 
     app = app_from("clsm")
     m = app.model
     m.apply_preset(preset)
-    m.load_file(str((REPO / path).resolve()))
+    hand_over(app, "clsm", (REPO / path).resolve())
+    wait(Driver(app, (1400, 860)), lambda: not app.job.busy, timeout=300)
     m.setup.channels_text = channels
     m.add_clsm()
     m.add_representation()
