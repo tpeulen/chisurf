@@ -64,7 +64,7 @@ def test_a_curve_unticked_in_the_table_is_hidden(lineplot):
     rows = lineplot.settings.curve_rows()
     assert rows and all(row["shown"] for row in rows)
     lineplot.settings.curve_edited(rows[0], "shown", False)
-    assert not lineplot.settings.getCheckState(rows[0]["name"])
+    assert not lineplot.settings.curve_shown(rows[0]["name"])
     assert lineplot.settings.get_state()["curve_visibility"][rows[0]["name"]] is False
 
 

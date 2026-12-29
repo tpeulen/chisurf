@@ -2,8 +2,8 @@
 
 Everything inside a fit window -- the plot pages, their tabs and dock regions,
 the data table, the report, the Code face -- is drawn by emtk on a single
-surface. The emtk shell hosts it as a dock window (:mod:`chisurf.emtk.fit_window`);
-the emtk shell docks it in its Workspace.
+surface. The emtk shell hosts it as a dock window (:mod:`chisurf.emtk.fit_window`)
+in its Workspace.
 
 The surface is :class:`FitWindowSurface`, an :class:`emtk.app.ImApp`. Its pages
 are windows of an :class:`emtk.docking.DockManager`: tabs in one region by
@@ -28,8 +28,6 @@ logger = logging.getLogger(__name__)
 
 #: The surface's background, the dark chrome every emtk tool shares.
 BACKGROUND = (30, 32, 38)
-#: ``get_layout_state()["type"]``: the dock layout of this surface.
-LAYOUT_TYPE = "emtk_fit_window"
 
 
 @dataclass
@@ -68,12 +66,11 @@ def _surface_class():
     from emtk.docking import DockManager, Region
 
     class _FitWindowSurface(ImApp, FitWindowSurface):
-        def __init__(self, on_current_changed=None, on_layout_changed=None) -> None:
+        def __init__(self, on_current_changed=None) -> None:
             self.pages: list[_Page] = []
             self.current = -1
             self._selected: dict[str, Any] = {}
             self.on_current_changed = on_current_changed
-            self.on_layout_changed = on_layout_changed
             self.docks = DockManager(
                 Region("center", keep=True),
                 on_change=self._docks_changed,
@@ -85,7 +82,6 @@ def _surface_class():
             self._menu_panel = None
             #: ``(kind, plot, FileDialog, DialogWindow)`` while an export asks where to write.
             self._export: tuple | None = None
-            self._suppress_layout_signal = False
             super().__init__(gui=self._render, continuous=False)
 
         # -- pages ------------------------------------------------------ #
@@ -106,13 +102,6 @@ def _surface_class():
                 self.docks.focus(page.key)
             self._selected = dict(self.docks.selected)
             return index
-
-        def set_title(self, index: int, title: str) -> None:
-            page = self.pages[index]
-            page.title = str(title)
-            window = self.docks.window(page.key)
-            if window is not None:
-                window.title = page.title
 
         def set_current(self, index: int, *, notify: bool = True) -> None:
             if not 0 <= index < len(self.pages):
@@ -145,8 +134,6 @@ def _surface_class():
                     self.current = index
                     if self.on_current_changed is not None:
                         self.on_current_changed(index)
-            if not self._suppress_layout_signal and self.on_layout_changed is not None:
-                self.on_layout_changed()
 
         # -- drawing ------------------------------------------------------ #
         def page_body(self, index: int):

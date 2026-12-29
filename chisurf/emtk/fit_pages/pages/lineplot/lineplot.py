@@ -94,8 +94,7 @@ class LinePlotSettings:
     Drawn from ``lineplot_settings.view.json``; what the spec cannot say -- the
     parameters of the selected reference transform, which change with the mode
     -- is the ``reference_parameters`` custom section (:meth:`draw_reference_parameters`).
-    The attribute names the drawing code reads (``data_logy``, ``xmin`` as
-    ``None`` while unticked, ``getCheckState``) are kept.
+    A limit (``xmin``, ``ymax``, ...) reads ``None`` while its box is not ticked.
     """
 
     @property
@@ -267,7 +266,7 @@ class LinePlotSettings:
     def ymax(self, v: float) -> None:
         self.ymax_value = float(v)
 
-    def getCheckState(self, name: str) -> bool:  # noqa: N802 - the drawing code's spelling
+    def curve_shown(self, name: str) -> bool:
         """Whether the curve *name* is drawn."""
         return bool(self.curve_visibility.get(name, True))
 
@@ -1425,7 +1424,7 @@ class LinePlot(plotbase.Plot):
             else:
                 x_plot, y_plot = x, y
             line.set_data(x_plot, y_plot)
-            line.visible = bool(self.settings.getCheckState(curve_key))
+            line.visible = bool(self.settings.curve_shown(curve_key))
 
     def _plot_group_curves(self, fit, data_log_x, data_log_y, director, x_shift, y_shift):
         """Plot curves for all fits in the group with highlighting"""
@@ -1525,7 +1524,7 @@ class LinePlot(plotbase.Plot):
             alpha = appearance.fit_opacity(fit_index == current_fit_index)
             line.opacity = alpha
             line.set_data(x_plot, y_plot)
-            line.visible = bool(self.settings.getCheckState(curve_key))
+            line.visible = bool(self.settings.curve_shown(curve_key))
 
         # The single-fit lines are not drawn in group mode.
         for curve_key in fit.get_curves():
