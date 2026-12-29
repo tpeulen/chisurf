@@ -48,10 +48,10 @@ sections after the table translate from the notation of other authors.
 | $r(t)$ | anisotropy decay | 1 | |
 | $r_0$, $r_\infty$ | fundamental and residual anisotropy | 1 | `r0` |
 | $\rho_i$ | rotational correlation time | ns | `ρ_i` |
-| $b_i$ | anisotropy amplitude of rotation $i$ | 1 | `b_i` |
+| $b_i$ | fraction of rotation $i$; its amplitude is $\beta_i = r_0 b_i$ | 1 | `b_i` |
 | $G$ | G-factor | 1 | `g` |
 | $l_1$, $l_2$ | mixing of the polarizations by the objective | 1 | `l1`, `l2` |
-| VV, VH | decays polarized parallel and perpendicular to the excitation | | `vv`, `vh` |
+| VV, VH | decays of the emission polarized parallel (VV) and perpendicular (VH) to the excitation | | *VV (parallel)*, *VH (perpendicular)* of **Polarization** |
 | **FRET** | | | |
 | $E$ | FRET efficiency | 1 | `E_FRET`, `E` |
 | $R_{DA}$ | distance between donor and acceptor | Å | `R_DA,i` |
@@ -116,7 +116,7 @@ times in microseconds and focus sizes in micrometres
 | Fluorescence lifetime | $\tau$ | `t…`, `tau` | — |
 | Radiative rate | $\Gamma$ | — | $k_r$, $k_f$ |
 | Non-radiative rate (sum) | $k_{nr}$ | — | $k_{ic}+k_{isc}+\dots$ |
-| Quantum yield | $Q$, donor $Q_D$ | — | $\Phi$, $\Phi_F$, $\phi$ |
+| Quantum yield | $Q$, donor $Q_D$ | `Phi_D`, `Phi_A` (Accurate FRET) | $\Phi$, $\Phi_F$, $\phi$ |
 | Natural (radiative) lifetime | $\tau_n$ | — | $\tau_r$, $\tau_0$ |
 | Decay amplitude of species $i$ | $a_i$ | `x…` | $\alpha_i$, $A_i$, $B_i$ |
 | Species fraction | $x_i = a_i/\sum_j a_j$ | `x…` | $\alpha_i$ (normalized) |
@@ -139,7 +139,7 @@ second explicitly.
 | Fundamental anisotropy | $r_0$ | `r0` | $r(0)$, $A_0$ |
 | Residual anisotropy | $r_\infty$ | `rinf` | $r_\text{res}$, $r_\infty$ |
 | Rotational correlation time | $\rho$ | `rho` | $\theta$, $\phi$, $\tau_r$, $\tau_c$ |
-| Anisotropy amplitude of term $i$ | $\beta_i$ | `b` | $r_{0,i}$, $A_i$ |
+| Anisotropy amplitude of term $i$ | $\beta_i = r_0 b_i$ | `b_i` is the fraction $b_i$ | $r_{0,i}$, $A_i$ |
 | G-factor | $G$ | `g` | $G$, or its reciprocal — check which |
 | Channel mixing | $l_1, l_2$ | `l1`, `l2` | $\ell_1,\ell_2$ |
 
@@ -253,11 +253,10 @@ differ by roughly six orders of magnitude and are easy to conflate by name
 alone.
 
 **Lengths are all ångström.** Structures, Förster radii, fitted distances and
-distance distributions alike. Coordinates were once held in nanometres
-internally, which meant a distance computed from coordinates and a distance
-fitted from a decay could differ by a factor of ten with nothing to warn you;
-they no longer do. Every structure format ChiSurf reads (PDB, mmCIF, DCD) is
-already ångström, so nothing is rescaled on the way in.
+distance distributions alike, so a distance computed from coordinates and a
+distance fitted from a decay compare directly. Every structure format ChiSurf
+reads (PDB, mmCIF, DCD) is already ångström, so nothing is rescaled on the way
+in.
 
 ChiSurf uses per-molecule (Boltzmann) rather than molar (gas-constant) forms of
 thermodynamic relations.
@@ -280,8 +279,8 @@ integral is defined on one of them ({ref}`fundamentals-absorption-emission`).
 
 A ChiSurf photon container (`.pto`) records the unit of every column beside the
 column itself, so a table read back says what its numbers are without relying on
-the column name. Names like `Duration (ms)` are still written for people and for
-older tools, but they are no longer the only record.
+the column name. Names like `Duration (ms)` are written for people and for
+other tools; the unit is recorded beside them.
 
 ## See also
 
