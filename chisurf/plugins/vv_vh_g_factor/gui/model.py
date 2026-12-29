@@ -1427,8 +1427,10 @@ class GFactorModel:
             raise ValueError("Determine G before applying batch anisotropy analysis.")
         bp, bs = (0.0, 0.0)
         par, perp = self.channels()
-        if self.manual_background or (par is not None and perp is not None):
-            bp, bs = self.background_levels(par, perp, sample=True)
+        if self.manual_background:
+            bp, bs = float(self.sample_bg_vv), float(self.sample_bg_vh)
+        elif par is not None and perp is not None:
+            bp, bs = self.background_levels(par, perp)
         region = list(self.sample_region if self.sample is not None else self.region)
         return {
             "g_factor": float(g),
