@@ -23,7 +23,7 @@ see the [accessible-volume guide](23_accessible_volume.md)). Theory of the acces
 
 **Load example**, Runs 3, Iterations 60, **Run**: three docking runs of the HIV reverse transcriptase and its DNA
 against 20 distances. The tool list is on the left, the inputs in the middle, the results sorted by score on the right
-(40.8, 123.6 and 175.9). The status line gives their mean and standard deviation and the precision: the mean
+(44.4, 51.7 and 100.1; every run starts at random, so yours differ). The status line gives their mean and standard deviation and the precision: the mean
 root-mean-square fluctuation of the mobile body over the docked models, in Å.
 The example was loaded with **Load example**, so the two tables of the Datasets workspace are empty.
 ```

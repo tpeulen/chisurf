@@ -652,8 +652,8 @@ marker and is still compiled.
 | 629 | `python` | From a script and the command line | 11 | compiled | [docs/guides/63_pto_inspector.md](/guides/63_pto_inspector.md) |
 | 630 | `python` | Plots | 7 | compiled | [docs/guides/64_notebooks.md](/guides/64_notebooks.md) |
 | 631 | `text` | The kernel terminal | 4 | — | [docs/guides/64_notebooks.md](/guides/64_notebooks.md) |
-| 632 | `text` | Devices: phacq | 5 | — | [docs/guides/65_live_acquisition.md](/guides/65_live_acquisition.md) |
-| 633 | `text` | Devices: phacq | 5 | — | [docs/guides/65_live_acquisition.md](/guides/65_live_acquisition.md) |
+| 632 | `text` | Devices: phacq | 6 | — | [docs/guides/65_live_acquisition.md](/guides/65_live_acquisition.md) |
+| 633 | `text` | Devices: phacq | 6 | — | [docs/guides/65_live_acquisition.md](/guides/65_live_acquisition.md) |
 | 634 | `json` | Imaging, picking molecules, measuring them point by point | 3 | — | [docs/guides/65_live_acquisition.md](/guides/65_live_acquisition.md) |
 | 635 | `text` | Imaging, picking molecules, measuring them point by point | 5 | — | [docs/guides/65_live_acquisition.md](/guides/65_live_acquisition.md) |
 | 636 | `text` | Imaging, picking molecules, measuring them point by point | 5 | — | [docs/guides/65_live_acquisition.md](/guides/65_live_acquisition.md) |
