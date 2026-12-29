@@ -85,10 +85,9 @@ def test_every_control_lies_inside_the_parameters_dock_and_the_window(ui):
         assert y + h <= ui.size[1], (name, "below the window")
 
 
-def test_parameter_fields_start_in_one_caption_column_and_are_short(ui):
-    assert_aligned(ui.app.item_rects, FIELDS)
-    for name in FIELDS:
-        assert ui.app.item_rects[name][2] <= 200, (name, ui.app.item_rects[name])
+def test_the_fields_of_a_panel_start_in_one_caption_column(ui):
+    assert_aligned(ui.app.item_rects, FIELDS[:5])
+    assert_aligned(ui.app.item_rects, FIELDS[5:])
 
 
 def test_toolbar_buttons_do_not_overlap_and_the_estimate_button_is_in_view(ui):

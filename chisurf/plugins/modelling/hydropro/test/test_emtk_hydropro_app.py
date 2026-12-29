@@ -57,7 +57,7 @@ def files(world, *stems):
 
 
 def cells(model):
-    return [[r["file"], r["d"]] for r in model.result_rows()]
+    return [[r["tip"], r["d"]] for r in model.result_rows()]
 
 
 def planted_cells(world, *stems):

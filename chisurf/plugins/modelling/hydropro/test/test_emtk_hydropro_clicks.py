@@ -107,7 +107,7 @@ def test_the_executable_and_structure_fields_take_typed_text_and_enter(drv, worl
     drv.type_into("struct_files", f"{world['files']['148l']}, {world['files']['small']}")
     assert [p.name for p in drv.app.model.struct_list()] == ["148l.pdb", "small.pdb"]
     rows = [r["file"] for r in drv.app.model.result_rows()]
-    assert rows == [str(world["files"]["148l"]), str(world["files"]["small"])]
+    assert rows == ["148l.pdb", "small.pdb"]
 
 
 def test_a_typed_structure_list_is_committed_when_the_pointer_goes_elsewhere(drv, world):

@@ -133,11 +133,12 @@ class HydroProModel:
 
     # -- the results table ----------------------------------------------------------------------------------------- #
     def result_rows(self) -> list[dict]:
-        """One record per listed structure: its path and, after a run, its diffusion coefficient (cm²/s)."""
+        """One record per listed structure: its name (the path is the tooltip) and, after a run, its
+        diffusion coefficient (cm²/s)."""
         rows = []
         for path in self.struct_list():
             key = str(path)
-            rows.append({"key": key, "file": key, "d": self.cells.get(key, ""), "tip": key})
+            rows.append({"key": key, "file": path.name, "d": self.cells.get(key, ""), "tip": key})
         return rows
 
     # -- output pane ------------------------------------------------------------------------------------------------- #
