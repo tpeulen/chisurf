@@ -290,7 +290,6 @@ class TitrationGui(TourTarget):
                 tr("Beta, the ratio of the excitation fluxes (acceptor to donor), used by the fit.")
             )
 
-        im.spacing()
         im.separator()
         im.text_colored("Result", readable_text((0.35, 0.75, 1.0, 1.0)))
         _draw_summary(model.summary or "")
@@ -475,7 +474,6 @@ class AlexAlternationGui(TourTarget):
                 self.show_help()
             self.remember("help")
 
-        im.spacing()
         im.separator()
         if panel.detail_text:
             for line in panel.detail_text.splitlines():
@@ -514,7 +512,6 @@ class AlexAlternationGui(TourTarget):
         else:
             im.text_disabled(tr("Period: auto — measured from the data on arrival."))
 
-        im.spacing()
         im.separator()
         im.text_wrapped(panel.status_text or "")
 

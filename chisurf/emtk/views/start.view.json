@@ -116,6 +116,7 @@
       "row_key": "path",
       "tooltip_key": "path",
       "activated_call": "open_recent",
+      "selection_note": false,
       "fit_rows": true,
       "hidden_when": {"attr": "has_recent", "equals": "false"},
       "description": "The projects opened last. Double-click one to open it.",

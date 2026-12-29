@@ -272,7 +272,6 @@ class LegacyExportApp(ImApp):
             m.export_burst_folder()
             self.tour.notify_used("export")
         self.remember("export")
-        im.spacing()
         im.separator()
 
         im.text_wrapped(tr("ALEX-Suite CSVs (optional)"))
@@ -314,7 +313,6 @@ class LegacyExportApp(ImApp):
             im.text_disabled(tr("Open a container with a burst-search run to write the ALEX CSVs."))
 
         if m.status:
-            im.spacing()
             im.separator()
             im.text_wrapped(m.status)
             for path in m.written[-8:]:

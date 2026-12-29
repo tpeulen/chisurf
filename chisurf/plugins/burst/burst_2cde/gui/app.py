@@ -33,6 +33,7 @@ from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
+    captioned,
     path_line,
     plot_hint,
     tool_header,
@@ -289,8 +290,9 @@ class BurstTwoCdeGui:
         im.text_colored(style.HEADING_4, "2CDE Parameters")
 
         # Variant
-        im.text(tr("Variant:"))
-        if im.begin_combo("##twocde_variant", VARIANTS.get(self.model.variant, "")):
+        if captioned(
+            im.begin_combo, "Variant##twocde_variant", VARIANTS.get(self.model.variant, "")
+        ):
             for var, label in VARIANTS.items():
                 if im.selectable(label, var == self.model.variant):
                     self.model.variant = var
@@ -303,8 +305,7 @@ class BurstTwoCdeGui:
         self.remember("twocde_variant")
 
         # Kernel
-        im.text(tr("Kernel:"))
-        if im.begin_combo("##twocde_kernel", KERNELS.get(self.model.kernel, "")):
+        if captioned(im.begin_combo, "Kernel##twocde_kernel", KERNELS.get(self.model.kernel, "")):
             for k, label in KERNELS.items():
                 if im.selectable(label, k == self.model.kernel):
                     self.model.kernel = k
@@ -322,7 +323,7 @@ class BurstTwoCdeGui:
                 {
                     "type": "value",
                     "attr": "tau_us",
-                    "label": "τ (window):",
+                    "label": "τ (window)",
                     "kind": "float",
                     "style": "spin",
                     "minimum": 1.0,
@@ -361,8 +362,12 @@ class BurstTwoCdeGui:
     def _draw_advanced_detectors(self) -> None:
         """The raw detector fields: routing channels and file type (advanced)."""
         # Donor channels
-        im.text(tr("Donor routing channels:"))
-        changed, donor = im.input_text("##twocde_donor", self.model.donor_channels_text, hint="0,8")
+        changed, donor = captioned(
+            im.input_text,
+            "Donor routing channels##twocde_donor",
+            self.model.donor_channels_text,
+            hint="0,8",
+        )
         im.set_item_tooltip(
             tr("Comma-separated TTTR routing channels assigned to the donor (e.g. 0,8).")
         )
@@ -372,9 +377,11 @@ class BurstTwoCdeGui:
         self.remember("twocde_donor")
 
         # Acceptor channels
-        im.text(tr("Acceptor routing channels:"))
-        changed, acc = im.input_text(
-            "##twocde_acceptor", self.model.acceptor_channels_text, hint="1,9"
+        changed, acc = captioned(
+            im.input_text,
+            "Acceptor routing channels##twocde_acceptor",
+            self.model.acceptor_channels_text,
+            hint="1,9",
         )
         im.set_item_tooltip(
             tr("Comma-separated TTTR routing channels assigned to the acceptor (e.g. 1,9).")
@@ -385,8 +392,9 @@ class BurstTwoCdeGui:
         self.remember("twocde_acceptor")
 
         # File type
-        im.text(tr("File type:"))
-        changed, ft = im.input_text("##twocde_file_type", self.model.file_type, hint=tr("SPC-130"))
+        changed, ft = captioned(
+            im.input_text, "File type##twocde_file_type", self.model.file_type, hint=tr("SPC-130")
+        )
         im.set_item_tooltip(tr("TTTR file type of the source measurements (e.g. SPC-130, PTO)."))
         if changed:
             self.model.file_type = ft

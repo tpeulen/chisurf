@@ -451,8 +451,8 @@ def test_the_catalogue_refresh_buttons_run_in_the_background_and_report(app):
 def test_the_database_path_field_takes_typed_text(app, tmp_path):
     open_data_header(app)
     draw(app)
-    label = text_rect(draw(app), "Spectra database path:")
-    field = (label[0], label[1] + label[3] + 2, 300.0, 18.0)
+    label = text_rect(draw(app), "Spectra database path")
+    field = (label[0] + label[2] + 12.0, label[1], 200.0, label[3])  # beside its caption
     click(app, field, fx=0.1)
     assert app.io.want_capture_keyboard
     for ch in "/tmp/spectra.db":

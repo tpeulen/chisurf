@@ -15,24 +15,31 @@
           "description": "The photon stream being shown: pick another in the Input section (files dropped on ChiSurf are added to the workspace)."
         },
         {
-          "type": "choice",
-          "attr": "setup_name",
-          "label": "Setup",
-          "options_source": "setup_names",
-          "call": "setup_chosen",
-          "description": "The detector setup: which routing channels (and micro-time ranges) make each detector. 'Routing channels' bins every routing channel on its own."
-        },
-        {
-          "type": "button_row",
-          "weight": 0,
-          "buttons": [
+          "type": "row",
+          "n_col": 2,
+          "description": "The detector setup, and its editor.",
+          "sections": [
             {
-              "action": "request_edit_setup",
-              "label": "Edit setups",
-              "description": "Open the detector setup editor (setups, PIE windows, detectors, LUT handling, optical setup). A change re-bins the file."
+              "type": "choice",
+              "attr": "setup_name",
+              "label": "Setup",
+              "options_source": "setup_names",
+              "call": "setup_chosen",
+              "description": "The detector setup: which routing channels (and micro-time ranges) make each detector. 'Routing channels' bins every routing channel on its own."
+            },
+            {
+              "type": "button_row",
+              "weight": 0,
+              "buttons": [
+                {
+                  "action": "request_edit_setup",
+                  "label": "Edit setups",
+                  "description": "Open the detector setup editor (setups, PIE windows, detectors, LUT handling, optical setup). A change re-bins the file."
+                }
+              ],
+              "description": "Edit the detector setups."
             }
-          ],
-          "description": "Edit the detector setups."
+          ]
         }
       ]
     },
@@ -44,29 +51,36 @@
           "description": "Time bin width (ms) used to build the intensity trace.",
           "sections": [
             {
-              "type": "value",
-              "attr": "window_ms",
-              "label": "Bin width (ms)",
-              "kind": "float",
-              "style": "spin",
-              "minimum": 0.1,
-              "maximum": 999.0,
-              "decimals": 2,
-              "step": 0.5,
-              "call": "window_changed",
-              "description": "Width of one bin of the trace, in milliseconds; the file is binned again when it changes."
-            },
-            {
-              "type": "button_row",
-              "weight": 0,
-              "buttons": [
+              "type": "row",
+              "n_col": 2,
+              "description": "The bin width, and the traces as a file.",
+              "sections": [
                 {
-                  "action": "request_save_traces",
-                  "label": "Save Traces",
-                  "description": "Write the traces (and the HMM state, once computed) to a CSV file."
+                  "type": "value",
+                  "attr": "window_ms",
+                  "label": "Bin width (ms)",
+                  "kind": "float",
+                  "style": "spin",
+                  "minimum": 0.1,
+                  "maximum": 999.0,
+                  "decimals": 2,
+                  "step": 0.5,
+                  "call": "window_changed",
+                  "description": "Width of one bin of the trace, in milliseconds; the file is binned again when it changes."
+                },
+                {
+                  "type": "button_row",
+                  "weight": 0,
+                  "buttons": [
+                    {
+                      "action": "request_save_traces",
+                      "label": "Save Traces",
+                      "description": "Write the traces (and the HMM state, once computed) to a CSV file."
+                    }
+                  ],
+                  "description": "Save the binned traces."
                 }
-              ],
-              "description": "Save the binned traces."
+              ]
             }
           ]
         },

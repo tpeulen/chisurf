@@ -259,6 +259,7 @@
     "editable": true,
     "edited_call": "edit_instrument",
     "editable_call": "instrument_editable",
+    "selection_note": false,
     "fit_rows": true,
     "height": 230,
     "fit_columns": true,

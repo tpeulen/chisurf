@@ -238,9 +238,7 @@ class BurstIrfBackgroundGui:
         if not running:
             self._sync_binning()
 
-        im.spacing()
         im.separator()
-        im.spacing()
 
         im.end_disabled()
 

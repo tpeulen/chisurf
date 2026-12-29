@@ -537,69 +537,43 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
         "wrap": True,
         "description": "What is chosen, or how to add data.",
     }
+    buttons: list[dict[str, Any]] = []
     if spec.many:
         table["options"]["selection_attr"] = "workspace_input_selection"
-        section = {
-            "type": "panel",
-            "title": title,
-            "sections": [
-                table,
-                {
-                    # one row: the button as wide as its caption, what to do beside it
-                    "type": "panel",
-                    "title": "",
-                    "n_col": 2,
-                    "sections": [
-                        {
-                            "type": "button_row",
-                            **listed,
-                            "weight": 0,
-                            "buttons": [
-                                {
-                                    "action": "workspace_input_use",
-                                    "label": "Use selected",
-                                    "description": "Hand the selected workspace data to this tool.",
-                                }
-                            ],
-                        },
-                        hint,
-                    ],
-                },
-            ],
-        }
-        return _with_example(spec, section)
-    table["options"]["selected_call"] = "workspace_input_selected"
-    section = {
-        "type": "panel",
-        "title": title,
-        "sections": [
-            table,
-            hint,
-        ],
-    }
-    return _with_example(spec, section)
-
-
-def _with_example(spec: WorkspaceInput, section: dict) -> dict:
-    """*section* with a *Load example* button when the plugin has an example for this input."""
+        buttons.append(
+            {
+                "action": "workspace_input_use",
+                "label": "Use selected",
+                "description": "Hand the selected workspace data to this tool.",
+            }
+        )
+    else:
+        table["options"]["selected_call"] = "workspace_input_selected"
     if spec.example:
         from chisurf.plugins.emtk_layout import ACTIONS
 
-        section["sections"].append(
+        buttons.append(
             {
-                "type": "button_row",
-                "buttons": [
-                    {
-                        "action": "workspace_input_example",
-                        "label": ACTIONS["example"].label,
-                        "icon": ACTIONS["example"].icon,
-                        "description": "Add example data with a known answer to the workspace "
-                        "and use it here.",
-                    }
-                ],
+                "action": "workspace_input_example",
+                "label": ACTIONS["example"].label,
+                "icon": ACTIONS["example"].icon,
+                "description": "Add example data with a known answer to the workspace "
+                "and use it here.",
             }
         )
-    return section
+        listed = {}  # the example is wanted most when the list is empty
+    if buttons:
+        # one row: the buttons as wide as their captions, what to do beside them
+        hint = {
+            "type": "panel",
+            "title": "",
+            "n_col": 2,
+            "sections": [
+                {"type": "button_row", **listed, "weight": 0, "buttons": buttons},
+                hint,
+            ],
+        }
+    return {"type": "panel", "title": title, "sections": [table, hint]}
 
 
 def with_workspace_input(spec: dict, inputs: WorkspaceInput, *, title: str = "Input") -> dict:

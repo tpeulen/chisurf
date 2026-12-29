@@ -11,7 +11,7 @@
       "sections": [
         {
           "type": "button_row",
-          "description": "Save or transfer the estimated IRF.",
+          "description": "Save or transfer the estimated IRF; Simple or Advanced.",
           "buttons": [
             {
               "action": "request_save",
@@ -22,13 +22,7 @@
               "action": "request_transfer",
               "label": "🚀  Transfer to ChiSurf",
               "description": "Register the estimated IRF as a TCSPC VV/VH dataset (g = 1, 10 MHz) in ChiSurf."
-            }
-          ]
-        },
-        {
-          "type": "button_row",
-          "description": "Simple or Advanced.",
-          "buttons": [
+            },
             {
               "action": "toggle_advanced",
               "label": "Advanced",

@@ -22,6 +22,7 @@
             "selected_call": "select_file",
             "delete_call": "remove_file_row",
             "editable": false,
+            "selection_note": false,
             "fit_rows": true,
             "height": 130,
             "fit_columns": false,

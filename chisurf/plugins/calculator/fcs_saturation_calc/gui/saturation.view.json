@@ -206,6 +206,7 @@
     "edited_call": "edit_parameter",
     "editable_call": "parameter_editable",
     "tooltip_key": "description",
+    "selection_note": false,
     "fit_rows": true,
     "height": 250,
     "description": "Optics and measurement: power P, wavelength, extinction epsilon, beam waists w_r and w_z, diffusion coefficient D, number of molecules N, offset b and background bg. The relaxation times tau_R of the scheme are results and cannot be edited.",

@@ -65,43 +65,40 @@ BACKGROUND_SECTIONS = [
     {
         "type": "value",
         "attr": "fit_from_ms",
-        "label": "Fit from (ms):",
+        "label": "Fit from (ms)",
         "kind": "float",
         "style": "spin",
         "minimum": 0.0,
         "decimals": 3,
         "call": "on_fit_from_edited",
-        "suffix": " ms",
         "description": "Lower edge of the inter-photon-time tail window (in ms) fitted as background.",
     },
     {
         "type": "value",
         "attr": "fit_to_ms",
-        "label": "Fit to (ms):",
+        "label": "Fit to (ms)",
         "kind": "float",
         "style": "spin",
         "minimum": 0.0,
         "decimals": 3,
         "call": "on_fit_to_edited",
-        "suffix": " ms",
         "description": "Upper edge of the inter-photon-time tail window (in ms) fitted as background.",
     },
     {
         "type": "value",
         "attr": "binsize_ms",
-        "label": "Bin width (ms):",
+        "label": "Bin width (ms)",
         "kind": "float",
         "style": "spin",
         "minimum": 0.001,
         "decimals": 3,
         "call": "on_binsize_edited",
-        "suffix": " ms",
         "description": "Histogram bin width of the inter-photon-time distribution in milliseconds.",
     },
     {
         "type": "value",
         "attr": "min_counts",
-        "label": "Min counts / bin:",
+        "label": "Min counts / bin",
         "kind": "int",
         "style": "spin",
         "minimum": 0,
@@ -230,9 +227,7 @@ class BurstBackgroundGui:
         draw_sections(BACKGROUND_SECTIONS, self.model, self.param_form)
         self.item_rects.update(self.param_form.rects)
 
-        im.spacing()
         im.separator()
-        im.spacing()
 
         im.end_disabled()
 
@@ -280,9 +275,7 @@ class BurstBackgroundGui:
         elif pressed == "Stop" and self.controller is not None:
             self.controller.stop()
 
-        im.spacing()
         im.text_colored(STATUS["info"], f"Files loaded: {len(self.model.files)}")
-        im.spacing()
         im.text_wrapped(self.model.status)
 
     def _draw_iht_plot(self) -> None:

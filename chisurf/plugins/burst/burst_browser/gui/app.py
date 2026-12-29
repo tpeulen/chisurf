@@ -35,7 +35,7 @@ from chisurf.core.plugin.workspace_input import WorkspaceInputMixin, read_addres
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.status_colours import STATUS
 from chisurf.emtk.typed_field import typed_number_field
-from chisurf.plugins.emtk_layout import path_line, tool_header, window_size
+from chisurf.plugins.emtk_layout import captioned, path_line, tool_header, window_size
 
 from ..view_model import BurstBrowserViewModel
 
@@ -180,7 +180,6 @@ class BurstBrowserGui:
         path_line(self.model.path_text, tr("Burst run: {name}"), tr("Burst run: none picked"))
 
     def _draw_column_selectors(self) -> None:
-        avail_w = im.get_content_region_avail()[0]
         im.separator_text("Columns & Detectors")
 
         # Detector combo
@@ -188,10 +187,10 @@ class BurstBrowserGui:
         cur_det_idx = 0
         if self.model.detector in dets:
             cur_det_idx = dets.index(self.model.detector)
-        im.set_next_item_width(avail_w)
-        im.text(tr("Detector:"))
         # The first entry is the "All" choice, a word of the window; the rest are detector names.
-        changed, new_det_idx = im.combo("##det", cur_det_idx, [tr(dets[0]), *dets[1:]])
+        changed, new_det_idx = captioned(
+            im.combo, "Detector##det", cur_det_idx, [tr(dets[0]), *dets[1:]]
+        )
         im.set_item_tooltip(tr("Detector (channel group) whose bursts are shown."))
         self.remember("detector")
         if changed and 0 <= new_det_idx < len(dets):
@@ -205,9 +204,7 @@ class BurstBrowserGui:
         cur_col_idx = 0
         if self.model.hist_column in cols:
             cur_col_idx = cols.index(self.model.hist_column)
-        im.set_next_item_width(avail_w)
-        im.text(tr("Histogram column:"))
-        changed, new_col_idx = im.combo("##col", cur_col_idx, cols)
+        changed, new_col_idx = captioned(im.combo, "Histogram column##col", cur_col_idx, cols)
         im.set_item_tooltip(tr("Table column whose distribution is plotted in the histogram."))
         self.remember("hist_column")
         if changed and 0 <= new_col_idx < len(cols):
@@ -307,12 +304,10 @@ class BurstBrowserGui:
             self.model.use_selection = new_use_sel
             self.model.refresh()
 
-        im.spacing()
         im.separator()
-        im.spacing()
 
         # Region Drag & Drop Presets
-        im.separator_text("Draggable Region Presets")
+        im.separator_text(tr("Draggable Region Presets"))
         presets = [
             ("Low FRET", 0.05, 0.35),
             ("Mid FRET", 0.35, 0.65),
@@ -321,7 +316,9 @@ class BurstBrowserGui:
         ]
         im.begin_disabled(not self.model.have_E)
         for i, (name, r_min, r_max) in enumerate(presets):
-            if im.button(f"Region: {name} [{r_min:.2f}:{r_max:.2f}]", (avail_w, 22.0)):
+            if i % 2:
+                im.same_line()
+            if im.button(f"{name} [{r_min:.2f}:{r_max:.2f}]", (half_w, 0.0)):
                 self.track("region_presets")
                 self.model.e_min, self.model.e_max = r_min, r_max
                 self.model.refresh()
@@ -340,9 +337,7 @@ class BurstBrowserGui:
                 im.end_drag_drop_source()
         im.end_disabled()
 
-        im.spacing()
         im.separator()
-        im.spacing()
         im.text_colored(STATUS["ok"], self.model.status_text())
 
     def _draw_table_view(self) -> None:

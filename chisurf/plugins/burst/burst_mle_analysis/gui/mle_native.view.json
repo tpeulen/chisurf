@@ -20,12 +20,6 @@
         },
         {
           "type": "info",
-          "source": "model_availability",
-          "wrap": true,
-          "description": "Available registered estimators and the additional inputs required by models unavailable in this workflow."
-        },
-        {
-          "type": "info",
           "source": "model_result_summary",
           "wrap": true,
           "tooltip_source": "model_result_text",
@@ -42,6 +36,7 @@
             "selected_call": "select_file",
             "delete_call": "remove_file_row",
             "editable": false,
+            "selection_note": false,
             "fit_rows": true,
             "height": 110,
             "fit_columns": false,
@@ -151,6 +146,7 @@
             "row_key": "path",
             "delete_call": "remove_irf_file_row",
             "editable": false,
+            "selection_note": false,
             "fit_rows": true,
             "height": 70,
             "fit_columns": false,
@@ -188,6 +184,7 @@
             "row_key": "path",
             "delete_call": "remove_bg_file_row",
             "editable": false,
+            "selection_note": false,
             "fit_rows": true,
             "height": 70,
             "fit_columns": false,
@@ -246,6 +243,7 @@
         "editable": true,
         "edited_call": "edit_parameter",
         "editable_call": "parameter_cell_editable",
+        "selection_note": false,
         "fit_rows": true,
         "height": 168,
         "fit_columns": false,
@@ -376,6 +374,12 @@
           "minimum": 5,
           "maximum": 999,
           "description": "Number of fits **Optimize settings** may spend searching the VH shift, sub-bin shifts, IRF window and IRF thresholds for the lowest 2I*."
+        },
+        {
+          "type": "info",
+          "source": "model_availability",
+          "wrap": true,
+          "description": "Available registered estimators and the additional inputs required by models unavailable in this workflow."
         }
       ],
       "collapsible": true

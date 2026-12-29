@@ -962,8 +962,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="120" />
-            <source>Detector:</source>
-            <translation type="obsolete">Détecteur :</translation>
+            <source>Detector</source>
+            <translation type="obsolete">Détecteur</translation>
         </message>
         <message>
             <location filename="../../plugins/tttr/microtime_histogram/wizard.ui" line="133" />
@@ -3279,8 +3279,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1291" />
-            <source>Built-in template:</source>
-            <translation>Modèle intégré :</translation>
+            <source>Built-in template</source>
+            <translation>Modèle intégré</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1407" />
@@ -3504,8 +3504,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4723" />
-            <source>Laser lines wavelength:power:</source>
-            <translation>Raies laser longueur d’onde:puissance :</translation>
+            <source>Laser lines (nm:power)</source>
+            <translation>Raies laser longueur d’onde:puissance</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4774" />
@@ -3554,8 +3554,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5678" />
-            <source>New optical detector name:</source>
-            <translation>Nom du nouveau détecteur optique :</translation>
+            <source>New optical detector name</source>
+            <translation>Nom du nouveau détecteur optique</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5709" />
@@ -4059,8 +4059,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="543" />
-            <source>Acceptor routing channels:</source>
-            <translation>Canaux de routage de l’accepteur :</translation>
+            <source>Acceptor routing channels</source>
+            <translation>Canaux de routage de l’accepteur</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="551" />
@@ -4389,8 +4389,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1161" />
-            <source>Bin width (ms):</source>
-            <translation>Largeur de classe (ms) :</translation>
+            <source>Bin width (ms)</source>
+            <translation>Largeur de classe (ms)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1172" />
@@ -4409,13 +4409,13 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1181" />
-            <source>Bins X:</source>
-            <translation>Classes X :</translation>
+            <source>Bins X</source>
+            <translation>Classes X</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1182" />
-            <source>Bins Y:</source>
-            <translation>Classes Y :</translation>
+            <source>Bins Y</source>
+            <translation>Classes Y</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1194" />
@@ -5354,8 +5354,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2574" />
-            <source>Detector:</source>
-            <translation>Détecteur :</translation>
+            <source>Detector</source>
+            <translation>Détecteur</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2580" />
@@ -5494,8 +5494,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2766" />
-            <source>Donor routing channels:</source>
-            <translation>Canaux de routage du donneur :</translation>
+            <source>Donor routing channels</source>
+            <translation>Canaux de routage du donneur</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2772" />
@@ -5934,8 +5934,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3471" />
-            <source>File type:</source>
-            <translation>Type de fichier :</translation>
+            <source>File type</source>
+            <translation>Type de fichier</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3472" />
@@ -6019,8 +6019,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3597" />
-            <source>Fit from (ms):</source>
-            <translation>Ajustement à partir de (ms) :</translation>
+            <source>Fit from (ms)</source>
+            <translation>Ajustement à partir de (ms)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3605" />
@@ -6079,8 +6079,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3640" />
-            <source>Fit to (ms):</source>
-            <translation>Ajustement jusqu’à (ms) :</translation>
+            <source>Fit to (ms)</source>
+            <translation>Ajustement jusqu’à (ms)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3645" />
@@ -6359,8 +6359,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4105" />
-            <source>Histogram column:</source>
-            <translation>Colonne de l’histogramme :</translation>
+            <source>Histogram column</source>
+            <translation>Colonne de l’histogramme</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4107" />
@@ -6704,8 +6704,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4651" />
-            <source>Kernel:</source>
-            <translation>Noyau :</translation>
+            <source>Kernel</source>
+            <translation>Noyau</translation>
         </message>
         <message>
             <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="404" />
@@ -7104,8 +7104,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5470" />
-            <source>Min counts / bin:</source>
-            <translation>Comptages min. par classe :</translation>
+            <source>Min counts / bin</source>
+            <translation>Comptages min. par classe</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5191" />
@@ -8059,8 +8059,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6615" />
-            <source>Photons per slice:</source>
-            <translation>Photons par tranche :</translation>
+            <source>Photons per slice</source>
+            <translation>Photons par tranche</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6300" />
@@ -9229,8 +9229,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8882" />
-            <source>Spectra database path:</source>
-            <translation>Chemin de la base de données des spectres :</translation>
+            <source>Spectra database path</source>
+            <translation>Chemin de la base de données des spectres</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8897" />
@@ -9974,8 +9974,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10695" />
-            <source>Variant:</source>
-            <translation>Variante :</translation>
+            <source>Variant</source>
+            <translation>Variante</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10696" />
@@ -10239,8 +10239,8 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11842" />
-            <source>τ (window):</source>
-            <translation>τ (fenêtre) :</translation>
+            <source>τ (window)</source>
+            <translation>τ (fenêtre)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11221" />
@@ -29627,13 +29627,13 @@ Fonctionnalités :
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1780" />
-            <source>Clip at Maximum:</source>
-            <translation>Écrêter au maximum :</translation>
+            <source>Clip at Maximum</source>
+            <translation>Écrêter au maximum</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1781" />
-            <source>Clip at Minimum:</source>
-            <translation>Écrêter au minimum :</translation>
+            <source>Clip at Minimum</source>
+            <translation>Écrêter au minimum</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1782" />
@@ -32957,8 +32957,8 @@ Fonctionnalités :
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3224" />
-            <source>Exclude when number of Outliers exceeds:</source>
-            <translation>Exclure lorsque le nombre de valeurs aberrantes dépasse :</translation>
+            <source>Exclude when number of Outliers exceeds</source>
+            <translation>Exclure lorsque le nombre de valeurs aberrantes dépasse</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3225" />
@@ -70085,7 +70085,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Local root prefix:</source>
+            <source>Local root prefix</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -70162,7 +70162,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Old root prefix in .mti:</source>
+            <source>Old root prefix in .mti</source>
             <translation type="unfinished" />
         </message>
         <message>

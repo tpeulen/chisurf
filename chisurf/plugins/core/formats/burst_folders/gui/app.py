@@ -19,6 +19,7 @@ from chisurf.emtk.plot_ink import readable_text
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
+    captioned,
     tool_header,
     window_size,
 )
@@ -291,13 +292,15 @@ class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
         )
 
         if self.model.resolver_mode in ("mti", "auto"):
-            im.text(tr("Old root prefix in .mti:"))
-            changed, self.model.old_prefix = im.input_text("##old_prefix", self.model.old_prefix)
+            changed, self.model.old_prefix = captioned(
+                im.input_text, "Old root prefix in .mti##old_prefix", self.model.old_prefix
+            )
             im.set_item_tooltip(tr("Original prefix recorded in .mti (e.g. N:\\)"))
             self.remember("old_prefix")
 
-            im.text(tr("Local root prefix:"))
-            changed, self.model.new_prefix = im.input_text("##new_prefix", self.model.new_prefix)
+            changed, self.model.new_prefix = captioned(
+                im.input_text, "Local root prefix##new_prefix", self.model.new_prefix
+            )
             im.set_item_tooltip(tr("Local path where raw TTTR files reside"))
             self.remember("new_prefix")
 

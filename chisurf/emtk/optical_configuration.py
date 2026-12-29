@@ -16,6 +16,7 @@ from chisurf.core.optical_configuration import (
 )
 from chisurf.core.settings.path_utils import get_path
 from chisurf.core.support.messages import error_line
+from chisurf.plugins.emtk_layout import captioned
 
 
 class OpticalConfigurationWidget:
@@ -265,9 +266,9 @@ class OpticalConfigurationWidget:
             lambda: self.browse("save"),
         )
         if self.templates:
-            im.text(tr("Built-in template:"))
-            changed, index = im.combo(
-                "##optical_template",
+            changed, index = captioned(
+                im.combo,
+                "Built-in template##optical_template",
                 self.template_index,
                 ["Choose template"] + self.template_labels,
             )
@@ -276,9 +277,10 @@ class OpticalConfigurationWidget:
             if changed and index > 0:
                 self._action(self.load, self.templates[index - 1])
         if self._section("Optical components"):
-            im.text(tr("Laser lines wavelength:power:"))
-            changed, value = im.input_text(
-                "##optical_lasers", self.config.get("lasers", "488:1.0, 640:1.0")
+            changed, value = captioned(
+                im.input_text,
+                "Laser lines (nm:power)##optical_lasers",
+                self.config.get("lasers", "488:1.0, 640:1.0"),
             )
             im.set_item_tooltip(
                 tr(
@@ -325,8 +327,9 @@ class OpticalConfigurationWidget:
                 )
                 im.pop_id()
         if self._section("Detectors"):
-            im.text(tr("New optical detector name:"))
-            _, self.new_detector = im.input_text("##new_optical_detector", self.new_detector)
+            _, self.new_detector = captioned(
+                im.input_text, "New optical detector name##new_optical_detector", self.new_detector
+            )
             im.set_item_tooltip(tr("Name of the optical detector channel to add."))
             self._button(
                 "Add optical detector",

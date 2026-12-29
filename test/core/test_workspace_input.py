@@ -171,6 +171,10 @@ def test_the_generated_input_section_goes_first_once():
     many = input_section(WorkspaceInput(kinds=["photons"], many=True))
     assert many["sections"][0]["options"]["selection_attr"] == "workspace_input_selection"
     row = many["sections"][-1]["sections"]  # the button and what to do, side by side
+    # the example's button stands in that row too, and is there when the list is hidden
+    shown = input_section(WorkspaceInput(kinds=["setup"], example="chisurf.a:b"))["sections"][-1]
+    assert [b["label"] for b in shown["sections"][0]["buttons"]] == ["Load example"]
+    assert "hidden_when" not in shown["sections"][0]
     assert row[0]["buttons"][0]["action"] == "workspace_input_use"
     assert row[1]["source"] == "workspace_input_hint"
     view = {"sections": [{"type": "panel", "title": "Settings", "sections": []}]}
