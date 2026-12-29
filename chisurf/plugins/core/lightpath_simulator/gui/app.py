@@ -543,9 +543,9 @@ class LightPathApp(TourTarget, ImApp):
         im.end_disabled()
         self.remember("easy", tuple(box))
 
-    def _draw_results(self, box):
+    def _draw_status(self):
+        """The status line, and before the first result what to press."""
         controller = self.controller
-        self._form("calc", SPEC["results_buttons"])
         status = controller.status or ""
         if status.startswith(("Error", "Unexpected error")):
             im.push_style_color(Col.TEXT, _style.TEXT_DANGER)
@@ -559,6 +559,11 @@ class LightPathApp(TourTarget, ImApp):
                     "Press Calculate Emission Intensity to simulate the light path; the results appear in these tabs."
                 )
             )
+
+    def _draw_results(self, box):
+        self._form("calc", SPEC["results_buttons"])
+        # The status changes its number of lines while a calculation runs. It stands inside
+        # the tab: above the tab bar it moved the tabs away from under the mouse.
         if im.begin_tab_bar("lightpath_results"):
             for title in self.panel.TABS:
                 opened = im.begin_tab_item(title)
@@ -568,6 +573,7 @@ class LightPathApp(TourTarget, ImApp):
                 if opened:
                     self.results_tab = title
                     key = {"Förster radius": "forster"}.get(title, title.lower())
+                    self._draw_status()
                     self._form("table", SPEC["tables"][key])
                     im.end_tab_item()
             im.end_tab_bar()
