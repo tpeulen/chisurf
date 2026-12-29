@@ -18,6 +18,11 @@ from chisurf.emtk.plot_ink import LEAST_CONTRAST, LEAST_FOR_TEXT, ink, readable,
 ROOT = Path(__file__).resolve().parents[1]
 #: The plots of the two themes.
 GROUNDS = {"light": (255, 255, 255), "dark": tuple(theme.DARK["PLOT_BG"])[:3]}
+#: The windows of the two themes, where a text stands.
+WINDOWS = {
+    "light": tuple(theme.LIGHT["WINDOW_BG"])[:3],
+    "dark": tuple(theme.DARK["WINDOW_BG"])[:3],
+}
 #: Calls that take a colour, and which positional argument it is.
 CALLS = {
     "set_next_line_style": 0,
@@ -116,7 +121,7 @@ def test_no_fixed_colour_is_lost_in_one_of_the_themes():
                 continue
             seen += 1
             least = LEAST_FOR_TEXT if call in TEXT_CALLS else LEAST_CONTRAST
-            for which, ground in GROUNDS.items():
+            for which, ground in (WINDOWS if call in TEXT_CALLS else GROUNDS).items():
                 ratio = style.contrast_ratio(colour[:3], ground)
                 if ratio < least:
                     lost.append(

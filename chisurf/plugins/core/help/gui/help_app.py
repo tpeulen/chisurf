@@ -2145,12 +2145,14 @@ class HelpGui:
 
     def _status_badge(self, status: str) -> tuple[tuple[int, int, int, int], str]:
         if status == help_review.STATUS_REVIEWED:
-            return (130, 220, 140, 255), "[Reviewed]"
+            colour, label = (130, 220, 140, 255), "[Reviewed]"
         elif status == help_review.STATUS_AI_REVIEWED:
-            return (110, 190, 255, 255), "[AI reviewed]"
+            colour, label = (110, 190, 255, 255), "[AI reviewed]"
         elif status == help_review.STATUS_STALE:
-            return (235, 185, 95, 255), "[Needs review]"
-        return (180, 185, 195, 255), "[Draft]"
+            colour, label = (235, 185, 95, 255), "[Needs review]"
+        else:
+            colour, label = (180, 185, 195, 255), "[Draft]"
+        return readable_text(colour), label
 
     def _handle_link_click(self, target: str) -> None:
         target = str(target or "").strip()

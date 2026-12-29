@@ -74,7 +74,8 @@ def test_native_controls_cancel_and_apply_callback(tmp_path, monkeypatch):
     monkeypatch.setattr(im, "button", lambda label, *args, **kwargs: label == "Apply")
     with im.frame(RecordingPainter(), (0, 0, 800, 600)):
         app._render()
-    assert app.style is m.applied_style
+    assert m.applied_style is not None, "applied to the program"
+    assert app.style is None, "and not to this window alone"
     assert any("replacement" in tip for tip in tips)
     assert any("clipboard" in tip for tip in tips)
     m.editor.set_text("unsaved")
@@ -164,6 +165,31 @@ def test_apply_restyles_emtk_live_and_supports_css(tmp_path):
         assert "Applied modern.css to EMTK" in m.status
     finally:
         theme.apply_theme("dark")
+        app.close()
+
+
+def test_the_window_follows_the_theme_after_apply_and_every_text_can_be_read(tmp_path):
+    """The window kept the applied style and the editor its dark ground: a later change to the
+    light theme gave dark letters on dark."""
+    from emtk import style, theme
+    from emtk.testing import Driver
+
+    from chisurf.plugins.core.style_manager.gui.app import StyleManagerApp
+    from test.e2e.contrast import unreadable
+
+    m = model(tmp_path)
+    theme.apply_theme("dark")
+    app = StyleManagerApp(m)
+    try:
+        driver = Driver(app, (1000, 700))
+        driver.frame(3)
+        assert m.apply()
+        theme.apply_theme("light")
+        driver.frame(3)
+        fills = {tuple(fill[4])[:3] for fill in driver.painter.fills if fill[4]}
+        assert tuple(style.FRAME_BG)[:3] in fills, "the editor's ground is the theme's"
+        assert not unreadable(driver)
+    finally:
         app.close()
 
 

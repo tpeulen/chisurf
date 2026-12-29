@@ -58,27 +58,7 @@ class StyleManagerModel:
         self.editor.config.insert_spaces_on_tabs = True
         self.editor.config.highlight_current_line = True
         self.editor.config.font_role = "code"
-
-        try:
-            from chisurf.plugins.core.code_editor.gui.editor_preferences import (
-                COLOR_SCHEMES,
-                THEME_SCHEME,
-                concrete_scheme,
-                palette_for,
-                rgba,
-            )
-
-            scheme_name = concrete_scheme(THEME_SCHEME)
-            scheme = COLOR_SCHEMES.get(scheme_name, COLOR_SCHEMES["Dark"])
-            self.editor.config.background_color = rgba(scheme["paper_color"])
-            self.editor.config.margin_color = rgba(scheme["margins_background_color"])
-            self.editor.config.selection_color = rgba(scheme["marker_background_color"])
-            self.editor.config.current_line_color = rgba(scheme["caret_line_background_color"])
-            self.editor.config.caret_color = rgba(scheme["default_color"])
-            self.editor.config.line_number_color = rgba(scheme["default_color"])
-            self.editor.palette = palette_for(scheme_name, scheme["default_color"])
-        except Exception:
-            pass
+        # Its colours are the theme's, also after a switch while the window is open.
         self.current_file = None
         self.saved_text = ""
         self.status = ""
@@ -433,12 +413,9 @@ class StyleManagerApp(ImApp):
             on_start_guide=self.tour.start,
         )
         super().__init__(gui=self._render, continuous=False)
-        self.model.apply_callback = self._apply_style
-
-    def _apply_style(self, style):
-        self.style = style
-        self.model.editor.config.background_color = style.color(im.Col.FRAME_BG)
-        self.request_frame()
+        # Apply has restyled the whole program by then. The window keeps no style of its own:
+        # with one it would not follow the next change of the theme.
+        self.model.apply_callback = lambda _style: self.request_frame()
 
     def request_file(self, operation):
         self.dialog_operation = operation

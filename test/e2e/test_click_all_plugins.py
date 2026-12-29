@@ -2555,6 +2555,13 @@ def _native(plugin_id, result, png_path):
         if missing:
             result["errors"].append("controls without tooltip: " + ", ".join(missing))
         assert driver.painter.texts, "settled plugin frame contains no text"
+        if isinstance(driver, Driver) and phase_on("contrast"):
+            from test.e2e.contrast import unreadable
+
+            result["phase"] = "contrast"
+            checkpoint(result)
+            driver.hover((-1, -1))
+            result["errors"].extend(f"cannot be read: {line}" for line in unreadable(driver))
     finally:
         try:
             # Hover help is useful during interaction, but hides review controls.

@@ -39,14 +39,17 @@ def ink(alpha: int = 255) -> tuple[int, int, int, int]:
     return (int(r), int(g), int(b), int(alpha))
 
 
-def readable(colour: Any, least: float = LEAST_CONTRAST) -> tuple[int, int, int, int]:
-    """*colour* where it can be seen on the theme's plots, else the nearest that can.
+def readable(
+    colour: Any, least: float = LEAST_CONTRAST, ground: Any = None
+) -> tuple[int, int, int, int]:
+    """*colour* where it can be seen on *ground* (the theme's plots), else the nearest that can.
 
     A grey, white or black that is lost becomes :func:`ink`; a hue keeps its hue and gets darker
     on the light theme (lighter on the dark one) until it has the contrast *least*.
     """
     r, g, b, a = rgba(colour)
-    ground = (255, 255, 255) if _light() else tuple(style.PLOT_BG)[:3]
+    if ground is None:
+        ground = (255, 255, 255) if _light() else tuple(style.PLOT_BG)[:3]
     if style.contrast_ratio((r, g, b), ground) >= least:
         return (r, g, b, a)
     if max(r, g, b) - min(r, g, b) <= 24:
@@ -60,5 +63,5 @@ def readable(colour: Any, least: float = LEAST_CONTRAST) -> tuple[int, int, int,
 
 
 def readable_text(colour: Any) -> tuple[int, int, int, int]:
-    """:func:`readable` for a text in a fixed colour."""
-    return readable(colour, LEAST_FOR_TEXT)
+    """:func:`readable` for a text in a fixed colour, on the grey of a window."""
+    return readable(colour, LEAST_FOR_TEXT, tuple(style.WINDOW_BG)[:3])
