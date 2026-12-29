@@ -73,9 +73,11 @@ $D$ = 414 µm²/s (25 °C, water) gives $w_0$ = 0.377 µm, $z_0$ = 2.20 µm and 
 shows 1.74. With **N** = 0.76 the field **Conc (nM)** shows 0.73. For a sample choose **Fix Veff** and
 type its diffusion time: the tool gives $D$ and the hydrodynamic radius.
 
-$D$ depends on temperature and solvent: use the value for your conditions
+$D$ depends on the dye, the temperature and the solvent: use the value for your conditions
 ({ref}`concept-reference-dye-calibration`). A relative error of $D$ appears 1.5 times in
-$V_\mathrm{eff}$.
+$V_\mathrm{eff}$. The 414 µm²/s of the example is the value of Rhodamine 6G at 25 °C
+{cite}`kapusta2010`. For Alexa 488 in water, scanning FCS gives 435 µm²/s at 22.5 °C
+{cite}`petrasek2008`; with this value the volume of the example is 1.87 fL.
 
 The concentration follows from $N$ and the volume:
 
