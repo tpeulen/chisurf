@@ -47,7 +47,7 @@ from chisurf.plugins.core.help.gui.reader import (
     load_figure,
     measure_margin,
 )
-from chisurf.plugins.emtk_layout import SHORTCUT, action_button, window_size
+from chisurf.plugins.emtk_layout import SHORTCUT, action_button, open_menu_below, window_size
 
 if TYPE_CHECKING:
     from chisurf.plugins.ai_settings.gui.app import AISettingsApp
@@ -2127,13 +2127,12 @@ class HelpGui:
             if number and im.calc_text_size(label)[0] + pad > room:
                 # What does not fit beside the others is in a menu, so the row stays one row.
                 if im.small_button("…##ways_in"):
-                    im.open_popup("ways_in")
+                    open_menu_below("ways_in")
                 im.set_item_tooltip(tr("More places in ChiSurf this page is about."))
                 if im.begin_popup("ways_in"):
                     for rest in ways[number:]:
-                        if im.selectable(f"{tr(program_links.caption(rest))}##{rest}"):
+                        if im.menu_item(f"{tr(program_links.caption(rest))}##{rest}"):
                             follow(rest)
-                            im.close_current_popup()
                         im.set_item_tooltip(program_links.describe(rest, tr))
                     im.end_popup()
                 break

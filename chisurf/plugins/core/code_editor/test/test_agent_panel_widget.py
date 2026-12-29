@@ -538,7 +538,9 @@ class TestTheInputBox:
             model.restore_settings({"prompt_history": ["what is loaded?"]})
             driver = Driver(app, (440, 700))
             driver.frame(2)
-            driver.click("input")
+            left, top, width, height = app.item_rects["input"]
+            assert top + height <= 700.0, "Send and Clear are inside the window"
+            driver.click((left, top, width, 20.0))  # the field; Send and Clear stand under it
             driver.type(self.LONG)
             drawn = [t[5] for t in driver.painter.texts]
             assert any(line.startswith("write a script") for line in drawn), "start in sight"

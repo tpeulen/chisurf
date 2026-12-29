@@ -93,7 +93,7 @@ from chisurf.plugins.core.acq.live.sources import (
     SourceUnavailable,
 )
 from chisurf.plugins.core.acq.live.window_check import convert_setup_windows
-from chisurf.plugins.emtk_layout import action_caption
+from chisurf.plugins.emtk_layout import action_caption, open_menu_below
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_SETUP = "default"
@@ -4267,11 +4267,17 @@ class RecordApp(ImApp):
         flags = (
             im.WindowFlags.NO_DECORATION | im.WindowFlags.NO_MOVE
             | im.WindowFlags.NO_SCROLLBAR | im.WindowFlags.NO_SAVED_SETTINGS
+            | im.WindowFlags.NO_BACKGROUND
         )  # fmt: skip
-        if im.begin("##record_run_bar", None, flags):
-            # one height for the whole bar: every button and choice framed alike, the text
-            # centred on them (align_text_to_frame_padding) -- no item sits higher than another
-            im.push_style_var("frame_padding", (8.0, 4.0))
+        im.get_current_context().p.fill_rect(box[0], box[1], box[2], RUN_BAR_H, _style.WINDOW_BG)
+        # one height for the whole bar: every button and choice framed alike, the text
+        # centred on them (align_text_to_frame_padding) -- no item sits higher than another
+        im.push_style_var("frame_padding", (8.0, 4.0))
+        room = max(RUN_BAR_H - im.get_frame_height(), 0.0)
+        im.push_style_var("window_padding", (6.0, room / 2.0))
+        shown = im.begin("##record_run_bar", None, flags)
+        im.pop_style_var()
+        if shown:
             for action, label, role, tip in (
                 # colour by what the button does: Start green, Pause amber, Stop red
                 (
@@ -4416,22 +4422,19 @@ class RecordApp(ImApp):
             # one icon: the bar keeps its width for the count rates; the window's own menu arranges
             # the windows
             if im.button("❓##bar_help"):
-                im.open_popup("##help_popup")
+                open_menu_below("##help_popup")
             self.form.rects["bar_help"] = self.form.rects["reset_layout"] = im.get_item_rect()
             im.set_item_tooltip(tr("Help, the guided tour, Reset layout."))
             if im.begin_popup("##help_popup"):
-                if im.selectable(action_caption("help") + "##help_open"):
+                if im.menu_item(action_caption("help") + "##help_open"):
                     self.help_window.show()
-                    im.close_current_popup()
                 im.set_item_tooltip(tr("What every window and control does."))
-                if im.selectable(tr("Guided tour") + "##help_tour"):
+                if im.menu_item(tr("Guided tour") + "##help_tour"):
                     self.tour.start()
-                    im.close_current_popup()
                 im.set_item_tooltip(tr("A tour that points at each control in turn."))
-                if im.selectable(tr("Reset layout") + "##help_reset"):
+                if im.menu_item(tr("Reset layout") + "##help_reset"):
                     self.reset_layout()
                     self.tour.notify_used("reset_layout")
-                    im.close_current_popup()
                 im.set_item_tooltip(tr("Put every window back where the Record tool puts it."))
                 im.end_popup()
             if getattr(model, "overcount_alert", False) and not getattr(model, "advanced", False):

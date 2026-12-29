@@ -438,21 +438,11 @@ def test_help_pinned_toolbar_and_bounded_scroll():
     assert storage[doc_key]["scroll_y"] <= storage[doc_key]["content_height"]
     assert storage[doc_key]["scroll_y"] > 0.0
 
-    # Record element positions while scrolled to verify toolbar is pinned
-    toolbar_positions = []
-    text_positions = []
-    orig_text = p.text
-
-    def inspect_text(x, y, w, h, align, string, colour, bold=False):
-        if string in pinned_labels:
-            toolbar_positions.append((y, string))
-        elif "Every plugin" in string or "Authoring toolbar" in string:
-            text_positions.append((y, string))
-        return orig_text(x, y, w, h, align, string, colour, bold)
-
-    p.text = inspect_text
+    # Where the toolbar is drawn while the page is scrolled
+    p = RecordingPainter()
     with im.frame(p, box, io=io, storage=storage):
         app.help_gui.draw(1200.0, 760.0)
+    toolbar_positions = [(text[1], text[5]) for text in p.texts if text[5] in pinned_labels]
 
     # Toolbar must remain pinned near the top of the pane (y in ~20..50), not scrolled off
     assert len(toolbar_positions) > 0

@@ -26,7 +26,7 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 import emtk
-from emtk import im, implot, keys, style
+from emtk import boxes, im, implot, keys, style
 from emtk.i18n import tr
 from emtk.overlays import holding
 from emtk.view_form import FormState, draw_form, draw_sections, find_section
@@ -794,11 +794,11 @@ class App:
 
         modal = self.modal()
         with emtk.frame(painter, (x, y, w, h), io=self.io, storage=self.storage):
-            im.begin(
-                "##example-actions",
-                (x + 6, y + MENU_H, w - 12, ACTIONS_H),
-                im.WindowFlags.NO_TITLE_BAR,
-            )
+            # Windows without a box of their own: the panel's frame is the one drawn around them.
+            bare = im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_BACKGROUND
+            row_h = im.get_frame_height()
+            gap = max(ACTIONS_H - row_h, 0.0) / 2.0
+            im.begin("##example-actions", (x + 6, y + MENU_H + gap, w - 12, row_h + gap), bare)
             tool_header(
                 self,
                 example=self.load_example,
@@ -822,7 +822,11 @@ class App:
             for title, body in bodies.items():
                 px, py, pw, ph = self.panels[title]
                 inner = (px + 6.0, py + 12.0, pw - 12.0, ph - 16.0)
-                im.begin(f"##panel-{title}", inner, im.WindowFlags.NO_TITLE_BAR)
+                if title not in ("Time Series", "Ensemble"):
+                    # One row of controls, halfway between the caption and the frame.
+                    gap = max(inner[3] - row_h, 0.0) / 2.0
+                    inner = (inner[0], inner[1] + gap, inner[2], row_h + gap)
+                im.begin(f"##panel-{title}", inner, bare)
                 im.begin_disabled(modal or self.help.open)
                 body(inner[2] - 8.0, inner[3] - 8.0)
                 im.end_disabled()
@@ -978,7 +982,8 @@ class App:
 
 def _panel_frame(painter: Any, x: float, y: float, w: float, h: float, title: str) -> None:
     """A ``uipanel`` with a title: an etched rectangle broken by its caption."""
-    painter.stroke_rect(x, y + 6.0, w, h - 6.0, style.BORDER)
+    rounding = im.Style().window_rounding
+    boxes.outline(painter, x, y + 6.0, w, h - 6.0, style.BORDER, rounding)
     tw = painter.text_width(title) + 8.0
     painter.fill_rect(x + 8.0, y, tw, 12.0, style.WINDOW_BG)
     painter.text(x + 12.0, y - 1.0, tw, 14.0, 0, title, style.HEADING_4)

@@ -45,7 +45,13 @@ from chisurf.plugins.core.code_editor.gui.notebook_app import SHELL_EXECUTION_LO
 from chisurf.plugins.core.code_editor.gui.process_tools import CancellableRuffRunner
 from chisurf.plugins.core.code_editor.ruff_runner import RuffRunner
 from chisurf.plugins.core.code_editor.symbols import CodeSymbol, extract_python_symbols
-from chisurf.plugins.emtk_layout import SHORTCUT, action_button, captioned, window_size
+from chisurf.plugins.emtk_layout import (
+    SHORTCUT,
+    action_button,
+    captioned,
+    open_menu_below,
+    window_size,
+)
 
 from .editor_preferences import (
     COLOR_SCHEMES,
@@ -2344,13 +2350,12 @@ class CodeEditorGui:
         if self.model.recent_files:
             im.same_line()
             if im.small_button("Recent files"):
-                im.open_popup("recent_files")
+                open_menu_below("recent_files")
             im.set_item_tooltip(tr("Reopen a recently opened or saved document"))
             if im.begin_popup("recent_files"):
                 for index, path in enumerate(self.model.recent_files):
                     if im.menu_item(f"{path}##recent_{index}"):
                         self.model.open_file(path)
-                        im.close_current_popup()
                     im.set_item_tooltip(path)
                 im.end_popup()
         if self.model.project_root.parent != self.model.project_root:

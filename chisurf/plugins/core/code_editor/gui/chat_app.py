@@ -995,12 +995,14 @@ class ChatGui:
         # 3. The input bar sits at the bottom and grows with the wrapped prompt (up to six
         #    lines); the transcript fills the rest.
         input_box_h = 36.0
-        input_total_h = (
-            chat_input_bar_height(self.model.input_text, width, input_height=input_box_h) + 4.0
+        input_total_h = chat_input_bar_height(
+            self.model.input_text, width, input_height=input_box_h
         )
 
         rem_h = im.get_content_region_avail()[1]
-        transcript_h = max(70.0, rem_h - input_total_h)
+        # The rule above the bar, the gaps the theme leaves around it and one below the buttons.
+        rule_h = 1.0 + 3.0 * im.get_style().item_spacing[1]
+        transcript_h = max(70.0, rem_h - input_total_h - rule_h)
 
         # An empty transcript shows the mode's greeting: what the assistant is for.
         shown = (
