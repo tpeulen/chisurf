@@ -99,7 +99,7 @@ modules (`av.py`, `clash.py`, `distance.py`, `engine.py`, `docking.py`,
 - **Informative pair selection** reuses `chisurf/plugins/traj/fret_pair_selection/
   olga_greedy.py` (`select_informative_pairs`) and emits OLGA-compatible reports.
 
-The in-tree `TARGETS.md` and the draft "FRET superset" plan (refine/bootstrap,
+The targets and the draft "FRET superset" plan (refine/bootstrap,
 sampling fix, OLGA evaluator graph) are captured as [PRD-58](/prds/prd-58.md); the
 evaluator subpackage has already landed. The [ChiMOL viewer](/plugins/profiles/chimol.md)
 roadmap is [PRD-57](/prds/prd-57.md).

@@ -98,7 +98,6 @@ polarisation        chisurf/plugins/fcs/fcs_filter_calculator/gui/panel.py  1  #
 polarisation_ident  chisurf/plugins/fcs/fcs_filter_calculator/gui/scientific.py  2  # code identifier (i_par, n_perp, par/perp keys); rename is not local, follow-up
 hdf5                chisurf/plugins/fcs/flc_2d/api.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 polarisation        chisurf/plugins/fluorescence_decay/tr_anisotropy/gui/app.py  2  # polarisation: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
-hdf5                chisurf/plugins/microscopy/clsm/EMTK_CHECKLIST.md  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/clsm/gui/clsm.view.json  2  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/clsm/gui/view_model.py  4  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/imaging_common/base.py  27  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
@@ -118,7 +117,6 @@ hdf5                chisurf/plugins/microscopy/img_flow/gui/view_model.py  2  # 
 hdf5                chisurf/plugins/microscopy/img_frc/core.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/img_frc/gui/model.py  2  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/img_frc/gui/view_model.py  4  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
-hdf5                chisurf/plugins/microscopy/img_pixel_intensity/EMTK_CHECKLIST.md  3  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/img_pixel_intensity/__init__.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/img_pixel_intensity/cli/main.py  2  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/img_pixel_intensity/gui/guide.json  3  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
@@ -128,7 +126,6 @@ hdf5                chisurf/plugins/microscopy/img_pixel_intensity/gui/intensity
 hdf5                chisurf/plugins/microscopy/img_pixel_intensity/gui/view_model.py  3  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 polarisation_ident  chisurf/plugins/microscopy/img_pixel_intensity/gui/view_model.py  3  # code identifier (i_par, n_perp, par/perp keys); rename is not local, follow-up
 hdf5                chisurf/plugins/microscopy/img_pixel_intensity/manifest.json  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
-hdf5                chisurf/plugins/microscopy/img_pixel_micro_time/EMTK_CHECKLIST.md  2  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/img_pixel_micro_time/cli/main.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/img_pixel_micro_time/core.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/img_pixel_micro_time/gui/guide.json  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
@@ -143,7 +140,6 @@ hdf5                chisurf/plugins/microscopy/img_pixel_nb/gui/help.md  1  # HD
 hdf5                chisurf/plugins/microscopy/img_pixel_nb/gui/nb.view.json  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/img_pixel_nb/gui/nb.view.json  2  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/img_pixel_nb/gui/view_model.py  2  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
-hdf5                chisurf/plugins/microscopy/img_pixel_phasor/EMTK_CHECKLIST.md  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/img_pixel_phasor/cli/main.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/img_pixel_phasor/core.py  2  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/plugins/microscopy/img_pixel_phasor/gui/guide.json  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
