@@ -82,6 +82,11 @@ def test_workers_end_when_their_parent_dies(tmp_path):
         cwd=os.getcwd(),
     )
     worker = int(out.stdout.strip().splitlines()[-1])
-    assert _wait(
-        lambda: not psutil.pid_exists(worker) or psutil.Process(worker).status() == "zombie"
-    ), "the worker outlived its parent"
+
+    def ended() -> bool:
+        try:
+            return psutil.Process(worker).status() == psutil.STATUS_ZOMBIE
+        except psutil.NoSuchProcess:  # also when it ends between two questions
+            return True
+
+    assert _wait(ended), "the worker outlived its parent"

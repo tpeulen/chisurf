@@ -7,6 +7,7 @@ the status line, the region list on screen, the fitted lifetimes and the table w
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -113,8 +114,8 @@ def test_load_demo_button_fills_the_lists_and_the_run_finds_the_known_lifetimes(
     driver.click("load_example")
     _settle(driver, app, timeout=300.0)
     assert not app.model.error_text, app.model.error_text
-    assert [p.rsplit("/", 1)[-1] for p in app.model.files] == ["spot_demo_mixture.ptu"]
-    assert [p.rsplit("/", 1)[-1] for p in app.model.irf_files] == ["spot_demo_mixture_irf.ptu"]
+    assert [Path(p).name for p in app.model.files] == ["spot_demo_mixture.ptu"]
+    assert [Path(p).name for p in app.model.irf_files] == ["spot_demo_mixture_irf.ptu"]
     assert "Demo ready: 4 regions detected" in app.model.status_text
     assert "spot_demo_mixture.ptu" in _shown(driver)
     driver.click("request_run")

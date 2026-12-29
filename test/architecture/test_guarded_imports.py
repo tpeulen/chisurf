@@ -43,6 +43,7 @@ OPTIONAL = {
     # platform
     "ctypes": "ctypes.wintypes exists on Windows only",
     "winsound": "Windows only; the alignment tone is silent elsewhere",
+    "pty": "macOS and Linux only; the terminal says so on Windows and offers the Python console",
     # heavy or niche third-party extras
     "OpenGL": "3-D viewers degrade without it",
     "pyopencl": "GPU acceleration is optional",
