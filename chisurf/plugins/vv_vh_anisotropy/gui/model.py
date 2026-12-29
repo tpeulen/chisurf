@@ -7,16 +7,12 @@ from pathlib import Path
 
 import numpy as np
 
-from chisurf.plugins.core.formats import read_vv_vh
+from chisurf.plugins.core.formats import read_vv_vh_pair
 from chisurf.plugins.core.formats.vv_vh import write_vv_vh
 
 
 def _channels(path):
-    data = read_vv_vh(str(path), split=True)
-    if isinstance(data, dict):
-        vv, vh = data["VV"], data["VH"]
-    else:
-        vv, vh = data
+    vv, vh = read_vv_vh_pair(path)
     vv, vh = np.asarray(vv, dtype=float), np.asarray(vh, dtype=float)
     if len(vv) < 2 or len(vv) != len(vh):
         raise ValueError("VV/VH file needs at least two bins in each equally sized channel.")

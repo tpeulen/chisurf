@@ -31,11 +31,7 @@ def create_synthetic_vv_vh_data(filename, n_points=1000):
     parallel = np.maximum(parallel, 0.001)
     perpendicular = np.maximum(perpendicular, 0.001)
 
-    # Combine into VV/VH format (parallel followed by perpendicular)
-    vv_vh_data = np.concatenate([parallel, perpendicular])
-
-    # Save to file using central VV/VH writer
-    write_vv_vh(filename=filename, data=vv_vh_data, fmt="%.6f")
+    write_vv_vh(filename=filename, vv=parallel, vh=perpendicular, fmt="%.6f")
 
     print(f"Created synthetic VV/VH data file: {filename}")
     print("Ideal noise-free signal ratio: ~1.67; noisy tail ratios need not match it.")

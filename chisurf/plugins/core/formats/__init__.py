@@ -22,6 +22,7 @@ _LAZY_SUBMODULES = ("fluorescence", "vv_vh")
 _LAZY_ATTRIBUTES = {
     "write_vv_vh": "vv_vh",
     "read_vv_vh": "vv_vh",
+    "read_vv_vh_pair": "vv_vh",
 }
 
 

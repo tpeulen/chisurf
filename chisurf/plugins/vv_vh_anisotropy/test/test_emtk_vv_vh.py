@@ -143,10 +143,9 @@ def test_shifted_decays_are_written_and_read_back(files, tmp_path):
     model.bg_vv, model.bg_vh, model.shift = 12.0, 9.0, 1.5
     model.compute()
     decay, _, _ = model.save(tmp_path / "out.txt")
-    from chisurf.plugins.core.formats import read_vv_vh
+    from chisurf.plugins.core.formats import read_vv_vh_pair
 
-    data = read_vv_vh(str(decay), split=True)
-    vv, vh = (data["VV"], data["VH"]) if isinstance(data, dict) else data
+    vv, vh = read_vv_vh_pair(decay)
     cvv, cvh = model.corrected_channels()
     shifted = np.nan_to_num(AnisotropyModel.shifted(cvh, 1.5), nan=0.0)
     np.testing.assert_allclose(vv, np.where(cvv > 0, cvv, 0.0), rtol=1e-9)
