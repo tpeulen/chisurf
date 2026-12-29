@@ -22,16 +22,12 @@ import numpy as np
 
 from chisurf.plugins.microscopy.imaging_common.base import ImagingMapViewModel
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "intensity.view.json"
-
 
 class IntensityViewModel(ImagingMapViewModel):
     """State + logic for the interactive Intensity imaging tool (no Qt)."""
 
-    HDF5_ACTION_LABEL = "💾 Create imaging HDF5"
-
     def __init__(self) -> None:
-        super().__init__(_VIEW_JSON)
+        super().__init__()
 
     def compute(self, progress=None) -> bool:
         """Compute per-window intensity/count columns (MLE-compatible names).

@@ -20,15 +20,12 @@ from .. import core as _core
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "drift.view.json"
-
 
 class DriftViewModel:
     """Settings and results for one drift-correction session."""
 
     def __init__(self) -> None:
         """Initialize with an empty selection and the reference-implementation defaults."""
-        self._view_json = _VIEW_JSON
         self._observers: list[Callable[[str], None]] = []
         self.filename: str = ""
         self.channel: Any = 0
@@ -54,12 +51,6 @@ class DriftViewModel:
                 cb(event)
             except Exception:
                 logger.debug("drift observer failed", exc_info=True)
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(self._view_json)
 
     # ── source ──
     @property

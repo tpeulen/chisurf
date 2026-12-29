@@ -154,4 +154,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/region_mle/`
 - Manifest: {src}`chisurf/plugins/microscopy/region_mle/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/region_mle/gui/region_mle.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/region_mle/gui/region_mle_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/microscopy/region_mle/gui/region_mle.view.json`

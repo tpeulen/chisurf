@@ -26,18 +26,14 @@ _DISPLAY_ONLY_KEYS = frozenset({"intensity", "frames", "g_frames", "s_frames", "
 class ImagingMapViewModel:
     """Qt-free base view-model for per-pixel imaging map tools.
 
-    Subclasses set :attr:`RESULT_KEYS` (map names written to the HDF5) and
-    ``_view_json``, implement :meth:`_compute` returning
-    ``{"maps": dict, "shape": (ny, nx)}``, and add the image-accessor methods the
-    ``image`` view.json sections read.
+    Subclasses set :attr:`RESULT_KEYS` (map names written to the result file),
+    implement :meth:`_compute` returning ``{"maps": dict, "shape": (ny, nx)}``, and add the
+    image-accessor methods the image tabs read.
     """
 
     RESULT_KEYS: tuple[str, ...] = ()
-    #: Label of the HDF5 toolbar action (Intensity overrides to "Create").
-    HDF5_ACTION_LABEL: str = "➕ Add to HDF5"
 
-    def __init__(self, view_json: pathlib.Path) -> None:
-        self._view_json = pathlib.Path(view_json)
+    def __init__(self) -> None:
         # ── AutoForm-bound settings shared by all tools ──
         self.filename: str = ""
         self.colormap: str = "magma"
@@ -116,12 +112,6 @@ class ImagingMapViewModel:
                 self.notify("changed")
         except Exception:
             logger.debug("apply_pipeline_context failed", exc_info=True)
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(self._view_json)
 
     # ── observer hook ──
     def add_observer(self, cb: Callable[[str], None]) -> None:

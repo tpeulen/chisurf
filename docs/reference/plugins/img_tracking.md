@@ -227,4 +227,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_tracking/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_tracking/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_tracking/gui/tracking.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_tracking/gui/tracking_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/microscopy/img_tracking/gui/tracking.view.json`

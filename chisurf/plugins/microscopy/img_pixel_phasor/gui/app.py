@@ -1,4 +1,4 @@
-"""Native emtk phasor-FLIM tool (settings form, maps and phasor plot with its cursors from ``phasor_emtk.view.json``) on the shared pixel shell."""
+"""Native emtk phasor-FLIM tool (settings form, maps and phasor plot with its cursors from ``phasor.view.json``) on the shared pixel shell."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ class PhasorApp(PixelToolApp):
     """Phasor (g, s) of every detector window, with lifetime cursors on the phasor plane."""
 
     GUI_DIR = HERE
-    SPEC = "phasor_emtk.view.json"
+    SPEC = "phasor.view.json"
     TITLE = "Phasor-FLIM"
     HELP_TITLE = "Phasor-FLIM - Help"
     ROLE = "pixel_phasor"

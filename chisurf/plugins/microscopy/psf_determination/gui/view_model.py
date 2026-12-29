@@ -25,18 +25,11 @@ import numpy as np
 from ..api import models as _models
 from ..api import psf as _psf
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "psf.view.json"
 logger = logging.getLogger(__name__)
 
 
 class PsfViewModel:
     """State + logic for the interactive PSF Determination tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``psf.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         defaults = _models.PsfSettings()

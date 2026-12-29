@@ -52,14 +52,6 @@ def test_apply_setup_settings_carries_polarisation_corrections():
     assert vm.settings.auto_g_factor is False
 
 
-def test_view_spec_loads():
-    from chisurf.plugins.microscopy.region_mle.gui.view_model import RegionMleViewModel
-
-    spec = RegionMleViewModel().view_spec()
-    assert spec is not None
-    assert spec.sections
-
-
 def test_load_analysis_from_disk(tmp_path):
     import numpy as np
     import pandas as pd

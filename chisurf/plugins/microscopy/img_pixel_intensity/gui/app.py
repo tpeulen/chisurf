@@ -1,4 +1,4 @@
-"""Native emtk per-pixel intensity tool (settings form and maps from ``intensity_emtk.view.json``).
+"""Native emtk per-pixel intensity tool (settings form and maps from ``intensity.view.json``).
 
 The settings are the spec, the maps are its ``image_panel`` windows; the shell (dock windows, file dialogs, worker, help, guide,
 the imaging hub's contract, ndX, the shared detector editor) is
@@ -21,7 +21,7 @@ class IntensityApp(PixelToolApp):
     """Per-pixel intensity and count rate of every detector window."""
 
     GUI_DIR = HERE
-    SPEC = "intensity_emtk.view.json"
+    SPEC = "intensity.view.json"
     TITLE = "Intensity"
     HELP_TITLE = "Per-pixel intensity - Help"
     ROLE = "pixel_intensity"

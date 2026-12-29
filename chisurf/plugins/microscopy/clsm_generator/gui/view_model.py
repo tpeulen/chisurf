@@ -31,8 +31,6 @@ class _StreamArrays(TypedDict, total=False):
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "generator.view.json"
-
 
 class ClsmGeneratorViewModel:
     """State + logic for the CLSM generator (no Qt)."""
@@ -57,12 +55,6 @@ class ClsmGeneratorViewModel:
         self.current_view: str = "intensity_in"
         self.status_text: str = ""
         self._observers: list[Callable[[str], None]] = []
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── observers ──
     def add_observer(self, cb: Callable[[str], None]) -> None:

@@ -183,24 +183,6 @@ def test_view_model_reports_a_missing_file_without_raising():
     assert vm.shift_rows() == [] and vm.drift_series() == []
 
 
-def test_view_spec_loads_and_names_real_sources():
-    """Every plot/table source the view spec names exists on the view model."""
-    from chisurf.plugins.microscopy.img_drift.gui.view_model import DriftViewModel
-
-    vm = DriftViewModel()
-    spec = vm.view_spec()
-    assert spec is not None
-    for attr in (
-        "drift_series",
-        "shift_rows",
-        "before_image",
-        "after_image",
-        "channel_names",
-        "set_filename",
-    ):
-        assert hasattr(vm, attr), f"view spec references missing {attr!r}"
-
-
 # --- toolbox integration ---------------------------------------------------
 def test_drift_is_its_own_imaging_ribbon_tool_not_a_pipeline_step():
     """Drift Correction consumes no shared setup/source/HDF5/calibration, so it left Image Tools.

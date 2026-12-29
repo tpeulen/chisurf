@@ -127,4 +127,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_frc/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_frc/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_frc/gui/frc.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_frc/gui/frc_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/microscopy/img_frc/gui/frc.view.json`

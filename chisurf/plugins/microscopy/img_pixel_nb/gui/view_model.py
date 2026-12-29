@@ -21,8 +21,6 @@ import numpy as np
 from chisurf.core.roi import RegionCollection
 from chisurf.plugins.microscopy.imaging_common.base import ImagingMapViewModel
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "nb.view.json"
-
 #: Map keys offered as axes of the parameter plane, with their display labels.
 PLANE_AXES = {
     "mean": "intensity ⟨k⟩",
@@ -39,7 +37,6 @@ CROSS_OFF = "(off)"
 class NBViewModel(ImagingMapViewModel):
     """State + logic for the interactive N&B imaging tool (no Qt)."""
 
-    HDF5_ACTION_LABEL = "➕ Add N&B to HDF5"
     WINDOW_KIND = "nb"
     OPERATION_TYPE = "number_and_brightness"
     #: Counts per pixel dwell; N and n are molecule numbers.
@@ -53,7 +50,7 @@ class NBViewModel(ImagingMapViewModel):
     }
 
     def __init__(self) -> None:
-        super().__init__(_VIEW_JSON)
+        super().__init__()
         # ── stack corrections ──
         self.subtract: str = "none"
         self.add: str = "none"

@@ -167,4 +167,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_pixel_nb/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_pixel_nb/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_pixel_nb/gui/nb.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_nb/gui/nb_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_nb/gui/nb.view.json`

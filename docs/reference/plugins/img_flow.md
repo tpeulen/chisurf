@@ -190,4 +190,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_flow/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_flow/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_flow/gui/flow.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_flow/gui/flow_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/microscopy/img_flow/gui/flow.view.json`

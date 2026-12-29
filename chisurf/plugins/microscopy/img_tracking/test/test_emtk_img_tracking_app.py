@@ -25,8 +25,7 @@ from chisurf.plugins.microscopy.img_tracking.gui.app import ImgTrackingApp, make
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
 DATA = HERE / "data"
-BASE_SPEC = json.loads((PLUGIN / "gui" / "tracking.view.json").read_text(encoding="utf-8"))
-EMTK_SPEC = json.loads((PLUGIN / "gui" / "tracking_emtk.view.json").read_text(encoding="utf-8"))
+SPEC = json.loads((PLUGIN / "gui" / "tracking.view.json").read_text(encoding="utf-8"))
 
 #: The settings of the small simulated movie: six particles, D = 0.5 px²/frame, 40 frames.
 SMALL = dict(
@@ -352,7 +351,7 @@ def test_typed_extremes_are_clamped_to_the_spec_range(app, drv, attr):
         for fold in ("Simulate instead.fold", "3. Transport.fold"):
             if fold in app.form.rects:
                 drv.click(fold)
-    spec = next(s for s in walk(EMTK_SPEC["sections"]) if s.get("attr") == attr)
+    spec = next(s for s in walk(SPEC["sections"]) if s.get("attr") == attr)
 
     def shown(value):
         # the field keeps the spec's decimals: sim_diffusion's minimum 1e-06 shows (and is) 0.0
@@ -999,7 +998,7 @@ def walk(sections):
 
 def test_every_spec_key_exists_on_the_model():
     model = make_app().model
-    for section in walk(EMTK_SPEC["sections"]):
+    for section in walk(SPEC["sections"]):
         options = section.get("options") or {}
         for name in (
             section.get("attr"),
@@ -1025,22 +1024,14 @@ def test_every_spec_key_exists_on_the_model():
             assert column["key"] in ("track", "length", "frames", "net")
 
 
-def test_every_setting_of_the_base_spec_is_in_the_emtk_spec_with_the_same_range():
-    """``tracking.view.json`` (read by the view model) and ``tracking_emtk.view.json`` declare the same settings."""
+def test_every_setting_of_the_spec_is_on_the_model():
+    """Each field of the view spec edits an attribute the model has."""
+    from chisurf.plugins.microscopy.img_tracking.gui.model import TrackingModel
 
-    def values(sections):
-        return {
-            s["attr"]: s
-            for s in walk(sections)
-            if s.get("type") in ("value", "toggle", "choice") and s.get("attr")
-        }
-
-    base, emtk = values(BASE_SPEC["sections"]), values(EMTK_SPEC["sections"])
-    assert set(base) == set(emtk), set(base) ^ set(emtk)
-    for attr, spec in base.items():
-        for key in ("minimum", "maximum", "decimals", "label"):
-            assert spec.get(key) == emtk[attr].get(key), (attr, key)
-        assert emtk[attr].get("description") == spec.get("description"), attr
+    model = TrackingModel()
+    attrs = {s["attr"] for s in walk(SPEC["sections"]) if s.get("attr")}
+    assert attrs
+    assert not {a for a in attrs if not hasattr(model, a)}
 
 
 def test_every_control_has_a_tooltip():
@@ -1048,7 +1039,7 @@ def test_every_control_has_a_tooltip():
 
     inventory = emtk_inventory(build_emtk_app("img_tracking"))
     assert inventory["controls_without_tooltip"] == []
-    for section in walk(EMTK_SPEC["sections"]):
+    for section in walk(SPEC["sections"]):
         if section.get("type") in ("value", "choice", "toggle", "table", "custom", "panel", "info"):
             assert section.get("description"), section.get("attr") or section.get("title")
         for column in (section.get("options") or {}).get("columns", []):

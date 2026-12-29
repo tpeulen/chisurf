@@ -185,4 +185,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_pixel_mle/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_pixel_mle/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_pixel_mle/gui/pixel_mle.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_mle/gui/pixel_mle_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_mle/gui/pixel_mle.view.json`

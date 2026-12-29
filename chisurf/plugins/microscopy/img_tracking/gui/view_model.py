@@ -23,7 +23,6 @@ from .. import core as _core
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "tracking.view.json"
 
 #: Colours cycled over tracks in the overlay and the trajectory plot.
 _TRACK_COLOURS = [
@@ -45,7 +44,6 @@ class ImgTrackingViewModel:
 
     def __init__(self) -> None:
         #: The authored view spec (also the anchor for view-relative resources).
-        self._view_json = _VIEW_JSON
 
         # ── data source ──
         self.filename: str = ""
@@ -107,12 +105,6 @@ class ImgTrackingViewModel:
                 cb(event)
             except Exception:
                 logger.debug("tracking observer failed", exc_info=True)
-
-    def view_spec(self):
-        """Resolve the AutoForm view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── choices ──
     def method_options(self) -> list[str]:

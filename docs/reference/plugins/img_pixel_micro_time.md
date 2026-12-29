@@ -79,4 +79,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_pixel_micro_time/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_pixel_micro_time/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_pixel_micro_time/gui/micro_time.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_micro_time/gui/micro_time_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_micro_time/gui/micro_time.view.json`

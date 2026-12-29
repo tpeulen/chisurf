@@ -15,8 +15,6 @@ from collections.abc import Callable
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "calibration.view.json"
-
 
 def _blank() -> dict:
     return {
@@ -51,12 +49,6 @@ class CalibrationViewModel:
         #: Cached histograms {(file, det, irf_files): {...}} so interactive
         #: shift/background/region changes never re-histogram the raw photons.
         self._hist_cache: dict = {}
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── observer hook ──
     def add_observer(self, cb: Callable[[str], None]) -> None:

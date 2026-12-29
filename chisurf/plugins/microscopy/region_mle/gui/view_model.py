@@ -38,8 +38,6 @@ from ..core.region_mle import (
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "region_mle.view.json"
-
 
 class RegionMleViewModel(SetupDetectorMixin, MleObserverMixin):
     """State + logic for the molecule-wise MLE tool (no Qt)."""
@@ -57,12 +55,6 @@ class RegionMleViewModel(SetupDetectorMixin, MleObserverMixin):
         #: Flat index of the molecule shown in the browser.
         self.current_molecule: int = 0
         self._observers: list[Callable[[str], None]] = []
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── observer hook ──
 

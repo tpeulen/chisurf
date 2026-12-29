@@ -1,4 +1,4 @@
-"""Native emtk drift-correction tool (form and views from ``drift_emtk.view.json``).
+"""Native emtk drift-correction tool (form and views from ``drift.view.json``).
 
 The settings form is the spec; the drift trace, the before / after projections and the shift table are the spec's views,
 drawn from what :class:`~.model.DriftModel` measured. The shell (dock windows, file dialogs, worker, help, guide) is
@@ -21,7 +21,7 @@ class ImgDriftApp(ImagingToolApp):
     """Drift correction: measure the inter-frame drift, show it, export the corrected stack."""
 
     GUI_DIR = HERE
-    SPEC = "drift_emtk.view.json"
+    SPEC = "drift.view.json"
     TITLE = "Drift correction"
     HELP_TITLE = "Drift correction - Help"
     LAYOUT = Split("h", 0.40, Region("settings"), Region("views"))

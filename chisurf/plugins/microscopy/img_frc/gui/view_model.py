@@ -23,7 +23,6 @@ from .. import core as _core
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "frc.view.json"
 
 #: Labels shown for the split modes, in the order of ``core.SPLITS``.
 SPLIT_LABELS = (
@@ -55,7 +54,6 @@ class FrcViewModel:
             A :class:`~...client.FrcClient`-like object. Constructed lazily on
             first use when omitted, so building the widget costs nothing.
         """
-        self._view_json = _VIEW_JSON
         self._observers: list[Callable[[str], None]] = []
         self._client = client
 
@@ -91,12 +89,6 @@ class FrcViewModel:
                 cb(event)
             except Exception:
                 logger.debug("frc observer failed", exc_info=True)
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(self._view_json)
 
     # ── source ──
     @property

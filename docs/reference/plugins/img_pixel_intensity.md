@@ -80,4 +80,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_pixel_intensity/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_pixel_intensity/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_pixel_intensity/gui/intensity.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_intensity/gui/intensity_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_intensity/gui/intensity.view.json`

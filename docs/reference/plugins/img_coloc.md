@@ -240,4 +240,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_coloc/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_coloc/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_coloc/gui/coloc.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_coloc/gui/coloc_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/microscopy/img_coloc/gui/coloc.view.json`

@@ -112,4 +112,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_pixel_phasor/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_pixel_phasor/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_pixel_phasor/gui/phasor.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_phasor/gui/phasor_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/microscopy/img_pixel_phasor/gui/phasor.view.json`

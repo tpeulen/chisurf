@@ -159,4 +159,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/microscopy/img_drift/`
 - Manifest: {src}`chisurf/plugins/microscopy/img_drift/manifest.json`
 - UI spec: {src}`chisurf/plugins/microscopy/img_drift/gui/drift.view.json`
-- UI spec: {src}`chisurf/plugins/microscopy/img_drift/gui/drift_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/microscopy/img_drift/gui/drift.view.json`

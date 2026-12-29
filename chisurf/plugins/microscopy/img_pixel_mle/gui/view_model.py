@@ -35,7 +35,6 @@ from ..api.models import PixelMleSettings as ApiSettings
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "pixel_mle.view.json"
 
 #: Selectable MLE decay models and their combo labels.
 _FIT_MODELS = ("fit23", "fit24", "fit25")
@@ -127,96 +126,6 @@ class PixelMleViewModel(SetupDetectorMixin, MleObserverMixin):
         result._model_params = copy.deepcopy(self._model_params)
         result.roi = copy.deepcopy(self.roi)
         return result
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec, injecting the model-aware fit editor.
-
-        The base layout comes from the authored ``pixel_mle.view.json``; the fit
-        section is generated per selected model (a model combo + one value/fix
-        row per registry free parameter), so switching model rebuilds the editor
-        to match the estimator. Parsing a plain dict keeps the JSON the single
-        source for everything else.
-        """
-        import json
-
-        from chisurf.core.dataspec import load_view_spec
-
-        spec = json.loads(_VIEW_JSON.read_text(encoding="utf-8"))
-        panel = self._analysis_panel(spec)
-        if panel is not None:
-            rows = panel.setdefault("sections", [])
-            # Insert the model combo + parameter panel just before "IRF
-            # preparation" (falls back to appending if the anchor is absent).
-            at = next(
-                (
-                    i
-                    for i, s in enumerate(rows)
-                    if s.get("type") == "panel" and str(s.get("title", "")).startswith("IRF")
-                ),
-                len(rows),
-            )
-            rows[at:at] = [self._fit_model_choice_dict(), self._fit_param_panel_dict()]
-        return load_view_spec(spec)
-
-    @staticmethod
-    def _analysis_panel(spec: dict):
-        """Return the authored "Analysis" panel dict inside the view spec (or None)."""
-        stack = list(spec.get("sections", []))
-        while stack:
-            s = stack.pop()
-            if s.get("type") == "panel" and s.get("title") == "Analysis":
-                return s
-            stack.extend(s.get("sections", []) or [])
-        return None
-
-    def _fit_model_choice_dict(self) -> dict:
-        """Build the fit-model combo section (a ``choice`` bound to ``fit_model``)."""
-        return {
-            "type": "choice",
-            "attr": "fit_model",
-            "call": "set_fit_model",
-            "label": "Fit model",
-            "options": list(_FIT_MODELS),
-            "labels": list(_FIT_MODEL_LABELS),
-            "description": "Per-pixel MLE decay model. fit23 = one lifetime + "
-            "anisotropy; fit24 = bi-exponential; fit25 = pick the "
-            "best of four fixed lifetimes. The τ map is x[0] for "
-            "every model.",
-        }
-
-    def _fit_param_panel_dict(self) -> dict:
-        """Build a value/fix row per free parameter of the selected model."""
-        names = parameter_names_of(DecayMLEModel(self._fit_model))
-        sections = []
-        for i, nm in enumerate(names):
-            meta = _param_meta(nm)
-            sections.append(
-                {
-                    "type": "value",
-                    "attr": f"p{i}_value",
-                    "kind": "float",
-                    "label": meta.label,
-                    "decimals": 3,
-                    "minimum": meta.min,
-                    "maximum": meta.max,
-                    "description": f"Initial value of {nm}.",
-                }
-            )
-            sections.append(
-                {
-                    "type": "toggle",
-                    "attr": f"p{i}_fix",
-                    "label": "fix",
-                    "description": f"Hold {nm} fixed during the fit.",
-                }
-            )
-        return {
-            "type": "panel",
-            "title": f"Fit parameters ({self._fit_model})",
-            "n_col": 2,
-            "collapsed": False,
-            "sections": sections,
-        }
 
     # ── fit-model selection ──
     @property

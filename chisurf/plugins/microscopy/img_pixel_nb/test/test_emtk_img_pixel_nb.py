@@ -32,7 +32,7 @@ from test.gui.emtk_layout_checks import (
 
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
-EMTK_SPEC = json.loads((PLUGIN / "gui" / "nb_emtk.view.json").read_text(encoding="utf-8"))
+EMTK_SPEC = json.loads((PLUGIN / "gui" / "nb.view.json").read_text(encoding="utf-8"))
 BIG = (1200, 800)
 
 TABS = (

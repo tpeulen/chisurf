@@ -15,13 +15,10 @@ import numpy as np
 from chisurf.core.roi import RegionCollection
 from chisurf.plugins.microscopy.imaging_common.base import ImagingMapViewModel
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "phasor.view.json"
-
 
 class PhasorImgViewModel(ImagingMapViewModel):
     """State + logic for the interactive phasor-FLIM imaging tool (no Qt)."""
 
-    HDF5_ACTION_LABEL = "➕ Add phasor to HDF5"
     WINDOW_KIND = "phasor"
     OPERATION_TYPE = "phasor_analysis"
     #: g and s are the coordinates of a point on the universal circle, so they
@@ -38,7 +35,7 @@ class PhasorImgViewModel(ImagingMapViewModel):
     PHASOR_S_RANGE = (-0.05, 0.7)
 
     def __init__(self) -> None:
-        super().__init__(_VIEW_JSON)
+        super().__init__()
         # phasor-specific settings (bound by the view.json `value`s)
         self.n_ph_min: int = 3
         self.frequency: float = -1.0

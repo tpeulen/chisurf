@@ -19,15 +19,12 @@ from .. import core as _core
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "coloc.view.json"
-
 
 class ColocViewModel:
     """State + logic for the interactive two-channel colocalization tool (no Qt)."""
 
     def __init__(self) -> None:
         #: The authored view spec (also the anchor for view-relative resources).
-        self._view_json = _VIEW_JSON
         # ── AutoForm-bound settings ──
         #: Detector setup whose named windows become the image channels ("" = raw).
         self.setup_name: str = ""
@@ -98,12 +95,6 @@ class ColocViewModel:
                 cb(event)
             except Exception:
                 logger.debug("colocalization observer failed", exc_info=True)
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── file / channels ──
     def set_filename(self, path: str) -> None:

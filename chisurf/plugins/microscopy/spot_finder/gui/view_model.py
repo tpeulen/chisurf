@@ -30,8 +30,6 @@ from ..core.spots import METHODS, SpotFinderResult, SpotFinderSettings
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "spot_finder.view.json"
-
 
 class SpotFinderViewModel(MleObserverMixin):
     """State + logic for the spot finder (no Qt)."""
@@ -60,12 +58,6 @@ class SpotFinderViewModel(MleObserverMixin):
         #: Window the pick fit sees, in pixels.
         self.pick_window: int = 9
         self._observers: list[Callable[[str], None]] = []
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored view.json."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     # ── the workflow, which is what the settings below are deviations from ──
     @property

@@ -353,14 +353,11 @@ def test_a_failed_measurement_leaves_a_message_not_a_traceback(tmp_path):
     assert "no such file" in vm.status
 
 
-def test_the_view_spec_loads_and_names_only_real_sources(tiff_stack):
+def test_the_view_spec_names_only_real_sources():
     """Every source/attr the spec names must exist, or the panel renders blank."""
-    from chisurf.plugins.microscopy.img_frc.gui.view_model import FrcViewModel
+    from chisurf.plugins.microscopy.img_frc.gui.model import FrcModel
 
-    vm = FrcViewModel()
-    spec = vm.view_spec()
-    assert spec is not None
-
+    vm = FrcModel()
     text = (pathlib.Path(__file__).parents[1] / "gui" / "frc.view.json").read_text()
     named = json.loads(text)
 

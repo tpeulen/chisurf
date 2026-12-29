@@ -44,13 +44,6 @@ def test_shape_mismatch_is_reported(tmp_path):
     assert not ok and "as many pixels" in reason.lower()
 
 
-def test_view_spec_loads():
-    from chisurf.plugins.microscopy.clsm_generator.gui.view_model import ClsmGeneratorViewModel
-
-    spec = ClsmGeneratorViewModel().view_spec()
-    assert spec is not None and spec.sections
-
-
 @pytest.mark.skipif(
     not __import__(
         "chisurf.core.fluorescence.imaging.simulate", fromlist=["have_simulator"]

@@ -28,8 +28,6 @@ from chisurf.core.roi import RegionCollection
 from ..api.models import ClsmSetup
 from ..core import imaging, setups
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "clsm.view.json"
-
 
 @dataclasses.dataclass
 class _SetupGroup:
@@ -76,12 +74,6 @@ def _parse_int_list(text: str) -> list[int]:
 
 class ClsmViewModel:
     """State + logic for the interactive CLSM tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``clsm.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         self._presets = setups.builtin_setups()

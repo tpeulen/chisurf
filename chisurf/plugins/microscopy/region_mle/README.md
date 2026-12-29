@@ -23,7 +23,7 @@ The plugin follows the client-server / Qt-free-core standard:
   (`region_mle.analyze.run`, `region_mle.contract.describe`).
 - **`gui/`** — the Qt-free `RegionMleViewModel` (`view_model.py`) behind two
   front ends. The native emtk app (`app.py`, `entrypoints.emtk`) draws
-  `region_mle_emtk.view.json` over `RegionMleModel` (`model.py`: the
+  `region_mle.view.json` over `RegionMleModel` (`model.py`: the
   view-model plus window state) and runs the analysis on a
   `chisurf.emtk.jobs.SnapshotJob`; its `custom` sections (file lists, region
   editor, region image, decay plot) are drawn by callbacks in `app.py`. The
