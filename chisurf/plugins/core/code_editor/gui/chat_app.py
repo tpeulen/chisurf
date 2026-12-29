@@ -1241,8 +1241,12 @@ class ChatApp(ImApp):
         )
 
     def _render(self) -> None:
-        self.chat_gui.draw()
+        from chisurf.plugins.emtk_layout import begin_with_margin
+
         vp = im.get_main_viewport()
+        if begin_with_margin("##chat", (*vp.pos, *vp.size)):
+            self.chat_gui.draw()
+        im.end()
         self.chat_gui.draw_overlays(float(vp.size[0] or 440.0), float(vp.size[1] or 680.0))
         if self.tour is not None:
             self.help_window.draw((*vp.pos, *vp.size))

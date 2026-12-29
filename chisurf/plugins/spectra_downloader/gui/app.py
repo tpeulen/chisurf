@@ -605,12 +605,12 @@ class SpectraApp(TourTarget, ImApp):
         left, bar = min(200.0, max(150.0, width * 0.20)), 30.0
         im.set_next_window_pos((0.0, 0.0), im.Cond.ALWAYS)
         im.set_next_window_size((left, height), im.Cond.ALWAYS)
-        if im.begin(tr("Spectra")):
+        if begin_with_margin(tr("Spectra")):
             self.draw_navigation(left)
         im.end()
         im.set_next_window_pos((left + 4.0, 0.0), im.Cond.ALWAYS)
         im.set_next_window_size((width - left - 4.0, height - bar), im.Cond.ALWAYS)
-        if im.begin(tr(self.panel) + "##content"):
+        if begin_with_margin(tr(self.panel) + "##content"):
             avail = im.get_content_region_avail()
             im.begin_child("spectra-content", avail)
             self.draw_content(im.get_content_region_avail()[0], avail[1])

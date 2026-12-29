@@ -19,7 +19,7 @@ from emtk.dialog_window import DialogWindow
 from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 
-from chisurf.plugins.emtk_layout import action_button, tool_header
+from chisurf.plugins.emtk_layout import action_button, begin_with_margin, tool_header
 
 from ..core import flrcif_schema, freeform_schema, zenodo_schema
 from .widget import MetadataEditorWidget
@@ -130,6 +130,18 @@ class MetadataEditorApp(ImApp):
 
     # -- frame ------------------------------------------------------------------------ #
     def _render(self) -> None:
+        """One frame: the page in a window with the margin a dock has, then the help and the guide."""
+        vp = im.get_main_viewport()
+        box = (*vp.pos, *vp.size)
+        choosing = self.dialog is not None
+        if begin_with_margin("##metadata_editor", box):
+            self._page()
+        im.end()
+        if not choosing:  # the file chooser is modal: no help and no guide over it
+            self.help_window.draw(box)
+            self.tour.draw(*vp.size)
+
+    def _page(self) -> None:
         names = [n for n, _ in _SCHEMAS]
         tool_header(self)
         im.text(tr("Schema:"))
@@ -188,9 +200,6 @@ class MetadataEditorApp(ImApp):
 
         self.editor.draw()
         self.item_rects.update(self.editor.item_rects)
-        vp = im.get_main_viewport()
-        self.help_window.draw((*vp.pos, *vp.size))
-        self.tour.draw(*vp.size)
 
 
 def make_app() -> MetadataEditorApp:

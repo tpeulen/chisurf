@@ -20,11 +20,11 @@ COLOR_SCHEMES = {
         "caret_line_background_color": "#eef4ff",
     },
     "Dark": {
-        "paper_color": "#323238",
+        "paper_color": "#1e1e1e",
         "default_color": "#e0e0e0",
-        "margins_background_color": "#28282f",
+        "margins_background_color": "#262626",
         "marker_background_color": "#2060a0",
-        "caret_line_background_color": "#404047",
+        "caret_line_background_color": "#2a2a2a",
     },
     "Monokai": {
         "paper_color": "#272822",

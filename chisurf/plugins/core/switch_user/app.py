@@ -21,7 +21,12 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    begin_with_margin,
+    tool_header,
+    window_size,
+)
 
 from .model import SwitchUserModel
 from .strings import install_translations
@@ -85,7 +90,7 @@ class SwitchUserApp(RestsWhenIdle, ImApp):
         vp = im.get_main_viewport()
         box = (*vp.pos, *vp.size)
         self.form.rects.clear()
-        if im.begin("Switch User", box):
+        if begin_with_margin("Switch User", box):
             self._header()
             draw_sections(self.panels["login"]["sections"], self.model, self.form, titles=False)
         im.end()
