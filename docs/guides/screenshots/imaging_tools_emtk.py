@@ -41,7 +41,7 @@ def main():
     # that one detector, as Setup would publish it. The default setup's channels are empty here.
     hub.set_setup(
         {
-            "detectors": {"green": {"chs": [1], "micro_time_ranges": [[0, 32767]]}},
+            "detectors": {"G|G": {"chs": [1], "micro_time_ranges": [[0, 32767]]}},
             "windows": {},
             "tttr_reading": {"file_type": "PTU"},
         }

@@ -58,6 +58,8 @@ def main() -> None:
             change(shell, page)
             shell.driver.frame(6)
         shell.settings()
+        shell.driver.hover((-20.0, -20.0))  # no tooltip of the place of the last click
+        shell.driver.frame(3)
         shell.save(name)
     os._exit(0)
 

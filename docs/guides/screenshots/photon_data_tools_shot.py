@@ -26,7 +26,7 @@ from emtk_shot import FIG, REPO, hand_over, wait  # noqa: E402
 
 DATA = REPO / "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna"
 SETUP = {
-    "detectors": {"green": {"chs": [0, 1], "micro_time_ranges": [], "g_factor": 1.0}},
+    "detectors": {"G|G": {"chs": [0, 1], "micro_time_ranges": [], "g_factor": 1.0}},
     "windows": {},
     "tttr_reading": {"file_type": "SPC-130"},
 }

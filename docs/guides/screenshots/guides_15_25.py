@@ -21,7 +21,7 @@ import numpy as np  # noqa: E402
 import chisurf.core.settings  # noqa: E402,F401
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
+from program_window import picture  # noqa: E402  (fonts, theme and painters of the program's window)
 
 FIG = pathlib.Path(__file__).resolve().parents[1] / "figures"
 _SPC_FILE = pathlib.Path("test") / "data" / "tttr" / "BH" / "132" / "BH_SPC132.spc"
@@ -29,8 +29,8 @@ _SPC_FILE = pathlib.Path("test") / "data" / "tttr" / "BH" / "132" / "BH_SPC132.s
 
 _BH_SETUP = "BH SPC-132 smFRET"
 _BH_DETECTORS = {
-    "green": {"chs": [0, 8], "micro_time_ranges": []},
-    "red": {"chs": [1, 9], "micro_time_ranges": []},
+    "G|G": {"chs": [0, 8], "micro_time_ranges": []},
+    "R|G": {"chs": [1, 9], "micro_time_ranges": []},
 }
 
 
@@ -70,9 +70,9 @@ def _ensure_bh_setup():
             "setups": {
                 _BH_SETUP: {
                     "pairs": [
-                        {"name": "GG", "channel_a": "green", "channel_b": "green"},
-                        {"name": "RR", "channel_a": "red", "channel_b": "red"},
-                        {"name": "GR", "channel_a": "green", "channel_b": "red"},
+                        {"name": "GG", "channel_a": "G|G", "channel_b": "G|G"},
+                        {"name": "RR", "channel_a": "R|G", "channel_b": "R|G"},
+                        {"name": "GR", "channel_a": "G|G", "channel_b": "R|G"},
                     ]
                 }
             },
@@ -113,14 +113,13 @@ def _grab_15_background():
     driver.screenshot(FIG / "15_burst_background.png")
     print("wrote 15_burst_background.png", flush=True)
     # The Fit dock on its own: the four controls, not the whole window.
-    from PIL import Image
+    from program_window import crop
 
     _, top, _, _ = driver.rect("Fit Settings")
-    x, run_y, w, run_h = driver.rect("bg_run")
-    shot = Image.open(FIG / "15_burst_background.png")
-    scale = shot.width / 1280
-    box = (0, top - 6, x + w + 8, run_y + run_h + 6)
-    shot.crop(tuple(int(v * scale) for v in box)).save(FIG / "15_burst_background_fit.png")
+    _, run_y, _, run_h = driver.rect("bg_run")
+    right = driver.rect("Inter-photon time")[0] - 14  # the settings column ends where the plot begins
+    crop(FIG / "15_burst_background.png", (0, top - 6, right, run_y + run_h + 6),
+         FIG / "15_burst_background_fit.png")
     print("wrote 15_burst_background_fit.png", flush=True)
     app.close()
     return app
@@ -136,7 +135,7 @@ def _grab_16_burst_fcs():
     """Burst-wise FCS on its demonstration data (guide 16): the emtk app, populated and drawn headlessly."""
     import time
 
-    from emtk.testing import PixelPainter, RecordingPainter, png_encode
+    from emtk.testing import RecordingPainter
 
     from chisurf.plugins.burst.burst_fcs_correlator.gui.app import create_app
 
@@ -148,11 +147,7 @@ def _grab_16_burst_fcs():
         time.sleep(0.05)
     for _ in range(3):
         app.draw(RecordingPainter(), 0, 0, 1200, 800)
-    painter = PixelPainter(1200, 800)
-    for _ in range(2):
-        painter = PixelPainter(1200, 800)
-        app.draw(painter, 0, 0, 1200, 800)
-    (FIG / "16_burst_fcs.png").write_bytes(png_encode(painter.width, painter.height, painter.px))
+    picture(app, FIG / "16_burst_fcs.png", (1200, 800))
     print("wrote 16_burst_fcs.png")
     app.close()
 
@@ -164,7 +159,6 @@ def _grab_17_filter_calculator():
     The caption quotes this example's numbers (1.16 ns / 3.38 ns, 66 / 34 %, chi2_r 1.04);
     each step is settled, so the figure never shows a half-finished computation.
     """
-    from emtk.testing import PixelPainter, png_encode
     from emtk_shot import app_from
 
     from chisurf.plugins.fcs.fcs_filter_calculator.test.driving import FilterDriver
@@ -183,10 +177,7 @@ def _grab_17_filter_calculator():
     print("unmix:", model.message)
 
     def write(name):
-        for _ in range(2):
-            painter = PixelPainter(1400, 900)
-            app.draw(painter, 0, 0, 1400, 900)
-        (FIG / name).write_bytes(png_encode(painter.width, painter.height, painter.px))
+        picture(app, FIG / name, (1400, 900))
         print("wrote", name)
 
     write("17_filter_calculator.png")
@@ -200,7 +191,6 @@ def _grab_17_primary_window():
     """FCS Filter Calculator (emtk) at its declared tool size (1100 x 720) on the built-in example:
     the Sources tab with filters computed (the measured decay, patterns and IRF are picked in the
     Data tab from the workspace)."""
-    from emtk.testing import PixelPainter, png_encode
     from emtk_shot import app_from
 
     from chisurf.plugins.fcs.fcs_filter_calculator.test.driving import FilterDriver
@@ -209,12 +199,7 @@ def _grab_17_primary_window():
     app = app_from("fcs_filter_calculator")
     driver = FilterDriver(app, (width, height))
     driver.settle()
-    for _ in range(2):
-        painter = PixelPainter(width, height)
-        app.draw(painter, 0, 0, width, height)
-    (FIG / "fcs_filter_primary_window.png").write_bytes(
-        png_encode(painter.width, painter.height, painter.px)
-    )
+    picture(app, FIG / "fcs_filter_primary_window.png", (width, height))
     print("wrote fcs_filter_primary_window.png")
     app.close()
     return app
@@ -267,10 +252,10 @@ def _grab_18_sim_setup():
     driver.screenshot(FIG / "18_sim_setup.png")
     # The dialog keeps a margin inside the viewport (its box is narrower than the window): crop to
     # the dialog's own box.
-    from PIL import Image
+    from program_window import crop
 
-    x, y, w, h = (int(v) for v in dialog.window.box)
-    Image.open(FIG / "18_sim_setup.png").convert("RGB").crop((x, y, x + w, y + h)).save(FIG / "18_sim_setup.png")
+    x, y, w, h = dialog.window.box
+    crop(FIG / "18_sim_setup.png", (x, y, x + w, y + h))
     print("wrote 18_sim_setup.png")
     app.close()
     return app
@@ -314,7 +299,7 @@ def _grab_19_h2mm():
     from guides_26_36 import SM_DNA_SETUP
 
     m.set_setup(SM_DNA_SETUP)  # explicit: a setup persisted in the settings dir must not pick the photons
-    m.donor, m.acceptor = "green", "red"
+    m.donor, m.acceptor = "G|G", "R|G"
     print("detectors:", m.detector_names(), "donor/acceptor:", m.donor, m.acceptor)
     m.data_folder = str(folder)
     m.min_states, m.max_states, m.restarts, m.seed = 2, 3, 1, 0
@@ -349,6 +334,7 @@ def _grab_21_burst_mle():
         },
         "windows": {},
         "file_type": "SPC-130",
+        "tttr_reading": {"file_type": "SPC-130", "micro_time_binning": 32},
     }
     app.editor.model.data["detectors"] = definition["detectors"]
     app.model.set_setup(definition)
@@ -357,7 +343,7 @@ def _grab_21_burst_mle():
     hand_over(app, "burst_mle_analysis", _pto_from_bur(work, folder / "bi4_bur" / "m000.bur"))
     wait(driver, lambda: not app.job.busy)
     assert app.model.n_bursts, app.model.status_text
-    app.model.current_detector = "green"
+    app.model.current_detector = "G|G"
     driver.frame(3)
     app.auto_extract()
     wait(driver, lambda: not app.job.busy, timeout=400)
@@ -372,7 +358,7 @@ def _grab_22_trace_browser():
     """Trace Browser (emtk window) on the ten BH SPC-132 smFRET files, copied: it writes a meta file."""
     import time
 
-    from emtk.export import save_png
+    from emtk_shot import hand_over
 
     from chisurf.plugins.tttr.trace_browser.gui.app import make_app
 
@@ -386,7 +372,7 @@ def _grab_22_trace_browser():
         }
     )
     app.model.precompute_after_scan = False
-    app.model.request("open_folder", work)
+    hand_over(app, "trace_browser", *sorted(work.glob("m00*.spc")))
     from emtk.testing import RecordingPainter
 
     def frames(n=1):
@@ -402,7 +388,7 @@ def _grab_22_trace_browser():
         frames()
     frames(3)
     print("rows:", len(app.model.rows), "selected:", app.model.current_file)
-    save_png(app, str(FIG / "22_trace_browser.png"), size=(1200, 800))
+    picture(app, FIG / "22_trace_browser.png", (1200, 800))
     print("wrote 22_trace_browser.png")
     app.close()
 
@@ -412,8 +398,8 @@ def _grab_23_fps_editor():
     """ChiMOL › Tools › Labelling: the labelling editor on the HIV-RT project, every AV computed."""
     import time
 
-    from emtk.native import NativeHost
     from PIL import Image
+    from program_window import offscreen_host
 
     from chisurf.plugins.chimol.app import make_app as make_chimol
 
@@ -423,7 +409,7 @@ def _grab_23_fps_editor():
     size = (1400, 900)
     # ChiMOL with its labelling editor open, as Tools > Labelling > Positions... opens it.
     app = make_chimol(commands=("fps_circle , , Positions",))
-    host = NativeHost(app, size=size, backend="offscreen")
+    host = offscreen_host(app, size)
     host.draw_frame()
     cmd = app._chimol.cmd
     from chimol.plugins.labelling.editor import editor_for
@@ -437,6 +423,12 @@ def _grab_23_fps_editor():
         editor.poll()
         host.draw_frame()
         time.sleep(0.1)
+    # Twenty labels "exp ... / model ..." lie on top of each other in this view; the window stands at
+    # the left and the object list is folded, so that the molecule is seen.
+    cmd.do("set label_size, 0")
+    gui = app._chimol.viewer.gui
+    gui.window("objects").collapsed = True
+    gui.window("fps_circle").x = 4.0
     for tab, name in (
         ("Positions", "23_fps_editor.png"),
         ("Distances", "23_fps_editor_distances.png"),

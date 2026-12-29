@@ -26,17 +26,15 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 os.chdir(REPO)
 
-import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
+from program_window import picture  # noqa: E402  (fonts, theme and painters of the program's window)
 
 import numpy as np  # noqa: E402
-from emtk.testing import RecordingPainter  # noqa: E402
 
 import chisurf as cs  # noqa: E402
 import chisurf.core.actions  # noqa: E402,F401  (run_batch dispatches fit.set_dataset / fit.run)
 import chisurf.core.api.fitting_client as fitting_client  # noqa: E402
 from chisurf.core.fluorescence.decay_fit_model import build_lifetime_fit  # noqa: E402
 from chisurf.plugins.core.batch_analysis.gui.app import make_app  # noqa: E402
-from test.gui.emtk_port_parity import emtk_screenshot  # noqa: E402
 
 IBH = REPO / "test/data/tcspc/ibh_sample"
 DT = 0.0141 * 8  # ns per channel after 8x rebinning (4096 -> 512)
@@ -82,10 +80,7 @@ class DirectClient:
 
 
 def shot(app, name):
-    app.pointer_move(-20.0, -20.0)
-    for _ in range(4):
-        app.draw(RecordingPainter(), 0.0, 0.0, *SIZE)
-    emtk_screenshot(app, FIG / name, SIZE)
+    picture(app, FIG / name, SIZE)
     print("wrote", name)
 
 

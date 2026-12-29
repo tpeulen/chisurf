@@ -83,7 +83,8 @@ def main(out: pathlib.Path | None) -> None:
     hub.select("selection")
     driver.frame(2)
     hub.fast_forward()
-    wait(driver, lambda: all(hub.step_done(r) for r in ("mle", "variance", "two_cde")), timeout=300)
+    # no 2CDE: the sample has no acceptor
+    wait(driver, lambda: all(hub.step_done(r) for r in ("mle", "variance")), timeout=300)
     hub.select("more")
     driver.frame(3)
     step = hub.children["more"]

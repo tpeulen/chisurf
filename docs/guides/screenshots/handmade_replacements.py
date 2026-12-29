@@ -71,7 +71,7 @@ SM_DNA_SETUP = {
     "windows": {},
     "detectors": {
         name: {"chs": chs, "micro_time_ranges": [], "g_factor": 1.0, "l1": 0.0, "l2": 0.0}
-        for name, chs in (("green", [0, 8]), ("red", [1, 9]))
+        for name, chs in (("G|G", [0, 8]), ("R|G", [1, 9]))
     },
     "tttr_reading": {"file_type": "SPC-130", "macro_time_resolution": 0.0,
                      "micro_time_resolution": 0.0, "micro_time_binning": 1},
@@ -91,7 +91,7 @@ def h2mm_state_decays():
     app = app_from("burst_h2mm")
     m = app.model
     m.set_setup(SM_DNA_SETUP)
-    m.donor, m.acceptor = "green", "red"
+    m.donor, m.acceptor = "G|G", "R|G"
     driver = Driver(app, (1600, 1100))
     driver.frame(2)
     m.data_folder = str(work / "sm_dna" / "burstwise_All 0.1000#15")
@@ -102,16 +102,15 @@ def h2mm_state_decays():
     show_tabs(driver, "Decays")
     app.nano_colours = None  # every colour ticked, as the figure shows
     driver.frame(2)
-    for colour in ("green", "red"):
+    for colour in ("G|G", "R|G"):
         app.nano_colours.add(colour)
     driver.frame(3)
     render(app, "h2mm_state_decays.png", driver=driver)
     # Keep the Decays panel: the tab bar and the per-state plot, not the whole window.
-    from PIL import Image
+    from program_window import crop
 
-    shot = GUIDE_FIG / "h2mm_state_decays.png"
     width, height = driver.size
-    Image.open(shot).crop((int(width * 0.40), int(height * 0.262), width, int(height * 0.63))).save(shot)
+    crop(GUIDE_FIG / "h2mm_state_decays.png", (width * 0.40, height * 0.262, width, height * 0.63))
     print("cropped h2mm_state_decays.png", flush=True)
     app.close()
 
@@ -138,18 +137,16 @@ def _recorded_at(path, rate_mhz):
 
 
 def manual_anisotropy_rid():
-    """The nine ``image_rId*`` figures of the joint anisotropy analysis, from one shell session.
+    """``image_rId139.png``: the fit list of the joint anisotropy analysis, from one shell session.
 
     Two samples (the 8 ps and the 9 ps Jordi recordings, called A488 and eGFP as the manual does) go
     through the wizard; the corrections of the first are freed, the second sample's are linked to it,
-    a *Global fit* over the four polarised fits is made in the Datasets dock and run, and the result
-    is reused for a third data set (the "cell").
+    and a *Global fit* over the four polarised fits is made in the Datasets dock.
     """
-    import io
     import time
 
     from emtk.testing import Driver
-    from PIL import Image
+    from program_window import crop
 
     from chisurf.emtk.fit_docks import ANALYSIS_KEY, DATASETS_KEY
     from chisurf.emtk.main_app import make_app
@@ -177,19 +174,12 @@ def manual_anisotropy_rid():
     wait(lambda: data.session is not None and idle())
     app.docks.hide("start")
 
-    def shell(name):
-        app.pointer_move(1200.0, float(driver.size[1]) - 100.0)
-        driver.frame(3)
-        driver.screenshot(out / name)
-        print("wrote", name, flush=True)
-
     def dock(name, height=None, region="left_lower"):
         original = driver.size
         app.pointer_move(1200.0, 100.0)
         driver.draw(3, size=(2000, 2400))
-        x, y, w, h = (int(v) for v in app.docks.region_boxes[region])
-        image = Image.open(io.BytesIO(driver.screenshot()))
-        image.crop((x, y, x + w, min(y + (height or h), image.height))).save(out / name)
+        x, y, w, h = app.docks.region_boxes[region]
+        crop(driver.screenshot(), (x, y, x + w, y + (height or h)), out / name)
         driver.draw(3, size=original)
         print("wrote", name, flush=True)
 
@@ -251,7 +241,7 @@ def manual_anisotropy_rid():
             p["value"] for p in info["members"][0]["parameters_all"] if p["name"] == name
         )
 
-    # first sample ("A488"): its fits, the Analysis dock of the global fit (the fit list)
+    # first sample ("A488")
     a_vv, a_vh, a_glob = wizard("A488", _JORDI / "H2O_8-0 ps_2048 ch.dat",
                                 _JORDI / "02_18-577+7.5uM(577)UP_8ps.dat", 0.008)
     for name in ("g", "l1", "l2"):
@@ -259,7 +249,6 @@ def manual_anisotropy_rid():
     tile(a_glob)
     show(a_glob)
     run()
-    dock("image_rId127.png", height=700)
 
     # second sample ("eGFP"), its corrections linked to the first sample's VV fit
     e_vv, e_vh, e_glob = wizard("eGFP", _JORDI / "H2O_9-1 ps_2048 ch.dat",
@@ -273,11 +262,6 @@ def manual_anisotropy_rid():
         api.link_parameter(param_uid(e_vv, name), param_uid(a_vv, name), fit_uid=e_vv)
     tile(e_vv)
     show(e_vv)
-    shell("image_rId135.png")
-    # two fits, each polarisation pair, as the first joint fit left them
-    tile(a_glob)
-    show(a_glob)
-    shell("image_rId133.png")
 
     # a new global fit over all four polarised fits, made in the Datasets dock
     app.docks.focus(DATASETS_KEY)
@@ -287,14 +271,12 @@ def manual_anisotropy_rid():
     assert "Global fit" in data.datasets.model_names()
     data.datasets.model = "Global fit"
     driver.frame(3)
-    shell("image_rId136.png")
     known = {r["uid"] for r in data.datasets.fits}
     driver.click("datasets.add_fit")
     wait(lambda: idle() and len({r["uid"] for r in data.datasets.fits} - known) == 1)
     new_uid = next(r["uid"] for r in data.datasets.fits if r["uid"] not in known)
     app.tile_windows()
     driver.frame(3)
-    shell("image_rId137.png")
 
     # the Analysis dock follows the focused window: leave only the new global fit's window open
     for other in [u for u in data.windows if u != new_uid]:
@@ -304,31 +286,12 @@ def manual_anisotropy_rid():
     candidate = editor.control_for("selected_candidate_fit")
     add = editor.action_for("press", "add_selected_fit")
     names = {r["uid"]: r["name"] for r in data.datasets.fits}
-    for i, uid in enumerate((a_vv, a_vh, e_vv, e_vh)):
+    for uid in (a_vv, a_vh, e_vv, e_vh):
         setattr(editor, candidate, names[uid])
         wait(idle)
-        if i == 1:
-            dock("image_rId138.png", height=900)
         driver.click(f"editor.{add}")
         wait(idle)
     dock("image_rId139.png", height=900)
-    run()
-    for uid in (a_vv, a_vh, e_vv, e_vh):
-        data.show_fit(uid)
-        driver.frame(3)
-    tile(new_uid)
-    show(new_uid)
-    shell("image_rId140.png")
-
-    # the cell: the corrections found above, one rotation, a global fit over its two polarisations
-    found = [param_value(a_vv, n) for n in ("g", "l1", "l2")]
-    c_vv, c_vh, c_glob = wizard("Cell", _JORDI / "H2O_9-1 ps_2048 ch.dat",
-                                _JORDI / "02_18-577+7.5uM(577)UP_9ps.dat", 0.009,
-                                corrections=tuple(found))
-    tile(c_glob)
-    show(c_glob)
-    run()
-    shell("image_rId143.png")
     os._exit(0)
 
 
@@ -341,11 +304,17 @@ def chimol_map_panel():
     """
     from emtk.testing import RecordingPainter
     from PIL import Image
+    from program_window import SCALE
 
     from chisurf.plugins.chimol.app import make_app
 
+    def draw() -> None:
+        painter = RecordingPainter()
+        painter.scale = SCALE  # the viewer draws its frame with the pixels of its host
+        app.draw(painter, 0, 0, 1200, 800)
+
     app = make_app()
-    app.draw(RecordingPainter(), 0, 0, 1200, 800)
+    draw()
     app._ensure_chimol()
     chimol = app._chimol_app
     from chimol.plugins.demos.catalog import DEMO_DIR
@@ -365,7 +334,7 @@ def chimol_map_panel():
     model.set_levels(levels, rebuild=True)
     panel._selected = 1
     for _ in range(6):
-        app.draw(RecordingPainter(), 0, 0, 1200, 800)
+        draw()
     frame = app._frame
     sx = frame.shape[1] / float(app._surface[0])
     sy = frame.shape[0] / float(app._surface[1])

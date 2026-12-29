@@ -8,11 +8,9 @@ folder, so no user preference is read or written.
 
 from __future__ import annotations
 
-import io
 import pathlib
-import time
 
-import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
+from program_window import crop  # noqa: E402  (fonts, theme and painters of the program's window)
 
 #: Where the manual's figures live.
 OUT = pathlib.Path(__file__).resolve().parents[2] / "manual" / "figures"
@@ -75,17 +73,13 @@ def shot_shell(driver, name: str) -> None:
 
 
 def shot_region(driver, name: str, region: str = "left_lower", size=(1900, 2400)) -> None:
-    """Grab one dock region of the shell (tall enough for a long editor) into ``OUT/name``."""
-    import io
-
-    from PIL import Image
-
+    """Grab one dock region of the shell (tall enough for a long editor) into ``OUT/name``, down to its last line."""
     original = driver.size
     driver.draw(3, size=size)
-    box = driver.app.docks.region_boxes[region]
-    image = Image.open(io.BytesIO(driver.screenshot()))
-    x, y, w, h = (int(v) for v in box)
-    image.crop((x, y, x + w, min(y + h, image.height))).save(OUT / name)
+    x, y, w, h = driver.app.docks.region_boxes[region]
+    picture = driver.screenshot()
+    lines = [t[1] + t[3] for t in driver.painter.texts if x <= t[0] < x + w and y <= t[1] < y + h]
+    crop(picture, (x, y, x + w, min(y + h, max(lines, default=y + h) + 14)), OUT / name)
     driver.draw(3, size=original)
     print("wrote", name, flush=True)
 

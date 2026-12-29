@@ -41,6 +41,7 @@ def grab_fit24() -> None:
         },
         "windows": {},
         "file_type": "SPC-130",
+        "tttr_reading": {"file_type": "SPC-130", "micro_time_binning": 32},
     }
     app.editor.model.data["detectors"] = definition["detectors"]
     app.model.set_setup(definition)
@@ -49,7 +50,7 @@ def grab_fit24() -> None:
     hand_over(app, "burst_mle_analysis", _pto_from_bur(work, folder / "bi4_bur" / "m000.bur"))
     wait(driver, lambda: not app.job.busy)
     assert app.model.n_bursts, app.model.status_text
-    app.model.current_detector = "green"
+    app.model.current_detector = "G|G"
     driver.frame(3)
     app.auto_extract()
     wait(driver, lambda: not app.job.busy, timeout=400)

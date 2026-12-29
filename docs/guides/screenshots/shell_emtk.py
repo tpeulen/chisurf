@@ -124,13 +124,11 @@ class Shell:
     # -- pictures -------------------------------------------------------------------------
     def shot(self, name: str, crop=None) -> pathlib.Path:
         """Write the whole window (or the pixel box *crop* = (x0, y0, x1, y1)) to ``FIG / name``."""
-        from PIL import Image
-
         path = FIG / name
         self.driver.frame(3)
         self.driver.screenshot(path)
         if crop is not None:
-            Image.open(path).convert("RGB").crop(tuple(int(v) for v in crop)).save(path)
+            program_window.crop(path, crop)
         print("wrote", name, flush=True)
         return path
 
@@ -141,6 +139,7 @@ class Shell:
         docks.focus(key)
         if tab:
             docks.focus(tab)
+        self.driver.hover((-20.0, -20.0))  # where the last click landed there would be a tooltip
         self.driver.frame(4)
         x, y, w, h = box
         return self.shot(name, crop=(x, y, x + w, y + h))

@@ -28,11 +28,10 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 os.chdir(REPO)
 
-import program_window  # noqa: E402,F401  (fonts, theme and painters of the program's window)
+from program_window import picture  # noqa: E402  (fonts, theme and painters of the program's window)
 
 from emtk.testing import RecordingPainter  # noqa: E402
 
-from test.gui.emtk_port_parity import emtk_screenshot  # noqa: E402
 
 from chisurf.plugins.core.setup_channel_definition.gui.app import make_app  # noqa: E402
 from chisurf.plugins.core.setup_channel_definition.test import driver  # noqa: E402
@@ -40,8 +39,8 @@ from chisurf.plugins.core.setup_channel_definition.test import driver  # noqa: E
 SETUP = {
     "windows": {"prompt": [0, 2048], "delayed": [2048, 4095]},
     "detectors": {
-        "green": {"chs": [8, 0, 3], "micro_time_ranges": [[0, 4095]], "g_factor": 1.0, "l1": 0.0, "l2": 0.0},
-        "red": {"chs": [9, 1, 2], "micro_time_ranges": [[0, 2048]], "g_factor": 1.0, "l1": 0.0, "l2": 0.0},
+        "G|G": {"chs": [8, 0, 3], "micro_time_ranges": [[0, 4095]], "g_factor": 1.0, "l1": 0.0, "l2": 0.0},
+        "R|G": {"chs": [9, 1, 2], "micro_time_ranges": [[0, 2048]], "g_factor": 1.0, "l1": 0.0, "l2": 0.0},
         "yellow": {"chs": [9, 1, 2], "micro_time_ranges": [[2048, 4095]], "g_factor": 1.0, "l1": 0.0, "l2": 0.0},
     },
     "tttr_reading": {"file_type": "SPC-130", "macro_time_resolution": 13.5, "micro_time_resolution": 3.3, "micro_time_binning": 1},
@@ -62,10 +61,7 @@ PAGE_SETUP = {
 
 
 def shot(app, name, size):
-    app.pointer_move(-20.0, -20.0)
-    for _ in range(4):
-        app.draw(RecordingPainter(), 0.0, 0.0, *size)
-    emtk_screenshot(app, FIG / name, size)
+    picture(app, FIG / name, size)
     print("wrote", name)
 
 

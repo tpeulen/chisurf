@@ -31,13 +31,14 @@ def _built(preset: str, path: str, channels: str):
     from emtk_shot import app_from, hand_over, wait
 
     app = app_from("clsm")
-    m = app.model
-    m.apply_preset(preset)
+    app.model.apply_preset(preset)
+    driver = Driver(app, (1400, 860))
     hand_over(app, "clsm", (REPO / path).resolve())
-    wait(Driver(app, (1400, 860)), lambda: not app.job.busy, timeout=300)
-    m.setup.channels_text = channels
-    m.add_clsm()
-    m.add_representation()
+    wait(driver, lambda: not app.job.busy, timeout=300)
+    app.model.setup.channels_text = channels
+    for button in ("add_clsm", "add_representation"):  # in the worker, as the buttons start them
+        assert app.start(button), f"{button}: {app.status}"
+        wait(driver, lambda: not app.job.busy, timeout=300)
     return app
 
 

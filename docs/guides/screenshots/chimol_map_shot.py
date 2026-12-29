@@ -40,7 +40,7 @@ def main() -> None:
     ):
         app.cmd.do(line)
     app.draw_frame()
-    app.cmd.do(f"png {FIG / 'chimol_map_isomesh.png'}")
+    app.cmd.do(f"png {FIG / 'chimol_map_isomesh.png'}, 1800, 1300")
     app.close()
 
 

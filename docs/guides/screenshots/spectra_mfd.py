@@ -16,7 +16,6 @@ def _grab_spectra_tool():
     import shutil
 
     import numpy as np
-    from emtk.native import NativeHost
     from PIL import Image
 
     from chisurf.plugins.spectra_downloader.gui.app import create_app
@@ -32,7 +31,7 @@ def _grab_spectra_tool():
             rows = app.model.filtered()
             if rows:
                 app.model.select(rows[0]["probe_id"])
-        host = NativeHost(app, size=(1300, 820), backend="offscreen")
+        host = program_window.offscreen_host(app, (1300, 820))
         for _ in range(2):
             pixels = host.draw_frame()
         Image.fromarray(np.asarray(pixels)).save(str(FIG / name)); print("wrote", name)
@@ -73,7 +72,7 @@ def _grab_forster_calculator():
     image = Image.open(target).convert("RGB")
     box = ImageChops.difference(image, Image.new("RGB", image.size, image.getpixel((0, 0)))).getbbox()
     if box:
-        pad = 6
+        pad = 6 * program_window.SCALE
         image.crop((max(box[0] - pad, 0), max(box[1] - pad, 0),
                     min(box[2] + pad, image.width), min(box[3] + pad, image.height))).save(target)
     print("wrote forster_calculator.png", flush=True)

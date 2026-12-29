@@ -36,6 +36,9 @@ def _grab_psf_calculator():
     driver = Driver(app, (1400, 860))
     driver.frame(2)
     wait(driver, lambda: not app.busy and m.volume is not None, timeout=900)
+    view = app.volume_view.view
+    assert view.ensure(), view.error  # the 3-D view starts in the background
+    driver.frame(6)
     render(app, "psf_calculator.png", driver=driver)
     return app
 

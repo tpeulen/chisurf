@@ -24,7 +24,6 @@ import os
 import pathlib
 import sys
 import tempfile
-import time
 
 sys.path.insert(0, os.getcwd())
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -106,7 +105,7 @@ def run_shell_shots(names: list[str]) -> None:
     """The main-window figures, drawn by the emtk shell on a private session (one fresh shell each)."""
     from manual_shell import ManualShell
 
-    from chisurf.emtk.fit_docks import ANALYSIS_KEY, DATASETS_KEY, READ_KEY
+    from chisurf.emtk.fit_docks import DATASETS_KEY, READ_KEY
 
     for name in names:
         s = ManualShell(size=(1500, 950))
@@ -117,7 +116,7 @@ def run_shell_shots(names: list[str]) -> None:
             read.experiment_changed("TCSPC")
             read.setup = "TXT/CSV"
             read.reader().dt = 0.0141
-            s.crop_dock(READ_KEY, "main_read_data_dock.png", (10, 125, 520, 640))
+            s.crop_dock(READ_KEY, "main_read_data_dock.png", (10, 125, 520, 664))
         elif name == "datasets_loaded":
             _read_four(s)
             _datasets_dock(s, "main_datasets_loaded.png", 380)
@@ -128,8 +127,9 @@ def run_shell_shots(names: list[str]) -> None:
             _select_datasets(s, (1, 2))
             _pointer(s, _dataset_row_point(s, 2), "right")
             s.driver.frame(3)
-            # down to the dock's status line, below the menu's last entry (Refresh)
-            s.save("main_datasets_context_menu.png", crop=s.below_ribbon(480, 515))
+            # the dock's width, down to its status line, below the menu's last entry (Refresh)
+            x, _y, w, _h = s.app.docks.region_boxes["left"]
+            s.save("main_datasets_context_menu.png", crop=s.below_ribbon(x + w, 515))
         elif name == "datasets_grouped":
             _read_four(s)
             s.app.docks.focus(DATASETS_KEY)
@@ -205,7 +205,7 @@ def run_shell_shots(names: list[str]) -> None:
             reader.filename = ""
             reader.is_vv_vh, reader.polarization = True, "vv/vh"
             s.driver.frame(4)
-            s.crop_dock(READ_KEY, "main_read_data_vvvh.png", (10, 125, 520, 640))
+            s.crop_dock(READ_KEY, "main_read_data_vvvh.png", (10, 125, 520, 664))
         s.close()
 
 
@@ -237,8 +237,10 @@ def _global_fits():
     def make(name, tau):
         x = np.linspace(0.1, 25, 256)
         y = 1000.0 * np.exp(-x / tau) + 1.0
-        return FitGroup(data=DataCurveGroup([DataCurve(x=x, y=y, ey=np.sqrt(y), name=name)], name=name),
-                        model_class=tcspc_lifetime)
+        fit = FitGroup(data=DataCurveGroup([DataCurve(x=x, y=y, ey=np.sqrt(y), name=name)], name=name),
+                       model_class=tcspc_lifetime)
+        fit.name = name
+        return fit
 
     fits = [make("Donor-only", 4.0), make("FRET-low", 2.4), make("FRET-mid", 1.8), make("FRET-high", 1.3)]
     source = fits[0].model.parameters_all_dict["t0"]
@@ -284,42 +286,42 @@ def global_view() -> None:
 
 
 def global_view_save_load() -> None:
-    """Save the four fits' network, unlink, load it back: the link returns."""
-    import chisurf
-    from chisurf.core.api.fitting_client import get_fitting_client, install_fitting_client
+    """The two IBH fits of the overview: network saved with the link, link removed, network loaded again."""
+    from manual_shell import ManualShell
 
-    fits = _global_fits()
-    saved = chisurf.fits, get_fitting_client()
-    install_fitting_client(None)
-    chisurf.fits = fits
-    tool = _global_view_app(fits)
+    from chisurf.plugins.core.globalview.gui.app import make_app
+    from chisurf.plugins.core.globalview.gui.model import GlobalViewModel
+
+    s = ManualShell(size=(1500, 950))
+    _two_fits(s)
+    fits = list(s.state.fits)
+    follower = fits[1].model.parameters_all_dict["t0"]
+    follower.link = fits[0].model.parameters_all_dict["t0"]
+    tool = make_app(GlobalViewModel(fits=lambda: fits), remember_layout=False)
     size = (1150, 760)
     path = pathlib.Path(tempfile.mkdtemp(prefix="manual-gml-")) / "network.graphml"
     tool.model.ask_save_path = lambda *a, **k: str(path)
     tool.model.save_network()
     print("graphml:", *path.read_text(encoding="utf-8").splitlines()[:14], sep="\n", flush=True)
-    fits[1].model.parameters_all_dict["t0"].link = None
+    follower.link = None
     tool.model.rebuild(force=True)
     _native(tool, "globalview_before_load.png", size=size)
     tool.model.load_network(str(path))
     tool.model.rebuild(force=True)
     print("after load:", tool.model.status, flush=True)
+    assert follower.link is not None, "the loaded network did not restore the link"
     _native(tool, "globalview_after_load.png", size=size)
     tool.close()
-    chisurf.fits = saved[0]
-    install_fitting_client(saved[1])
+    s.close()
 
 
 # -- FCS hub ----------------------------------------------------------------------
 
 
 def _native(app, name: str, frames: int = 6, size=(1200, 800)) -> None:
-    from emtk.pil_painter import PilPainter
+    from program_window import picture
 
-    for _ in range(frames):
-        painter = PilPainter(*size)
-        app.draw(painter, 0, 0, *size)
-    painter.frame.save(OUT / name)
+    picture(app, OUT / name, size, frames)
     print("wrote", name, flush=True)
 
 
@@ -339,7 +341,9 @@ def fcs_hub() -> None:
 
 def tools_montage() -> None:
     """Four companion tools side by side, from their guides' current figures."""
-    from PIL import Image, ImageDraw
+    from emtk import style
+    from PIL import Image, ImageDraw, ImageFont
+    from program_window import SCALE
 
     figures = ROOT / "docs" / "guides" / "figures"
     panels = [
@@ -348,16 +352,18 @@ def tools_montage() -> None:
         ("Lifetime imaging (TTTR Image Browser)", figures / "image_browser_setup.png"),
         ("Photon streams (Histogram-Microtime)", figures / "decay_gap_filter.png"),
     ]
-    tile = (720, 480)
-    sheet = Image.new("RGB", (tile[0] * 2 + 12, tile[1] * 2 + 12 + 2 * 26), (30, 32, 38))
+    tile = (720 * SCALE, 480 * SCALE)
+    gap, title_row = 12 * SCALE, 26 * SCALE
+    sheet = Image.new("RGB", (tile[0] * 2 + gap, tile[1] * 2 + gap + 2 * title_row), tuple(style.HOST_BG[:3]))
     draw = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default(size=14 * SCALE)
     for i, (title, path) in enumerate(panels):
         image = Image.open(path).convert("RGB")
         image.thumbnail(tile)
-        x = (i % 2) * (tile[0] + 12)
-        y = (i // 2) * (tile[1] + 12 + 26)
-        draw.text((x + 4, y + 6), title, fill=(230, 232, 238))
-        sheet.paste(image, (x + (tile[0] - image.width) // 2, y + 26))
+        x = (i % 2) * (tile[0] + gap)
+        y = (i // 2) * (tile[1] + gap + title_row)
+        draw.text((x + 4 * SCALE, y + 5 * SCALE), title, fill=(230, 230, 230), font=font)
+        sheet.paste(image, (x + (tile[0] - image.width) // 2, y + title_row))
     sheet.save(OUT / "tools_montage.png")
     print("wrote tools_montage.png", flush=True)
 

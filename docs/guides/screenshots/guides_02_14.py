@@ -65,7 +65,7 @@ def _bh_setup() -> None:
     setup = {
         "setup_name": _BH_SETUP,
         "windows": {"prompt": [0, 4096]},
-        "detectors": {"green": det([0, 8]), "red": det([1, 9])},
+        "detectors": {"G|G": det([0, 8]), "R|G": det([1, 9])},
         "tttr_reading": {"file_type": "SPC-130", "micro_time_binning": 1},
     }
     DETECTOR_SETUPS_FILE.parent.mkdir(parents=True, exist_ok=True)

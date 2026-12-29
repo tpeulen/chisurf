@@ -25,6 +25,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from emtk_shot import FIG  # noqa: E402
+from program_window import in_a_dock  # noqa: E402
+
+in_a_dock()
 
 #: An analysis-metadata file as burst selection's flrCIF export would carry it.
 FLRCIF_RECORD = {

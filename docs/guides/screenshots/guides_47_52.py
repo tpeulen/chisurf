@@ -117,7 +117,7 @@ def _open_send_menu(driver):
     if pda is not None:  # the row the pointer is on
         px, py, pw, ph = pda
         driver.app.pointer_move(px + pw / 2.0, py + ph / 2.0)
-    return driver.draw()
+    driver.draw()
 
 
 def _grab_52_send_menu():
@@ -126,7 +126,8 @@ def _grab_52_send_menu():
 
     root = pathlib.Path(tempfile.mkdtemp(prefix="ndx52-"))
     driver = _ndx_with_gate(root)
-    ndx_emtk.save(_open_send_menu(driver), FIG, "52_send_selection_menu.png")
+    _open_send_menu(driver)
+    ndx_emtk.save(driver, FIG, "52_send_selection_menu.png")
     driver.app.close()
 
 
@@ -145,7 +146,7 @@ def _grab_47_pda_bridge():
     driver.settle()
     curve = reply["result"]["curves"][0]
     print("pda:", reply["n_bursts"], "bursts,", curve.get("shape"))
-    ndx_emtk.save(driver.draw(), FIG, "47_ndx_bridge_pda.png")
+    ndx_emtk.save(driver, FIG, "47_ndx_bridge_pda.png")
     driver.app.close()
 
 
