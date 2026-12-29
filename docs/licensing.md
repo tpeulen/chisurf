@@ -175,6 +175,17 @@ in exactly that way:
 The splash screen and the About window state the same: ChiSurf MIT, the
 documentation CC BY-SA 4.0, tttrlib MIT, IMP.bff LGPL-2.1-or-later.
 
+## Code that follows other programs
+
+| part of ChiSurf | origin | licence |
+|---|---|---|
+| ebFRET tool | ebFRET (van de Meent, Zairis) | MIT |
+| plot geometry of the pixel phasor | PhasorPy | MIT |
+| reader of `.sdt` files | sdtfile (Gohlke) | BSD 3-Clause |
+| DCD trajectories | `dcdplugin.c` of VMD | University of Illinois Open Source License |
+
+Their notices are in `build_tools/licenses/NOTICE.txt`, which every installer contains.
+
 ## Contributing
 
 Contributions to `docs/` are accepted under CC BY-SA 4.0 and contributions to
