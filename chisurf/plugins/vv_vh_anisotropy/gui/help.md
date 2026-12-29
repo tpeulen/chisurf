@@ -1,6 +1,6 @@
 # VV/VH Anisotropy Decay
 
-Compute the anisotropy r(t) from a parallel (VV) and a perpendicular (VH) decay, and the value r∞ it ends at.
+Compute the anisotropy r(t) from the VV and the VH decay, and the value r∞ it ends at.
 
 **Deprecated.** For new work determine G with the [VV/VH G-Factor Calculator](chisurf:tool/vv_vh_g_factor) and fit both decays together with a polarization model; the [Anisotropy Wizard](chisurf:tool/tr_anisotropy) sets this up. A fit of both decays includes the instrument response and the photon statistics; the curve r(t) computed here does not.
 

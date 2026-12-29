@@ -97,7 +97,7 @@ hand, in this order:
 ### Settings
 
 ```{figure} figures/lltf_native_optimizer_warning.png
-:name: fig-lltf-results
+:name: fig-lltf-window
 :width: 100%
 
 Lazy Lifetime Analysis after **Fit** on the plugin's example donor decay
