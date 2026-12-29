@@ -17,9 +17,6 @@ class _TestMapViewModel(ImagingMapViewModel):
 
     WINDOW_KIND = "test_map"
 
-    def __init__(self, output: Path) -> None:
-        super().__init__(output.with_suffix(".view.json"))
-
     def _window_params(self) -> dict:
         return {"threshold": 4, "frequency_mhz": 80.0}
 
@@ -57,7 +54,7 @@ def test_imaging_map_persistence_registers_snapshot_and_complete_parameters(tmp_
 
     with MFDatabase(tmp_path / "imaging.db") as db:
         artifact_id = _source_artifact(db, source)
-        vm = _TestMapViewModel(output)
+        vm = _TestMapViewModel()
         vm.filename = str(source)
         vm.pipeline_hdf5 = str(output)
         vm.detectors = {"green": {"chs": [0, 1], "micro_time_ranges": [[2, 30]], "bg": 1.5}}
@@ -104,7 +101,7 @@ def test_imaging_map_rejects_unreadable_source_at_binding_boundary(tmp_path):
 
     with MFDatabase(tmp_path / "imaging.db") as db:
         artifact_id = _source_artifact(db, source)
-        vm = _TestMapViewModel(tmp_path / "result.h5")
+        vm = _TestMapViewModel()
 
         from mmfdb.security.auth import AuthenticatedPrincipal, PermissionDenied
 
@@ -128,7 +125,7 @@ def test_imaging_map_requires_authenticated_principal_even_for_local_binding(tmp
 
     with MFDatabase(tmp_path / "imaging.db") as db:
         artifact_id = _source_artifact(db, source)
-        vm = _TestMapViewModel(tmp_path / "result.h5")
+        vm = _TestMapViewModel()
 
         try:
             vm.bind_mmfdb(db, source_artifact_id=artifact_id)
