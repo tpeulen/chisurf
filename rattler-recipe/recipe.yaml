@@ -140,8 +140,6 @@ requirements:
     # the five segmentation primitives the imaging tools used (gaussian,
     # threshold_otsu, clear_border, peak_local_max, watershed) in
     # chisurf.core.roi.segmentation.
-    # deprecation removed: chisurf.core.support.decorators.deprecated is the in-tree
-    # replacement for the decorator, warning classes and docstring note.
     # pandas removed: chisurf.core.datastore (tttrlib.DataStore) is the
     # storage model everywhere in the tree, and nothing shipped imports
     # pandas any more (PRD-82). Solved-closure delta: 256 -> 255 packages.

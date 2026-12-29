@@ -7,7 +7,6 @@ import numpy as np
 
 import chisurf as cs
 import chisurf.core.parameter
-import chisurf.core.support.decorators
 from chisurf import typing
 from chisurf.core.curve import Curve
 from chisurf.core.models.model import Model

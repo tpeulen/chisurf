@@ -12,7 +12,6 @@ import chisurf.core.fitting
 import chisurf.core.models
 import chisurf.core.parameter
 import chisurf.core.settings
-import chisurf.core.support.decorators
 from chisurf import typing
 from chisurf.core.api.fitting_client import get_fitting_client
 from chisurf.core.plotting import appearance

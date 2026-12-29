@@ -47,7 +47,7 @@ RETIRED = {
     ),
     "deprecation": (
         "deprecation",
-        "use chisurf.core.support.decorators.deprecated",
+        "remove the old name and change its callers; ChiSurf deprecates nothing",
     ),
     "click_didyoumean": (
         "click-didyoumean",

@@ -9,7 +9,6 @@ from pathlib import Path
 import numpy as np
 
 import chisurf.core.base
-import chisurf.core.support.decorators
 from chisurf import typing
 
 # The parameter runtime is IMP.bff's Port (phase 3 of removing chinet from
@@ -96,7 +95,6 @@ def _owning_class_name() -> typing.Optional[str]:
     return None
 
 
-@chisurf.core.support.decorators.register
 class Parameter(chisurf.core.base.Base):
     """Scalar parameter backed by a low-level :mod:`IMP.bff` port.
 

@@ -14,15 +14,6 @@ import chisurf.core.parameter
 
 
 class Tests(unittest.TestCase):
-    def test_get_instances(self):
-        p1 = chisurf.core.parameter.Parameter()
-        initial_instances = len(list(p1.get_instances()))
-        self.assertEqual(p1 in p1.get_instances(), True)
-
-        p2 = chisurf.core.parameter.Parameter()
-        self.assertEqual(len(list(p1.get_instances())), initial_instances + 1)
-        self.assertEqual(p2 in p1.get_instances(), True)
-
     def test_create(self):
         p1 = chisurf.core.parameter.Parameter()
         p1.value = 2.0

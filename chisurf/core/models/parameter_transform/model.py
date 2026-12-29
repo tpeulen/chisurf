@@ -10,7 +10,6 @@ import numpy as np
 
 import chisurf.core.models
 import chisurf.core.parameter
-import chisurf.core.support.decorators
 from chisurf import typing
 from chisurf.core.fitting.parameter import FittingParameter
 from chisurf.core.models import model

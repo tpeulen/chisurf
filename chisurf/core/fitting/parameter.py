@@ -6,7 +6,6 @@ import numpy as np
 
 import chisurf.core.fitting
 import chisurf.core.settings
-import chisurf.core.support.decorators
 from chisurf import typing
 from chisurf.core import base, parameter
 from chisurf.core.fitting.result_mark import ResultMark

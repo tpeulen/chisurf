@@ -15,7 +15,6 @@ import chisurf.core.math.statistics
 import chisurf.core.plotting.appearance as appearance
 import chisurf.core.plotting.transforms as plot_transforms
 import chisurf.core.settings
-import chisurf.core.support.decorators
 from chisurf import typing
 from chisurf.core.support.i18n import tr
 from chisurf.emtk.fit_pages.pages import native, plotbase
