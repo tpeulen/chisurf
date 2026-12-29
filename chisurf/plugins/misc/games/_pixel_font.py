@@ -1,15 +1,15 @@
-"""Plugin-owned bitmap font from the legacy chigame pixel face."""
+"""The bitmap font of the games (``glyphs.json``: rows of ``#`` per character)."""
 
 import json
 from pathlib import Path
 
 from emtk import im
 
-GLYPHS = json.loads((Path(__file__).parent.parent / "glyphs.json").read_text(encoding="utf-8"))
+GLYPHS = json.loads(Path(__file__).with_name("glyphs.json").read_text(encoding="utf-8"))
 
 
 def pixel_text(draw, text, pos, height, colour, align="left"):
-    """Draw the original proportional pixel face, with Unicode fallback."""
+    """Draw *text* in the pixel font; a text with other characters takes the interface's font."""
     if any(char not in GLYPHS for char in text):
         im.push_font_scale(max(0.3, height / 12))
         width, line_height = draw.calc_text_size(text)

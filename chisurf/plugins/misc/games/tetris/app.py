@@ -16,7 +16,7 @@ from chisurf.plugins.misc.games._audio import AUTO, resolve_audio
 from chisurf.plugins.misc.games._base import GameApp
 from chisurf.plugins.misc.games._keys import blocked
 
-from .drawing import pixel_text, text_width
+from .._pixel_font import pixel_text, text_width
 from .model import BOARD_H, BOARD_W, SHAPE_NM, SHAPES, TetrisModel
 from .spectrum import wavelength_to_srgb
 

@@ -1,4 +1,4 @@
-"""Native EMTK Pong, sharing simulation rules with the legacy Qt game."""
+"""Pong: the window; the rules are in :mod:`.model`."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from chisurf.plugins.misc.games._audio import AUTO, resolve_audio
 from chisurf.plugins.misc.games._base import GameApp
 from chisurf.plugins.misc.games._keys import blocked
 
-from .drawing import pixel_text, text_width
+from .._pixel_font import pixel_text, text_width
 from .model import (
     ACCEPTOR_NM,
     DONOR_NM,
@@ -270,7 +270,7 @@ class PongApp(GameApp):
                 tuple(round(c * 255) for c in p.color) + (round(fade * 255),),
             )
         if g.winner is None:
-            # The legacy quantum has a bright core and a soft spectral halo.
+            # The quantum: a bright core and a soft spectral halo.
             for radius in range(18, 1, -1):
                 alpha = round(255 * max(0, 1 - radius / 19) ** 3)
                 draw.add_circle_filled(
@@ -318,7 +318,7 @@ class PongApp(GameApp):
             im.set_item_tooltip(
                 tr("Start a new round with R. After a round ends, Enter/Space also restarts.")
             )
-        # Separate clickable captions preserve the legacy footer and remain usable narrow.
+        # One clickable caption per control, usable in a narrow window as well.
         controls = (
             (
                 100,
