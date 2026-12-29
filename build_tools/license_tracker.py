@@ -86,7 +86,7 @@ OVERRIDES = {
 #: wasm is bundled anywhere in the tree (checked 2026-08-10).
 BUNDLED = [
     {"name": "tttrlib", "version": "(pinned by environment)",
-     "license": "BSD-3-Clause", "class": 1,
+     "license": "MIT", "class": 1,
      "url": "https://github.com/fluorescence-tools/tttrlib"},
     {"name": "libtiff (bundled by tttrlib)", "version": "vendored",
      "license": "libtiff (MIT-style)", "class": 1,

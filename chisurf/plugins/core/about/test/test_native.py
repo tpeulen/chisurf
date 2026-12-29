@@ -13,7 +13,7 @@ def test_about_preserves_identity_content_and_close_action(monkeypatch):
     app = make_app()
     painter = RecordingPainter()
     app.draw(painter, 0, 0, 500, 500)
-    text = "\n".join(painter.strings)
+    text = " ".join(" ".join(painter.strings).split())  # lines wrap with the window
     assert __version__ in text
     assert "Thomas-Otavio Peulen" in text
     assert "thomas.peulen@tu-dortmund.de" in text
