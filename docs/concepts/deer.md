@@ -11,7 +11,7 @@ anchor: concept-deer
 
 DEER (double electron–electron resonance, also called PELDOR) measures the
 distance between two electron spins, usually two nitroxide labels on one
-molecule in frozen solution. The typical range is 15 to 60 Å
+molecule in frozen solution. The typical range is 15 to 80 Å
 {cite}`schiemann2021`. ChiSurf fits DEER traces because a distance distribution
 from DEER and one from FRET restrain the same structural model
 ({ref}`concept-accessible-volume`); both are in ångström here.
@@ -143,8 +143,9 @@ On reading, the trace is prepared in this order:
 4. The noise is estimated: from the imaginary part if there is one, otherwise
    from the second differences of the real part (both with the median absolute
    deviation). This one number is the error of every point, and with it a
-   good fit has χ²ᵣ near 1. The guidelines name both estimates
-   {cite}`schiemann2021`.
+   good fit has χ²ᵣ near 1. The guidelines name the estimate from the
+   imaginary part; where single scans are stored they prefer the scatter
+   between repeated traces {cite}`schiemann2021`.
 
 (concept-deer-summary)=
 ## Model summary
