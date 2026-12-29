@@ -283,7 +283,7 @@ def test_the_tour_is_walked_with_the_user_pressing_each_awaited_control(drv, wor
             if target == "prepare":
                 settle(drv)
             assert tour._step_used
-        drv.click_text("Next ►") if tour.step_idx < len(tour.steps) - 1 else tour.next_step()
+        drv.click_text("Next ►") if tour.step_idx < len(tour.steps) - 1 else tour.next()
     assert len(seen) == len(tour.steps) if not tour.active else True
     assert "Pick a burst run" in seen and "Prepare" in seen
 

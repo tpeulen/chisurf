@@ -441,9 +441,12 @@ class IRFEstimatorApp(ImApp):
         )
 
     def results(self, box):
-        for label, text in self.model.result_rows() + self.model.reference_fit_rows():
+        rows = self.model.result_rows() + self.model.reference_fit_rows()
+        column = max((im.calc_text_size(f"{name}:")[0] for name, _ in rows), default=0.0)
+        column += im.get_style().item_spacing[0]
+        for label, text in rows:
             im.text(f"{label}:")
-            im.same_line(150.0)
+            im.same_line(column)
             im.text(text)
         for remark in self.model.reference_remarks():
             im.text_wrapped(remark)
