@@ -690,7 +690,7 @@ def test_every_spec_and_dialog_text_is_translated_in_all_locales(ui):
             for item in node:
                 collect(item)
 
-    for name in ("spectra_emtk", "overview", "endpoint_auth"):
+    for name in ("spectra", "overview", "endpoint_auth"):
         collect(json.loads((HERE / "gui" / f"{name}.view.json").read_text()))
     from chisurf.plugins.spectra_downloader.gui.translations import SOURCES
 

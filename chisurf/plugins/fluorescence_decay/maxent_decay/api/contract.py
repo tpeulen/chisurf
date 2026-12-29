@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 from .models import LCurveResult, MEMResult
-from .serialization import result_to_payload, settings_from_dict, to_jsonable
 from .serialization import request_to_payload as _request_to_payload
+from .serialization import result_to_payload, settings_from_dict, to_jsonable
 
 PLUGIN_ID = "maxent_decay"
 CONTRACT_VERSION = "1.0.0"

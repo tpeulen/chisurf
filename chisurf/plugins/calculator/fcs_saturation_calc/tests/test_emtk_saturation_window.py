@@ -448,10 +448,10 @@ def our_fields():
     return out
 
 
-def test_the_fields_have_a_model_attribute_and_their_ranges(app):
+def test_the_fields_have_a_value_behind_them_and_their_ranges(app):
     ours = our_fields()
     for attr in ours:
-        assert hasattr(app.model, attr), attr
+        assert hasattr(app.panel, attr), attr
     assert ours["power_mW"]["minimum"] == 0.0  # zero power is allowed (the slider starts at 0.001)
     assert (
         ours["power_log"]["minimum"] == -3.0 and ours["power_log"]["maximum"] == 2.0
