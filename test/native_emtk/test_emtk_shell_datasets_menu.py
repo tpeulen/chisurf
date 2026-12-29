@@ -1,6 +1,6 @@
 """The Datasets list's right-click menu, its unfolding groups, and the parameter table's Prior and linked ink.
 
-What the Qt list and parameter popup did that the emtk docks did not: Save / Load / Remove / Group / Ungroup /
+Save / Load / Remove / Group / Ungroup /
 Refresh on the datasets, a group that unfolds into its members, a per-parameter *Prior* selector, and linked
 parameters drawn apart. Each is driven by real pointer and key input on the shell, and read back from the session.
 """

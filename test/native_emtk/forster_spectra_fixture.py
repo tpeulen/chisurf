@@ -1,7 +1,6 @@
 """A scratch MMFDB with two dyes for the Förster radius calculator.
 
-Shared by the before-half capture of the Qt calculator, the emtk dialog test and
-the Qt-free unit tests, so all three see the same probes in the same state.
+Shared by the dialog test and the unit tests, so both see the same probes in the same state.
 Both dyes carry an emission and an absorption spectrum (each can be donor or
 acceptor), a quantum yield and an extinction coefficient; the pair
 ``CachedDonor``/``CachedAcceptor`` is not created here -- tests that need a

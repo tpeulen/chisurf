@@ -1,7 +1,6 @@
 """Detector-definition export: the portable writer and the named library stay lossless.
 
-The Qt wizard page that hosted these is gone; the emtk detector page is covered by
-``test/native_emtk/test_channel_definition*.py``.
+The page itself is covered by ``test/native_emtk/test_channel_definition*.py``.
 """
 
 from __future__ import annotations

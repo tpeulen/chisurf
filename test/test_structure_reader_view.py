@@ -164,9 +164,7 @@ def test_source_free_restoration_does_not_assign_counts_to_an_unimported_source(
     assert cached.data_reader.n_atoms == cached.data_reader.n_residues == 0
 
 
-def test_structure_configuration_declares_a_native_null_controller():
-    """The target row6 configuration must retire its legacy Qt controller."""
-
+def test_structure_configuration_names_its_reader():
+    """The shipped register opens structures with the structure reader."""
     entry = packaged_experiment_config()["structure"]["readers"][0]
     assert entry["reader_class"] == "chisurf.core.experiments.modelling.StructureReader"
-    assert entry.get("controller_class") is None

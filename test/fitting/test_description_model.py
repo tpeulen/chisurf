@@ -706,7 +706,7 @@ def test_a_fresh_mixture_and_one_that_bound_its_sources_have_one_state():
     """The source count is derived: a mixture that never bound a source is the same state as one emptied.
 
     A fresh *Lifetime mixture* had not written ``number_of_models`` and a restored one had, so
-    the Qt shell's history capture (``capture_session``) refused every action once a mixture
+    the history's capture (``capture_session``) refused every action once a mixture
     fit existed ("state changed after reconstruction").
     """
     _, fresh = _mixture_view([])

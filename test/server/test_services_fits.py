@@ -711,10 +711,9 @@ def test_fit_create_resolves_a_shared_model_name_through_the_datasets_experiment
     assert model_class.__module__.startswith("chisurf.core.models.fcs"), model_class
 
 
-def test_fit_create_builds_the_fit_the_qt_add_fit_macro_builds():
-    """``fit.create`` (the emtk shell's add fit) put no reader metadata on the fit -- the Info page
-    said "(no metadata)" where the Qt window listed acquisition time, count rate and file -- and
-    splatted ``model_kw`` into ``FitGroup`` (TypeError). Final shell parity pass, 2026-10-14."""
+def test_fit_create_builds_the_fit_the_add_fit_macro_builds():
+    """``fit.create`` (the window's add fit) puts the reader's metadata on the fit (the Info page lists
+    acquisition time, count rate and file) and hands ``model_kw`` to the model, not to ``FitGroup``."""
     import numpy as np
 
     import chisurf as cs
@@ -740,10 +739,7 @@ def test_fit_create_builds_the_fit_the_qt_add_fit_macro_builds():
 
 
 def make_pda_curve():
-    """A synthetic two-colour PDA dataset (an S1S2 histogram of 60 photons at most), the PDA reader's shape.
-
-    Lived in the Qt-shell capture script deleted with the Qt shell (W9 S6).
-    """
+    """A synthetic two-colour PDA dataset (an S1S2 histogram of 60 photons at most), the PDA reader's shape."""
     import math
 
     import numpy as np
@@ -792,8 +788,7 @@ def make_pda_curve():
 def test_a_pda_fit_has_weighted_residuals_and_a_durbin_watson_over_its_range():
     """PDA residuals are one per histogram bin, not one per data point: with the range
     ``fit.create`` sets (0..3720) ``Fit.weighted_residuals`` raised (3720 x against 81 y), so the
-    Durbin-Watson statistic and the Residuals 2D page's label were missing in the emtk shell
-    (the Qt window's empty 0..0 range hid it). Final shell parity pass, 2026-10-14."""
+    Durbin-Watson statistic and the Residuals 2D page's label were missing."""
     import math
 
     import chisurf as cs

@@ -1,9 +1,7 @@
-"""Synthetic-decay generator behaviours the retired editor view-model relied on.
+"""The synthetic-decay generator: ``periodic_shift`` and ``synthetic_decay``.
 
-The Qt-free ``SyntheticDecayEditorModel`` (spectrum rows, preview, "Read from Fit") lived in
-``chisurf/gui/widgets`` and went with the Qt shell; the emtk window is covered by
-``test/native_emtk/test_synthetic_decay_window_contract.py``. What is left here is the generator
-itself: ``periodic_shift`` and ``synthetic_decay`` with an IRF, a time shift and a laser period.
+With an IRF, a time shift and a laser period. The window is covered by
+``test/native_emtk/test_synthetic_decay_window_contract.py``.
 """
 
 from __future__ import annotations

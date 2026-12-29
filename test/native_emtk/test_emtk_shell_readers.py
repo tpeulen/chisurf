@@ -87,7 +87,7 @@ def test_every_reader_but_the_known_gaps_has_a_native_settings_form(experiments,
 def test_the_detector_cascade_writes_the_detector_onto_the_reader(
     experiments, fake_setups, experiment, name, key
 ):
-    """Setup → Detector, as the Qt widget: channels, window, LUTs, shifts and routine on the reader."""
+    """Setup → Detector: channels, window, LUTs, shifts and routine on the reader."""
     import copy
 
     from chisurf.emtk.detector_cascade import DetectorCascade
@@ -172,7 +172,7 @@ def test_the_image_correlation_form_says_which_scan_times_were_assumed(
 
 
 def test_the_tttr_reader_form_renders(experiments, fake_setups):
-    """The TTTR reader's whole form, with the cascade in place of the Qt widget (looked at)."""
+    """The TTTR reader's whole form, with the cascade (looked at)."""
     from chisurf.emtk.reader_settings import ReaderSettingsApp
 
     app = ReaderSettingsApp(_reader(experiments, "TCSPC", "TTTR-file"))

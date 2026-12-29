@@ -1,9 +1,7 @@
 """A fit page declares its settings as an AutoForm spec over a plain model.
 
-Pages are not widgets and bring no toolkit controller: ``settings_view`` is drawn by emtk
-(``page.draw_settings``) onto the *Plot settings* dock. The dock's host was a Qt widget and is
-gone with the Qt shell; these drive the page's own settings model and draw it on an emtk
-``ImApp`` with the recording painter.
+``settings_view`` is drawn by emtk (``page.draw_settings``) onto the *Plot settings* dock. These
+drive the page's own settings model and draw it on an emtk ``ImApp`` with the recording painter.
 """
 
 from __future__ import annotations

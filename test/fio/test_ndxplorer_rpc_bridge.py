@@ -3,7 +3,7 @@
 ChiSurf's ndX window gets the in-process client (the burst-analysis bridges);
 phasor geometry is not on it -- ndX draws that itself, as overlay curves and
 equations. The ``phasor.*`` / ``fret_line.*`` services are still ChiSurf's RPC
-endpoints (the standalone Qt window reaches them over a socket with
+endpoints (the standalone window reaches them over a socket with
 ``--chisurf-rpc``): they are driven here through ndX's chisurf-free
 ``PhasorService`` / ``LinesService`` facades on a dispatcher that has them.
 """

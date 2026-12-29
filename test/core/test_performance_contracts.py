@@ -16,8 +16,7 @@ def test_table_plot_refreshes_only_when_visible_and_shares_curves_contract():
 
     A plot that is not visible records that it needs a refresh instead of
     performing one, so a hidden tab costs nothing while a fit iterates; and it
-    reads the fit's curves without duplicating them. (The Qt table half of this
-    contract -- no O(rows) ``ResizeToContents`` header -- went with the Qt table.)
+    reads the fit's curves without duplicating them.
     """
     plot = (ROOT / "chisurf" / "emtk" / "fit_pages" / "pages" / "table_plot_emtk.py").read_text(
         encoding="utf-8"

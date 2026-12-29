@@ -2,7 +2,6 @@
 
 The tool is an emtk app over a plain model object: the inputs are named
 fields, ``compute`` runs the selected model, and the outputs are fields again.
-The numbers asserted here are the ones the retired Qt widget's tests asserted.
 """
 
 import os

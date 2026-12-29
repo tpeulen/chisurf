@@ -1,4 +1,4 @@
-"""Qt-level regression tests for the project transition guard."""
+"""The project transition guard: what a user is asked before a project is left."""
 
 from __future__ import annotations
 

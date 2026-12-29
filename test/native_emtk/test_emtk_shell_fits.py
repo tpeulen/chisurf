@@ -180,7 +180,7 @@ def test_a_file_dropped_on_the_shell_is_read(shell):
 
 def test_closing_a_fit_window_keeps_the_fit(shell, monkeypatch):
     """With ``gui.confirm_close_fit`` off the × only closes the window (on, it asks and removes the fit:
-    ``test_emtk_shell_session.py``), as in the Qt shell."""
+    ``test_emtk_shell_session.py``)."""
     from chisurf.core.settings import cs_settings
 
     monkeypatch.setitem(

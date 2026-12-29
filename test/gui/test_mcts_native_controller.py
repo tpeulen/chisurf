@@ -1,7 +1,7 @@
 """Contracts for strict BFF-native model search dispatch, through the server service.
 
-The Qt fit controller that used to dispatch the search is gone; ``fit_model_search`` and
-``fit_model_search_available`` in ``chisurf.server.services.fits`` are the one entry point now.
+``fit_model_search`` and ``fit_model_search_available`` in ``chisurf.server.services.fits`` are the
+one entry point.
 """
 
 from __future__ import annotations

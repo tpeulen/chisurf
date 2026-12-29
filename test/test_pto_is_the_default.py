@@ -28,7 +28,7 @@ from chisurf.plugins.core.formats.staging import (
 
 ROOT = Path(__file__).resolve().parents[1] / "chisurf"
 
-#: The parenthesised extension group of a Qt file-dialog filter.
+#: The parenthesised extension group of a file-dialog filter.
 #:
 #: `[^()]*` and nothing nested, deliberately: the obvious spelling
 #: (`(?:\s*\*\.[\w.-]+)+` behind a `[^"\';]*` prefix) backtracks

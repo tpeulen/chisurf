@@ -79,8 +79,8 @@ see [ndX](../plugins/ndxplorer.md)).
 ## Where to pick this up — October 5, 2026 (latest; supersedes the Oct 4 list below)
 
 Goal: a `.cs.pto` restores ChiSurf state for **all 42 configured models (11 families)**,
-proven by the actual-Main probe (`test/gui/test_all_model_document_gui.py` driving
-`test/gui/scientific_document_gui_probe.py`). Details of this session:
+held by `test/project/test_all_model_catalogue_roundtrip.py` (science), `test/gui/test_fit_window_pages_all_models.py`
+and `test/gui/test_model_editors_all_models.py` (windows). Details of the session:
 [handover](../plans/2026-10-05-handover-scientific-persistence.md) "Continuation".
 
 1. ✅ **Strict full-42 aggregate run: 42 passed / 0 failed** (2026-10-05, 2757 s; slowest row

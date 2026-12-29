@@ -24,7 +24,3 @@ def test_service_error_always_gets_error_code():
             ):
                 offenders.append(f"{path.relative_to(ROOT)}:{node.lineno}")
     assert not offenders, offenders
-
-
-# The MMFDB Admin's ``fill_experiment_type_table`` guard went with its Qt window: the
-# native app has no such method (Experiment Types is a generic entity panel).

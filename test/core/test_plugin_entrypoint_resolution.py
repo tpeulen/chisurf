@@ -80,7 +80,7 @@ def test_export_scan_resolves_lazy_forwarding(tmp_path):
 
 
 def test_scan_includes_native_entrypoints():
-    """Native factories need the same source-contract coverage as legacy Qt."""
+    """The window factories of the manifests are among the scanned entry points."""
     assert any(kind == "emtk" for _, kind, _ in _manifest_entrypoints())
 
 

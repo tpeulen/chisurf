@@ -1,4 +1,4 @@
-"""The code editor's settings (emtk app), ported from the retired Qt ``EditorSettingsDialog`` tests.
+"""The code editor's settings.
 
 The emtk editor draws its settings in the *Editor settings* dock and keeps them as its own
 preferences (``chisurf.emtk.state``).

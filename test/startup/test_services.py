@@ -46,8 +46,7 @@ class _FakeDispatcher:
 def test_load_app_startup_services_uses_prefixed_config_order():
     """Prefixed config filenames define default startup order."""
     specs = load_app_startup_services()
-    # The Qt shell's startup services went with it (W9 S6); what is left is
-    # the server's mmfdb service and the emtk shell's two stages.
+    # The server's mmfdb service and the window's two stages.
     assert [spec.id for spec in specs] == [
         "mmfdb",
         "emtk_experiments",

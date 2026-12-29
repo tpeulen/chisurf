@@ -10,7 +10,7 @@ from test.gui.test_channel_definition_lut_box import (
 
 
 def test_detector_wizard_page_constructs(tmp_path):
-    """Latest remains an actual rendered calibration choice without a fake Qt combo."""
+    """The calibration choice is drawn and offers Latest."""
     from chisurf.plugins.core.setup_channel_definition.gui.model import default_settings
 
     page = _Page(

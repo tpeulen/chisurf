@@ -1,8 +1,7 @@
 """An output parameter (a derived quantity) has no Fixed / Bounds controls in the emtk model editor.
 
-Found 2026-10-11 in the FCS/lifetime QA walk: the derived rows (``s``, ``ε``, the MDF outputs)
-showed a ticked *Fixed* box and a *Bounds* box; the Qt editor shows none for outputs, and neither
-means anything for a quantity that is computed, never fitted.
+Neither means anything for a quantity that is computed, never fitted (``s``, ``ε``, the MDF
+outputs).
 """
 
 from __future__ import annotations

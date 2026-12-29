@@ -3,7 +3,7 @@
 Three gates, mirroring how ndXplorer tests its page:
 
 * the *bundle* -- the archive ships the shell, the emtk plugin tree and the
-  wheels, and leaves behind exactly the Qt GUI package and the plugins' test
+  wheels, and leaves behind exactly ``chisurf/gui`` and the plugins' test
   trees;
 * the *site* -- ``--build-only`` produces a page whose configuration
   ``boot.js`` reads is well-formed, and that boot.js runs against this
@@ -271,7 +271,7 @@ def test_bundle_ships_shell_emtk_and_wheels_without_qt_or_test_trees(tmp_path):
     manifests = [n for n in names if n.endswith("manifest.json")]
     assert len(manifests) >= 110, f"only {len(manifests)} plugin manifests shipped"
 
-    # ...without the Qt GUI package, the template, or the plugins' test trees.
+    # ...without chisurf/gui, the template, or the plugins' test trees.
     assert not [n for n in names if n.startswith("chisurf/gui/")]
     assert not [n for n in names if "cookiecutter" in n]
     tests = [

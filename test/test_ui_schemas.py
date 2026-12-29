@@ -109,9 +109,8 @@ def test_a_guide_follows_the_scheme(path):
 def test_a_view_spec_still_loads(path):
     """Use the declaration's actual reader and retain its native metadata.
 
-    Native containers and parameter-table templates are not Qt dataclass
-    controls. Loading those through the Qt parser rejected valid declarations
-    even though their native readers already rendered them.
+    Native containers and parameter-table templates have readers of their own: the parser of
+    the model views would reject their valid declarations.
     """
     import dataclasses
 

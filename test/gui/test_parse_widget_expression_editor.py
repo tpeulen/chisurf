@@ -1,7 +1,6 @@
 """The parse models' equation: seeding from the catalogue and the declared scalar rows.
 
-The shared Qt ``ExpressionInput`` (validity badge, preview, parameter discovery) went with the Qt
-shell; what is checked here is the model side every parse editor depends on.
+What is checked here is the model side every parse editor depends on.
 """
 
 from __future__ import annotations

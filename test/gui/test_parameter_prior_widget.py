@@ -1,7 +1,7 @@
 """A view spec carries per-parameter priors.
 
-The Qt per-parameter prior selector went with the Qt shell (the prior itself is covered by the
-fitting tests); the spec loader keeps the ``priors`` mapping of a parameter group section.
+The spec loader keeps the ``priors`` mapping of a parameter group section; the prior itself is
+covered by the fitting tests.
 """
 
 
