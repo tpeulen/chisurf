@@ -3,12 +3,12 @@
 The rule
 --------
 chimol runs in hosts that have no Qt: a toolkit-free desktop window on GLFW,
-ChiSurf's emtk surface, a notebook and a browser canvas. A module that imports Qt is a module no host can use -- and the failure is
-rarely a clean ``ImportError``: where Qt is installed, it is a viewer that
-constructs a ``QWidget`` with no ``QApplication`` and takes a **SIGABRT**, or a
-reader that opens a file dialog on a machine with no display. Pass the toolkit
-object in from the host, or hand the data over as a NumPy array and let the
-host convert.
+ChiSurf's emtk surface, a notebook and a browser canvas. A module that imports
+Qt is a module no host can use -- and the failure is rarely a clean
+``ImportError``: where Qt is installed, it is a viewer that constructs a
+``QWidget`` with no ``QApplication`` and takes a **SIGABRT**, or a reader that
+opens a file dialog on a machine with no display. Pass the toolkit object in
+from the host, or hand the data over as a NumPy array and let the host convert.
 
 Why this is parsed rather than grepped
 --------------------------------------

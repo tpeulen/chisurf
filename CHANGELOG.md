@@ -583,6 +583,19 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Removed
 
+- **VV/VH Anisotropy Decay is gone.** *VV/VH G-Factor Calculator* does its work: G from the tails, typed backgrounds, a
+  table of many files, and **Save sample...** writes VV and VH as a decay that the anisotropy fits read.
+- **FRET docking and screening compute accessible volumes with IMP.bff only.** The field *AV backend* is gone, and with it
+  `--av-backend` and `csc fret info-backends`. LabelLib gave about 10 % more points for the same dye. Also gone from
+  `csc fret`: `select-pairs --method legacy` (use `network`, `olga` or `sites`) and `evaluate --input-type` (use `--pdb`,
+  `--pdb-dir`, or `--top` with `--traj`).
+- **Trace Browser: second names of the server's methods.** `trace_browser.list_files`, `get_metadata`, `set_metadata`,
+  `load_trace` and `export_csv` answer under the names that `trace_browser.contract.describe` lists.
+- **Modules that only forwarded to others, or that no tool used,** are gone from the plugins. A script that stops with an
+  import error finds the function in the module that defines it: `tttr_lut_tools.api.lut` for the linearisation tables,
+  `spectra_downloader.gui.app.SpectraApp` for the spectra window, `tttr_header_edit.gui.editor.HeaderEditor` for the header
+  editor.
+
 - **ChiSurf no longer patches NumPy on import.** It wrote the NumPy 1 aliases back into the `numpy` module, so every library in the process saw a NumPy that was not the one it was installed against, and code here could be written against names its NumPy does not have. The eight call sites that relied on it (`np.trapz` in the Förster overlap integral and the light-path spectral propagation, `np.bool8` in ndxplorer) use the current spellings.
 
 - **The fake `distutils` for Python 3.12 is gone.** Importing ChiSurf injected stand-in `distutils`, `distutils.version` and `distutils.spawn` modules into `sys.modules`. It was already dead: setuptools ships `_distutils_hack`, so the real import resolves, and `mdtraj` — the package it named as its reason — is not a dependency any more.

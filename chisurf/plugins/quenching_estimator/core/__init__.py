@@ -1,4 +1,4 @@
-"""QuEst's domain: the simulation and everything it needs, and host-free.
+"""QuEst's domain: the simulation and everything it needs, host-free.
 
 Relocated from the old in-tree ``quest/lib`` toolkit, which mixed the PET
 workflow with a general-purpose structure library shadowing imp-tricks and
