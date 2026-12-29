@@ -1,16 +1,11 @@
-"""Units, from the dictionary rather than from three conventions.
-
-A unit was encoded in-band, in a name, three different ways: `Duration (ms)` in
-a burst table, `Name | unit` in an expression column header, and bare factor
-dictionaries in the DEER and FCS readers. None of them agreed on spelling, none
-could be checked, and all of them failed on the columns that omitted the suffix.
+"""Units, from the dictionary.
 
 The unit vocabulary is `_mmfdb_units` in the MMFDB dictionary: a code, the
 symbol a person reads, and the SI factor a converter needs. This module is the
 only thing in ChiSurf that reads it, so a display layer asks for a symbol and a
-reader asks for a factor, and neither invents one. This is the vocabulary half
-of a broader plan to carry units through parameters, axes and files across the
-whole stack.
+reader asks for a factor, and neither invents one. Units written into a name
+(`Duration (ms)` in a burst table, `Name | unit` in an expression column header)
+are understood by :func:`split_label`.
 """
 
 from __future__ import annotations
@@ -39,9 +34,9 @@ class Unit(NamedTuple):
     si_unit: str
 
 
-#: Legacy spellings seen in file headers and column names, mapped to the code.
-#: Reading these is supported; writing them is not — a writer uses the code.
-_LEGACY = {
+#: Spellings in file headers and column names, mapped to the code.
+#: Only for reading; a writer uses the code.
+_SPELLINGS = {
     "s": "seconds",
     "sec": "seconds",
     "ms": "milliseconds",
@@ -99,14 +94,13 @@ def known_units() -> dict[str, Unit]:
 def canonical(text: str) -> str:
     """Return the unit code for *text*, or ``""`` if it names no unit.
 
-    Accepts a code as it is, and the legacy spellings that appear in file
-    headers and column names — ``ns``, ``µs``, ``KHz``. Reading those is
-    supported because the files exist; writing them is not.
+    Accepts a code as it is, and the spellings that appear in file
+    headers and column names — ``ns``, ``µs``, ``KHz``.
 
     Parameters
     ----------
     text : str
-        A code, a symbol, or a legacy abbreviation.
+        A code, a symbol, or an abbreviation.
 
     Returns
     -------
@@ -125,7 +119,7 @@ def canonical(text: str) -> str:
     for code, u in units.items():
         if u.symbol and u.symbol.lower() == lowered:
             return code
-    return _LEGACY.get(lowered, "")
+    return _SPELLINGS.get(lowered, "")
 
 
 def unit(code: str) -> Unit | None:
@@ -196,18 +190,16 @@ def _unit_bar(label: str) -> int:
 
 
 def split_label(label: str) -> tuple[str, str]:
-    """Split a legacy column header into its name and unit code.
+    """Split a column header into its name and unit code.
 
-    Handles both conventions that grew up in this tree: ``"Duration (ms)"`` and
-    ``"Tau | ns"``. Used to *understand* existing files and headers — a writer
-    records the unit as metadata instead, so nothing new is produced in either
-    shape.
+    Handles both spellings: ``"Duration (ms)"`` and ``"Tau | ns"``. Used to read
+    headers; a writer records the unit as metadata.
 
     Parameters
     ----------
     label : str
 
-    A label may carry both conventions at once, and one in this tree does: a
+    A label may carry both at once: a
     burst table's window rate is ``"S prompt G|G (kHz) | 0:2048"``, where the
     bar separates a *range* rather than a unit and the unit is in the brackets
     before it. So a bar whose right-hand side is not a unit falls through to the

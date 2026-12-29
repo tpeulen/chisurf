@@ -1,4 +1,4 @@
-"""Bind ChiSurf's translation catalogues to :mod:`emtk.i18n` without importing Qt.
+"""Bind ChiSurf's translation catalogues to :mod:`emtk.i18n`.
 
 The catalogues (``chisurf/gui/i18n/chisurf_<code>.ts``) are registered with the
 shared toolkit seam under the ``"chisurf"`` domain; the toolkit parses them
@@ -49,7 +49,7 @@ _installed = False
 
 
 def catalog_directory() -> Path:
-    """Return bundled catalogs without importing the legacy GUI package."""
+    """The folder of ChiSurf's own catalogues."""
     return core_i18n.catalogue_directory()
 
 
@@ -113,8 +113,6 @@ def install(locale: str | None = None, directory: str | Path | None = None) -> s
     from chisurf.emtk.file_places import install as install_file_places
 
     install_file_places()
-    # No backend: the core seam delegates to emtk.i18n under the "chisurf" domain.
-    core_i18n.set_translation_backend(None)
     return toolkit_i18n.get_locale()
 
 

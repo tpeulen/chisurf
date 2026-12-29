@@ -1,25 +1,28 @@
-"""Headless tests for the translation seam (:mod:`chisurf.core.support.i18n`).
+"""Tests of the translation seam (:mod:`chisurf.core.support.i18n`).
 
-These run without Qt: the core seam must default to identity and must localize
-data-driven specs once a translation backend is bound, so the server/headless
-path stays import-clean of a GUI toolkit.
+Data-driven specs and plugin manifests are translated where they are read; a missing or
+broken catalogue leaves the English text.
 """
 
 from __future__ import annotations
 
+import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
 
-@pytest.fixture(autouse=True)
-def _reset_backend():
-    """Ensure each test starts and ends with the identity backend."""
+@pytest.fixture
+def catalogue(monkeypatch):
+    """Let ``tr`` ask a small dictionary in place of the registered catalogues."""
     from chisurf.core.support import i18n
 
-    i18n.set_translation_backend(None)
-    yield
-    i18n.set_translation_backend(None)
+    def use(entries):
+        toolkit = SimpleNamespace(tr=lambda text, context, domain: entries.get(text, text))
+        monkeypatch.setattr(i18n, "_registered_toolkit", toolkit)
+
+    return use
 
 
 def test_tr_identity_by_default():
@@ -30,59 +33,47 @@ def test_tr_identity_by_default():
     assert i18n.tr(None) is None
 
 
-def test_core_i18n_is_qt_free():
-    """Importing the core seam must not pull in a Qt binding.
-
-    Checked in a clean subprocess: the pytest session itself (pytest-qt) may have
-    already imported Qt, so an in-process ``sys.modules`` check would be polluted.
-    """
-    import subprocess
-
+def test_the_seam_loads_no_window_toolkit():
+    """The server and the command line import the seam without a GUI (checked in a new process)."""
     code = (
         "import sys, chisurf.core.support.i18n\n"
-        "bad = [m for m in sys.modules if m.startswith(('PyQt5', 'PySide', 'qtpy'))]\n"
-        "assert not bad, bad\n"
+        "assert 'emtk' not in sys.modules\n"
         "assert chisurf.core.support.i18n.tr('X') == 'X'\n"
     )
     proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr
 
 
-def test_backend_swap_translates_and_falls_back():
+def test_a_text_without_translation_stays_as_it_is(catalogue):
     from chisurf.core.support import i18n
 
-    mapping = {"Convolution": "Faltung", "Detector": "Detektor"}
-    i18n.set_translation_backend(lambda ctx, text: mapping.get(text, text))
-    assert i18n.has_translation_backend()
+    catalogue({"Convolution": "Faltung"})
     assert i18n.tr("Convolution") == "Faltung"
-    assert i18n.tr("Unlisted") == "Unlisted"  # missing → source
+    assert i18n.tr("Unlisted") == "Unlisted"
 
 
-def test_backend_exception_falls_back_to_source():
+def test_a_broken_catalogue_leaves_the_source_text(monkeypatch):
     from chisurf.core.support import i18n
 
-    def boom(ctx, text):
+    def boom(text, context, domain):
         raise RuntimeError("catalogue on fire")
 
-    i18n.set_translation_backend(boom)
+    monkeypatch.setattr(i18n, "_registered_toolkit", SimpleNamespace(tr=boom))
     assert i18n.tr("Convolution") == "Convolution"
 
 
-def test_view_spec_titles_localized_on_parse():
+def test_view_spec_titles_localized_on_parse(catalogue):
     from chisurf.core.dataspec import _section_from_dict
-    from chisurf.core.support import i18n
 
-    i18n.set_translation_backend(lambda ctx, text: {"Convolution": "Faltung"}.get(text, text))
+    catalogue({"Convolution": "Faltung"})
     sec = _section_from_dict({"type": "panel", "title": "Convolution"})
     assert sec.title == "Faltung"
 
 
-def test_nested_item_and_label_text_localized():
+def test_nested_item_and_label_text_localized(catalogue):
     from chisurf.core.dataspec import _section_from_dict
-    from chisurf.core.support import i18n
 
-    de = {"On": "Ein", "Off": "Aus", "Run": "Start"}
-    i18n.set_translation_backend(lambda ctx, text: de.get(text, text))
+    catalogue({"On": "Ein", "Off": "Aus", "Run": "Start"})
     sec = _section_from_dict(
         {
             "type": "button_row",
@@ -93,13 +84,10 @@ def test_nested_item_and_label_text_localized():
     assert sec.buttons[0]["description"] == "Ein"
 
 
-def test_manifest_localizes_description_not_identity_keys():
+def test_manifest_localizes_description_not_identity_keys(catalogue):
     from chisurf.core.plugin.manifest import PluginManifest
-    from chisurf.core.support import i18n
 
-    i18n.set_translation_backend(
-        lambda ctx, text: {"A helpful tool": "Ein hilfreiches Werkzeug"}.get(text, text)
-    )
+    catalogue({"A helpful tool": "Ein hilfreiches Werkzeug"})
     man = PluginManifest.from_dict(
         {
             "id": "x",
