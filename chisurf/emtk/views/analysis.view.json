@@ -5,6 +5,10 @@
     {
       "type": "info",
       "source": "fit_title",
+      "hidden_when": {
+        "attr": "one_fit",
+        "equals": "true"
+      },
       "wrap": true
     },
     {
@@ -98,32 +102,6 @@
             {
               "type": "value",
               "kind": "int",
-              "attr": "xmin",
-              "label": "First point",
-              "minimum": 0,
-              "call": "range_changed",
-              "hidden_when": {
-                "attr": "is_2d",
-                "equals": "true"
-              },
-              "description": "Index of the first data point the fit uses."
-            },
-            {
-              "type": "value",
-              "kind": "int",
-              "attr": "xmax",
-              "label": "Last point",
-              "minimum": 0,
-              "call": "range_changed",
-              "hidden_when": {
-                "attr": "is_2d",
-                "equals": "true"
-              },
-              "description": "End of the range: the index after the last data point the fit uses; the point at this index is not used."
-            },
-            {
-              "type": "value",
-              "kind": "int",
               "attr": "column_first",
               "label": "First column",
               "minimum": 0,
@@ -177,8 +155,34 @@
         },
         {
           "type": "panel",
-          "n_col": 2,
+          "n_col": 3,
           "sections": [
+            {
+              "type": "value",
+              "kind": "int",
+              "attr": "xmin",
+              "label": "First point",
+              "minimum": 0,
+              "call": "range_changed",
+              "hidden_when": {
+                "attr": "is_2d",
+                "equals": "true"
+              },
+              "description": "Index of the first data point the fit uses."
+            },
+            {
+              "type": "value",
+              "kind": "int",
+              "attr": "xmax",
+              "label": "Last point",
+              "minimum": 0,
+              "call": "range_changed",
+              "hidden_when": {
+                "attr": "is_2d",
+                "equals": "true"
+              },
+              "description": "End of the range: the index after the last data point the fit uses; the point at this index is not used."
+            },
             {
               "type": "toggle",
               "attr": "local_first",

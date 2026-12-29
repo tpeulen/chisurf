@@ -34,8 +34,6 @@ from emtk.i18n import mark, tr
 
 from chisurf.core.support.messages import short_paths
 
-#: Height of the strip, in logical pixels.
-HEIGHT = 18.0
 #: The persistent label (the Qt bar's ``status_label``).
 READY = mark("Ready")
 #: Width of the operation's text before it is cut (the Qt host's label keeps 240 px).
@@ -293,13 +291,18 @@ class StatusStrip:
         self.item_rects = {}
         self.drawn = self.controls()
         task = self.task
-        spacing = 8.0
+        spacing = im.get_style().item_spacing[0]
         task_width = 0.0
         if task is not None:
             task_width = TASK_TEXT_WIDTH + spacing + BAR_SIZE[0] + spacing
             task_width += im.get_frame_height() if task.cancellable else 0.0
-        # The line centred in the strip, a gutter in from the window's left edge.
-        im.set_cursor_screen_pos((x + 8.0, y + max(0.0, (height - im.get_frame_height()) * 0.5)))
+        # The line centred in the strip, as far from the left edge as the texts of the docks.
+        im.set_cursor_screen_pos(
+            (
+                x + im.get_style().window_padding[0],
+                y + max(0.0, (height - im.get_frame_height()) * 0.5),
+            )
+        )
         im.align_text_to_frame_padding()
         message = self.message
         shown = tr(message) if message else tr(self.label)
@@ -340,8 +343,9 @@ class StatusStrip:
 
 
 def strip_rect(width: float, height: float) -> tuple[float, float, float, float]:
-    """Where the strip sits in a *width* x *height* window: along the bottom edge."""
-    return (0.0, max(0.0, height - HEIGHT), width, HEIGHT)
+    """Where the strip sits in a *width* x *height* window: along the bottom edge, one row high."""
+    row = im.get_frame_height()
+    return (0.0, max(0.0, height - row), width, row)
 
 
 def draw_strip(strip: StatusStrip, width: float, height: float) -> None:
@@ -355,6 +359,7 @@ def draw_strip(strip: StatusStrip, width: float, height: float) -> None:
         | im.WindowFlags.NO_SCROLLBAR
         | im.WindowFlags.NO_SCROLL_WITH_MOUSE
         | im.WindowFlags.NO_SAVED_SETTINGS
+        | im.WindowFlags.NO_BACKGROUND  # text on the ground of the window, no frame
     )
     if im.begin("shell status", flags=flags):
         strip.draw((x, y, w, h))

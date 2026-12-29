@@ -6,33 +6,27 @@
     {
       "type": "panel",
       "title": "",
-      "n_col": 1,
+      "n_col": 3,
       "sections": [
-        {
-          "type": "button_row",
-          "width": 520,
-          "buttons": [
-            {
-              "action": "add_data",
-              "icon": "📂",
-              "label": "Add data…",
-              "role_source": "add_role",
-              "description": "Choose files to add: photon files, containers, curves, images, structures or setups. Dropping them on the window does the same."
-            },
-            {
-              "action": "load_example",
-              "icon": "🧪",
-              "label": "Load example",
-              "description": "Add a simulated correlation curve whose answer is known (one diffusing species, N = 2, τD = 0.5 ms), to try a fit."
-            },
-            {
-              "action": "open_project",
-              "icon": "🗂️",
-              "label": "Open Project…",
-              "description": "Continue with a saved project (.cs.pto): its data, fits and results."
-            }
-          ]
-        }
+        {"type": "button_row", "buttons": [{
+          "action": "add_data",
+          "icon": "📂",
+          "label": "Add data…",
+          "role_source": "add_role",
+          "description": "Choose files to add: photon files, containers, curves, images, structures or setups. Dropping them on the window does the same."
+        }]},
+        {"type": "button_row", "buttons": [{
+          "action": "load_example",
+          "icon": "🧪",
+          "label": "Load example",
+          "description": "Add a simulated correlation curve whose answer is known (one diffusing species, N = 2, τD = 0.5 ms), to try a fit."
+        }]},
+        {"type": "button_row", "buttons": [{
+          "action": "open_project",
+          "icon": "🗂️",
+          "label": "Open Project…",
+          "description": "Continue with a saved project (.cs.pto): its data, fits and results."
+        }]}
       ]
     },
     {"type": "info", "source": "next_step", "wrap": true},
@@ -44,7 +38,6 @@
       "sections": [
         {
           "type": "button_row",
-          "width": 190,
           "buttons": [
             {
               "action": "fit_curve",
@@ -62,7 +55,6 @@
         },
         {
           "type": "button_row",
-          "width": 190,
           "hidden_when": {"attr": "has_bursts", "equals": "false"},
           "buttons": [
             {
@@ -81,7 +73,6 @@
         },
         {
           "type": "button_row",
-          "width": 190,
           "hidden_when": {"attr": "has_fcs", "equals": "false"},
           "buttons": [
             {
@@ -100,7 +91,6 @@
         },
         {
           "type": "button_row",
-          "width": 190,
           "hidden_when": {"attr": "has_images", "equals": "false"},
           "buttons": [
             {

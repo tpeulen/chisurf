@@ -559,7 +559,35 @@ def grid(key: str, panels: list[Panel], split: dict, gap: float = 8.0) -> None:
                 heights[r + 1] = b
 
 
-def stack(key: str, panels: list, weights: list, state: dict, gap: float = 8.0) -> None:
+def _bar(key: str, width: float, above: float, below: float) -> tuple[bool, float, float]:
+    """The grip between two stacked panels, as high as the theme's gap between docks. Its line shows
+    under the pointer only: the panels share their x axis and read as one."""
+    from emtk import im
+    from emtk.flags import Axis
+
+    x, y = im.get_cursor_screen_pos()
+    height = bar_height()
+    moved, above, below = im.splitter_behavior(
+        (x, y, width, height), im.get_id(key), Axis.Y, above, below, hover_extend=height
+    )
+    held = im.is_item_active()
+    if held or im.is_item_hovered():
+        colour = im.Col.SEPARATOR_ACTIVE if held else im.Col.SEPARATOR_HOVERED
+        im.get_window_draw_list().add_rect_filled(
+            (x, y), (x + width, y + height), im.get_style().color(colour)
+        )
+    im.dummy((width, height))
+    return moved, above, below
+
+
+def bar_height() -> float:
+    """The height of the grip between two stacked panels: the theme's gap between docks."""
+    from emtk import style
+
+    return max(float(style.METRICS["dock_gap"]), 2.0)
+
+
+def stack(key: str, panels: list, weights: list, state: dict) -> None:
     """Draw *panels* top to bottom, sharing the space left by *weights*, with draggable bars.
 
     *state* is page state: ``"weights"`` (as dragged) and ``"user_sized"`` (once a bar was
@@ -568,29 +596,30 @@ def stack(key: str, panels: list, weights: list, state: dict, gap: float = 8.0) 
     the numbers beside their y axes are.
     """
     from emtk import im, implot
-    from emtk.flags import Axis
 
     weights_now = state.get("weights")
     if not weights_now or len(weights_now) != len(panels):
         weights_now = state["weights"] = [float(w) for w in weights]
     width, height = im.get_content_region_avail()
-    # a bar stands between two panels with the theme's space above and below it
-    space = gap + 2.0 * float(im.get_style().item_spacing[1])
-    usable = max(height - space * (len(panels) - 1), 1.0)
+    usable = max(height - bar_height() * (len(panels) - 1), 1.0)
     total = sum(weights_now) or 1.0
     heights = [usable * w / total for w in weights_now]
+    # The panels stand as close as the grip allows: neither rows nor plots add room above and below.
+    x, y = im.get_cursor_screen_pos()
+    implot.push_style_var(implot.STYLE_VAR_PLOT_PADDING, (implot.get_style().plot_padding[0], 1.0))
     aligned = implot.begin_aligned_plots(f"##{key}-aligned")
     for index, panel in enumerate(panels):
         h = heights[index]
+        im.set_cursor_screen_pos((x, y))
         if h >= COLLAPSED:
             panel.draw((width, h))
         else:
             panel.box = None  # folded away: it answers no click
             im.dummy((width, max(h, 0.0)))
         if index < len(panels) - 1:
-            moved, a, b = im.splitter(
-                f"##{key}-bar{index}", Axis.Y, gap, width, h, heights[index + 1], 0.0, 0.0
-            )
+            im.set_cursor_screen_pos((x, y + h))
+            y += h + bar_height()
+            moved, a, b = _bar(f"##{key}-bar{index}", width, h, heights[index + 1])
             if moved:
                 weights_now[index] = a / usable * total
                 weights_now[index + 1] = b / usable * total
@@ -598,6 +627,7 @@ def stack(key: str, panels: list, weights: list, state: dict, gap: float = 8.0) 
                 state["user_sized"] = True
     if aligned:
         implot.end_aligned_plots()
+    implot.pop_style_var()
 
 
 #: A stacked panel shorter than this (pixels) is folded away.

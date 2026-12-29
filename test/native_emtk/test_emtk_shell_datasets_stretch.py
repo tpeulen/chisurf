@@ -1,7 +1,7 @@
 """The Datasets dock gives its height to the datasets and fits tables, not to the status line.
 
-Both tables declare ``"stretch": 1`` (``chisurf/emtk/views/datasets.view.json``): they share what the
-dock has left after the Model choice, the button row and the one-line status, which emtk measures
+Both tables declare ``"stretch": 1`` (``chisurf/emtk/views/datasets.view.json``): they share, by the
+rows they have (``DatasetsModel.share_by_rows``), what the dock has left after the Model choice, the button row and the one-line status, which emtk measures
 (``emtk.layout.Fill``). Before, they had fixed heights (170 and 130 px), so a tall dock showed a
 short table over a stretch of empty space, and a short one scrolled its buttons away.
 """
@@ -36,7 +36,7 @@ def test_the_tables_take_the_dock_and_the_status_one_line(shell, size, share):  
     content = h - TAB_STRIP - rects.get("datasets.kind_filter", (0, 0, 0, 0))[3]  # above them
     tables = data[3] + fits[3]
     assert tables >= share * content, (tables, content)
-    assert abs(data[3] - fits[3]) <= 1  # 1:1
+    assert data[3] >= fits[3]  # no fit yet: the datasets have the room
     # Everything is inside the dock -- nothing scrolled away -- and what is left under the
     # buttons is the status line (one text line and its rule), not a slab of empty space.
     assert buttons[1] + buttons[3] <= bottom

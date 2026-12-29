@@ -1248,10 +1248,10 @@ class EmtkShellApp(ImApp):
         self._draw_menu_bar(width)
         top = MENU_BAR + self._draw_ribbon(width)
         self._colour_docks()
-        from chisurf.emtk.status_strip import HEIGHT as STRIP
-        from chisurf.emtk.status_strip import draw_strip
+        from chisurf.emtk.status_strip import draw_strip, strip_rect
 
-        self.docks.draw((0.0, top, width, max(1.0, height - top - STRIP)))
+        bottom = strip_rect(width, height)[1]
+        self.docks.draw((0.0, top, width, max(1.0, bottom - top)))
         draw_strip(self.status_strip, width, height)
         self.item_rects.update(self.status_strip.item_rects)
         self.data.draw_file_dialog((0.0, 0.0, width, height))
@@ -2139,8 +2139,8 @@ class EmtkShellApp(ImApp):
     def _draw_tools(self, box) -> None:
         """The Tools tree: one section per menu, its groups as captions, each tool with its icon.
 
-        Each tool carries a bar of its task colour and each caption is written in it; a menu whose tools
-        are all one kind (Help, Structure) has its header tinted with that colour, the others neutral.
+        The caption of a group is written in the colour of its task; a menu whose tools are all one
+        kind (Help, Structure) has its header tinted with that colour, the others neutral.
         The filter stays at the top while the tree scrolls under it.
         """
         changed, value = im.begin_filtered_list("tools", self.filter, tr("Filter tools"))
@@ -2168,7 +2168,7 @@ class EmtkShellApp(ImApp):
             return not words or entry.plugin_id in hits
 
         names = [entry_label(e) for groups in self.menus.values() for e in sum(groups.values(), [])]
-        gap = accents.MARK_GAP + accents.MARK_WIDTH  # the bar in the colour of a tool's task
+        gap = im.get_style().item_spacing[0]
         widest = max((im.calc_text_size(name)[0] for name in names), default=0.0)
         widest += im.selectable_icon_width() + 2.0 * im.get_style().frame_padding[0]
         shown = 0
@@ -2190,10 +2190,8 @@ class EmtkShellApp(ImApp):
                 if caption:
                     accents.caption(tr(caption), colour_of(groups[caption]))
                     self.item_rects[f"tools.group.{menu}.{caption}"] = im.get_item_rect()
-                im.indent(gap)
                 shown += len(entries)
                 self._draw_tool_columns(entries, widest, gap)
-                im.unindent(gap)
         # A step of a workflow and a page of the settings have no menu entry of their own; who types
         # their name finds them here, with the tool they belong to.
         listed = {entry.plugin_id for entry in self.entries}
@@ -2239,7 +2237,6 @@ class EmtkShellApp(ImApp):
     def _draw_tool_row(self, entry: MenuEntry, label: str, row_w: float = 0.0) -> None:
         """One tool of the list: a press opens it."""
         from chisurf.emtk.shell_ribbon import entry_tooltip
-        from chisurf.emtk.task_colors import accent
 
         # a row scrolled out of the list is a gap of its height: drawing all ~90 tools
         # every frame cost ~18 ms of each shell frame
@@ -2260,7 +2257,6 @@ class EmtkShellApp(ImApp):
             self.open_plugin(entry.plugin_id, new=True)
         self.item_rects["tools." + entry.plugin_id] = im.get_item_rect()
         self._tool_row_h = float(im.get_item_rect()[3])
-        accents.mark_item(accent(self.task_categories.get(entry.plugin_id)))
         im.set_item_tooltip(entry_tooltip(entry))
 
     def _draw_workspace_dock(self, box) -> None:
@@ -2278,6 +2274,26 @@ class EmtkShellApp(ImApp):
         finally:
             im.end_child()
 
+    @staticmethod
+    def _equal_start_buttons(sections: list) -> None:
+        """Every button of the Start page as wide as its longest caption, in the language shown."""
+        from chisurf.plugins.emtk_layout import button_width, icon_label
+
+        def rows(sections: list):
+            for section in sections:
+                if section.get("type") == "button_row":
+                    yield section
+                yield from rows(section.get("sections", []))
+
+        widest = max(
+            button_width(icon_label(button["icon"], tr(button["label"])))
+            for row in rows(sections)
+            for button in row["buttons"]
+        )
+        gap = im.get_style().item_spacing[0]
+        for row in rows(sections):
+            row["width"] = len(row["buttons"]) * (widest + gap) - gap
+
     def _draw_start_page(self) -> None:
         """What to do first (``views/start.view.json``), then the project's state."""
         from emtk.view_form import FormState, draw_form
@@ -2289,6 +2305,7 @@ class EmtkShellApp(ImApp):
             self._start_model = StartModel(self)
             self._start_spec = load_view("start")
             self._start_form = FormState()
+        self._equal_start_buttons(self._start_spec["sections"])
         draw_form(self._start_spec, self._start_model, self._start_form)
         for key, rect in self._start_form.rects.items():
             self.item_rects[f"start.{key}"] = rect

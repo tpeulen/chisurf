@@ -319,10 +319,31 @@ class DatasetsModel:
         self.fits = _Rows()
         #: The kind the table is narrowed to (``""``: every kind), from the filter above it.
         self.kind_filter = ""
-        #: The datasets table's share of the height the two tables have (the grip between
-        #: them); ``None``: half each. Kept with the shell's settings.
+        #: The datasets table's share of the height the two tables have, as the user set it with the
+        #: grip between them; ``None``: by their rows. Kept with the shell's settings.
         self.split: float | None = None
+        #: The share by their rows, of the last frame (:meth:`share_by_rows`).
+        self._by_rows: float | None = None
         self._shown: tuple = ((), _Rows())
+
+    @property
+    def share(self) -> float | None:
+        """The datasets table's share of the height of the two tables."""
+        return self.split if self.split is not None else self._by_rows
+
+    @share.setter
+    def share(self, value: float) -> None:
+        self.split = value
+
+    def share_by_rows(self, datasets: float, fits: float, height: float) -> None:
+        """Share *height* by what the tables need (*datasets*, *fits*): the fits get their rows, the
+        datasets the rest; where both do not fit, the one that needs less than half gets that."""
+        half = 0.5 * height
+        if datasets + fits <= height or fits <= half:
+            lower = fits
+        else:
+            lower = height - datasets if datasets <= half else half
+        self._by_rows = 1.0 - lower / height if 0.0 < lower < height else None
 
     def can_embed(self, record: Any = None) -> bool:
         """*Embed in project* acts on selected linked datasets that are not embedded yet."""
@@ -831,6 +852,11 @@ class AnalysisModel:
     def several_results(self) -> bool:
         """Whether the fit has more than one stored result to go back to."""
         return int(self.info.get("n_results", 0) or 0) > 1
+
+    @property
+    def one_fit(self) -> bool:
+        """Whether the fit shown is the only one: the title of its window says which it is."""
+        return bool(self.info) and len(self.docks.windows) == 1
 
     def fit_title(self) -> str:
         if self.docks.session is None:
@@ -3245,7 +3271,21 @@ class DataDocks:
 
     def _draw_datasets(self, box) -> None:
         self._form("datasets", self.datasets, "datasets")
+        self._share_lists(box)
         self._failure_line()
+
+    def _share_lists(self, box) -> None:
+        """Tell the datasets model how high its two tables would be with all rows and one to spare,
+        and the height the dock (*box*) has for them."""
+        state = self.forms["datasets"]
+        names = ("dataset_rows", "fit_rows")
+        tables = [state.tables[name] for name in names if name in state.tables]
+        if len(tables) == 2 and tables[0].fill.tail is not None:
+            line = im.get_text_line_height()
+            need = [max(t.control.natural_height(line) + line, t.min_height) for t in tables]
+            top = float(state.rects[names[0]][1]) + im.get_scroll_y()
+            room = float(box[1]) + float(box[3]) - top - tables[0].fill.tail
+            self.datasets.share_by_rows(*need, room)
 
     def _draw_analysis(self, box) -> None:
         self._form("analysis", self.analysis, "analysis")
