@@ -8,7 +8,7 @@ A photon file (TTTR) of a laser scan with frame and line markers, or an imaging 
 
 ## Steps
 
-1. Open the scan. The markers and the pixels per line are read from the header and shown under **Acquisition**.
+1. Click the row of the scan in the table at the top. The markers and the pixels per line are read from the header and shown under **Acquisition**.
 2. Choose the [detector channels](chisurf:tool/clsm#channels_text) that are added up.
 3. Press **Build CLSM**.
 4. Press **Add representation**: intensity, mean micro time, or mean micro time weighted by the intensity. **Frames** shows the sum, the average or single frames.
@@ -16,7 +16,7 @@ A photon file (TTTR) of a laser scan with frame and line markers, or an imaging 
 6. With **Live update** the decay of the painted pixels follows the brush.
 7. **Add decay → ChiSurf** puts the decay into the Datasets, where you can fit it. The decay, the image (TIFF) and the regions can also be written to files.
 
-Under **Regions** you can keep a painted area under a name, draw rectangles, ellipses and polygons, and combine regions; an inverted region selects everything outside it.
+Under **Analysis regions** you can keep a painted area under a name, draw rectangles, ellipses and polygons, and combine regions; an inverted region selects everything outside it.
 
 ## Results
 

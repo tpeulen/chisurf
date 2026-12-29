@@ -12,7 +12,7 @@ Fit a fluorescence decay in every pixel of a scan and show the lifetime as a map
 
 ## Steps
 
-1. Add the [scans](chisurf:tool/img_pixel_mle#files) and the **IRF file**.
+1. On the **Data** tab select the [scans](chisurf:tool/img_pixel_mle#files) and press **Use selected**; do the same for the **IRF file**.
 2. Enter the [VV and VH channels](chisurf:tool/img_pixel_mle#channels_parallel_text) and the range **Fit start** to **Fit stop**, in channels after the binning.
 3. Set [Min photons](chisurf:tool/img_pixel_mle#min_photons). Pixels with fewer photons are not fitted. A scan of several frames is fitted frame by frame; tick **Sum frames** to add the frames up and fit one image.
 4. Choose the [Fit model](chisurf:tool/img_pixel_mle#fit_model): **fit23** has one lifetime and the anisotropy, **fit24** two lifetimes, **fit25** picks the best of four given lifetimes.

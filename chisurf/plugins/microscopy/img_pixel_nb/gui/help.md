@@ -33,7 +33,7 @@ between detectors — and N_cross = ⟨a⟩⟨b⟩/C.
 
 ## Steps
 
-1. Pick the scan and press **Use selected**. The detector windows come from the detector setup, inside [Image Tools](chisurf:tool/imaging_tools) from its step **Setup**.
+1. Click the row of the scan in the table at the top. The detector windows come from the detector setup, inside [Image Tools](chisurf:tool/imaging_tools) from its step **Setup**.
 2. **Correct the stack.** Bleaching and immobile structure add variance that is
    not number fluctuation: use *Detrend segments* for bleaching, *Subtract* /
    *Add back* for immobile structure and drifts. Always add a mean back after
