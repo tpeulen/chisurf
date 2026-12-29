@@ -486,14 +486,6 @@ class TrajToolApp(TourTarget, ImApp):
             if path_field.attr in self.form.rects:
                 self.item_rects[path_field.key] = self.form.rects[path_field.attr]
 
-    def field_x(self, *captions: str) -> float:
-        """Where the fields of rows drawn by hand start: under the path fields, or further right
-        where one of the *captions* (translated) needs more room."""
-        gap = im.get_style().item_spacing[0]
-        widest = max((im.calc_text_size(caption)[0] for caption in captions), default=0.0) + gap
-        path = self.form.rects.get(self.paths[0].attr) if self.paths else None
-        return max(widest, path[0] - im.get_cursor_screen_pos()[0]) if path else widest
-
     def load_example(self) -> None:
         """The family demo affordance: the shipped example in, this tool's action run on it.
 
