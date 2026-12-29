@@ -1,13 +1,13 @@
 ---
 type: File Format
 title: TCSPC file readers
-description: The four TCSPC readers — TXT/CSV, TTTR-file, Becker-SDT and Simulator — and how each turns its input into decay curves for lifetime and FRET fits.
+description: The three TCSPC readers — TXT/CSV, TTTR-file and Becker-SDT — and how each turns its input into decay curves for lifetime and FRET fits; simulated decays.
 tags: [reference, file-formats, tcspc, tttr, photons, decay, lifetime, fret]
 ---
 
 # TCSPC file readers
 
-The **TCSPC** experiment has four readers, chosen as the **File type** in the
+The **TCSPC** experiment has three readers, chosen as the **File type** in the
 **Read data** dock. Each one's settings appear under *File parameters*; they
 change the reader directly and are saved with a project.
 
@@ -128,12 +128,14 @@ version, revision, date, time, author, company and contents.
 
 ![Becker-SDT reader settings for the shipped 140507p.sdt, previewing curve 2](figures/tcspc_sdt_native.png)
 
-**Repetition rate (MHz)** and **Channel width (ns)** are read-only, taken from
-the measurement descriptor of the curve chosen in **Preview curve**; for an
-excitation period $T$ in ns the rate is $1000/T$ MHz. **Read** reads *every*
-curve of the file in order, each with its own time axis — the preview does not
-filter. The shipped `test/data/tcspc/BH_SDT/140507p.sdt` holds three 1024-bin
-curves with 0.019537 ns channels and a 600 ns excitation period (1.667 MHz).
+**Repetition rate (MHz)** and **Channel width (ns)** are read-only and belong to
+the curve chosen in **Preview curve**. The rate is the sync rate that the card
+measured; only a file without one gives the repetition time of its measurement
+descriptor. **Read** reads *every* curve of the file in order, each with its own
+time axis — the preview does not filter. The shipped
+`test/data/tcspc/BH_SDT/140507p.sdt` holds three 1024-bin curves with 0.019537 ns
+channels and a sync rate of 4.051 MHz, a period of 246.8 ns. (Its descriptor says
+600 ns, which is a number for the display of the card's own program.)
 
 ```python
 from chisurf.core.experiments.tcspc.sdt_reader import SDTReader
@@ -149,39 +151,14 @@ original file; reading or previewing needs the file.
 ---
 
 (tcspc-simulator)=
-## Simulator
+## Simulated decays
 
-Simulates decays instead of reading them. The form has three tabs —
-**Decay**, **Anisotropy** and **Preview** — and opens with the sample name
-`Dummy-sample`, the lifetime spectrum `0.4, 1.1, 0.6, 4.1` and the rotation
-spectrum `0.2, 1`.
+A simulated decay is not a file. In the program the **Synthetic Decay Generator**
+({doc}`../plugins/synthetic_decay`) makes it from a lifetime spectrum and puts it
+into the datasets, with its fit if you want one.
 
-![Simulator Decay tab with the IBH prompt as IRF and seed 154](figures/tcspc_simulator_native.png)
-
-### Decay
-
-**Name**, **Lifetime spectrum** (interleaved amplitude, lifetime), **TAC bins**,
-**Peak count**, **Bin width (ns)** and **Repetition rate (MHz)**. A
-**Spectrum file** holds the spectrum as one interleaved column or as amplitude
-and lifetime columns. An invalid entry keeps the previous values.
-
-The IRF is a measured curve of the session (**Session curve**, then
-**Select IRF**), or, after **Unload IRF**, a Gaussian of **Gaussian mean (ns)**
-and **Gaussian sigma (ns)**. **Poisson noise** adds counting noise; an empty
-**Random seed** samples unseeded, an integer makes the noise repeatable.
-
-### Anisotropy
-
-**Mode** VM or VV/VH, the rotation spectrum **Rotation b, rho (ns)**
-(interleaved amplitude, correlation time), **g** and the mixing fractions
-**l1**/**l2**.
-
-### Preview and Add
-
-**Simulate** shows the reader's output on log counts — one decay for VM, both
-channels for VV/VH, with the scaled IRF overlaid for display only. **Add**
-adds exactly that simulation (the same noise realization) to the session
-without simulating again; **Read** in the Read data dock simulates afresh.
+For a script or a test the class below gives the same decays without a window, for
+VM or for VV and VH with a rotation spectrum:
 
 ```python
 from chisurf.core.experiments.tcspc.simulator import TCSPCSimulatorSetup
@@ -193,6 +170,7 @@ reader = TCSPCSimulatorSetup(lifetime_spectrum=[0.4, 1.1, 0.6, 4.1],
 curves = reader.read()  # VV and VH
 ```
 
-The Python defaults differ from the form's presets: empty spectra, the name
-`TCSPC-Dummy`, unseeded noise, 4096 bins of 0.0141 ns, a peak of 10 000 counts,
-10 MHz and a Gaussian IRF at 5 ns with σ = 0.2 ns. Pass the spectrum you want.
+Both spectra are interleaved: amplitude, lifetime, amplitude, lifetime and so on.
+Without arguments they are empty; pass the ones you want. The other defaults are
+4096 bins of 0.0141 ns, a peak of 10 000 counts, 10 MHz, noise without a seed and a
+Gaussian IRF at 5 ns with σ = 0.2 ns.
