@@ -454,9 +454,13 @@ def test_the_dependency_table_has_its_own_filter_and_count(trio):
     assert len(deps.order()) == 0 and f"0 of {total} rows" in deps.status_text()
 
 
-def test_a_deprecated_plugin_shows_why_it_needs_attention():
+def test_a_deprecated_plugin_shows_why_it_needs_attention(user_dir):
+    make_plugin(user_dir, "old_tool", deprecated=True, deprecation_message="Use alpha.")
+    import chisurf.plugins as plugins
+
+    plugins.invalidate_plugin_cache()
     model = make_model()
-    model.select_key("vv_vh_anisotropy")
+    model.select_key("old_tool")
     blocks = model.details_blocks()
     assert ("fact", "Status: deprecated") in blocks
     note = [t for k, t in blocks if k == "note"]

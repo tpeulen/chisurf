@@ -190,4 +190,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/calculator/psf_calculator/`
 - Manifest: {src}`chisurf/plugins/calculator/psf_calculator/manifest.json`
-- UI spec: {src}`chisurf/plugins/calculator/psf_calculator/gui/psf_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/calculator/psf_calculator/gui/psf.view.json`

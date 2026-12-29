@@ -161,11 +161,3 @@ def test_save_joined_reverse_flag_orders_frames(tmp_path):
     rev_xyz = _read(str(reversed_out)).xyz
     # Reversing trajectory 1 flips the order of its first four (chunk) frames.
     np.testing.assert_allclose(rev_xyz[:4], plain_xyz[:4][::-1])
-
-
-def test_view_spec_loads():
-    from chisurf.plugins.traj.traj_join.view_model import JoinTrajectoriesViewModel
-
-    spec = JoinTrajectoriesViewModel().view_spec()
-    assert spec is not None
-    assert getattr(spec, "sections", None)

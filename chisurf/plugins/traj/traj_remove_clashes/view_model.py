@@ -9,14 +9,12 @@ fresh HDF5 trajectory. It is deliberately free of Qt so the logic can be
 unit-tested headlessly; the GUI (``sections`` + ``widget``) owns all Qt concerns
 and drives this model.
 
-The module-level :func:`below_min_distance` numba kernel is kept verbatim from
-the former hand-built widget and does the per-frame clash test.
+The module-level numba kernel :func:`below_min_distance` does the per-frame clash test.
 
 Mirrors :class:`chisurf.plugins.traj.traj_align.view_model.AlignTrajectoryViewModel`.
 """
 
-# The ``below_min_distance`` kernel below is kept verbatim from the former
-# hand-built widget, including its legacy Sphinx-style docstring; exempt the two
+# ``below_min_distance`` has a Sphinx-style docstring: exempt it from the two
 # pydocstyle rules it trips (summary/description split and imperative mood).
 # ruff: noqa: D205, D401
 from __future__ import annotations
@@ -30,8 +28,6 @@ from collections.abc import Callable
 import numpy as np
 
 logger = logging.getLogger(__name__)
-
-_VIEW_JSON = pathlib.Path(__file__).parent / "remove_clashes.view.json"
 
 
 def below_min_distance(
@@ -78,12 +74,6 @@ def below_min_distance(
 
 class RemoveClashesViewModel:
     """State + logic for the Remove-Clashed-Frames tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``remove_clashes.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         self.trajectory_filename: str = ""

@@ -128,4 +128,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/fret_line/`
 - Manifest: {src}`chisurf/plugins/fret_line/manifest.json`
-- UI spec: {src}`chisurf/plugins/fret_line/gui/fret_line_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/fret_line/gui/fret_line.view.json`

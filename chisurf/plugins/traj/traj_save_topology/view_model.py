@@ -20,17 +20,9 @@ from collections.abc import Callable
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "save_topology.view.json"
-
 
 class SaveTopologyViewModel:
     """State + logic for the Save-Topology tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``save_topology.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         self.trajectory_filename: str = ""

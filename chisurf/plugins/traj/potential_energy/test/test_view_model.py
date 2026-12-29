@@ -162,11 +162,3 @@ def test_process_without_trajectory_is_noop(tmp_path):
     assert model.process(str(csv_path)) == 0
     assert "No trajectory selected" in model.log_html()
     assert not csv_path.exists()
-
-
-def test_view_spec_loads():
-    from chisurf.plugins.traj.potential_energy.view_model import PotentialEnergyViewModel
-
-    spec = PotentialEnergyViewModel().view_spec()
-    assert spec is not None
-    assert getattr(spec, "sections", None)

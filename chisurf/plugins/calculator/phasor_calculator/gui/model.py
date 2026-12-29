@@ -4,7 +4,7 @@ from __future__ import annotations
 
 
 class _PhasorCalcModel:
-    """Backing model for the phasor calculator; fields declared in phasor_emtk.view.json."""
+    """Backing model for the phasor calculator; fields declared in phasor.view.json."""
 
     #: Plot extent (slightly padded around the universal semicircle).
     PHASOR_G_RANGE = (-0.05, 1.05)

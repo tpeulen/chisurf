@@ -133,7 +133,7 @@ def test_saved_geometry_and_dock_configuration_override_factory_defaults(setting
 @pytest.mark.parametrize(
     "plugin_id,spec",
     [
-        ("ai_settings", "ai_settings/gui/ai_settings_emtk.view.json"),
+        ("ai_settings", "ai_settings/gui/ai_settings.view.json"),
         ("fcs_channel_preset", "fcs/fcs_channel_preset/gui/fcs_channel_preset.view.json"),
     ],
 )

@@ -23,7 +23,6 @@ from collections.abc import Callable
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "convert_structures.view.json"
 
 #: Output file extensions offered by the converter.
 #:
@@ -49,12 +48,6 @@ class MDConverterViewModel:
         yields an empty combo with only a log line to say so.
         """
         return list(ENDINGS)
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``convert_structures.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         #: Raw topology path as typed/picked (may not yet be an existing file).
@@ -114,7 +107,7 @@ class MDConverterViewModel:
     def topology_file(self) -> str | None:
         """The topology path if it points at an existing file, else ``None``.
 
-        Matches the legacy widget semantics: a trajectory format that carries no
+        A trajectory format that carries no
         topology needs this file, and only a real file is a usable topology.
         """
         if os.path.isfile(self.topology_path):

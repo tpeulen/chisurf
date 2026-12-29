@@ -195,4 +195,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/calculator/fcs_saturation_calc/`
 - Manifest: {src}`chisurf/plugins/calculator/fcs_saturation_calc/manifest.json`
-- UI spec: {src}`chisurf/plugins/calculator/fcs_saturation_calc/gui/saturation_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/calculator/fcs_saturation_calc/gui/saturation.view.json`

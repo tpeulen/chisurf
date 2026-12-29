@@ -29,8 +29,6 @@ from .traj2fret import CalculateTransfer
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "structure2transfer.view.json"
-
 
 class FretTrajectoryViewModel:
     """State + logic for the Trajectory→FRET tool (no Qt).
@@ -39,12 +37,6 @@ class FretTrajectoryViewModel:
     engine that is fed plain values (donor/acceptor atom indices, time-step,
     paths); the model never touches Qt widgets or dialogs.
     """
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``structure2transfer.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self, verbose: bool = False) -> None:
         #: Compute engine (Qt-free); the model proxies its parameters.
@@ -230,8 +222,7 @@ class FretTrajectoryViewModel:
         from chisurf.plugins.core.formats.structure import coordinates
 
         frame0 = md.load_frame(trajectory_file, 0, top=self.topology_filename or None)
-        # `mkstemp` hands back an *open* descriptor; the old code dropped it on
-        # the floor and wrote to the path separately, leaking one fd per load.
+        # `mkstemp` hands back an *open* descriptor: close it, or one leaks per load.
         handle, tmp = tempfile.mkstemp(suffix=".pdb")
         os.close(handle)
         frame0.save(tmp)

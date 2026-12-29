@@ -171,11 +171,3 @@ def test_save_keeps_the_source_time_axis(tmp_path):
     model.save_rotated_translated(str(target))
 
     np.testing.assert_allclose(_read(str(target)).time, [0.0, 20.0, 40.0])
-
-
-def test_view_spec_loads():
-    from chisurf.plugins.traj.traj_rotate_translate.view_model import RotateTranslateViewModel
-
-    spec = RotateTranslateViewModel().view_spec()
-    assert spec is not None
-    assert getattr(spec, "sections", None)

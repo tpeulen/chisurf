@@ -24,17 +24,9 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "join_trajectories.view.json"
-
 
 class JoinTrajectoriesViewModel:
     """State + logic for the Join-Trajectories tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``join_trajectories.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         self.trajectory_filename_1: str = ""

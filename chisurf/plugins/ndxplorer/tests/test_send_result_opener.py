@@ -72,8 +72,8 @@ def test_what_it_cannot_open_is_left_to_the_message_box(handed, tmp_path):
     container = str(tmp_path / "m000_alex.pto")
     no_decay = dict(_reply(container), result={"curves": []})
     assert open_send_result(_app(container), "fcs", no_decay) is None
-    legacy = _reply(str(tmp_path / "m000.spc"))  # a burst folder's loose file: no burst run
-    assert open_send_result(_app(container), "tcspc", legacy) is None
+    loose = _reply(str(tmp_path / "m000.spc"))  # a burst folder's loose file: no burst run
+    assert open_send_result(_app(container), "tcspc", loose) is None
     assert handed == []
 
 

@@ -1,6 +1,6 @@
 """Selection write-back for the artifact identity returned by the native picker.
 
-Artifacts and legacy processed-data products are different MMFDB identities.
+Artifacts and processed-data products are different MMFDB identities.
 Use authenticated canonical artifact/operation services here; do not invent a
 processed-data ID or fall back to another client/database.
 """

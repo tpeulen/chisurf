@@ -145,4 +145,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/calculator/rics_precision/`
 - Manifest: {src}`chisurf/plugins/calculator/rics_precision/manifest.json`
 - UI spec: {src}`chisurf/plugins/calculator/rics_precision/gui/precision.view.json`
-- UI spec: {src}`chisurf/plugins/calculator/rics_precision/gui/precision_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/calculator/rics_precision/gui/precision.view.json`

@@ -1,167 +1,280 @@
 {
-  "_comment": "Scan-precision planner. AutoForm over PrecisionViewModel. Left: what you are measuring and how you plan to scan it. Right: predicted error against pixel dwell time, with the user's own setting marked, plus the numbers behind the curve. Predict lives in the host toolbar; long help sits behind the ? button.",
+  "_comment": "RICS precision, drawn by emtk.view_form over PrecisionViewModel (gui/view_model.py): 'settings' is the left window, 'numbers' the table window. The plot, the file dialog, Help and Guide are drawn by gui/app.py.",
+  "title": "RICS precision",
+  "window": {"width": 640, "height": 480},
   "sections": [
     {
-      "type": "dock_area",
-      "title": "RICS precision",
-      "description": "Inputs for the RICS precision prediction and the predicted error of the diffusion coefficient.",
-      "split": "horizontal",
-      "persist": "rics_precision",
+      "type": "panel",
+      "title": "Settings",
+      "name": "settings",
+      "description": "What you are measuring and how you plan to scan it.",
       "sections": [
         {
-          "type": "panel",
-          "title": "Settings",
-          "description": "Sample, optics, scan and estimator settings of the prediction.",
-          "collapsed": false,
-          "n_col": 1,
-          "sections": [
+          "type": "button_row",
+          "description": "Predict the precision for the settings below, or export the numbers behind the curve.",
+          "buttons": [
             {
-              "type": "panel",
-              "title": "Sample",
-              "description": "Diffusion coefficient, number of particles in the focus and molecular brightness.",
-              "collapsed": false,
-              "n_col": 1,
-              "sections": [
-                {
-                  "type": "value",
-                  "attr": "diffusion_coefficient",
-                  "label": "D (µm²/s)",
-                  "description": "The diffusion coefficient you expect to measure. This is the awkward part of planning a scan: the best settings depend on the answer you do not have yet, so use a literature value or a guess and check how sensitive the prediction is to it. A free dye is a few hundred; a labelled protein a few tens; a membrane protein below one.",
-                  "kind": "float", "decimals": 3, "minimum": 1e-06, "maximum": 100000.0
-                },
-                {
-                  "type": "value",
-                  "attr": "n_particles",
-                  "label": "Molecules in view",
-                  "description": "Number of fluorescent molecules in the illuminated region. Too few and the correlation is noisy; too many and its amplitude (which goes as 1/N) sinks into the background.",
-                  "kind": "float", "decimals": 1, "minimum": 0.01, "maximum": 1000000.0
-                },
-                {
-                  "type": "value",
-                  "attr": "brightness_khz",
-                  "label": "Brightness (kHz/molecule)",
-                  "description": "Photons per second from a single molecule at the centre of the focus. This is the dominant lever on precision after the number of frames — a dim label cannot be rescued by scanning cleverly.",
-                  "kind": "float", "decimals": 2, "minimum": 0.001, "maximum": 100000.0
-                }
-              ]
+              "action": "request_predict",
+              "label": "Predict",
+              "description": "Sweep the pixel dwell time and predict the relative error on D, marking your own setting on the curve. The sweep runs in the background."
             },
             {
-              "type": "panel",
-              "title": "Optics",
-              "description": "Lateral and axial waist of the focus and the pixel size.",
-              "collapsed": false,
-              "n_col": 1,
-              "sections": [
-                {
-                  "type": "value", "attr": "w_r", "label": "w_r (µm)",
-                  "description": "Lateral beam waist. Measure it with the waist calibration rather than guessing: every predicted error scales with it.",
-                  "kind": "float", "decimals": 3, "minimum": 0.001, "maximum": 100.0
-                },
-                {
-                  "type": "value", "attr": "w_z", "label": "w_z (µm)",
-                  "description": "Axial beam waist. Only its ratio to w_r matters here.",
-                  "kind": "float", "decimals": 3, "minimum": 0.001, "maximum": 1000.0
-                },
-                {
-                  "type": "value", "attr": "pixel_size_nm", "label": "Pixel size (nm)",
-                  "description": "Physical pixel size. It should sample the waist several times over — around 4 to 6 pixels across w_r — or the spatial shape of the correlation is undersampled.",
-                  "kind": "float", "decimals": 2, "minimum": 1.0, "maximum": 100000.0
-                },
-                {
-                  "type": "toggle", "attr": "two_d", "label": "Membrane (2-D)",
-                  "description": "Use the 2-D geometry for a membrane or a surface, which has different shape factors from a 3-D focus."
-                }
-              ]
-            },
-            {
-              "type": "panel",
-              "title": "Scan",
-              "description": "Pixel dwell time, line overhead, image size and number of images.",
-              "collapsed": false,
-              "n_col": 1,
-              "sections": [
-                {
-                  "type": "value", "attr": "pixel_time_us", "label": "Pixel dwell (µs)",
-                  "description": "The dwell time you plan to use. It is marked on the curve so you can see how far it sits from the optimum.",
-                  "kind": "float", "decimals": 3, "minimum": 0.01, "maximum": 100000.0
-                },
-                {
-                  "type": "value", "attr": "line_overhead", "label": "Line overhead ×",
-                  "description": "How much longer a line takes than the sum of its pixels, from flyback and settling. 1.2 means 20 % overhead. The sweep scales the line time with the dwell, because a line cannot stay short as its pixels grow.",
-                  "kind": "float", "decimals": 2, "minimum": 1.0, "maximum": 100.0
-                },
-                {
-                  "type": "value", "attr": "nx", "label": "Pixels per line",
-                  "kind": "int", "minimum": 8, "maximum": 4096,
-                  "description": "Image width. A larger image averages more pixel pairs and so measures better, at the cost of a longer frame."
-                },
-                {
-                  "type": "value", "attr": "ny", "label": "Lines per frame",
-                  "kind": "int", "minimum": 8, "maximum": 4096,
-                  "description": "Image height."
-                },
-                {
-                  "type": "value", "attr": "n_images", "label": "Frames",
-                  "kind": "int", "minimum": 1, "maximum": 100000,
-                  "description": "Frames averaged. Precision improves as the square root of this, so halving the error costs four times the acquisition time."
-                }
-              ]
-            },
-            {
-              "type": "panel",
-              "title": "Estimator",
-              "description": "Settings of the Monte Carlo estimator: lag count, repeats and random seed.",
-              "collapsed": true,
-              "n_col": 1,
-              "sections": [
-                {
-                  "type": "value", "attr": "n_lags", "label": "Lags fitted",
-                  "kind": "int", "minimum": 1, "maximum": 15,
-                  "description": "Largest lag included on each axis. Cost grows as the fourth power of this, so raising it is expensive; the reference implementation uses 15. It must stay below half the smaller image dimension — a lag is averaged over the pixel pairs that realise it, and a small image holds too few."
-                },
-                {
-                  "type": "value", "attr": "n_repeats", "label": "Repeats",
-                  "kind": "int", "minimum": 5, "maximum": 2000,
-                  "description": "Monte-Carlo realisations behind each point. The predicted error carries an uncertainty of roughly 1/sqrt(2N) itself — about 11 % at 40 — which is why the position of the minimum is only good to an order of magnitude."
-                },
-                {
-                  "type": "value", "attr": "seed", "label": "Seed",
-                  "kind": "int", "minimum": 0, "maximum": 1000000,
-                  "description": "Random seed, so a quoted prediction can be reproduced."
-                }
-              ]
+              "action": "request_export",
+              "label": "Export CSV",
+              "description": "Write the predicted error against dwell time (dwell, line, frame, error) to a CSV file."
             }
           ]
         },
         {
-          "type": "dock_area",
-          "title": "Prediction",
-          "description": "Predicted error against pixel dwell time, as a plot and a table.",
+          "type": "panel",
+          "title": "Sample",
           "sections": [
             {
-              "type": "plot",
-              "source": "sweep_series",
-              "title": "Error vs dwell",
-              "x_label": "pixel dwell / µs",
-              "y_label": "predicted error / %",
-              "log_x": true,
-              "log_y": true,
-              "description": "Predicted relative error on D against pixel dwell time, with your own setting marked. Both axes are logarithmic: a badly-matched dwell is wrong by orders of magnitude, and on a linear axis one such point flattens the whole usable range into a line. The curve rises at both ends: too fast and the molecule has not moved between pixels, too slow and it has already decorrelated. The slow end may flatten or fall again: the number of frames is fixed, so a slower scan is also a longer one. Read the minimum as an order of magnitude — the estimate is itself a Monte-Carlo quantity."
+              "type": "value",
+              "attr": "diffusion_coefficient",
+              "label": "D (µm²/s)",
+              "description": "The diffusion coefficient you expect to measure. This is the awkward part of planning a scan: the best settings depend on the answer you do not have yet, so use a literature value or a guess and check how sensitive the prediction is to it. A free dye is a few hundred; a labelled protein a few tens; a membrane protein below one.",
+              "kind": "float",
+              "decimals": 3,
+              "minimum": 1e-06,
+              "maximum": 100000.0,
+              "style": "spin",
+              "step": 1.0
             },
             {
-              "type": "table",
-              "source": "sweep_rows",
-              "title": "Numbers",
-              "description": "Pixel dwell, line and frame times with the predicted relative error on D.",
-              "expand": true,
-              "columns": [
-                {"key": "dwell", "label": "Dwell (µs)", "width": 110, "description": "Pixel dwell time."},
-                {"key": "line", "label": "Line (ms)", "width": 110, "description": "Line time implied by the dwell and the overhead."},
-                {"key": "frame", "label": "Frame (ms)", "width": 110, "description": "Time for one frame — multiply by the frame count for the total acquisition."},
-                {"key": "error", "label": "Error (%)", "width": 110, "description": "Predicted relative error on D. '—' means the timing is not realisable."}
-              ]
+              "type": "value",
+              "attr": "n_particles",
+              "label": "Molecules in view",
+              "description": "Number of fluorescent molecules in the illuminated region. Too few and the correlation is noisy; too many and its amplitude (which goes as 1/N) sinks into the background.",
+              "kind": "float",
+              "decimals": 1,
+              "minimum": 0.01,
+              "maximum": 1000000.0,
+              "style": "spin",
+              "step": 5.0
+            },
+            {
+              "type": "value",
+              "attr": "brightness_khz",
+              "label": "Brightness (kHz/molecule)",
+              "description": "Photons per second from a single molecule at the centre of the focus. This is the dominant lever on precision after the number of frames — a dim label cannot be rescued by scanning cleverly.",
+              "kind": "float",
+              "decimals": 2,
+              "minimum": 0.001,
+              "maximum": 100000.0,
+              "style": "spin",
+              "step": 10.0
             }
-          ]
+          ],
+          "collapsible": true,
+          "description": "The sample settings of the planned measurement. Click the header to fold or unfold."
+        },
+        {
+          "type": "panel",
+          "title": "Optics",
+          "sections": [
+            {
+              "type": "value",
+              "attr": "w_r",
+              "label": "w_r (µm)",
+              "description": "Lateral beam waist. Measure it with the waist calibration rather than guessing: every predicted error scales with it.",
+              "kind": "float",
+              "decimals": 3,
+              "minimum": 0.001,
+              "maximum": 100.0,
+              "style": "spin",
+              "step": 0.05
+            },
+            {
+              "type": "value",
+              "attr": "w_z",
+              "label": "w_z (µm)",
+              "description": "Axial beam waist. Only its ratio to w_r matters here.",
+              "kind": "float",
+              "decimals": 3,
+              "minimum": 0.001,
+              "maximum": 1000.0,
+              "style": "spin",
+              "step": 0.1
+            },
+            {
+              "type": "value",
+              "attr": "pixel_size_nm",
+              "label": "Pixel size (nm)",
+              "description": "Physical pixel size. It should sample the waist several times over — around 4 to 6 pixels across w_r — or the spatial shape of the correlation is undersampled.",
+              "kind": "float",
+              "decimals": 2,
+              "minimum": 1.0,
+              "maximum": 100000.0,
+              "style": "spin",
+              "step": 5.0
+            },
+            {
+              "type": "toggle",
+              "attr": "two_d",
+              "label": "Membrane (2-D)",
+              "description": "Use the 2-D geometry for a membrane or a surface, which has different shape factors from a 3-D focus."
+            }
+          ],
+          "collapsible": true,
+          "description": "The optics settings of the planned measurement. Click the header to fold or unfold."
+        },
+        {
+          "type": "panel",
+          "title": "Scan",
+          "sections": [
+            {
+              "type": "value",
+              "attr": "pixel_time_us",
+              "label": "Pixel dwell (µs)",
+              "description": "The dwell time you plan to use. It is marked on the curve so you can see how far it sits from the optimum.",
+              "kind": "float",
+              "decimals": 3,
+              "minimum": 0.01,
+              "maximum": 100000.0,
+              "style": "spin",
+              "step": 1.0
+            },
+            {
+              "type": "value",
+              "attr": "line_overhead",
+              "label": "Line overhead ×",
+              "description": "How much longer a line takes than the sum of its pixels, from flyback and settling. 1.2 means 20 % overhead. The sweep scales the line time with the dwell, because a line cannot stay short as its pixels grow.",
+              "kind": "float",
+              "decimals": 2,
+              "minimum": 1.0,
+              "maximum": 100.0,
+              "style": "spin",
+              "step": 0.1
+            },
+            {
+              "type": "value",
+              "attr": "nx",
+              "label": "Pixels per line",
+              "kind": "int",
+              "minimum": 8,
+              "maximum": 4096,
+              "description": "Image width. A larger image averages more pixel pairs and so measures better, at the cost of a longer frame.",
+              "style": "spin",
+              "step": 1
+            },
+            {
+              "type": "value",
+              "attr": "ny",
+              "label": "Lines per frame",
+              "kind": "int",
+              "minimum": 8,
+              "maximum": 4096,
+              "description": "Image height.",
+              "style": "spin",
+              "step": 1
+            },
+            {
+              "type": "value",
+              "attr": "n_images",
+              "label": "Frames",
+              "kind": "int",
+              "minimum": 1,
+              "maximum": 100000,
+              "description": "Frames averaged. Precision improves as the square root of this, so halving the error costs four times the acquisition time.",
+              "style": "spin",
+              "step": 10
+            }
+          ],
+          "collapsible": true,
+          "description": "The scan settings of the planned measurement. Click the header to fold or unfold."
+        },
+        {
+          "type": "panel",
+          "title": "Estimator",
+          "collapsed": true,
+          "sections": [
+            {
+              "type": "value",
+              "attr": "n_lags",
+              "label": "Lags fitted",
+              "kind": "int",
+              "minimum": 1,
+              "maximum": 15,
+              "description": "Largest lag included on each axis. Cost grows as the fourth power of this, so raising it is expensive; the reference implementation uses 15. It must stay below half the smaller image dimension — a lag is averaged over the pixel pairs that realise it, and a small image holds too few.",
+              "style": "spin",
+              "step": 1
+            },
+            {
+              "type": "value",
+              "attr": "n_repeats",
+              "label": "Repeats",
+              "kind": "int",
+              "minimum": 5,
+              "maximum": 2000,
+              "description": "Monte-Carlo realisations behind each point. The predicted error carries an uncertainty of roughly 1/sqrt(2N) itself — about 11 % at 40 — which is why the position of the minimum is only good to an order of magnitude.",
+              "style": "spin",
+              "step": 5
+            },
+            {
+              "type": "value",
+              "attr": "seed",
+              "label": "Seed",
+              "kind": "int",
+              "minimum": 0,
+              "maximum": 1000000,
+              "description": "Random seed, so a quoted prediction can be reproduced.",
+              "style": "spin",
+              "step": 1
+            }
+          ],
+          "collapsible": true,
+          "description": "The estimator settings of the planned measurement. Click the header to fold or unfold."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "title": "Numbers",
+      "name": "numbers",
+      "description": "The numbers behind the curve.",
+      "sections": [
+        {
+          "type": "custom",
+          "key": "data_table",
+          "title": "",
+          "description": "One row per swept dwell time: the line and frame time it implies and the predicted error (a click on a header sorts by that column). N/A in the error column means the timing is not realisable.",
+          "options": {
+            "source": "sweep_numbers",
+            "editable": false,
+            "expand": true,
+            "min_column_width": 70,
+            "columns": [
+              {
+                "key": "dwell",
+                "title": "Dwell (µs)",
+                "width": 110,
+                "tooltip": "Pixel dwell time.",
+                "format": "%.3g"
+              },
+              {
+                "key": "line",
+                "title": "Line (ms)",
+                "width": 110,
+                "tooltip": "Line time implied by the dwell and the overhead.",
+                "format": "%.3g"
+              },
+              {
+                "key": "frame",
+                "title": "Frame (ms)",
+                "width": 110,
+                "tooltip": "Time for one frame — multiply by the frame count for the total acquisition.",
+                "format": "%.3g"
+              },
+              {
+                "key": "error",
+                "title": "Error (%)",
+                "width": 110,
+                "tooltip": "Predicted relative error on D. N/A means the timing is not realisable.",
+                "format": "%.1f"
+              }
+            ]
+          }
         }
       ]
     }

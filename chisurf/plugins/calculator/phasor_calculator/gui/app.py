@@ -81,7 +81,7 @@ def _in_legend(name: str) -> bool:
     return not name.startswith(_GRID_PREFIXES)
 
 
-SPEC = json.loads((Path(__file__).parent / "phasor_emtk.view.json").read_text(encoding="utf-8"))
+SPEC = json.loads((Path(__file__).parent / "phasor.view.json").read_text(encoding="utf-8"))
 
 #: The model attributes that make up a saved session (everything the controls edit).
 SETTINGS = (

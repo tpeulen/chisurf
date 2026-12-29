@@ -23,17 +23,9 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "rotate_translate.view.json"
-
 
 class RotateTranslateViewModel:
     """State + logic for the Rotate/Translate-Trajectory tool (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``rotate_translate.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         self.trajectory_filename: str = ""

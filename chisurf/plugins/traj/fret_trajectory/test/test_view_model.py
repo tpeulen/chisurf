@@ -168,14 +168,6 @@ def test_calc_without_dipoles_uses_fixed_kappa2(tmp_path):
     )
 
 
-def test_view_spec_loads():
-    from chisurf.plugins.traj.fret_trajectory.view_model import FretTrajectoryViewModel
-
-    spec = FretTrajectoryViewModel().view_spec()
-    assert spec is not None
-    assert getattr(spec, "sections", None)
-
-
 def test_command_line_atom_selection_maps_chain_letters_to_numbers():
     """A chain letter selects by number (``string.letters`` was Python 2 and raised)."""
     from chisurf.plugins.traj.fret_trajectory.traj2fret import mdtraj_selection_string

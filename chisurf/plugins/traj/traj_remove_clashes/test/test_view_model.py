@@ -147,14 +147,6 @@ def test_kept_frames_keep_their_source_times(tmp_path):
     np.testing.assert_allclose(_read(str(target)).time, [0.0, 10.0])
 
 
-def test_view_spec_loads():
-    from chisurf.plugins.traj.traj_remove_clashes.view_model import RemoveClashesViewModel
-
-    spec = RemoveClashesViewModel().view_spec()
-    assert spec is not None
-    assert getattr(spec, "sections", None)
-
-
 def test_below_min_distance_kernel():
     from chisurf.plugins.traj.traj_remove_clashes.view_model import below_min_distance
 

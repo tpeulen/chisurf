@@ -123,17 +123,17 @@ def test_confocal_constraints_occupancy_and_settings():
 
     app = make_app()
     app.model.num_mols = 2
-    app.edited("num_mols")
+    app.model.N_edited()
     assert app.model.invN == pytest.approx(0.5)
     old_D = app.model.D_um2_s
     app.model.constraint = "V"
     app.model.recompute()
     assert app.model.D_um2_s == pytest.approx(old_D)
-    snapshot = app.settings()
+    snapshot = app.model.settings()
     app.model.tau_us = 100
     app.model.apply_settings(snapshot)
     assert app.model.tau_us == 70
-    app.shape = 0
+    app.model.shape_type = "Sphere"
     app.model.shape_size_nm = 2
     app.model.apply_shape()
     assert app.model.rh_nm == pytest.approx(1.0)

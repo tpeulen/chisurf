@@ -20,7 +20,6 @@ from chisurf.core.settings.ai_settings import DEFAULT_PROVIDER_SETTINGS, PROVIDE
 
 _LOG = logging.getLogger(__name__)
 
-_VIEW = pathlib.Path(__file__).with_name("ai_settings.view.json")
 
 #: Editable fields that are auto-persisted the moment they change. ``provider`` is
 #: excluded on purpose: switching it *loads* another provider rather than editing
@@ -127,10 +126,6 @@ class AISettingsModel:
             self._persist(silent=True)
 
     # -- view -----------------------------------------------------------------
-    def view_spec(self):
-        """Return the parsed ``ai_settings.view.json`` model view."""
-        return load_view_spec(_VIEW)
-
     # -- option sources (editable combos) -------------------------------------
     def available_providers(self) -> list[tuple[str, str]]:
         """The providers, as ``(key, label)`` pairs for the choice widget.

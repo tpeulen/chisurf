@@ -24,17 +24,9 @@ from collections.abc import Callable
 
 logger = logging.getLogger(__name__)
 
-_VIEW_JSON = pathlib.Path(__file__).parent / "calculate_potential.view.json"
-
 
 class PotentialEnergyViewModel:
     """State + logic for the Potential-Energy calculator (no Qt)."""
-
-    def view_spec(self):
-        """Resolve AutoForm's view spec from the authored ``calculate_potential.view.json``."""
-        from chisurf.core.dataspec import load_view_spec
-
-        return load_view_spec(_VIEW_JSON)
 
     def __init__(self) -> None:
         import chisurf.core.structure

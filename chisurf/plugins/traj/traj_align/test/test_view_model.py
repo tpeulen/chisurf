@@ -204,11 +204,3 @@ def test_save_aligned_keeps_the_source_time_axis(tmp_path):
     from chisurf.core.structure import trajectory_data as md
 
     np.testing.assert_allclose(md.load(str(target), top=topology).time, [0.0, 20.0, 40.0])
-
-
-def test_view_spec_loads():
-    from chisurf.plugins.traj.traj_align.view_model import AlignTrajectoryViewModel
-
-    spec = AlignTrajectoryViewModel().view_spec()
-    assert spec is not None
-    assert getattr(spec, "sections", None)

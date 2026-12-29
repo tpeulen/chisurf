@@ -70,11 +70,3 @@ def test_save_topology_writes_first_frame(tmp_path):
 
     assert target.exists()
     assert "Topology saved" in model.log_html()
-
-
-def test_view_spec_loads():
-    from chisurf.plugins.traj.traj_save_topology.view_model import SaveTopologyViewModel
-
-    spec = SaveTopologyViewModel().view_spec()
-    assert spec is not None
-    assert getattr(spec, "sections", None)

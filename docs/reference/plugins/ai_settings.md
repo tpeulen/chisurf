@@ -187,4 +187,4 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 - Plugin package: `chisurf/plugins/ai_settings/`
 - Manifest: {src}`chisurf/plugins/ai_settings/manifest.json`
 - UI spec: {src}`chisurf/plugins/ai_settings/gui/ai_settings.view.json`
-- UI spec: {src}`chisurf/plugins/ai_settings/gui/ai_settings_emtk.view.json`
+- UI spec: {src}`chisurf/plugins/ai_settings/gui/ai_settings.view.json`

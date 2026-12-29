@@ -1,6 +1,6 @@
 {
  "window": {"width": 640, "height": 480},
- "_comment": "FCS saturation calculator for the emtk window: the controls of view.json (the AutoForm spec) drawn by emtk.view_form over SaturationPanel (gui/panel.py). The state diagram and the plots are drawn by gui/app.py.",
+ "_comment": "FCS saturation calculator: the controls, drawn by emtk.view_form over SaturationPanel (gui/panel.py), and the titles, axes and descriptions of the plots (curves). gui/app.py draws the state diagram and the plots.",
  "toolbar": {
   "sections": [
    {
@@ -258,5 +258,63 @@
     ]
    }
   ]
- }
+ },
+ "curves": [
+  {
+   "type": "plot",
+   "source": "fcs_curves_series",
+   "title": "FCS Saturation Effect",
+   "description": "FCS autocorrelation G(tau) versus lag time (ms) at several laser powers; saturation changes amplitude and shape.",
+   "x_label": "τ (ms)",
+   "y_label": "G(τ)",
+   "log_x": true,
+   "log_y": false,
+   "legend": true
+  },
+  {
+   "type": "plot",
+   "source": "fcs_residual_series",
+   "title": "Residual against a single diffusion component",
+   "x_label": "τ (ms)",
+   "y_label": "Δ G(τ)",
+   "log_x": true,
+   "log_y": false,
+   "legend": false,
+   "height": 190,
+   "description": "The saturated curve minus the best single-component 3D-Gaussian fit. A flat line means one diffusion time describes the data; systematic structure is the second, faster component the flattened volume adds."
+  },
+  {
+   "type": "plot",
+   "source": "volume_profile_series",
+   "title": "Radial Spatial Volume Profiles",
+   "description": "Radial profiles versus position r (nm): fraction of molecules per state and excitation rate relative to its peak.",
+   "x_label": "Radial Position r (nm)",
+   "y_label": "Fraction of molecules  ·  k_exc/peak",
+   "log_x": false,
+   "log_y": false,
+   "legend": true
+  },
+  {
+   "type": "plot",
+   "source": "volume_power_series",
+   "title": "Volume Expansion vs Laser Power",
+   "description": "Ratio V_eff / V_0 of the effective to the low-power detection volume versus laser power (mW).",
+   "x_label": "Power (mW)",
+   "y_label": "V_eff / V_0",
+   "log_x": true,
+   "log_y": false,
+   "legend": true
+  },
+  {
+   "type": "plot",
+   "source": "tau_d_power_series",
+   "title": "Diffusion Time vs Laser Power",
+   "description": "Apparent diffusion time tau_D (ms) from a single-component fit versus laser power (mW); saturation shortens it.",
+   "x_label": "Power (mW)",
+   "y_label": "τ_D (ms)",
+   "log_x": true,
+   "log_y": false,
+   "legend": true
+  }
+ ]
 }
