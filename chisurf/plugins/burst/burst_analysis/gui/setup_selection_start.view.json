@@ -10,7 +10,7 @@
     {
       "type": "info",
       "wrap": true,
-      "text": "Choose your photon files next: a setup is then proposed from the first file, and you can check it here. Without data at hand, load the example.",
+      "text": "Choose your photon files next: a setup is proposed from the first file, to check here. Without data, load the example.",
       "description": "Files can also be dropped on this step."
     },
     {
