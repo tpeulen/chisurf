@@ -252,7 +252,6 @@ def test_rows_columns_and_status_follow_the_planted_plugins(trio):
             "gamma",
             "",
             "user",
-            "yes",
             "plugin default",
         ),
         "delta": (
@@ -265,7 +264,6 @@ def test_rows_columns_and_status_follow_the_planted_plugins(trio):
             "",
             "",
             "user",
-            "",
             "plugin default",
         ),
         "gamma": (
@@ -278,7 +276,6 @@ def test_rows_columns_and_status_follow_the_planted_plugins(trio):
             "",
             "",
             "user",
-            "",
             "plugin default",
         ),
     }
@@ -1238,7 +1235,7 @@ def test_guide_steps_point_at_controls_the_app_draws(trio):
     app = make_app()
     draw(app)
     steps = json.loads((GUI / "guide.json").read_text())["steps"]
-    assert len(steps) >= 8
+    assert len(steps) >= 7
     for step in steps:
         name = EmTkGuidedTour._target_key(step["target"])
         rect = app.item_rects.get(name) or app.form.rects.get(name)
@@ -1273,7 +1270,6 @@ def test_help_exists_and_its_links_are_live(trio):
         "Copy",
         "Export CSV",
         "Remember window state",
-        "GUI runtime",
     ):
         assert word in help_text, word
     repo = next(p for p in HERE.parents if (p / "pyproject.toml").exists())

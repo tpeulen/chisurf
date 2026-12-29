@@ -78,8 +78,6 @@ class SwitchUserModel:
         self.notices: list[tuple[str, str, str]] = []
         self.load_settings()
 
-    # -- observers (SnapshotJob contract) -------------------------------
-
     # -- reading the configuration ---------------------------------------
 
     def load_settings(self) -> None:

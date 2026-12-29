@@ -67,6 +67,32 @@ _WHERE = {
 }
 
 
+_WELCOME_HTML = """
+<h3>Welcome to ChiSurf</h3>
+<p>This wizard helps you get ChiSurf ready for your data and workflows. It focuses
+on the user settings folder (<code>~/.chisurf</code>) and a few key configuration
+files.</p>
+<p>What you can do here:</p>
+<ol>
+<li>Check whether your settings files exist and look sane.</li>
+<li>Create or restore defaults if something is missing or broken.</li>
+<li>Configure TTTR detector setups and (optionally) FCS channel presets.</li>
+</ol>
+<p>You can run this wizard any time from the Plugin Manager.</p>
+"""
+
+_FINISH_HTML = """
+<h3>You are ready to start working</h3>
+<p>Recommended next steps:</p>
+<ol>
+<li>Open Settings and verify paths/options (working directory, plugins, GUI preferences).</li>
+<li>For TTTR data: define detector setups (PIE/windows) once per hardware configuration.</li>
+<li>For burst-wise FCS: define at least one FCS channel preset.</li>
+<li>Use Help to browse experiment-specific guides and built-in documentation.</li>
+</ol>
+<p>You can close this wizard now; it does not need to stay open.</p>
+"""
+
 _REPAIR_INTRO_HTML = """
 <p>Use this page if ChiSurf reports missing settings, or to reset to a known-good
 baseline. <b>Create missing files</b> only writes files that do not exist yet;
@@ -155,6 +181,15 @@ class BoardingModel(Stepper):
     def has_fcs_setups(self) -> bool:
         """Whether any FCS channel setup is stored."""
         return bool(utils.fcs_setups_summary().get("count"))
+
+    # ------------------------------------------------------- texts of the steps
+    def welcome_html(self) -> str:
+        """The introduction of the first step."""
+        return _WELCOME_HTML
+
+    def finish_html(self) -> str:
+        """The next steps, on the last page."""
+        return _FINISH_HTML
 
     # ------------------------------------------------------- settings folder
     def repair_intro_html(self) -> str:

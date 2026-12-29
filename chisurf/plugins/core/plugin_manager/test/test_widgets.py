@@ -315,7 +315,7 @@ def test_rename_without_a_manifest_says_so(tmp_path, monkeypatch):
     model._rows = collect_rows([_record(package_dir=str(tmp_path))])
     model.select_row({"id": "alpha"})
     monkeypatch.setattr(model, "reload", lambda **_kw: None)
-    assert "no manifest.json" in model.rename_selected("Beta")
+    assert "manifest.json of this plugin is gone" in model.rename_selected("Beta")
 
 
 # ── the panel ───────────────────────────────────────────────────────────
