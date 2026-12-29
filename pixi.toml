@@ -176,7 +176,7 @@ emtk = { git = "https://github.com/tpeulen/emtk.git", rev = "9024912afb417006d98
 # the toolchain this needs (cmake, ninja, swig, scikit-build-core) is already
 # in every environment here for tttrlib's own from-source build. Once a real
 # PyPI release exists, drop back to `imp-bff = "*"`.
-imp-bff = { git = "https://github.com/tpeulen/IMP.bff.git", rev = "e01bd037c776b491b5f9a117ac1f2091bb392a24" }
+imp-bff = { git = "https://github.com/tpeulen/IMP.bff.git", rev = "e5afa520ef7297f53f3dff558c60c71a70625852" }
 
 [pypi-options]
 dependency-overrides = { "numpy" = {} }
