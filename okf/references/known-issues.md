@@ -3452,9 +3452,6 @@ shell's deletion left, recorded rather than widened into the S6 change.
 - **Manifest `entrypoints.gui`** is still a schema field (`core/plugin/manifest.py`, `plugins/__init__.py`,
   `plugin_manager/api/install.py`); one manifest still uses it (`spectra_downloader`, pointing at a Qt-free
   launcher). **`controller_class`** in `experiment_configs.yaml` is null everywhere and read by nothing.
-- **`boarding.view.json`** still declares two `embed` sections naming deleted Qt widgets
-  (`DetectorWizardPage`, `FCSChannelEmbed`); it is the frozen declaration of the Qt wizard that
-  `test_emtk_boarding_parity.py` reads, the emtk wizard is `boarding_emtk.view.json`.
 - **Style Manager** still edits `.qss` files and converts them to emtk palette entries (`convert_qss`); its
   default folder (`chisurf/gui/styles`) is gone, so it starts empty. Decide: emtk themes only, or keep `.qss` as
   an import format.

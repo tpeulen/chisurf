@@ -2,7 +2,7 @@
 
 Left window: the step list (a check mark for a completed step) with
 Back / Next / Finish below it and the Help / Guide buttons. Right window: the header of the
-current step and its page. Every page is a panel of the view spec ``boarding_emtk.view.json``
+current step and its page. Every page is a panel of the view spec ``boarding.view.json``
 drawn by :func:`emtk.view_form.draw_sections`; the two tables are ``data_table`` sections. Only
 what a spec cannot express is drawn here: the Markdown texts, the coloured outcome line and the
 two shared editors the wizard embeds, the detector setup editor of the Setup: Channel
@@ -83,7 +83,7 @@ class BoardingApp(ImApp):
         self._fcs_factory = fcs_editor or _default_fcs_editor
         self.detector: Any = None
         self.fcs: Any = None
-        spec = json.loads((HERE / "boarding_emtk.view.json").read_text(encoding="utf-8"))
+        spec = json.loads((HERE / "boarding.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1200, 800))
         self.panels = {p["name"]: p for p in spec["sections"]}
         self.form = FormState()

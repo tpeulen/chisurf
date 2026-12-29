@@ -12,7 +12,7 @@ from chisurf.emtk.state import attach_native_state
 
 CASES = [
     ("batch_analysis", "gui.app", "make_app", "gui/batch_emtk.view.json", (1200, 800)),
-    ("boarding", "app", "make_app", "boarding_emtk.view.json", (1200, 800)),
+    ("boarding", "app", "make_app", "boarding.view.json", (1200, 800)),
     ("code_editor", "gui.editor_app", "make_editor_app", "gui/editor_app.view.json", (1200, 800)),
     ("f_test", "gui.app", "make_app", "gui/ftest.view.json", (1200, 800)),
     ("globalview", "gui.app", "make_app", "gui/globalview.view.json", (1200, 800)),

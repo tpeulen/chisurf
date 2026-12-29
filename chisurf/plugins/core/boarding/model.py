@@ -1,13 +1,8 @@
 """GUI-free state of the onboarding wizard drawn by :mod:`.app`.
 
-``boarding.view.json`` declares the wizard as an AutoForm ``wizard`` section: seven steps in a
-navigation list with a check mark for each completed step, a Back / Next bar and a Finish button
-on the last step. This model is that stepper without a toolkit. It extends :class:`~.view_model.BoardingViewModel`, which
-already holds the texts, the settings-folder actions (create missing files, restore defaults)
-and the completion booleans; every file is read and written through
-:mod:`.utils`.
-
-On top of the view model:
+Seven steps in a navigation list with a check mark for each completed step, a Back / Next bar and a Finish button
+on the last step; ``boarding.view.json`` holds one panel per step. The model holds the settings-folder actions (create
+missing files, restore defaults) and what completes a step; every file is read and written through :mod:`.utils`.
 
 * the actions that open another window (settings editor, Help, Plugin Manager) go through a
   ``host`` callable the embedding application supplies, and say where to find the window when
@@ -26,12 +21,11 @@ from typing import Any
 from chisurf.plugins.emtk_wizard import Step, Stepper
 
 from . import utils
-from .view_model import BoardingViewModel
 
 logger = logging.getLogger(__name__)
 
 
-#: The steps, in the order and with the titles and subtitles of ``boarding.view.json``.
+#: The steps in their order; the panel of a step in ``boarding.view.json`` has its id as name.
 STEPS: tuple[Step, ...] = (
     Step("welcome", "Welcome", "A quick guided setup for a new ChiSurf installation."),
     Step(
@@ -72,11 +66,19 @@ _WHERE = {
     "plugin_manager": "Open the Plugin Manager from the Help or Plugins menu of the ChiSurf main window.",
 }
 
+
+_REPAIR_INTRO_HTML = """
+<p>Use this page if ChiSurf reports missing settings, or to reset to a known-good
+baseline. <b>Create missing files</b> only writes files that do not exist yet;
+<b>Restore defaults</b> replaces your current user settings files with packaged
+defaults.</p>
+"""
+
 #: Prompt kinds of :attr:`BoardingModel.confirm`.
 RESTORE = "restore"
 
 
-class BoardingModel(Stepper, BoardingViewModel):
+class BoardingModel(Stepper):
     """The onboarding wizard: current step, completion, confirmation and the host hook.
 
     Parameters
@@ -90,8 +92,10 @@ class BoardingModel(Stepper, BoardingViewModel):
     STEPS = STEPS
 
     def __init__(self, host: Callable[[str], bool] | None = None) -> None:
-        super().__init__()
         self.host = host
+        #: The outcome of the last create or restore action and whether it worked.
+        self.repair_message = ""
+        self.repair_ok = True
         #: The open confirmation (``""`` or :data:`RESTORE`).
         self.confirm = ""
         #: A line under the navigation bar, e.g. what an unavailable window action says.
@@ -110,12 +114,6 @@ class BoardingModel(Stepper, BoardingViewModel):
     def on_step(self, index: int) -> None:
         """A page was entered: what the last one said is over."""
         self.notice = ""
-
-    def finish(self) -> None:
-        """Finish: only on the last step; asks the application to close the wizard."""
-        super().finish()
-        if self.finished:
-            self.notify("finish")
 
     def enabled(self, action: str) -> bool:
         """Whether the button *action* may be pressed now (the form greys it otherwise)."""
@@ -141,10 +139,42 @@ class BoardingModel(Stepper, BoardingViewModel):
         """Refresh button: re-check settings files, dependencies and the step marks."""
         self.reload_tables()
         self.refresh_completion()
-        super().refresh()
+
+    # ------------------------------------------------------------ completion
+    @property
+    def settings_ok(self) -> bool:
+        """Whether the user settings folder exists; the main settings file is optional overrides."""
+        return utils.settings_paths()["user_settings_dir"].exists()
+
+    @property
+    def has_detector_setups(self) -> bool:
+        """Whether any detector setup is stored."""
+        return bool(utils.detector_setups_summary().get("count"))
+
+    @property
+    def has_fcs_setups(self) -> bool:
+        """Whether any FCS channel setup is stored."""
+        return bool(utils.fcs_setups_summary().get("count"))
+
+    # ------------------------------------------------------- settings folder
+    def repair_intro_html(self) -> str:
+        """What the Fix / Initialize step is for."""
+        return _REPAIR_INTRO_HTML
+
+    def open_settings_dir(self) -> None:
+        """Open the user settings folder in the file manager."""
+        utils.open_in_file_manager(utils.settings_paths()["user_settings_dir"])
+
+    def create_missing(self) -> None:
+        """Create the missing settings files; existing ones stay."""
+        self._set_repair_status(*utils.copy_defaults(overwrite=False))
+
+    def overwrite_defaults(self) -> None:
+        """Replace the user's settings files by the packaged defaults."""
+        self._set_repair_status(*utils.copy_defaults(overwrite=True))
 
     def _set_repair_status(self, ok: bool, msg: str) -> None:
-        super()._set_repair_status(ok, msg)
+        self.repair_message, self.repair_ok = str(msg), bool(ok)
         self.reload_tables()
         self.refresh_completion()
 

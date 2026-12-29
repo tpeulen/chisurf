@@ -80,33 +80,3 @@ class TestSettingsPaths:
             assert isinstance(value, pathlib.Path)
 
 
-class TestBuildStatusHtml:
-    """Tests for the build_status_html function."""
-
-    def test_returns_html_string(self) -> None:
-        """Test that build_status_html returns an HTML string."""
-        result = utils.build_status_html()
-        assert isinstance(result, str)
-        assert "<h3>" in result
-        assert "</table>" in result
-
-    def test_contains_settings_status(self) -> None:
-        """Test that the HTML contains settings status header."""
-        result = utils.build_status_html()
-        assert "Settings status" in result
-
-
-class TestBuildDepsHtml:
-    """Tests for the build_deps_html function."""
-
-    def test_returns_html_string(self) -> None:
-        """Test that build_deps_html returns an HTML string."""
-        result = utils.build_deps_html()
-        assert isinstance(result, str)
-        assert "<h3>" in result
-        assert "</table>" in result
-
-    def test_contains_optional_dependencies(self) -> None:
-        """Test that the HTML contains optional dependencies header."""
-        result = utils.build_deps_html()
-        assert "Optional dependencies" in result
