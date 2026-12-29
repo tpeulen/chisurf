@@ -841,12 +841,6 @@ def register_calibration(calibration, name: str = "Calibration") -> CalibrationF
     )
     if fit not in cs.fits:
         cs.fits.append(fit)
-    try:
-        from chisurf.core.project import registry
-
-        registry.register_fit(str(fit.unique_identifier), fit)
-    except Exception:
-        pass
     return fit
 
 
@@ -862,12 +856,6 @@ def unregister_calibration(fit: CalibrationFit) -> None:
 
     if fit in cs.fits:
         cs.fits.remove(fit)
-    try:
-        from chisurf.core.project import registry
-
-        registry.unregister_fit(str(fit.unique_identifier))
-    except Exception:
-        pass
 
 
 def link_to_calibration(parameter, calibration, factor: str) -> None:

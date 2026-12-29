@@ -25,12 +25,6 @@ class SessionState:
     project_resources: Any | None = field(default=None, repr=False)
     history: Any | None = field(default=None, repr=False)
 
-    def __post_init__(self):
-        """Initialise the project registry after dataclass field assignment."""
-        from chisurf.core.project.registry import Registry
-
-        self.registry = Registry()
-
     # ── mutation helpers ────────────────────────────────────────────
 
     def add_dataset(self, dataset: Any) -> None:
@@ -123,7 +117,6 @@ class SessionState:
         self.current_experiment = None
         self.current_setup = None
         self.current_fit_uid = None
-        self.registry.clear()
 
     # ── out-of-fit parameter groups ─────────────────────────────────
 
