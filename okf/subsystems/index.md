@@ -15,7 +15,7 @@
 * [MLE lifetime fitting (decay MLE)](mle-lifetime-fitting.md) - The tttrlib Fit23/24/25/26 Poisson-MLE engine and the dt/period/background/gamma input contract shared by burst and imaging fits.
 * [Parameters](parameters.md) - Scalar parameters, bounds, links, dependency graph, and fit degrees of freedom.
 * [Graph layer (chinet.graph)](graph.md) - In-tree graph containers, algorithms, layouts and GraphML I/O shared by the factor graph, the node editor and the global-parameter view.
-* [GUI & AutoForm](gui-autoform.md) - The Qt application and the data-driven AutoForm UI framework.
+* [GUI & AutoForm](gui-autoform.md) - The emtk window and the data-driven AutoForm view specs that declare its forms.
 * [Qt retirement (shell)](qt-retirement.md) - Record of the finished move of the main window from Qt to one emtk surface, with the few remainders that are still open.
 * [Fit window](fit-window.md) - A fit window's content (plot pages, tabs and regions, data table, report, Code face) is one emtk surface in the Qt MDI frame.
 * [Columnar store](columnar-store.md) - The typed, masked, dictionary-encoded table container underneath ChiSurf's tables, and the seam that converts to and from a data frame without pretending the two mean the same thing by "missing".
