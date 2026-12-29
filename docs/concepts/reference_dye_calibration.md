@@ -111,6 +111,11 @@ Gendron et al. propose 440 µm²/s, many labs use 430 µm²/s at 22.5 °C. Use t
 volumes were calibrated with — through the temperature or a custom $D$ — so volumes stay
 comparable. $V_\mathrm{eff}$ scales with $D^{3/2}$.
 
+Alexa Fluor 488 is not in the database. Scanning FCS, which needs no calibrated volume, gave
+(435 ± 10) µm²/s at 22.5 °C {cite}`petrasek2008`; with the formula above that is about
+465 µm²/s at 25 °C. Enter it with *Other (custom D)*. The 414 µm²/s of the database is the value
+of Rhodamine 6G at 25 °C, not of Alexa Fluor 488.
+
 ## What the table shows, and what a good value is
 
 The role table holds one number per column; the rest is in the analysis report below.
