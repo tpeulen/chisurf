@@ -90,11 +90,11 @@ filled in.
   and the gates, writes a setup called **ALEX Suite (auto)**, and fills this step
   in — come back and check it.
 
-The old *channel flip* checkbox is gone because the answer is in the data: under
-acceptor excitation the donor detector sees almost nothing, whatever the
-sample's FRET efficiency or labelling. On the calibration file this was built
-against, the donor is routing channel **1** and is 5 % as bright under acceptor
-excitation — a flipped assignment that the old program needed a checkbox for.
+No setting flips the channels, because the answer is in the data: under
+acceptor excitation the detector `G|R` (donor emission) sees almost nothing, whatever the
+sample's FRET efficiency or labelling. Example: in a calibration file with the donor
+emission on routing channel **1**, this channel is 5 % as bright under acceptor
+excitation, and step 3 assigns it without a setting.
 
 ## Results
 

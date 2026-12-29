@@ -66,7 +66,7 @@ placeholder.
 
 ## The model
 
-The start model of the donor detector is PhotonMLE. Like Fit23 (`fit23`, Maus 2001) it fits the lifetime $\tau$, the scatter fraction $\gamma$, the fundamental
+The start model of the detector `G|G` is PhotonMLE. Like Fit23 (`fit23`, Maus 2001) it fits the lifetime $\tau$, the scatter fraction $\gamma$, the fundamental
 anisotropy $r_0$ and the rotational correlation time $\rho$ to the VV and VH decays together; PhotonMLE computes them photon by photon, Fit23 from the histogram of the burst. The
 quantity minimised is the likelihood statistic $2I^*$; it is about one per degree of freedom for a good fit. The model
 curve is the exponential decay convolved with the IRF, plus the scaled background and the scattered light.
