@@ -47,7 +47,8 @@ def test_table_buttons_and_sections_are_translated_and_not_clipped(language, tmp
                 # high enough for all sections: this is about the words, not about scrolling
                 app.draw(painter, 0.0, 0.0, 800.0, 1000.0)
             # a section header is drawn behind its fold triangle
-            shown = {text.strip().lstrip("▼▶").strip() for text in painter.strings}
+            # the classic look writes the fold arrow of a section into its caption
+            shown = {text.strip().removeprefix("v ").removeprefix("> ") for text in painter.strings}
             missing = EXPECTED[language] - shown
             assert not missing, (missing, sorted(shown))
             assert not ENGLISH & shown, ENGLISH & shown

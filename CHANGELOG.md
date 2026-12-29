@@ -11,6 +11,8 @@ first, the single entries follow.
 
 - The windows are drawn on the GPU by emtk; Qt is no longer used. Docks, ribbon and themes are the
   same in every tool.
+- A new look in neutral grey, dark or light (*Settings → Themes*), with four tints and the former
+  look as *Classic*. A style sheet of your own stays in use.
 - All data are in one workspace. A project is one `.cs.pto` file, with undo and automatic saving;
   work that has no project yet is kept in a temporary one.
 - File dialogs list name, size and date, sort and search, and keep favourite and recent folders;

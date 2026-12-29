@@ -41,6 +41,13 @@ user edited in the settings folder stays and is offered under *User styles*.
   and `ImageAtlas.moves` for vertices, because letters are images in the atlas.
 - Text beside a button or a field (`im.same_line`) is level with its label by itself (since
   29 December). `im.align_text_to_frame_padding()` is needed only for text *before* the control.
+- A window that is no dock begins with `emtk_layout.begin_with_margin`, else its text touches the
+  edge. One with a frame drawn around it takes `NO_BACKGROUND`, else it has two frames.
+- A menu under a button: `emtk_layout.open_menu_below(name)`, `im.begin_popup(name)`, `im.menu_item`.
+  It floats. `im.open_popup` lays its contents out in place: right for a question in a page, but a
+  toolbar one row high cuts it off (the help menu of Acquisition was unusable for that reason).
+- A height computed beforehand counts the gaps (`im.get_style().item_spacing[1]`), which differ
+  between themes: the agent's *Send* stood partly below the window, the fit's lowest plot too.
 
 **Traps that were met**
 
@@ -50,6 +57,14 @@ user edited in the settings folder stays and is offered under *User styles*.
   scrolls the region that hides an item; the tour calls it for every step.
 - A test that aims at a button must aim after the window has settled: a message that wraps moves
   what is below it one frame later.
+- Which look a test ran in depended on the files before it. The root `conftest.py` now applies
+  `classic_dark` before every test file: emtk's `RecordingPainter` gives every letter 7 pixels, as the
+  classic face does, and with the spacing of `dark` it reports cut tab names where the program shows
+  them whole (about 100 tests). The click tests of all tools run in the look the program opens with,
+  real letters included. A test that needs `dark` applies it itself.
+- Anything counted in characters needs the `code` face: `painter_font(p, role_font("code"))`. The
+  terminal took the width of "W" of the interface face for its cells, and its columns and its cursor
+  were out of line in every theme but the classic ones.
 - Digits of Inter are wider than those of the old face: a field that has to show twelve characters
   needs 99 instead of 95 pixels.
 

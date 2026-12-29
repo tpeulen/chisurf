@@ -42307,7 +42307,7 @@ mit überlappenden Verteilungen zu erkennen.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7065" />
             <source>Prev</source>
-            <translation>Zurück</translation>
+            <translation>Vorherige</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7067" />

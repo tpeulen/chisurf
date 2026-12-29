@@ -2086,7 +2086,11 @@ def _ensemble_walker_start(
     walkers on top of each other cannot move at all, and a spread of ``1e-3``
     applied to a parameter of order ``1e6`` is the same thing numerically.
     The scale is therefore taken from the bounded range where the parameter has
-    one, and relative to the value otherwise.
+    one, and relative to the value otherwise. A lower bound above zero marks a
+    quantity that is positive by nature, often with bounds many decades apart
+    (the number of molecules in a focus: 1e-6 to 1e9). There the smaller of the
+    two scales counts: a ten-thousandth of that range is 1e5, and half of the
+    walkers around 5 molecules began on the lower bound.
 
     Parameters
     ----------
@@ -2114,11 +2118,10 @@ def _ensemble_walker_start(
     lower = np.array([b[0] if b[0] is not None else -np.inf for b in bounds], dtype=np.float64)
     upper = np.array([b[1] if b[1] is not None else np.inf for b in bounds], dtype=np.float64)
 
-    spread = np.where(
-        np.isfinite(lower) & np.isfinite(upper),
-        (upper - lower) * 1e-4,
-        np.where(np.abs(p0) > 1e-15, np.abs(p0) * std, std),
-    )
+    relative = np.where(np.abs(p0) > 1e-15, np.abs(p0) * std, std)
+    bounded = np.isfinite(lower) & np.isfinite(upper)
+    ranged = np.where(bounded, upper - np.where(bounded, lower, 0.0), np.inf) * 1e-4
+    spread = np.where(bounded & (lower <= 0.0), ranged, np.minimum(ranged, relative))
     # A dimension in which every walker sits at the same value cannot be
     # sampled at all: the moves are built from differences between walkers, so
     # a direction with no spread has no component and the parameter stays at
