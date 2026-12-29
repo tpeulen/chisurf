@@ -19,6 +19,7 @@ import chisurf.core.support.decorators
 from chisurf import typing
 from chisurf.core.support.i18n import tr
 from chisurf.emtk.fit_pages.pages import native, plotbase
+from chisurf.emtk.fit_quality import is_fitted, start_is_far
 from chisurf.emtk.residual_plot import ZERO_LINE_WIDTH, symmetric_limit, zero_line_colour
 
 _BUILTIN_PRESETS_PATH = Path(__file__).parent / "reference_presets.json"
@@ -87,6 +88,15 @@ def _fmt_metric(value, nd: int = 3) -> str:
     if v == 0.0 or 1e-3 <= abs(v) < 1e5:
         return f"{v:.{int(nd)}f}"
     return f"{v:.{int(nd)}e}"
+
+
+def _quality_line(fit) -> str:
+    """χ²ᵣ and the Durbin-Watson statistic of *fit*, or that nothing has been fitted yet."""
+    chi2r = getattr(fit, "chi2r", None)
+    if start_is_far(chi2r, is_fitted(fit)):
+        return tr("not fitted yet")
+    durbin_watson = _fmt_metric(getattr(fit, "durbin_watson", None))
+    return f"\u03c7\u00b2\u1d63 {_fmt_metric(chi2r)}   DW {durbin_watson}"
 
 
 class LinePlotSettings:
@@ -1091,16 +1101,13 @@ class LinePlot(plotbase.Plot):
             lines = [header]
             for idx, f in enumerate(grouped_fits):
                 marker = "\u25b8" if idx == current_idx else "  "
-                chi2r = _fmt_metric(getattr(f, "chi2r", None))
-                dw = _fmt_metric(getattr(f, "durbin_watson", None))
-                lines.append(f"{marker} {idx + 1}  \u03c7\u00b2\u1d63 {chi2r}   DW {dw}")
+                lines.append(f"{marker} {idx + 1}  {_quality_line(f)}")
             return "\n".join(lines)
 
         return "\n".join(
             [
                 header,
-                f"\u03c7\u00b2\u1d63 {_fmt_metric(getattr(current_fit, 'chi2r', None))}"
-                f"   DW {_fmt_metric(getattr(current_fit, 'durbin_watson', None))}",
+                _quality_line(current_fit),
             ]
         )
 

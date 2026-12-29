@@ -27,6 +27,7 @@ from chisurf.core.api.fitting_client import get_fitting_client
 from chisurf.core.datastore import row_count, rows_from_table, store_from_rows
 from chisurf.core.support.i18n import tr
 from chisurf.emtk.fit_pages.pages import plotbase
+from chisurf.emtk.fit_quality import is_fitted, start_is_far
 
 if TYPE_CHECKING:
     from emtk.widgets.data_table import DataTable
@@ -384,7 +385,9 @@ class FitTablePlotEmtk(plotbase.Plot):
         self.table.set_arrays({k: display[k] for k in keys})
 
         chi2r = getattr(self.fit, "chi2r", float("nan"))
-        self._info_text = f"N={np.asarray(x).size}  |  χ²ᵣ={chi2r:.4g}"
+        far = start_is_far(chi2r, is_fitted(self.fit))
+        quality = tr("not fitted yet") if far else f"χ²ᵣ={chi2r:.4g}"
+        self._info_text = f"N={np.asarray(x).size}  |  {quality}"
         self._request_repaint()
 
     def _on_table_edit(self, index: int, key: str, value) -> None:

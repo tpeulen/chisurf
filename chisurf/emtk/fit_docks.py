@@ -35,6 +35,7 @@ from chisurf.core.fitting import prior_families
 from chisurf.core.support.help_topics import pages_for_message
 from chisurf.core.support.messages import plain_message
 from chisurf.emtk.background_build import BackgroundBuild
+from chisurf.emtk.fit_quality import start_is_far
 
 _log = logging.getLogger("chisurf.emtk.fit_docks")
 
@@ -833,7 +834,11 @@ class AnalysisModel:
         chi2r = _number(self.info.get("chi2r_current"))
         if chi2r is None:
             chi2r = _number(self.info.get("chi2r"))
-        return tr("χ²ᵣ = {chi2r}  ·  {n} data points  ·  {free} free parameters").format(
+        fitted = bool(self.info.get("n_results")) or _number(self.info.get("chi2r")) is not None
+        text = tr("χ²ᵣ = {chi2r}  ·  {n} data points  ·  {free} free parameters")
+        if start_is_far(chi2r, fitted):
+            text = tr("Not fitted yet  ·  {n} data points  ·  {free} free parameters")
+        return text.format(
             chi2r="—" if chi2r is None else f"{chi2r:.4g}",
             n=self.info.get("n_points", "—"),
             free=self.info.get("n_free", "—"),

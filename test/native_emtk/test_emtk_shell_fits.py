@@ -60,10 +60,10 @@ def _load(driver: Driver, shell, path: Path, experiment="FCS", setup="Seidel Kri
     data.read.setup = setup
     data.read.path = str(path)
     driver.click("read.load")
-    stem = Path(path).stem
+    names = (Path(path).stem, Path(path).name)
     _settle(
         driver,
-        lambda: _idle(shell) and any(r["name"] == stem for r in data.datasets.datasets),
+        lambda: _idle(shell) and any(r["name"] in names for r in data.datasets.datasets),
         "the dataset",
     )
 
@@ -151,6 +151,33 @@ def test_load_fit_edit_and_run_through_the_api(shell):
     assert page is not None and page.has_settings()
     assert "No plot selected." not in driver.painter.strings
     driver.screenshot(output / "emtk_shell_plot_settings.png")
+
+
+def test_a_start_far_from_the_data_is_called_not_fitted_yet(shell):
+    """A new Ising-chain fit read χ²ᵣ = 1.1e10 beside its plot, as if that were a result.
+
+    The sample decay has no time axis (one channel is 1 ns), so the start value of 4 ns puts every
+    photon into a few channels.
+    """
+    driver = Driver(shell, size=(1500, 950))
+    driver.frame(2)
+    decay = REPO / "test" / "data" / "tcspc" / "decay_fit" / "Decay_577D.txt"
+    _load(driver, shell, decay, experiment="TCSPC", setup="TXT/CSV")
+    uid = _add_fit(driver, shell, "FRET: Ising two-state chain")
+    start = shell.data.analysis.info["chi2r_current"]
+    assert start > 1e3
+    shell.docks.focus(ANALYSIS_KEY)
+    driver.frame(3)
+    shown = " ".join(driver.painter.strings)
+    assert "Not fitted yet" in shown  # the Analysis dock
+    assert "not fitted yet" in shown  # the plot
+    assert f"{start:.4g}" not in shown
+    fit = shell.data.session.presentation_fit(uid)
+    fit.results.append(fit.model.__getstate__())  # a run that got nowhere is a result all the same
+    from chisurf.emtk.fit_quality import is_fitted, start_is_far
+
+    assert is_fitted(fit) and not start_is_far(1e10, True)
+    assert start_is_far(float("nan"), False) and not start_is_far(35.0, False)
 
 
 def test_a_fit_made_elsewhere_opens_its_window_from_the_event(shell):
