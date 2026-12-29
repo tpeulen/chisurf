@@ -137,7 +137,7 @@ failures; no plugin is skipped. `test/e2e/test_click_all_harness.py` tests
 the test itself.
 
 ```bash
-pixi run test-e2e                                                         # all
+pixi run -e test test-e2e                                                 # all
 pixi run -e test python -m pytest test/e2e/test_click_all_plugins.py -k fret_calculator -q
 ```
 
@@ -145,9 +145,9 @@ pixi run -e test python -m pytest test/e2e/test_click_all_plugins.py -k fret_cal
 
 | Task | Tests |
 |---|---|
-| `pixi run test` | all without the markers `slow`, `e2e`, `gui`, `widget` |
-| `pixi run test-gui` | marker `gui` or `widget`: tests that drive a window or a control |
-| `pixi run test-e2e` | marker `e2e`: every plugin opened without a screen |
-| `pixi run test-slow` | marker `slow` |
+| `pixi run -e test test` | all without the markers `slow`, `e2e`, `gui`, `widget` |
+| `pixi run -e test test-gui` | marker `gui` or `widget`: tests that drive a window or a control |
+| `pixi run -e test test-e2e` | marker `e2e`: every plugin opened without a screen |
+| `pixi run -e test test-slow` | marker `slow` |
 
-`pixi run build-extensions` builds the compiled libraries the tests need.
+The tasks build the compiled libraries first (`build-extensions`).

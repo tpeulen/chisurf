@@ -114,7 +114,7 @@ large input rather than in development.
 ## ADPCM decode: numpy against a compute kernel
 
 **Work unit:** one decoded sample of block-aligned IMA ADPCM
-(`chisurf/gui/chigame/adpcm.py`), the codec the games' audio ships in.
+(`chisurf/core/audio/adpcm.py`), the codec the games' audio ships in.
 
 The codec is sequential by construction -- every sample needs the predictor the
 one before it left -- which looks like the worst possible fit for a GPU. It is
