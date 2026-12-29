@@ -6,8 +6,8 @@ that is seen. The sibling of :mod:`test.e2e.contrast` for the click sweep: one r
 after the clicks, when data, pages and results are open.
 
 What is long by nature is left out, because the program offers its whole text elsewhere: the cells of a
-table and the rows of a list (tooltip), what the user typed into a field, and everything in a part that
-scrolls sideways.
+table and the rows of a list (tooltip), what the user typed into a field, everything in a part that
+scrolls sideways, and the title of a dock (its tabs scroll).
 """
 
 from __future__ import annotations
@@ -35,20 +35,26 @@ _DRAWN_IN = {
     "implot.py": "plot",
     "implot3d.py": "plot",
     "nodes.py": "plot",
-    "docking.py": "title",
 }
+#: The layer between a widget and the painter: it draws for whoever called it.
+_PAINTING = frozenset(
+    {"drawlist.py", "drawing.py", "boxes.py", "font.py", "fonts.py", "htmltext.py", "mathtext.py"}
+)
 
 
 def _origin() -> tuple[str, object]:
     """What part of emtk draws the text of the running ``Painter.text`` call, and its ``self``."""
     from emtk import im_widgets
 
-    frame = sys._getframe(2)
+    frame, innermost = sys._getframe(2), True
     while frame is not None:
         code = frame.f_code
         file = code.co_filename.replace("\\", "/")
-        if "/emtk/" in file and "painter" not in file:
-            name = file.rsplit("/", 1)[1]
+        name = file.rsplit("/", 1)[-1]
+        if "/emtk/" in file and "painter" not in name and name not in _PAINTING:
+            if innermost and name == "docking.py":
+                return "title", None  # drawn by the dock itself, not in it
+            innermost = False
             if code.co_name in _DRAWN_BY:
                 return _DRAWN_BY[code.co_name], frame.f_locals.get("self")
             if name == "data_table.py":
@@ -56,7 +62,11 @@ def _origin() -> tuple[str, object]:
             if name in _DRAWN_IN:
                 return _DRAWN_IN[name], None
         frame = frame.f_back
-    return ("cell" if im_widgets._table() is not None else "text"), None
+    try:
+        in_table = im_widgets._table() is not None
+    except RuntimeError:  # a control drawn by hand, outside an immediate-mode frame
+        in_table = False
+    return ("cell" if in_table else "text"), None
 
 
 def _painter():
@@ -129,7 +139,7 @@ def lost_texts(app, size, frames: int = 3) -> list[tuple[str, str, tuple]]:
         painter.visible_texts, painter.text_metadata, painter.origins, strict=True
     ):
         text = str(entry[5])
-        if not text.strip() or kind in ("cell", "field"):
+        if not text.strip() or kind in ("cell", "field", "title"):
             continue
         if kind == "table header" and getattr(table, "_hbar_box", None) is not None:
             continue  # the table scrolls sideways: its last column may be half in sight

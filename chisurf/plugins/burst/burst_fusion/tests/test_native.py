@@ -8,6 +8,7 @@ from concurrent.futures import CancelledError
 from pathlib import Path
 
 import pytest
+from emtk.testing import RecordingPainter
 
 from chisurf.plugins.burst.burst_fusion.gui.app import create_app
 
@@ -19,16 +20,13 @@ class Errors(logging.Handler):
     def emit(self, record):
         if record.levelno>=40: raise AssertionError(record.getMessage())
 logging.getLogger().addHandler(Errors())
-class Painter:
-    def text_width(self,text): return len(str(text))*7
-    def line_height(self): return 14
-    def __getattr__(self,name): return lambda *a,**kw:None
+from emtk.testing import RecordingPainter
 from chisurf.plugins.burst.burst_fusion.gui.app import create_app as fusion
 from chisurf.plugins.burst.burst_browser.gui.app import create_app as browser
 for factory in (fusion,browser):
     app=factory()
-    app.draw(Painter(),0.,0.,1200.,800.)
-    app.draw(Painter(),0.,0.,800.,600.)
+    app.draw(RecordingPainter(),0.,0.,1200.,800.)
+    app.draw(RecordingPainter(),0.,0.,800.,600.)
     app.close()
 qt=[m for m in sys.modules if m.startswith(('qtpy','PyQt','PySide'))]
 assert not qt,qt
@@ -89,17 +87,7 @@ def test_native_fusion_real_photons_handoff_settings_report(tmp_path, caplog):
         app.controller.export_summary(report)
         assert json.loads(report.read_text())["output_folder"] == outputs[0]
 
-        class Painter:
-            def text_width(self, text):
-                return len(str(text)) * 7
-
-            def line_height(self):
-                return 14
-
-            def __getattr__(self, name):
-                return lambda *args, **kwargs: None
-
-        app.draw(Painter(), 0.0, 0.0, 1200.0, 800.0)
+        app.draw(RecordingPainter(), 0.0, 0.0, 1200.0, 800.0)
         assert not [record for record in caplog.records if record.levelno >= 40]
         previous = app.model.analysis
         app.controller.estimate()

@@ -391,4 +391,4 @@ def test_without_saved_settings_one_line_stands_for_the_empty_list(many, monkeyp
     shown = " ".join(driver.painter.strings)
     assert "Data name" in shown and "None saved." not in shown
     assert ("Use selected" in shown) == many
-    assert form.rects["workspace_input_rows"][3] > 60
+    assert form.rects["workspace_input_rows"][3] >= 3 * 16  # the filter, the titles and its row
