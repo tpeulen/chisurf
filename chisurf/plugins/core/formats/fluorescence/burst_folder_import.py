@@ -54,6 +54,9 @@ COMPANIONS: dict[str, tuple[str, str]] = {
 _TABLES = {"bi4_bur": "bursts", "bur": "bursts", **{d: t for d, (t, _op) in COMPANIONS.items()}}
 _OPERATIONS = dict(COMPANIONS.values())
 
+#: The column that says which burst a row belongs to, where an analysis skipped bursts.
+_BURST = "Burst Index"
+
 #: What ``Info/analysis.json`` says about reading the photons, kept with the imported run.
 _READING_KEYS = ("detectors", STORED_WINDOWS_KEY)
 
@@ -182,7 +185,11 @@ def read_burst_folder_table(path: str | Path) -> dict[str, np.ndarray]:
     otherwise it is returned as a string array. Zero rows are dropped, so
     ``len(first column)`` equals the number of bursts.
     """
-    path = Path(path)
+    return _read_table(Path(path))[0]
+
+
+def _read_table(path: Path) -> tuple[dict[str, np.ndarray], list[int], int]:
+    """:func:`read_burst_folder_table`, the places of its rows in the file, and the rows of the file."""
     lines = path.read_text(errors="replace", encoding="utf-8").split("\n")
     header = [c.strip() for c in lines[0].split("\t")]
     header = [c for c in header if c]
@@ -196,7 +203,7 @@ def read_burst_folder_table(path: str | Path) -> dict[str, np.ndarray]:
             parts = parts + [""] * (len(header) - len(parts))
         data_rows.append(parts)
     if not data_rows:
-        return {c: np.zeros(0) for c in header}
+        return {c: np.zeros(0) for c in header}, [], 0
 
     # de-interleave: drop the all-zero filler rows that precede each data row
     def _is_zero_row(parts: list[str]) -> bool:
@@ -205,7 +212,9 @@ def read_burst_folder_table(path: str | Path) -> dict[str, np.ndarray]:
         except ValueError:
             return False
 
-    data_rows = [r for r in data_rows if not _is_zero_row(r)]
+    n_rows = len(data_rows)
+    places = [i for i, r in enumerate(data_rows) if not _is_zero_row(r)]
+    data_rows = [data_rows[i] for i in places]
     columns: dict[str, np.ndarray] = {}
     for i, name in enumerate(header):
         vals = [r[i] for r in data_rows]
@@ -215,7 +224,30 @@ def read_burst_folder_table(path: str | Path) -> dict[str, np.ndarray]:
             )
         except ValueError:
             columns[name] = np.asarray(vals, dtype=object)
-    return columns
+    return columns, places, n_rows
+
+
+def _burst_numbers(
+    bursts: dict[str, tuple[list[int], int]], rows: dict[str, tuple[list[int], int]]
+) -> np.ndarray | None:
+    """The burst of each row of a companion, counted over all photon files.
+
+    A companion has the rows of its ``.bur``; a row of zeros at the place of a burst says that the
+    analysis skipped it, and is not taken in. Both arguments give, for each photon file, the places
+    of the rows taken and the rows of the file. ``None``: every burst has its row, or a companion
+    does not have the rows of its ``.bur``.
+    """
+    numbers: list[int] = []
+    first = 0
+    for stem, (places, n_rows) in bursts.items():
+        if stem in rows:
+            number = {place: first + i for i, place in enumerate(places)}
+            taken, n_taken = rows[stem]
+            if n_taken != n_rows or not number.keys() >= set(taken):
+                return None
+            numbers += [number[place] for place in taken]
+        first += len(places)
+    return None if len(numbers) == first else np.asarray(numbers, dtype=np.int64)
 
 
 def parse_info(path: str | Path) -> dict:
@@ -545,8 +577,9 @@ def _compact_container(container):
     target.replace(container)
 
 
-def _concat(table_paths: list[Path], dictionary, report, label):
-    """Read, rename, and concatenate one role's tables across all stems.
+def _concat(table_paths: dict[str, Path], dictionary, report, label):
+    """Read, rename, and concatenate one role's tables across all stems: the table, the renamed
+    columns, and for each stem the places of its rows (:func:`_burst_numbers`).
 
     Row order follows stem order (lexical), and the string columns
     ``First File``/``Last File`` carry each row's file origin, so the merged
@@ -555,8 +588,10 @@ def _concat(table_paths: list[Path], dictionary, report, label):
     merged: dict[str, list] = {}
     unmapped: list[str] = []
     renames_all: dict[str, str] = {}
-    for table_path in table_paths:
-        table = read_burst_folder_table(table_path)
+    rows: dict[str, tuple[list[int], int]] = {}
+    for stem, table_path in table_paths.items():
+        table, places, n_rows = _read_table(table_path)
+        rows[stem] = places, n_rows
         renames, unm = rename_columns(list(table), dictionary)
         unmapped.extend(u for u in unm if u not in unmapped)
         renames_all.update(renames)
@@ -566,7 +601,7 @@ def _concat(table_paths: list[Path], dictionary, report, label):
             merged.setdefault(col, []).extend(np.asarray(vals).tolist())
     if unmapped:
         report.unmapped_columns[label] = unmapped
-    return {c: np.asarray(v) for c, v in merged.items()}, renames_all
+    return {c: np.asarray(v) for c, v in merged.items()}, renames_all, rows
 
 
 def _recorded_reading(tree: Path) -> dict:
@@ -604,8 +639,8 @@ def _write_concatenated(
     import numpy as np  # local: keep module import cost off the scan path
 
     label = folder_params.get("label") or "measurement"
-    burst_paths = [roles["bursts"] for _stem, roles in stems_here]
-    burst_table, renames = _concat(burst_paths, dictionary, report, f"{label}/bursts")
+    burst_paths = {stem: roles["bursts"] for stem, roles in stems_here}
+    burst_table, renames, burst_rows = _concat(burst_paths, dictionary, report, f"{label}/bursts")
     settings = {
         "source": "burst folder",
         "folder_parameters": folder_params,
@@ -633,12 +668,15 @@ def _write_concatenated(
     # hash and the second tree would REPLACE the first's fits.
     roles_present = sorted({r for _stem, roles in stems_here for r in roles if r != "bursts"})
     for role in roles_present:
-        table, _ren = _concat(
-            [roles[role] for _stem, roles in stems_here if role in roles],
+        table, _ren, rows = _concat(
+            {stem: roles[role] for stem, roles in stems_here if role in roles},
             dictionary,
             report,
             f"{label}/{role}",
         )
+        numbers = _burst_numbers(burst_rows, rows)
+        if numbers is not None:
+            table[_BURST] = numbers
         write_burst_artifact(
             Path(container),
             table,
@@ -653,6 +691,7 @@ def _write_concatenated(
                 "n_files": len(stems_here),
             },
             derived_from=artifact_name(run, "bursts"),
+            source_row_column="" if numbers is None else _BURST,
             out_dir=str(Path(container).parent),
             raw_data=raw_data,
         )
