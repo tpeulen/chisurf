@@ -25,14 +25,14 @@ perpendicular. Left: the source, the **Calibration** form and **Apply →**. Rig
 with the draggable windows tagged **Fit**, **IRF** and **Background**.
 ```
 
-1. On the **Data** tab pick the source photon file whose decay is shown, or press **Load example**. In Image Tools the
+1. On the **Data** tab click the row of the source photon file whose decay is shown, or press **Load example**. In Image Tools the
    source is the one chosen in **Browser**, and the detectors are the ones defined in **Setup**; the window says
    *Configure detector windows in Imaging Tools* until a detector exists.
 2. **Detector** picks the detector to calibrate; every setting below is kept per detector.
 
 ## 2. Add the IRF
 
-Pick the IRF measurements on the **Data** tab. **IRF files (this detector)** lists the photon files that make up the
+On the **Data** tab select the IRF measurements and press **Use selected**. **IRF files (this detector)** lists the photon files that make up the
 IRF; **Remove** deletes the selected row and **Clear** empties the list. The files are summed using the detector's VV and
 VH channels. With no IRF file the raw data are used (the list says so).
 
@@ -42,8 +42,8 @@ VH channels. With no IRF file the raw data are used (the list says so).
 | --- | --- |
 | **Conv start / Conv stop** | the convolution / fit window in micro-time channels (the blue **Fit** boundaries on the decay) |
 | **IRF start / IRF stop** | the window of the IRF (the green **IRF** boundaries) |
-| **Background VV / VH** | background counts per micro-time bin subtracted from each IRF; the grey **Background** interval estimates them from the source decay; **0** uses the IRF's automatic baseline |
-| **Shift VV / VH (ch)** | circular shift of each IRF in micro-time channels; fractions are allowed |
+| **Bg VV / Bg VH** | background counts per micro-time bin subtracted from each IRF; the grey **Background** interval estimates them from the source decay; **0** uses the IRF's automatic baseline |
+| **Shift VV (ch) / Shift VH (ch)** | circular shift of each IRF in micro-time channels; fractions are allowed |
 
 Type a number and press Enter, step with the arrows, or drag a boundary on the plot. The raw histograms are cached, so
 changing a shift or a background does not read the photons again; **Refresh** bins them again after you correct the
