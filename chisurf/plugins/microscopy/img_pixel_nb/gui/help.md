@@ -6,7 +6,7 @@ fluctuations of an image stack (Digman et al. 2008).
 
 ## What goes in
 
-At least 50, better 100 or more, frames of the same field: a photon file (TTTR) of a scan or a TIFF stack. [Load example](chisurf:example/img_pixel_nb) brings one with a known answer. The pixel dwell must be short compared with the time a molecule stays
+At least 50, better 100 or more, frames of the same field, as a photon file (TTTR) of a scan. [Load example](chisurf:example/img_pixel_nb) brings one with a known answer. The pixel dwell must be short compared with the time a molecule stays
 in the focus, so that the fluctuation is not averaged out within one dwell. The
 frame time must be long compared with it, so that the molecules have exchanged when
 the same pixel is measured again.
