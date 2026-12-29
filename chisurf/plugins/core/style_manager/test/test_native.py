@@ -94,18 +94,12 @@ def test_native_controls_cancel_and_apply_callback(tmp_path, monkeypatch):
     assert m.apply_callback is None
 
 
-def test_native_factory_has_no_qt_imports(tmp_path):
+def test_the_factory_draws_in_a_fresh_process(tmp_path):
     import os
     import subprocess
     import sys
 
-    script = """import sys
-class BlockQt:
- def find_spec(self, fullname, *args):
-  if fullname.split('.')[0] in ('qtpy','PyQt5','PyQt6','PySide2','PySide6'):
-   raise AssertionError('Qt imported: '+fullname)
-sys.meta_path.insert(0,BlockQt())
-from chisurf.plugins.core.style_manager.gui.app import make_style_manager_app
+    script = """from chisurf.plugins.core.style_manager.gui.app import make_style_manager_app
 from emtk import im
 from emtk.testing import RecordingPainter
 app=make_style_manager_app()

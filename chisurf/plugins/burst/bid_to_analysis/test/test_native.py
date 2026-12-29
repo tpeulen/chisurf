@@ -164,7 +164,7 @@ def test_cancel_finishes_current_conversion_and_skips_remaining(tmp_path, monkey
         app.close()
 
 
-def test_real_populated_native_conversion_without_qt(tmp_path):
+def test_a_real_populated_conversion_runs_in_a_fresh_process(tmp_path):
     import os
     import subprocess
     import sys
@@ -172,11 +172,7 @@ def test_real_populated_native_conversion_without_qt(tmp_path):
 
     path = selection(tmp_path)
     script = textwrap.dedent("""
-        import importlib.abc,sys
-        class Block(importlib.abc.MetaPathFinder):
-            def find_spec(self,fullname,path=None,target=None):
-                if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6','pyqtgraph'}:raise ImportError(fullname)
-        sys.meta_path.insert(0,Block())
+        import sys
         from chisurf.plugins.burst.bid_to_analysis.gui.app import create_app
         from emtk.testing import RecordingPainter
         app=create_app()

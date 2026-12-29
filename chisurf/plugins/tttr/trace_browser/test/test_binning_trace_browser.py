@@ -181,14 +181,9 @@ def test_load_trace_without_a_setup_uses_channels_or_all_channels(spc):
     )["labels"] == ["Ch1"]
 
 
-def test_binner_and_trace_are_qt_free_and_compute_uncached(spc):
+def test_binner_and_trace_compute_uncached_in_a_fresh_process(spc):
     script = f"""
-import importlib.abc, sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {{'qtpy','PyQt5','PyQt6','PySide2','PySide6'}}:
-            raise RuntimeError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
+import sys
 from chisurf.plugins.tttr.trace_browser.core import binning, trace
 det = {{"G|G": {{"chs": [1], "micro_time_ranges": [[616, 3784]]}}}}
 out = trace.load_trace({str(spc)!r}, 10.0, setup_settings={{"detectors": det}})

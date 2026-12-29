@@ -74,7 +74,7 @@ def test_lazy_context_navigation_snapshot_and_state():
 
 
 @pytest.mark.parametrize("role", [row[0] for row in PANELS])
-def test_all_native_children_render_without_qt(role):
+def test_all_native_children_render(role):
     blocker = BlockQt()
     sys.meta_path.insert(0, blocker)
     app = ImagingToolsApp(client=Client())

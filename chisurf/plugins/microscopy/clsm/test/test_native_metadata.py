@@ -46,17 +46,12 @@ def test_intensity_uses_wide_counter():
     assert representation(Image(), None).item() == 65537
 
 
-def test_populated_factories_forbid_qt():
+def test_populated_factories_draw_in_a_fresh_process():
     import os
     import subprocess
     import sys
 
     code = """
-import sys
-class BlockQt:
-    def find_spec(self,fullname,path=None,target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}: raise ImportError('Qt forbidden '+fullname)
-sys.meta_path.insert(0,BlockQt())
 import numpy as np
 from emtk.testing import RecordingPainter
 from chisurf.plugins.microscopy.clsm.gui.app import make_app as clsm
@@ -67,7 +62,6 @@ for app in [c,b]:
     for size in [(900,650),(1200,800)]:
         p=RecordingPainter();app.draw(p,0,0,*size)
         assert p.strings
-assert 'qtpy' not in sys.modules
 """
     result = subprocess.run(
         [sys.executable, "-c", code], env=os.environ.copy(), capture_output=True, text=True

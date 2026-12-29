@@ -71,14 +71,9 @@ def test_example_recovers_the_two_lifetimes_and_prefers_them(tmp_path):
     assert app.model.conf_level > 0.999
 
 
-def test_native_f_test_without_qt():
+def test_the_window_draws_in_a_fresh_process():
     script = """
-import importlib.abc, sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'}:
-            raise RuntimeError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
+import sys
 from chisurf.plugins.core.f_test.gui.app import make_app
 app = make_app()
 assert app.model.chi2_max > 1

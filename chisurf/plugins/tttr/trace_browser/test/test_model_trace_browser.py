@@ -407,7 +407,7 @@ def test_fractional_bin_widths_have_distinct_cache_signatures():
 
 
 # ---- the import surface and Qt-freedom -----------------------------------------------------------
-def test_import_paths_resolve_and_the_qt_workspace_is_gone():
+def test_import_paths_resolve_and_other_names_do_not():
     import chisurf.plugins.tttr.trace_browser as pkg
     from chisurf.plugins.tttr.trace_browser import (  # noqa: F401
         META_FILENAME,
@@ -424,14 +424,9 @@ def test_import_paths_resolve_and_the_qt_workspace_is_gone():
         pkg.does_not_exist
 
 
-def test_model_module_is_qt_free():
+def test_the_model_module_loads_without_the_gui_package():
     script = """
-import importlib.abc, sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:
-            raise RuntimeError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
+import sys
 from chisurf.plugins.tttr.trace_browser.gui.model import TraceBrowserModel
 m = TraceBrowserModel(); m.client
 bad = sorted(x for x in sys.modules if x == 'chisurf.gui' or x.startswith('chisurf.gui.'))

@@ -676,7 +676,7 @@ def test_draws_empty_and_populated(app, measurement, size):
     )
 
 
-def test_importing_and_drawing_the_app_pulls_in_no_qt():
+def test_the_window_opens_in_a_fresh_process():
     from test.gui.emtk_port_parity import opens_in_fresh_process
 
     result = opens_in_fresh_process("burst_irf_bg")

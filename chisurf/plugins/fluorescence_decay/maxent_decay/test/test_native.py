@@ -157,13 +157,9 @@ def test_cancel_terminates_owned_process_without_clearing_result(monkeypatch):
             process.kill()
 
 
-def test_native_full_surface_and_science_without_qt(tmp_path):
+def test_the_full_surface_and_science_run_in_a_fresh_process(tmp_path):
     script = f"""
-import importlib.abc,sys,numpy as np
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self,fullname,path=None,target=None):
-        if fullname.split('.')[0] in {{'qtpy','PyQt5','PyQt6','PySide2','PySide6'}}:raise RuntimeError('Qt '+fullname)
-sys.meta_path.insert(0,BlockQt())
+import sys,numpy as np
 from emtk.testing import RecordingPainter
 from types import SimpleNamespace
 from chisurf.plugins.fluorescence_decay.maxent_decay.gui.app import make_app

@@ -418,7 +418,7 @@ def test_a_full_session_leaves_the_real_chisurf_folder_untouched(estimated, tmp_
     assert_untouched(before)
 
 
-def test_importing_and_drawing_the_app_pulls_in_no_qt():
+def test_the_window_opens_in_a_fresh_process():
     result = opens_in_fresh_process("irf_estimator")
     assert result["ok"], result["output"]
 

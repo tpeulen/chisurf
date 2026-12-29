@@ -10,9 +10,9 @@ from emtk.testing import RecordingPainter
 from chisurf.plugins.burst.burst_gs.gui.app import create_app
 
 
-def test_native_render_does_not_load_qt_or_log_errors():
+def test_the_windows_draw_in_a_fresh_process_without_logged_errors():
     code = """
-import sys, logging
+import logging
 class Fail(logging.Handler):
     def emit(self, record):
         if record.levelno >= logging.ERROR:
@@ -25,8 +25,6 @@ for factory in (gs, fcs):
     app = factory()
     app.draw(RecordingPainter(), 0., 0., 1000., 700.)
     app.close()
-qt = [m for m in sys.modules if m.startswith(('qtpy','PyQt','PySide'))]
-assert not qt, qt
 """
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, timeout=120

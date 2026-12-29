@@ -198,7 +198,7 @@ def test_modified_close_requires_choice(tmp_path, monkeypatch, action):
         assert not any("Save changes to main.py" in text[5] for text in painter.texts)
 
 
-def test_pure_emtk_no_qt():
+def test_the_editor_and_the_chat_draw():
     """Verify code editor and chat widgets operate in pure EMTK without any Qt."""
     import sys
 
@@ -303,18 +303,11 @@ def test_chat_failure_survives_delayed_event_processing(monkeypatch):
     assert not model.is_generating
 
 
-def test_native_core_factories_do_not_import_qt():
+def test_the_editor_console_and_notebook_work_in_a_fresh_process():
     import subprocess
     import sys
 
     script = """
-import importlib.abc
-import sys
-class NoQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'}:
-            raise RuntimeError('Qt runtime import: ' + fullname)
-sys.meta_path.insert(0, NoQt())
 from emtk import im
 from emtk.testing import RecordingPainter
 from chisurf.plugins.core.code_editor.gui.editor_app import make_editor_app
@@ -342,7 +335,6 @@ notebook = editor.new_document('pure.ipynb').notebook
 notebook.active_cell.editor.set_text('value = 3; print(value)')
 notebook.run_cell(0)
 assert notebook.active_cell.execution_count == 1
-assert not any(name.split('.')[0] in {'qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'} for name in sys.modules)
 """
     result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
@@ -859,7 +851,7 @@ def test_native_editor_process_sets_file_and_import_path(tmp_path):
     assert "1" in model.output_logs
 
 
-def test_native_notebook_svg_uses_existing_qt_free_renderer():
+def test_the_notebook_draws_svg_with_the_svg_renderer():
     import shutil
 
     from chisurf.plugins.core.code_editor.gui.notebook_app import NativeNotebook

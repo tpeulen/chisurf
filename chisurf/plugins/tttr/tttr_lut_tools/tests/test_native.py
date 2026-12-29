@@ -121,7 +121,7 @@ def test_preferences_preserve_hand_tuned_region_selection_and_callback(workspace
     assert applied[0]["channel_luts"]
 
 
-def test_actual_factory_is_qt_free(tmp_path):
+def test_the_factory_passes_the_window_check(tmp_path):
     result = subprocess.run(
         [
             sys.executable,

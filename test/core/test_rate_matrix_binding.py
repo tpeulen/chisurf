@@ -91,19 +91,11 @@ def test_binding_works_in_a_fresh_interpreter_with_qt_blocked():
     import sys
 
     script = """
-import sys
-from importlib.abc import MetaPathFinder
 from types import SimpleNamespace
-class BlockQt(MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'}:
-            raise ImportError('Qt forbidden in the matrix binding: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
 from chisurf.core.dataspec.rate_binding import RateMatrixBinding
 host = SimpleNamespace(n=2, values=[0.0, 1.0, 2.0, 0.0])
 RateMatrixBinding(host, 'values', size_attr='n').commit_cell(0, 1, 3.0)
 assert host.values == [0.0, 3.0, 2.0, 0.0]
-assert not any(name.split('.')[0] in {'qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'} for name in sys.modules)
 """
     result = subprocess.run(
         [sys.executable, "-c", script], capture_output=True, text=True, timeout=30

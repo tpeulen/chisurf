@@ -78,7 +78,7 @@ def test_logout_drops_the_session(admin):  # noqa: F811
 # ── entity panels ───────────────────────────────────────────────────────
 
 
-def test_entity_columns_and_rows_match_the_qt_dock_definition(admin):  # noqa: F811
+def test_entity_columns_and_rows_match_the_dock_definition(admin):  # noqa: F811
     from chisurf.plugins.core.mmfdb_admin.gui.entity_registry import ENTITY_REGISTRY
 
     for spec in ENTITY_REGISTRY:

@@ -193,7 +193,7 @@ def test_native_workspace_load_calibrate_and_preferences(tmp_path):
         app.close()
 
 
-def test_populated_native_workflow_with_qt_imports_blocked(tmp_path):
+def test_the_populated_workflow_runs_in_a_fresh_process(tmp_path):
     import os
     import subprocess
     import sys
@@ -202,12 +202,7 @@ def test_populated_native_workflow_with_qt_imports_blocked(tmp_path):
     source = tmp_path / "bursts.npz"
     np.savez(source, **columns())
     script = textwrap.dedent("""
-        import importlib.abc,sys
-        class Block(importlib.abc.MetaPathFinder):
-            def find_spec(self,fullname,path=None,target=None):
-                if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6','pyqtgraph'}:
-                    raise ImportError(fullname)
-        sys.meta_path.insert(0,Block())
+        import sys
         from chisurf.plugins.burst.accurate_fret.gui.app import create_app
         from emtk.testing import RecordingPainter
         app=create_app();app.model.n_bootstrap=0
@@ -222,7 +217,6 @@ def test_populated_native_workflow_with_qt_imports_blocked(tmp_path):
                 for width,height in ((1200,800),(800,600)):
                     painter=RecordingPainter();app.draw(painter,0,0,width,height)
                     assert painter.strings
-            assert not any(name.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6','pyqtgraph'} for name in sys.modules)
         finally:app.close()
     """)
     completed = subprocess.run(

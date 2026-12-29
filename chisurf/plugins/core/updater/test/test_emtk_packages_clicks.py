@@ -275,7 +275,7 @@ def test_create_new_Cancel_and_an_empty_name_run_nothing(ui, fakes):
     assert mutating(fakes) == []
 
 
-def test_clone_and_remove_need_a_selected_environment_and_run_the_qt_lines(ui, fakes):
+def test_clone_and_remove_need_a_selected_environment_and_run_their_command_lines(ui, fakes):
     ui.open_tab("envs")
     assert not ui.app.model.enabled("ask_clone_env") and not ui.app.model.enabled("ask_remove_env")
     ui.row("/fake/mambaforge/envs/analysis")

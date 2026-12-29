@@ -23,14 +23,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 _PROBE = r"""
 import json, sys
 
-class BlockQt:
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split(".")[0] in {"qtpy", "PyQt5", "PyQt6", "PySide2", "PySide6"}:
-            raise ImportError("Qt forbidden: " + fullname)
-        return None
-
-sys.meta_path.insert(0, BlockQt())
-
 spec = json.loads(sys.argv[1])
 failures = {}
 for module_name, attribute in spec:

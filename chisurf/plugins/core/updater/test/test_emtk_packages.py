@@ -361,7 +361,7 @@ def test_settings_round_trip_and_spec_keys(model):
             assert s.get("description"), s
 
 
-def test_the_app_draws_at_both_sizes_and_is_qt_free(fakes, monkeypatch):
+def test_the_app_draws_at_both_sizes_and_opens_in_a_fresh_process(fakes, monkeypatch):
     import subprocess
 
     from chisurf.plugins.core.updater.gui.package_app import PackageApp

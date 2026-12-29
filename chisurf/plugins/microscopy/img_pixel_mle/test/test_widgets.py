@@ -8,7 +8,7 @@ import pytest
 PLUGIN = Path(__file__).parents[1]
 
 
-def test_view_model_is_qt_free_and_binds_settings():
+def test_view_model_binds_settings():
     from chisurf.plugins.microscopy.img_pixel_mle.gui.view_model import PixelMleViewModel
 
     vm = PixelMleViewModel()

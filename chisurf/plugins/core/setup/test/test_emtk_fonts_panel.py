@@ -178,7 +178,7 @@ def test_the_code_editor_follows_the_editor_face_unless_it_has_its_own():
     assert model.editor_font() == {"family": "Menlo", "size": 12}
 
 
-def test_the_qt_console_takes_a_named_editor_face(monkeypatch):
+def test_the_console_takes_a_named_editor_face(monkeypatch):
     import chisurf.core.settings as settings
     from chisurf.core.console.settings import console_settings
 

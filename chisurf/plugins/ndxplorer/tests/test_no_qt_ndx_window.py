@@ -32,7 +32,7 @@ QT_WINDOW = re.compile(
 )
 
 
-def test_no_chisurf_module_opens_the_qt_ndx_window():
+def test_no_chisurf_module_names_a_missing_ndx_module():
     offenders = []
     for path in sorted(PACKAGE.rglob("*.py")):
         if path == pathlib.Path(__file__).resolve():

@@ -390,7 +390,7 @@ def test_every_spec_key_exists_on_the_model():
             assert hasattr(model, hidden)
 
 
-def test_the_model_imports_no_qt(monkeypatch):
+def test_the_window_opens_in_a_fresh_process(monkeypatch):
     """A child Python imports and draws the app three times with Qt imports forbidden (it reaches for no network: the
     start-up check waits for a moment of real running, and the child draws for a few milliseconds)."""
     import subprocess

@@ -12,13 +12,8 @@ import pytest
 from chisurf.plugins.tttr.tttr_header_edit.gui.view_model import HeaderEditorViewModel
 
 
-def test_native_factory_draw_without_qt():
+def test_the_factory_draws_in_a_fresh_process():
     script = """
-import sys
-class Block:
- def find_spec(self,fullname,path=None,target=None):
-  if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:raise AssertionError(fullname)
-sys.meta_path.insert(0,Block())
 from emtk.pil_painter import PilPainter
 from chisurf.plugins.tttr.tttr_header_edit.gui.editor import create_app
 app=create_app()

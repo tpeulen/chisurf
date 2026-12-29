@@ -264,5 +264,5 @@ def test_an_unresolvable_citation_does_not_crash_the_browser(pane):
     driver.frame(2)
 
 
-def test_the_empty_state_text_is_the_qt_panels():
+def test_the_empty_state_text():
     assert any("only reads documentation" in p for p in ask_text.EMPTY_STATE)

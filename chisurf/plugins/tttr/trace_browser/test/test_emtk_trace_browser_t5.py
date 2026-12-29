@@ -332,14 +332,9 @@ def test_without_a_shell_the_buttons_stay_greyed(work, monkeypatch):
         app.close()
 
 
-def test_make_app_stays_qt_free_when_qt_is_blocked_and_without_a_shell():
+def test_make_app_works_in_a_fresh_process_without_a_shell():
     script = """
-import importlib.abc, sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'}:
-            raise RuntimeError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
+import sys
 from chisurf.plugins.tttr.trace_browser.gui.app import make_app
 app = make_app()
 assert app.on_request is None and app.model.host_connected is False

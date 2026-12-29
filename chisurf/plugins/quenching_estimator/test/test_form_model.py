@@ -34,7 +34,7 @@ from chisurf.plugins.quenching_estimator.gui.form_model import (
 from chisurf.plugins.quenching_estimator.settings import parameter_catalog
 
 
-def test_the_model_needs_no_qt() -> None:
+def test_the_form_model_works_without_a_window() -> None:
     """The desktop form's state must not be trapped inside a widget.
 
     Checked in a subprocess: this suite runs in environments that have Qt and

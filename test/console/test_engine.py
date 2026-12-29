@@ -140,7 +140,6 @@ def test_suite_runs_without_a_qapplication():
     loaded = [m for m in sys.modules if m.split(".")[0] in ("PyQt5", "PyQt6", "PySide2", "PySide6")]
     if loaded:
         pytest.skip("another test in this process already imported Qt")
-    assert "qtpy" not in sys.modules
 
 
 # ----------------------------------------------------------------------

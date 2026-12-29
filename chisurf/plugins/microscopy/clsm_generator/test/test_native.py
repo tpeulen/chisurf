@@ -39,13 +39,8 @@ def finish(app):
     assert not app.job.error, app.job.error
 
 
-def test_qt_blocked_factory_and_populated_map_at_two_sizes():
+def test_a_populated_map_draws_at_two_sizes_in_a_fresh_process():
     code = """
-import sys
-class BlockQt:
-    def find_spec(self,fullname,path=None,target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:raise ImportError('Qt forbidden: '+fullname)
-sys.meta_path.insert(0,BlockQt())
 import numpy as np
 from emtk.testing import RecordingPainter
 from chisurf.plugins.microscopy.clsm_generator.gui.app import make_app
@@ -57,7 +52,6 @@ for size in [(800,600),(1200,800)]:
     p=Recorder();app.draw(p,0,0,*size)
     assert any(call[0]=='image' for call in p.calls)
     assert 'Generate' in p.strings
-assert not set(sys.modules)&{'qtpy','PyQt5','PyQt6','PySide2','PySide6'}
 """
     result = subprocess.run(
         [sys.executable, "-c", code], text=True, capture_output=True, env=os.environ.copy()

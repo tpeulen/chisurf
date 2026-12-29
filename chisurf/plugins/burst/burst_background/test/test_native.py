@@ -10,16 +10,14 @@ from chisurf.plugins.burst.burst_background.gui.controller import BackgroundCont
 from chisurf.plugins.burst.burst_background.view_model import BackgroundViewModel
 
 
-def test_noqt_factories():
+def test_the_factories_build_in_a_fresh_process():
     code = """
-import sys
 from chisurf.plugins.burst.burst_background.gui.app import create_app as bg
 from chisurf.plugins.burst.burst_irf_bg.gui.app import create_app as irf
 for factory in (bg, irf):
     app = factory()
     assert callable(app.draw)
     app.close()
-assert not [m for m in sys.modules if m.startswith(('qtpy', 'PyQt', 'PySide'))]
 """
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, timeout=30

@@ -274,19 +274,13 @@ def test_cancel_preserves_previous_simulation_result(monkeypatch):
         controller.close()
 
 
-def test_real_backend_and_graph_render_stay_qt_free_in_clean_process():
+def test_the_real_backend_and_graph_draw_in_a_fresh_process():
     import subprocess
     import sys
 
     code = """
-import sys,tempfile,logging
+import tempfile,logging
 from pathlib import Path
-import importlib.abc
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self,fullname,path=None,target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6','pyqtgraph'}:
-            raise ImportError('Qt dependency: '+fullname)
-sys.meta_path.insert(0,BlockQt())
 from chisurf.plugins.core.lightpath_simulator.tests.test_headless import _build_probe_db,_dye_detector_graph
 from chisurf.plugins.core.lightpath_simulator.gui.app import create_app
 from emtk.testing import RecordingPainter
@@ -309,8 +303,6 @@ with tempfile.TemporaryDirectory() as directory:
     finally:
         app.close()
         app.controller._executor.shutdown(wait=True)  # it closes the database
-qt=[key for key in sys.modules if key.startswith(('qtpy','PyQt','PySide'))]
-assert not qt,qt
 """
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, timeout=60

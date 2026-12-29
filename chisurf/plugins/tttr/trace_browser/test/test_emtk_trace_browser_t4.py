@@ -1009,7 +1009,7 @@ def test_settings_round_trip_has_no_selection_or_request_state(work):
 
 
 # ---- manifest, Qt-free ----------------------------------------------------------------------------------
-def test_the_manifest_declares_the_emtk_entry_and_no_qt_one():
+def test_the_manifest_declares_the_emtk_entry_only():
     manifest = json.loads((GUI.parent / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["entrypoints"]["emtk"] == ENTRY
     assert "gui" not in manifest["entrypoints"], "the trace browser has no Qt entrypoint"
@@ -1019,7 +1019,7 @@ def test_the_manifest_declares_the_emtk_entry_and_no_qt_one():
     assert callable(getattr(importlib.import_module(module), attribute))
 
 
-def test_port_is_qt_free_by_the_entry_and_by_the_manifest():
+def test_the_window_opens_in_a_fresh_process_by_the_entry_and_by_the_manifest():
     from test.gui.emtk_port_parity import opens_in_fresh_process
 
     first = opens_in_fresh_process("trace_browser", ENTRY)

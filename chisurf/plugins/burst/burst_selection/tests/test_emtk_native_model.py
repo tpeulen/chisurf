@@ -57,7 +57,7 @@ def model(hermetic):
     return m
 
 
-def test_model_is_qt_free():
+def test_the_model_loads_without_the_gui_package():
     script = (
         "import importlib.abc, sys\n"
         "class B(importlib.abc.MetaPathFinder):\n"

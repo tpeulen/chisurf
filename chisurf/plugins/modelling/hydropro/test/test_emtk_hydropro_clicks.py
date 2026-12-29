@@ -198,7 +198,7 @@ def test_typed_garbage_is_ignored_and_out_of_range_numbers_are_clamped(drv):
 
 
 @pytest.mark.parametrize("field", spec_fields(), ids=lambda f: f["attr"])
-def test_each_field_arrows_step_by_the_qt_step_and_stop_at_the_limit(drv, field):
+def test_each_field_arrows_step_by_the_field_step_and_stop_at_the_limit(drv, field):
     attr, step = field["attr"], field.get("step", 1.0)
     start = getattr(drv.app.model, attr)
     x, y, w, h = drv.rect(f"{attr}.stepper")

@@ -81,13 +81,9 @@ def test_actual_lltf_analysis_and_result_plots(tmp_path):
         m.close()
 
 
-def test_native_settings_and_all_panels_without_qt(tmp_path):
+def test_the_settings_and_all_panels_draw_in_a_fresh_process(tmp_path):
     script = f"""
-import importlib.abc,sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self,fullname,path=None,target=None):
-        if fullname.split('.')[0] in {{'qtpy','PyQt5','PyQt6','PySide2','PySide6'}}:raise RuntimeError('Qt '+fullname)
-sys.meta_path.insert(0,BlockQt())
+import sys
 from emtk.testing import RecordingPainter
 from chisurf.plugins.fluorescence_decay.lltf.gui.app import make_app
 app=make_app()

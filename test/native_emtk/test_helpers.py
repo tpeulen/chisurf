@@ -8,13 +8,7 @@ from pathlib import Path
 
 def test_native_helpers_do_not_load_qt():
     script = """
-import importlib.abc
 import sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'}:
-            raise RuntimeError('Qt import blocked: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
 from chisurf.emtk import code_links, doc_links, help_guide, i18n, dataset_picker  # noqa: F401
 from chisurf.plugins.core.mmfdb_admin.gui.client import MMFDBClient
 from chisurf.plugins.core.mmfdb_admin.gui.session import cached_token

@@ -221,7 +221,7 @@ def test_skip_blacklisted_checkbox_is_clicked_and_decides_whether_a_blacklisted_
     assert stub.calls.count(("pkg1:make_app", 30.0)) == 1
 
 
-def test_delay_typed_into_the_field_is_committed_with_enter_and_clamped_to_the_qt_limits(drv):
+def test_delay_typed_into_the_field_is_committed_with_enter_and_clamped_to_the_limits(drv):
     model = drv.app.model
     drv.type_into("delay", "1.5")
     assert model.delay == 1.5 and "1.5 s" in drv.draw(2).strings

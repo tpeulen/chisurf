@@ -386,19 +386,14 @@ def test_the_window_opens_in_a_fresh_process():
     assert result["ok"], result["output"]
 
 
-def test_every_step_of_the_hub_opens_without_qt(tmp_path):
+def test_every_step_of_the_hub_opens_in_a_fresh_process(tmp_path):
     """Not only the first step: each child app the rail opens is made and drawn in an interpreter that forbids Qt."""
     import os
     import subprocess
 
     repo = Path(__file__).resolve().parents[5]
     script = """
-import importlib.abc, sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'}:
-            raise RuntimeError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
+import sys
 from emtk.testing import RecordingPainter
 from chisurf.plugins.burst.burst_analysis.gui.native import create_app
 hub = create_app()

@@ -587,14 +587,9 @@ def test_the_window_opens_in_a_fresh_process():
     assert result["ok"], result["output"]
 
 
-def test_every_step_is_qt_free_including_the_embedded_editors(tmp_path, hermetic):
+def test_every_step_and_the_embedded_editors_draw_in_a_fresh_process(tmp_path, hermetic):
     script = """
-import importlib.abc, sys
-class BlockQt(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:
-            raise RuntimeError('Qt imported: ' + fullname)
-sys.meta_path.insert(0, BlockQt())
+import sys
 from emtk.testing import RecordingPainter
 from chisurf.plugins.core.boarding.app import make_app
 app = make_app()

@@ -455,7 +455,7 @@ def test_a_non_burst_address_is_refused(app, tmp_path):
 # -- export ----------------------------------------------------------------------------------------------------------------- #
 
 
-def test_export_is_greyed_before_a_fit_then_writes_the_csv_the_qt_tool_wrote(app, tmp_path):
+def test_export_is_greyed_before_a_fit_then_writes_the_csv(app, tmp_path):
     click(app, text_rect(draw(app), "💾  Export CSV"))
     assert app.controller.dialog is None  # greyed: nothing opens
     simulate(app)

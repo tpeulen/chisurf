@@ -234,7 +234,7 @@ def test_update_now_is_greyed_before_a_check_and_a_press_opens_nothing(ui):
     assert ui.app.model.dialog == "" and not ui.shown("Update Warning")
 
 
-def test_update_now_asks_the_qt_question_and_No_leaves_everything_as_it_is(checked, fakes):
+def test_update_now_asks_first_and_No_leaves_everything_as_it_is(checked, fakes):
     ui = checked
     ui.click("ask_update")
     assert ui.app.model.dialog == "confirm_update" and ui.shown(
@@ -371,7 +371,7 @@ def test_the_startup_switches_toggle_with_a_press_and_are_saved_at_once(ui, tmp_
     }
 
 
-def test_pressing_the_caption_of_a_switch_toggles_it_as_a_qt_checkbox_does(ui):
+def test_pressing_the_caption_of_a_switch_toggles_it(ui):
     text = ui.text_rect("Ignore updates (do not prompt on startup)")
     ui.click(text)
     assert ui.app.model.ignore_updates is True
@@ -588,5 +588,5 @@ def test_the_dialog_window_is_dragged_by_its_title_bar(checked):
     ui.press_text("No")
 
 
-def test_there_is_nothing_to_drop_and_the_host_hook_is_absent_as_in_the_qt_tool(app):
+def test_there_is_nothing_to_drop_and_the_host_hook_is_absent(app):
     assert not hasattr(app, "on_files_dropped") or app.on_files_dropped([]) in (None, False)

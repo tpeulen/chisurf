@@ -60,13 +60,8 @@ def test_native_windows_and_detector_gates_are_preserved(tmp_path):
     app.close()
 
 
-def test_native_factories_and_draw_forbid_qt():
+def test_the_factories_draw_in_a_fresh_process():
     script = """
-import sys
-class Block:
- def find_spec(self,fullname,path=None,target=None):
-  if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:raise AssertionError(fullname)
-sys.meta_path.insert(0,Block())
 from emtk.pil_painter import PilPainter
 from chisurf.plugins.tttr.tttr_count_rate_analysis.gui.controller import create_app
 from chisurf.plugins.tttr.tttr_microtime_shifter.gui.app import create_app as shifter

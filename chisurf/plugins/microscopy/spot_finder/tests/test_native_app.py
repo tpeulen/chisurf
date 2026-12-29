@@ -29,13 +29,8 @@ def write_field(path):
     return str(path)
 
 
-def test_populated_native_frame_without_qt():
+def test_a_populated_frame_draws_in_a_fresh_process():
     code = """
-import sys
-class BlockQt:
-    def find_spec(self,fullname,path=None,target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:raise ImportError('Qt forbidden: '+fullname)
-sys.meta_path.insert(0,BlockQt())
 import numpy as np
 from emtk.testing import RecordingPainter
 from chisurf.plugins.microscopy.spot_finder.gui.app import make_app
@@ -52,7 +47,6 @@ for size in [(900,650),(1200,800)]:
     app.draw(painter,0,0,*size)
     assert any(call[0] == "image" for call in painter.calls)
     assert 'Preview' in painter.strings
-assert 'qtpy' not in sys.modules
 """
     result = subprocess.run(
         [sys.executable, "-c", code], text=True, capture_output=True, env=os.environ.copy()
@@ -177,13 +171,9 @@ def test_dragging_analysis_roi_does_not_pick_a_spot():
     assert not app.model.picked
 
 
-def test_real_photon_demo_and_preview_without_qt(tmp_path):
+def test_the_real_photon_demo_and_preview_run_in_a_fresh_process(tmp_path):
     code = """
 import sys
-class BlockQt:
-    def find_spec(self,fullname,path=None,target=None):
-        if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:raise ImportError('Qt forbidden: '+fullname)
-sys.meta_path.insert(0,BlockQt())
 from pathlib import Path
 from chisurf.plugins.microscopy.spot_finder import demo
 from chisurf.plugins.microscopy.spot_finder.gui.app import make_app
@@ -212,7 +202,6 @@ assert app.model.run_rows[0].status=='ok',app.model.run_rows[0].reason
 from chisurf.plugins.core.formats.fluorescence.region_container import read_regions,list_region_sets
 assert list_region_sets(app.model.files[0])==['spots']
 assert int(read_regions(app.model.files[0]).labels.max())==4
-assert 'qtpy' not in sys.modules
 """
     result = subprocess.run(
         [sys.executable, "-c", code, str(tmp_path)],

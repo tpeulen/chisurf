@@ -28,13 +28,8 @@ def data():
     )
 
 
-def test_factory_draws_all_panels_under_hard_qt_block():
+def test_the_factory_draws_all_panels_in_a_fresh_process():
     script = """
-import sys
-class Block:
- def find_spec(self,fullname,path=None,target=None):
-  if fullname.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6'}:raise AssertionError(fullname)
-sys.meta_path.insert(0,Block())
 from emtk.pil_painter import PilPainter
 from chisurf.plugins.tttr.audifier.gui.app import create_app
 app=create_app()

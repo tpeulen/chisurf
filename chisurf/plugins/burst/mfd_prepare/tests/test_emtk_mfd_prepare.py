@@ -111,7 +111,7 @@ def test_the_tables_show_the_backends_values(prepared):
     assert [r["detector"] for r in rows] == ["green", "red", "yellow"]
 
 
-def test_every_report_line_of_the_qt_tool_is_drawn(prepared):
+def test_every_report_line_is_drawn(prepared):
     painter = prepared.draw(3)
     texts = [t[5] for t in painter.texts]
     for line in prepared.app.model.report.splitlines():

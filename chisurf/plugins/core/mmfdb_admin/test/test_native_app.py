@@ -22,7 +22,7 @@ from .native_support import admin_folder, app, client, offline_app, seeded_templ
 MANIFEST = Path(__file__).resolve().parents[1] / "manifest.json"
 
 
-def test_the_production_path_is_qt_free(tmp_path, monkeypatch):
+def test_the_window_opens_in_a_fresh_process(tmp_path, monkeypatch):
     from test.gui.emtk_port_parity import opens_in_fresh_process
 
     from . import seeded_admin as sa

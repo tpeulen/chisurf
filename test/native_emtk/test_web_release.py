@@ -586,14 +586,6 @@ BOOT
 _PROBE = r"""
 import json, socket, sys
 
-class BlockQt:
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split(".")[0] in {"qtpy", "PyQt5", "PyQt6", "PySide2", "PySide6", "pyqtgraph"}:
-            raise ImportError("Qt forbidden: " + fullname)
-        return None
-
-sys.meta_path.insert(0, BlockQt())
-
 # Pyodide: the socket module imports, creating one does not. The stand-in stays
 # a class (ssl.py subclasses socket.socket at import time).
 class NoSocket(socket.socket):

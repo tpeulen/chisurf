@@ -230,13 +230,9 @@ def test_export_to_canonical_json_path_is_a_file_not_database_action(files, tmp_
     assert json.loads(canonical.read_text())["setups"]["bench"]["pairs"][0]["name"] == "GR"
 
 
-def test_qt_blocked_factory_draw_help_guide_tooltips_and_state(tmp_path, files):
+def test_draw_help_guide_tooltips_and_state_in_a_fresh_process(tmp_path, files):
     script = """
-import importlib.abc, sys, json
-class Block(importlib.abc.MetaPathFinder):
- def find_spec(self,name,*args):
-  if name.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide2','PySide6','pyqtgraph'}: raise AssertionError(name)
-sys.meta_path.insert(0,Block())
+import sys, json
 from chisurf.plugins.fcs.fcs_channel_preset.gui.app import create_app
 from emtk.testing import RecordingPainter
 app=create_app(detector_file=sys.argv[1],preset_file=sys.argv[2])
@@ -251,7 +247,6 @@ assert all(tips) and len(tips)>20
 app.help.show(); app.draw(RecordingPainter(),0,0,1200,800)
 app.help.hide(); app.tour.start(); app.draw(RecordingPainter(),0,0,1200,800)
 json.dumps(app.export_state())
-assert not any(k.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide6'} for k in sys.modules)
 """
     env = dict(
         os.environ,

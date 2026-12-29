@@ -295,7 +295,7 @@ def test_a_long_description_and_an_error_grow_the_header_instead_of_overlapping_
 
 
 @pytest.mark.parametrize("role", ROLES)
-def test_all_native_children_render_without_qt(role):
+def test_all_native_children_render(role):
     blocker = BlockQt()
     sys.meta_path.insert(0, blocker)
     app = ImagingToolsApp(client=Client())

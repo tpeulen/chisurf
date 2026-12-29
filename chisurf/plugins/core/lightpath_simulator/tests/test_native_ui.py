@@ -15,7 +15,7 @@ import numpy as np
 PLUGIN = Path(__file__).resolve().parents[1]
 
 
-def test_the_manifest_opens_the_native_app_and_names_no_qt_window(app):
+def test_the_manifest_opens_the_native_app_only(app):
     manifest = json.loads((PLUGIN / "manifest.json").read_text(encoding="utf-8"))
     assert "gui" not in manifest["entrypoints"], (
         "the shells host the emtk app; there is no other entry"

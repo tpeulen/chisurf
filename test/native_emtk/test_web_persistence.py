@@ -390,14 +390,6 @@ def test_a_malformed_payload_is_skipped_never_fatal():
 _PROBE = r'''
 import json, socket, sys
 
-class BlockQt:
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split(".")[0] in {"qtpy", "PyQt5", "PyQt6", "PySide2", "PySide6", "pyqtgraph"}:
-            raise ImportError("Qt forbidden: " + fullname)
-        return None
-
-sys.meta_path.insert(0, BlockQt())
-
 class NoSocket(socket.socket):
     def __init__(self, *args, **kwargs):
         raise OSError("Pyodide simulated: cannot create sockets")

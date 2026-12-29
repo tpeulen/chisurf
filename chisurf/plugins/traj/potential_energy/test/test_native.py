@@ -34,7 +34,7 @@ def test_native_state_roundtrip(tmp_path):
     assert other._editor_values["H-Bond"]["cutoff_ca"] == 9.0
 
 
-def test_native_potential_registry_is_qt_free_and_complete():
+def test_the_potential_registry_is_complete():
     names = potential_names()
     assert "H-Bond" in names
     assert "Go-Potential" in names

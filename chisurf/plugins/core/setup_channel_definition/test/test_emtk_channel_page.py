@@ -268,7 +268,7 @@ def test_section_headers_fold_and_unfold_and_the_state_is_remembered(make):
     assert not ui.drawn("Assign LUT...")
 
 
-def test_file_type_combo_lists_every_format_of_the_qt_page_and_a_pick_sets_it(make):
+def test_file_type_combo_lists_every_format_and_a_pick_sets_it(make):
     import tttrlib
 
     app, ui = make()
@@ -426,7 +426,7 @@ def test_polarization_resolved_checkbox_toggles_the_flag(make):
     assert app.model.data["polarization_resolved"] is True
 
 
-def test_add_button_appends_a_detector_with_the_qt_defaults_and_names_stay_unique(make):
+def test_add_button_appends_a_detector_with_the_defaults_and_names_stay_unique(make):
     app, ui = make()
     # Add is a list: the unused default names (emission|excitation), then a custom name
     ui.click("Add detector ...", nth=0)
@@ -457,7 +457,7 @@ def test_add_button_appends_a_detector_with_the_qt_defaults_and_names_stay_uniqu
         ("", []),
     ],
 )
-def test_micro_time_range_cell_is_typed_and_read_with_the_qt_rules(make, typed, expected):
+def test_micro_time_range_cell_is_typed_and_read(make, typed, expected):
     app, ui = make()
     edit(ui, "detectors", "G|G", "ranges", typed)
     assert det(ui)["micro_time_ranges"] == expected

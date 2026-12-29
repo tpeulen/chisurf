@@ -250,7 +250,7 @@ def test_auto_align_click_shifts_each_detector_onto_the_target(loaded):
     assert loaded.shown(str(EXPECTED[0])) and loaded.shown(str(EXPECTED[8]))
 
 
-def test_the_default_trigger_is_what_the_qt_tool_computes(loaded):
+def test_the_default_trigger_is_computed_from_the_file(loaded):
     assert (loaded.app.trigger_level, loaded.app.trigger_position) == (124, 409)
     assert loaded.shown("124") and loaded.shown("409")
 
