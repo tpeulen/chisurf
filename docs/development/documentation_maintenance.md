@@ -185,7 +185,9 @@ panel in words when a picture would do is a defect. Take the screenshot
 headlessly with a function in `docs/guides/screenshots/` (`emtk_shot.py` and
 `program_window.py` build the tool as the program shows it, at twice the size), drive the
 app into a *realistic* state — real data loaded, the analysis actually run —
-and register it.
+and register it. The functions draw the app without a window through
+`emtk.testing.Driver` and write the picture with `Driver.screenshot`
+([Testing a window without a screen](emtk_interaction_testing.md)).
 
 **A figure fills the reading column, and clicking it opens it full size.** The
 browser scales a block figure *up* as well as down, so a plot saved at 470
