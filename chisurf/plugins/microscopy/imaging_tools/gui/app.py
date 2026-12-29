@@ -24,15 +24,19 @@ from emtk.i18n import tr
 from chisurf.emtk.background_build import BackgroundBuild, draw_opening
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.plugin_icons import entry_icon
-from chisurf.emtk.side_rail import SideRail
-from chisurf.emtk.tool_hub import BAR, draw_step_help, mark_step
+from chisurf.emtk.side_rail import SideRail, names_width
+from chisurf.emtk.tool_hub import RAIL_WIDEST, draw_step_help, mark_step, step_help_actions
 from chisurf.plugins.core.setup_channel_definition.gui.model import default_settings
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
     begin_with_margin,
     button_width,
+    header_height,
+    header_text,
     same_line_or_wrap,
+    strip_height,
+    window_margin,
     window_size,
 )
 
@@ -127,7 +131,6 @@ PANELS = (
 )
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).parent
-LIST_MAX_W = 300.0
 #: The role the list draws a separator above: the rule before the tools outside the numbered pipeline.
 SEPARATOR_BEFORE = "frc"
 
@@ -153,9 +156,7 @@ class ImagingToolsApp(ImApp):
         self.error = ""
         self.child_box = (220.0, 80.0, 700.0, 550.0)
         #: The tools list: resized by its edge, folded to its icons when narrow.
-        self.rail = SideRail(
-            "imaging_rail", lambda total: min(LIST_MAX_W, max(215.0, total * 0.24))
-        )
+        self.rail = SideRail("imaging_rail", self._rail_width)
         self.item_rects: dict[str, tuple] = {}
         self._painter = None
         self._builder = BackgroundBuild(wake=self.request_frame)
@@ -768,7 +769,6 @@ class ImagingToolsApp(ImApp):
             im.end_filtered_list()
         im.end()
         entry = next((e for e in self.entries if e.id == self.selected), None)
-        wrap = max(width - left - 16.0, 50.0)
         image, maps = self._pipeline["source"], self._pipeline["hdf5"]
         source = (
             label("Image") + ": " + Path(image).name
@@ -776,24 +776,24 @@ class ImagingToolsApp(ImApp):
             else label("No image yet: pick one in the Browser, or load the example.")
         )
         hdf5 = label("Maps (HDF5)") + ": " + Path(maps).name if maps else ""
-        texts = [
-            entry.label if entry else "",
-            entry.description if entry else label("Select a tool on the left."),
-            source + ("    " + hdf5 if hdf5 else ""),
-            self.error,
-        ]
-        header_h = max(
-            80.0, 12.0 + sum(im.calc_text_size(t, wrap_width=wrap)[1] + 4.0 for t in texts if t)
-        )
+        # the step's name with its buttons and what it is for; below, the image all steps work on
+        name = label(entry.label) if entry else ""
+        about = label(entry.description if entry else "Select a tool on the left.")
+        header_h = header_height(name, step_help_actions(self.child), about, width - left)
+        room = max(width - left - 2.0 * window_margin()[0], 50.0)
+        for text in (source, self.error):
+            if text:
+                header_h += im.get_style().item_spacing[1]
+                header_h += im.calc_text_size(text, wrap_width=room)[1]
         im.set_next_window_pos((left, 0), im.Cond.ALWAYS)
         im.set_next_window_size((width - left, header_h), im.Cond.ALWAYS)
         if begin_with_margin(
             "Imaging tool description", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
-            if entry:
-                im.text_unformatted(label(entry.label))
-                self._draw_step_help()
-                im.text_wrapped(label(entry.description))
+            im.align_text_to_frame_padding()
+            im.text_unformatted(name)
+            self._draw_step_help()
+            header_text(about)
             im.text_unformatted(source)
             im.set_item_tooltip(
                 self._pipeline["source"] or label("Choose a photon image in Browser.")
@@ -807,7 +807,12 @@ class ImagingToolsApp(ImApp):
                 im.text_wrapped(self.error)
             self.item_rects["description"] = im.get_item_rect()
         im.end()
-        self.child_box = (left, header_h, max(1.0, width - left), max(1.0, height - header_h - BAR))
+        self.child_box = (
+            left,
+            header_h,
+            max(1.0, width - left),
+            max(1.0, height - header_h - strip_height()),
+        )
         self._draw_step_bar(left, width, height)
         if self.child:
             self.draw_child(self._painter, self.child, *self.child_box, local_coordinates=True)
@@ -817,6 +822,14 @@ class ImagingToolsApp(ImApp):
         self.tour.draw(width, height)
         self._fast_forward_tick()
         self._precompute_tick()
+
+    def _rail_width(self, total):
+        """The list's width until the user drags its edge."""
+        width = names_width(
+            [label(entry.label) for entry in self.entries],
+            [action_caption(key) for key in ("help", "guide", "example")],
+        )
+        return min(width, RAIL_WIDEST, total * 0.26)
 
     def _draw_rail_head(self):
         """Help, Guide and Load example at the top left, as in every workflow window."""
@@ -840,8 +853,9 @@ class ImagingToolsApp(ImApp):
 
     def _draw_step_bar(self, left, width, height):
         """The status and Back / Run remaining / Next at the bottom right, as in every workflow window."""
-        im.set_next_window_pos((left, height - BAR), im.Cond.ALWAYS)
-        im.set_next_window_size((width - left, BAR), im.Cond.ALWAYS)
+        bar = strip_height()
+        im.set_next_window_pos((left, height - bar), im.Cond.ALWAYS)
+        im.set_next_window_size((width - left, bar), im.Cond.ALWAYS)
         if begin_with_margin(
             "Imaging tools status", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
@@ -849,6 +863,7 @@ class ImagingToolsApp(ImApp):
             gap = im.get_style().item_spacing[0]
             row = sum(button_width(t) + gap for t in (label("Back"), forward, label("Next")))
             buttons_x = max(120.0, im.get_content_region_avail()[0] - row)
+            im.align_text_to_frame_padding()
             im.text_ellipsis(self.status, buttons_x - 2.0 * gap)
             self.item_rects["status"] = im.get_item_rect()
             im.same_line(buttons_x)

@@ -563,6 +563,21 @@ def captioned(draw: Callable[..., Any], label: str, *args: Any, group: str = "",
     return draw(f"##{label}", *args, **kwargs)
 
 
+def field_beside(draw: Callable[..., Any], label: str, *args: Any, width: float, **kwargs: Any):
+    """:func:`captioned` for a tool bar: the field is *width* wide and stands behind the last item
+    where the row has room for it, else on a new row."""
+    text = tr(label.split("##", 1)[0])
+    gap = im.get_style().item_spacing[0]
+    im.same_line()
+    if im.get_content_region_avail()[0] < im.calc_text_size(text)[0] + gap + width:
+        im.new_line()
+    im.align_text_to_frame_padding()
+    im.text_unformatted(text)
+    im.same_line()
+    im.set_next_item_width(max(min(width, im.get_content_region_avail()[0]), 1.0))
+    return draw(f"##{label}", *args, **kwargs)
+
+
 def _shown(caption: str) -> str:
     """A field caption as the form draws it: its words translated, its padding kept."""
     text = str(caption)
@@ -593,25 +608,57 @@ def same_line_or_wrap(label: str) -> None:
         im.new_line()
 
 
-#: The margin a dock keeps around its content; :func:`begin_with_margin` gives it to a plain window.
+#: The margin of a plain window under a theme that gives windows none (:func:`window_margin`).
 WINDOW_MARGIN = (6.0, 4.0)
 
 
-def begin_with_margin(
-    title: str, box: Any = None, flags: int = 0, margin: tuple[float, float] = WINDOW_MARGIN
-) -> bool:
-    """``im.begin`` for a window that is no dock: its content keeps *margin* from the frame.
+def window_margin() -> tuple[float, float]:
+    """The room between the edge of a plain window and its content, left and right, above and below:
+    the theme's ``window_padding``, or :data:`WINDOW_MARGIN` where the theme has none."""
+    side, top = im.get_style().window_padding
+    return (float(side), float(top)) if side or top else WINDOW_MARGIN
 
-    A window has none of its own, so a heading or a button touches the frame, beside docks whose
-    content does not. Close it with ``im.end()`` as usual.
-    """
-    im.push_style_var("window_padding", margin)
+
+def begin_with_margin(title: str, box: Any = None, flags: int = 0) -> bool:
+    """``im.begin`` for a window that is no dock: its content keeps :func:`window_margin` from the
+    frame, whatever the theme. Close it with ``im.end()`` as usual."""
+    im.push_style_var("window_padding", window_margin())
     try:
         return (
             im.begin(title, box, flags=flags) if box is not None else im.begin(title, flags=flags)
         )
     finally:
         im.pop_style_var()
+
+
+def strip_height() -> float:
+    """The height of a window with one row of buttons: a hub's header, its bar with Back and Next."""
+    return 2.0 * window_margin()[1] + im.get_frame_height()
+
+
+def header_height(name: str, actions: list[str], text: str, width: float) -> float:
+    """The height of a hub's header *width* wide: a row with the open tool's *name* and the buttons of
+    *actions* (keys of :data:`ACTIONS`), and :func:`header_text` beside them, or below where there is
+    no room for it."""
+    gap, below = im.get_style().item_spacing
+    room = width - 2.0 * window_margin()[0]
+    before = im.calc_text_size(name)[0] + gap
+    before += sum(button_width(action_caption(key)) + gap for key in actions)
+    if not text or before + im.calc_text_size(text)[0] <= room:
+        return strip_height()
+    return strip_height() + below + im.calc_text_size(text, wrap_width=max(room, 1.0))[1]
+
+
+def header_text(text: str, colour: Any = None) -> None:
+    """What a hub's header says of the open tool: behind the buttons of the row, or wrapped below them."""
+    im.same_line()
+    if im.calc_text_size(text)[0] > im.get_content_region_avail()[0]:
+        im.new_line()
+    else:
+        im.align_text_to_frame_padding()
+    im.push_style_color(im.Col.TEXT, colour or im.get_style().color(im.Col.TEXT))
+    im.text_wrapped(text)
+    im.pop_style_color(1)
 
 
 def tool_header(
@@ -866,11 +913,16 @@ __all__ = [
     "same_line_or_wrap",
     "button_width",
     "cap_widths",
+    "field_beside",
     "group_by_width",
+    "header_height",
+    "header_text",
     "icon_label",
     "labelled",
     "open_menu_below",
     "layout_spec",
     "sound_toggle",
+    "strip_height",
     "tool_header",
+    "window_margin",
 ]
