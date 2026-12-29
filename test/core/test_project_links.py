@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import hashlib
 import os
-import types
 from pathlib import Path
 
 import pytest
@@ -33,12 +32,7 @@ def _sha(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 
-@pytest.fixture
-def no_ptolib(monkeypatch):
-    monkeypatch.setattr(links, "ptolib_links", lambda: False)
-
-
-def test_the_fallback_records_size_and_hash_and_resolves_by_relative_path(tmp_path, no_ptolib):
+def test_a_link_records_size_and_hash_and_resolves_by_relative_path(tmp_path):
     data = _file(tmp_path / "study" / "data" / "m.bin", b"photons" * 100)
     link = links.relativize(links.add_link(str(data)), tmp_path / "study")
     assert link["size"] == data.stat().st_size and link["sha256"] == _sha(data.read_bytes())
@@ -49,7 +43,7 @@ def test_the_fallback_records_size_and_hash_and_resolves_by_relative_path(tmp_pa
     assert resolution.ok and resolution.found == (moved / "data" / "m.bin").resolve()
 
 
-def test_relink_accepts_the_moved_original_and_refuses_another_file(tmp_path, no_ptolib):
+def test_relink_accepts_the_moved_original_and_refuses_another_file(tmp_path):
     original = _file(tmp_path / "a" / "m.bin", b"x" * 64)
     link = links.add_link(str(original))
     moved = tmp_path / "b" / "renamed.bin"
@@ -64,7 +58,7 @@ def test_relink_accepts_the_moved_original_and_refuses_another_file(tmp_path, no
     assert forced["sha256"] == _sha(b"y" * 64)
 
 
-def test_the_fallback_finds_candidates_by_name_with_the_recorded_size_first(tmp_path, no_ptolib):
+def test_the_search_finds_candidates_by_name_with_the_recorded_size_first(tmp_path):
     original = _file(tmp_path / "data" / "m.bin", b"z" * 10)
     link = links.add_link(str(original))
     original.unlink()
@@ -74,81 +68,6 @@ def test_the_fallback_finds_candidates_by_name_with_the_recorded_size_first(tmp_
     found = links.find_candidates(link, tmp_path / "search")
     assert [c.path for c in found][0] == right and found[0].size_matches
     assert len(found) == 2 and not found[1].size_matches
-
-
-class _FakeObject:
-    def __init__(self, uid, name):
-        self.uid, self.name, self.size = uid, name, 0
-
-
-class _FakePtoFile:
-    """ptolib's link API as documented, over one link object named after its target."""
-
-    calls: list[str] = []
-
-    def __init__(self):
-        self._objects = []
-
-    def open(self, path):
-        self._objects = [_FakeObject(1, "m.bin")]
-        return True
-
-    def objects(self):
-        return list(self._objects)
-
-    def is_link(self, uid):
-        return uid == 1
-
-    def add_link(self, *args, **kwargs):  # capability marker
-        return 1
-
-    def find_link_candidates(self, uid, root):
-        _FakePtoFile.calls.append(f"find_link_candidates({uid})")
-        out = []
-        for directory, _dirs, files in os.walk(root):
-            if "m.bin" in files:
-                path = Path(directory) / "m.bin"
-                out.append(
-                    types.SimpleNamespace(
-                        path=str(path),
-                        size=path.stat().st_size,
-                        size_matches=path.stat().st_size == 10,
-                    )
-                )
-        return sorted(out, key=lambda c: not c.size_matches)
-
-    def close(self):
-        pass
-
-
-@pytest.fixture
-def fake_ptolib(monkeypatch):
-    calls = []
-
-    def sha256_file(path):
-        calls.append(f"sha256_file({Path(path).name})")
-        return _sha(Path(path).read_bytes())
-
-    module = types.SimpleNamespace(PtoFile=_FakePtoFile, sha256_file=sha256_file)
-    monkeypatch.setattr(links, "_tttrlib", lambda: module)
-    _FakePtoFile.calls = calls
-    return calls
-
-
-def test_with_ptolib_links_the_search_is_ptolibs_and_the_hash_the_same(tmp_path, fake_ptolib):
-    """The sha256 is the standard library's (ptolib's digest, six times faster: 0.3 s against
-    1.8 s for a 311 MB measurement); the candidate search stays ptolib's."""
-    assert links.ptolib_links()
-    original = _file(tmp_path / "data" / "m.bin", b"z" * 10)
-    link = links.add_link(str(original))
-    assert "sha256_file(m.bin)" not in fake_ptolib and link["sha256"] == _sha(b"z" * 10)
-    link["object"] = "m.bin"
-    project = _file(tmp_path / "p.cs.pto", b"container")
-    original.unlink()
-    right = _file(tmp_path / "search" / "m.bin", b"z" * 10)
-    found = links.find_candidates(link, tmp_path / "search", project_path=project)
-    assert "find_link_candidates(1)" in fake_ptolib
-    assert found[0].path == right and found[0].size_matches
 
 
 def test_the_project_container_carries_ptolib_link_records(tmp_path):

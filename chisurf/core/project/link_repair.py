@@ -171,7 +171,7 @@ class LinkRepairModel:
         self.candidates, self.selected_candidate = [], {}
         if dataset is None:
             return []
-        found = links.find_candidates(dataset.link, folder, project_path=self._project_path())
+        found = links.find_candidates(dataset.link, folder)
         self.candidates = [
             {
                 "path": str(c.path),
