@@ -290,6 +290,24 @@ def _row(entry: dict) -> dict:
     }
 
 
+def _switches_beside(sections: list) -> list:
+    """Let a switch share the line of the control before it, instead of a line for each check box.
+
+    The row wraps by itself where the panel is too narrow for both.
+    """
+    lines: list[list] = []
+    for section in sections:
+        kind = section.get("type")
+        if kind == "toggle" and lines and lines[-1][-1].get("type") in ("choice", "value", "toggle"):
+            lines[-1].append(section)
+        else:
+            lines.append([section])
+    return [
+        line[0] if len(line) == 1 else {"type": "row", "n_col": len(line), "sections": line}
+        for line in lines
+    ]
+
+
 class ModelEditor:
     """The model editor of the current fit, drawn from the server's resolved ``view.json``.
 
@@ -361,6 +379,8 @@ class ModelEditor:
                         children.extend(made)
                     elif made is not None:
                         children.append(made)
+                if int(section.get("n_col") or 1) == 1:
+                    children = _switches_beside(children)
                 return {
                     "type": "panel",
                     "title": section.get("title", ""),

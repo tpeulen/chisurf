@@ -1,6 +1,7 @@
 {
   "title": "Read data",
   "sections": [
+   {"type": "row", "n_col": 2, "sections": [
     {"type": "choice", "attr": "experiment", "label": "Experiment", "options_source": "experiment_names",
      "call": "experiment_changed",
      "description": "The kind of measurement: decays (TCSPC), correlation curves (FCS), histograms and so on. It decides which file types can be read and which models can be fitted."},
@@ -11,7 +12,8 @@
      "description": "How data read here or dropped on the window enters the project: linked (the file stays where it is; its path, size and checksum are recorded, so the project stays small) or embedded (copied into the project file at the next save, so the project is complete on its own). Right-click a dataset in Datasets to switch it later."},
     {"type": "value", "kind": "str", "attr": "path", "label": "File", "placeholder": "Drop files here.",
      "elide": "start", "read_only": true,
-     "description": "The last curve file read. Files enter ChiSurf by a drop on the window or with Add data…; Read reads this one again with the file type and settings chosen here."},
+     "description": "The last curve file read. Files enter ChiSurf by a drop on the window or with Add data…; Read reads this one again with the file type and settings chosen here."}
+   ]},
     {"type": "button_row", "buttons": [
       {"label": "Add data…", "icon": "📂", "action": "browse", "role_source": "add_role", "description": "Choose files to add to the workspace: the same as dropping them on the window (photon files, containers, curves, images, structures, setups)."},
       {"label": "Load example", "icon": "🧪", "action": "use_demo",

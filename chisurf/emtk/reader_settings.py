@@ -97,18 +97,20 @@ class _DataSource:
                 }
             )
         self.spec = {
+            "n_col": 2,
             "sections": [
                 {
                     "type": "value",
                     "attr": "path",
                     "kind": "str",
                     "label": label,
+                    "elide": "start",
                     "description": tip,
                     "placeholder": self.options.get("placeholder", ""),
                     "read_only": self.options.get("read_only", False),
                 },
                 {"type": "button_row", "buttons": buttons},
-            ]
+            ],
         }
 
     @property

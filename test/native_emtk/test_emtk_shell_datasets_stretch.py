@@ -33,7 +33,7 @@ def test_the_tables_take_the_dock_and_the_status_one_line(shell, size, share):  
     data, fits = rects["datasets.dataset_rows"], rects["datasets.fit_rows"]
     buttons = rects["datasets.remove_selected"]
     bottom = y + h
-    content = h - TAB_STRIP - rects["datasets.kind_filter"][3]  # the Show row above them
+    content = h - TAB_STRIP - rects.get("datasets.kind_filter", (0, 0, 0, 0))[3]  # above them
     tables = data[3] + fits[3]
     assert tables >= share * content, (tables, content)
     assert abs(data[3] - fits[3]) <= 1  # 1:1

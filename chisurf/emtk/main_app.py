@@ -2183,6 +2183,10 @@ class EmtkShellApp(ImApp):
         def matches(entry: MenuEntry) -> bool:
             return not words or entry.plugin_id in hits
 
+        names = [entry_label(e) for groups in self.menus.values() for e in sum(groups.values(), [])]
+        gap = accents.MARK_GAP + accents.MARK_WIDTH  # the bar in the colour of a tool's task
+        widest = max((im.calc_text_size(name)[0] for name in names), default=0.0)
+        widest += im.selectable_icon_width() + 2.0 * im.get_style().frame_padding[0]
         shown = 0
         for menu, groups in self.menus.items():
             found = {
@@ -2199,17 +2203,13 @@ class EmtkShellApp(ImApp):
             if not is_open:
                 continue
             for caption, entries in found.items():
-                im.indent(10.0)
                 if caption:
                     accents.caption(tr(caption), colour_of(groups[caption]))
                     self.item_rects[f"tools.group.{menu}.{caption}"] = im.get_item_rect()
-                    im.indent(10.0)
-                for entry in entries:
-                    shown += 1
-                    self._draw_tool_row(entry, entry_label(entry))
-                if caption:
-                    im.unindent(10.0)
-                im.unindent(10.0)
+                im.indent(gap)
+                shown += len(entries)
+                self._draw_tool_columns(entries, widest, gap)
+                im.unindent(gap)
         # A step of a workflow and a page of the settings have no menu entry of their own; who types
         # their name finds them here, with the tool they belong to.
         listed = {entry.plugin_id for entry in self.entries}
@@ -2238,29 +2238,44 @@ class EmtkShellApp(ImApp):
             found = self._filter_hits = (key, find_tools(tools, self.filter, tr))
         return found[1]
 
-    def _draw_tool_row(self, entry: MenuEntry, label: str) -> None:
+    def _draw_tool_columns(self, entries: list, widest: float, gap: float) -> None:
+        """The tools of a group, in as many columns as the panel has room for, read down each."""
+        from chisurf.emtk.shell_ribbon import entry_label
+
+        room = im.get_content_region_avail()[0]
+        columns = min(max(1, int((room + gap) // (widest + gap))), len(entries))
+        width = (room + gap) / columns - gap
+        rows = -(-len(entries) // columns)
+        for row in range(rows):
+            for i in range(row, len(entries), rows):
+                if i != row:
+                    im.same_line(0.0, gap)
+                self._draw_tool_row(entries[i], entry_label(entries[i]), width)
+
+    def _draw_tool_row(self, entry: MenuEntry, label: str, row_w: float = 0.0) -> None:
         """One tool of the list: a press opens it."""
         from chisurf.emtk.shell_ribbon import entry_tooltip
         from chisurf.emtk.task_colors import accent
 
         # a row scrolled out of the list is a gap of its height: drawing all ~90 tools
         # every frame cost ~18 ms of each shell frame
-        row_w = getattr(self, "_tool_row_w", 0.0)
+        row_w = row_w or im.get_content_region_avail()[0]
         row_h = getattr(self, "_tool_row_h", 0.0)
-        if row_h > 0 and not im.is_rect_visible((1.0, row_h)):
+        if row_h > 0 and not im.is_rect_visible((row_w, row_h)):
             x, y = im.get_cursor_screen_pos()
             # where the row is (a dummy records no item rect of its own)
             self.item_rects["tools." + entry.plugin_id] = (x, y, row_w, row_h)
-            im.dummy(1.0, row_h)
+            im.dummy(row_w, row_h)
             return
         if im.selectable(
             f"{label}##{entry.plugin_id}",
             bool(self.instances(entry.plugin_id)),
+            size=(row_w, 0.0),
             icon=entry.icon or None,
         ):
             self.open_plugin(entry.plugin_id, new=True)
         self.item_rects["tools." + entry.plugin_id] = im.get_item_rect()
-        self._tool_row_w, self._tool_row_h = (float(v) for v in im.get_item_rect()[2:])
+        self._tool_row_h = float(im.get_item_rect()[3])
         accents.mark_item(accent(self.task_categories.get(entry.plugin_id)))
         im.set_item_tooltip(entry_tooltip(entry))
 

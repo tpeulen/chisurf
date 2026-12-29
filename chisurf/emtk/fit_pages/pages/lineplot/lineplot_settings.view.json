@@ -5,7 +5,7 @@
       "type": "panel",
       "title": "Display",
       "description": "How the curves are drawn: scales, grid and symbols.",
-      "n_col": 2,
+      "n_col": 4,
       "sections": [
         {
           "type": "toggle",
@@ -38,9 +38,8 @@
       ]
     },
     {
-      "type": "panel",
-      "title": "",
-      "n_col": 1,
+      "type": "row",
+      "n_col": 2,
       "sections": [
         {
           "type": "choice",
@@ -49,12 +48,6 @@
           "options_source": "reference_mode_options",
           "call": "reference_changed",
           "description": "What the curves are drawn relative to: the raw counts, or a transform the model offers (normalised, divided by a reference decay, ...)."
-        },
-        {
-          "type": "custom",
-          "key": "reference_parameters",
-          "title": "",
-          "description": "The parameters of the selected reference transform."
         },
         {
           "type": "button_row",
@@ -73,6 +66,12 @@
           ]
         }
       ]
+    },
+    {
+      "type": "custom",
+      "key": "reference_parameters",
+      "title": "",
+      "description": "The parameters of the selected reference transform."
     },
     {
       "type": "panel",
@@ -180,7 +179,7 @@
       "type": "custom",
       "key": "data_table",
       "title": "",
-      "description": "The curves of the plot. Untick E to hide a curve; the fit is unchanged.",
+      "description": "The curves of the plot. Untick Show to hide a curve; the fit is unchanged.",
       "options": {
         "source": "curve_rows",
         "row_key": "name",
@@ -198,8 +197,8 @@
           },
           {
             "key": "shown",
-            "title": "E",
-            "width": 30,
+            "title": "Show",
+            "width": 40,
             "editable": true,
             "tooltip": "Whether the curve is drawn."
           },

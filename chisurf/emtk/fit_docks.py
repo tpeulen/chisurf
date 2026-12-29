@@ -388,6 +388,12 @@ class DatasetsModel:
         self._shown = (key, shown)
         return shown
 
+    @property
+    def several_kinds(self) -> bool:
+        """Whether there is a choice of kinds: without one the filter is not shown."""
+        kinds = {r["kind"] for r in self.datasets if r.get("kind") and not r.get("parent")}
+        return len(kinds) > 1 or bool(self.kind_filter)
+
     def kind_options(self) -> list:
         """The filter's choices: every kind, then the kinds the loaded datasets have (with their count)."""
         from chisurf.core.data_kinds import KINDS
@@ -821,6 +827,11 @@ class AnalysisModel:
         members = self.info.get("members") or []
         return len(members) > 1 or self.info.get("model_name") == "Global fit"
 
+    @property
+    def several_results(self) -> bool:
+        """Whether the fit has more than one stored result to go back to."""
+        return int(self.info.get("n_results", 0) or 0) > 1
+
     def fit_title(self) -> str:
         if self.docks.session is None:
             return self.docks.session_status()
@@ -886,7 +897,7 @@ class AnalysisModel:
         if name == "mcts":
             return live and self.model_search
         if name == "result_index":
-            return live and int(self.info.get("n_results", 0) or 0) > 1
+            return live and self.several_results
         return True
 
     def dataset_changed(self, value: Any) -> None:
@@ -982,6 +993,8 @@ class DataDocks:
         self.status = ""
         #: The status text that reports a failure (drawn in the warning colour while it stands).
         self.failure = ""
+        #: The frame whose first dock has shown :attr:`failure` (:meth:`_failure_line`).
+        self._failure_drawn = -1
         self.error = ""
         #: Bring Datasets forward when the data being added arrives (:meth:`show_new_data`).
         self._show_new = False
@@ -3186,26 +3199,30 @@ class DataDocks:
         for key, rect in form.rects.items():
             self.shell.item_rects[f"{prefix}.{key}"] = rect
 
-    def _status_line(self) -> None:
-        """What the docks' last action did, whole (wrapped); a failure in the warning colour."""
-        if self.status:
-            im.separator()
-            failed = bool(self.failure) and self.status == self.failure
-            style = im.get_style()
-            colour = _style.TEXT_DANGER if failed else style.color(im.Col.TEXT_DISABLED)
-            im.push_style_color(im.Col.TEXT, colour)
-            im.text_wrapped(self.status)
-            im.pop_style_color()
-            self.shell.item_rects["data.status"] = im.get_item_rect()
-            pages = pages_for_message(self.status)
-            if pages:
-                im.same_line()
-                if im.small_button("?##status help"):
-                    from chisurf.emtk.doc_links import open_link
+    def _failure_line(self) -> None:
+        """What went wrong, whole (wrapped), in the first of these docks a frame draws.
 
-                    open_link(pages[0].link)
-                self.shell.item_rects["data.status_help"] = im.get_item_rect()
-                im.set_item_tooltip(tr("What this message means and what to do about it."))
+        Every other message is on the window's status bar alone: a line under each dock that says
+        the same took their rows.
+        """
+        frame = im.get_frame_count()
+        if not self.failure or self.status != self.failure or self._failure_drawn == frame:
+            return
+        self._failure_drawn = frame
+        im.separator()
+        im.push_style_color(im.Col.TEXT, _style.TEXT_DANGER)
+        im.text_wrapped(self.status)
+        im.pop_style_color()
+        self.shell.item_rects["data.status"] = im.get_item_rect()
+        pages = pages_for_message(self.status)
+        if pages:
+            im.same_line()
+            if im.small_button("?##status help"):
+                from chisurf.emtk.doc_links import open_link
+
+                open_link(pages[0].link)
+            self.shell.item_rects["data.status_help"] = im.get_item_rect()
+            im.set_item_tooltip(tr("What this message means and what to do about it."))
 
     def _draw_read(self, box) -> None:
         self._form("read_data", self.read, "read")
@@ -3224,16 +3241,16 @@ class DataDocks:
             room = im.stretch_height(f"reader.{id(app)}", minimum=floor)
             self.shell.host_child(READ_KEY, f"reader.{id(app)}", app, (x, y, float(w), room))
             im.dummy((float(w), room))
-        self._status_line()
+        self._failure_line()
 
     def _draw_datasets(self, box) -> None:
         self._form("datasets", self.datasets, "datasets")
-        self._status_line()
+        self._failure_line()
 
     def _draw_analysis(self, box) -> None:
         self._form("analysis", self.analysis, "analysis")
         self.editor.draw(self.shell.item_rects)
-        self._status_line()
+        self._failure_line()
 
     def _draw_plot(self, box) -> None:
         window = self.current_window()
