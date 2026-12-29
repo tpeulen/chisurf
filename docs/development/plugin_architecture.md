@@ -390,7 +390,7 @@ python -c "from chisurf.core.plugin.edges import collect_edges; \
 
 `test/test_plugin_dependencies.py` compares that derived graph against the
 manifests and fails on any disagreement, in either direction — an undeclared
-coupling *or* a declaration the code no longer backs up.
+coupling *or* a declaration the code does not back up.
 
 At startup `chisurf/core/plugin/dependencies.py` resolves `requires` into a load
 order so a dependency is registered before its dependants. It never raises: a

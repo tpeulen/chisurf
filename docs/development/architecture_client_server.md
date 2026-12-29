@@ -99,13 +99,12 @@ finally:
 ## The API facade
 
 `chisurf.core.api.ChiSurfAPI` is the one interface for code inside ChiSurf
-(the window, macros, plugins). It has the same calls in three modes:
+(the window, macros, plugins). It has the same calls in every mode:
 
 | Mode | Where a call goes |
 |---|---|
 | `"server"` | to the server, through the client it was given |
-| `"local"` | to the objects of this process |
-| `"hybrid"` | to the server where a client is set, else to this process |
+| `"local"`, `"hybrid"` | to the objects of this process |
 
 The window uses `"server"`. A tool that needs its own connection gets one with
 `chisurf.core.api.fitting_client.install_fitting_client`.
