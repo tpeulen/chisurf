@@ -67,7 +67,7 @@ python -m chisurf.emtk --plugin <plugin_name>
   core/algorithms.py            the computation; no window, no server
   backend/services.py           register_services(dispatcher): the server methods
   backend/state.py              what the plugin keeps in the session
-  cli/__init__.py               the csc command
+  cli/__init__.py               the command line (csc)
   gui/app.py                    the emtk app; make_app() is the entry
   gui/view_model.py             the state of the window; no toolkit
   gui/client.py                 the only way from the window to the backend
@@ -338,7 +338,7 @@ def cli():
 ```
 
 With `"cli": "my-plugin=chisurf.plugins.my_plugin.cli:cli"` in the manifest
-the command is `csc my-plugin`. `csc --help` lists the commands of all plugins
+the tool is the command `my-plugin` of `csc`. `csc --help` lists the commands of all plugins
 and imports none of them; a plugin is imported when its command runs. A
 mistyped subcommand gets the nearest names as a hint (`DidYouMeanGroup`). The
 command line imports `core/` directly: it needs no server. All rules:
