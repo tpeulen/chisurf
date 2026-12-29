@@ -73,9 +73,13 @@ bursts of step 2 (or the fused ones). The line at the bottom names all three. **
 open step if it has something to run and moves on when it is done; **Run remaining** does that for
 all steps up to the side tools; **Back** goes back without computing.
 
-1. **0. Setup Selection**: choose the stored detector setup, or define one and **Save** it.
-2. **Next**, then pick the measurements in the **Input** section of **1. Data Selection** (the
-   photon streams of the Datasets workspace), or drop the files on the window.
+1. **0. Setup Selection**: without a stored setup, press **Choose photon files**. It leads to step 1;
+   a setup is proposed from the first file you add there, and you check it back here.
+   In Advanced mode you choose a stored detector setup here, or define one and **Save** it.
+2. **1. Data Selection** has two tables: *Workspace data* lists the photon files of the
+   Datasets workspace (a file dropped on the ChiSurf window is added), *Files of this workflow* has
+   one row per role. Drag a file onto the **Measurement** row (right-click → **Add to** does the
+   same); a buffer, an IRF and a reference dye go onto their rows.
 3. **Next** to **2. Burst Selection**. Check the search settings and press **Next** again: it
    searches every file and moves on.
 
@@ -140,7 +144,7 @@ from chisurf.plugins.burst.burst_analysis.api.workflow import BurstWorkflow, Set
 wf = BurstWorkflow.demo()                         # private MMFDB; or BurstWorkflow.connect(url, ...)
 h = wf.register("m000.spc")                       # store the measurement, get its handle
 
-setup = Setup.from_channels(green=(0, 8), red=(1, 9), file_type="SPC-130")
+setup = Setup.from_channels(**{"G|G": (0, 8), "R|G": (1, 9)}, file_type="SPC-130")
 bursts = wf.select_bursts(h, setup=setup, method="burst", min_photons=20)
 
 # further observables, one line each; donor and acceptor default to the first two detectors
@@ -151,7 +155,8 @@ wf.close()
 
 On `m000.spc` of that dataset this finds 114 bursts with a mean FRET-2CDE of 12.2; 5 % of the
 bursts are above the static bound of BVA, the rate a static population gives. The burst table holds
-the photon count of every detector of the setup (`Number of Photons (G|G)`, …).
+the photon count of every detector of the setup, under the name the setup gives it
+(`Number of Photons (G|G)`, …).
 
 With PIE data, give the acceptor-excitation photons a detector of their own through micro-time
 windows: `Setup([Detector("G|G", (0, 8)), Detector("R|G", (1, 9), ((0, 2048),)),

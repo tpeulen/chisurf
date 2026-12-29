@@ -136,7 +136,7 @@ $p = 0.5$, $n = 5$ is 0.2236 ($\sqrt{0.25/5}$).
 
 From the guided workflow: `bursts.bva("G|G", "R|G", photons_per_slice=5)`
 returns a `Bva` result with `.dynamic_fraction` and `.plot()`. The dynamic fraction is the
-share of tested bursts with `BVA Class` 0: 0.060 for the static dsDNA of `m000`–`m002.spc`
+share of tested bursts with `BVA Class` 0: 0.065 for the static dsDNA of `m000`–`m002.spc`
 searched with `min_photons=20` (480 bursts), close to the 5 % a 95 % bound gives for static
 molecules; 31 % of the same bursts lie above the *mean* shot-noise line. `.plot()` returns a figure
 panel that needs no GUI: `bursts.bva(...).plot().figure.save("bva.png")` writes
