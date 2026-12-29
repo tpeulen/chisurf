@@ -24,7 +24,7 @@ clean-room (ndxplorer `a78db6d`; Orange provenance text gone from `analysis/*.py
 | chimol | MIT | `LICENSE`, `pyproject.toml` |
 | mmfdb | MIT | `LICENSE`, `pyproject.toml` |
 | imp.bff | LGPL-2.1-or-later | `pyproject.toml` (made explicit everywhere in `5bb2bf267`, 2026-10-21) |
-| tttrlib | BSD-3-Clause | `pyproject.toml` (third-party dependency, not relicensed) |
+| tttrlib | MIT | `pyproject.toml` (third-party dependency, not relicensed) |
 
 imp.bff stays LGPL-2.1-or-later deliberately: it is the IMP-bound simulation
 kernel, not part of the shipped app's MIT set. Anything that statically links or

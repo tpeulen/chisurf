@@ -26,7 +26,7 @@ The text holds name, version, contact, project address and licence. It holds no 
 
 ## Licences
 
-ChiSurf is published under the MIT licence and its documentation under CC BY-SA 4.0. Two libraries have their own licences: tttrlib (BSD-3-Clause) and IMP.bff (LGPL-2.1-or-later). IMP.bff is a separate package that you may replace by your own build. See [Licensing](/licensing.md).
+ChiSurf is published under the MIT licence and its documentation under CC BY-SA 4.0. Two libraries have their own licences: tttrlib (MIT) and IMP.bff (LGPL-2.1-or-later). IMP.bff is a separate package that you may replace by your own build. See [Licensing](/licensing.md).
 
 ## Problems
 

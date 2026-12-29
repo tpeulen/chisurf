@@ -21,7 +21,7 @@ HERE = Path(__file__).parent
 LICENCE = "Licence: {licence} (documentation: CC BY-SA 4.0)"
 #: The two companion libraries that do not share ChiSurf's MIT licence (see docs/licensing.md).
 COMPANIONS = (
-    "Companion libraries keep their own licences: tttrlib BSD-3-Clause, IMP.bff LGPL-2.1-or-later."
+    "Companion libraries keep their own licences: tttrlib MIT, IMP.bff LGPL-2.1-or-later."
 )
 
 

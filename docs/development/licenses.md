@@ -59,6 +59,6 @@ No JavaScript or wasm asset is bundled anywhere in the tree.
 
 | Component | Version | License | Class | Reference |
 |---|---|---|---|---|
-| tttrlib | (pinned by environment) | BSD-3-Clause | Permissive (MIT/BSD/Apache/PSF/...) | https://github.com/fluorescence-tools/tttrlib |
+| tttrlib | (pinned by environment) | MIT | Permissive (MIT/BSD/Apache/PSF/...) | https://github.com/fluorescence-tools/tttrlib |
 | libtiff (bundled by tttrlib) | vendored | libtiff (MIT-style) | Permissive (MIT/BSD/Apache/PSF/...) | https://libtiff.gitlab.io/libtiff/misc.html |
 | HDF5 (linked by tttrlib) | environment | BSD-3-Clause (HDF5) | Permissive (MIT/BSD/Apache/PSF/...) | https://github.com/HDFGroup/hdf5/blob/develop/LICENSE |

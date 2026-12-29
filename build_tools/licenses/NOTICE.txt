@@ -12,7 +12,7 @@ build_tools/build_installer.py; the reasoning is in the documentation page
   QuEst                          MIT                (each package's own
                                                      dist-info/licenses)
   Inter (typeface in emtk)       OFL-1.1            (emtk's dist-info/licenses)
-  tttrlib                        BSD-3-Clause       tttrlib-BSD-3-Clause.txt
+  tttrlib                        MIT                tttrlib-MIT.txt
   IMP.bff (package imp-bff)      LGPL-2.1-or-later  LGPL-2.1.txt
 
 Other Python packages in this runtime keep their licence files in their

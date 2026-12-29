@@ -1,7 +1,7 @@
 ---
 type: Subsystem
 title: 'Licence: GPL → MIT, and the stack table (2026-10-17, audited 2026-10-20)'
-description: 'ChiSurf and its family are MIT, tttrlib BSD-3-Clause, IMP.bff LGPL-2.1-or-later; docs/licensing.md holds the table, test/test_stack_licences.py holds every repository to it, the installer ships the LGPL text.'
+description: 'ChiSurf and its family are MIT, tttrlib MIT, IMP.bff LGPL-2.1-or-later; docs/licensing.md holds the table, test/test_stack_licences.py holds every repository to it, the installer ships the LGPL text.'
 tags: [subsystems]
 timestamp: 2026-10-20T23:00:00+02:00
 ---
@@ -45,7 +45,7 @@ Resolved 2026-10-20: tttrlib `c43d77919` gives `PhotonscoreD7.h/.cpp` their upst
 ## Owner decision 2026-10-20 — the stack table
 
 chisurf, emtk, chimol, mmfdb, ndxplorer, quest, imp-tricks, labelizer: **MIT**. tttrlib:
-**BSD-3-Clause**. IMP.bff: **LGPL-2.1-or-later** (an IMP module; IMP's LGPL modules link the 2.1
+**MIT** (since 29 December 2026; BSD-3-Clause before). IMP.bff: **LGPL-2.1-or-later** (an IMP module; IMP's LGPL modules link the 2.1
 text and grant "or any later version"). Documentation: CC BY-SA 4.0. chinet: obsolete, not in the
 stack. The table is in [docs/licensing.md](../../docs/licensing.md) between
 `<!-- stack-licences:start/end -->`; `test/test_stack_licences.py` parses it and checks each

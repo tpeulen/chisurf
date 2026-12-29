@@ -1465,7 +1465,24 @@ def operate_awaited_tour_step(driver, tour, result, recorder, spec=None):
         if target == WORKSPACE_TABLE and pick_workspace_row(driver, tour, result):
             settle_with_cancel(driver, recorder, result)
             return finish_tour_step(driver, tour, result, before)
+        # Only what is drawn now: an earlier step may have filtered the list.
+        recorder.rows.clear()
+        driver.frame()
         chosen = resolved_tour_control(recorder.rows, target, rect)
+        if chosen is None:
+            # A list with free space in its middle: a user clicks its first entry.
+            chosen = next(
+                (
+                    row
+                    for row in recorder.rows
+                    if row["kind"] == "selectable"
+                    and row.get("enabled", True)
+                    and row.get("rect") is not None
+                    and rect[0] <= row["rect"][0] + row["rect"][2] / 2 <= rect[0] + rect[2]
+                    and rect[1] <= row["rect"][1] + row["rect"][3] / 2 <= rect[1] + rect[3]
+                ),
+                None,
+            )
         matches = [chosen] if chosen is not None else []
         if matches:
             result["tour_control_id"] = chosen["visit_id"]
@@ -1645,7 +1662,7 @@ def settle_with_cancel(driver, recorder, result):
 STOP_CONTROL = re.compile(r"(^|[^a-z])(cancel|stop)([^a-z]|$)", re.I)
 
 
-def settle_held_jobs(driver, recorder, result, exercised):
+def settle_held_jobs(driver, recorder, result, exercised, form_cancels=frozenset()):
     """Press the real Stop of each job a click started, while the job is held open.
 
     A Stop/Cancel is enabled only while its job runs, so the sweep arms
@@ -1667,6 +1684,7 @@ def settle_held_jobs(driver, recorder, result, exercised):
             if row["kind"] in ("button", "small_button", "menu_item")
             and row.get("enabled", True)
             and row["visit_id"] not in exercised
+            and row["visit_id"] not in form_cancels
             and STOP_CONTROL.search(row["id"])
             and visible_rectangle(row, _layout_size(driver)) is not None
         ]
@@ -2128,6 +2146,7 @@ def _native(plugin_id, result, png_path):
             """Record the actual item geometry, clipping, and enabled state."""
             from emtk.im_core import ItemFlags
 
+            sample = ItemFlags.NO_TAB_STOP | ItemFlags.NO_NAV
             ctx = im.get_current_context()
             row = self.rows[-1]
             rect = im.get_item_rect()
@@ -2138,6 +2157,8 @@ def _native(plugin_id, result, png_path):
                 engine_id=identity,
                 clip_rect=painter_rectangle(ctx.p, ctx.clip_rect),
                 enabled=not bool(ctx.item_flags & ItemFlags.DISABLED),
+                # Out of reach of mouse and keyboard by design: the sample window on a theme card.
+                picture=ctx.item_flags & sample == sample,
                 scrollable=any(len(child) > 6 and child[6] for child in ctx._child),
             )
 
@@ -2363,12 +2384,25 @@ def _native(plugin_id, result, png_path):
                 if not current["enabled"]:
                     result["skipped"].append({"control": name, "reason": "disabled in this state"})
                     continue
+                if current.get("picture"):
+                    result["skipped"].append({"control": name, "reason": "painted sample"})
+                    continue
                 result["current_control"] = raw_name
                 result["current_control_id"] = name
                 result["phase"] = "click"
                 checkpoint(result)
                 recorder.pressed_ids.clear()
                 recorder.contact_ids.clear()
+                # A Cancel that can be pressed while no job runs belongs to a form, not to the job.
+                form_cancels = (
+                    set()
+                    if job_gate.active()
+                    else {
+                        row["visit_id"]
+                        for row in recorder.rows
+                        if row.get("enabled") and STOP_CONTROL.search(row["id"])
+                    }
+                )
                 driver.click(click_box)
                 proof = (
                     recorder.pressed_ids
@@ -2460,7 +2494,9 @@ def _native(plugin_id, result, png_path):
                         help_window = getattr(owner, attr, None)
                         if callable(getattr(help_window, "hide", None)):
                             help_window.hide()
-                for stop_id in settle_held_jobs(driver, recorder, result, exercised_stops):
+                for stop_id in settle_held_jobs(
+                    driver, recorder, result, exercised_stops, form_cancels
+                ):
                     visited.add(stop_id)
                     result["clicked"].append(controls.get(stop_id, {}).get("id", stop_id))
                     result.setdefault("clicked_ids", []).append(stop_id)

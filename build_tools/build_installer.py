@@ -425,7 +425,7 @@ def install_licence_texts(prefix: Path, py: Path, *, imp_bff_sdist: str) -> Path
     licence file in the package archive's ``info/`` rather than in the prefix, so
     nothing in the runtime would otherwise carry the LGPL text IMP.bff is
     distributed under. The folder holds ChiSurf's MIT licence, the documentation's
-    CC BY-SA 4.0, tttrlib's BSD-3-Clause, the LGPL 2.1 and ``NOTICE.txt``, which
+    CC BY-SA 4.0, tttrlib's MIT, the LGPL 2.1 and ``NOTICE.txt``, which
     states how IMP.bff is shipped (separate, unmodified, dynamically loaded,
     replaceable) and where its source is, with the shipped imp-bff version and the
     file name of its sdist (*imp_bff_sdist*, published on the same release page as
@@ -436,7 +436,7 @@ def install_licence_texts(prefix: Path, py: Path, *, imp_bff_sdist: str) -> Path
     out.mkdir(parents=True)
     shutil.copy2(REPO_ROOT / "LICENSE", out / "LICENSE-ChiSurf.txt")
     shutil.copy2(REPO_ROOT / "docs" / "LICENSE", out / "LICENSE-docs.txt")
-    for name in ("LGPL-2.1.txt", "tttrlib-BSD-3-Clause.txt"):
+    for name in ("LGPL-2.1.txt", "tttrlib-MIT.txt"):
         shutil.copy2(LICENCES_DIR / name, out / name)
     notice = (LICENCES_DIR / "NOTICE.txt").read_text(encoding="utf-8")
     (out / "NOTICE.txt").write_text(

@@ -119,7 +119,7 @@ and conda recipe). The table below is checked against those declarations by
 | quest | MIT | the quenching estimator |
 | imp-tricks | MIT | coarse-grained molecules and related IMP extensions |
 | labelizer | MIT | the labelling-site finder (a chimol plugin) |
-| tttrlib | BSD-3-Clause | photon-stream I/O and analysis |
+| tttrlib | MIT | photon-stream I/O and analysis |
 | imp-bff | LGPL-2.1-or-later | structures, accessible volumes and fluorescence models (`IMP.bff`) |
 <!-- stack-licences:end -->
 
@@ -156,7 +156,7 @@ in exactly that way:
 - **Text with the installer.** The installer
   (`build_tools/build_installer.py`) writes a `licenses/` folder into the
   runtime (`Contents/Resources/licenses` in the macOS app): ChiSurf's MIT
-  licence, this documentation's CC BY-SA 4.0, tttrlib's BSD-3-Clause, the
+  licence, this documentation's CC BY-SA 4.0, tttrlib's MIT, the
   **LGPL 2.1** text, and `NOTICE.txt`, which repeats these terms, records the
   shipped imp-bff version (its `+g<hash>` suffix names the source commit) and
   names the source file below. The texts live in `build_tools/licenses/`.
@@ -173,7 +173,7 @@ in exactly that way:
   release job uploads it with the installers (`.github/workflows/pixi-ci.yml`).
 
 The splash screen and the About window state the same: ChiSurf MIT, the
-documentation CC BY-SA 4.0, tttrlib BSD-3-Clause, IMP.bff LGPL-2.1-or-later.
+documentation CC BY-SA 4.0, tttrlib MIT, IMP.bff LGPL-2.1-or-later.
 
 ## Contributing
 

@@ -362,14 +362,17 @@ class PluginCheckModel:
                 PYTHONIOENCODING="utf-8",
             )
             _copy_user_package(factory, Path(directory) / "plugins")
-            process = subprocess.Popen(
-                [sys.executable, "-m", "chisurf.emtk.validation", "--factory", factory],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                encoding="utf-8",
-                errors="replace",
-                env=env,
-            )
+            try:
+                process = subprocess.Popen(
+                    [sys.executable, "-m", "chisurf.emtk.validation", "--factory", factory],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    encoding="utf-8",
+                    errors="replace",
+                    env=env,
+                )
+            except OSError as exc:  # no memory, too many processes
+                return {"status": "fail", "error": f"The test process could not start: {exc}"}
             self._process = process
             started = time.monotonic()
             try:

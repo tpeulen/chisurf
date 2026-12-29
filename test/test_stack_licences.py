@@ -1,7 +1,7 @@
 """Every package in ChiSurf's stack declares the licence docs/licensing.md says it has.
 
 Owner decision 2026-10-20: chisurf and its family (emtk, chimol, mmfdb, ndxplorer,
-quest, imp-tricks, labelizer) are MIT, tttrlib is BSD-3-Clause, and IMP.bff is
+quest, imp-tricks, labelizer) are MIT, tttrlib is MIT, and IMP.bff is
 LGPL-2.1-or-later as an IMP module. The audit that recorded this found the
 declarations had drifted apart: imp.bff's pyproject said MPL-2.0 beside a
 COPYING.LGPL, imp-tricks' recipe said BSD-3-Clause beside an MIT LICENSE, the
@@ -89,7 +89,7 @@ def test_the_table_names_every_package():
 
 def test_the_owner_decision_is_what_the_table_says():
     table = stack_table()
-    assert table["tttrlib"] == "BSD-3-Clause"
+    assert table["tttrlib"] == "MIT"
     assert table["imp-bff"] == "LGPL-2.1-or-later"
     # emtk's own code is MIT; the typeface it brings along has a licence of its own.
     assert table["emtk"] == "MIT AND OFL-1.1"
@@ -162,12 +162,12 @@ def test_the_installer_texts_are_the_upstream_texts():
     licences = ROOT / "build_tools" / "licenses"
     lgpl = (licences / "LGPL-2.1.txt").read_text(encoding="utf-8")
     assert "GNU LESSER GENERAL PUBLIC LICENSE" in lgpl[:200] and "Version 2.1" in lgpl[:200]
-    assert "BSD-3-Clause" in (licences / "tttrlib-BSD-3-Clause.txt").read_text(encoding="utf-8")
+    assert "MIT License" in (licences / "tttrlib-MIT.txt").read_text(encoding="utf-8")
     bff, tttr = repository("imp-bff"), repository("tttrlib")
     if bff is not None:
         assert lgpl == (bff / "COPYING.LGPL").read_text(encoding="utf-8")
     if tttr is not None:
-        assert (licences / "tttrlib-BSD-3-Clause.txt").read_text(encoding="utf-8") == (
+        assert (licences / "tttrlib-MIT.txt").read_text(encoding="utf-8") == (
             tttr / "LICENSE.txt"
         ).read_text(encoding="utf-8")
 
@@ -182,7 +182,7 @@ def test_the_installer_writes_the_licence_folder(tmp_path):
         "LICENSE-ChiSurf.txt",
         "LICENSE-docs.txt",
         "LGPL-2.1.txt",
-        "tttrlib-BSD-3-Clause.txt",
+        "tttrlib-MIT.txt",
         "NOTICE.txt",
     }
     notice = (out / "NOTICE.txt").read_text(encoding="utf-8")
