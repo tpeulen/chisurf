@@ -1974,7 +1974,7 @@
 "test/native_emtk/test_ndx_context_menu_release.py": 25.8,
 "test/native_emtk/test_node_graph_settings.py": 0.1,
 "test/native_emtk/test_number_brightness_demo_contract.py": 1.0,
-"test/native_emtk/test_padded_captions_translated.py": 0.4,
+"test/native_emtk/test_captions_translated.py": 0.4,
 "test/native_emtk/test_pch_window_contract.py": 0.4,
 "test/native_emtk/test_photon_lut_window_contracts.py": 1.1,
 "test/native_emtk/test_plugin_page_tool_only.py": 0.4,

@@ -392,8 +392,7 @@
             "label": "Out port",
             "minimum": 0,
             "maximum": 99,
-            "description": "Zero-based output-port index on the source node.",
-            "width": 90
+            "description": "Zero-based output-port index on the source node."
           },
           {
             "type": "choice",
@@ -409,8 +408,7 @@
             "label": "In port",
             "minimum": 0,
             "maximum": 99,
-            "description": "Zero-based input-port index on the target node.",
-            "width": 90
+            "description": "Zero-based input-port index on the target node."
           },
           {
             "type": "button_row",

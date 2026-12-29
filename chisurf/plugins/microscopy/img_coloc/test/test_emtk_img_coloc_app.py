@@ -353,6 +353,11 @@ FOLDS.update(
 def test_every_typed_setting_is_taken_on_enter(app, drv, attr, text, expected):
     if attr in FOLDS:
         drv.click(FOLDS[attr])
+    if attr in ("background_a", "background_b"):
+        # the estimate writes these fields: they are typed once it is off
+        drv.type_into(attr, text)
+        assert getattr(app.model, attr) != expected
+        drv.click("auto_background")
     drv.type_into(attr, text)
     assert getattr(app.model, attr) == expected
 
@@ -362,7 +367,6 @@ def test_typed_numbers_are_clamped_to_the_spec_ranges(app, drv):
     assert app.model.frame == 100000
     drv.type_into("frame", "-9")
     assert app.model.frame == -1
-    drv.click("Background / thresholds.fold") if False else None
     drv.type_into("background_quantile", "0.9")
     assert app.model.background_quantile == 0.5
 

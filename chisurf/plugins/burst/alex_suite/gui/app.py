@@ -21,6 +21,7 @@ from emtk.app import ImApp
 from emtk.docking import DockManager, Region, Split
 from emtk.i18n import tr
 from emtk.im_core import Col
+from emtk.style import METRICS
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.plot_ink import readable_text
@@ -224,7 +225,7 @@ class TitrationGui(TourTarget):
 
         im.separator()
         rows = model.series_rows()
-        row_h = im.get_text_line_height() + 2.0 * im.get_style().cell_padding[1]
+        row_h = im.get_frame_height() + 2.0 * METRICS["cell_padding"][1]
         table_h = min(max(len(rows), 1) + 1.0, 9.0) * row_h + 2.0  # the titles and every row, to 8
         if im.begin_table("titration_rows", 2, _TABLE_FLAGS, (0, table_h)):
             im.table_setup_column("Concentration", im.TableColumnFlags.WIDTH_FIXED, 150.0)

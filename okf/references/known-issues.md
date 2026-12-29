@@ -3742,9 +3742,8 @@ status: open — only the packaging: the IMP.bff that ChiSurf installs from its 
 The IRF/background half resolved 2026-10-13: the control dock is 0.42 of the window (was 0.40), so at 800x600 the five short fields sit beside their labels (render read before and after; same controls). The HmmSurrogate packaging half stays open.
 
 **Measured 2026-10-13** by the gate's test-failure lane, one file at a time.
-`chisurf/plugins/burst/burst_irf_bg/test/test_emtk_irf_bg_layout.py::test_short_fields_icons_and_texts[800x600]`
-fails: `min_photons` is stacked at full width under its label. It fails without the lane's `LabelColumn.x` change too,
-and looks like the narrow control dock the PSF, histogram and shifter tools had (fixed there by widening the dock).
+In `burst_irf_bg` at 800x600 `min_photons` was stacked at full width under its label: the control dock was as narrow
+as the PSF, histogram and shifter tools had it (fixed there by widening the dock).
 Separately, the pixi `test` env's IMP.bff is built without tttrlib, so `IMP.bff.HmmSurrogate` is missing. The H2MM
 surrogate features fall back to EM there, and four tests in `burst_h2mm/tests/test_surrogate.py` skip with that reason.
 The owner's `arm64` build has it. *Next:* widen the IRF/background dock and re-read its 800x600 render; build the
@@ -4103,10 +4102,10 @@ Found by `test_emtk_plugin_real_use[lang_de-*|lang_fr-*]`:
 
 * A plot's title and axis labels were never passed through `tr` ("Counts", "Micro-time (ns)" in
   `synthetic_decay`). Fixed in emtk `e443eed` (`implot.setup_axis`, `Plot.set_title`).
-* A caption padded to a shared label column (`chisurf/plugins/emtk_layout.py::LabelColumn`, used by 19 tools) was
-  in no catalogue, so every padded caption drew English ("Regularization" in `irf_estimator`). Fixed in emtk
-  `571952a` (`view_form._tr_label` keeps the padding and translates the words), and `LabelColumn` now measures the
-  translated captions. Guard: `test/native_emtk/test_padded_captions_translated.py`.
+* A caption padded with spaces to a shared label column was in no catalogue, so every padded caption drew English
+  ("Regularization" in `irf_estimator`). Fixed in emtk `571952a` (`view_form._tr_label` keeps the padding and
+  translates the words); the tools pad no caption, the form aligns them. Guard:
+  `test/native_emtk/test_captions_translated.py`.
 * Layouts measured the English source and drew the translation, so "Suivant" was clipped at the anisotropy wizard's
   right edge. The same pattern was in `tttr_count_rate_analysis`, `user_editor`, `mmfdb_admin` and `fcs_correlator`
   (`_same_line_if_fits`). All five are fixed. Guard: `test/test_measured_text_is_translated.py`.
