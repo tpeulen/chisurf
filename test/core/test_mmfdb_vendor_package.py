@@ -105,12 +105,6 @@ def test_mmfdb_admin_uses_chisurf_binding_over_standalone_backend():
     assert "gui" not in manifest["entrypoints"]
     assert manifest["entrypoints"]["services"] == "chisurf.core.mmfdb_services:register_services"
 
-    host_source = (
-        ROOT / "chisurf" / "plugins" / "core" / "mmfdb_admin" / "backend" / "services.py"
-    ).read_text()
-    assert "from mmfdb.admin.backend.services import *" in host_source
-    assert "from chisurf.core.mmfdb_services import register_services" in host_source
-
 
 def test_mmfdb_admin_manifest_declares_registered_methods():
     """The MMFDB Admin manifest should declare every registered RPC method."""

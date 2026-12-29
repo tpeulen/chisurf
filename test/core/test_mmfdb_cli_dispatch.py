@@ -85,4 +85,5 @@ def test_manifest_is_the_single_cli_authority():
     manifest = load_manifest(path)
     assert manifest.entrypoints.cli == "fluorophore=mmfdb.admin.cli:cli"
     module = importlib.import_module("chisurf.plugins.core.mmfdb_admin")
-    assert "cli_entrypoint" not in module.__dict__ and "cli_entrypoint" not in module.__all__
+    assert "cli_entrypoint" not in module.__dict__
+    assert "cli_entrypoint" not in getattr(module, "__all__", ())
