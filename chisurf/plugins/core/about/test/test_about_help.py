@@ -67,6 +67,8 @@ def test_actual_locales_keep_actions_tooltips_and_identity(size, locale):
         assert tr("Version: {version}").format(version=__version__) in painter.strings
         assert "thomas.peulen@tu-dortmund.de" in painter.strings
         assert set(app.form.rects) == {"open_help", "copy_details", "start_guide", "close_about"}
+        for x, _y, width, _h, *text in painter.texts:  # no line runs out of the window
+            assert x >= 0 and x + width <= size[0], text
         # The captions carry their pictograms, so the longest locale (German) no longer fits one row at 320: the
         # row then wraps -- every button stays inside the window, the check below -- and otherwise it is one row.
         widths = [rect[2] for rect in app.form.rects.values()]
