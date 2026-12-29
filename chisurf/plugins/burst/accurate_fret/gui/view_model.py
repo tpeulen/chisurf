@@ -289,34 +289,6 @@ class AccurateFretViewModel:
                 setattr(self, attr, float(value))
         return True
 
-    def save_calibration_to_setup(self) -> str:
-        """Store the calibration just determined on the selected detector setup.
-
-        The hand-off to every other tool: burst analysis, PDA and the filter
-        calculator all pick a detector setup already, and can read the factors
-        back with
-        :func:`chisurf.core.data_io.detector_setups.get_setup_calibration`.
-
-        Returns
-        -------
-        str
-            A status message.
-        """
-        if self._result is None:
-            return "Nothing to store — run a calibration first."
-        if not self.setup_name:
-            return "Pick a detector setup first — the calibration is stored on it."
-        from chisurf.core.data_io.detector_setups import set_setup_calibration
-        from chisurf.core.fluorescence.fret.calibration import calibration_to_setup
-
-        payload = calibration_to_setup(
-            self._result.calibration.calibration,
-            uncertainties=getattr(self._result.calibration, "uncertainties", None),
-        )
-        if not set_setup_calibration(self.setup_name, payload):
-            return f"No detector setup named {self.setup_name!r} to store the calibration on."
-        return f"Calibration stored on setup {self.setup_name!r}; other tools read it from there."
-
     def _channel_windows(self) -> dict:
         """Detector names of the setup per channel role.
 
@@ -432,11 +404,6 @@ class AccurateFretViewModel:
         if not self._lightpaths:
             self._lightpaths = _core.list_lightpaths(db_path=self.database_path)
         return ["", *[str(lp.get("name") or lp["operation_id"]) for lp in self._lightpaths]]
-
-    def refresh_lightpaths(self) -> None:
-        """Re-read the saved light paths from MMFDB."""
-        self._lightpaths = _core.list_lightpaths(db_path=self.database_path)
-        self.notify("changed")
 
     # ── the run ──
     def _channel(self, column: str):

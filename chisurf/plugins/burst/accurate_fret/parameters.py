@@ -34,7 +34,6 @@ __all__ = [
     "AccurateFretParameters",
     "register_calibration_parameters",
     "unregister_calibration_parameters",
-    "registered_calibration_parameters",
 ]
 
 #: The correction factors, in the order the paper introduces them.
@@ -186,10 +185,3 @@ def unregister_calibration_parameters(owner_id: str = "accurate_fret") -> None:
         unregister_parameter_group(owner_id)
     except Exception:
         pass
-
-
-def registered_calibration_parameters(
-    owner_id: str = "accurate_fret",
-) -> AccurateFretParameters | None:
-    """Return the registered group for *owner_id*, or ``None``."""
-    return _REGISTERED.get(owner_id)

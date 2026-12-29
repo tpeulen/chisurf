@@ -10,8 +10,7 @@ a PIE measurement and every later step is the ordinary burst pipeline.
 :class:`AlexAlternationModel` holds what the step shows (the channel fields, the period, the two gates, the folded
 phase histogram, the status lines) and does the work on a background thread: detection is a measurement of the
 instrument (about 1.5 s for 3.8 M photons), the conversion writes one ``.pto`` container. The emtk view is
-:class:`..gui.app.AlexAlternationGui`; the legacy Qt panel (:mod:`.alternation`) and the native hub
-(:mod:`.native`) both drive this model. Nothing here imports Qt.
+:class:`..gui.app.AlexAlternationGui`; the hub (:mod:`.native`) drives this model.
 """
 
 from __future__ import annotations

@@ -382,17 +382,6 @@ class BurstDataSelectionModel:
         self.selected_index = None
         self._changed()
 
-    def add_database_selection(self, selection: Any, local_path: str) -> None:
-        """A dataset chosen in the MMFDB picker: remembered, then added as a file (not registered again)."""
-        path = Path(local_path).resolve()
-        self.selections[str(path)] = {
-            "artifact_id": getattr(selection, "artifact_id", ""),
-            "artifact_kind": getattr(selection, "artifact_kind", ""),
-            "label": getattr(selection, "label", ""),
-        }
-        self._imported.add(str(path))
-        self.add_paths([path])
-
     # -- rows ------------------------------------------------------------------------------------------------ #
     def assign(self, paths, row: str) -> int:
         """Move *paths* to *row*; returns how many changed."""
@@ -439,10 +428,6 @@ class BurstDataSelectionModel:
     def measurement_paths(self) -> list[Path]:
         """The files in the Measurement row: what Burst Selection searches."""
         return [p for p in self._paths if self.row_of(p) == "measurement"]
-
-    def paths_in(self, row: str) -> list[Path]:
-        """The files shown in *row*."""
-        return [p for p in self._paths if self.row_of(p) == row]
 
     # -- views --------------------------------------------------------------------------------------------- #
     def imported_count(self) -> int:

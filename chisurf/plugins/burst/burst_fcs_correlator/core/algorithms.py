@@ -70,17 +70,9 @@ def parse_burst_container(path: pathlib.Path) -> tuple[pathlib.Path | None, list
 def open_tttr(path: pathlib.Path, filetype=None) -> tttrlib.TTTR | None:
     """Open a TTTR file through the project's single TTTR-opening seam.
 
-    This used to be a private opener with extension-aware fallbacks, including
-    ``tttrlib.TTTR(path, "SPC")`` for ``.spc`` files. ``"SPC"`` is not a
-    container type ``tttrlib`` accepts — the real names are ``SPC-130`` and
-    ``SPC-600_*`` — and, worse, passing an unknown one does not raise. The
-    library prints "Container type SPC not supported" to stderr and returns an
-    object with **zero photons**, so the ``except`` never fired, the fallback
-    never ran, and the correlator silently received empty measurements.
-
     :func:`chisurf.plugins.core.formats.staging.open_tttr` resolves the container type (or
-    lets ``tttrlib`` detect it, which works on ``.spc``) and adds staging and
-    LUT-awareness that this opener never had.
+    lets ``tttrlib`` detect it) and applies the staging and the LUTs. An unknown type name
+    passed to ``tttrlib.TTTR`` does not raise: it gives an object with zero photons.
     """
     from chisurf.plugins.core.formats.staging import open_tttr as _open
 

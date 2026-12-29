@@ -442,7 +442,7 @@ def write_result_tables(
     # Per-measurement results in each measurement's own container, one row per
     # burst, so the H2MM state is a column of the burst table's run and bursts
     # can be gated on it; beside it the dwells, the photons' states and the
-    # per-state decays. A legacy ``bh4`` is `export_burst_folder`'s business.
+    # per-state decays. The ``bh4`` table of a burst folder is written by the export.
     dwell_table = build_dwell_table(
         bundle.data,
         meta,
@@ -636,7 +636,7 @@ def _resolve_analysis_folder(
     if analysis_folder:
         candidates.append(str(analysis_folder))
     if workflow_context:
-        folder = workflow_context.get("burst_folder") or workflow_context.get("analysis_folder")
+        folder = workflow_context.get("burst_folder")
         if isinstance(folder, str):
             candidates.append(folder)
     if files:

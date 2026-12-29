@@ -53,7 +53,7 @@ ACCENT_RED = (214, 39, 40, 255)
 
 
 #: The analysis parameters as spin fields: typed values commit on Enter, the
-#: arrows step, the bounds are the Qt tool's spin ranges (applied on commit).
+#: arrows step, the bounds apply on commit.
 PARAM_SECTIONS = [
     {
         "type": "toggle",
@@ -272,7 +272,7 @@ class BurstBvaGui:
         }
 
     def attach_editor(self, host_app: Any) -> None:
-        """Create the shared detector editor (the Qt tool's Channels tab) and list the saved setups."""
+        """Create the shared detector editor and list the saved setups."""
         from chisurf.core.setup_channel_definition import ChannelDefinition
         from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 
@@ -474,9 +474,7 @@ class BurstBvaGui:
     def _draw_action_buttons(self) -> None:
         """The actions in two wrapped rows: the run controls, then the saves."""
         running = bool(self.model.is_running)
-        attention = bool(
-            getattr(self.model, "restart_attention", False)
-        )  # the Qt tool's flag_attention
+        attention = bool(getattr(self.model, "restart_attention", False))
         pressed = button_row(
             [
                 {
@@ -528,7 +526,6 @@ class BurstBvaGui:
             if callable(self.on_stop):
                 self.on_stop()
 
-        # These actions previously lived only in the hidden Qt toolbar.
         pressed = button_row(
             [
                 {
@@ -933,7 +930,7 @@ class BurstBvaApp(ImApp):
         self._size = (max(1, int(w)), max(1, int(h)))
         controller = self.controller
         if controller is not None and controller.pending_export is not None:
-            # Outside the frame: the picture of the window, as the Qt tool's host grab.
+            # Outside the frame: the picture of the window.
             path = controller.pending_export
             controller.pending_export = None
             controller.write_window_png(self, path, self._size)

@@ -339,9 +339,7 @@ def write_2cde_container(
         settings, so recomputing the other variant adds an artifact rather than
         overwriting this one.
     parameters : dict, optional
-        The analysis settings, which used to be dropped into the companion
-        directory as ``2cde_settings.json`` and then skipped on purpose by every
-        reader of that directory.
+        The analysis settings, recorded with the table.
     progress_window : optional
         Anything with ``set_value``.
     analysis_folder : str or Path, optional

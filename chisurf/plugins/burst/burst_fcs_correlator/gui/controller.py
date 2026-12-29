@@ -182,9 +182,6 @@ class BurstFcsController(RunPickerMixin):
         """Whether the inputs have been correlated."""
         return bool(self._curves)
 
-    def curve_label(self, curve):
-        return f"{curve.get('file', '')} - b{curve.get('burst_index', 0)} - {curve.get('pair_name', '')}"
-
     def save_pairs(self, path):
         # The schema makes the file a setup row the workspace hands back to this tool.
         data = {"schema": SETTINGS_SCHEMA, "fcs_pairs": self._pair_presets}

@@ -295,16 +295,14 @@ class BackgroundViewModel:
         if window is not None:
             self.fit_from_ms, self.fit_to_ms = window
             return
-        # Nothing fits -- keep the legacy fraction rule rather than no window,
-        # so the numbers are at worst the ones this tool used to produce.
+        # Nothing fits: the fraction rule instead of no window.
         self.fit_from_ms = float(self.tail_fraction) * self.max_dt_ms
         self.fit_to_ms = self.max_dt_ms
 
     def fit_range(self) -> tuple[float, float] | None:
         """The fit window in ms, or ``None`` while the fraction rule still holds.
 
-        ``None`` before the first estimate, so a headless caller that never
-        touches the window gets exactly the behaviour it had before.
+        ``None`` before the first estimate: the fraction rule applies.
         """
         low, high = float(self.fit_from_ms), float(self.fit_to_ms)
         if low <= 0.0 or high <= low:

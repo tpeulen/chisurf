@@ -181,7 +181,7 @@ def test_the_burst_states_line_up_with_the_burst_rows(tmp_path):
     One table for the whole folder cannot be joined back: H2MM numbers only the
     bursts it kept, so one dropped burst shifts every later row. These are one
     table per measurement, one row per burst *of that measurement*, so the
-    explicit legacy export lines them up exactly as `bv4`/`2c4` do.
+    burst folder export lines them up exactly as `bv4`/`2c4` do.
     """
     import shutil
     from pathlib import Path
@@ -216,7 +216,7 @@ def test_the_burst_states_line_up_with_the_burst_rows(tmp_path):
     )
     assert not (tmp_path / "bh4").exists(), "a companion is an explicit export"
 
-    exported = export_burst_folder(written[0], tmp_path / "legacy")
+    exported = export_burst_folder(written[0], tmp_path / "folder")
     bh4 = next(p for p in exported if p.suffix == ".bh4")
     columns, data_rows = read_companion(bh4)
     assert columns == H2MM_COMPANION_COLUMNS

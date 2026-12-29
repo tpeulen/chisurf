@@ -160,7 +160,7 @@ class MfdPreparePanel:
                 "label": "Found by",
                 "width": 100,
                 "editable": False,
-                "description": "manifest, legacy .mti sidecar, or a file beside the folder.",
+                "description": "manifest, .mti file, or a file beside the folder.",
             },
             {
                 "key": "photons",

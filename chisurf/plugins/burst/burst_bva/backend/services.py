@@ -154,7 +154,7 @@ def _resolve_analysis_folder(
     if analysis_folder:
         candidates.append(analysis_folder)
     if workflow_context:
-        folder = workflow_context.get("burst_folder") or workflow_context.get("analysis_folder")
+        folder = workflow_context.get("burst_folder")
         if isinstance(folder, str):
             candidates.append(folder)
     if files:

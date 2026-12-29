@@ -66,16 +66,6 @@ from . import h2mm_tttrlib as _tttrlib_engine
 from . import surrogate_bff as _bff_surrogate
 
 
-def _use_tttrlib() -> bool:
-    """Whether the compiled H2MM backend is usable.
-
-    Retained as the single place that answers the question; it is no longer a
-    *choice*, because there is nothing else to choose: the
-    ``CHISURF_H2MM_BACKEND`` escape went with the second engine.
-    """
-    return bool(_tttrlib_engine.HAVE_TTTRLIB)
-
-
 def active_backend() -> str:
     """Return the H2MM compute backend: ``'tttrlib'``, or raise if unusable."""
     _require_backend("compute")
@@ -98,8 +88,7 @@ def _require_backend(what: str) -> None:
     if not _tttrlib_engine.HAVE_TTTRLIB:
         raise RuntimeError(
             f"H2MM {what} needs tttrlib's HMM engine, which this build does "
-            f"not have. ChiSurf no longer ships a second implementation to "
-            f"fall back to. Install or rebuild tttrlib (>= 0.27)."
+            f"not have. Install or rebuild tttrlib (>= 0.27)."
         )
 
 
@@ -110,12 +99,7 @@ def viterbi(model: H2mmModel, data: BurstPhotons):
 
 
 def _require_tttrlib(what: str):
-    """Return the engine module, or say why *what* cannot run.
-
-    Kept as a distinct name because the decoders that call it (γ, the marginal
-    draw, FFBS) used to be the *only* things the second engine could not do;
-    now nothing can run without this one.
-    """
+    """Return the engine module, or say why *what* cannot run."""
     _require_backend(what)
     return _tttrlib_engine
 

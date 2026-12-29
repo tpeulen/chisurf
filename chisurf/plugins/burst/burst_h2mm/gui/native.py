@@ -224,7 +224,6 @@ class H2mmNativeApp(TourTarget, ImApp):
         try:
             from chisurf.plugins.ndxplorer.gui.app import show_table_in_ndx
 
-            # The ndX dock of the emtk shell, else the ndX window of the --qt shell.
             self._ndx_window = show_table_in_ndx(table)
         except Exception as exc:
             self.model.status_text = f"ndX could not be opened: {exc}"

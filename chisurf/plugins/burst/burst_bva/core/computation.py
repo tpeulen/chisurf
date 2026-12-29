@@ -310,9 +310,7 @@ def write_bva_container(
     df : tttrlib.DataStore
         BVA results, carrying ``First File`` per row.
     parameters : dict, optional
-        The analysis settings, which used to be dropped into the companion
-        directory as ``bva_settings.json`` and then skipped on purpose by every
-        reader of that directory.
+        The analysis settings, recorded with the table.
     progress_window : optional
         Anything with ``set_value``.
     analysis_folder : str or Path, optional

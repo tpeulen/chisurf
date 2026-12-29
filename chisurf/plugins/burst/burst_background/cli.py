@@ -14,9 +14,6 @@ import tttrlib
 
 import chisurf.core.fluorescence.burst as cs_burst
 from chisurf.core.cli.support import DidYouMeanGroup
-
-# The GUI-free loader every setup picker reads (the CLI used to reach into the
-# Qt wizard package for it, with a JSON-only fallback when that failed).
 from chisurf.core.data_io.detector_setups import load_detector_setups
 from chisurf.core.fluorescence.burst.background import TAIL_FRACTION
 

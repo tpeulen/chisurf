@@ -8,7 +8,7 @@ This plugin implements Burst Variance Analysis for single-molecule FRET experime
 - Configure BVA parameters (G|G / R|G routing channels, micro-time ranges, etc.)
 - Compute BVA metrics for each burst
 - Visualize results with static FRET line for comparison
-- Save results to files for further analysis
+- Results are written into the burst run
 
 ## Overview
 
@@ -19,26 +19,18 @@ biomolecules that occur on timescales comparable to the burst duration.
 By comparing the measured variance of FRET efficiency within bursts to the expected shot-noise limited variance, BVA 
 can identify molecules undergoing conformational changes during the observation time.
 
-## Requirements
-
-- Python packages:
-  - PyQt5
-  - numpy
-  - scipy
-  - matplotlib (for plotting)
-  - tttrlib (for TTTR file handling)
-
 ## Usage
 
-1. Launch the plugin from the ChiSurf menu: Single-Molecule > Burst-Variance Analysis
-2. Load burst data from previous burst analysis
-3. Configure analysis parameters:
-   - Select the routing channels of G|G (donor) and R|G (acceptor)
-   - Define micro-time ranges
-   - Set binning parameters
-4. Compute BVA metrics for each burst
-5. Visualize results with the static FRET line for comparison
-6. Save results for further analysis
+1. Open **Spectroscopy → Single-Molecule → BVA**, or the step *BVA* of Burst Analysis.
+2. Take a burst run (`m000.pto/<run>`).
+3. Set the parameters:
+   - the routing channels of G|G (donor) and R|G (acceptor),
+   - the micro-time ranges,
+   - the photons of a sub-burst or its length (ms).
+4. Press **Run**. The table goes into the burst run, beside its bursts.
+5. Compare the bursts with the static line in the plot.
+
+On the command line: `csc bva compute m000.pto/<run>`.
 
 ## Theory
 

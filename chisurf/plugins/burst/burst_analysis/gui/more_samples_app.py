@@ -166,9 +166,6 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
                 self.recipe = recipe
         return self.recipe
 
-    def set_recipe(self, recipe: Recipe | None) -> None:
-        self.recipe = recipe
-
     def recipe_rows(self) -> list[dict]:
         return self.recipe.detail_rows() if self.recipe is not None else []
 

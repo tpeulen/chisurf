@@ -543,11 +543,6 @@ class BurstFusionApp(ImApp):
     def output_folder(self):
         return self.model.written_folder
 
-    def process_bursts(self):
-        if self.controller.running:
-            raise RuntimeError("Fusion is already running.")
-        return self.model.fuse()
-
     def close(self):
         self.controller.close()
 

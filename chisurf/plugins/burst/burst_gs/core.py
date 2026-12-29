@@ -100,7 +100,7 @@ def load_photons(
     ----------
     bur_paths : sequence of path-like
         One burst run of a measurement container (``m000.pto/<run>``, as the Datasets workspace
-        hands it over), or legacy ``.bur`` burst tables.
+        hands it over), or the ``.bur`` tables of a burst folder.
     data_dir : path-like
         Directory the ``First File`` entries resolve against.
     streams : sequence, optional

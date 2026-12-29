@@ -3,9 +3,9 @@
 Holds the burst folder, every setting that goes into
 :class:`~..api.models.H2mmSettings`, the detector-to-stream assignment, and the result of the last fit
 (``result``, ``bundle`` and the bootstrap ``uncertainty``). The actions run on a snapshot of this model through
-:class:`chisurf.emtk.jobs.SnapshotJob`; the numerical work is the unchanged :func:`..backend.services.run_analysis`.
+:class:`chisurf.emtk.jobs.SnapshotJob`; the numerical work is :func:`..backend.services.run_analysis`.
 
-Nothing here imports Qt or emtk.
+Nothing here imports emtk.
 """
 
 from __future__ import annotations
@@ -346,7 +346,7 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
     run_picker_attr = "data_folder"
 
     def set_run(self, address) -> None:
-        """Take the burst run (or legacy folder) *address*; a fit of another one goes."""
+        """Take the burst run (or burst folder) *address*; a fit of another one goes."""
         address = str(address)
         changed = address != self.input_path()
         self.data_folder, self.run_path = address, ""
@@ -589,11 +589,11 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
         return int(row_count(table))
 
     def apply_workflow_context(self, context: dict) -> None:
-        """Apply a burst-workflow context: the bursts (a run of a measurement container, or a legacy
+        """Apply a burst-workflow context: the bursts (a run of a measurement container, or a burst
         folder) and the detector definition."""
         from chisurf.plugins.burst.workspace_io import is_burst_source
 
-        folder = context.get("burst_folder") or context.get("analysis_folder")
+        folder = context.get("burst_folder")
         if folder and is_burst_source(folder):
             self.set_run(folder)
         channel_settings = context.get("channel_settings") or {}
