@@ -166,7 +166,7 @@ TTTR Split / Convert with an SPC file loaded (183,657 photons), to be written as
   folder), **Input format** (*Auto* detects it) and **Output format** — any
   container tttrlib writes; a format different from the input transcodes.
 * *Split options*: **Split into files** cuts the stream into files of
-  **Photons per file [k]** × 1000 photons (off: one file, `<stem>_all.<ext>`);
+  **Photons per file (k)** × 1000 photons (off: one file, `<stem>_all.<ext>`);
   **Reset macro times** starts each output at zero; **Keep original** — off
   deletes the input after writing. The **Micro time binning** choice is currently
   not applied to the written files.
