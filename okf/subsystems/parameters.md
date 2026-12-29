@@ -89,9 +89,9 @@ Two seams build on it:
   `SessionState.registered_parameter_groups`, mirroring `chisurf.fits`.
 - **Mutation.** The parameter service (`chisurf/server/services/parameters.py`) resolves a
   parameter by a global `parameter_uid` (plus an `owner_uid` finalisation target) in
-  addition to the legacy `fit_index`/`fit_uid` + name path. `parameter_link` accepts a
+  addition to the `fit_index`/`fit_uid` + name path. `parameter_link` accepts a
   `target_parameter_uid`, so any parameter can link to any other across the fit/plugin
-  boundary through one RPC path (local/hybrid mode; a pure separate server process cannot
+  boundary through one RPC path (local mode; a pure separate server process cannot
   see GUI-side plugin groups — a documented limitation).
 
 The **Global View** Parameters tab renders all of this: an AutoForm

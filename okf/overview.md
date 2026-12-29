@@ -40,7 +40,7 @@ extensible plugin system.
 
 # Where to go next
 
-- The [hybrid architecture](/architecture/index.md) — how state and calls
+- The [architecture](/architecture/index.md) — how state and calls
   flow through the API facade, action layer, and server.
 - The [subsystems](/subsystems/index.md) — the major code areas.
 - The [developer workflows](/workflows/index.md) — build and test.

@@ -10,10 +10,10 @@ timestamp: '2026-07-05T00:00:00Z'
 # Purpose
 
 State changes are mediated by the action layer under `chisurf/core/actions/`.
-It is exposed lazily via `chisurf.__getattr__` as `chisurf.action_dispatcher`,
-`chisurf.action_registry`, `chisurf.action_catalog`, and
-`chisurf.action_execute`. Action names may be canonical internal names or
-dotted aliases, depending on the registered `ActionSpec`.
+An action is called with `chisurf.core.actions.dispatch(name, payload)`;
+`get_action_catalog()` lists them. `chisurf.__getattr__` makes the two objects of
+the process on first use: `chisurf.action_dispatcher` and
+`chisurf.action_registry`. A name may be written with dots or underscores.
 
 There is exactly **one** dispatcher per process, and
 `chisurf.action_registry is chisurf.action_dispatcher.registry` always holds.
@@ -39,16 +39,8 @@ the payload and hence in the fingerprint.
 # Trailing edge
 
 A call swallowed by the debounce window is not discarded: `_schedule_trailing_edge`
-re-issues it after `debounce_ms` from a `threading.Timer` thread, through the
-dispatcher's optional *scheduler*. The scheduler exists so that a GUI front end
-can move the deferred handler back onto its own thread, and it is therefore
-always invoked **off** that thread — a scheduler that only works when called
-from the GUI thread (a bare `QTimer`, which needs an event loop in the calling
-thread) drops every trailing edge silently, because nothing raises and no
-fallback triggers. The GUI installs `qt_scheduler`
-(`chisurf/gui/__init__.py`), which posts through the queued-signal
-`_GuiExecutor` from a worker thread and defers via `QTimer.singleShot(0, …)`
-when it is already on the GUI thread.
+re-issues it after `debounce_ms` from a `threading.Timer` thread. A handler
+therefore must not assume the thread of the caller.
 
 # Order
 

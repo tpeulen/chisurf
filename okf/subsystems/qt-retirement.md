@@ -249,11 +249,9 @@ Item 6 is done (2026-10-13): opening a fit window imports no Qt
    (a) `pixi.lock` names no qtpy / pyqt / pytest-qt (`grep -c 'pyqt\|qtpy\|pytest-qt' pixi.lock` is 0, 2026-10-20);
    (b) the arm64 env still has PyQt5 and pytest-qt installed, and pytest-qt's plugin then imports Qt at startup
    (`qt_api` is no longer configured) -- run pytest with `-p no:pytest-qt` or uninstall it there; (c) run the
-   W7 click-all on the native host (Part D gate 2 of PRD-154 names it), not re-run since the merge. Follow-ups recorded in known issues ("Qt-shell leftovers after S6"): the duck-typed main-window
-   paths that read `chisurf.cs` (never assigned now) in `macros/core_fit.py`, `macros/core_data.py`,
-   `core/actions/project_actions.py`, `core/project/{transition,ui_state}.py`, `server/services/projects.py`;
-   `skip_qt_widgets` in the serialisation API; the manifest `gui` entrypoint field; the dead
-   `controller_class` key in `experiment_configs.yaml`.
+   W7 click-all on the native host (Part D gate 2 of PRD-154 names it), not re-run since the merge. Follow-ups recorded in known issues ("Qt-shell leftovers after S6"): all done on 2026-12-29
+   (`chisurf.cs`, the stored window layout, `skip_qt_widgets`, the manifest `gui` field and `controller_class` are gone;
+   guard: `test/test_no_legacy_components.py`).
 10. Measure: the **Workspace is where the fits live; every tool is a dock** (owner, 2026-10-14: "i want that tools
     land in docks, workspace is also in dock, fitwindows land in workspace. in the end workspace is a dock, but a
     special dock that cannot be closed"). The shell's outer dock manager (`ShellDockManager`) docks `"workspace"` in

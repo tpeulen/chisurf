@@ -126,65 +126,13 @@ The widget submits whole cells and never sees a partial block. Guarded by
 `test/console/test_dispatch_rule.py`, which fails on any prompt that compiles
 the line itself.
 
-**The legacy spellings still work.** `QIPythonWidget` is a shim over `Chinsole`;
-`pushVariables`, `set_default_style`, `execute_on_gui_thread` and
-`log_on_gui_thread` are aliases. `chisurf.run(...)` still marshals to the GUI
-thread through a queued signal.
-
-**Macro recording**: `start_recording` / `stop_recording` accumulate executed
-code, which `save_macro` / `run_file` write and replay — the manual counterpart
-to history-based replay. *Macro ▸ Record* is a **toggle**: untoggling stops the
-recording and offers to save it. It was a one-shot wired only to
-`start_recording` until 2026-08-06, with nothing in the tree calling
-`stop_recording` or `save_macro`, so the recording could never be written out.
-
-**What existing installations keep.** ChiSurf merges packaged defaults
-*underneath* a user's settings file and never overwrites it, so
-`console_style: linux` and a `console_init` full of IPython spellings are
-permanent on every install. `console_style` is no longer read (the emtk console reads
-`gui.console` in `chisurf/emtk/console.py`; the key was struck from the shipped YAML
-2026-10-19), and `console_init` keeps working rather than being migrated: `%matplotlib inline`,
-`%config Completer.use_jedi = False` and `get_ipython().cache_size = 0` are each
-implemented — the last as a real property, because accepting the assignment and
-ignoring it would reinstate the memory growth that line exists to prevent.
-
-**Inline plots and images (2026-10-11).** Both consoles show figures in the
-transcript like a notebook, with no `%matplotlib` line: the engine selects its
-own matplotlib backend at start-up (`chisurf/core/console/mpl_inline.py`,
-`mpl_backend.py`; see [matplotlib retirement](/subsystems/matplotlib-retirement.md)),
-`plt.show()` publishes at once, `_repr_png_`/`_repr_svg_` objects (emtk and
-chiplot figures, PIL images) render, and `display(arr)` draws a numpy image
-(`formatters.image_array_png`). The Qt view fits each image to the viewport
-width (and height, never below 240 px) on every resize; the emtk console
-(`chisurf/emtk/console.py`) lays an `InlineImage` out as blank transcript rows
-and paints it over them, SVG rasterised by `emtk.svg`, with a right-click
-*Copy image* (`emtk.clipboard.copy_image`) / *Save image as…*. Tests:
-`test/console/test_inline_figures.py`,
-`test/native_emtk/test_emtk_shell_console_plots.py`; screenshots under
-`/private/tmp/chisurf-console-plots` and `/private/tmp/chisurf-native-gpu`.
-
-**Console help lives with the Terminal app (2026-10-19).** The Console dock hosts the Terminal
-app; its `?` / *Guide* are `chisurf/plugins/core/terminal/help.md` / `guide.json`, which carry the
-console reference (scope, keys, magics, plots, macros). Docs: `docs/concepts/terminal.md`,
-`docs/guides/110_terminal.md`, `docs/guides/59_console.md`; figures from
-`docs/guides/screenshots/terminal_shot.py`.
-
-**Cells run off the frame (2026-10-19).** The emtk console runs a cell on its worker thread, so the
-window keeps drawing; a *Running…* strip (elapsed time, queued count, *Interrupt*) sits over the
-input; Ctrl+C raises `KeyboardInterrupt` in the cell; a second cell queues. Window calls from a
-cell go through `gui`'s `FrameProxy` to the frame thread; `api` is used directly (its ZMQ client
-serialises calls with its own lock). How: one daemon worker per console; output, displays, `%clear` and the echo
-reach the transcript through an outbox the frame drains in `poll()` (consecutive writes coalesce);
-Ctrl+C uses `PyThreadState_SetAsyncExc`, armed only inside user code by the interpreter's
-`run_guard` context manager (`chisurf/core/console/interpreter.py`; a context manager adds no frame
-to user tracebacks, a wrapper did); interrupt drops the queued cells; window objects (types from
-`emtk`, `chisurf.emtk`, `chisurf.gui`) are wrapped in `FrameProxy`; the submitting frame waits
-`frame_budget` (50 ms) so a quick cell shows in the same frame. Open items: "Where to pick this up".
+`Chinsole` is the only name of the widget. `chisurf.run(...)` runs a command in the
+main window's console.
 
 # Scriptability & tests
 
 Because the [core](/subsystems/core.md) is Qt-free, macros and `csc` run
-headless against `ChiSurfAPI` in `local`, `hybrid`, or `server` mode.
+headless against `ChiSurfAPI` in `local` or `server` mode.
 [PRD-46](/prds/prd-46.md) promotes such scripts to first-class citizens of the
 test pipeline.
 

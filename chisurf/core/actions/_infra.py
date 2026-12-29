@@ -176,19 +176,14 @@ class ActionDispatcher:
         self,
         registry: ActionRegistry,
         history_provider: typing.Callable[[], typing.Any],
-        scheduler: typing.Optional[typing.Callable[..., typing.Any]] = None,
     ):
         self.registry = registry
         self._history_provider = history_provider
-        self._scheduler = scheduler
         self._lock = threading.RLock()
         self._recent_fingerprints: typing.Dict[str, float] = {}
         self._pending_timers: typing.Dict[str, threading.Timer] = {}
         #: The deferred call behind each timer: the keywords of :meth:`execute`.
         self._pending_calls: typing.Dict[str, typing.Dict[str, typing.Any]] = {}
-
-    def set_scheduler(self, scheduler: typing.Optional[typing.Callable[..., typing.Any]]) -> None:
-        self._scheduler = scheduler
 
     @staticmethod
     def _safe_json(value: typing.Any) -> str:
@@ -248,12 +243,6 @@ class ActionDispatcher:
         target_uid: typing.Optional[str],
         fingerprint: str,
     ) -> None:
-        def run() -> None:
-            if self._scheduler is not None:
-                self._scheduler(self._run_pending, fingerprint=fingerprint)
-            else:
-                self._run_pending(fingerprint)
-
         with self._lock:
             self._cancel_pending(fingerprint)
             self._pending_calls[fingerprint] = {
@@ -263,7 +252,7 @@ class ActionDispatcher:
                 "source_uid": source_uid,
                 "target_uid": target_uid,
             }
-            timer = threading.Timer(spec.debounce_ms / 1000.0, run)
+            timer = threading.Timer(spec.debounce_ms / 1000.0, self._run_pending, (fingerprint,))
             self._pending_timers[fingerprint] = timer
             timer.start()
 

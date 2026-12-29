@@ -427,7 +427,7 @@ close_delay_ms=…)` / `finalize(force_auto_close=…)`) and the status-bar task
 migrating a call site is a one-line change. `iterate()` wraps a loop (range from
 `len`, stops on Cancel, closes on exit); `maximum=0` is a busy indicator.
 Cancellation is cooperative in two forms: a GUI-thread loop polls
-`wasCanceled()`, while threaded work (fitting, FRET docking, H2MM, staged
+`cancelled`, while threaded work (fitting, FRET docking, H2MM, staged
 loading) passes `cancel=<callable>` so the stop is *pushed* to the thread — a
 flag it never reads would let the run continue to the end. The modal
 `EnhancedProgressDialog` is now strictly the *backend*: constructing it directly
