@@ -211,10 +211,10 @@ def _files_of(store, table: str, stem: str) -> list[tuple[str, str, np.ndarray |
     """
     from chisurf.core.datastore import column_names
 
-    names = (
-        np.asarray(store["First File"]).astype(str) if "First File" in column_names(store) else []
+    names = np.asarray(
+        store["First File"] if "First File" in column_names(store) else [], dtype=str
     )
-    files = list(dict.fromkeys(names))
+    files = list(dict.fromkeys(names.tolist()))
     if table.endswith(".bur"):
         return [(pathlib.PurePosixPath(table).stem, files[0] if files else "", None)]
     if len(files) > 1:
@@ -260,7 +260,8 @@ def _write_info(
 
     settings = entry["settings"]
     reading = {k: settings[k] for k in (STORED_WINDOWS_KEY, "detectors") if settings.get(k)}
-    written, sources = [], []
+    written: list[pathlib.Path] = []
+    sources: list[dict[str, Any]] = []
     for stem, name, _rows in entry["files"]:
         several = len(entry["files"]) > 1 and name in members
         try:

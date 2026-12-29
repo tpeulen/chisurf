@@ -354,7 +354,7 @@ def _write_container(
             derived_from=source,
             units=units_for(df),
         )
-    return container_for(tttr_path, container_dir)
+    return container_for(tttr_path, None if container_dir is None else pathlib.Path(container_dir))
 
 
 def convert_many(bid_files: Iterable[os.PathLike | str], **options: Any) -> list[pathlib.Path]:

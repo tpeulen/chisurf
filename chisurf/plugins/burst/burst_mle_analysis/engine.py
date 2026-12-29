@@ -1419,13 +1419,13 @@ class MleSession:
         A burst folder is imported first (dropped on the ChiSurf window, or
         :func:`~chisurf.plugins.core.formats.fluorescence.burst_folder_import.import_burst_folder`).
         """
-        paths = [Path(p) for p in paths]
-        refused = [p.name for p in paths if not _is_container(p)]
+        files = [Path(p) for p in paths]
+        refused = [p.name for p in files if not _is_container(p)]
         if refused:
             raise ValueError(
                 f"Not a measurement container (.pto): {', '.join(refused[:3])}. Import a burst folder first."
             )
-        for p in paths:
+        for p in files:
             if p not in self.bur_files:
                 self.bur_files.append(p)
         if not self.bur_files:
