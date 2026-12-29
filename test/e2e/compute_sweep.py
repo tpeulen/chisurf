@@ -24,6 +24,7 @@ import time
 import traceback
 from pathlib import Path
 
+from test.e2e.clipped import clipped
 from test.e2e.usability_rules import (
     REPEATABLE,
     STRICT,
@@ -373,6 +374,12 @@ def compute(harness, plugin_id, result, png_path):
         driver.frame()
         layout(where)
         usability(where)
+        cut = clipped(driver)
+        for text in cut:
+            if text not in seen_layout:
+                seen_layout.add(text)
+                result.setdefault("clipped", []).append(f"{where}: {text[:200]}")
+        driver.frame(2)
         driver.screenshot(path)
         result["shots"].append([where, path.name])
 
