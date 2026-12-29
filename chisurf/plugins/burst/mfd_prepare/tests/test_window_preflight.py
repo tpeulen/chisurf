@@ -120,29 +120,25 @@ def test_a_donor_only_measurement_gives_the_note(donor_only, tmp_path):
     assert len(warnings) == 1 and "One excitation pulse" in warnings[0], warnings
 
 
-def test_the_window_shows_the_warning_and_offers_no_replacement(demo, tmp_path):
-    from chisurf.plugins.burst.mfd_prepare.gui.client import MfdPrepareClient
+def test_the_window_shows_the_warning_and_offers_no_replacement(demo, tmp_path, monkeypatch):
+    from chisurf.plugins.burst.mfd_prepare import api
+    from chisurf.plugins.burst.mfd_prepare.api.models import PrepareResult
     from chisurf.plugins.burst.mfd_prepare.gui.model import MfdPrepareModel
 
     _manifest(tmp_path, WRONG)
     streams = [StreamDef("G|G", [0], [(2048, 4094)]), StreamDef("R|G", [1], [(0, 2047)])]
     warning = window_warnings(_prep(demo, streams, tmp_path))[0]
 
-    class Rpc:
-        def call(self, method, params):
-            return {
-                "ok": True,
-                "result": {
-                    "report": "prepared",
-                    "n_bursts": 3,
-                    "channels": ["G|G"],
-                    "verified_channels": ["G|G"],
-                    "summary": {},
-                    "warnings": [warning],
-                },
-            }
-
-    model = MfdPrepareModel(client=MfdPrepareClient(rpc_client=Rpc()))
+    result = PrepareResult(
+        folder=str(tmp_path),
+        report="prepared",
+        n_bursts=3,
+        channels=["G|G"],
+        verified_channels=["G|G"],
+        warnings=[warning],
+    )
+    monkeypatch.setattr(api, "prepare_folder", lambda _request: result)
+    model = MfdPrepareModel()
     model.folder = str(tmp_path)
     model.prepare()
     assert model.windows_check_text() == warning and not model.windows_check_quiet

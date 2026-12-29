@@ -2,9 +2,8 @@
 
 Everything here is pure computation (numpy + tttrlib + the ChiSurf MaxEnt
 model) with no GUI dependency, so it can be driven from the backend services /
-RPC layer as well as directly from the GUI. The parsing/correlation/fitting
-primitives were lifted verbatim from the old ``helpers.py`` (which now re-exports
-from here) and wrapped with declarative settings and a file-level orchestrator.
+RPC layer as well as directly from the GUI: reading a burst run, correlation, fits,
+their settings, and the correlation of a whole file.
 """
 
 from __future__ import annotations
@@ -21,158 +20,16 @@ from tttrlib import micro_time_mask
 from chisurf.core.models.fcs.maxent import fcs_maxent
 
 # ----------------------------------------------------------------------
-# Parsing helpers for BUR/BST and TTTR files
+# Reading a burst run and its photons
 # ----------------------------------------------------------------------
-
-
-def parse_bst_file(path: pathlib.Path) -> tuple[pathlib.Path | None, list[tuple[int, int]]]:
-    """Return ``(tttr_path, [(start, end), ...])`` for a Burst-ID ``.bst`` file.
-
-    The underlying TTTR file is searched in the ``.bst`` folder and up to three
-    parent folders by stripping the trailing ``.bst`` from the filename.
-    """
-    path = pathlib.Path(path)
-    if not path.exists() or not path.is_file():
-        return None, []
-
-    base_with_ext = path.name[:-4]  # strip '.bst'
-    candidates = [path.parent]
-    try:
-        if path.parent.parent:
-            candidates.append(path.parent.parent)
-        if path.parent.parent.parent:
-            candidates.append(path.parent.parent.parent)
-        if path.parent.parent.parent.parent:
-            candidates.append(path.parent.parent.parent.parent)
-    except Exception:
-        pass
-
-    tttr_path: pathlib.Path | None = None
-    for folder in candidates:
-        cand = folder / base_with_ext
-        if cand.exists() and cand.is_file():
-            tttr_path = cand
-            break
-
-    ranges: list[tuple[int, int]] = []
-    try:
-        with path.open("r", encoding="utf-8", errors="ignore") as fh:
-            for line in fh:
-                line = line.strip()
-                if not line or line.startswith("#") or line.startswith("//"):
-                    continue
-                parts = line.replace(",", " ").split()
-                if len(parts) < 2:
-                    continue
-                try:
-                    s = int(float(parts[0]))
-                    e = int(float(parts[1]))
-                    if e >= s:
-                        ranges.append((s, e))
-                except Exception:
-                    continue
-    except Exception:
-        ranges = []
-
-    return tttr_path, ranges
-
-
-def parse_bur_file(
-    path: pathlib.Path, analysis_root: pathlib.Path
-) -> tuple[pathlib.Path | None, list[tuple[int, int]]]:
-    """Return ``(tttr_path, [(start, end), ...])`` for a BUR file."""
-    path = pathlib.Path(path)
-    if not path.exists() or not path.is_file():
-        return None, []
-
-    try:
-        with path.open("r", encoding="utf-8", errors="ignore") as fh:
-            header = fh.readline().strip()
-            if not header:
-                return None, []
-            cols = [c.strip() for c in header.split("\t") if c.strip()]
-            name_to_idx = {c.lower(): i for i, c in enumerate(cols)}
-
-            def _idx(label: str) -> int | None:
-                return name_to_idx.get(label.lower(), None)
-
-            idx_first_photon = _idx("first photon")
-            idx_last_photon = _idx("last photon")
-            idx_first_file = _idx("first file")
-            if idx_first_photon is None or idx_last_photon is None or idx_first_file is None:
-                return None, []
-
-            ranges: list[tuple[int, int]] = []
-            first_file_name: str | None = None
-
-            for line in fh:
-                line = line.strip()
-                if not line:
-                    continue
-                parts = line.split("\t")
-                max_idx = max(idx_first_photon, idx_last_photon, idx_first_file)
-                if len(parts) <= max_idx:
-                    continue
-                s_txt = parts[idx_first_photon].strip()
-                e_txt = parts[idx_last_photon].strip()
-                f_txt = parts[idx_first_file].strip()
-                if not s_txt or not e_txt:
-                    continue
-                try:
-                    s = int(float(s_txt))
-                    e = int(float(e_txt))
-                except Exception:
-                    continue
-                if s == 0 and e == 0:
-                    continue
-                if e < s:
-                    continue
-                ranges.append((s, e))
-                if first_file_name is None and f_txt:
-                    first_file_name = f_txt
-    except Exception:
-        return None, []
-
-    if not ranges or not first_file_name:
-        return None, []
-
-    tttr_path: pathlib.Path | None = None
-    name_path = pathlib.Path(first_file_name)
-    if name_path.is_absolute() and name_path.exists():
-        tttr_path = name_path
-    else:
-        base = analysis_root.parent if analysis_root is not None else path.parent
-        candidates: list[pathlib.Path] = []
-        try:
-            if base is not None:
-                candidates.append(base)
-                if base.parent is not None:
-                    candidates.append(base.parent)
-                    if base.parent.parent is not None:
-                        candidates.append(base.parent.parent)
-        except Exception:
-            pass
-        if analysis_root is not None:
-            candidates.append(analysis_root)
-        for folder in candidates:
-            try:
-                cand = folder / name_path.name
-            except Exception:
-                continue
-            if cand.exists() and cand.is_file():
-                tttr_path = cand
-                break
-
-    return tttr_path, ranges
 
 
 def parse_burst_container(path: pathlib.Path) -> tuple[pathlib.Path | None, list[tuple[int, int]]]:
     """Return ``(container, [(start, end), ...])`` for a run in a measurement's ``.pto``.
 
-    The container twin of :func:`parse_bur_file`: the photons are in the container itself, so the "TTTR path" is the
-    container. One range per row of the run's burst table, **in row order** -- a row that is not a usable range (no
-    photons, or last before first) keeps its slot as an empty range ``(0, -1)`` instead of being dropped, because the
-    ``Burst Index`` the results are joined on is the row position.
+    The photons are in the container itself. One range per row of the run's burst table, **in row order** -- a row that
+    is not a usable range (no photons, or last before first) keeps its slot as an empty range ``(0, -1)`` instead of
+    being dropped, because the ``Burst Index`` the results are joined on is the row position.
 
     Parameters
     ----------
@@ -232,22 +89,6 @@ def open_tttr(path: pathlib.Path, filetype=None) -> tttrlib.TTTR | None:
     except Exception:
         logging.exception("could not open %s", path)
         return None
-
-
-def parse_channel_list(text: str) -> list[int]:
-    """Parse a comma / semicolon separated channel list into ints."""
-    vals: list[int] = []
-    if not text:
-        return vals
-    for part in str(text).replace(";", ",").split(","):
-        part = part.strip()
-        if not part:
-            continue
-        try:
-            vals.append(int(part))
-        except Exception:
-            continue
-    return vals
 
 
 # ----------------------------------------------------------------------

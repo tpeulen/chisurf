@@ -2,8 +2,7 @@
 
 ``make_demo(folder)`` writes one container (``burst_fcs_demo.pto``): the photon stream (a Becker & Hickl SPC-130
 file, embedded) with one burst-search run, so the tool, its guide and its tests have something to correlate without
-the user's own files. The tool reads containers; the legacy ``.bst``/``.bur`` layouts are reached only through the
-legacy import/export plugins, so the demo is what a real input looks like. The photons are drawn from a seeded
+the user's own files. The photons are drawn from a seeded
 generator: eight bursts, each an inhomogeneous Poisson process whose rate has a Gaussian envelope (a molecule
 crossing the focus, 1 ms wide) on a weak background, split at random between two detectors with a 4 ns fluorescence
 decay. Nothing here is a measurement.

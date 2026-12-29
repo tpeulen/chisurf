@@ -1,19 +1,8 @@
 """Burst-wise diffusion times, written into the measurement's container.
 
-The legacy `td4` companion has the defect the companion contract exists to
-prevent, in its own writer: the row grid is built from
-``df['Burst Index'].unique()`` — the bursts the correlator produced a result
-for — while the companion is merged onto the burst table **by position**. A
-burst the correlator skipped (too few photons, a pair with no counts) is
-therefore not a blank row but a *missing* one, and every burst after it is
-merged against the wrong burst's diffusion time. The misalignment is silent:
-the file has the right shape, the columns have the right names, and only the
-values are attributed to the wrong bursts.
-
-Here the burst number is a declared key rather than a row position, so a burst
-without a result is simply absent and says so. A correlation pair stays a
-column, which the legacy writer had right — one column per pair, one row per
-burst.
+The burst number is a declared key, not a row position: a burst without a result
+(too few photons, a pair with no counts) is absent, and the bursts after it keep
+their diffusion times. A correlation pair is a column, a burst a row.
 """
 
 from __future__ import annotations
@@ -113,9 +102,7 @@ def write_fcs_container(
         row_grain="burst",
         parameters=parameters,
         derived_from=derived_from,
-        # The join the legacy format did by counting. Declaring it is the whole
-        # difference: a burst the correlator skipped is an absent row rather
-        # than a one-row shift in everything after it.
+        # A burst the correlator skipped is an absent row, not a shift of the rows after it.
         source_row_column="Burst Index",
         target_row_column="Burst Index",
         units=_units_for(column_names(table)),
@@ -142,7 +129,7 @@ def write_fcs_results_container(rows, burst_counts, *, parameters=None, cancel_c
     Returns
     -------
     list of pathlib.Path
-        Published containers. The legacy ``td4`` companion is made on request by
+        Published containers. The ``td4`` table of a burst folder is written by
         :func:`~chisurf.plugins.core.formats.fluorescence.burst_folder_export.export_burst_folder`.
     """
     import hashlib

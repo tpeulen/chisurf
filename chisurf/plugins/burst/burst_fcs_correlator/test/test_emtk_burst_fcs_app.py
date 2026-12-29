@@ -1,6 +1,6 @@
 """The emtk burst-wise FCS correlator: its curves, settings, layout, tooltips and isolation.
 
-The app's curves are compared with the backend call ``BurstFcsClient.correlate_file`` and with tttrlib's correlator
+The app's curves are compared with the backend call ``burst_fcs.correlate_file`` and with tttrlib's correlator
 called directly, on the deterministic demonstration data of ``demo.py``.
 """
 
@@ -16,9 +16,9 @@ import numpy as np
 import pytest
 
 from chisurf.plugins.burst.burst_fcs_correlator import demo
+from chisurf.plugins.burst.burst_fcs_correlator.backend.services import correlate_file_handler
 from chisurf.plugins.burst.burst_fcs_correlator.core import algorithms as core
 from chisurf.plugins.burst.burst_fcs_correlator.gui.app import SPEC, create_app
-from chisurf.plugins.burst.burst_fcs_correlator.gui.client import BurstFcsClient
 from chisurf.plugins.burst.burst_fcs_correlator.gui.view_model import _BurstFcsModel
 from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 
@@ -104,7 +104,7 @@ def test_the_curves_equal_the_backend_call(drv, data):
     c = run(drv, data)
     raw, ranges = c.resolve_files()[0]
     settings = c._model.to_settings()
-    backend = BurstFcsClient().correlate_file(
+    backend = correlate_file_handler(
         str(raw), ranges, [dict(p, micro_a=[], micro_b=[]) for p in PAIRS], settings.to_dict()
     )["result"]["curves"]
     assert len(c._curves) == len(backend) == len(ranges) * len(PAIRS)

@@ -275,8 +275,7 @@ class BurstFcsController(RunPickerMixin):
                     )
                 continue
             if path.is_dir():
-                # Folders hold containers; the legacy .bur/.bst layouts are
-                # reached through the legacy import/export plugins, never here.
+                # The containers of a folder; a burst folder comes in through the formats tool.
                 candidates.extend(sorted(path.glob("*.pto")))
             else:
                 candidates.append(path)
