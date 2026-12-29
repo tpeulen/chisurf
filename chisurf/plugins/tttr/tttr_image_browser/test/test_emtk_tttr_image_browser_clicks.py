@@ -527,7 +527,7 @@ def test_select_all_selects_every_row_and_multiple_selection_toggles_rows(app, d
         "Leica_SP8.ptu",
         "corrupt.ptu",
     ]
-    assert "2 image(s) in imgs, 2 selected" in strings(drv)
+    assert "2 image(s) in imgs, 2 selected" in " ".join(strings(drv))  # it wraps where it must
     drv.click_text("corrupt.ptu")  # toggled off
     drv.settle()
     assert [pathlib.Path(p).name for p in app.model.selected_files] == ["Leica_SP8.ptu"]
