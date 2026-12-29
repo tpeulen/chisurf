@@ -8,7 +8,7 @@ A movie (TIFF stack) with separate bright particles. [Load example](chisurf:exam
 
 ## Steps
 
-1. Pick the movie.
+1. Click the row of the movie in the table at the top.
 2. Choose the [Detector](chisurf:tool/img_tracking#method) and its threshold.
 3. Set the [Max step](chisurf:tool/img_tracking#max_distance) (pixels) between two frames.
 4. Enter pixel size (µm) and frame interval (s).
@@ -131,7 +131,7 @@ directly.
 * **Gap closing asserts that nothing else could have been there.** Keep
   `Max gap` small and check what changing it does to `D`.
 * A **drifting sample** looks like directed motion. Correct drift first
-  (Spectroscopy › Imaging › Drift Correction) — this tool cannot tell the two apart.
+  (**Spectroscopy → Imaging → Drift Correction**) — this tool cannot tell the two apart.
 
 ## Learn more
 

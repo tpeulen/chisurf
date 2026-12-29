@@ -49,6 +49,10 @@ afterwards.
    **Sub-pixel refinement**.
 5. Press **Measure**. Choosing a file measures it at once; press **Measure** again after changing the reference, the channel or the estimator.
 
+**Load example** is a stack of 6 frames that moves 2 pixels down and 1 pixel
+to the left from frame to frame. The status line must read *Max drift 11.2 px
+over 6 frames.*
+
 ```{figure} figures/drift_workspace.png
 :name: fig-drift-workspace
 :width: 100%
