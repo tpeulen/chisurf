@@ -66,6 +66,9 @@ class ShellSession:
         The server's events, drained by the shell once per frame.
     server : ChiSurfServer or None
         The in-process server (``None`` for a session attached to another process).
+    tools : FittingClient or None
+        The connection of the tools that work on the session's fits from the frame loop (Global
+        View, the pages of a fit window), which they ask for with ``get_fitting_client``.
     """
 
     api: Any
@@ -73,6 +76,7 @@ class ShellSession:
     server: Any = None
     client: Any = None
     thread: threading.Thread | None = None
+    tools: Any = None
     _published: bool = field(default=False, repr=False)
 
     def experiments(self) -> dict[str, Any]:
@@ -131,8 +135,19 @@ class ShellSession:
                 return fit
         return None
 
+    def drain(self) -> None:
+        """Hand the events that arrived to the shell and to the tools (once per frame)."""
+        self.events.drain()
+        if self.tools is not None:
+            self.tools.drain()
+
     def close(self) -> None:
         """Stop listening, disconnect and stop the in-process server."""
+        if self.tools is not None:
+            from chisurf.core.api.fitting_client import withdraw_fitting_client
+
+            withdraw_fitting_client(self.tools)
+            self.tools = None
         try:
             self.events.stop()
         except Exception:  # noqa: BLE001 - closing must reach the server too
@@ -274,6 +289,7 @@ def stage_connect(context: Any) -> None:
     import chisurf
     from chisurf.core.api import ChiSurfAPI
     from chisurf.core.api._client import ChisurfClient
+    from chisurf.core.api.fitting_client import install_fitting_client
     from chisurf.core.server_events import ServerEventSubscriber
 
     options = context.metadata
@@ -288,6 +304,13 @@ def stage_connect(context: Any) -> None:
     session = ShellSession(
         api=api, events=events, server=server, client=client, thread=options["thread"]
     )
+    # The tools call from the frame loop while the shell's own client works in its worker
+    # thread; a socket belongs to one thread, so they get a connection of their own.
+    tools = ChisurfClient(
+        cmd_port=cmd_port, pub_port=pub_port, host=host, timeout_ms=CALL_TIMEOUT_MS
+    )
+    tools.connect()
+    session.tools = install_fitting_client(tools)
     # A fit's own update publishes ``fit.updated`` on the embedded server's bus
     # (``chisurf.server.startup.get_shared_event_bus``); that bus is this server's.
     if getattr(chisurf, "__chisurf_rpc_server__", None) is None:

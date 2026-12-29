@@ -74,6 +74,19 @@ def install_fitting_client(client: ChisurfClient | None = None) -> FittingClient
     return _FITTING_CLIENT
 
 
+def withdraw_fitting_client(adapter: FittingClient) -> None:
+    """Disconnect *adapter* and forget it, unless another one was installed since."""
+    global _FITTING_CLIENT
+    if _FITTING_CLIENT is adapter:
+        _FITTING_CLIENT = None
+    client, adapter._client = adapter._client, None
+    if client is not None:
+        try:
+            client.close()
+        except Exception:  # noqa: BLE001 - the session ends either way
+            pass
+
+
 def get_fitting_client() -> FittingClient | None:
     """Return the global :class:`FittingClient` or ``None``.
 

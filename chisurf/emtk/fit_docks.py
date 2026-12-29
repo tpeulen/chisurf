@@ -1245,7 +1245,7 @@ class DataDocks:
         if self._fetch_jobs:
             self._poll_fetch_jobs()
         if self.session is not None:
-            self.session.events.drain()
+            self.session.drain()
         if self._dirty and self.session is not None and self.job is None:
             self._sync()
         self._poll_sampling()
