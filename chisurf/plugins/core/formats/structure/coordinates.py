@@ -336,7 +336,7 @@ def fetch_pdb_string(pdb_id: str) -> str:
     :param get_binary: If get_binary is True a binary string is returned.
     :return:
     """
-    url = f"http://www.rcsb.org/pdb/files/{pdb_id[:4]}.pdb"
+    url = f"https://files.rcsb.org/download/{pdb_id[:4].lower()}.pdb"
     binary = urllib.request.urlopen(url).read()
     return binary.decode("utf-8")
 

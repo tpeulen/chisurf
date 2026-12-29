@@ -278,7 +278,7 @@ class Pda2cFretNuisance(FittingParameterGroup):
         """
         return [self._alpha, self._alpha_A, self._gamma, self._delta]
 
-    # --- Derived legacy-style crosstalk parameters (read-only) -----------
+    # --- Derived crosstalk parameters (read-only) ------------------------
 
     @property
     def alpha(self) -> float:
@@ -362,9 +362,6 @@ class Pda2cFretNuisance(FittingParameterGroup):
             # direct acceptor excitation relative to donor excitation
             "delta": ratio(float(self.ExAG), float(self.ExDG)),
         }
-
-    def update_correction_factors(self) -> None:
-        """Nothing to do: the factors are computed when read. Kept for scripts that call it."""
 
     def apply_lightpath_matrices(
         self,
@@ -489,9 +486,7 @@ class Pda2cFretNuisance(FittingParameterGroup):
             description="Detection efficiency of R|G.",
         )
         # Absolute excitation probabilities (e.g. extinction coefficients at
-        # the donor excitation wavelength). By default they are zero so that
-        # legacy alpha/gamma-based behaviour is preserved until explicitly
-        # configured by the user.
+        # the donor excitation wavelength). By default only the donor is excited.
         self._ExDG = FittingParameter(
             value=1.0,
             name="ExDG",
@@ -504,9 +499,7 @@ class Pda2cFretNuisance(FittingParameterGroup):
             fixed=True,
             description="Direct excitation probability of the acceptor at the donor excitation wavelength.",
         )
-        # Full emission / detection crosstalk matrix elements. These default
-        # to zero so that existing projects using alpha/gamma are unaffected
-        # unless the user explicitly supplies matrix entries.
+        # Full emission / detection crosstalk matrix elements; no crosstalk by default.
         self._cGD = FittingParameter(
             value=1.0,
             name="cGD",

@@ -325,8 +325,8 @@ over; a run without its own `potentials` uses only the labelling potential.
 - **`n_out`**  
   A frame is written every `n_out` accepted moves.
 
-- **`pdbOut`**  
-  Number of frames after which the run stops.
+- **`n_written`**  
+  Number of frames after which the run stops; 500 when the file does not name it.
 
 - **`pChi`, `pOmega`, `pPhi`, `pPsi`**  
   Probabilities for proposing moves in different torsion angles (χ, Ω, φ, ψ).

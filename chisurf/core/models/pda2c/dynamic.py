@@ -75,12 +75,12 @@ from chisurf.core.math.functions.distributions import normal_distribution
 from chisurf.core.math.special import i0e, i1e
 from chisurf.core.models.model import ModelCurve
 from chisurf.core.models.pda2c.common import (
+    Pda2cFitSettings,
     Pda2cModelMixin,
     green_probability_from_efficiency,
     mask_zero_photon_bins,
     pda_1d_residuals_from_s1s2,
     pda_observation_time,
-    resolve_fit_settings,
 )
 from chisurf.core.models.pda2c.nusiance import Pda2cFretNuisance
 
@@ -277,7 +277,7 @@ class Pda2cDynamicTwoStateModel(Pda2cModelMixin, ModelCurve):
         self.pda = tttrlib.Pda(**kw_pda)
         # Which 1D projection of the S1S2 matrix the fit runs on, how it is
         # binned, and under which counting statistic (see Pda2cFitSettings).
-        self.fit_settings = resolve_fit_settings(None, None)
+        self.fit_settings = Pda2cFitSettings()
         self.residual_mode = "1D"
 
     def get_state(self) -> dict:

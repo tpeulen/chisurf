@@ -959,8 +959,8 @@ class Pda2cReader(ExperimentReader):
                 t = self.gate_two_colours(t)
 
             # Determine the list of (minimum_number_of_photons, minimum_time_window_length)
-            # configurations to run. If no explicit list was provided, fall back to the
-            # single reader-level thresholds for backward compatibility.
+            # configurations to run. If no explicit list was provided, the single
+            # reader-level thresholds apply.
             configs = []
             tw_cfgs = getattr(self, "tw_configs", None)
             if tw_cfgs:

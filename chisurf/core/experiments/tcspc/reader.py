@@ -150,7 +150,6 @@ class TCSPCReader(ExperimentReader):
         dt: typing.Optional[float] = None,
         rep_rate: typing.Optional[float] = None,
         is_vv_vh: bool = False,
-        mode: str = "vm",
         g_factor: typing.Optional[float] = None,
         l1: typing.Optional[float] = None,
         l2: typing.Optional[float] = None,
@@ -186,8 +185,6 @@ class TCSPCReader(ExperimentReader):
             Repetition rate in MHz
         is_vv_vh : bool, optional
             Whether the file is in VV/VH format
-        mode : str, optional
-            Polarization mode. Use 'vv/vh' for stacked VV,VH decay files
         g_factor : float, optional
             G-factor for anisotropy calculations
         l1 : float, optional
@@ -201,7 +198,7 @@ class TCSPCReader(ExperimentReader):
         skiprows : int, optional
             Number of rows to skip at the beginning of the file
         polarization : str, optional
-            Polarization mode (alias for mode parameter)
+            Polarization mode. Use 'vv/vh' for stacked VV,VH decay files
         use_header : bool, optional
             Whether to use the header in the file
         fit_area : float, optional
@@ -254,14 +251,13 @@ class TCSPCReader(ExperimentReader):
             fit_start_fraction = chisurf.core.settings.tcspc["fit_start_fraction"]
         self.dt = dt
         self.excitation_repetition_rate = rep_rate
-        # ``dt_scaled`` mirrors the legacy "dt[ns]" checkbox: when True the
+        # ``dt_scaled`` mirrors the "dt[ns]" checkbox: when True the
         # per-channel ``dt`` is multiplied by the y-rebin factor at read time.
         # Setting ``is_vv_vh`` updates ``use_header``/``dt_scaled`` (see setter),
         # so initialise the backing field before the explicit ``use_header``.
         self.dt_scaled = bool(is_vv_vh)
         self._is_vv_vh = bool(is_vv_vh)
-        # Use mode parameter, but allow polarization as alias for backward compatibility
-        self.polarization = mode if mode != "vm" else polarization
+        self.polarization = polarization
         self.g_factor = self._safe_float(g_factor, calibration_defaults["g_factor"])
         self.l1 = self._safe_float(l1, calibration_defaults["l1"])
         self.l2 = self._safe_float(l2, calibration_defaults["l2"])
@@ -318,7 +314,7 @@ class TCSPCReader(ExperimentReader):
     def is_vv_vh(self) -> bool:
         """Whether the file is a stacked VV/VH decay file.
 
-        Toggling this mirrors the legacy UI coupling: a VV/VH file has no header
+        Toggling this couples the settings: a VV/VH file has no header
         row (``use_header = False``) and uses the rebin-scaled ``dt``.
         """
         return self._is_vv_vh

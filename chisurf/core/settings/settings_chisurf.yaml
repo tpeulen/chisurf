@@ -210,7 +210,6 @@ mc_settings:
   pOmega: 0
   pPhi: 0.7
   pPsi: 0.3
-  pdbOut: 500
   scale: 0.0025
 mmfdb:
   fitting_timeout_ms: 5000  # max ms to wait for a fit.run RPC response; raise for slow models

@@ -131,7 +131,7 @@ POTENTIAL_SPECS: dict[str, dict] = {
 #: Term parameters the runner needs as integers, whatever the editor stored.
 _INT_SETTINGS = ("centroid_number", "n_sphere_point")
 
-#: Aliases accepted when restoring a project written by an older version.
+#: The names a saved project calls the energy terms by -> their key.
 _POTENTIAL_ALIASES = {
     "default": "default",
     "clash potential": "default",
@@ -887,7 +887,7 @@ class ProteinMCModel(Model):
         settings = {
             "n_iter": int(self.n_iter),
             "n_out": int(self.n_out),
-            "pdbOut": int(self.n_written),
+            "n_written": int(self.n_written),
             "scale": float(self.scale),
             "kt": float(self.kt),
             "n_runs": max(1, int(self.n_runs)),
@@ -1038,7 +1038,6 @@ class ProteinMCModel(Model):
                 "n_iter": int(self.n_iter),
                 "n_out": int(self.n_out),
                 "n_written": int(self.n_written),
-                "pdbOut": int(self.n_written),
                 "scale": float(self.scale),
                 "kt": float(self.kt),
                 "labeling_weight": float(self.labeling_weight),
@@ -1116,8 +1115,7 @@ class ProteinMCModel(Model):
         ----------
         potentials : object
             The ``"potentials"`` entry of a saved project. Term names are matched
-            case-insensitively through :data:`_POTENTIAL_ALIASES`, because they
-            have been spelled several ways across versions.
+            case-insensitively through :data:`_POTENTIAL_ALIASES`.
         """
         if not isinstance(potentials, (list, tuple)):
             return

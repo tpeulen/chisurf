@@ -50,8 +50,7 @@ def _bff():
         build = getattr(bff, "get_build", lambda: "?")()
         raise RmfWriterError(
             f"this IMP.bff (build {build!r}) has no RmfStructureWriter. "
-            "Either it predates the class and needs rebuilding, or it was "
-            "built without RMF -- the pip wheel is, because RMF pulls "
+            "It was built without RMF -- the pip wheel is, because RMF pulls "
             "Boost.Iostreams and through it all of ICU; the conda packages "
             "carry it."
         )
@@ -337,7 +336,7 @@ def rmf_unavailable_reason() -> str | None:
     return None
 
 
-#: Backwards-compatible alias for existing ProteinMC imports.
+#: The name the ProteinMC tool imports the writer by.
 ProteinMCRmfWriter = StructureRmfWriter
 
 

@@ -66,7 +66,7 @@ class SDTReader(TCSPCReader):
 
     @property
     def file_info(self) -> str:
-        """Return the decoded identification fields shown by the legacy reader."""
+        """Return the decoded identification fields the reader shows."""
         if self._sdt is None:
             return tr("No SDT file loaded.")
         return "\n".join(
