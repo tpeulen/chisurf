@@ -43,7 +43,7 @@ Integration surfaces:
   - `globalview.parameters.link` - Link parameters by name
   - `globalview.parameters.unlink` - Unlink a parameter
 
-The GUI is an adapter over `GlobalViewClient`; graph behavior belongs in `api/` and JSON/RPC adaptation belongs in `backend/services.py`.
+Graph behavior belongs in `api/` and JSON/RPC adaptation belongs in `backend/services.py`.
 
 ## Requirements
 
