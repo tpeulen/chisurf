@@ -43,6 +43,10 @@ def test_sampling_directory_structure(tmp_path):
             self.name = "TestFit"
             self.n_free = 2
             self.meta_data = {}
+            self.notified = 0
+
+        def _notify_update(self):
+            self.notified += 1
 
     fit = MockFit()
 

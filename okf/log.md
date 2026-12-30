@@ -8,6 +8,8 @@
   simulators, VV/VH pairs and the acceptor decay follow ([theory](references/tcspc-lifetime-theory.md)). Tests:
   where a curve was recorded with the old rule, the test writes the old rule out, gets the recording, and then
   expects the integral; so a recording stays useful after a change of rule.
+- **The end of a sampling run is announced** (`fit.updated`, from `sample_fit`): an open *Chain diagnostics* page said
+  "no chain stored" until something else refreshed the window. The tests had only checked the status line and the files.
 - **Tests point MMFDB at a scratch database with `MMFDB_DATABASE_PATH`,** never by replacing
   `mmfdb.store.database_resolver.resolve_database_path`: a module first imported during such a test keeps the
   replacement for good, and a later test of the same process finds a database that is gone.

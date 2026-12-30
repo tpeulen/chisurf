@@ -3343,6 +3343,8 @@ def sample_fit(
     # restore initial parameter values
     sample_model.parameter_values = pv
     sample_model.update()
+    # Open windows show the draws (Chain diagnostics, Info) without being asked.
+    fit._notify_update()
     return diagnostics
 
 

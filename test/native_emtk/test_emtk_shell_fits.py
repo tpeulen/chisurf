@@ -438,6 +438,37 @@ def test_the_fit_controllers_actions_go_through_the_api(shell, settings_sandbox,
     assert any(tmp_path.iterdir()), "the chains went to the folder"
 
 
+def test_the_open_chain_diagnostics_page_shows_a_sampling_run_when_it_ends(
+    shell, settings_sandbox, tmp_path
+):
+    """The page is in view before the run: nothing but the end of the run may tell it to look."""
+    from chisurf.core import settings
+    from chisurf.core.experiments.fcs.demo import DEMO, make_demo
+
+    driver = Driver(shell, size=(1500, 1100))
+    data = shell.data
+    driver.frame(2)
+    _load(driver, shell, make_demo(), DEMO["experiment"], DEMO["reader"])
+    uid = _add_fit(driver, shell)
+    data.session.api.run_fit(fit_uid=uid)
+    window = data.windows[uid]
+    index = window.names.index("Chain diagnostics")
+    window.surface.set_current(index)
+    driver.frame(3)
+    page = window.plots[index]
+    assert page.state == "none"
+
+    sampling = settings.cs_settings["optimization"].setdefault("sampling", {})
+    sampling.update(steps=200, n_runs=3)
+    assert data.start_sampling(str(tmp_path))
+    _settle(driver, lambda: _idle(shell) and data.sampling_job, "the sampling job")
+    _settle(driver, lambda: not data.sampling_job, "the sampling verdict", timeout=100.0)
+    driver.frame(3)
+    assert page.state == "ok"
+    assert page.parameters and page.ess_traces and (page.rank_traces or page.rank_heat)
+    driver.screenshot(SHOTS / "emtk_shell_chain_diagnostics.png")
+
+
 def test_a_global_fit_is_made_and_run_in_the_emtk_session(shell):
     """The session holds the Global Dataset; a global fit takes the local fits and runs (Local first)."""
     from chisurf.core.experiments.fcs.demo import DEMO, make_demo
