@@ -61,6 +61,12 @@ def _normalize_tag_to_pep440(tag):
 def _compute_version():
     repo_root = pathlib.Path(__file__).resolve().parent.parent
 
+    # The pipeline of a tag builds that version, also when a build step has changed a file.
+    if os.environ.get("GITHUB_REF_TYPE") == "tag":
+        tagged = _normalize_tag_to_pep440(os.environ.get("GITHUB_REF_NAME"))
+        if tagged:
+            return tagged
+
     desc = _run_git(["describe", "--tags", "--long", "--match", "v[0-9]*", "--dirty"], cwd=repo_root)
     if desc:
         dirty = desc.endswith("-dirty")
