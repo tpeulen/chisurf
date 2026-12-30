@@ -577,7 +577,7 @@
     "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "8808d4cf8dcb33343609c7cd21e221d8870442cd87a89a8b8a546427ca8e05d2",
+    "sha256": "8447ef2a00f2c00e2bf992568df7c634dabb6045eb02bfe86e16486b79dd7fe2",
     "status": "ai-reviewed"
   },
   "62_maxent_decay.md": {

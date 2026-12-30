@@ -61,7 +61,8 @@ Set **Model** to **WIC (Cone)** and enter your measured anisotropies.
 :align: center
 
 The calculator with a deliberately restricted pair ($r_{D\infty} = 0.15$,
-$r_{A\infty} = 0.20$). Mean $\kappa^2$ is still 0.67 — but **SD R_DA/R_app** in
+$r_{A\infty} = 0.20$). Mean $\kappa^2$ is still close to $2/3$ (0.66 here; the tool draws random
+samples, so the last digits change from run to run) — but **SD R_DA/R_app** in
 the **Orientation statistics** table is 0.08, so the distance carries an 8%
 systematic range. The plot shows why: the distribution is broad, not the sharp
 spike a mobile pair gives.

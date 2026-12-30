@@ -898,8 +898,8 @@ guides/figures/kappa2_models.png:
     (0.15, 0.20), with r_0 = 0.38 and seed 20260806. The cone model samples orientations, so the seed
     is what makes the figure reproducible.
 guides/figures/kappa2_tool.png:
-  caption: The kappa-squared calculator with a restricted dye pair -- mean kappa-squared still 0.67,
-    but a 16% systematic range on the distance.
+  caption: The kappa-squared calculator with a restricted dye pair -- mean kappa-squared still
+    close to 2/3, but an 8% systematic range on the distance.
   kind: screenshot
   origin: docs/guides/make_screenshots.py::_grab_kappa2_tool
   pages:
