@@ -333,9 +333,7 @@ def test_the_checksums_name_one_wheel_of_each_library_for_the_page():
 
 def test_no_workflow_has_an_empty_entry():
     """GitHub refuses the whole file for a job or a step with a key and no value."""
-    import yaml
-
-    folder = Path(__file__).parents[1] / ".github" / "workflows"
+    folder = WORKFLOWS
     empty = []
     for path in sorted(folder.glob("*.yml")):
         for name, job in yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"].items():
