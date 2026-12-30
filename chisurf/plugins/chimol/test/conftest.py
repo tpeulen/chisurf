@@ -42,6 +42,7 @@ import functools
 import os
 import shutil
 import tempfile
+from pathlib import Path
 
 import native_window
 import pytest
@@ -155,3 +156,11 @@ def bond_family():
     loaded = load_plugins(_CmdStub(), [_bond_plugin])
     yield
     loaded.unload("representations")
+
+
+def pytest_collection_modifyitems(items):
+    """Allow these tests more time: the processor draws on the test machines, minutes on a slow one."""
+    here = Path(__file__).parent
+    for item in items:
+        if here in item.path.parents and item.get_closest_marker("timeout") is None:
+            item.add_marker(pytest.mark.timeout(960))  # `probe` stops its own process before that

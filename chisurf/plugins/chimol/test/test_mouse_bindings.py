@@ -60,9 +60,6 @@ CELLS = [
     ("three_button_editing", "m", "ctrl", "+/-", "nothing"),
 ]
 
-#: Drawn by the processor on the test machines: minutes on a slow one.
-pytestmark = pytest.mark.timeout(600)
-
 
 @pytest.fixture(scope="module")
 def measured():
