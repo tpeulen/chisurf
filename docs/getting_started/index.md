@@ -137,14 +137,13 @@ for, and the same colour marks that kind everywhere: the panel's tab (strong
 while it is in front, muted behind, with a line of the full colour), the stripe
 under its tab strip, its group caption and underline in the ribbon, the bar
 beside its tool in the **Tools** tree, and — tinted — the headers, tabs and
-buttons of the tool inside it. Core chrome (the **Tools** tree, *Start*) stays a
-quiet grey.
+buttons of the tool inside it. Only the empty **Workspace** and *Start* stay grey.
 
 ```{figure} ../images/native_window_task_colors.png
 :alt: The main window with Lazy Lifetime Analysis, Hidden Markov model, Image Tools, Documentation and Batch Analysis open; Batch Analysis, a wizard, in front in orange.
 
 Batch Analysis, a wizard (orange), in front; behind it a decay tool (red), Hidden Markov model
-(olive), Image Tools (green) and Documentation (blue). On the left, **Read data** is slate blue,
+(olive), Image Tools (green) and Documentation (blue). On the left, **Tools** is gold, **Read data** blue,
 **Datasets** sea green, **Analysis** teal (fitting) and **Plot settings** plum; **Log** and
 **Console** are indigo.
 ```
@@ -160,7 +159,8 @@ Batch Analysis, a wizard (orange), in front; behind it a decay tool (red), Hidde
 | olive | Kinetics | *Spectroscopy → Kinetics* (Hidden Markov model) |
 | brown | Structure | *Structure* (ChiMOL, FRET docking, QuEst, HydroPro, trajectory tools) |
 | teal | Fitting | Analysis, fit windows |
-| slate blue | Read data | the **Read data** dock |
+| gold | List of tools | the **Tools** dock |
+| dark blue | Read data | the **Read data** dock |
 | sea green | Datasets | the **Datasets** dock |
 | plum | Plot settings | the **Plot settings** dock |
 | steel blue | Tools | *Tools* (photon data, calculators, views, system) |

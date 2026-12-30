@@ -75,7 +75,9 @@ def test_the_shells_own_docks_have_their_category():
     assert tc.dock_category("fit.3", {}) == "fitting"
     assert tc.dock_category("console", {}) == "console"
     assert tc.dock_category("log", {}) == "console"
-    assert tc.dock_category("tools", {}) is None
+    assert tc.dock_category("tools", {}) == "tool_list"
+    assert tc.dock_category("start", {}) is None
+    assert tc.dock_category("plugin.hmm#2", {"hmm": "kinetics"}) == "kinetics"
     assert tc.dock_category("plugin.batch_analysis", {"batch_analysis": "wizards"}) == "wizards"
 
 

@@ -248,11 +248,9 @@ class FretApp(ImApp):
             self.child.wheel(*self._child_xy(x, y), steps, modifiers)
 
     def key(self, key, text="", modifiers=0):
-        return (
-            self.child.key(key, text, modifiers)
-            if self.child
-            else super().key(key, text, modifiers)
-        )
+        if self.child and not (self.help_window.open or self.tour.active):
+            return self.child.key(key, text, modifiers)
+        return super().key(key, text, modifiers)
 
     def key_release(self, key, text="", modifiers=0):
         handler = getattr(self.child, "key_release", None)

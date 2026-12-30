@@ -65,6 +65,7 @@ class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
         self.view_ndx = False
         self._painter = None
         self._ndx_box = (0.0, 0.0, 1000.0, 700.0)
+        self._ndx_keys = True  # the keys go to ndX until something beside it is pressed
         self.editor = None
         self._editor_busy = False
         self.planes: dict[str, Any] = {}
@@ -245,7 +246,9 @@ class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
 
     def pointer_press(self, x, y, button, modifiers=0, clicks=1):
         super().pointer_press(x, y, button, modifiers, clicks)
-        if self.view_ndx and self.ndx is not None and y >= self._ndx_box[1]:
+        bx, by, bw, bh = self._ndx_box
+        self._ndx_keys = bx <= x < bx + bw and by <= y < by + bh
+        if self.view_ndx and self.ndx is not None and self._ndx_keys:
             self.ndx.pointer_press(
                 x - self._ndx_box[0], y - self._ndx_box[1], button, modifiers, clicks
             )
@@ -266,7 +269,7 @@ class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
             self.ndx.wheel(x - self._ndx_box[0], y - self._ndx_box[1], steps, modifiers)
 
     def key(self, key, text="", modifiers=0):
-        if self.view_ndx and self.ndx is not None:
+        if self.view_ndx and self.ndx is not None and self._ndx_keys:
             return self.ndx.key(key, text, modifiers)
         return super().key(key, text, modifiers)
 

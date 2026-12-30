@@ -8,6 +8,12 @@
   simulators, VV/VH pairs and the acceptor decay follow ([theory](references/tcspc-lifetime-theory.md)). Tests:
   where a curve was recorded with the old rule, the test writes the old rule out, gets the recording, and then
   expects the integral; so a recording stays useful after a change of rule.
+- **An open dialog has the keyboard** (`EmtkShellApp._keyboard_child`): *Settings…* of a fit took the pointer but the
+  docked program behind it (ndX, the console) got every key, so *Steps* could not be typed. One rule now serves
+  keys, releases, composition, caret and scrolling. The pixel tools with ndX shown and the FRET window's help had the
+  same fault. Test: `test/native_emtk/test_emtk_shell_dialog_keys.py`.
+- **The zones are coloured in the new themes** (owner: the colours helped): emtk's `accent_tint` was 0 in *Dark* and
+  *Light*. Tools has a colour of its own (gold), *Read data* is a clearer blue, a second window of a tool keeps its colour.
 - **The end of a sampling run is announced** (`fit.updated`, from `sample_fit`): an open *Chain diagnostics* page said
   "no chain stored" until something else refreshed the window. The tests had only checked the status line and the files.
 - **Tests point MMFDB at a scratch database with `MMFDB_DATABASE_PATH`,** never by replacing

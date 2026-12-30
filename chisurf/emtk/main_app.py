@@ -2588,7 +2588,7 @@ class EmtkShellApp(ImApp):
 
     def _plugin_at(self, x: float, y: float) -> str | None:
         """The child whose drawn content is on top at (x, y): floating windows front to back, then docked tabs."""
-        if self._menu_open or self.data.modal_open or self.project.modal or self._drop_modal():
+        if self._menu_open or self._dialog_open():
             return None
         if self.pointer is not None and self.pointer.covers(x, y):
             return None
@@ -2689,7 +2689,7 @@ class EmtkShellApp(ImApp):
                 overlays.dismiss(getattr(child, "storage", None))
         if target is not None:
             self._focus = target
-        elif not self._menu_open:
+        elif not self._menu_open and not self._dialog_open():  # which gives the keys back after
             self._focus = None
         super().pointer_press(x, y, button, modifiers, clicks)
         if self._busy_overlay_took(target, x, y):
@@ -2743,8 +2743,23 @@ class EmtkShellApp(ImApp):
         else:
             super().wheel(x, y, steps, modifiers)
 
+    def _dialog_open(self) -> bool:
+        """Whether a dialog of the shell takes the pointer and the keyboard from every child."""
+        return bool(self.data.modal_open or self.project.modal or self._drop_modal())
+
+    def _keyboard_child(self):
+        """``(child, origin)`` of the child that has the keys; ``(None, (0, 0))`` when the shell has them.
+
+        That is the child pressed last, else the one in the focused dock. An open dialog keeps
+        the keys: the program behind it must not get what is typed into its fields.
+        """
+        if self._dialog_open():
+            return None, (0.0, 0.0)
+        focused = self.docks.focused
+        return self._child(self._focus or (focused if focused in self._drawn else None))
+
     def scroll(self, rows):
-        child, _origin = self._child(self._focus)
+        child, _origin = self._keyboard_child()
         if child is not None:
             return child.scroll(rows)
         return super().scroll(rows)
@@ -2752,7 +2767,7 @@ class EmtkShellApp(ImApp):
     def key(self, key, text="", modifiers=0):
         from emtk.keys import KEY_ESCAPE
 
-        if self.project.modal or self._drop_modal() or (self._menu_open and key == KEY_ESCAPE):
+        if self._dialog_open() or (self._menu_open and key == KEY_ESCAPE):
             return super().key(key, text, modifiers)
         if hasattr(self, "workspace_docks") and self.workspace_docks.handle_key(key, modifiers):
             self.docks.show("workspace")
@@ -2762,10 +2777,7 @@ class EmtkShellApp(ImApp):
         if self.docks.handle_key(key, modifiers):
             self.request_frame()
             return True  # Ctrl+Tab cycles the workspace's windows, whoever has the keys
-        focus_id = self._focus or (
-            self.docks.focused if self.docks.focused in self._drawn else None
-        )
-        child, _origin = self._child(focus_id)
+        child, _origin = self._keyboard_child()
         if self._shortcut(key, modifiers, child):
             return True
         if child is not None:
@@ -2782,10 +2794,7 @@ class EmtkShellApp(ImApp):
         """
         child = self._key_owners.pop(int(key), None)
         if child is None:
-            focus_id = self._focus or (
-                self.docks.focused if self.docks.focused in self._drawn else None
-            )
-            child, _origin = self._child(focus_id)
+            child, _origin = self._keyboard_child()
         release = getattr(child, "key_release", None) if child is not None else None
         if callable(release):
             return release(key, text, modifiers)
@@ -2804,21 +2813,14 @@ class EmtkShellApp(ImApp):
 
     def compose(self, text, cursor=None):
         """The input method's composition goes where the keys go: the focused child, else the shell."""
-        if not self.project.modal and not self._drop_modal():
-            focus_id = self._focus or (
-                self.docks.focused if self.docks.focused in self._drawn else None
-            )
-            child, _origin = self._child(focus_id)
-            if child is not None and callable(getattr(child, "compose", None)):
-                return child.compose(text, cursor)
+        child, _origin = self._keyboard_child()
+        if child is not None and callable(getattr(child, "compose", None)):
+            return child.compose(text, cursor)
         return super().compose(text, cursor)
 
     def ime_caret(self):
         """The caret of the focused text, in the shell's coordinates (a child's is offset by its box)."""
-        focus_id = self._focus or (
-            self.docks.focused if self.docks.focused in self._drawn else None
-        )
-        child, (ox, oy) = self._child(focus_id)
+        child, (ox, oy) = self._keyboard_child()
         caret = getattr(child, "ime_caret", None) if child is not None else None
         caret = caret() if callable(caret) else caret
         if caret is not None:

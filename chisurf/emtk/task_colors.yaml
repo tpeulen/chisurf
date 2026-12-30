@@ -15,7 +15,7 @@
 # `groups` places the ribbon's groups ("Tab:Group", as the plugin manifests' display_name
 # arranges them; "Tab:*" for the rest of a tab), `plugins` overrides a plugin whose task
 # differs from its group's, and `docks` names the shell's own panels by dock key or prefix.
-# A dock in none of them (the Tools tree, Start) is core chrome and stays neutral.
+# A dock in none of them (Start, the workspace) is core chrome and stays neutral.
 
 categories:
   documentation:
@@ -68,8 +68,8 @@ categories:
     light: {fill: "#333A87", text: "#FFFFFF", ink: "#373F93"}
   read_data:
     label: Read data
-    dark: {fill: "#38557A", text: "#FFFFFF", ink: "#96BFE6"}
-    light: {fill: "#38557A", text: "#FFFFFF", ink: "#244063"}
+    dark: {fill: "#2B5C94", text: "#FFFFFF", ink: "#96BFE6"}
+    light: {fill: "#2B5C94", text: "#FFFFFF", ink: "#244063"}
   datasets:
     label: Datasets
     dark: {fill: "#246B48", text: "#FFFFFF", ink: "#7AE0AB"}
@@ -78,6 +78,10 @@ categories:
     label: Plot settings
     dark: {fill: "#6E3878", text: "#FFFFFF", ink: "#DCA8E6"}
     light: {fill: "#6E3878", text: "#FFFFFF", ink: "#512459"}
+  tool_list:
+    label: List of tools
+    dark: {fill: "#7D5A00", text: "#FFFFFF", ink: "#E5C26A"}
+    light: {fill: "#7D5A00", text: "#FFFFFF", ink: "#654900"}
 
 groups:
   "Main:Help": documentation
@@ -95,6 +99,7 @@ groups:
 plugins: {}
 
 docks:
+  "tools": tool_list
   "data.read": read_data
   "data.sets": datasets
   "fit.plot": plot_settings
@@ -103,7 +108,7 @@ docks:
   "log": console
   "console": console
 
-# Core chrome (the Tools tree, Start, the Main tab's Window group): no task, a quiet grey, so
+# Core chrome (Start, the Main tab's Window group): no task, a quiet grey, so
 # that the theme's blue tab colour is not mistaken for Documentation.
 neutral:
   dark: {fill: "#4A4A50", text: "#FFFFFF", ink: "#B8B8BE"}

@@ -12,6 +12,9 @@ from __future__ import annotations
 
 import typing
 
+import chisurf as cs
+from chisurf.core.fitting import fit, sample
+
 #: Help for the run settings that are not any one sampler's to describe.
 _RUN_SETTING_HELP = {
     "steps": "Steps per walker or chain. The diagnostics report whether it was enough.",
@@ -47,8 +50,6 @@ class OptimizationSettingsModel:
     """
 
     def __init__(self, settings: dict | None = None):
-        import chisurf as cs
-
         source = settings if settings is not None else cs.core.settings.cs_settings
         self._sampling = dict(source.get("optimization", {}).get("sampling", {}))
         self._leastsq = dict(source.get("optimization", {}).get("leastsq", {}))
@@ -58,15 +59,13 @@ class OptimizationSettingsModel:
         # one to another and back does not lose what was set, and no sampler is
         # ever handed a setting that belongs to a different one.
         self._per_sampler = dict(self._sampling.pop("samplers", {}) or {})
-        self.method = cs.core.fitting.sample.resolve_sampler(
-            self._sampling.get("method", "blocked")
-        )
+        self.method = sample.resolve_sampler(self._sampling.get("method", "blocked"))
         self.chain_format = str(self._sampling.get("chain_format", "er4"))
         self._apply_sampler_defaults()
         for key, value in self._sampling.items():
             if isinstance(value, (int, float)) and not isinstance(value, bool):
                 setattr(self, f"sampling_{key}", value)
-        for section in cs.core.fitting.sample.optimizer_settings():
+        for section in sample.optimizer_settings():
             key = section["attr"]
             value = self._leastsq.get(key)
             if value is None:
@@ -81,9 +80,7 @@ class OptimizationSettingsModel:
 
     def _sampler_sections(self) -> list:
         """Return the view sections of the currently selected sampler."""
-        import chisurf as cs
-
-        return cs.core.fitting.sample.sampler_settings(self.method)
+        return sample.sampler_settings(self.method)
 
     def _apply_sampler_defaults(self) -> None:
         """Give every advertised setting a value: configured, or its default.
@@ -108,9 +105,6 @@ class OptimizationSettingsModel:
         That is the sampler the values were shown for: after a change of the selector
         :attr:`method` names the new one already.
         """
-        import chisurf as cs
-
-        sample = cs.core.fitting.sample
         name = self._shown_sampler
         values = {}
         for section in sample.sampler_settings(name):
@@ -121,17 +115,13 @@ class OptimizationSettingsModel:
 
     def sampler_options(self):
         """Return the advertised samplers as ``(name, label)`` pairs."""
-        import chisurf as cs
-
-        return cs.core.fitting.sample.sampler_choices()
+        return sample.sampler_choices()
 
     def chain_format_options(self):
         """Return the chain formats as ``(name, label)`` pairs."""
-        import chisurf as cs
-
         return [
             (name, CHAIN_FORMAT_LABELS.get(name, f"{name} ({suffix})"))
-            for name, suffix in cs.core.fitting.fit.CHAIN_FORMATS.items()
+            for name, suffix in fit.CHAIN_FORMATS.items()
         ]
 
     def sampler_changed(self) -> None:
@@ -174,8 +164,6 @@ class OptimizationSettingsModel:
         dict
             ``{"sections": [sampler, run, optimiser]}``.
         """
-        import chisurf as cs
-
         sampler = {
             "type": "panel",
             "title": "Sampler",
@@ -188,7 +176,7 @@ class OptimizationSettingsModel:
                     "label": "Sampler",
                     "options_source": "sampler_options",
                     "call": "sampler_changed",
-                    "description": cs.core.fitting.sample.SAMPLERS[self.method]["description"],
+                    "description": sample.SAMPLERS[self.method]["description"],
                 },
                 {
                     "type": "choice",
@@ -215,7 +203,7 @@ class OptimizationSettingsModel:
                     "kind": "int"
                     if isinstance(value, int) and not isinstance(value, bool)
                     else "float",
-                    "label": cs.core.fitting.sample.setting_label(key),
+                    "label": sample.setting_label(key),
                     "decimals": 4,
                     "description": _RUN_SETTING_HELP.get(key, f"Sampling setting '{key}'."),
                 }
@@ -230,7 +218,7 @@ class OptimizationSettingsModel:
         # tolerance that ships as 0 is still a float field, and a boolean is a
         # toggle instead of being carried through invisibly (RF-783).
         optimiser_sections = []
-        for section in cs.core.fitting.sample.optimizer_settings():
+        for section in sample.optimizer_settings():
             section = dict(section)
             section["attr"] = f"leastsq_{section['attr']}"
             optimiser_sections.append(section)
@@ -260,9 +248,7 @@ class OptimizationSettingsModel:
 
     def leastsq_settings(self) -> dict:
         """Return the optimiser settings as they now stand."""
-        import chisurf as cs
-
-        keys = {section["attr"] for section in cs.core.fitting.sample.optimizer_settings()}
+        keys = {section["attr"] for section in sample.optimizer_settings()}
         keys |= set(self._leastsq)
         return {
             key: getattr(self, f"leastsq_{key}")
@@ -280,7 +266,6 @@ class OptimizationSettingsModel:
             either way, so a read-only settings folder costs persistence, not
             the run the user is about to start.
         """
-        import chisurf as cs
         from chisurf.core.settings.settings_utils import set_optimization_settings
 
         sampling, leastsq = self.sampling_settings(), self.leastsq_settings()
