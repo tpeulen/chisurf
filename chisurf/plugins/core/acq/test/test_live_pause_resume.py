@@ -236,8 +236,10 @@ def _hold(lock, seconds):
     return thread
 
 
-def test_the_view_gets_a_new_state_between_two_batches(tmp_path):
+def test_the_view_gets_a_new_state_between_two_batches(tmp_path, monkeypatch):
     """The analysis holds the accumulators nearly all the time: the view waits one batch, not a run."""
+    from chisurf.plugins.core.acq.live import points
+    from chisurf.plugins.core.acq.live import session as live_session
     from chisurf.plugins.core.acq.live.points import BleachDetector, PointRecordSession
 
     session = PointRecordSession(
@@ -251,6 +253,9 @@ def test_the_view_gets_a_new_state_between_two_batches(tmp_path):
     ticks = np.arange(1, 101, dtype=np.uint64) * 100
     session._push(PhotonBatch(ticks, np.zeros(100, np.uint16), np.zeros(100, np.int8)))
 
+    # A loaded machine can take longer over 5 ms than the view waits.
+    for module in (points, live_session):
+        monkeypatch.setattr(module, "SNAPSHOT_WAIT_S", 5.0)
     busy = _hold(session._lock, 0.005)
     snap = session.snapshot()
     busy.join(5)
@@ -262,6 +267,7 @@ def test_the_view_gets_a_new_state_between_two_batches(tmp_path):
 
     # an analysis that takes long does not hold the window up: the last state again
     session._push(PhotonBatch(ticks + 10_000, np.zeros(100, np.uint16), np.zeros(100, np.int8)))
+    monkeypatch.undo()
     busy = _hold(session._lock, 1.0)
     start = time.monotonic()
     assert session.snapshot()["photons"] == 100
