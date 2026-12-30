@@ -329,3 +329,16 @@ def test_the_checksums_name_one_wheel_of_each_library_for_the_page():
         assert re.fullmatch(r"[0-9a-f]{64}", digest) and name.endswith("_wasm32.whl")
         names.append(name.split("-")[0])
     assert names == ["imp_bff", "tttrlib"]
+
+
+def test_no_workflow_has_an_empty_entry():
+    """GitHub refuses the whole file for a job or a step with a key and no value."""
+    import yaml
+
+    folder = Path(__file__).parents[1] / ".github" / "workflows"
+    empty = []
+    for path in sorted(folder.glob("*.yml")):
+        for name, job in yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"].items():
+            for part in [job, *job.get("steps", [])]:
+                empty += [f"{path.name}: {name}: {k}" for k, v in part.items() if v is None]
+    assert not empty
