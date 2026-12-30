@@ -62,18 +62,9 @@ process and a killed process takes only its own files with it (its report then h
 by hand, `test-coverage.yml` runs Linux only; `-f systems=all` adds macOS (two jobs at a time) and Windows.
 Tags, `main`, `development`, release branches (`26`) and pull requests run all three.
 
-The logs and reports of CI can be read by everyone, chimol's repository cannot. A traceback prints the
-functions it passes through, so one failed chimol test published up to 200 lines of chimol. Both test
-workflows therefore set `CHISURF_PRIVATE_SOURCES: chimol`, and `test/private_sources.py` (loaded by the root
-`conftest.py`, and by `test/shards.py` for what pytest prints itself) shows a frame in such a package by file,
-line and function, without the code. The message of the error stays whole, also in the JUnit files, and so do
-the frames in ChiSurf. To see the code, repeat the test on a computer with a chimol checkout, where the
-variable is not set. A trial workflow that starts pytest itself has to set it too, and must not print shader
-or source text in a step of its own.
-
-The installers hold chimol completely. `pixi-ci.yml` therefore builds, tests and starts them in every run
-but keeps them as artifacts only on a version tag, whose release job needs them, or when a run is started
-with `-f upload_installers=true`. The conda packages do not contain chimol and are always kept.
+The installers are large. `pixi-ci.yml` builds, tests and starts them in every run but keeps them as
+artifacts only on a version tag, whose release job needs them, or when a run is started with
+`-f upload_installers=true`. The conda packages are always kept.
 
 The four suites partition the whole tree by **marker**, never by path list or
 `-k` substring (a node id that merely contained "gui" once fell out of every
@@ -299,8 +290,7 @@ pinned package plus workflow/triage guards passed 677.
 `build_tools/dev_utils/triage_failures.py --junit <file> [--write <report>]` groups
 JUnit failures and errors by owning workstream without importing the GUI. CI
 runs a separate e2e job with always-uploaded render artifacts, checks smoke
-before packaging, and fails explicitly if the private chimol deploy key is
-missing. The click-all harness is being verified one isolated plugin at a time.
+before packaging. The click-all harness is being verified one isolated plugin at a time.
 
 
 ## Isolated plugin interaction gate

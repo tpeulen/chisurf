@@ -40,19 +40,16 @@ jobs:
 
     env:
       OUT_DIR: conda-bld
-      # An artifact of this public repository can be downloaded by everyone, and the installers
-      # contain chimol, which is private. A tag keeps them (the release job needs them); any other
-      # run builds, tests and starts them and keeps them only when asked.
+      # The installers are large. A tag keeps them (the release job needs them); any other run
+      # builds, tests and starts them and keeps them only when asked.
       KEEP_INSTALLERS: ${{ startsWith(github.ref, 'refs/tags/') || inputs.upload_installers == true }}
       PIXI_VERSION: latest
       # tpeulen/mmfdb's main is older than ChiSurf needs (curation, links, insertion
       # codes); the release branch carries them until it is merged there.
       MMFDB_REF: release-prep
-      # The same for chimol: its release branch has what the pinned IMP.bff needs.
-      CHIMOL_REF: release-prep
+      CHIMOL_REF: main
       # tttrlib 0.27.0a1; its dev branch gets it with the release, because a push there publishes.
       TTTRLIB_REF: release-prep
-      CHIMOL_KEY: ${{ secrets.CHIMOL_DEPLOY_KEY }}
 
     steps:
 
@@ -89,33 +86,13 @@ jobs:
             "${TTTRLIB_REPO:-https://github.com/tpeulen/tttrlib.git}" \
             "$GITHUB_WORKSPACE/../tttrlib"
 
-      # chimol is built from source (build-chimol), same sibling-checkout
-      # pattern -- modules/chimol is a symlink to ../../chimol. Private (not
-      # released yet), so the clone needs the read-only deploy key
-      # (CHIMOL_DEPLOY_KEY, added to tpeulen/chimol 2026-09-17) rather than
-      # an anonymous HTTPS clone.
-      - name: Set up chimol deploy key
-        if: env.CHIMOL_KEY != ''
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.CHIMOL_DEPLOY_KEY }}
-
+      # chimol is built from source (build-chimol): modules/chimol is a symlink to ../../chimol.
       - name: Checkout chimol (sibling for the modules/chimol symlink)
-        if: env.CHIMOL_KEY != ''
         shell: bash
         run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
-          git clone --depth 1 --branch "${CHIMOL_REF:-development}" \
-            "${CHIMOL_REPO:-git@github.com:tpeulen/chimol.git}" \
+          git clone --depth 1 --branch "${CHIMOL_REF:-main}" \
+            "${CHIMOL_REPO:-https://github.com/tpeulen/chimol.git}" \
             "$GITHUB_WORKSPACE/../chimol"
-
-      - name: Private module key missing
-        if: env.CHIMOL_KEY == ''
-        shell: bash
-        run: |
-          echo "::error::CHIMOL_DEPLOY_KEY is not set on this fork; chimol is private and has no published wheel. Add the read-only deploy key (tpeulen/chimol, 2026-09-17) to run this job."
-          exit 1
 
       # `git config core.symlinks true` (above) is not enough on GitHub's
       # stock windows-2022 runner: creating a real symlink additionally

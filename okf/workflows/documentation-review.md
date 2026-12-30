@@ -983,7 +983,7 @@ branch model does not name; `build_tools/dev_utils/export_fitting_parameters.py`
 gives 297 parameters, the tracked registry has 179); `chisurf/plugins/README.md` is a PyQt5
 recipe; `chisurf/plugins/chimol/test/test_mouse_mode.py` 9 names a deleted page;
 `docs/development/licenses.md` is of 20 October (emtk 0.1.27, IMP.bff "not installed", one dead
-link); a fresh public clone cannot be built, because `modules/chimol` points to a private folder.
+link).
 
 ## Decisions that wait for the owner
 
@@ -999,7 +999,6 @@ Each with the recommendation of the part that found it.
 | Simulation setup dialog (guide 18) has no way in | a button on File → Setup → Settings → Acquisition, or drop the section and the picture |
 | Image Browser and Trace Browser cannot open a folder although the tooltips say so | correct the tooltips now, an "Open folder" action later |
 | `Dockerfile.linux` and the task `test-linux` do not work | remove both |
-| The source build needs the private viewer beside the checkout | make the viewer optional for a source build |
 | `docs/_old_manual` (88 MB, the Word original) | remove once the pictures that name it as origin are made again |
 | Release notes: 175 entries of the time of the Qt windows are left out | keep them out (git keeps them) |
 | Costes thresholds in Colocalization: pixels below both (program) or below either (Fiji Coloc 2)? | either, as Coloc 2 |

@@ -177,27 +177,8 @@ def _last_test(log: pathlib.Path) -> str:
 
 
 def _pytest(arguments: list[str], env: dict[str, str]) -> int:
-    """Run pytest and return its exit code; what it prints is shown without the code of private
-    packages (``test/private_sources.py``) if there are any."""
-    command = [sys.executable, "-m", "pytest", *arguments]
-    if not env.get("CHISURF_PRIVATE_SOURCES"):
-        return subprocess.run(command, env=env).returncode
-    sys.path.insert(0, str(ROOT / "test"))
-    import private_sources
-
-    shown = private_sources.Filter()
-    with subprocess.Popen(
-        command,
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        encoding="utf-8",
-        errors="replace",
-    ) as process:
-        for line in process.stdout:
-            if shown.shows(line):
-                print(line, end="", flush=True)
-    return process.returncode
+    """Run pytest and return its exit code."""
+    return subprocess.run([sys.executable, "-m", "pytest", *arguments], env=env).returncode
 
 
 def _reported(arguments: list[str], report: pathlib.Path, part: str) -> int:

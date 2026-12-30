@@ -27,7 +27,7 @@ act workflow_dispatch \
   -P ubuntu-latest=catthehacker/ubuntu:full-latest
 ```
 
-The job checks out the sibling libraries, installs Pixi and runs `pixi run -e test test-smoke` under `xvfb-run`. It needs the secret `CHIMOL_DEPLOY_KEY` (`act -s CHIMOL_DEPLOY_KEY=...`); without it the job stops with a message. Use `--container-architecture linux/amd64` if Docker defaults to another platform.
+The job checks out the sibling libraries, installs Pixi and runs `pixi run -e test test-smoke` under `xvfb-run`. Use `--container-architecture linux/amd64` if Docker defaults to another platform.
 
 ## Running the Full CI Linux Job
 
