@@ -81,7 +81,7 @@ progress; **Cancel** stops at the next checkpoint. The tabs stay readable meanwh
 :name: fig-quest-analysis-running
 :width: 100%
 
-A first run, building site table 4 of 46 (APO 186, AF488). The kQ per dye tab is open: the
+A first run, building site table 5 of 46 (APO 211, AF488). The kQ per dye tab is open: the
 contact rate per quenching residue for each dye, with its error.
 ```
 
