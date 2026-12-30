@@ -11,7 +11,7 @@ import pytest
 import yaml
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
-PRIVATE_MODULE_WORKFLOWS = (
+MODULE_WORKFLOWS = (
     "test-coverage.yml",
     "test-shards.yml",
     "pixi-ci.yml",
@@ -78,11 +78,7 @@ def test_e2e_renders_are_uploaded_even_when_a_plugin_fails():
         if step.get("uses", "").startswith("actions/upload-artifact@")
         and step["with"].get("name") == "e2e-renders"
     )
-    # The artifact is public: it goes up only after private code was taken out of its logs.
-    clean = next(step for step in steps if step.get("id") == "clean")
-    assert clean["if"] == "always()" and clean["run"].endswith("private_sources.py renders/e2e")
-    assert steps.index(clean) < steps.index(artifact)
-    assert artifact["if"] == "always() && steps.clean.outcome == 'success'"
+    assert artifact["if"] == "always()"
     assert artifact["with"]["path"] == "renders/e2e"
 
 
@@ -97,40 +93,12 @@ def test_e2e_uses_the_same_module_sources_as_unit_tests():
     assert any("xvfb" in step.get("run", "") and "libgl1-mesa-dev" in step["run"] for step in e2e)
 
 
-@pytest.mark.skipif(
-    sys.platform == "win32", reason="runs a step's bash script; `bash` on Windows starts WSL"
-)
-@pytest.mark.parametrize("name", PRIVATE_MODULE_WORKFLOWS)
-def test_missing_private_module_key_fails_with_an_actionable_error(name, tmp_path):
-    """A missing key is a failed prerequisite, never a silently skipped module."""
-    jobs = _workflow(name)["jobs"]
-    checked = 0
-    for job in jobs.values():
-        steps = job.get("steps", [])
-        agents = [
-            step
-            for step in steps
-            if step.get("uses", "").startswith("webfactory/ssh-agent@")
-            and "CHIMOL_DEPLOY_KEY" in step.get("with", {}).get("ssh-private-key", "")
-        ]
-        if not agents:
-            continue
-        checked += 1
-        assert job["env"]["CHIMOL_KEY"] == "${{ secrets.CHIMOL_DEPLOY_KEY }}"
-        assert agents[0]["if"] == "env.CHIMOL_KEY != ''"
-        clone = _checkout(steps, "chimol")
-        assert clone["if"] == "env.CHIMOL_KEY != ''"
-        missing = next(step for step in steps if step.get("if") == "env.CHIMOL_KEY == ''")
-        assert steps.index(missing) == steps.index(clone) + 1
-        assert missing["shell"] == "bash"
-        result = subprocess.run(
-            ["bash", "-c", missing["run"]], cwd=tmp_path, capture_output=True, text=True
-        )
-        assert result.returncode == 1
-        assert "::error::CHIMOL_DEPLOY_KEY" in result.stdout
-        assert "no published wheel" in result.stdout
-        assert "read-only deploy key" in result.stdout
-    assert checked, f"{name} did not validate any private module prerequisite"
+@pytest.mark.parametrize("name", MODULE_WORKFLOWS)
+def test_the_modules_are_public_sources(name):
+    """A fork builds and tests without a key: every module comes over https."""
+    text = (WORKFLOWS / name).read_text(encoding="utf-8")
+    assert "https://github.com/tpeulen/chimol.git" in text
+    assert "DEPLOY_KEY" not in text and "git@github.com" not in text
 
 
 def test_every_packaging_platform_runs_smoke_checks_first():
@@ -200,8 +168,7 @@ def test_the_imp_bff_sdist_is_released_beside_every_installer():
 
 
 def test_installers_are_kept_only_for_a_tag_or_when_asked():
-    """The installers hold private code and everyone can download an artifact: a trial builds,
-    tests and starts them without keeping them, a tag keeps them for its release."""
+    """The installers are large: a trial builds, tests and starts them without keeping them, a tag keeps them for its release."""
     workflow = _workflow("pixi-ci.yml")
     asked = workflow["on"]["workflow_dispatch"]["inputs"]["upload_installers"]
     assert asked["type"] == "boolean" and asked["default"] == "false"
@@ -345,9 +312,6 @@ def test_the_page_is_deposited_only_after_its_tests_with_the_sources_of_the_rele
     assert 'CHISURF_WEB_SITE="$PWD/site"' in runs[position("test_web_page_in_chrome.py")]
     deposit = steps[position("rsync -r --delete")]
     assert "github.ref == 'refs/heads/dev'" in deposit["if"]
-    # chimol is private: its code is in the page's archive, so no artifact and no code in the logs
-    assert not any("upload-artifact" in step.get("uses", "") for step in steps)
-    assert flow["env"]["CHISURF_PRIVATE_SOURCES"] == "chimol"
     # the same sources as in the tests and the installers; emtk is the commit that pixi.toml pins
     tested = _workflow("test-shards.yml")["env"]
     assert "emtk@" not in (WORKFLOWS / "deploy-web.yml").read_text(encoding="utf-8")

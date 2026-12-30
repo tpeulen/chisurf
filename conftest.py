@@ -157,15 +157,11 @@ def pytest_addoption(parser):
 
 
 def pytest_configure(config):
-    """Load ``test/resource_guard.py`` (per-test memory/thread record, a hard memory cap), the
-    protection of private sources (``test/private_sources.py``) and the shard."""
+    """Load ``test/resource_guard.py`` (per-test memory/thread record, a hard memory cap)
+    and the shard."""
     guard = _load_by_path("resource_guard")
     if guard is not None:
         config.pluginmanager.register(guard, "chisurf_test_resource_guard")
-    if os.environ.get("CHISURF_PRIVATE_SOURCES"):
-        private = _load_by_path("private_sources")
-        if private is not None:
-            config.pluginmanager.register(private, "chisurf_private_sources")
     if config.getoption("--shard", default=None):
         shards = _load_by_path("shards")
         config.pluginmanager.register(shards.Shard(config.getoption("--shard")), "chisurf_shard")

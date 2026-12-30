@@ -25,8 +25,8 @@ name: Deploy web release
 #
 # The archive is multi-app: ndX rides on the same page (?app=ndx), packed
 # from the same-source-tree neighbours -- ndxplorer is this repo's submodule,
-# chimol (private) and mmfdb are checked out beside it at the branches that the
-# tests and the installers use. No artifact is kept: chimol's code is in it.
+# chimol and mmfdb are checked out beside it at the branches that the
+# tests and the installers use.
 # https://peulen.xyz/ndx redirects to /chisurf/?app=ndx; there is no separate
 # ndx deposit any more.
 
@@ -45,9 +45,7 @@ env:
   PYTHONUTF8: "1"
   WHEELS_TAG: web-wheels-v2
   MMFDB_REF: release-prep
-  CHIMOL_REF: release-prep
-  # The logs are public, chimol's repository is not (test/private_sources.py).
-  CHISURF_PRIVATE_SOURCES: chimol
+  CHIMOL_REF: main
 
 jobs:
   deposit:
@@ -61,23 +59,11 @@ jobs:
         with:
           submodules: recursive   # modules/ndxplorer: the ndX app
 
-      - name: Has a chimol token?
-        id: has-chimol
-        run: |
-          if [ -n "${{ secrets.CHIMOL_TOKEN }}" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::CHIMOL_TOKEN is not set -- the deposit ships without the ndX app."
-          fi
-
-      - name: Check out chimol (private)
-        if: steps.has-chimol.outputs.available == 'true'
+      - name: Check out chimol
         uses: actions/checkout@v4
         with:
           repository: tpeulen/chimol
           ref: ${{ env.CHIMOL_REF }}
-          token: ${{ secrets.CHIMOL_TOKEN }}
           path: tree/chimol
 
       - name: Check out mmfdb
@@ -98,12 +84,8 @@ jobs:
           pixi run --environment dev python -c "import emtk; print('emtk', emtk.__version__ if hasattr(emtk, '__version__') else emtk.__file__)"
           # ndX rides on the same archive (started with ?app=ndx)
           pixi run --environment dev python -m pip install --no-deps -e tree/mmfdb -e modules/ndxplorer
-          if [ "${{ steps.has-chimol.outputs.available }}" = "true" ]; then
-            pixi run --environment dev python -m pip install --no-deps -e tree/chimol
-            pixi run --environment dev python -c "import ndxplorer, chimol.io; print('ndxplorer + chimol.io importable')"
-          else
-            pixi run --environment dev python -c "import ndxplorer; print('ndxplorer importable (chimol behind: no CHIMOL_TOKEN)')"
-          fi
+          pixi run --environment dev python -m pip install --no-deps -e tree/chimol
+          pixi run --environment dev python -c "import ndxplorer, chimol.io; print('ndxplorer + chimol.io importable')"
 
       - name: Fetch the Pyodide wheels
         env:
