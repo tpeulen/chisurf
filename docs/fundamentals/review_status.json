@@ -7,17 +7,17 @@
     "status": "ai-reviewed"
   },
   "conventions.md": {
-    "date": "2026-12-28",
+    "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "55b5900b9b0cddccb2e761f77215f43b9f3b4a05cd5adf6fbcc57e97c34b9373",
+    "sha256": "2669b543da91bac2a2085d17524e1544ea1fec9bf71725ca5adb49eb78392bdc",
     "status": "ai-reviewed"
   },
   "energy_transfer.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "b27c37afd8a871e4fa72d8f9e58dc5fe7de2d2e4b41426118efb2ea6283e489a",
+    "sha256": "e9ce511fe69bf8ac2d35e1a54aacb7dda19d2165d591bda76e80457a6fdd3c3a",
     "status": "ai-reviewed"
   },
   "fluorophores.md": {
@@ -70,17 +70,17 @@
     "status": "ai-reviewed"
   },
   "quenching_and_photophysics.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "6814c83e63b98d7f38e7d6559891d933e4fd261d60cbd96c953ab452d8ac26a9",
+    "sha256": "85ad0b2fb2f83315bc2029d8b8c2bf88d7486ed5b0448f0b3c7e115636112acb",
     "status": "ai-reviewed"
   },
   "quenching_mechanisms.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "de667d6340a3138a731f013571da60bef0f3897b8b26ca03404d081749011a52",
+    "sha256": "bf3e2a47452e08a15980b8873b0cd6bb53450e38a9b53b092edee74caf0e1fcd",
     "status": "ai-reviewed"
   },
   "solvent_and_environment.md": {

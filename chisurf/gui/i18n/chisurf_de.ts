@@ -46933,8 +46933,8 @@ Dieses Werkzeug ist besonders wertvoll für große Datensätze aus lang andauern
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9633" />
-            <source>The folder whose files are listed. Use Open, or drop a folder on the window.</source>
-            <translation>Der Ordner, dessen Dateien aufgelistet sind. Verwenden Sie Öffnen oder legen Sie einen Ordner auf dem Fenster ab.</translation>
+            <source>The folder whose files are listed. It follows from the files chosen in the Input section.</source>
+            <translation>Der Ordner, dessen Dateien aufgelistet sind. Er ergibt sich aus den Dateien, die im Abschnitt Eingabe gewählt sind.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9635" />
@@ -47665,11 +47665,6 @@ Dieses Werkzeug ist besonders wertvoll für große Datensätze aus lang andauern
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9804" />
             <source>The one tool here you use before the measurement</source>
             <translation>Das eine Werkzeug hier, das Sie vor der Messung verwenden</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9805" />
-            <source>The opened folder. Use Open folder, or drop a folder on the window.</source>
-            <translation>Der geöffnete Ordner. Verwenden Sie Ordner öffnen oder ziehen Sie einen Ordner auf das Fenster.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9806" />

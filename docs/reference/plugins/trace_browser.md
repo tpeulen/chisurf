@@ -75,7 +75,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- | --- | --- |
 | Precompute after scan | `precompute_after_scan` | bool |  | Run the precompute automatically after every scan of a folder. Switch it off for big folders if you only look at a few files. |
 | Include subfolders | `include_subfolders` | bool |  | Also list the files in the sub-folders of the opened folder (the .trash folder is never listed). Switching it rescans the folder. |
-| Folder | `folder_text` | str |  | The folder whose files are listed. Use Open, or drop a folder on the window. |
+| Folder | `folder_text` | str |  | The folder whose files are listed. It follows from the files chosen in the Input section. |
 | Filter | `rating_filter` | choice | choices: `filter_label_list` | Show only the files whose rating passes: all, at least 1, 2 or 3 stars, or only unrated files. |
 | Bin window (ms) | `window_ms` | float | 0.001 … 10000.0 (step 0.1) | Width of the time bins of the intensity trace in milliseconds. Changing it loads the trace of the selected file again. |
 | Y min | `y_min` | float | -1000000000.0 … 1000000000000.0 (step 100.0) | Lower limit of the trace plot's y axis (counts per bin). Equal limits (0 and 0) show the range of the data. Entered the wrong way round with Y max, the two are swapped. |

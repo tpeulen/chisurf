@@ -72,7 +72,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Folder | `folder_text` | str |  | The opened folder. Use Open folder, or drop a folder on the window. |
+| Folder | `folder_text` | str |  | The folder whose files are listed. It follows from the files chosen in the Input section. |
 | Rating filter | `rating_filter` | choice | choices: All, ≥ 1  ★ (`≥ 1★`), ≥ 2  ★★ (`≥ 2★★`), ≥ 3  ★★★ (`≥ 3★★★`), Only 0  ★ (`Only 0★`) | Show all files, the files with at least 1, 2 or 3 stars, or only the unrated files. |
 | Multiple selection | `multi_select` | bool |  | A click on a row adds it to the selection or removes it. Copy raw files and TIFF act on the selection. |
 | Rating | `current_rating` | choice | choices: 0, 1, 2, 3 | Stars for the file shown (0 clears the rating). Saved at once beside the data in .image_browser_meta.json; the filter above uses it. |

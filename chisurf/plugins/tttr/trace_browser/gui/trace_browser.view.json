@@ -76,7 +76,7 @@
     {
       "type": "value", "attr": "folder_text", "label": "Folder", "kind": "str",
       "read_only": true, "elide": "start",
-      "description": "The folder whose files are listed. Use Open, or drop a folder on the window."
+      "description": "The folder whose files are listed. It follows from the files chosen in the Input section."
     },
     {
       "type": "choice", "attr": "rating_filter", "label": "Filter",

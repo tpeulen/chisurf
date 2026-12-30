@@ -48646,8 +48646,8 @@ single-molecule or imaging experiments, making them more manageable for subseque
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9631" />
-            <source>The folder whose files are listed. Use Open, or drop a folder on the window.</source>
-            <translation type="unfinished" />
+            <source>The folder whose files are listed. It follows from the files chosen in the Input section.</source>
+            <translation>Папка, файлы которой перечислены. Она определяется файлами, выбранными в разделе «Ввод».</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9632" />
@@ -49437,11 +49437,6 @@ single-molecule or imaging experiments, making them more manageable for subseque
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9802" />
             <source>The one tool here you use before the measurement</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9803" />
-            <source>The opened folder. Use Open folder, or drop a folder on the window.</source>
             <translation type="unfinished" />
         </message>
         <message>

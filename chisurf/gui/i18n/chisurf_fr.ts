@@ -47027,8 +47027,8 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9633" />
-            <source>The folder whose files are listed. Use Open, or drop a folder on the window.</source>
-            <translation>Le dossier dont les fichiers sont listés. Utilisez Ouvrir, ou déposez un dossier sur la fenêtre.</translation>
+            <source>The folder whose files are listed. It follows from the files chosen in the Input section.</source>
+            <translation>Le dossier dont les fichiers sont listés. Il découle des fichiers choisis dans la section Entrée.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9635" />
@@ -47759,11 +47759,6 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9804" />
             <source>The one tool here you use before the measurement</source>
             <translation>Le seul outil ici que vous utilisez avant la mesure</translation>
-        </message>
-        <message>
-            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9805" />
-            <source>The opened folder. Use Open folder, or drop a folder on the window.</source>
-            <translation>Le dossier ouvert. Utilisez Ouvrir un dossier, ou déposez un dossier sur la fenêtre.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9806" />

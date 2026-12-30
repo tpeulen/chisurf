@@ -10,7 +10,7 @@ onto the burst table *by position*, and ``Info/`` with the photon file and its l
 This module is the only place that turns the first into the second (its way back is
 :mod:`~chisurf.plugins.core.formats.fluorescence.burst_folder_import`). The burst tools
 write runs. The export is one explicit action: **File > Data > Burst folder export**, the
-button of the PTO inspector, or ``csc burst-folder-export write``.
+button of the PTO inspector, or ``csc export-burst-folder``.
 
 Alignment is the whole job. The merge is positional and nothing validates it at
 read time, so a companion that is one row short does not fail: it shifts every

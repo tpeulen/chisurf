@@ -1,9 +1,9 @@
 {
   "browser_version.md": {
-    "date": "2026-12-28",
+    "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "117fcc0e9212e297b511c390b76665d48c1f1ce2967dde7f96abe1ecc103f35b",
+    "sha256": "d881fc8a1a60be1b5b38667c876a3c73bf30fc7ca4262ccc24e21af7de521b8e",
     "status": "ai-reviewed"
   },
   "choosing_a_path.md": {
@@ -14,31 +14,31 @@
     "status": "ai-reviewed"
   },
   "first_hour.md": {
-    "date": "2026-12-28",
+    "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "7ff67e985b84b57e2064b8485f4983a3d226db8e92df2f34fcefcce5c77a7ff9",
+    "sha256": "c5afc21d13ef91db92600c63833acd1e5b5f1152f51eab6c089a7c47494f16f3",
     "status": "ai-reviewed"
   },
   "glossary.md": {
-    "date": "2026-12-28",
+    "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "1824e2132f9e8dde1881ac4331e611d9ff74f85d3fe1eceac3c26cfddf08a6da",
+    "sha256": "09a96f4e877b435594a629a968319d862180395754a469d68f888fc59bbf0642",
     "status": "ai-reviewed"
   },
   "index.md": {
-    "date": "2026-12-28",
+    "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "9691b1fb26745fc23bc74b57cad31811408b590b8146ebfd41ccba64cbc7dfcb",
+    "sha256": "7db96e8e9f1b161e5a351f8be33b7fb1a2837f4e9096dc62a5513d6bf0def19d",
     "status": "ai-reviewed"
   },
   "intro_bursts.md": {
-    "date": "2026-12-28",
+    "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "0002ec6d05570db63e06f5af4be63152adb71e252bab81e80ebe35e6f126b9e8",
+    "sha256": "b2d3eb81999e2b8e5b46a2144330348c93c6381e659518d538a7ec5e59c02f0c",
     "status": "ai-reviewed"
   },
   "intro_decays.md": {
@@ -49,17 +49,17 @@
     "status": "ai-reviewed"
   },
   "intro_fcs.md": {
-    "date": "2026-12-28",
+    "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "a49aa129bce8d5d4e3d48c8e494d5869947a5443760c2bfe3c949e830af50b53",
+    "sha256": "9d7c475d975684fc82e7a1c478c89e5fbaa466ff2052e4b62b56151ec6dc843c",
     "status": "ai-reviewed"
   },
   "intro_imaging.md": {
-    "date": "2026-12-28",
+    "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "06649a858eed31f5ae8cc600822d4f2bde82f2c9fe090230befd71f6fac1381d",
+    "sha256": "7f65a833443a31a926637c8dd2921d14124226f42b0c041ad9303dccf96fdf81",
     "status": "ai-reviewed"
   },
   "intro_pda.md": {
@@ -77,17 +77,17 @@
     "status": "ai-reviewed"
   },
   "intro_structure.md": {
-    "date": "2026-12-28",
+    "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "d7233e239c1d013152d8e507cd26f262e4eba5b7a18bc95ce327973b23223e73",
+    "sha256": "2008365bafc933460ddce9e271ce2030a0fb56510149609604898f28528ddaa2",
     "status": "ai-reviewed"
   },
   "settings.md": {
-    "date": "2026-12-29",
+    "date": "2026-12-30",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "90b11fb3089b02807da2e07086be181b743819bb85baab6e027f95cd52f76ac4",
+    "sha256": "fadf16761e9c1720f811afd4da129a6e350fd7e3b116630a21557f32f4b5c0e2",
     "status": "ai-reviewed"
   },
   "what_chisurf_is.md": {
