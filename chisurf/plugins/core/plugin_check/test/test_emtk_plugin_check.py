@@ -331,6 +331,21 @@ def test_the_real_child_check_passes_the_about_plugin_and_uses_a_temporary_home(
     assert_untouched(home_before)
 
 
+def test_the_child_does_not_use_the_empty_store_of_compiled_files(monkeypatch):
+    """With it the first check after the installation compiled everything, and reported a timeout."""
+    seen = {}
+
+    def start(command, **options):
+        seen.update(options["env"])
+        raise OSError("not started")
+
+    monkeypatch.setenv("PYTHONPYCACHEPREFIX", "/somewhere/cache")
+    monkeypatch.setattr(model_module.subprocess, "Popen", start)
+    result = PluginCheckModel(catalog={})._check("chisurf.plugins.core.about.gui.app:make_app", 5.0)
+    assert result["status"] == "fail" and "not started" in result["error"]
+    assert "CHISURF_SETTINGS_DIR" in seen and "PYTHONPYCACHEPREFIX" not in seen
+
+
 def test_a_failing_native_factory_is_reported_with_its_error(tmp_path, monkeypatch):
     (tmp_path / "broken_native.py").write_text(
         "def make_app():\n    raise RuntimeError('boom from the factory')\n"

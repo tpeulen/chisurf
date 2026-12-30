@@ -361,6 +361,9 @@ class PluginCheckModel:
                 NDXPLORER_SETTINGS_DIR=str(Path(directory) / "ndxplorer"),
                 PYTHONIOENCODING="utf-8",
             )
+            # ChiSurf points its children at a store of compiled files in the settings folder. It is
+            # empty after the installation: the first check would compile everything and time out.
+            env.pop("PYTHONPYCACHEPREFIX", None)
             _copy_user_package(factory, Path(directory) / "plugins")
             try:
                 process = subprocess.Popen(
