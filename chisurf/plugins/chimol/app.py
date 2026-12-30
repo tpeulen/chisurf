@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import queue
 import sys
 import threading
 from pathlib import Path
@@ -70,6 +71,8 @@ class ChimolHostApp(ImApp):
         #: Starting chimol (wgpu adapter, ~50 render pipelines, the first frame) costs over a second; the first
         #: draw starts it on a worker thread and the window says "Starting" until it lands.
         self._starter = BackgroundBuild(wake=self.request_frame)
+        #: Calls of an agent (``agent on``), made on another thread: the next frame runs them here.
+        self._agent_calls: queue.SimpleQueue = queue.SimpleQueue()
         self._frame: np.ndarray | None = None
         self._surface = size
         self._pixel_ratio = 1.0
@@ -202,6 +205,7 @@ class ChimolHostApp(ImApp):
         app = self._chimol_app
         if app is None:
             return
+        app.viewer.window_scheduler = self._run_on_next_frame
         try:
             self._command_sub = app.viewer.bus.subscribe(
                 "command.executed",
@@ -210,6 +214,15 @@ class ChimolHostApp(ImApp):
             )
         except Exception:  # noqa: BLE001 - a viewer without its bus still draws
             self._command_sub = None
+
+    def _run_on_next_frame(self, call) -> None:
+        """Let this window's thread run *call*; from any thread."""
+        self._agent_calls.put(call)
+        self.request_frame()
+
+    def _run_agent_calls(self) -> None:
+        while not self._agent_calls.empty():
+            self._agent_calls.get_nowait()()
 
     def _running(self) -> bool:
         """Whether chimol takes input now; input during its start is dropped rather than blocking the UI."""
@@ -280,6 +293,7 @@ class ChimolHostApp(ImApp):
         return super().animating()
 
     def render(self):
+        self._run_agent_calls()
         width, height = im.get_main_viewport().size
         box = (0, 0, width, height)
         viewer = not (self.in_own_tab or self._error)
@@ -491,6 +505,9 @@ class ChimolHostApp(ImApp):
         self.help_window.close()
         self.tour.stop()
         if self._chimol is not None:
+            from chimol.plugins.agent.commands import stop_for
+
+            stop_for(self._chimol.viewer)
             sub = getattr(self, "_command_sub", None)
             if sub is not None:
                 try:

@@ -237,3 +237,36 @@ def test_in_the_browser_the_viewer_opens_in_a_tab_of_its_own(monkeypatch):
     assert "Open ChiMOL" in text and "unavailable" not in text
     app.open_own_tab()
     assert opened == ["?app=chimol"]
+
+
+def test_an_agent_drives_the_viewer_on_the_windows_thread(app, monkeypatch, tmp_path):
+    """The viewer is drawn offscreen in ChiSurf's window: its own loop never runs, and a call waited."""
+    import threading
+
+    from chimol.agent.bridge import BridgeClient
+
+    monkeypatch.setenv("CHIMOL_SETTINGS_DIR", str(tmp_path))
+    app._ensure_chimol()
+    ran_on = []
+    app._chimol.cmd.do("agent on")
+    app._chimol.viewer.bus.subscribe(
+        "command.executed", lambda *a, **k: ran_on.append(threading.get_ident()), owner="test"
+    )
+    answer = {}
+
+    def ask():
+        client = BridgeClient.find()
+        answer.update(client.call("run", {"script": "/6 * 7; get_names"}))
+        client.close()
+
+    asker = threading.Thread(target=ask, daemon=True)
+    asker.start()
+    for _ in range(200):
+        app._run_agent_calls()
+        asker.join(0.05)
+        if not asker.is_alive():
+            break
+    assert answer["values"][0]["value"] == 42
+    assert ran_on and set(ran_on) == {threading.get_ident()}
+    app.close()
+    assert BridgeClient.find() is None, "still listening after the window closed"

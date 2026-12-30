@@ -1,5 +1,15 @@
 # Update Log
 
+## 2026-12-30
+
+- **ChiMOL before its first public release.** Large surfaces and splat fields are computed on the graphics card in jobs
+  of any size, a file is drawn once per load (3J9M: surface 13.5 to 3.0 s), a view at rest gets its detail back,
+  sessions keep streamed containers, queries and Python expressions return values, EM maps have a second server.
+- **`agent on` in ChiSurf's window** waited for a loop that never runs, because the viewer is drawn offscreen there.
+  The window now lends its thread: `viewer.window_scheduler`, run at the start of the next frame
+  (`test_emtk_host.py::test_an_agent_drives_the_viewer_on_the_windows_thread`).
+- **ChiMOL's dye spectra are FPbase data under CC BY-SA 4.0,** not MIT; its `NOTICE` says so.
+
 ## 2026-12-29
 
 - **Release round: convolution of decays.** tttrlib and IMP.bff had the trapezoid rule for the light within a channel:

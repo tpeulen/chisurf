@@ -37,7 +37,7 @@ def _error(cmd, line: str) -> str:
 
 def test_an_unknown_name_suggests_the_one_that_was_meant():
     message = _error(_cmd(), "fps_cirlce")
-    assert "not implemented" in message
+    assert "is unknown" in message
     assert "fps_circle" in message, message
 
 
@@ -53,7 +53,7 @@ def test_a_command_that_exists_is_not_reported_as_missing():
     said: list[str] = []
     cmd.set_error_callback(said.append)
     cmd.do("fps_circle")
-    assert not any("not implemented" in line for line in said), said
+    assert not any("is unknown" in line for line in said), said
 
 
 def test_reload_re_imports_the_shipped_plugins(tmp_path):
