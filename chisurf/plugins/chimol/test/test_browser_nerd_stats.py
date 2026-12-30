@@ -17,6 +17,8 @@ asks *per draw* rather than keeping whatever existed when it was opened.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 pytestmark = pytest.mark.slow
@@ -85,7 +87,9 @@ def test_the_counted_rows_are_not_all_zero(readout):
     draws = next((l for l in lines if l.strip().startswith("draws")), "")
     chrome = next((l for l in lines if l.strip().startswith("chrome") and "quads" in l), "")
     assert draws and "draws     0" not in draws, f"nothing was counted: {draws!r}"
-    assert chrome and "0 quads" not in chrome, f"the chrome counted no quads: {chrome!r}"
+    assert chrome and not re.search(r"\b0 quads", chrome.replace(",", "")), (
+        f"the chrome counted no quads: {chrome!r}"
+    )
 
 
 def test_switching_it_off_takes_the_readout_away(readout):
