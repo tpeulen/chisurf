@@ -1996,6 +1996,17 @@ def recorded_views():
         yield views
 
 
+def wait_until_idle(driver, seconds=30.0):
+    """Draw until the tool calculates no more: a result that arrives may move a plot."""
+    from chisurf.emtk.busy_overlay import busy_state
+
+    deadline = time.monotonic() + seconds
+    while busy_state(getattr(driver, "app", None)) is not None and time.monotonic() < deadline:
+        time.sleep(0.02)
+        driver.frame()
+    driver.frame(2)
+
+
 def exercise_settle(driver, result):
     """One wheel notch over each plot and scroll region, then the hand rests: nothing may move.
 
@@ -2008,6 +2019,7 @@ def exercise_settle(driver, result):
     """
     from emtk.testing_realistic import assert_settles
 
+    wait_until_idle(driver)
     size = _layout_size(driver)
     report = result.setdefault("settle", [])
     with recorded_views() as views:
