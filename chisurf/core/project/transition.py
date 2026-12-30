@@ -12,6 +12,7 @@ import hashlib
 import inspect
 import json
 import sys
+from collections import defaultdict
 from collections.abc import Callable
 from contextlib import nullcontext
 from types import ModuleType, SimpleNamespace
@@ -318,6 +319,8 @@ def _same_native_port(first: Any, second: Any) -> bool:
     """Compare native shared pointers, whose SWIG proxies have different identities."""
     import IMP.bff as bff
 
+    if first.get_uid() != second.get_uid():
+        return False
     probe = bff.GraphSession()
     probe.add_port(first)
     probe.add_port(second)
@@ -539,9 +542,13 @@ class OwnerTransaction:
             if not any(_same_native_entry("nodes", node, old_node) for old_node in retired_nodes):
                 native.add_node(key, node)
         incoming = _native_state(self.restored.native_session)
+        retired_by_uid = defaultdict(list)  # every pair of a long session would be too many
+        for port in retired_ports:
+            retired_by_uid[port.get_uid()].append(port)
         for port in self.native_previous.get_ports():
-            if port.get_uid() not in incoming["ports"] and not any(
-                _same_native_port(port, old_port) for old_port in retired_ports
+            uid = port.get_uid()
+            if uid not in incoming["ports"] and not any(
+                _same_native_port(port, old_port) for old_port in retired_by_uid.get(uid, ())
             ):
                 native.add_port(port)
         for key, node in incoming["nodes"].items():

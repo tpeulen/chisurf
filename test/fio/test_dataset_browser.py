@@ -100,10 +100,7 @@ def temp_db(
         "mmfdb.admin.backend.services.resolve_database_path",
         lambda: db_path,
     )
-    monkeypatch.setattr(
-        "mmfdb.store.database_resolver.resolve_database_path",
-        lambda: db_path,
-    )
+    monkeypatch.setenv("MMFDB_DATABASE_PATH", str(db_path))
 
     return db_path
 
@@ -365,10 +362,7 @@ def test_open_dataset_returns_local_path_for_object_store(
         "mmfdb.admin.backend.services.resolve_database_path",
         lambda: db_path,
     )
-    monkeypatch.setattr(
-        "mmfdb.store.database_resolver.resolve_database_path",
-        lambda: db_path,
-    )
+    monkeypatch.setenv("MMFDB_DATABASE_PATH", str(db_path))
 
     # Register a session + user
     tok = "open-test-token"
@@ -455,10 +449,7 @@ def test_shifter_round_trip(
         "mmfdb.admin.backend.services.resolve_database_path",
         lambda: db_path,
     )
-    monkeypatch.setattr(
-        "mmfdb.store.database_resolver.resolve_database_path",
-        lambda: db_path,
-    )
+    monkeypatch.setenv("MMFDB_DATABASE_PATH", str(db_path))
 
     # Register Alice (user_default already bootstrapped by ensure_schema)
     tok_hash = _hash_token(user_alice_token)
@@ -546,10 +537,7 @@ def test_processed_data_appears_in_browse(
         "mmfdb.admin.backend.services.resolve_database_path",
         lambda: db_path,
     )
-    monkeypatch.setattr(
-        "mmfdb.store.database_resolver.resolve_database_path",
-        lambda: db_path,
-    )
+    monkeypatch.setenv("MMFDB_DATABASE_PATH", str(db_path))
 
     # Create a non-default user (not "user_default", not "guest")
     tok = "regr-user-token"
@@ -726,7 +714,6 @@ def test_real_mmfdbclient_call_browses_datasets(tmp_path, monkeypatch):
     picker showed 0 — even though the backend handler worked. This exercises the
     real client end to end.
     """
-    import mmfdb.store.database_resolver as dr
     from mmfdb.admin.backend import services as svc
     from mmfdb.provenance import result_registry as rr
 
@@ -744,7 +731,7 @@ def test_real_mmfdbclient_call_browses_datasets(tmp_path, monkeypatch):
     token = create_session(db.conn, "tpeulen")["token"]
     db.conn.commit()
     db.close()
-    monkeypatch.setattr(dr, "resolve_database_path", lambda: dbp)
+    monkeypatch.setenv("MMFDB_DATABASE_PATH", str(dbp))
     monkeypatch.setattr(svc, "resolve_database_path", lambda: dbp)
 
     client = MMFDBClient(inprocess=True)

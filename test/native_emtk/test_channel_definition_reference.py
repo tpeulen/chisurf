@@ -392,7 +392,7 @@ def test_real_headless_archive_persists_actor_uuid_sd_and_lineage(editor, tmp_pa
     objects.mkdir()
     with sqlite3.connect(database) as connection:
         schema.migrate_schema(connection)
-    monkeypatch.setattr("mmfdb.store.database_resolver.resolve_database_path", lambda: database)
+    monkeypatch.setenv("MMFDB_DATABASE_PATH", str(database))
     monkeypatch.setattr("mmfdb.store.database_resolver.object_store_root", lambda: objects)
     open_real_reference(app, ui, tmp_path)
     expected_sd = app.page._reference_model.result["g_factor_stddev_uncorrected"]

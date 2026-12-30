@@ -77,11 +77,22 @@ def _paths(result: Any) -> Iterator[pathlib.Path]:
         yield result
 
 
+def _exists(path: pathlib.Path) -> bool:
+    """Whether *path* is a file, a folder, or a run that its container has."""
+    from chisurf.plugins.core.formats.address import split_address
+    from chisurf.plugins.core.formats.analysis_path import list_runs
+
+    if path.exists():
+        return True
+    container, member = split_address(path)
+    return bool(container and member) and member in list_runs(container)
+
+
 def check_example(name: str, folder: pathlib.Path) -> str:
     """Load the example of the module *name*; what it returned must exist."""
     result = importlib.import_module(name).make_demo(folder / name.replace(".", "_"))
     paths = list(_paths(result))
-    missing = [str(p) for p in paths if not p.exists()]
+    missing = [str(p) for p in paths if not _exists(p)]
     if missing or not paths:
         raise FileNotFoundError(", ".join(missing) or "the example names no file")
     return ", ".join(p.name for p in paths)

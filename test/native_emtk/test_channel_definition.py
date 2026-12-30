@@ -202,7 +202,7 @@ def test_g_factor_archive_registers_real_reference_provenance(tmp_path, monkeypa
     objects.mkdir()
     with MFDatabase(str(path)) as db:
         db.add_user(resolve_active_user_id(), "Test User")
-    monkeypatch.setattr("mmfdb.store.database_resolver.resolve_database_path", lambda: path)
+    monkeypatch.setenv("MMFDB_DATABASE_PATH", str(path))
     monkeypatch.setattr("mmfdb.store.database_resolver.object_store_root", lambda: objects)
     model = definition()
     model.preview = {0: np.full(64, 20.0), 1: np.full(64, 10.0)}

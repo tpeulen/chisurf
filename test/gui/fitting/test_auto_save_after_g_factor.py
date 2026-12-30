@@ -29,7 +29,7 @@ def calibration(editor: Any, tmp_path: Any, monkeypatch: Any) -> Iterator[dict[s
     objects.mkdir(exist_ok=True)
     with sqlite3.connect(database) as connection:
         schema.migrate_schema(connection)
-    monkeypatch.setattr("mmfdb.store.database_resolver.resolve_database_path", lambda: database)
+    monkeypatch.setenv("MMFDB_DATABASE_PATH", str(database))
     monkeypatch.setattr("mmfdb.store.database_resolver.object_store_root", lambda: objects)
     donor = app.model.data["detectors"]["donor"]
     donor.update(chs=[8, 0, 3], g_factor_channels=[850, 1850])

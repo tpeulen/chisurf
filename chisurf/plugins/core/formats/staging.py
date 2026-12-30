@@ -595,10 +595,17 @@ def open_tttr(
             path, progress_cb=progress_cb, cancel_cb=cancel_cb, **stage_kwargs
         ) as local:
             spec = _tttrlib_source(local, selector)
-            if container is None:
-                tttr = tttrlib.TTTR(spec)
-            else:
-                tttr = tttrlib.TTTR(spec, container)
+            for wait in (0.05, 0.2, None):
+                try:
+                    tttr = (
+                        tttrlib.TTTR(spec) if container is None else tttrlib.TTTR(spec, container)
+                    )
+                    break
+                except RuntimeError:
+                    # Windows refuses to open a container while its new version takes its name
+                    if wait is None or path.suffix.lower() != ".pto":
+                        raise
+                    time.sleep(wait)
         if len(tttr) == 0 and (groups := _photon_groups(path)):
             raise ValueError(
                 f"{path} keeps its photons in one group per spot ({', '.join(groups)}); only a "

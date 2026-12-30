@@ -8,6 +8,12 @@
   simulators, VV/VH pairs and the acceptor decay follow ([theory](references/tcspc-lifetime-theory.md)). Tests:
   where a curve was recorded with the old rule, the test writes the old rule out, gets the recording, and then
   expects the integral; so a recording stays useful after a change of rule.
+- **Tests point MMFDB at a scratch database with `MMFDB_DATABASE_PATH`,** never by replacing
+  `mmfdb.store.database_resolver.resolve_database_path`: a module first imported during such a test keeps the
+  replacement for good, and a later test of the same process finds a database that is gone.
+- **Undo in a long session** compared every port with every retired one and got slower with each fit; now only ports of
+  the same UID are compared.
+- **`--self-test` knows runs inside a container** (`x.pto/run`); two examples failed in every installer without that.
 - **Time limits on Windows.** The test machines for Windows are up to ten times slower than the laptop, and a test that
   reaches the limit of 120 s ends its whole group without a summary. Tests that draw with the processor or fit many
   pixels carry `pytest.mark.timeout`. A two-lifetime convolution calculated eight lanes there (tttrlib, repaired).
